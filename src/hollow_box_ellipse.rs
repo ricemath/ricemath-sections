@@ -1,7 +1,7 @@
 //! The hollow rectangle, the solid ellipse and the hollow ellipse.
 //!
-//! `HollowRectangle` is four axis-aligned rectangles given to [`crate::rects::section_of_rects`]
-//! (design point S8). `Ellipse` and `HollowEllipse` use the closed forms of their specs. The
+//! `HollowRectangle` is four axis-aligned rectangles summed as positive parts (design point S8).
+//! `Ellipse` and `HollowEllipse` use the closed forms of their specs. The
 //! hollow ellipse uses the factored differences `da = a - ai` and `db = b - bi` (design point
 //! S7), so a thin wall is a sum of positive parts. Source: textbook closed forms (`read: none`).
 
@@ -83,10 +83,30 @@ impl<T: Float> Shape<T> for HollowRectangle<T> {
         let (b, h, t) = (self.width, self.height, self.thickness);
         let inner_h = h - T::TWO * t;
         let rects = [
-            Rect { x: T::ZERO, y: T::ZERO, w: b, h: t },
-            Rect { x: T::ZERO, y: h - t, w: b, h: t },
-            Rect { x: T::ZERO, y: t, w: t, h: inner_h },
-            Rect { x: b - t, y: t, w: t, h: inner_h },
+            Rect {
+                x: T::ZERO,
+                y: T::ZERO,
+                w: b,
+                h: t,
+            },
+            Rect {
+                x: T::ZERO,
+                y: h - t,
+                w: b,
+                h: t,
+            },
+            Rect {
+                x: T::ZERO,
+                y: t,
+                w: t,
+                h: inner_h,
+            },
+            Rect {
+                x: b - t,
+                y: t,
+                w: t,
+                h: inner_h,
+            },
         ];
         section_of_rects(&rects)
     }
