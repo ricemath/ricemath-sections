@@ -12,12 +12,10 @@ units: give all lengths in one unit, and the results are in that unit (area in u
 second moments and torsion constants in unit^4). A result is not a design. The user is responsible for the
 use of a result.
 
-## Status: started, nothing published
+## Status: release 0.1 is ready for the owner, nothing published
 
-The repository is seeded: the shared API, the transform rules (`shift`, `rotate`, `principal`), the shapes
-`Rectangle`, `Circle` and `HollowCircle`, the fixtures of every planned item and the gate. The SkyBuild
-factory writes the other items row by row (`PLAN.md`). Nothing is on crates.io; the crate has
-`publish = false`.
+All items of release 0.1 are written and checked. The version is 0.1.0. Nothing is on crates.io yet; the
+crate has `publish = false`. The owner does the first publish (`docs/release-checklist-0.1.md`).
 
 ```rust
 use ricemath_sections::{Error, Rectangle, Shape};
@@ -39,7 +37,44 @@ shape as outer minus inner, the scale of every result).
 
 ## Items
 
-The release row fills this table (item, source, measured agreement).
+Every item is also re-exported at the crate root. "Plastic moduli" names the plastic section moduli that the
+item gives; "none" means that the result holds `None`, and "-" means that the item has no such result. The
+two ratio columns are `max_ratio` of `docs/validation-report.json`: the largest route O error of the fixture
+rows as a fraction of the tolerance of the row (1 is the limit). Where an item has two fixture sets
+(`IShape`, `Angle`), the larger value is given. The transform rules have no fixture rows of their own.
+
+| Item | Module | Kind | Plastic moduli | Max ratio f64 | Max ratio f32 |
+|---|---|---|---|---|---|
+| `Rectangle` | `basic` | shape type | `zpx`, `zpy` | 3.100e-2 | 3.344e-2 |
+| `Circle` | `basic` | shape type | `zpx`, `zpy` | 5.960e-2 | 3.448e-2 |
+| `HollowCircle` | `basic` | shape type | `zpx`, `zpy` | 4.697e-2 | 5.057e-2 |
+| `HollowRectangle` | `hollow_box_ellipse` | shape type | `zpx`, `zpy` | 7.184e-2 | 6.423e-2 |
+| `Ellipse` | `hollow_box_ellipse` | shape type | `zpx`, `zpy` | 3.082e-2 | 3.232e-2 |
+| `HollowEllipse` | `hollow_box_ellipse` | shape type | `zpx`, `zpy` | 3.729e-2 | 3.078e-2 |
+| `Triangle` | `straight` | shape type | `zpx` | 5.333e-2 | 4.478e-2 |
+| `Trapezoid` | `straight` | shape type | `zpx`, `zpy` | 4.742e-2 | 5.064e-2 |
+| `RegularPolygon` | `straight` | shape type | none | 9.375e-2 | 4.901e-2 |
+| `CircularSector` | `circular` | shape type | `zpy` | 1.623e-1 | 1.045e-1 |
+| `Semicircle` | `circular` | shape type | `zpy` | 9.533e-2 | 5.677e-2 |
+| `CircularSegment` | `segment` | shape type | `zpy` | 1.639e-1 | 1.724e-1 |
+| `IShape` | `i_shape` | shape type | `zpx`, `zpy` | 6.347e-2 | 7.456e-2 |
+| `Channel` | `channel_tee` | shape type | `zpx`, `zpy` | 5.659e-2 | 7.666e-2 |
+| `Tee` | `channel_tee` | shape type | `zpx`, `zpy` | 7.013e-2 | 1.702e-1 |
+| `Angle` | `angle_z` | shape type | `zpx`, `zpy` | 5.804e-2 | 7.206e-2 |
+| `ZShape` | `angle_z` | shape type | `zpx`, `zpy` | 6.339e-2 | 5.645e-2 |
+| `Composite` | `composite` | shape type | none | 1.087e-1 | 1.049e-1 |
+| `polygon` | `polygon` | function | none | 1.788e-1 | 2.115e-1 |
+| `polygon_plastic` | `plastic` | function | `zpx`, `zpy` | 1.788e-1 | 2.017e-1 |
+| `torsion_circle` | `torsion` | function | - | 3.611e-2 | 2.409e-2 |
+| `torsion_hollow_circle` | `torsion` | function | - | 3.058e-2 | 1.626e-2 |
+| `torsion_ellipse` | `torsion` | function | - | 2.740e-2 | 2.730e-2 |
+| `torsion_equilateral_triangle` | `torsion` | function | - | 2.753e-2 | 1.601e-2 |
+| `torsion_rectangle` | `torsion` | function | - | 4.612e-2 | 8.953e-2 |
+| `torsion_thin_wall_closed` | `torsion` | function | - | 0.000e0 | 1.221e-2 |
+| `torsion_thin_wall_open_approx` | `torsion` | function | - | 2.289e-2 | 1.092e-2 |
+| `shift` | `transform` | function | - | - | - |
+| `rotate` | `transform` | function | - | - | - |
+| `principal` | `transform` | function | - | - | - |
 
 ## Licence
 
