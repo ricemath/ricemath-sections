@@ -6,12 +6,34 @@
 //! unit: the area in unit^2, the moduli in unit^3, the second moments and torsion constants
 //! in unit^4. Angles are in radians.
 //!
-//! This crate is at its start: `PLAN.md` in the repository lists the rows that build it.
-//! Today the shared API ([`Float`], [`Error`], [`Section`], [`Shape`], [`Plastic`], the
-//! transform rules [`shift()`], [`rotate()`], [`principal()`]) and the shapes [`Rectangle`],
-//! [`Circle`] and [`HollowCircle`] are written. Each other module holds the description of
-//! the items that a row writes; they are called by their module path, for example
-//! `ricemath_sections::straight::Triangle`.
+//! Standard shapes, polygons, composite sections and torsion functions are available at
+//! the crate root and through their public modules.
+//!
+//! Root imports can be used together to build and compare sections:
+//!
+//! ```
+//! use ricemath_sections::{
+//!     Rectangle, HollowRectangle, Triangle, CircularSector, CircularSegment, IShape,
+//!     Channel, Angle, polygon, polygon_plastic, Composite, torsion_rectangle, Shape,
+//! };
+//! let rectangle = Rectangle::new(4.0_f64, 6.0)?.section()?;
+//! assert!(HollowRectangle::new(4.0, 6.0, 0.5)?.section()?.area < rectangle.area);
+//! assert_eq!(Triangle::new(4.0, 6.0, 2.0)?.section()?.area, rectangle.area / 2.0);
+//! assert!(CircularSector::new(2.0, 1.0)?.section()?.area > 0.0);
+//! assert!(CircularSegment::new(2.0, 1.0)?.section()?.area > 0.0);
+//! assert!(IShape::symmetric(6.0, 4.0, 0.5, 0.5)?.section()?.area > 0.0);
+//! assert!(Channel::new(6.0, 4.0, 0.5, 0.5)?.section()?.area > 0.0);
+//! assert!(Angle::equal(4.0, 0.5)?.section()?.area > 0.0);
+//! let vertices = [[0.0, 0.0], [4.0, 0.0], [4.0, 6.0], [0.0, 6.0]];
+//! assert_eq!(polygon(&vertices)?.area, rectangle.area);
+//! assert_eq!(polygon_plastic(&vertices)?.zpx, rectangle.zpx.unwrap());
+//! let mut composite = Composite::new();
+//! composite.add(&rectangle, 0.0, 0.0, 0.0, 1.0)?;
+//! assert_eq!(composite.section()?.area, rectangle.area);
+//! assert!(torsion_rectangle(4.0, 6.0)? > 0.0);
+//! # Ok::<(), ricemath_sections::Error>(())
+//! ```
+//!
 //!
 //! This crate gives geometry only. It has no shape database, no design code check and no
 //! units. The results are not a design: the user is responsible for their use.
