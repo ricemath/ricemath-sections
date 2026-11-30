@@ -93,18 +93,10 @@ fn hollow_rectangle_is_the_outer_rectangle_minus_the_inner_rectangle() {
         within(hollow.area, outer.area - inner.area, outer.area, 64.0);
         within(hollow.ixx, outer.ixx - inner.ixx, outer.ixx, 64.0);
         within(hollow.iyy, outer.iyy - inner.iyy, outer.iyy, 64.0);
-        within(
-            hollow.zpx.unwrap(),
-            outer.zpx.unwrap() - inner.zpx.unwrap(),
-            outer.zpx.unwrap(),
-            64.0,
-        );
-        within(
-            hollow.zpy.unwrap(),
-            outer.zpy.unwrap() - inner.zpy.unwrap(),
-            outer.zpy.unwrap(),
-            64.0,
-        );
+        let (hzx, ozx, izx) = (hollow.zpx.unwrap(), outer.zpx.unwrap(), inner.zpx.unwrap());
+        let (hzy, ozy, izy) = (hollow.zpy.unwrap(), outer.zpy.unwrap(), inner.zpy.unwrap());
+        within(hzx, ozx - izx, ozx, 64.0);
+        within(hzy, ozy - izy, ozy, 64.0);
     }
 }
 
@@ -113,53 +105,49 @@ fn an_ellipse_of_equal_axes_matches_the_circle() {
     for d in [1.0_f64, 0.37, 2.5, 1.0e-3, 1.0e3] {
         let e = Ellipse::new(d, d).unwrap().section().unwrap();
         let c = Circle::new(d).unwrap().section().unwrap();
-        let k = 8.0;
-        within(e.area, c.area, c.area, k);
-        within(e.cx, c.cx, c.cx, k);
-        within(e.cy, c.cy, c.cy, k);
-        within(e.ixx, c.ixx, c.ixx, k);
-        within(e.iyy, c.iyy, c.iyy, k);
-        within(e.ixy, c.ixy, c.ixy, k);
-        within(e.polar, c.polar, c.polar, k);
-        within(e.i1, c.i1, c.i1, k);
-        within(e.i2, c.i2, c.i2, k);
-        within(e.theta, c.theta, c.theta, k);
-        within(e.rx, c.rx, c.rx, k);
-        within(e.ry, c.ry, c.ry, k);
-        within(e.r1, c.r1, c.r1, k);
-        within(e.r2, c.r2, c.r2, k);
-        within(e.c_left, c.c_left, c.c_left, k);
-        within(e.c_right, c.c_right, c.c_right, k);
-        within(e.c_bottom, c.c_bottom, c.c_bottom, k);
-        within(e.c_top, c.c_top, c.c_top, k);
-        within(e.zx_bottom, c.zx_bottom, c.zx_bottom, k);
-        within(e.zx_top, c.zx_top, c.zx_top, k);
-        within(e.zy_left, c.zy_left, c.zy_left, k);
-        within(e.zy_right, c.zy_right, c.zy_right, k);
-        within(e.zpx.unwrap(), c.zpx.unwrap(), c.zpx.unwrap(), k);
-        within(e.zpy.unwrap(), c.zpy.unwrap(), c.zpy.unwrap(), k);
+        let pairs = [
+            (e.area, c.area),
+            (e.cx, c.cx),
+            (e.cy, c.cy),
+            (e.ixx, c.ixx),
+            (e.iyy, c.iyy),
+            (e.ixy, c.ixy),
+            (e.polar, c.polar),
+            (e.i1, c.i1),
+            (e.i2, c.i2),
+            (e.theta, c.theta),
+            (e.rx, c.rx),
+            (e.ry, c.ry),
+            (e.r1, c.r1),
+            (e.r2, c.r2),
+            (e.c_left, c.c_left),
+            (e.c_right, c.c_right),
+            (e.c_bottom, c.c_bottom),
+            (e.c_top, c.c_top),
+            (e.zx_bottom, c.zx_bottom),
+            (e.zx_top, c.zx_top),
+            (e.zy_left, c.zy_left),
+            (e.zy_right, c.zy_right),
+            (e.zpx.unwrap(), c.zpx.unwrap()),
+            (e.zpy.unwrap(), c.zpy.unwrap()),
+        ];
+        for (got, want) in pairs {
+            within(got, want, want, 8.0);
+        }
     }
 }
 
 #[test]
 fn a_round_hollow_ellipse_matches_the_hollow_circle() {
-    for (d, t) in [
-        (1.0_f64, 0.1),
-        (2.0, 0.75),
-        (0.3, 0.01),
-        (10.0, 1.0e-4),
-        (4.0, 1.5),
-    ] {
-        let e = HollowEllipse::new(d, d, d - 2.0 * t, d - 2.0 * t)
-            .unwrap()
-            .section()
-            .unwrap();
+    // Keep `t` large enough that `d - 2 t` still carries the bits of `t`.
+    for (d, t) in [(1.0_f64, 0.1), (2.0, 0.75), (0.3, 0.01), (10.0, 0.5), (4.0, 1.5), (100.0, 1.0)]
+    {
+        let e = HollowEllipse::new(d, d, d - 2.0 * t, d - 2.0 * t).unwrap().section().unwrap();
         let c = HollowCircle::new(d, t).unwrap().section().unwrap();
-        let k = 64.0;
-        within(e.area, c.area, c.area, k);
-        within(e.ixx, c.ixx, c.ixx, k);
-        within(e.iyy, c.iyy, c.iyy, k);
-        within(e.zpx.unwrap(), c.zpx.unwrap(), c.zpx.unwrap(), k);
-        within(e.zpy.unwrap(), c.zpy.unwrap(), c.zpy.unwrap(), k);
+        within(e.area, c.area, c.area, 64.0);
+        within(e.ixx, c.ixx, c.ixx, 64.0);
+        within(e.iyy, c.iyy, c.iyy, 64.0);
+        within(e.zpx.unwrap(), c.zpx.unwrap(), c.zpx.unwrap(), 64.0);
+        within(e.zpy.unwrap(), c.zpy.unwrap(), c.zpy.unwrap(), 64.0);
     }
 }
