@@ -2,7 +2,7 @@
 name: Semicircle
 kind: struct
 module: circular
-status: planned
+status: implemented
 row: CIRCULAR-SECTOR-AND-SEMICIRCLE
 signature: "pub struct Semicircle<T>"
 methods:
