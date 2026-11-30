@@ -2,7 +2,7 @@
 name: Composite
 kind: struct
 module: composite
-status: planned
+status: implemented
 row: COMPOSITE-SECTION-ACCUMULATOR
 signature: "pub struct Composite<T>"
 methods:
