@@ -7,13 +7,17 @@ fn circle<T: Float>() -> common::Report {
     common::replay_torsion::<T, _>("torsion_circle", |p| torsion_circle(p[0]))
 }
 fn hollow_circle<T: Float>() -> common::Report {
-    common::replay_torsion::<T, _>("torsion_hollow_circle", |p| torsion_hollow_circle(p[0], p[1]))
+    common::replay_torsion::<T, _>("torsion_hollow_circle", |p| {
+        torsion_hollow_circle(p[0], p[1])
+    })
 }
 fn ellipse<T: Float>() -> common::Report {
     common::replay_torsion::<T, _>("torsion_ellipse", |p| torsion_ellipse(p[0], p[1]))
 }
 fn equilateral_triangle<T: Float>() -> common::Report {
-    common::replay_torsion::<T, _>("torsion_equilateral_triangle", |p| torsion_equilateral_triangle(p[0]))
+    common::replay_torsion::<T, _>("torsion_equilateral_triangle", |p| {
+        torsion_equilateral_triangle(p[0])
+    })
 }
 fn rectangle<T: Float>() -> common::Report {
     common::replay_torsion::<T, _>("torsion_rectangle", |p| torsion_rectangle(p[0], p[1]))
@@ -44,7 +48,14 @@ macro_rules! replay_tests {
     };
 }
 replay_tests!(circle, circle_f64, circle_f32, 15, 6, 8);
-replay_tests!(hollow_circle, hollow_circle_f64, hollow_circle_f32, 20, 11, 13);
+replay_tests!(
+    hollow_circle,
+    hollow_circle_f64,
+    hollow_circle_f32,
+    20,
+    11,
+    13
+);
 replay_tests!(ellipse, ellipse_f64, ellipse_f32, 19, 10, 12);
 replay_tests!(equilateral_triangle, triangle_f64, triangle_f32, 15, 6, 8);
 replay_tests!(rectangle, rectangle_f64, rectangle_f32, 23, 10, 12);
@@ -52,18 +63,31 @@ replay_tests!(thin_wall_closed, closed_f64, closed_f32, 11, 7, 7);
 replay_tests!(thin_wall_open_approx, open_f64, open_f32, 7, 4, 4);
 
 fn close<T: Float>(actual: T, expected: T, eps: f64) {
-    assert!((actual - expected).abs() <= T::from_f64(eps) * T::EPSILON * expected.abs(),
-        "actual {actual}, expected {expected}");
+    assert!(
+        (actual - expected).abs() <= T::from_f64(eps) * T::EPSILON * expected.abs(),
+        "actual {actual}, expected {expected}"
+    );
 }
 
 fn solid_properties<T: Float>() {
     for size in [0.37, 1.0, 12.5] {
         let d = T::from_f64(size);
         let t = d / T::from_f64(10.0);
-        close(torsion_circle(d).unwrap(), Circle::new(d).unwrap().section().unwrap().polar, 8.0);
-        close(torsion_hollow_circle(d, t).unwrap(),
-            HollowCircle::new(d, t).unwrap().section().unwrap().polar, 8.0);
-        close(torsion_ellipse(d, d).unwrap(), torsion_circle(d).unwrap(), 8.0);
+        close(
+            torsion_circle(d).unwrap(),
+            Circle::new(d).unwrap().section().unwrap().polar,
+            8.0,
+        );
+        close(
+            torsion_hollow_circle(d, t).unwrap(),
+            HollowCircle::new(d, t).unwrap().section().unwrap().polar,
+            8.0,
+        );
+        close(
+            torsion_ellipse(d, d).unwrap(),
+            torsion_circle(d).unwrap(),
+            8.0,
+        );
         let triangle = torsion_equilateral_triangle(d).unwrap();
         let polar = T::from_f64(3.0).sqrt() * (d * d) * (d * d) / T::from_f64(48.0);
         assert!(triangle < polar);
@@ -90,20 +114,35 @@ fn thin_wall_properties<T: Float>() {
         let area = T::PI * r * r;
         let closed = torsion_thin_wall_closed(area, &[[length, t]]).unwrap();
         close(closed, T::TWO * T::PI * r * r * r * t, 8.0);
-        close(torsion_thin_wall_closed(area, &[[length / T::TWO, t]; 2]).unwrap(), closed, 8.0);
+        close(
+            torsion_thin_wall_closed(area, &[[length / T::TWO, t]; 2]).unwrap(),
+            closed,
+            8.0,
+        );
         let open = torsion_thin_wall_open_approx(&[[length, t]]).unwrap();
         close(open, length * t * t * t / T::from_f64(3.0), 4.0);
         let other = [r, t * T::TWO];
-        close(torsion_thin_wall_open_approx(&[[length, t], other]).unwrap(),
-            open + torsion_thin_wall_open_approx(&[other]).unwrap(), 4.0);
+        close(
+            torsion_thin_wall_open_approx(&[[length, t], other]).unwrap(),
+            open + torsion_thin_wall_open_approx(&[other]).unwrap(),
+            4.0,
+        );
     }
 }
 
 #[test]
-fn solid_properties_f64() { solid_properties::<f64>(); }
+fn solid_properties_f64() {
+    solid_properties::<f64>();
+}
 #[test]
-fn solid_properties_f32() { solid_properties::<f32>(); }
+fn solid_properties_f32() {
+    solid_properties::<f32>();
+}
 #[test]
-fn thin_wall_properties_f64() { thin_wall_properties::<f64>(); }
+fn thin_wall_properties_f64() {
+    thin_wall_properties::<f64>();
+}
 #[test]
-fn thin_wall_properties_f32() { thin_wall_properties::<f32>(); }
+fn thin_wall_properties_f32() {
+    thin_wall_properties::<f32>();
+}

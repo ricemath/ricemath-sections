@@ -2,7 +2,7 @@
 name: torsion_rectangle
 kind: fn
 module: torsion
-status: planned
+status: implemented
 row: TORSION-CONSTANTS-CLOSED-FORMS-AND-SERIES
 signature: "pub fn torsion_rectangle<T: Float>(width: T, height: T) -> Result<T, Error>"
 summary: "Torsion constant of a solid rectangle by its exact series."
