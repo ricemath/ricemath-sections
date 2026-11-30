@@ -28,27 +28,22 @@ fn counts(report: &common::Report) -> (usize, usize) {
 fn triangle_replays_the_f64_fixtures() {
     assert_eq!(counts(&triangle::<f64>()), (27, 12));
 }
-
 #[test]
 fn triangle_replays_the_f32_fixtures() {
     assert_eq!(counts(&triangle::<f32>()), (27, 14));
 }
-
 #[test]
 fn trapezoid_replays_the_f64_fixtures() {
     assert_eq!(counts(&trapezoid::<f64>()), (26, 14));
 }
-
 #[test]
 fn trapezoid_replays_the_f32_fixtures() {
     assert_eq!(counts(&trapezoid::<f32>()), (26, 16));
 }
-
 #[test]
 fn regular_polygon_replays_the_f64_fixtures() {
     assert_eq!(counts(&regular_polygon::<f64>()), (21, 8));
 }
-
 #[test]
 fn regular_polygon_replays_the_f32_fixtures() {
     assert_eq!(counts(&regular_polygon::<f32>()), (21, 10));
@@ -96,7 +91,8 @@ fn a_triangle_and_its_mirror_image_share_area_and_moments() {
 
 fn equal_trapezoid_matches_rectangle<T: Float>(b: T, h: T) {
     let trap = Trapezoid::new(b, b, h).unwrap();
-    assert_eq!((trap.bottom_width(), trap.top_width(), trap.height()), (b, b, h));
+    assert_eq!(trap.bottom_width(), b);
+    assert_eq!((trap.top_width(), trap.height()), (b, h));
     let t = trap.section().unwrap();
     let r = Rectangle::new(b, h).unwrap().section().unwrap();
     let (px, py) = (t.zpx.unwrap(), t.zpy.unwrap());
