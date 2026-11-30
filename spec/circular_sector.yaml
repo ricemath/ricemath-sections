@@ -1,0 +1,29 @@
+# Spec of one public item; checked by tools/check_specs.py.
+name: CircularSector
+kind: struct
+module: circular
+status: planned
+row: CIRCULAR-SECTOR-AND-SEMICIRCLE
+signature: "pub struct CircularSector<T>"
+methods:
+  - "pub fn new(radius: T, half_angle: T) -> Result<Self, Error>"
+summary: "A circular sector, symmetric about the vertical line through its centre, open upward."
+fixture: "circular_sector"
+frame: "centre at the origin, arc from pi/2 - alpha to pi/2 + alpha, then moved so that the bounding box starts at the origin; x half width R if alpha >= pi/2 else R sin alpha; y from min(0, R cos alpha) to R"
+formulas: "a = half_angle, s = sin(a), s2 = sin(2 a): A = a R^2; first moment about the centre q = 2 R^3 s/3; yb = q/A (the centroid above the centre); ixx_o = R^4/8 (2 a + s2); ixx = ixx_o - A yb^2; iyy = R^4/8 g(2 a) with g(x) = x - sin(x): for x < 1 the series g = x^3/6 (1 - x^2/20 (1 - x^2/42 (1 - x^2/72 (...)))) with the factors 1/((2n)(2n + 1)), n = 2 to 9, in Horner form from n = 9 (the direct form cancels); else g = x - sin(x). cy = yb - min(0, R cos(a))"
+plastic: "zpy = 4 R^3 sin^2(a/2)/3 (the axis of symmetry is the equal-area line); zpx = None"
+citations:
+  - source: "Textbook mechanics of materials: closed forms of the area, centroid and second moments of plane shapes (for example Gere and Goodno, Mechanics of Materials; Pilkey, Formulas for Stress, Strain, and Structural Matrices)"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits from the closed form, tests/fixtures/sections.tsv and the _f32 file, rows circular_sector; the checks of the fixture header"
+    test: tests/circular.rs
+  - route: S
+    what: "a second mpmath calculation without the closed form (polygon sums of the outline, boundary quadrature, the stress function, a different series order or exact rationals); the generator fails when it differs from route O by more than 1e-40"
+    test: tests/circular.rs
+  - route: P
+    what: "the replay properties of tests/common/mod.rs (internal relations of the result, the scale check with all lengths times 2, the error rows); and in the test file of the row: CircularSector(r, pi/2) gives area, ixx, iyy, cy and zpy of Semicircle(2 r), each within 64 eps of its value"
+    test: tests/circular.rs
+types: [f32, f64]

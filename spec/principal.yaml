@@ -1,0 +1,27 @@
+# Spec of one public item; checked by tools/check_specs.py.
+name: principal
+kind: fn
+module: transform
+status: implemented
+row: seed
+signature: "pub fn principal<T: Float>(m: Moments<T>) -> Principal<T>"
+summary: "The principal moments and the angle of the first principal axis."
+fixture: "all"
+frame: "-"
+formulas: "r = hypot((ixx-iyy)/2, ixy); i1 = (ixx+iyy)/2 + r; i2 = (ixx+iyy)/2 - r; theta = atan2(-2 ixy, ixx - iyy)/2 in (-pi/2, pi/2]; ixy = 0: exact max/min, theta 0 or pi/2"
+plastic: "-"
+citations:
+  - source: "Textbook mechanics of materials: closed forms of the area, centroid and second moments of plane shapes (for example Gere and Goodno, Mechanics of Materials; Pilkey, Formulas for Stress, Strain, and Structural Matrices)"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "every value row of tests/fixtures/sections.tsv and the _f32 file: the principal moments and angle of each shape test come from this function through crate::section::finish"
+    test: tests/basic.rs
+  - route: S
+    what: "the route S values of the fixtures (independent polygon sums and boundary quadrature) agree with route O to 1e-40"
+    test: tests/basic.rs
+  - route: P
+    what: "unit tests in src/transform.rs: invariants under rotation (ixx + iyy, i1, i2), rotation by theta gives ixy = 0, the parallel-axis rule"
+    test: src/transform.rs
+types: [f32, f64]

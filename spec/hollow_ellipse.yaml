@@ -1,0 +1,29 @@
+# Spec of one public item; checked by tools/check_specs.py.
+name: HollowEllipse
+kind: struct
+module: hollow_box_ellipse
+status: planned
+row: HOLLOW-RECTANGLE-ELLIPSE-AND-HOLLOW-ELLIPSE
+signature: "pub struct HollowEllipse<T>"
+methods:
+  - "pub fn new(width: T, height: T, inner_width: T, inner_height: T) -> Result<Self, Error>"
+summary: "An ellipse minus a concentric inner ellipse."
+fixture: "hollow_ellipse"
+frame: "[0, width] x [0, height]"
+formulas: "da = a - ai, db = b - bi (exact); A = pi (a db + bi da); ixx = pi/4 (a db (b^2 + b bi + bi^2) + bi^3 da); iyy = pi/4 (b da (a^2 + a ai + ai^2) + ai^3 db)"
+plastic: "zpx = 4/3 (a db (b + bi) + bi^2 da); zpy = 4/3 (b da (a + ai) + ai^2 db)"
+citations:
+  - source: "Textbook mechanics of materials: closed forms of the area, centroid and second moments of plane shapes (for example Gere and Goodno, Mechanics of Materials; Pilkey, Formulas for Stress, Strain, and Structural Matrices)"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits from the closed form, tests/fixtures/sections.tsv and the _f32 file, rows hollow_ellipse; the checks of the fixture header"
+    test: tests/hollow_box_ellipse.rs
+  - route: S
+    what: "a second mpmath calculation without the closed form (polygon sums of the outline, boundary quadrature, the stress function, a different series order or exact rationals); the generator fails when it differs from route O by more than 1e-40"
+    test: tests/hollow_box_ellipse.rs
+  - route: P
+    what: "the replay properties of tests/common/mod.rs (internal relations of the result, the scale check with all lengths times 2, the error rows); and in the test file of the row: HollowEllipse(d, d, d - 2t, d - 2t) gives area, ixx, iyy, zpx and zpy of HollowCircle(d, t), each within 64 eps of its value"
+    test: tests/hollow_box_ellipse.rs
+types: [f32, f64]

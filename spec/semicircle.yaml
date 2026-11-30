@@ -1,0 +1,29 @@
+# Spec of one public item; checked by tools/check_specs.py.
+name: Semicircle
+kind: struct
+module: circular
+status: planned
+row: CIRCULAR-SECTOR-AND-SEMICIRCLE
+signature: "pub struct Semicircle<T>"
+methods:
+  - "pub fn new(diameter: T) -> Result<Self, Error>"
+summary: "A semicircle with its flat side down."
+fixture: "semicircle"
+frame: "[0, d] x [0, d/2]"
+formulas: "R = d/2; A = pi R^2/2; cy = 4 R/(3 pi); ixx = (pi/8 - 8/(9 pi)) R^4; iyy = pi R^4/8"
+plastic: "zpy = 2 R^3/3; zpx = None"
+citations:
+  - source: "Textbook mechanics of materials: closed forms of the area, centroid and second moments of plane shapes (for example Gere and Goodno, Mechanics of Materials; Pilkey, Formulas for Stress, Strain, and Structural Matrices)"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits from the closed form, tests/fixtures/sections.tsv and the _f32 file, rows semicircle; the checks of the fixture header"
+    test: tests/circular.rs
+  - route: S
+    what: "a second mpmath calculation without the closed form (polygon sums of the outline, boundary quadrature, the stress function, a different series order or exact rationals); the generator fails when it differs from route O by more than 1e-40"
+    test: tests/circular.rs
+  - route: P
+    what: "the replay properties of tests/common/mod.rs (internal relations of the result, the scale check with all lengths times 2, the error rows); and in the test file of the row: two semicircles make a circle: area and iyy are half of those of Circle(d), and 2 (ixx + area cy^2) is ixx of Circle(d), within 16 eps"
+    test: tests/circular.rs
+types: [f32, f64]

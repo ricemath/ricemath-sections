@@ -1,0 +1,27 @@
+# Spec of one public item; checked by tools/check_specs.py.
+name: polygon_plastic
+kind: fn
+module: plastic
+status: planned
+row: POLYGON-PLASTIC-MODULUS-AND-NEUTRAL-AXES
+signature: "pub fn polygon_plastic<T: Float>(vertices: &[[T; 2]]) -> Result<Plastic<T>, Error>"
+summary: "The equal-area lines and the plastic moduli of a simple polygon."
+fixture: "polygon_plastic"
+frame: "the frame of the caller"
+formulas: "local origin v0 (the first vertex); counterclockwise order (reverse a clockwise polygon). For a line y = c: the area below it is the sum over the edges of the integral of x dy over the part of the edge with y <= c, (xa + xb)(yb - ya)/2; the first moment of that part about the line is the sum of (yb - ya)(2 xa ua + xa ub + xb ua + 2 xb ub)/6 with u = c - y; an edge that crosses the line is cut at x = xa + (xb - xa)(c - ya)/(yb - ya). y_pna: bisection on [y_min, y_max] for area below = area/2 until the midpoint is one end of the bracket; the result is the upper end. zpx = first moment below + first moment above (the same sums on the polygon mirrored in y, at -c). x_pna and zpy: the same with x and y exchanged (and the order reversed)"
+plastic: "this item"
+citations:
+  - source: "Green's theorem in the plane, applied to the area integrals of x^p y^q over a polygon (textbook calculus)"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits from the closed form, tests/fixtures/plastic.tsv and the _f32 file, rows polygon_plastic; the checks of the fixture header"
+    test: tests/plastic.rs
+  - route: S
+    what: "a second mpmath calculation without the closed form (polygon sums of the outline, boundary quadrature, the stress function, a different series order or exact rationals); the generator fails when it differs from route O by more than 1e-40"
+    test: tests/plastic.rs
+  - route: P
+    what: "the replay properties of tests/common/mod.rs (internal relations of the result, the scale check with all lengths times 2, the error rows); and in the test file of the row: the outline of Rectangle(b, h) gives zpx = b h^2/4, zpy = h b^2/4, x_pna = b/2, y_pna = h/2 (the values of Rectangle); the reverse vertex order gives the same result; the part of the polygon below y_pna has half of the area of crate::polygon::polygon within k eps"
+    test: tests/plastic.rs
+types: [f32, f64]

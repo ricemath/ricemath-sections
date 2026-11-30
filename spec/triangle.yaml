@@ -1,0 +1,29 @@
+# Spec of one public item; checked by tools/check_specs.py.
+name: Triangle
+kind: struct
+module: straight
+status: planned
+row: TRIANGLE-TRAPEZOID-AND-REGULAR-POLYGON
+signature: "pub struct Triangle<T>"
+methods:
+  - "pub fn new(base: T, height: T, apex_offset: T) -> Result<Self, Error>"
+summary: "A triangle with a horizontal base and an apex at a given offset."
+fixture: "triangle"
+frame: "vertices (0, 0), (base, 0), (apex_offset, height), moved in x by -min(0, apex_offset)"
+formulas: "A = b h/2; cx = (b + a)/3 (before the move); cy = h/3; ixx = b h^3/36; iyy = b h (b^2 - a b + a^2)/36; ixy = b h^2 (2a - b)/72"
+plastic: "zpx = b h^2 (2 - sqrt 2)/6 (the equal-area line is at h/sqrt 2 below the apex); zpy = None"
+citations:
+  - source: "Textbook mechanics of materials: closed forms of the area, centroid and second moments of plane shapes (for example Gere and Goodno, Mechanics of Materials; Pilkey, Formulas for Stress, Strain, and Structural Matrices)"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits from the closed form, tests/fixtures/sections.tsv and the _f32 file, rows triangle; the checks of the fixture header"
+    test: tests/straight.rs
+  - route: S
+    what: "a second mpmath calculation without the closed form (polygon sums of the outline, boundary quadrature, the stress function, a different series order or exact rationals); the generator fails when it differs from route O by more than 1e-40"
+    test: tests/straight.rs
+  - route: P
+    what: "the replay properties of tests/common/mod.rs (internal relations of the result, the scale check with all lengths times 2, the error rows); and in the test file of the row: Triangle(b, h, a) and its mirror image Triangle(b, h, b - a) have the same area, ixx and iyy and the opposite ixy, within 16 eps of polar"
+    test: tests/straight.rs
+types: [f32, f64]
