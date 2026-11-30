@@ -1,27 +1,25 @@
 //! Weighted sum of turned and moved parts, with no allocation.
 //!
-//! A part is turned by `angle` (counterclockwise) about the origin of its own frame, then
-//! moved by `(dx, dy)`. The weight is 1 for a solid part, -1 for a hole, and a modular ratio
-//! for a part of another material. One pass about the centroid of the first part (the local
-//! origin): `S0 = sum w A`, `S1 = sum w A p`, `S2 = sum (w I_turned + w A p p^T)`, where
-//! `I_turned` is [`rotate`]`(I, -angle)` and `p` is the turned centroid relative to the local
-//! origin. The centroidal moments are `S2 - S0 c c^T`. The bounding box is the axis-aligned
-//! box of the turned bounding boxes of the parts with `weight > 0`. `zpx` and `zpy` are
-//! `None`. The frame of the result is the frame of the caller.
+//! A part is turned by `angle` about the origin of its own frame, then moved by `(dx, dy)`.
+//! Weight `1` is solid, `-1` is a hole, and any other finite weight is a modular ratio.
+//! One pass about the centroid of the first part (the local origin): `S0 = sum w A`,
+//! `S1 = sum w A p`, `S2 = sum (w I_turned + w A p p^T)` with
+//! `I_turned =` [`crate::transform::rotate`]`(I, -angle)`. Centroidal moments are
+//! `S2 - S0 c c^T`. The bounding box is the turned boxes of the parts with `weight > 0`.
+//! The result uses the caller's frame. `zpx` and `zpy` are `None`.
 //!
-//! Source: textbook closed forms of the parallel-axis rule; no source text was read
-//! (`read: none`).
+//! Source: textbook closed forms; no source text was read (`read: none`).
 
 use crate::float::Float;
 use crate::input::{Error, check_finite};
 use crate::section::{Local, Section, finish};
 use crate::transform::{Moments, rotate};
 
-/// Accumulator of weighted, turned and moved parts, in the frame of the caller.
+/// Accumulator of weighted parts in the caller's frame. It allocates nothing.
 ///
-/// It holds the part count, the local origin, six sums and the bounding box, and allocates
-/// nothing. The local origin is the centroid of the first part after its turn and move.
-/// [`section`](Self::section) returns `zpx` and `zpy` as `None`.
+/// It holds the part count, the local origin (the centroid of the first part after its turn
+/// and move), the sums `S0`, `S1` and `S2`, and the bounding box. [`Self::section`] returns
+/// `zpx` and `zpy` as `None`.
 ///
 /// # Example
 ///
@@ -52,12 +50,11 @@ pub struct Composite<T> {
 }
 
 impl<T: Float> Composite<T> {
-    /// An empty accumulator. The frame is the frame of the caller; every sum is 0.
+    /// An empty accumulator in the caller's frame. Every sum is 0.
     ///
     /// # Errors
     ///
-    /// [`section`](Self::section) returns [`Error::ZeroArea`] until [`add`](Self::add) accepts
-    /// a part. `new` itself does not fail.
+    /// Does not fail. [`Self::section`] returns [`Error::ZeroArea`] until a part is accepted.
     ///
     /// # Example
     ///
@@ -77,7 +74,7 @@ impl<T: Float> Composite<T> {
             sxx: T::ZERO,
             syy: T::ZERO,
             sxy: T::ZERO,
-            // Inverted until the first part with weight > 0, so that corner replaces it.
+            // Inverted until the first part with weight > 0, so the first corner replaces it.
             x_min: T::MAX,
             x_max: -T::MAX,
             y_min: T::MAX,
@@ -85,19 +82,17 @@ impl<T: Float> Composite<T> {
         }
     }
 
-    /// Turns `part` by `angle` about the origin of its own frame, moves it by `(dx, dy)`, and
-    /// adds it with `weight`.
+    /// Turns `part` by `angle` about its own origin, moves it by `(dx, dy)` and adds `weight`.
     ///
-    /// The moments added in the fixed frame are [`rotate`]`(I, -angle)`. The parallel-axis
-    /// terms use the turned centroid relative to the local origin. A part with `weight > 0`
-    /// extends the bounding box by its four turned corners,
+    /// Moments in the fixed frame are [`crate::transform::rotate`]`(I, -angle)`, then the
+    /// parallel-axis terms about the local origin. A part with `weight > 0` extends the
+    /// bounding box by the four corners of
     /// `[cx - c_left, cx + c_right] x [cy - c_bottom, cy + c_top]`.
     ///
     /// # Errors
     ///
-    /// [`Error::InvalidInput`] named `"dx"`, `"dy"` or `"angle"` when that value is not
-    /// finite, then named `"weight"` when the weight is not finite or is 0. A refused part
-    /// changes nothing.
+    /// [`Error::InvalidInput`] for a non-finite `"dx"`, `"dy"` or `"angle"`, then for a
+    /// `"weight"` that is not finite or is 0. A refused part changes nothing.
     ///
     /// # Example
     ///
@@ -106,10 +101,8 @@ impl<T: Float> Composite<T> {
     /// use ricemath_sections::{Error, Rectangle, Shape};
     /// let part = Rectangle::new(1.0_f64, 1.0)?.section()?;
     /// let mut c = Composite::new();
-    /// assert!(matches!(
-    ///     c.add(&part, 0.0, 0.0, 0.0, 0.0),
-    ///     Err(Error::InvalidInput { name: "weight", .. })
-    /// ));
+    /// let bad = c.add(&part, 0.0, 0.0, 0.0, 0.0);
+    /// assert!(matches!(bad, Err(Error::InvalidInput { name: "weight", .. })));
     /// c.add(&part, 4.0, 0.0, 0.0, 1.0)?;
     /// assert_eq!(c.section()?.cx, 4.5);
     /// # Ok::<(), Error>(())
@@ -170,16 +163,15 @@ impl<T: Float> Composite<T> {
         Ok(())
     }
 
-    /// The summed section in the frame of the caller.
+    /// Summed section in the caller's frame: centroid `S1 / S0`, moments `S2 - S0 c c^T`.
     ///
-    /// The centroid relative to the local origin is `S1 / S0`, and the centroidal moments are
-    /// `S2 - S0 c c^T`. `zpx` and `zpy` are `None` (no closed form for a general composite).
+    /// `zpx` and `zpy` are `None`.
     ///
     /// # Errors
     ///
-    /// [`Error::ZeroArea`] when no part was added, or the weighted area is not greater than 0.
-    /// [`Error::OutOfRange`] when a result is not finite, a positive result is below the
-    /// smallest normal value, or the centroid lies outside the bounding box.
+    /// [`Error::ZeroArea`] when there is no part, or the weighted area is not greater than 0.
+    /// [`Error::OutOfRange`] when a result is not finite, a positive result underflows, or the
+    /// centroid lies outside the bounding box.
     ///
     /// # Example
     ///
@@ -192,8 +184,7 @@ impl<T: Float> Composite<T> {
     /// c.add(&outer, 0.0, 0.0, 0.0, 1.0)?;
     /// c.add(&hole, 0.5, 0.5, 0.0, -1.0)?;
     /// let s = c.section()?;
-    /// assert_eq!(s.area, 3.0);
-    /// assert_eq!((s.zpx, s.zpy), (None, None));
+    /// assert_eq!((s.area, s.zpx), (3.0, None));
     /// # Ok::<(), ricemath_sections::Error>(())
     /// ```
     pub fn section(&self) -> Result<Section<T>, Error> {
@@ -221,23 +212,15 @@ impl<T: Float> Composite<T> {
     }
 
     fn cover(&mut self, x: T, y: T) {
-        if x < self.x_min {
-            self.x_min = x;
-        }
-        if x > self.x_max {
-            self.x_max = x;
-        }
-        if y < self.y_min {
-            self.y_min = y;
-        }
-        if y > self.y_max {
-            self.y_max = y;
-        }
+        self.x_min = if x < self.x_min { x } else { self.x_min };
+        self.x_max = if x > self.x_max { x } else { self.x_max };
+        self.y_min = if y < self.y_min { y } else { self.y_min };
+        self.y_max = if y > self.y_max { y } else { self.y_max };
     }
 }
 
-/// The same value as [`Composite::new`]: an empty accumulator in the frame of the caller,
-/// with every sum 0. [`Composite::section`] returns [`Error::ZeroArea`].
+/// Same value as [`Composite::new`]: empty, caller's frame, every sum 0.
+/// [`Composite::section`] returns [`Error::ZeroArea`].
 ///
 /// # Example
 ///
@@ -252,7 +235,7 @@ impl<T: Float> Default for Composite<T> {
     }
 }
 
-/// A point `(u, v)` of the part frame, turned about the origin and then moved by `(dx, dy)`.
+// A point `(u, v)` of the part frame, turned about the origin and then moved by `(dx, dy)`.
 fn placed<T: Float>(dx: T, dy: T, c: T, s: T, u: T, v: T) -> (T, T) {
     (dx + c * u - s * v, dy + s * u + c * v)
 }

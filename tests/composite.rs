@@ -130,7 +130,7 @@ fn a_move_of_every_part_moves_only_the_centroid() {
     assert_eq!(moved.cx, base.cx + 16.0);
     assert_eq!(moved.cy, base.cy - 8.0);
     let mut got = fields(&moved);
-    let mut want = fields(&base);
+    let want = fields(&base);
     got[1] = want[1];
     got[2] = want[2];
     assert_eq!(got, want);
