@@ -1,3 +1,5 @@
+//! Polygon fixture replays and translation, orientation, rotation and rectangle properties.
+
 mod common;
 
 use ricemath_sections::polygon::polygon;
@@ -20,8 +22,15 @@ fn polygon_replays_the_f32_fixtures() {
 }
 
 fn l_vertices<T: Float>() -> [[T; 2]; 6] {
-    [[0.0, 0.0], [3.0, 0.0], [3.0, 0.5], [0.5, 0.5], [0.5, 2.0], [0.0, 2.0]]
-        .map(|p| p.map(T::from_f64))
+    [
+        [0.0, 0.0],
+        [3.0, 0.0],
+        [3.0, 0.5],
+        [0.5, 0.5],
+        [0.5, 2.0],
+        [0.0, 2.0],
+    ]
+    .map(|p| p.map(T::from_f64))
 }
 
 fn close<T: Float>(actual: f64, expected: f64, scale: f64, k: f64) {
@@ -107,8 +116,7 @@ fn rotation_keeps_area_and_principal_moments() {
 }
 
 fn rectangle_outline<T: Float>() {
-    let vertices = [[0.0, 0.0], [3.0, 0.0], [3.0, 1.5], [0.0, 1.5]]
-        .map(|p| p.map(T::from_f64));
+    let vertices = [[0.0, 0.0], [3.0, 0.0], [3.0, 1.5], [0.0, 1.5]].map(|p| p.map(T::from_f64));
     let outline = polygon(&vertices).unwrap();
     let mut rectangle = Rectangle::new(T::from_f64(3.0), T::from_f64(1.5))
         .unwrap()
