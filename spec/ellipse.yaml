@@ -2,7 +2,7 @@
 name: Ellipse
 kind: struct
 module: hollow_box_ellipse
-status: planned
+status: implemented
 row: HOLLOW-RECTANGLE-ELLIPSE-AND-HOLLOW-ELLIPSE
 signature: "pub struct Ellipse<T>"
 methods:
