@@ -60,7 +60,9 @@ fn within_16_eps<T: Float>(y: T, o: T, scale: T) -> bool {
 }
 
 fn triangle_matches_its_mirror<T: Float>(b: T, h: T, a: T) {
-    let s = Triangle::new(b, h, a).unwrap().section().unwrap();
+    let left = Triangle::new(b, h, a).unwrap();
+    assert_eq!((left.base(), left.height(), left.apex_offset()), (b, h, a));
+    let s = left.section().unwrap();
     let m = Triangle::new(b, h, b - a).unwrap().section().unwrap();
     assert!(within_16_eps(s.area, m.area, s.polar));
     assert!(within_16_eps(s.ixx, m.ixx, s.polar));
@@ -93,21 +95,17 @@ fn a_triangle_and_its_mirror_image_share_area_and_moments() {
 }
 
 fn equal_trapezoid_matches_rectangle<T: Float>(b: T, h: T) {
-    let t = Trapezoid::new(b, b, h).unwrap().section().unwrap();
+    let trap = Trapezoid::new(b, b, h).unwrap();
+    assert_eq!((trap.bottom_width(), trap.top_width(), trap.height()), (b, b, h));
+    let t = trap.section().unwrap();
     let r = Rectangle::new(b, h).unwrap().section().unwrap();
+    let (px, py) = (t.zpx.unwrap(), t.zpy.unwrap());
+    let (rx, ry) = (r.zpx.unwrap(), r.zpy.unwrap());
     assert!(within_16_eps(t.area, r.area, r.area));
     assert!(within_16_eps(t.ixx, r.ixx, r.ixx));
     assert!(within_16_eps(t.iyy, r.iyy, r.iyy));
-    assert!(within_16_eps(
-        t.zpx.unwrap(),
-        r.zpx.unwrap(),
-        r.zpx.unwrap()
-    ));
-    assert!(within_16_eps(
-        t.zpy.unwrap(),
-        r.zpy.unwrap(),
-        r.zpy.unwrap()
-    ));
+    assert!(within_16_eps(px, rx, rx));
+    assert!(within_16_eps(py, ry, ry));
 }
 
 #[test]
@@ -127,7 +125,9 @@ fn an_equal_trapezoid_matches_the_rectangle() {
 }
 
 fn square_polygon_matches_the_square<T: Float>(r: T) {
-    let p = RegularPolygon::new(4, r).unwrap().section().unwrap();
+    let poly = RegularPolygon::new(4, r).unwrap();
+    assert_eq!((poly.sides(), poly.circumradius()), (4, r));
+    let p = poly.section().unwrap();
     let side = r * T::TWO.sqrt();
     let q = Rectangle::new(side, side).unwrap().section().unwrap();
     assert!(within_16_eps(p.area, q.area, q.area));
