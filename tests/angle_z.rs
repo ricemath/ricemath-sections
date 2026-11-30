@@ -1,3 +1,5 @@
+//! Fixture replays and symmetry and rectangle-sum properties for angles and Z sections.
+
 mod common;
 
 use ricemath_sections::angle_z::{Angle, ZShape};
@@ -54,7 +56,10 @@ fn z_shape_replays_f32() {
 }
 
 fn close<T: Float>(a: T, b: T, scale: T, eps: f64) {
-    assert!((a - b).abs() <= T::from_f64(eps) * T::EPSILON * scale);
+    assert!(
+        (a - b).abs() <= T::from_f64(eps) * T::EPSILON * scale,
+        "a={a:?}, b={b:?}, scale={scale:?}"
+    );
 }
 
 fn angle_properties<T: Float>() {
@@ -63,7 +68,9 @@ fn angle_properties<T: Float>() {
         let equal = Angle::equal(b, t).unwrap();
         assert_eq!(equal, Angle::new(b, b, t).unwrap());
         assert_eq!((equal.leg_x(), equal.leg_y(), equal.thickness()), (b, b, t));
-        let s = equal.section().unwrap();
+        // Use the first leg for the axis check: an almost solid square has
+        // nearly equal principal moments and an ill-conditioned axis angle.
+        let s = Angle::equal(a, t).unwrap().section().unwrap();
         close(s.ixx, s.iyy, s.ixx, 16.0);
         assert!(s.ixy < T::ZERO);
         close(s.theta, T::PI / T::from_f64(4.0), T::ONE, 16.0);
@@ -75,21 +82,52 @@ fn angle_properties<T: Float>() {
 }
 
 fn z_properties<T: Float>() {
-    for (d, bf, tf, tw) in [(8.0, 3.0, 0.5, 0.25), (0.7, 0.2, 0.001, 0.002),
-        (2.0, 4.0, 0.99, 3.9)] {
-        let (d, bf, tf, tw) = (T::from_f64(d), T::from_f64(bf), T::from_f64(tf), T::from_f64(tw));
+    for (d, bf, tf, tw) in [
+        (8.0, 3.0, 0.5, 0.25),
+        (0.7, 0.2, 0.001, 0.002),
+        (2.0, 4.0, 0.99, 3.9),
+    ] {
+        let (d, bf, tf, tw) = (
+            T::from_f64(d),
+            T::from_f64(bf),
+            T::from_f64(tf),
+            T::from_f64(tw),
+        );
         let z = ZShape::new(d, bf, tf, tw).unwrap();
-        assert_eq!((z.depth(), z.flange_width(), z.flange_thickness(), z.web_thickness()), (d, bf, tf, tw));
+        assert_eq!(
+            (
+                z.depth(),
+                z.flange_width(),
+                z.flange_thickness(),
+                z.web_thickness()
+            ),
+            (d, bf, tf, tw)
+        );
         let s = z.section().unwrap();
         close(s.cy, d * T::HALF, d, 8.0);
         close(s.cx, bf - tw * T::HALF, bf, 8.0);
         assert!(s.ixy > T::ZERO);
-        let mut sum = Moments { ixx: T::ZERO, iyy: T::ZERO, ixy: T::ZERO };
-        for (x, y, w, h) in [(T::ZERO, T::ZERO, bf, tf),
-            (bf - tw, tf, tw, d - T::TWO * tf), (bf - tw, d - tf, bf, tf)] {
+        let mut sum = Moments {
+            ixx: T::ZERO,
+            iyy: T::ZERO,
+            ixy: T::ZERO,
+        };
+        for (x, y, w, h) in [
+            (T::ZERO, T::ZERO, bf, tf),
+            (bf - tw, tf, tw, d - T::TWO * tf),
+            (bf - tw, d - tf, bf, tf),
+        ] {
             let r = Rectangle::new(w, h).unwrap().section().unwrap();
-            let m = shift(Moments { ixx: r.ixx, iyy: r.iyy, ixy: r.ixy },
-                r.area, x + r.cx - s.cx, y + r.cy - s.cy);
+            let m = shift(
+                Moments {
+                    ixx: r.ixx,
+                    iyy: r.iyy,
+                    ixy: r.ixy,
+                },
+                r.area,
+                x + r.cx - s.cx,
+                y + r.cy - s.cy,
+            );
             sum.ixx += m.ixx;
             sum.iyy += m.iyy;
             sum.ixy += m.ixy;
@@ -101,10 +139,18 @@ fn z_properties<T: Float>() {
 }
 
 #[test]
-fn angle_symmetry_f64() { angle_properties::<f64>(); }
+fn angle_symmetry_f64() {
+    angle_properties::<f64>();
+}
 #[test]
-fn angle_symmetry_f32() { angle_properties::<f32>(); }
+fn angle_symmetry_f32() {
+    angle_properties::<f32>();
+}
 #[test]
-fn z_symmetry_and_rectangle_sum_f64() { z_properties::<f64>(); }
+fn z_symmetry_and_rectangle_sum_f64() {
+    z_properties::<f64>();
+}
 #[test]
-fn z_symmetry_and_rectangle_sum_f32() { z_properties::<f32>(); }
+fn z_symmetry_and_rectangle_sum_f32() {
+    z_properties::<f32>();
+}
