@@ -2,7 +2,7 @@
 name: polygon
 kind: fn
 module: polygon
-status: planned
+status: implemented
 row: POLYGON-SECTION-BY-GREENS-THEOREM
 signature: "pub fn polygon<T: Float>(vertices: &[[T; 2]]) -> Result<Section<T>, Error>"
 summary: "Area, centroid and second moments of a simple polygon by Green's theorem."
