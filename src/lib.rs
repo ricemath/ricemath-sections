@@ -34,7 +34,6 @@
 //! # Ok::<(), ricemath_sections::Error>(())
 //! ```
 //!
-//!
 //! This crate gives geometry only. It has no shape database, no design code check and no
 //! units. The results are not a design: the user is responsible for their use.
 //!
@@ -75,9 +74,22 @@ pub use float::Float;
 pub use input::Error;
 pub use section::{Plastic, Section, Shape};
 
-// Root-level re-exports. A function row adds nothing here: the report row of release 0.1
-// adds the re-exports of the items that the other rows wrote.
+// Root-level re-exports of the geometry API.
+pub use angle_z::{Angle, ZShape};
 pub use basic::{Circle, HollowCircle, Rectangle};
+pub use channel_tee::{Channel, Tee};
+pub use circular::{CircularSector, Semicircle};
+pub use composite::Composite;
+pub use hollow_box_ellipse::{Ellipse, HollowEllipse, HollowRectangle};
+pub use i_shape::IShape;
+pub use plastic::polygon_plastic;
+pub use polygon::polygon;
+pub use segment::CircularSegment;
+pub use straight::{RegularPolygon, Trapezoid, Triangle};
+pub use torsion::{
+    torsion_circle, torsion_ellipse, torsion_equilateral_triangle, torsion_hollow_circle,
+    torsion_rectangle, torsion_thin_wall_closed, torsion_thin_wall_open_approx,
+};
 pub use transform::{Moments, Principal, principal, rotate, shift};
 
 /// The crate version, from `Cargo.toml`.
