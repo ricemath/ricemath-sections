@@ -1,55 +1,282 @@
-//! The hollow rectangle (box with sharp corners), the ellipse and the hollow ellipse.
+//! The hollow rectangle, the solid ellipse and the hollow ellipse.
 //!
-//! Status: planned. Row `HOLLOW-RECTANGLE-ELLIPSE-AND-HOLLOW-ELLIPSE` writes this module and its
-//! test file `tests/hollow_box_ellipse.rs`, and sets `status: implemented` in the spec files
-//! named below. Nothing else is in this file yet.
-//!
-//! Items to write (keep each signature exactly; the spec file holds the frame, the formulas,
-//! the plastic moduli and the routes):
-//!
-//! ```text
-//! pub struct HollowRectangle<T>  (private fields; derive Clone, Copy, Debug, PartialEq)
-//! impl<T: Float> HollowRectangle<T> {
-//!     pub fn new(width: T, height: T, thickness: T) -> Result<Self, Error>
-//!     (one accessor for each dimension, named as the parameter: pub fn <name>(&self) -> T)
-//! }
-//! impl<T: Float> Shape<T> for HollowRectangle<T>  (fn section(&self) -> Result<Section<T>, Error>)
-//! pub struct Ellipse<T>  (private fields; derive Clone, Copy, Debug, PartialEq)
-//! impl<T: Float> Ellipse<T> {
-//!     pub fn new(width: T, height: T) -> Result<Self, Error>
-//!     (one accessor for each dimension, named as the parameter: pub fn <name>(&self) -> T)
-//! }
-//! impl<T: Float> Shape<T> for Ellipse<T>  (fn section(&self) -> Result<Section<T>, Error>)
-//! pub struct HollowEllipse<T>  (private fields; derive Clone, Copy, Debug, PartialEq)
-//! impl<T: Float> HollowEllipse<T> {
-//!     pub fn new(width: T, height: T, inner_width: T, inner_height: T) -> Result<Self, Error>
-//!     (one accessor for each dimension, named as the parameter: pub fn <name>(&self) -> T)
-//! }
-//! impl<T: Float> Shape<T> for HollowEllipse<T>  (fn section(&self) -> Result<Section<T>, Error>)
-//! ```
-//!
-//! | Item | Spec | Fixture rows |
-//! |---|---|---|
-//! | `HollowRectangle` | `spec/hollow_rectangle.yaml` | `hollow_rectangle` |
-//! | `Ellipse` | `spec/ellipse.yaml` | `ellipse` |
-//! | `HollowEllipse` | `spec/hollow_ellipse.yaml` | `hollow_ellipse` |
-//!
-//! Input checks (helpers of `crate::input`; design point S4 and the input rules of `PLAN.md`):
-//! Each `new` checks its lengths with `check_length` in parameter order, then the relation.
-//! `HollowRectangle`: `check_wall("thickness", thickness, width)`, then the same with `height`.
-//! `HollowEllipse`: `check_less("inner_width", inner_width, width)`, then
-//! `check_less("inner_height", inner_height, height)`.
-//!
-//! How: `HollowRectangle`: Build the rectangles of the frame as `crate::rects::Rect { x, y, w, h
-//! }`, in the order of the spec field `formulas`, and return
-//! `crate::rects::section_of_rects(&rects)` (design point S8 of `PLAN.md`): it gives every field,
-//! also `zpx` and `zpy`. `Ellipse` and `HollowEllipse`: Compute the area, the centroid, the
-//! centroidal second moments, the bounding box and the plastic moduli with the formulas of the
-//! spec, in the order of operations that the spec gives, and return `crate::section::finish(Local
-//! { .. })` (design points S2, S3 and S5 of `PLAN.md`). Copy the form of `src/basic.rs`.
-//!
-//! The same calculation in Python: `hollow_rectangle`, `ellipse` and `hollow_ellipse` in
-//! `tools/oracle/formulas.py` (read it, do not change it). Keep its order of operations: the
-//! tolerance factor `k` of each fixture row was measured with that order.
-//!
-//! Source: textbook closed forms; no source text was read (`read: none`). See the spec files.
+//! `HollowRectangle` is four axis-aligned rectangles given to [`crate::rects::section_of_rects`]
+//! (design point S8). `Ellipse` and `HollowEllipse` use the closed forms of their specs. The
+//! hollow ellipse uses the factored differences `da = a - ai` and `db = b - bi` (design point
+//! S7), so a thin wall is a sum of positive parts. Source: textbook closed forms (`read: none`).
+
+use crate::float::Float;
+use crate::input::{Error, check_length, check_less, check_wall};
+use crate::rects::{Rect, section_of_rects};
+use crate::section::{Local, Section, Shape, finish};
+
+/// A hollow rectangle with one wall thickness and sharp corners.
+///
+/// Bounding box `[0, width] x [0, height]`; the hole is `[t, b - t] x [t, h - t]`. The
+/// section is the sum of four rectangles, in order: the bottom wall `(0, 0, b, t)`, the top
+/// wall `(0, h - t, b, t)`, the left wall `(0, t, t, h - 2 t)` and the right wall
+/// `(b - t, t, t, h - 2 t)`. There is no difference of powers `b h^3 - bi hi^3`.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct HollowRectangle<T> {
+    width: T,
+    height: T,
+    thickness: T,
+}
+
+impl<T: Float> HollowRectangle<T> {
+    /// A hollow rectangle with checked dimensions.
+    ///
+    /// # Errors
+    ///
+    /// [`Error::InvalidInput`] (name `"width"`, `"height"` or `"thickness"`) when a dimension
+    /// is NaN, infinite or not greater than 0, or when the thickness is not less than half of
+    /// the width or of the height.
+    ///
+    /// # Example
+    ///
+    /// ```
+    /// use ricemath_sections::hollow_box_ellipse::HollowRectangle;
+    /// use ricemath_sections::Shape;
+    /// let s = HollowRectangle::new(4.0_f64, 6.0, 1.0)?.section()?;
+    /// assert_eq!(s.area, 16.0);
+    /// assert_eq!((s.cx, s.cy), (2.0, 3.0));
+    /// # Ok::<(), ricemath_sections::Error>(())
+    /// ```
+    pub fn new(width: T, height: T, thickness: T) -> Result<Self, Error> {
+        check_length("width", width)?;
+        check_length("height", height)?;
+        check_length("thickness", thickness)?;
+        check_wall("thickness", thickness, width)?;
+        check_wall("thickness", thickness, height)?;
+        Ok(Self {
+            width,
+            height,
+            thickness,
+        })
+    }
+
+    /// The outer width (along x).
+    pub fn width(&self) -> T {
+        self.width
+    }
+
+    /// The outer height (along y).
+    pub fn height(&self) -> T {
+        self.height
+    }
+
+    /// The wall thickness.
+    pub fn thickness(&self) -> T {
+        self.thickness
+    }
+}
+
+impl<T: Float> Shape<T> for HollowRectangle<T> {
+    /// The four walls, summed as positive parts about the centroid. `zpx` and `zpy` come from
+    /// the exact equal-area lines of those rectangles.
+    ///
+    /// # Errors
+    ///
+    /// [`Error::OutOfRange`] when a result is not finite or a positive result is below the
+    /// smallest normal value (very large or very small dimensions).
+    fn section(&self) -> Result<Section<T>, Error> {
+        let (b, h, t) = (self.width, self.height, self.thickness);
+        let inner_h = h - T::TWO * t;
+        let rects = [
+            Rect { x: T::ZERO, y: T::ZERO, w: b, h: t },
+            Rect { x: T::ZERO, y: h - t, w: b, h: t },
+            Rect { x: T::ZERO, y: t, w: t, h: inner_h },
+            Rect { x: b - t, y: t, w: t, h: inner_h },
+        ];
+        section_of_rects(&rects)
+    }
+}
+
+/// A solid ellipse given by its full axes.
+///
+/// Bounding box `[0, width] x [0, height]`, centre `(a, b)` with `a = width / 2` and
+/// `b = height / 2`. Area `pi a b`, `ixx = pi a b^3 / 4`, `iyy = pi a^3 b / 4`,
+/// `zpx = 4 a b^2 / 3`, `zpy = 4 a^2 b / 3`.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Ellipse<T> {
+    width: T,
+    height: T,
+}
+
+impl<T: Float> Ellipse<T> {
+    /// An ellipse with checked full axes.
+    ///
+    /// # Errors
+    ///
+    /// [`Error::InvalidInput`] (name `"width"` or `"height"`) when a dimension is NaN,
+    /// infinite or not greater than 0.
+    ///
+    /// # Example
+    ///
+    /// ```
+    /// use ricemath_sections::hollow_box_ellipse::Ellipse;
+    /// use ricemath_sections::Shape;
+    /// let s = Ellipse::new(2.0_f64, 4.0)?.section()?;
+    /// assert!((s.area - 2.0 * core::f64::consts::PI).abs() < 1e-15);
+    /// assert_eq!((s.cx, s.cy), (1.0, 2.0));
+    /// # Ok::<(), ricemath_sections::Error>(())
+    /// ```
+    pub fn new(width: T, height: T) -> Result<Self, Error> {
+        check_length("width", width)?;
+        check_length("height", height)?;
+        Ok(Self { width, height })
+    }
+
+    /// The full axis along x.
+    pub fn width(&self) -> T {
+        self.width
+    }
+
+    /// The full axis along y.
+    pub fn height(&self) -> T {
+        self.height
+    }
+}
+
+impl<T: Float> Shape<T> for Ellipse<T> {
+    /// Area `pi a b`, `ixx = pi a b^3 / 4`, `iyy = pi a^3 b / 4`, `zpx = 4 a b^2 / 3`,
+    /// `zpy = 4 a^2 b / 3`, with `a = width / 2` and `b = height / 2`.
+    ///
+    /// # Errors
+    ///
+    /// [`Error::OutOfRange`] when a result is not finite or a positive result is below the
+    /// smallest normal value (very large or very small dimensions).
+    fn section(&self) -> Result<Section<T>, Error> {
+        let (w, h) = (self.width, self.height);
+        let four = T::from_f64(4.0);
+        let three = T::from_f64(3.0);
+        let (a, b) = (w / T::TWO, h / T::TWO);
+        finish(Local {
+            ox: T::ZERO,
+            oy: T::ZERO,
+            area: T::PI * a * b,
+            cx: a,
+            cy: b,
+            ixx: T::PI * a * b * b * b / four,
+            iyy: T::PI * a * a * a * b / four,
+            ixy: T::ZERO,
+            x_min: T::ZERO,
+            x_max: w,
+            y_min: T::ZERO,
+            y_max: h,
+            zpx: Some(four * a * b * b / three),
+            zpy: Some(four * a * a * b / three),
+        })
+    }
+}
+
+/// An ellipse minus a concentric inner ellipse.
+///
+/// Bounding box `[0, width] x [0, height]`. With `a = width / 2`, `b = height / 2`,
+/// `ai = inner_width / 2`, `bi = inner_height / 2`, `da = a - ai` and `db = b - bi`:
+/// area `pi (a db + bi da)`,
+/// `ixx = pi/4 (a db (b^2 + b bi + bi^2) + bi^3 da)`,
+/// `iyy = pi/4 (b da (a^2 + a ai + ai^2) + ai^3 db)`,
+/// `zpx = 4/3 (a db (b + bi) + bi^2 da)`,
+/// `zpy = 4/3 (b da (a + ai) + ai^2 db)`.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct HollowEllipse<T> {
+    width: T,
+    height: T,
+    inner_width: T,
+    inner_height: T,
+}
+
+impl<T: Float> HollowEllipse<T> {
+    /// A hollow ellipse with checked outer and inner full axes.
+    ///
+    /// # Errors
+    ///
+    /// [`Error::InvalidInput`] (name `"width"`, `"height"`, `"inner_width"` or
+    /// `"inner_height"`) when a dimension is NaN, infinite or not greater than 0, or when an
+    /// inner axis is not less than its outer axis.
+    ///
+    /// # Example
+    ///
+    /// ```
+    /// use ricemath_sections::hollow_box_ellipse::HollowEllipse;
+    /// use ricemath_sections::Shape;
+    /// let s = HollowEllipse::new(4.0_f64, 2.0, 2.0, 1.0)?.section()?;
+    /// assert!((s.area - 1.5 * core::f64::consts::PI).abs() < 1e-14);
+    /// assert_eq!((s.cx, s.cy), (2.0, 1.0));
+    /// # Ok::<(), ricemath_sections::Error>(())
+    /// ```
+    pub fn new(width: T, height: T, inner_width: T, inner_height: T) -> Result<Self, Error> {
+        check_length("width", width)?;
+        check_length("height", height)?;
+        check_length("inner_width", inner_width)?;
+        check_length("inner_height", inner_height)?;
+        check_less("inner_width", inner_width, width)?;
+        check_less("inner_height", inner_height, height)?;
+        Ok(Self {
+            width,
+            height,
+            inner_width,
+            inner_height,
+        })
+    }
+
+    /// The outer full axis along x.
+    pub fn width(&self) -> T {
+        self.width
+    }
+
+    /// The outer full axis along y.
+    pub fn height(&self) -> T {
+        self.height
+    }
+
+    /// The inner full axis along x.
+    pub fn inner_width(&self) -> T {
+        self.inner_width
+    }
+
+    /// The inner full axis along y.
+    pub fn inner_height(&self) -> T {
+        self.inner_height
+    }
+}
+
+impl<T: Float> Shape<T> for HollowEllipse<T> {
+    /// The factored forms (no difference of fourth powers). See the type documentation.
+    ///
+    /// # Errors
+    ///
+    /// [`Error::OutOfRange`] when a result is not finite or a positive result is below the
+    /// smallest normal value (very large or very small dimensions).
+    fn section(&self) -> Result<Section<T>, Error> {
+        let (w, h) = (self.width, self.height);
+        let (wi, hi) = (self.inner_width, self.inner_height);
+        let four = T::from_f64(4.0);
+        let three = T::from_f64(3.0);
+        let (a, b) = (w / T::TWO, h / T::TWO);
+        let (ai, bi) = (wi / T::TWO, hi / T::TWO);
+        let (da, db) = (a - ai, b - bi);
+        let area = T::PI * (a * db + bi * da);
+        let ixx = T::PI / four * (a * db * (b * b + b * bi + bi * bi) + bi * bi * bi * da);
+        let iyy = T::PI / four * (b * da * (a * a + a * ai + ai * ai) + ai * ai * ai * db);
+        let zpx = four / three * (a * db * (b + bi) + bi * bi * da);
+        let zpy = four / three * (b * da * (a + ai) + ai * ai * db);
+        finish(Local {
+            ox: T::ZERO,
+            oy: T::ZERO,
+            area,
+            cx: a,
+            cy: b,
+            ixx,
+            iyy,
+            ixy: T::ZERO,
+            x_min: T::ZERO,
+            x_max: w,
+            y_min: T::ZERO,
+            y_max: h,
+            zpx: Some(zpx),
+            zpy: Some(zpy),
+        })
+    }
+}
