@@ -195,9 +195,7 @@ impl<T: Float> Shape<T> for Trapezoid<T> {
         let m = ((b1 * b1 + b2 * b2) / two).sqrt();
         let yp = h * s / (two * (m + b1));
         let k = (b2 - b1) / h;
-        let g = |y: T| {
-            b1 * (y * y / two - yp * y) + k * (y * y * y / three - yp * y * y / two)
-        };
+        let g = |y: T| b1 * (y * y / two - yp * y) + k * (y * y * y / three - yp * y * y / two);
         let zpx = g(h) - two * g(yp);
         finish(Local {
             ox: T::ZERO,
@@ -302,15 +300,19 @@ impl<T: Float> Shape<T> for RegularPolygon<T> {
                 x_max = x;
                 y_min = y;
                 y_max = y;
-            } else if x < x_min {
-                x_min = x;
-            } else if x > x_max {
-                x_max = x;
-            }
-            if k != 0 && y < y_min {
-                y_min = y;
-            } else if k != 0 && y > y_max {
-                y_max = y;
+            } else {
+                if x < x_min {
+                    x_min = x;
+                }
+                if x > x_max {
+                    x_max = x;
+                }
+                if y < y_min {
+                    y_min = y;
+                }
+                if y > y_max {
+                    y_max = y;
+                }
             }
         }
         let turn = two * T::PI / nn;

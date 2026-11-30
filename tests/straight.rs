@@ -13,9 +13,7 @@ fn triangle<T: Float>() -> common::Report {
 }
 
 fn trapezoid<T: Float>() -> common::Report {
-    common::replay_sections::<T, _>("trapezoid", |p| {
-        Trapezoid::new(p[0], p[1], p[2])?.section()
-    })
+    common::replay_sections::<T, _>("trapezoid", |p| Trapezoid::new(p[0], p[1], p[2])?.section())
 }
 
 fn regular_polygon<T: Float>() -> common::Report {
@@ -110,13 +108,27 @@ fn equal_trapezoid_matches_rectangle<T: Float>(b: T, h: T) {
     assert!(within_16_eps(t.area, r.area, r.area));
     assert!(within_16_eps(t.ixx, r.ixx, r.ixx));
     assert!(within_16_eps(t.iyy, r.iyy, r.iyy));
-    assert!(within_16_eps(t.zpx.unwrap(), r.zpx.unwrap(), r.zpx.unwrap()));
-    assert!(within_16_eps(t.zpy.unwrap(), r.zpy.unwrap(), r.zpy.unwrap()));
+    assert!(within_16_eps(
+        t.zpx.unwrap(),
+        r.zpx.unwrap(),
+        r.zpx.unwrap()
+    ));
+    assert!(within_16_eps(
+        t.zpy.unwrap(),
+        r.zpy.unwrap(),
+        r.zpy.unwrap()
+    ));
 }
 
 #[test]
 fn an_equal_trapezoid_matches_the_rectangle() {
-    for (b, h) in [(2.0_f64, 1.0), (4.0, 0.5), (0.3, 7.0), (1e-4, 1e-4), (8.0, 8.0)] {
+    for (b, h) in [
+        (2.0_f64, 1.0),
+        (4.0, 0.5),
+        (0.3, 7.0),
+        (1e-4, 1e-4),
+        (8.0, 8.0),
+    ] {
         equal_trapezoid_matches_rectangle(b, h);
     }
     for (b, h) in [(2.0_f32, 1.0), (0.3, 7.0), (1e-3, 4e-3)] {
