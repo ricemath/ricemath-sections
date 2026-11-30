@@ -1,9 +1,9 @@
 //! The hollow rectangle, the solid ellipse and the hollow ellipse.
 //!
-//! `HollowRectangle` is four axis-aligned rectangles summed as positive parts (design point S8).
-//! `Ellipse` and `HollowEllipse` use the closed forms of their specs. The
-//! hollow ellipse uses the factored differences `da = a - ai` and `db = b - bi` (design point
-//! S7), so a thin wall is a sum of positive parts. Source: textbook closed forms (`read: none`).
+//! `HollowRectangle` is four rectangles summed as positive parts (design point S8). `Ellipse`
+//! and `HollowEllipse` use the closed forms of their specs. The hollow ellipse uses the factored
+//! differences `da = a - ai` and `db = b - bi` (design point S7). Source: textbook closed forms
+//! (`read: none`).
 
 use crate::float::Float;
 use crate::input::{Error, check_length, check_less, check_wall};
@@ -72,41 +72,20 @@ impl<T: Float> HollowRectangle<T> {
 }
 
 impl<T: Float> Shape<T> for HollowRectangle<T> {
-    /// The four walls, summed as positive parts about the centroid. `zpx` and `zpy` come from
-    /// the exact equal-area lines of those rectangles.
+    /// The four walls, summed as positive parts about the centroid, including `zpx` and `zpy`.
     ///
     /// # Errors
     ///
-    /// [`Error::OutOfRange`] when a result is not finite or a positive result is below the
-    /// smallest normal value (very large or very small dimensions).
+    /// [`Error::OutOfRange`] when a result is not finite or a positive result is too small.
     fn section(&self) -> Result<Section<T>, Error> {
         let (b, h, t) = (self.width, self.height, self.thickness);
         let inner_h = h - T::TWO * t;
+        let r = |x, y, w, h| Rect { x, y, w, h };
         let rects = [
-            Rect {
-                x: T::ZERO,
-                y: T::ZERO,
-                w: b,
-                h: t,
-            },
-            Rect {
-                x: T::ZERO,
-                y: h - t,
-                w: b,
-                h: t,
-            },
-            Rect {
-                x: T::ZERO,
-                y: t,
-                w: t,
-                h: inner_h,
-            },
-            Rect {
-                x: b - t,
-                y: t,
-                w: t,
-                h: inner_h,
-            },
+            r(T::ZERO, T::ZERO, b, t),
+            r(T::ZERO, h - t, b, t),
+            r(T::ZERO, t, t, inner_h),
+            r(b - t, t, t, inner_h),
         ];
         section_of_rects(&rects)
     }
@@ -164,8 +143,7 @@ impl<T: Float> Shape<T> for Ellipse<T> {
     ///
     /// # Errors
     ///
-    /// [`Error::OutOfRange`] when a result is not finite or a positive result is below the
-    /// smallest normal value (very large or very small dimensions).
+    /// [`Error::OutOfRange`] when a result is not finite or a positive result is too small.
     fn section(&self) -> Result<Section<T>, Error> {
         let (w, h) = (self.width, self.height);
         let four = T::from_f64(4.0);
@@ -267,8 +245,7 @@ impl<T: Float> Shape<T> for HollowEllipse<T> {
     ///
     /// # Errors
     ///
-    /// [`Error::OutOfRange`] when a result is not finite or a positive result is below the
-    /// smallest normal value (very large or very small dimensions).
+    /// [`Error::OutOfRange`] when a result is not finite or a positive result is too small.
     fn section(&self) -> Result<Section<T>, Error> {
         let (w, h) = (self.width, self.height);
         let (wi, hi) = (self.inner_width, self.inner_height);
