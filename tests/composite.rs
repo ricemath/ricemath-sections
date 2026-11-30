@@ -139,3 +139,16 @@ fn a_hole_outside_the_solid_is_out_of_range() {
     c.add(&rect(0.5, 0.5), 10.0, 0.0, 0.0, -1.0).unwrap();
     assert!(matches!(c.section(), Err(Error::OutOfRange { .. })));
 }
+
+#[test]
+fn an_unordered_weighted_area_is_zero_area() {
+    fn check<T: Float>() {
+        let part = Rectangle::new(T::TWO, T::ONE).unwrap().section().unwrap();
+        let mut c = Composite::new();
+        c.add(&part, T::ZERO, T::ZERO, T::ZERO, T::MAX).unwrap();
+        c.add(&part, T::ZERO, T::ZERO, T::ZERO, -T::MAX).unwrap();
+        assert_eq!(c.section(), Err(Error::ZeroArea));
+    }
+    check::<f32>();
+    check::<f64>();
+}

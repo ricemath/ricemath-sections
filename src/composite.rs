@@ -143,9 +143,9 @@ impl<T: Float> Composite<T> {
         let px = gx - self.ox;
         let py = gy - self.oy;
         // Left to right, as in the oracle `composite`: the fixture factor k uses this order.
-        self.s0 = self.s0 + area;
-        self.s1x = self.s1x + area * px;
-        self.s1y = self.s1y + area * py;
+        self.s0 += area;
+        self.s1x += area * px;
+        self.s1y += area * py;
         self.sxx = self.sxx + weight * turned.ixx + area * py * py;
         self.syy = self.syy + weight * turned.iyy + area * px * px;
         self.sxy = self.sxy + weight * turned.ixy + area * px * py;
@@ -188,7 +188,7 @@ impl<T: Float> Composite<T> {
     /// # Ok::<(), ricemath_sections::Error>(())
     /// ```
     pub fn section(&self) -> Result<Section<T>, Error> {
-        if self.count == 0 || !(self.s0 > T::ZERO) {
+        if self.count == 0 || self.s0.partial_cmp(&T::ZERO) != Some(core::cmp::Ordering::Greater) {
             return Err(Error::ZeroArea);
         }
         let cx = self.s1x / self.s0;
