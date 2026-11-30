@@ -1,10 +1,9 @@
 # PLAN: ricemath-sections
 
-Status 2026-11-30: repository seeded (shared API, the transform rules, `Rectangle`, `Circle`,
-`HollowCircle`, the helper for shapes made of rectangles, oracle and fixtures of every planned item, stubs
-and specs, gate). The rows below are drafted for the SkyBuild project of this repository; a row key is
-written here by its tail (the service adds the project prefix `SECTIONS-`). Nothing is published. Plan
-source: the owner's `ricemathplan` directory (domains/struct-structural-architectural.md row STRUCT-1,
+Status 2026-11-30: all rows of release 0.1 are done (version 0.1.0); the owner publishes
+(`docs/release-checklist-0.1.md`). The rows below were drafted for the SkyBuild project of this repository; a
+row key is written here by its tail (the service adds the project prefix `SECTIONS-`). Nothing is published.
+Plan source: the owner's `ricemathplan` directory (domains/struct-structural-architectural.md row STRUCT-1,
 08-owner-decisions.md, 04-licensing-and-provenance.md, 14-citations-and-validation.md, 17-quick-wins.md).
 
 ## Scope of release 0.1
