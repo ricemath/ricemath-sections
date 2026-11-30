@@ -2,7 +2,7 @@
 name: polygon_plastic
 kind: fn
 module: plastic
-status: planned
+status: implemented
 row: POLYGON-PLASTIC-MODULUS-AND-NEUTRAL-AXES
 signature: "pub fn polygon_plastic<T: Float>(vertices: &[[T; 2]]) -> Result<Plastic<T>, Error>"
 summary: "The equal-area lines and the plastic moduli of a simple polygon."
