@@ -56,16 +56,24 @@ pub fn polygon<T: Float>(vertices: &[[T; 2]]) -> Result<Section<T>, Error> {
         let (x0, y0) = (x - ox, y - oy);
         let (x1, y1) = (next_x - ox, next_y - oy);
         let cr = x0 * y1 - x1 * y0;
-        a = a + cr;
-        sx = sx + cr * (x0 + x1);
-        sy = sy + cr * (y0 + y1);
-        sxx = sxx + cr * (y0 * y0 + y0 * y1 + y1 * y1);
-        syy = syy + cr * (x0 * x0 + x0 * x1 + x1 * x1);
-        sxy = sxy + cr * (x0 * y1 + T::TWO * x0 * y0 + T::TWO * x1 * y1 + x1 * y0);
-        x_min = x_min.min(x0);
-        x_max = x_max.max(x0);
-        y_min = y_min.min(y0);
-        y_max = y_max.max(y0);
+        a += cr;
+        sx += cr * (x0 + x1);
+        sy += cr * (y0 + y1);
+        sxx += cr * (y0 * y0 + y0 * y1 + y1 * y1);
+        syy += cr * (x0 * x0 + x0 * x1 + x1 * x1);
+        sxy += cr * (x0 * y1 + T::TWO * x0 * y0 + T::TWO * x1 * y1 + x1 * y0);
+        if x0 < x_min {
+            x_min = x0;
+        }
+        if x0 > x_max {
+            x_max = x0;
+        }
+        if y0 < y_min {
+            y_min = y0;
+        }
+        if y0 > y_max {
+            y_max = y0;
+        }
     }
     a = a / T::TWO;
     sx = sx / T::from_f64(6.0);
