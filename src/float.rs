@@ -1,0 +1,212 @@
+//! The float trait of the crate: the operations that the section formulas need, for `f32`
+//! and `f64`.
+//!
+//! Design point S1 (`PLAN.md`): the trait is sealed, so only `f32` and `f64` implement it.
+//! Every function that is not exact in IEEE 754 arithmetic (`sqrt`, `sin`, `cos`, `atan2`,
+//! `hypot`, `exp`, `tanh`, `mul_add`) goes through the crate `libm`, so a function gives the
+//! same bits on every platform.
+
+use core::fmt::{Debug, Display};
+use core::ops::{Add, AddAssign, Div, Mul, Neg, Sub, SubAssign};
+
+mod private {
+    pub trait Sealed {}
+    impl Sealed for f32 {}
+    impl Sealed for f64 {}
+}
+
+/// A binary floating-point type that the functions accept: `f32` or `f64`.
+///
+/// The trait is sealed: other crates cannot implement it.
+pub trait Float:
+    Copy
+    + Debug
+    + Display
+    + PartialOrd
+    + Add<Output = Self>
+    + Sub<Output = Self>
+    + Mul<Output = Self>
+    + Div<Output = Self>
+    + Neg<Output = Self>
+    + AddAssign
+    + SubAssign
+    + private::Sealed
+{
+    /// 0.
+    const ZERO: Self;
+    /// 1.
+    const ONE: Self;
+    /// 2.
+    const TWO: Self;
+    /// 0.5.
+    const HALF: Self;
+    /// The value of the type nearest to pi.
+    const PI: Self;
+    /// The machine epsilon (the distance from 1 to the next larger value).
+    const EPSILON: Self;
+    /// The smallest positive normal value.
+    const MIN_POSITIVE: Self;
+    /// The largest finite value.
+    const MAX: Self;
+    /// The number of significand bits, the hidden bit included (24 or 53).
+    const MANTISSA_DIGITS: u32;
+
+    /// The value nearest to `v`.
+    fn from_f64(v: f64) -> Self;
+    /// The value nearest to `v`.
+    fn from_u32(v: u32) -> Self;
+    /// The value as `f64` (exact).
+    fn to_f64(self) -> f64;
+    /// The absolute value.
+    fn abs(self) -> Self;
+    /// The square root (libm).
+    fn sqrt(self) -> Self;
+    /// The sine (libm).
+    fn sin(self) -> Self;
+    /// The cosine (libm).
+    fn cos(self) -> Self;
+    /// The angle of the point `(x, y)` = `(other, self)`, in `[-pi, pi]` (libm).
+    fn atan2(self, other: Self) -> Self;
+    /// `sqrt(self^2 + other^2)` without overflow or underflow of the squares (libm).
+    fn hypot(self, other: Self) -> Self;
+    /// `e` raised to the power `self` (libm).
+    fn exp(self) -> Self;
+    /// The hyperbolic tangent (libm).
+    fn tanh(self) -> Self;
+    /// `self * a + b` with one rounding (libm).
+    fn mul_add(self, a: Self, b: Self) -> Self;
+    /// True for NaN.
+    fn is_nan(self) -> bool;
+    /// True when the value is neither infinite nor NaN.
+    fn is_finite(self) -> bool;
+}
+
+macro_rules! impl_float {
+    ($t:ty, $bits:ty, $sqrt:path, $sin:path, $cos:path, $atan2:path, $hypot:path, $exp:path,
+     $tanh:path, $fma:path) => {
+        impl Float for $t {
+            const ZERO: Self = 0.0;
+            const ONE: Self = 1.0;
+            const TWO: Self = 2.0;
+            const HALF: Self = 0.5;
+            const PI: Self = core::f64::consts::PI as $t;
+            const EPSILON: Self = <$t>::EPSILON;
+            const MIN_POSITIVE: Self = <$t>::MIN_POSITIVE;
+            const MAX: Self = <$t>::MAX;
+            const MANTISSA_DIGITS: u32 = <$t>::MANTISSA_DIGITS;
+
+            #[inline]
+            fn from_f64(v: f64) -> Self {
+                v as $t
+            }
+            #[inline]
+            fn from_u32(v: u32) -> Self {
+                v as $t
+            }
+            #[inline]
+            fn to_f64(self) -> f64 {
+                self as f64
+            }
+            #[inline]
+            fn abs(self) -> Self {
+                <$t>::from_bits(self.to_bits() & !(1 << (<$bits>::BITS - 1)))
+            }
+            #[inline]
+            fn sqrt(self) -> Self {
+                $sqrt(self)
+            }
+            #[inline]
+            fn sin(self) -> Self {
+                $sin(self)
+            }
+            #[inline]
+            fn cos(self) -> Self {
+                $cos(self)
+            }
+            #[inline]
+            fn atan2(self, other: Self) -> Self {
+                $atan2(self, other)
+            }
+            #[inline]
+            fn hypot(self, other: Self) -> Self {
+                $hypot(self, other)
+            }
+            #[inline]
+            fn exp(self) -> Self {
+                $exp(self)
+            }
+            #[inline]
+            fn tanh(self) -> Self {
+                $tanh(self)
+            }
+            #[inline]
+            fn mul_add(self, a: Self, b: Self) -> Self {
+                $fma(self, a, b)
+            }
+            #[inline]
+            fn is_nan(self) -> bool {
+                <$t>::is_nan(self)
+            }
+            #[inline]
+            fn is_finite(self) -> bool {
+                <$t>::is_finite(self)
+            }
+        }
+    };
+}
+
+impl_float!(
+    f32,
+    u32,
+    libm::sqrtf,
+    libm::sinf,
+    libm::cosf,
+    libm::atan2f,
+    libm::hypotf,
+    libm::expf,
+    libm::tanhf,
+    libm::fmaf
+);
+impl_float!(
+    f64,
+    u64,
+    libm::sqrt,
+    libm::sin,
+    libm::cos,
+    libm::atan2,
+    libm::hypot,
+    libm::exp,
+    libm::tanh,
+    libm::fma
+);
+
+#[cfg(test)]
+mod tests {
+    use super::Float;
+
+    #[test]
+    fn libm_functions_are_used() {
+        assert_eq!(Float::sqrt(4.0_f64), 2.0);
+        assert_eq!(Float::sin(0.0_f32), 0.0);
+        assert_eq!(Float::cos(0.0_f64), 1.0);
+        assert_eq!(Float::atan2(0.0_f64, 1.0), 0.0);
+        assert_eq!(Float::hypot(3.0_f32, 4.0), 5.0);
+        assert_eq!(Float::exp(0.0_f64), 1.0);
+        assert_eq!(Float::tanh(0.0_f32), 0.0);
+        assert_eq!(Float::mul_add(2.0_f64, 3.0, 1.0), 7.0);
+        assert_eq!(Float::abs(-0.0_f64).to_bits(), 0);
+        assert_eq!(Float::abs(-2.5_f32), 2.5);
+    }
+
+    #[test]
+    fn constants_conversions_and_flags() {
+        assert_eq!(<f32 as Float>::from_f64(0.1), 0.1_f32);
+        assert_eq!(<f64 as Float>::from_u32(7), 7.0);
+        assert_eq!(Float::to_f64(0.5_f32), 0.5);
+        assert!(Float::is_nan(f64::NAN));
+        assert!(!Float::is_finite(f32::INFINITY));
+        assert_eq!(<f64 as Float>::MANTISSA_DIGITS, 53);
+        assert_eq!(<f32 as Float>::PI, core::f32::consts::PI);
+        assert_eq!(<f64 as Float>::MIN_POSITIVE, f64::MIN_POSITIVE);
+    }
+}

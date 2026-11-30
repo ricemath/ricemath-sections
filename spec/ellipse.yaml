@@ -1,0 +1,29 @@
+# Spec of one public item; checked by tools/check_specs.py.
+name: Ellipse
+kind: struct
+module: hollow_box_ellipse
+status: planned
+row: HOLLOW-RECTANGLE-ELLIPSE-AND-HOLLOW-ELLIPSE
+signature: "pub struct Ellipse<T>"
+methods:
+  - "pub fn new(width: T, height: T) -> Result<Self, Error>"
+summary: "A solid ellipse given by its full axes."
+fixture: "ellipse"
+frame: "[0, width] x [0, height]"
+formulas: "a = width/2, b = height/2; A = pi a b; ixx = pi a b^3/4; iyy = pi a^3 b/4"
+plastic: "zpx = 4 a b^2/3; zpy = 4 a^2 b/3"
+citations:
+  - source: "Textbook mechanics of materials: closed forms of the area, centroid and second moments of plane shapes (for example Gere and Goodno, Mechanics of Materials; Pilkey, Formulas for Stress, Strain, and Structural Matrices)"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits from the closed form, tests/fixtures/sections.tsv and the _f32 file, rows ellipse; the checks of the fixture header"
+    test: tests/hollow_box_ellipse.rs
+  - route: S
+    what: "a second mpmath calculation without the closed form (polygon sums of the outline, boundary quadrature, the stress function, a different series order or exact rationals); the generator fails when it differs from route O by more than 1e-40"
+    test: tests/hollow_box_ellipse.rs
+  - route: P
+    what: "the replay properties of tests/common/mod.rs (internal relations of the result, the scale check with all lengths times 2, the error rows); and in the test file of the row: Ellipse(d, d) gives the fields of Circle(d), each within 8 eps of its value"
+    test: tests/hollow_box_ellipse.rs
+types: [f32, f64]

@@ -1,0 +1,27 @@
+# Spec of one public item; checked by tools/check_specs.py.
+name: torsion_equilateral_triangle
+kind: fn
+module: torsion
+status: planned
+row: TORSION-CONSTANTS-CLOSED-FORMS-AND-SERIES
+signature: "pub fn torsion_equilateral_triangle<T: Float>(side: T) -> Result<T, Error>"
+summary: "Torsion constant of an equilateral triangle."
+fixture: "torsion_equilateral_triangle"
+frame: "-"
+formulas: "J = sqrt(3) s^4/80"
+plastic: "-"
+citations:
+  - source: "Timoshenko, S. P. and Goodier, J. N., Theory of Elasticity (Prandtl stress function, the series for the rectangle, the thin-wall formulas of Bredt)"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits from the closed form, tests/fixtures/torsion.tsv and the _f32 file, rows torsion_equilateral_triangle; the checks of the fixture header"
+    test: tests/torsion.rs
+  - route: S
+    what: "a second mpmath calculation without the closed form (polygon sums of the outline, boundary quadrature, the stress function, a different series order or exact rationals); the generator fails when it differs from route O by more than 1e-40"
+    test: tests/torsion.rs
+  - route: P
+    what: "the replay properties of tests/common/mod.rs (internal relations of the result, the scale check with all lengths times 2, the error rows); and in the test file of the row: J(2 s) = 16 J(s) (the scale check of the replay); J is less than the polar second moment sqrt(3) s^4/48 of the triangle"
+    test: tests/torsion.rs
+types: [f32, f64]

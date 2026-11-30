@@ -1,0 +1,29 @@
+# Spec of one public item; checked by tools/check_specs.py.
+name: Circle
+kind: struct
+module: basic
+status: implemented
+row: seed
+signature: "pub struct Circle<T>"
+methods:
+  - "pub fn new(diameter: T) -> Result<Self, Error>"
+summary: "A solid circle."
+fixture: "circle"
+frame: "[0, d] x [0, d]"
+formulas: "A = pi d^2/4; ixx = iyy = pi d^4/64"
+plastic: "zpx = zpy = d^3/6"
+citations:
+  - source: "Textbook mechanics of materials: closed forms of the area, centroid and second moments of plane shapes (for example Gere and Goodno, Mechanics of Materials; Pilkey, Formulas for Stress, Strain, and Structural Matrices)"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits from the closed form, tests/fixtures/sections.tsv and the _f32 file, rows circle; the checks of the fixture header"
+    test: tests/basic.rs
+  - route: S
+    what: "a second mpmath calculation without the closed form (polygon sums of the outline, boundary quadrature, the stress function, a different series order or exact rationals); the generator fails when it differs from route O by more than 1e-40"
+    test: tests/basic.rs
+  - route: P
+    what: "the replay properties of tests/common/mod.rs (internal relations of the result, the scale check with all lengths times 2, the error rows); and in the test file of the row: ixx = iyy and i1 = i2 for every diameter"
+    test: tests/basic.rs
+types: [f32, f64]

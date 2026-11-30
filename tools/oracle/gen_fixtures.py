@@ -1,0 +1,1423 @@
+"""Write the fixtures of tests/fixtures/ and their MANIFEST.
+
+Run from the repository root (needs mpmath and numpy; the gate does not run this file):
+
+    nice -n 10 python3 -I tools/oracle/gen_fixtures.py --date YYYY-MM-DD
+
+Route O: the closed forms of tools/oracle/formulas.py in mpmath at 60 digits.
+Route S: a second calculation in mpmath that does not use the closed form of the shape:
+  - a shape with straight edges: the exact polygon sums (triangle fan) over its outline
+    vertices; plastic moduli by the width function of the outline (Simpson on each piece,
+    the neutral axis by bisection);
+  - a shape with curved edges: mpmath.quad of the boundary integrals of Green's theorem over
+    the outline (arcs and segments); plastic moduli from the first moment of the half region;
+  - a composite: the polygon sums of each turned part outline, with its weight;
+  - torsion: the Prandtl stress function integrated by mpmath.quad (ellipse, triangle), the
+    polar moment by boundary integrals (circle, hollow circle), the direct sum of tanh terms
+    by mpmath.nsum (rectangle), exact rational arithmetic (thin-wall formulas);
+  - plastic file (polygons): route O is the width function of the polygon with the exact
+    solution of the quadratic in its piece; route S is the edge integrals of Green's theorem
+    with a bisection (formulas.polygon_plastic in mpmath).
+  The generator stops with an error when route O and route S differ by more than 1e-40
+  (relative, with the scales of RULES).
+Route X: numpy float64 polygon sums of the outline (straight edges only), a coarse check
+  (1e-9); its result is written in the header. There is no independent section package on
+  this machine.
+Tolerance factor k: from the error of the float evaluation (numpy, same type) of the stable
+  forms of formulas.py (for the circular sector and segment also at 16 half angles next to the
+  row; for the plastic file also with other start vertices and the other vertex order). The
+  naive forms of formulas.py (differences of powers for a hollow shape, 2a - sin 2a as written
+  for a sector, the closed forms of a segment, polygon sums about the origin of the frame) must
+  miss that tolerance on at least one row of each file type; the generator stops with an error
+  otherwise.
+"""
+
+import argparse
+import fractions
+import hashlib
+import math
+import os
+import platform
+import sys
+import warnings
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
+import mpmath  # noqa: E402
+import numpy  # noqa: E402
+from mpmath import mpf  # noqa: E402
+
+import formulas as F  # noqa: E402
+from formulas import F32, F64, FIELDS, MP  # noqa: E402
+
+GENERATOR_VERSION = "1.0"
+DPS = 60
+EPS = {"f64": 2.0 ** -52, "f32": 2.0 ** -23}
+TYPES = {"f64": (numpy.float64, F64), "f32": (numpy.float32, F32)}
+LIMITS = {"f64": (2.0 ** -1022, float(numpy.finfo(numpy.float64).max)),
+          "f32": (2.0 ** -126, float(numpy.finfo(numpy.float32).max))}
+K_MIN = 32
+K_MIN_PLASTIC = 64
+S_TOL = mpf(10) ** -40
+X_TOL = 1e-9
+MARGIN = 100.0
+POSITIVE = ["area", "ixx", "iyy", "polar", "i1", "rx", "ry", "r1", "c_left", "c_right",
+            "c_bottom", "c_top", "zx_bottom", "zx_top", "zy_left", "zy_right", "zpx", "zpy"]
+PI = mpmath.pi
+
+RULES = [
+    "one row per case; params: the inputs in the order of the signature, comma-separated, as the "
+    "nearest value of the file type (f32 file: rounded to binary32); mask: one letter per param "
+    "(L length, Q area, A angle, N count, W weight) for the scale check of route P",
+    "error: '-' (the call gives a value) or the error the call must return: InvalidInput:<name>, "
+    "TooFewVertices, ZeroArea, OutOfRange; the value columns of an error row are '-'",
+    "OutOfRange rule: the call returns Error::OutOfRange when a field of the exact result is not "
+    "finite in the type, or when a positive field (all but cx, cy, ixy, theta, i2, r2) is below the "
+    "smallest normal value of the type; every row is at least a factor 100 from those limits",
+    "values: route O (mpmath, 60 digits) rounded to the nearest binary64 value; zpx, zpy '-' = None "
+    "(no closed form in this crate); theta '*' = the exact i1 equals i2 (any angle in range passes)",
+    "checks (y computed, o fixture, eps = 2^-52 or 2^-23): area ixx iyy polar i1 rx ry r1 c_* zx_* "
+    "zy_* zpx zpy: |y - o| <= k eps |o|; cx: k eps (|o| + c_left + c_right); cy: k eps (|o| + "
+    "c_bottom + c_top); ixy: k eps polar; i2: k eps i1; r2: |y^2 - o^2| <= k eps r1^2; theta: the "
+    "difference reduced to (-pi/2, pi/2] is at most k eps (1 + (i1 + i2) / (i1 - i2))",
+    f"k (per row and file): the smallest power of two >= 4 * (largest error of the float "
+    f"evaluation of the formulas of formulas.py in this type, numpy, in the units of the checks), "
+    f"at least {K_MIN}; plastic file: at least {K_MIN_PLASTIC} and >= 8 * vertices; circular sector "
+    f"and segment: the largest error of the row and of 16 half angles next to it; plastic file: the "
+    f"largest error of at most 8 start vertices and both vertex orders; k eps is at most 2^-4 on "
+    f"every row",
+    "a row may not change a fixture; the stable forms reach each tolerance; the naive forms "
+    "(a difference of powers for a hollow shape, 2a - sin 2a as written for a sector, the closed "
+    "forms of a segment at a small half angle, polygon sums about the origin of the frame) do not "
+    "(the generator checks this, see the last header line)",
+    "route S (mpmath, an independent calculation, see the generator doc) agrees with route O to "
+    "1e-40 on every value row of the f64 files and of both plastic files (the other f32 rows use "
+    "the same formulas at other inputs); the generator fails otherwise",
+]
+
+
+def fmt(v):
+    if v is None:
+        return "-"
+    return repr(float(v))
+
+
+def rnd(v, kind):
+    t, _ = TYPES[kind]
+    with numpy.errstate(all="ignore"):
+        return float(t(float(v)))
+
+
+def pi_t(kind):
+    return mpf(rnd(math.pi, kind))
+
+
+# ---------------------------------------------------------------- input checks (exact)
+
+def bad(v):
+    return not mpmath.isfinite(v)
+
+
+def need_pos(names, vals):
+    for n, v in zip(names, vals):
+        if bad(v) or v <= 0:
+            return f"InvalidInput:{n}"
+    return None
+
+
+def checks(item, p, kind):
+    names = ITEMS[item]["names"]
+    if item in ("polygon", "polygon_plastic"):
+        if len(p) < 6:
+            return "TooFewVertices"
+        if any(bad(v) for v in p):
+            return "InvalidInput:vertices"
+        v = [(p[i], p[i + 1]) for i in range(0, len(p), 2)]
+        if F.polygon_sums(MP, v)[2] == 0:
+            return "ZeroArea"
+        return None
+    if item == "composite":
+        if not p:
+            return "ZeroArea"
+        tot = mpf(0)
+        for i in range(0, len(p), 6):
+            b, h, dx, dy, a, w = p[i:i + 6]
+            e = need_pos(["width", "height"], [b, h])
+            if e:
+                return e
+            for n, val in (("dx", dx), ("dy", dy), ("angle", a)):
+                if bad(val):
+                    return f"InvalidInput:{n}"
+            if bad(w) or w == 0:
+                return "InvalidInput:weight"
+            tot += w * b * h
+        return "ZeroArea" if tot <= 0 else None
+    if item in ("torsion_thin_wall_closed", "torsion_thin_wall_open_approx"):
+        off = 1 if item == "torsion_thin_wall_closed" else 0
+        if off and (bad(p[0]) or p[0] <= 0):
+            return "InvalidInput:enclosed_area"
+        segs = p[off:]
+        if not segs or any(bad(v) or v <= 0 for v in segs):
+            return "InvalidInput:segments"
+        return None
+    if item == "regular_polygon":
+        n, r = p
+        if bad(n) or n < 3 or n != int(n) or n > 2 ** 32 - 1:
+            return "InvalidInput:sides"
+        return need_pos(["circumradius"], [r])
+    if item == "triangle":
+        e = need_pos(names[:2], p[:2])
+        if e:
+            return e
+        return "InvalidInput:apex_offset" if bad(p[2]) else None
+    if item in ("circular_sector", "circular_segment"):
+        e = need_pos(names[:1], p[:1])
+        if e:
+            return e
+        a = p[1]
+        if bad(a) or a <= 0 or a > pi_t(kind):
+            return "InvalidInput:half_angle"
+        return None
+    e = need_pos(names, p)
+    if e:
+        return e
+    rel = ITEMS[item].get("rel")
+    return rel(p) if rel else None
+
+
+# ---------------------------------------------------------------- route S: Green over pieces
+
+def seg(p0, p1):
+    return ("seg", p0, p1)
+
+
+def arc(cx, cy, ra, rb, t0, t1):
+    return ("arc", cx, cy, ra, rb, t0, t1)
+
+
+def piece_xy(pc):
+    if pc[0] == "seg":
+        (x0, y0), (x1, y1) = pc[1], pc[2]
+        return (lambda t: x0 + (x1 - x0) * t, lambda t: y0 + (y1 - y0) * t,
+                lambda t: (y1 - y0), mpf(0), mpf(1))
+    _, cx, cy, ra, rb, t0, t1 = pc
+    return (lambda t: cx + ra * mpmath.cos(t), lambda t: cy + rb * mpmath.sin(t),
+            lambda t: rb * mpmath.cos(t), t0, t1)
+
+
+def green_pieces(pieces):
+    """[A, int x, int y, int y^2, int x^2, int x y] by Green's theorem (all with dy)."""
+    out = [mpf(0)] * 6
+    fs = [lambda x, y: x, lambda x, y: x * x / 2, lambda x, y: x * y, lambda x, y: x * y * y,
+          lambda x, y: x ** 3 / 3, lambda x, y: x * x * y / 2]
+    for pc in pieces:
+        X, Y, DY, t0, t1 = piece_xy(pc)
+        for i, f in enumerate(fs):
+            out[i] += mpmath.quad(lambda t: f(X(t), Y(t)) * DY(t), [t0, t1])
+    return out
+
+
+def bbox_pieces(pieces):
+    xs, ys = [], []
+    for pc in pieces:
+        X, Y, _, t0, t1 = piece_xy(pc)
+        ts = [t0, t1]
+        if pc[0] == "arc":
+            lo, hi = min(t0, t1), max(t0, t1)
+            k = mpmath.floor(lo / (PI / 2)) - 1
+            while k * PI / 2 <= hi:
+                if lo <= k * PI / 2 <= hi:
+                    ts.append(k * PI / 2)
+                k += 1
+        for t in ts:
+            xs.append(X(t))
+            ys.append(Y(t))
+    return min(xs), max(xs), min(ys), max(ys)
+
+
+def from_sums(sums, bbox, zpx, zpy, ox=0, oy=0):
+    a, sx, sy, sxx, syy, sxy = sums
+    cx, cy = sx / a, sy / a
+    return F.finish(MP, mpf(ox), mpf(oy), a, cx, cy, sxx - a * cy * cy, syy - a * cx * cx, sxy - a * cx * cy,
+                    bbox, zpx, zpy)
+
+
+def fan_sums(ring):
+    """Polygon sums by a fan of triangles from the origin: each triangle (0, p, q) by its own
+    moment formulas."""
+    out = [mpf(0)] * 6
+    n = len(ring)
+    for i in range(n):
+        (x1, y1), (x2, y2) = ring[i], ring[(i + 1) % n]
+        a = (x1 * y2 - x2 * y1) / 2
+        out[0] += a
+        out[1] += a * (x1 + x2) / 3
+        out[2] += a * (y1 + y2) / 3
+        out[3] += a * (y1 * y1 + y1 * y2 + y2 * y2) / 6
+        out[4] += a * (x1 * x1 + x1 * x2 + x2 * x2) / 6
+        out[5] += a * (2 * x1 * y1 + x1 * y2 + x2 * y1 + 2 * x2 * y2) / 12
+    return out
+
+
+def chord(ring, y):
+    xs = []
+    n = len(ring)
+    for i in range(n):
+        (x0, y0), (x1, y1) = ring[i], ring[(i + 1) % n]
+        if (y0 <= y < y1) or (y1 <= y < y0):
+            xs.append(x0 + (x1 - x0) * (y - y0) / (y1 - y0))
+    xs.sort()
+    return sum((xs[i + 1] - xs[i] for i in range(0, len(xs) - 1, 2)), mpf(0))
+
+
+def width_fn(rings, axis):
+    """Width of the region along lines y = c (axis 1) or x = c (axis 0); rings: (ring, sign)."""
+    if axis == 0:
+        rings = [([(y, x) for (x, y) in r], s) for (r, s) in rings]
+
+    def w(c):
+        return sum((s * chord(r, c) for (r, s) in rings), mpf(0))
+
+    cuts = sorted({y for (r, _) in rings for (_, y) in r})
+    return w, cuts
+
+
+def simpson(f, a, b):
+    return (b - a) / 6 * (f(a) + 4 * f((a + b) / 2) + f(b))
+
+
+def strip_plastic(rings, axis, exact_solve=False):
+    """(zp, pna) of a polygon region by its width function (piecewise linear): Simpson on each
+    piece is exact. pna by bisection (route S) or by the exact quadratic in the piece."""
+    w, cuts = width_fn(rings, axis)
+    eps = mpf(10) ** -30
+
+    pieces = []
+    for a, b in zip(cuts, cuts[1:]):
+        if b - a <= 0:
+            continue
+        wa = w(a + (b - a) * eps)
+        wb = w(b - (b - a) * eps)
+        # exact ends of the linear piece by extrapolation from the two inner samples
+        sl = (wb - wa) / ((b - a) * (1 - 2 * eps))
+        w0 = wa - sl * (b - a) * eps
+        pieces.append((a, b, w0, sl))
+
+    def lin(pc, c):
+        a, _, w0, sl = pc
+        return w0 + sl * (c - a)
+
+    total = sum((simpson(lambda c, pc=pc: lin(pc, c), pc[0], pc[1]) for pc in pieces), mpf(0))
+    half = total / 2
+
+    def below(c):
+        s = mpf(0)
+        for pc in pieces:
+            a, b = pc[0], pc[1]
+            if c <= a:
+                break
+            hi = min(b, c)
+            s += simpson(lambda u, pc=pc: lin(pc, u), a, hi)
+        return s
+
+    if exact_solve:
+        acc = mpf(0)
+        pna = None
+        for pc in pieces:
+            a, b, w0, sl = pc
+            piece = simpson(lambda u, pc=pc: lin(pc, u), a, b)
+            if acc + piece >= half:
+                need = half - acc
+                # w0 s + sl s^2 / 2 = need
+                if sl == 0:
+                    s = need / w0
+                else:
+                    s = 2 * need / (w0 + mpmath.sqrt(w0 * w0 + 2 * sl * need))
+                pna = a + s
+                break
+            acc += piece
+    else:
+        lo, hi = cuts[0], cuts[-1]
+        for _ in range(240):
+            mid = (lo + hi) / 2
+            if below(mid) < half:
+                lo = mid
+            else:
+                hi = mid
+        pna = (lo + hi) / 2
+    zp = mpf(0)
+    for pc in pieces:
+        a, b = pc[0], pc[1]
+        f = (lambda u, pc=pc: abs(u - pna) * lin(pc, u))
+        if a < pna < b:
+            zp += simpson(f, a, pna) + simpson(f, pna, b)
+        else:
+            zp += simpson(f, a, b)
+    return zp, pna
+
+
+def rings_route_s(rings, plastic):
+    """rings: list of (vertex list, sign); sign -1 for a hole (vertices in any order)."""
+    sums = [mpf(0)] * 6
+    for ring, s in rings:
+        fs = fan_sums(ring)
+        if fs[0] < 0:
+            fs = [-v for v in fs]
+        sums = [a + s * b for a, b in zip(sums, fs)]
+    outer = [r for r, s in rings if s > 0]
+    xs = [x for r in outer for x, _ in r]
+    ys = [y for r in outer for _, y in r]
+    zpx = strip_plastic(rings, 1)[0] if plastic[0] else None
+    zpy = strip_plastic(rings, 0)[0] if plastic[1] else None
+    return from_sums(sums, (min(xs), max(xs), min(ys), max(ys)), zpx, zpy)
+
+
+def rect_ring(x0, y0, w, h):
+    return [(x0, y0), (x0 + w, y0), (x0 + w, y0 + h), (x0, y0 + h)]
+
+
+def ring_shift(r, dx, dy):
+    return [(x + dx, y + dy) for x, y in r]
+
+
+# ---------------------------------------------------------------- route S per item
+
+def s_rectangle(p):
+    b, h = p
+    return rings_route_s([(rect_ring(0, 0, b, h), 1)], (True, True))
+
+
+def circle_pieces(cx, cy, ra, rb, ccw=True):
+    t0, t1 = (mpf(0), 2 * PI) if ccw else (2 * PI, mpf(0))
+    return [arc(cx, cy, ra, rb, t0, t1)]
+
+
+def half_q(pieces_half, axis_c, axis):
+    """|first moment| of a half region about the line x = c (axis 0) or y = c (axis 1)."""
+    g = green_pieces(pieces_half)
+    if axis == 1:
+        return abs(g[2] - axis_c * g[0])
+    return abs(g[1] - axis_c * g[0])
+
+
+def ellipse_half(cx, cy, ra, rb, axis, sign=1):
+    """Pieces of the half ellipse below y = cy (axis 1) or right of x = cx (axis 0), ccw;
+    sign -1 gives it clockwise (a hole)."""
+    if axis == 1:
+        pcs = [arc(cx, cy, ra, rb, PI, 2 * PI), seg((cx + ra, cy), (cx - ra, cy))]
+    else:
+        pcs = [arc(cx, cy, ra, rb, -PI / 2, PI / 2), seg((cx, cy + rb), (cx, cy - rb))]
+    if sign < 0:
+        pcs = [reverse_piece(pc) for pc in reversed(pcs)]
+    return pcs
+
+
+def reverse_piece(pc):
+    if pc[0] == "seg":
+        return seg(pc[2], pc[1])
+    _, cx, cy, ra, rb, t0, t1 = pc
+    return arc(cx, cy, ra, rb, t1, t0)
+
+
+def s_ellipse_family(w, h, wi=None, hi=None):
+    a, b = w / 2, h / 2
+    pcs = circle_pieces(a, b, a, b)
+    if wi is not None:
+        pcs += circle_pieces(a, b, wi / 2, hi / 2, ccw=False)
+    sums = green_pieces(pcs)
+    zp = []
+    for axis in (1, 0):
+        half = ellipse_half(a, b, a, b, axis)
+        if wi is not None:
+            half += ellipse_half(a, b, wi / 2, hi / 2, axis, sign=-1)
+        zp.append(2 * half_q(half, b if axis == 1 else a, axis))
+    return from_sums(sums, bbox_pieces(pcs), zp[0], zp[1])
+
+
+def s_circle(p):
+    return s_ellipse_family(p[0], p[0])
+
+
+def s_hollow_circle(p):
+    d, t = p
+    return s_ellipse_family(d, d, d - 2 * t, d - 2 * t)
+
+
+def s_ellipse(p):
+    return s_ellipse_family(p[0], p[1])
+
+
+def s_hollow_ellipse(p):
+    return s_ellipse_family(*p)
+
+
+def s_hollow_rectangle(p):
+    b, h, t = p
+    return rings_route_s([(rect_ring(0, 0, b, h), 1), (rect_ring(t, t, b - 2 * t, h - 2 * t), -1)],
+                         (True, True))
+
+
+def s_triangle(p):
+    b, h, a = p
+    x0 = min(mpf(0), a)
+    ring = [(-x0, mpf(0)), (b - x0, mpf(0)), (a - x0, h)]
+    return rings_route_s([(ring, 1)], (True, False))
+
+
+def s_trapezoid(p):
+    b1, b2, h = p
+    x0 = min(mpf(0), (b1 - b2) / 2)
+    ring = [(-x0, mpf(0)), (b1 - x0, mpf(0)), ((b1 + b2) / 2 - x0, h), ((b1 - b2) / 2 - x0, h)]
+    return rings_route_s([(ring, 1)], (True, True))
+
+
+def s_regular_polygon(p):
+    n, r = p
+    v = F.regular_polygon_vertices(MP, n, r)
+    x0 = min(x for x, _ in v)
+    y0 = min(y for _, y in v)
+    return rings_route_s([(ring_shift(v, -x0, -y0), 1)], (False, False))
+
+
+def sector_pieces(r, alpha, dx, dy):
+    a0, a1 = PI / 2 - alpha, PI / 2 + alpha
+    o = (dx, dy)
+    p0 = (dx + r * mpmath.cos(a0), dy + r * mpmath.sin(a0))
+    p1 = (dx + r * mpmath.cos(a1), dy + r * mpmath.sin(a1))
+    full = [seg(o, p0), arc(dx, dy, r, r, a0, a1), seg(p1, o)]
+    half = [seg(o, p0), arc(dx, dy, r, r, a0, PI / 2), seg((dx, dy + r), o)]
+    return full, half
+
+
+def segment_pieces(r, alpha, dx, dy):
+    a0, a1 = PI / 2 - alpha, PI / 2 + alpha
+    p0 = (dx + r * mpmath.cos(a0), dy + r * mpmath.sin(a0))
+    p1 = (dx + r * mpmath.cos(a1), dy + r * mpmath.sin(a1))
+    m = (dx, dy + r * mpmath.cos(alpha))
+    full = [arc(dx, dy, r, r, a0, a1), seg(p1, p0)]
+    half = [seg(m, p0), arc(dx, dy, r, r, a0, PI / 2), seg((dx, dy + r), m)]
+    return full, half
+
+
+def s_curved_sym(make, r, alpha):
+    full, _ = make(r, alpha, mpf(0), mpf(0))
+    x_min, _, y_min, _ = bbox_pieces(full)
+    full, half = make(r, alpha, -x_min, -y_min)
+    sums = green_pieces(full)
+    zpy = 2 * half_q(half, -x_min, 0)
+    return from_sums(sums, bbox_pieces(full), None, zpy)
+
+
+def s_circular_sector(p):
+    return s_curved_sym(sector_pieces, p[0], p[1])
+
+
+def s_circular_segment(p):
+    return s_curved_sym(segment_pieces, p[0], p[1])
+
+
+def s_semicircle(p):
+    return s_curved_sym(segment_pieces, p[0] / 2, PI / 2)
+
+
+def outline_i(d, bt, tt, bb, tb, tw):
+    w = max(bt, bb)
+    c = w / 2
+    return [(c - bb / 2, 0), (c + bb / 2, 0), (c + bb / 2, tb), (c + tw / 2, tb),
+            (c + tw / 2, d - tt), (c + bt / 2, d - tt), (c + bt / 2, d), (c - bt / 2, d),
+            (c - bt / 2, d - tt), (c - tw / 2, d - tt), (c - tw / 2, tb), (c - bb / 2, tb)]
+
+
+def mpl(ring):
+    return [(mpf(x), mpf(y)) for x, y in ring]
+
+
+def s_i_shape(p):
+    return rings_route_s([(mpl(outline_i(*p)), 1)], (True, True))
+
+
+def s_i_shape_symmetric(p):
+    d, bf, tf, tw = p
+    return s_i_shape([d, bf, tf, bf, tf, tw])
+
+
+def s_channel(p):
+    d, bf, tf, tw = p
+    ring = [(0, 0), (bf, 0), (bf, tf), (tw, tf), (tw, d - tf), (bf, d - tf), (bf, d), (0, d)]
+    return rings_route_s([(mpl(ring), 1)], (True, True))
+
+
+def s_tee(p):
+    d, bf, tf, tw = p
+    c = bf / 2
+    ring = [(c - tw / 2, 0), (c + tw / 2, 0), (c + tw / 2, d - tf), (bf, d - tf), (bf, d),
+            (0, d), (0, d - tf), (c - tw / 2, d - tf)]
+    return rings_route_s([(mpl(ring), 1)], (True, True))
+
+
+def s_angle(p):
+    bx, by, t = p
+    ring = [(0, 0), (bx, 0), (bx, t), (t, t), (t, by), (0, by)]
+    return rings_route_s([(mpl(ring), 1)], (True, True))
+
+
+def s_angle_equal(p):
+    return s_angle([p[0], p[0], p[1]])
+
+
+def s_z_shape(p):
+    d, bf, tf, tw = p
+    ring = [(0, 0), (bf, 0), (bf, d - tf), (2 * bf - tw, d - tf), (2 * bf - tw, d),
+            (bf - tw, d), (bf - tw, tf), (0, tf)]
+    return rings_route_s([(mpl(ring), 1)], (True, True))
+
+
+def verts_of(p):
+    return [(p[i], p[i + 1]) for i in range(0, len(p), 2)]
+
+
+def s_polygon(p):
+    v = verts_of(p)
+    mx = sum(x for x, _ in v) / len(v)
+    my = sum(y for _, y in v) / len(v)
+    v = [(x - mx, y - my) for x, y in v]
+    fs = fan_sums(v)
+    if fs[0] < 0:
+        fs = [-x for x in fs]
+    xs = [x for x, _ in v]
+    ys = [y for _, y in v]
+    return from_sums(fs, (min(xs), max(xs), min(ys), max(ys)), None, None, mx, my)
+
+
+def turned_rect(b, h, dx, dy, a):
+    c, s = mpmath.cos(a), mpmath.sin(a)
+    return [(dx + c * u - s * v, dy + s * u + c * v) for (u, v) in rect_ring(0, 0, b, h)]
+
+
+def s_composite(p):
+    sums = [mpf(0)] * 6
+    box = None
+    mx, my = p[2], p[3]
+    for i in range(0, len(p), 6):
+        b, h, dx, dy, a, w = p[i:i + 6]
+        ring = turned_rect(b, h, dx - mx, dy - my, a)
+        fs = fan_sums(ring)
+        sums = [x + w * y for x, y in zip(sums, fs)]
+        if w > 0:
+            for x, y in ring:
+                box = [x, x, y, y] if box is None else [min(box[0], x), max(box[1], x),
+                                                        min(box[2], y), max(box[3], y)]
+    return from_sums(sums, tuple(box), None, None, mx, my)
+
+
+# torsion route S
+
+def s_torsion_circle(p):
+    d = p[0]
+    g = green_pieces(circle_pieces(mpf(0), mpf(0), d / 2, d / 2))
+    return g[3] + g[4]
+
+
+def s_torsion_hollow_circle(p):
+    d, t = p
+    g = green_pieces(circle_pieces(mpf(0), mpf(0), d / 2, d / 2)
+                     + circle_pieces(mpf(0), mpf(0), d / 2 - t, d / 2 - t, ccw=False))
+    return g[3] + g[4]
+
+
+def s_torsion_ellipse(p):
+    a, b = p[0] / 2, p[1] / 2
+    k = a * a * b * b / (a * a + b * b)
+
+    def phi(x, y):
+        return -k * (x * x / (a * a) + y * y / (b * b) - 1)
+
+    assert abs(mpmath.diff(lambda x: phi(x, mpf(0)), mpf(0), 2)
+               + mpmath.diff(lambda y: phi(mpf(0), y), mpf(0), 2) + 2) < mpf(10) ** -30
+    return 2 * mpmath.quad(lambda x: mpmath.quad(
+        lambda y: phi(x, y), [-b * mpmath.sqrt(1 - x * x / (a * a)), b * mpmath.sqrt(1 - x * x / (a * a))]),
+        [-a, a])
+
+
+def s_torsion_equilateral_triangle(p):
+    s = p[0]
+    h = s * mpmath.sqrt(3) / 2
+    r3 = mpmath.sqrt(3)
+
+    def phi(x, y):
+        return (x - r3 * y - 2 * h / 3) * (x + r3 * y - 2 * h / 3) * (x + h / 3) / (2 * h)
+
+    lap = (mpmath.diff(lambda x: phi(x, mpf(1) / 10), mpf(1) / 7, 2)
+           + mpmath.diff(lambda y: phi(mpf(1) / 7, y), mpf(1) / 10, 2))
+    assert abs(lap + 2) < mpf(10) ** -30, lap
+    return 2 * mpmath.quad(lambda x: mpmath.quad(
+        lambda y: phi(x, y), [-(2 * h / 3 - x) / r3, (2 * h / 3 - x) / r3]), [-h / 3, 2 * h / 3])
+
+
+def s_torsion_rectangle(p):
+    big, small = max(p), min(p)
+    tot = mpmath.nsum(lambda k: mpmath.tanh((2 * k + 1) * PI * big / (2 * small)) / (2 * k + 1) ** 5,
+                      [0, mpmath.inf])
+    return big * small ** 3 / 3 * (1 - 192 / PI ** 5 * (small / big) * tot)
+
+
+def frac(v):
+    return fractions.Fraction(float(v))
+
+
+def s_torsion_thin_wall_closed(p):
+    a = frac(p[0])
+    s = sum(frac(p[i]) / frac(p[i + 1]) for i in range(1, len(p), 2))
+    r = 4 * a * a / s
+    return mpf(r.numerator) / r.denominator
+
+
+def s_torsion_thin_wall_open_approx(p):
+    r = sum(frac(p[i]) * frac(p[i + 1]) ** 3 for i in range(0, len(p), 2)) / 3
+    return mpf(r.numerator) / r.denominator
+
+
+# ---------------------------------------------------------------- the items
+
+def rel_wall(name, t_idx, dims):
+    def f(p):
+        t = p[t_idx]
+        if any(not (2 * t < p[i]) for i in dims):
+            return f"InvalidInput:{name}"
+        return None
+    return f
+
+
+def rel_hollow_ellipse(p):
+    if not p[2] < p[0]:
+        return "InvalidInput:inner_width"
+    if not p[3] < p[1]:
+        return "InvalidInput:inner_height"
+    return None
+
+
+def rel_i(p):
+    d, bt, tt, bb, tb, tw = p
+    if not tt + tb < d:
+        return "InvalidInput:top_thickness"
+    if not (tw < bt and tw < bb):
+        return "InvalidInput:web_thickness"
+    return None
+
+
+def rel_i_sym(p):
+    d, bf, tf, tw = p
+    if not 2 * tf < d:
+        return "InvalidInput:flange_thickness"
+    if not tw < bf:
+        return "InvalidInput:web_thickness"
+    return None
+
+
+def rel_two_flanges(p):
+    return rel_i_sym(p)
+
+
+def rel_tee(p):
+    d, bf, tf, tw = p
+    if not tf < d:
+        return "InvalidInput:flange_thickness"
+    if not tw < bf:
+        return "InvalidInput:web_thickness"
+    return None
+
+
+def rel_angle(p):
+    bx, by, t = p
+    return None if (t < bx and t < by) else "InvalidInput:thickness"
+
+
+def rel_angle_equal(p):
+    return None if p[1] < p[0] else "InvalidInput:thickness"
+
+
+def g(seq):
+    return [list(map(float, c)) for c in seq]
+
+
+# Scale factors of the size cases, per file type: two in range and two out of range on each
+# side (a fourth power of the factor must pass the range limit of the type by far).
+SIZES = {"f64": (1e-8, 1e-10, 1e-70, 1e-80, 1e8, 1e10, 1e70, 1e80),
+         "f32": (1e-3, 1e-6, 1e-12, 1e-15, 1e3, 1e6, 1e12, 1e15)}
+
+ITEMS = {}
+
+
+def item(name, file, names, mask, closed, route_s, cases, rel=None):
+    ITEMS[name] = dict(file=file, names=names, mask=mask, closed=closed, route_s=route_s,
+                       cases=cases, rel=rel)
+
+
+def bad_cases(good, names):
+    out = []
+    for i in range(len(good)):
+        for v in (0.0, -1.0, float("nan"), float("inf")):
+            c = list(good)
+            c[i] = v
+            out.append(c)
+    return out
+
+
+def size_cases(which, base):
+    """Very large and very small dimensions: one case per scale factor of SIZES, as a dict by
+    file type. which: the number of leading inputs that are lengths, or their indexes."""
+    idx = set(range(which)) if isinstance(which, int) else set(which)
+    return [{kind: [v * SIZES[kind][j] if i in idx else v for i, v in enumerate(base)]
+             for kind in SIZES} for j in range(len(SIZES["f64"]))]
+
+
+item("rectangle", "sections", ["width", "height"], "LL", F.rectangle, s_rectangle,
+     g([(1, 1), (2, 0.5), (0.3, 7), (1e-3, 5e3), (3, 1 + 1e-9), (12.5, 0.75)])
+     + size_cases(2, [1.0, 2.0]) + bad_cases([1.0, 2.0], ["width", "height"]))
+item("circle", "sections", ["diameter"], "L", F.circle, s_circle,
+     g([(1,), (2,), (0.1,), (1e-3,), (1e3,), (7.25,)]) + size_cases(1, [1.0])
+     + bad_cases([1.0], ["diameter"]))
+item("hollow_circle", "sections", ["diameter", "thickness"], "LL", F.hollow_circle, s_hollow_circle,
+     g([(1, 0.1), (1, 0.4999), (1, 1e-3), (1, 1e-6), (2, 1e-9), (0.3, 0.01), (100, 0.25)])
+     + size_cases(2, [1.0, 0.1]) + bad_cases([1.0, 0.1], ["diameter", "thickness"])
+     + g([(1, 0.5), (1, 0.6)]), rel=rel_wall("thickness", 1, [0]))
+item("hollow_rectangle", "sections", ["width", "height", "thickness"], "LLL", F.hollow_rectangle,
+     s_hollow_rectangle,
+     g([(1, 2, 0.1), (3, 1, 0.25), (1, 1, 1e-3), (1, 1, 1e-6), (0.2, 0.4, 0.0999), (10, 4, 0.5)])
+     + size_cases(3, [1.0, 2.0, 0.1]) + bad_cases([1.0, 2.0, 0.1], [])
+     + g([(1, 2, 0.5), (2, 1, 0.5), (1, 2, 0.7)]), rel=rel_wall("thickness", 2, [0, 1]))
+item("ellipse", "sections", ["width", "height"], "LL", F.ellipse, s_ellipse,
+     g([(2, 1), (1, 3), (1, 1), (0.01, 5), (6, 6.5)]) + size_cases(2, [2.0, 1.0])
+     + bad_cases([2.0, 1.0], []))
+item("hollow_ellipse", "sections", ["width", "height", "inner_width", "inner_height"], "LLLL",
+     F.hollow_ellipse, s_hollow_ellipse,
+     g([(2, 1, 1.8, 0.8), (4, 2, 1, 1), (1, 1, 0.5, 0.5), (2, 1, 2 - 1e-6, 1 - 1e-6),
+        (3, 2, 2.9, 1.0)]) + size_cases(4, [2.0, 1.0, 1.8, 0.8])
+     + bad_cases([2.0, 1.0, 1.8, 0.8], []) + g([(2, 1, 2, 0.5), (2, 1, 1, 1), (2, 1, 3, 0.5)]),
+     rel=rel_hollow_ellipse)
+item("triangle", "sections", ["base", "height", "apex_offset"], "LLL", F.triangle, s_triangle,
+     g([(1, 1, 0.5), (2, 1, 0), (2, 1, 2), (1, 2, -0.5), (1, 1, 3), (1, 1e-6, 0.3), (3, 4, 1.25)])
+     + size_cases(3, [1.0, 1.0, 0.25])
+     + bad_cases([1.0, 1.0, 0.25], []))
+item("trapezoid", "sections", ["bottom_width", "top_width", "height"], "LLL", F.trapezoid,
+     s_trapezoid,
+     g([(2, 1, 1), (1, 2, 1), (1, 1, 1), (3, 1e-3, 2), (1, 1 + 1e-9, 0.5), (5, 4, 0.2)])
+     + size_cases(3, [2.0, 1.0, 1.0]) + bad_cases([2.0, 1.0, 1.0], []))
+item("regular_polygon", "sections", ["sides", "circumradius"], "NL", F.regular_polygon,
+     s_regular_polygon,
+     g([(3, 1), (4, 1), (5, 2), (6, 1), (7, 0.5), (12, 1), (100, 1)])
+     + size_cases([1], [6.0, 1.0])
+     + g([(2, 1), (0, 1), (3, 0), (3, -1), (3, float("nan")),
+          (3, float("inf"))]))
+item("circular_sector", "sections", ["radius", "half_angle"], "LA", F.circular_sector,
+     s_circular_sector,
+     g([(1, 0.5), (1, math.pi / 4), (2, math.pi / 2), (1, 2.0), (1, 3.0), (1, 0.05), (3, 1.2),
+        (1, 0.01)])
+     + size_cases(1, [1.0, 1.0])
+     + g([(0, 1), (-1, 1), (float("nan"), 1), (float("inf"), 1), (1, 0), (1, -0.5), (1, 3.5),
+          (1, float("nan"))]))
+item("circular_segment", "sections", ["radius", "half_angle"], "LA", F.circular_segment,
+     s_circular_segment,
+     g([(1, 0.5), (1, math.pi / 4), (2, 1.0), (1, 2.0), (1, 3.0), (1, 0.3), (3, 1.2), (1, 0.01),
+        (2, math.pi / 2)])
+     + size_cases(1, [1.0, 1.0])
+     + g([(0, 1), (-1, 1), (float("nan"), 1), (1, 0), (1, 4), (1, float("inf"))]))
+item("semicircle", "sections", ["diameter"], "L", F.semicircle, s_semicircle,
+     g([(1,), (2,), (0.5,), (13,)]) + size_cases(1, [1.0]) + bad_cases([1.0], []))
+I_GOOD = [0.3, 0.15, 0.012, 0.15, 0.012, 0.008]
+item("i_shape", "sections", ["depth", "top_width", "top_thickness", "bottom_width",
+                             "bottom_thickness", "web_thickness"], "LLLLLL", F.i_shape, s_i_shape,
+     g([I_GOOD, (0.3, 0.1, 0.01, 0.2, 0.02, 0.008), (0.5, 0.3, 0.03, 0.1, 0.01, 0.01),
+        (1, 0.5, 1e-4, 0.5, 1e-4, 1e-4), (0.2, 0.2, 0.05, 0.12, 0.08, 0.1),
+        (1, 1, 0.25, 1, 0.25, 0.5)])
+     + size_cases(6, I_GOOD) + bad_cases(I_GOOD, [])
+     + g([(1, 0.5, 0.5, 0.5, 0.5, 0.1), (1, 0.5, 0.25, 0.5, 0.25, 0.5),
+          (1, 0.5, 0.25, 0.4, 0.25, 0.45)]), rel=rel_i)
+IS_GOOD = [0.3, 0.15, 0.012, 0.008]
+item("i_shape_symmetric", "sections", ["depth", "flange_width", "flange_thickness",
+                                       "web_thickness"], "LLLL", F.i_shape_symmetric,
+     s_i_shape_symmetric,
+     g([IS_GOOD, (0.6, 0.2, 0.02, 0.012), (1, 1, 1e-3, 1e-3)]) + size_cases(4, IS_GOOD)
+     + bad_cases(IS_GOOD, []) + g([(1, 0.5, 0.5, 0.1), (1, 0.5, 0.1, 0.5)]), rel=rel_i_sym)
+item("channel", "sections", ["depth", "flange_width", "flange_thickness", "web_thickness"], "LLLL",
+     F.channel, s_channel,
+     g([(0.3, 0.1, 0.012, 0.008), (0.2, 0.2, 0.02, 0.15), (1, 0.3, 1e-3, 1e-3), (0.1, 0.05, 0.01,
+                                                                                  0.04)])
+     + size_cases(4, [0.3, 0.1, 0.012, 0.008]) + bad_cases([0.3, 0.1, 0.012, 0.008], [])
+     + g([(1, 0.5, 0.5, 0.1), (1, 0.5, 0.1, 0.5)]), rel=rel_two_flanges)
+item("tee", "sections", ["depth", "flange_width", "flange_thickness", "web_thickness"], "LLLL",
+     F.tee, s_tee,
+     g([(0.3, 0.2, 0.02, 0.01), (0.1, 0.3, 0.05, 0.02), (1, 0.4, 1e-3, 1e-3), (0.2, 0.1, 0.15,
+                                                                                0.09)])
+     + size_cases(4, [0.3, 0.2, 0.02, 0.01]) + bad_cases([0.3, 0.2, 0.02, 0.01], [])
+     + g([(1, 0.5, 1, 0.1), (1, 0.5, 0.1, 0.5)]), rel=rel_tee)
+item("angle", "sections", ["leg_x", "leg_y", "thickness"], "LLL", F.angle, s_angle,
+     g([(0.1, 0.1, 0.01), (0.15, 0.1, 0.012), (0.1, 0.2, 0.005), (1, 1, 1e-4), (0.05, 0.1, 0.045)])
+     + size_cases(3, [0.15, 0.1, 0.012]) + bad_cases([0.15, 0.1, 0.012], [])
+     + g([(0.1, 0.2, 0.1), (0.2, 0.1, 0.15)]), rel=rel_angle)
+item("angle_equal", "sections", ["leg", "thickness"], "LL", F.angle_equal, s_angle_equal,
+     g([(0.1, 0.01), (1, 0.1), (1, 1e-5)]) + size_cases(2, [0.1, 0.01])
+     + bad_cases([0.1, 0.01], []) + g([(0.1, 0.1), (0.1, 0.2)]), rel=rel_angle_equal)
+item("z_shape", "sections", ["depth", "flange_width", "flange_thickness", "web_thickness"], "LLLL",
+     F.z_shape, s_z_shape,
+     g([(0.2, 0.08, 0.01, 0.006), (0.3, 0.1, 0.002, 0.002), (0.1, 0.1, 0.03, 0.05),
+        (1, 0.4, 1e-4, 1e-4)])
+     + size_cases(4, [0.2, 0.08, 0.01, 0.006]) + bad_cases([0.2, 0.08, 0.01, 0.006], [])
+     + g([(1, 0.5, 0.5, 0.1), (1, 0.5, 0.1, 0.5)]), rel=rel_two_flanges)
+
+
+def flat(vs):
+    return [float(c) for v in vs for c in v]
+
+
+def rot_square(a, e):
+    c, s = math.cos(a), math.sin(a)
+    pts = [(0, 0), (1, 0), (1, 1 + e), (0, 1 + e)]
+    return [(c * x - s * y + 0.5, s * x + c * y + 0.25) for x, y in pts]
+
+
+POLY_GOOD = [
+    [(0, 0), (1, 0), (1, 1), (0, 1)],
+    [(0, 0), (0, 1), (1, 1), (1, 0)],
+    [(0, 0), (3, 0), (3, 0.5), (0.5, 0.5), (0.5, 2), (0, 2)],
+    [(1e6, 1e6), (1e6 + 1, 1e6), (1e6 + 1, 1e6 + 2), (1e6, 1e6 + 2)],
+    [(-3e5, 2e5), (-3e5 + 0.5, 2e5), (-3e5 + 0.25, 2e5 + 0.75)],
+    [(0, 0), (1, 0), (0.5, 1e-7)],
+    [(0, 0), (1, 1), (2, 2 + 1e-6)],
+    [(0, 0), (2, 0), (2, 2), (1, 0.5), (0, 2)],
+    [(-1, -1), (2, -0.5), (3, 2), (0.5, 3), (-2, 1.5)],
+    rot_square(math.pi / 6, 0.0),
+    rot_square(math.pi / 6, 1e-6),
+    rot_square(0.3, 0.5),
+    F.regular_polygon_vertices(F.F64, 64, 1.0),
+]
+item("polygon", "sections", ["vertices"], "V", F.polygon, s_polygon,
+     [flat(v) for v in POLY_GOOD]
+     + size_cases(12, flat(POLY_GOOD[2]))
+     + [[], flat([(0, 0), (1, 0)]), flat([(0, 0), (1, 0), (float("nan"), 1)]),
+        flat([(0, 0), (1, 0), (1, float("inf"))]), flat([(0, 0), (1, 1), (2, 2)]),
+        flat([(0, 0), (1, 0), (1, 0), (0, 0)])])
+COMP_GOOD = [
+    [(0.2, 0.02, 0, 0.28, 0, 1), (0.01, 0.28, 0.095, 0, 0, 1)],
+    [(1, 2, 0, 0, 0, 1), (0.8, 1.8, 0.1, 0.1, 0, -1)],
+    [(1, 0.1, 0, 0, math.pi / 6, 1)],
+    [(0.3, 0.2, 0, 0, 0, 1), (0.3, 0.01, 0, 0.2, 0, 8)],
+    [(1, 1, 1e6, 1e6, 0, 1), (1, 1, 1e6 + 1, 1e6, 0, 1), (1, 1, 1e6, 1e6 + 1, 0, 1)],
+    [(0.1, 0.1, 0, 0, 0, 1), (0.1, 0.01, 0.1, 0, math.pi / 2, 1), (0.05, 0.05, -1, 2, 0.7, 2.5)],
+    [(2, 1, 0, 0, -0.4, 1), (0.5, 0.5, 0.5, 0.2, -0.4, -1)],
+]
+item("composite", "sections", ["parts"], "C", F.composite, s_composite,
+     [flat(c) for c in COMP_GOOD]
+     + size_cases([0, 1, 2, 3, 6, 7, 8, 9],
+                  [1.0, 2.0, 0.25, 0.5, 0.3, 1.0, 0.5, 0.5, 0.75, 1.0, 0.0, 2.0])
+     + [[], flat([(1, 1, 0, 0, 0, 0)]), flat([(1, 1, float("nan"), 0, 0, 1)]),
+        flat([(1, 1, 0, 0, float("inf"), 1)]), flat([(1, 1, 0, 0, 0, float("nan"))]),
+        flat([(1, 1, 0, 0, 0, 1), (2, 2, 0, 0, 0, -1)]), flat([(0, 1, 0, 0, 0, 1)])])
+
+item("torsion_circle", "torsion", ["diameter"], "L", F.torsion_circle, s_torsion_circle,
+     g([(1,), (0.1,), (3,)]) + size_cases(1, [1.0]) + bad_cases([1.0], []))
+item("torsion_hollow_circle", "torsion", ["diameter", "thickness"], "LL", F.torsion_hollow_circle,
+     s_torsion_hollow_circle,
+     g([(1, 0.1), (1, 1e-6), (2, 0.9)]) + size_cases(2, [1.0, 0.1]) + bad_cases([1.0, 0.1], [])
+     + g([(1, 0.5)]), rel=rel_wall("thickness", 1, [0]))
+item("torsion_ellipse", "torsion", ["width", "height"], "LL", F.torsion_ellipse, s_torsion_ellipse,
+     g([(2, 1), (1, 1), (0.1, 3)]) + size_cases(2, [2.0, 1.0]) + bad_cases([2.0, 1.0], []))
+item("torsion_equilateral_triangle", "torsion", ["side"], "L", F.torsion_equilateral_triangle,
+     s_torsion_equilateral_triangle, g([(1,), (0.2,), (5,)]) + size_cases(1, [1.0])
+     + bad_cases([1.0], []))
+item("torsion_rectangle", "torsion", ["width", "height"], "LL", F.torsion_rectangle,
+     s_torsion_rectangle,
+     g([(1, 1), (2, 1), (1, 2), (1, 1.1), (10, 1), (1, 1000), (0.3, 0.05)])
+     + size_cases(2, [2.0, 1.0]) + bad_cases([2.0, 1.0], []))
+item("torsion_thin_wall_closed", "torsion", ["enclosed_area", "segments"], "QS",
+     F.torsion_thin_wall_closed, s_torsion_thin_wall_closed,
+     g([(0.0288, 0.2, 0.01, 0.18, 0.008, 0.2, 0.01, 0.18, 0.008), (1, 4, 0.1), (0.5, 3, 0.02)])
+     + [[2.0, 3.0, 0.01, 1e-6, 1e-3]]
+     + g([(0, 1, 0.1), (-1, 1, 0.1), (float("nan"), 1, 0.1), (1,), (1, 0, 0.1), (1, 1, -0.1),
+          (1, 1, float("inf"))]))
+item("torsion_thin_wall_open_approx", "torsion", ["segments"], "S",
+     F.torsion_thin_wall_open_approx, s_torsion_thin_wall_open_approx,
+     g([(0.2, 0.01, 0.28, 0.008, 0.2, 0.01), (1, 0.1), (0.5, 0.003, 0.25, 0.002)])
+     + g([(), (0, 0.1), (1, -1), (1, float("nan"))]))
+# The sliver case of the plastic file: its area is 5e-7 (f64) or 5e-4 (f32) of the square of its
+# size, so that the tolerance of the row stays a real check in each file type.
+PLASTIC_SLIVER = {"f64": flat(POLY_GOOD[6]), "f32": flat([(0, 0), (1, 1), (2, 2 + 1e-3)])}
+item("polygon_plastic", "plastic", ["vertices"], "V", None, None,
+     [flat(v) for v in POLY_GOOD[:6]] + [PLASTIC_SLIVER] + [flat(v) for v in POLY_GOOD[7:10]]
+     + [flat(POLY_GOOD[12])]
+     + [[], flat([(0, 0), (1, 0)]), flat([(0, 0), (1, 0), (float("nan"), 1)]),
+        flat([(0, 0), (1, 1), (2, 2)])])
+
+
+# ---------------------------------------------------------------- evaluation
+
+def unpack(name, p, B):
+    vals = [B.v(x) for x in p]
+    if name == "polygon":
+        return [verts_of(vals)]
+    if name == "composite":
+        return [[tuple(vals[i:i + 6]) for i in range(0, len(vals), 6)]]
+    if name == "torsion_thin_wall_closed":
+        return [vals[0], [tuple(vals[i:i + 2]) for i in range(1, len(vals), 2)]]
+    if name == "torsion_thin_wall_open_approx":
+        return [[tuple(vals[i:i + 2]) for i in range(0, len(vals), 2)]]
+    return vals
+
+
+def scales(o):
+    """The check scale of each field (see RULES)."""
+    s = {}
+    for f in POSITIVE:
+        if o.get(f) is not None:
+            s[f] = abs(o[f])
+    s["cx"] = abs(o["cx"]) + o["c_left"] + o["c_right"]
+    s["cy"] = abs(o["cy"]) + o["c_bottom"] + o["c_top"]
+    s["ixy"] = o["polar"]
+    s["i2"] = o["i1"]
+    return s
+
+
+def theta_scale(o):
+    if o["theta"] is None or o["i1"] - o["i2"] <= mpf(10) ** -45 * o["i1"]:
+        return None
+    return 1 + (o["i1"] + o["i2"]) / (o["i1"] - o["i2"])
+
+
+def wrap(d):
+    d = d - mpmath.pi * mpmath.nint(d / mpmath.pi)
+    return d
+
+
+def compare(o, y, eps_units=None):
+    """The largest error of y against o in the units of the checks (eps_units = eps of the
+    type) or relative (eps_units None)."""
+    unit = eps_units or 1
+    sc = scales(o)
+    worst = mpf(0)
+    for f, scale in sc.items():
+        if o[f] is None:
+            if y[f] is not None:
+                return mpf("inf")
+            continue
+        if scale == 0:
+            continue
+        if y[f] is None:
+            return mpf("inf")
+        e = abs(mpf(y[f]) - o[f]) / (unit * scale)
+        if not mpmath.isfinite(e):
+            return mpf("inf")
+        worst = max(worst, e)
+    r1 = o["r1"]
+    e = abs(mpf(y["r2"]) ** 2 - o["r2"] ** 2) / (unit * r1 * r1)
+    ts = theta_scale(o)
+    if ts is not None:
+        e = max(e, abs(wrap(mpf(y["theta"]) - o["theta"])) / (unit * ts))
+    if not mpmath.isfinite(e):
+        return mpf("inf")
+    return max(worst, e)
+
+
+def snap(o):
+    """Exact zeros: ixy below 1e-45 polar, theta of an exact equal pair."""
+    if abs(o["ixy"]) <= mpf(10) ** -45 * o["polar"]:
+        o["ixy"] = mpf(0)
+        if abs(o["theta"]) <= mpf(10) ** -40:
+            o["theta"] = mpf(0)
+        elif abs(abs(o["theta"]) - mpmath.pi / 2) <= mpf(10) ** -40:
+            o["theta"] = mpmath.pi / 2
+    if abs(o["i1"] - o["i2"]) <= mpf(10) ** -45 * o["i1"]:
+        o["theta"] = None
+    return o
+
+
+class NearLimit(Exception):
+    pass
+
+
+def range_status(o, kind):
+    lo, hi = LIMITS[kind]
+    lo, hi = mpf(lo), mpf(hi)
+    out = near = None
+    for f in POSITIVE + ["cx", "cy", "ixy"]:
+        v = o.get(f)
+        if v is None:
+            continue
+        a = abs(v)
+        if a >= hi * MARGIN:
+            out = f
+        elif a > hi / MARGIN:
+            near = f
+        elif f in POSITIVE and a <= lo / MARGIN:
+            out = f
+        elif f in POSITIVE and a < lo * MARGIN:
+            near = f
+    if out:
+        # One field is out of range by far: the call returns OutOfRange whatever the others do.
+        return "out"
+    if near:
+        raise NearLimit(near)
+    return "ok"
+
+
+def float_eval(fn, name, p, kind):
+    _, B = TYPES[kind]
+    with numpy.errstate(all="ignore"), warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        r = fn(B, *unpack(name, p, B))
+    return r
+
+
+POWER = {"area": 2, "cx": 1, "cy": 1, "ixx": 4, "iyy": 4, "ixy": 4, "polar": 4, "i1": 4, "i2": 4,
+         "theta": 0, "rx": 1, "ry": 1, "r1": 1, "r2": 1, "c_left": 1, "c_right": 1, "c_bottom": 1,
+         "c_top": 1, "zx_bottom": 3, "zx_top": 3, "zy_left": 3, "zy_right": 3, "zpx": 3, "zpy": 3}
+
+
+def route_s_scaled(name, p):
+    """Route S at a unit scale: the length inputs are divided by a power of 10 near their
+    largest value (the area input by its square), and the results multiplied back (exact
+    rescaling of the quadrature at 60 digits). Rows of ordinary size are not rescaled."""
+    it = ITEMS[name]
+    mask = mask_of(name, p)
+    lens = [abs(mpf(v)) for v, m in zip(p, mask) if m == "L" and mpmath.isfinite(v) and v != 0]
+    big = max(lens) if lens else mpf(1)
+    sc = mpf(10) ** int(mpmath.nint(mpmath.log10(big))) if (big > 1e3 or big < 1e-3) else mpf(1)
+    q = []
+    for v, m in zip(p, mask):
+        v = mpf(v)
+        q.append(v / sc if m == "L" else (v / sc ** 2 if m == "Q" else v))
+    r = it["route_s"](q)
+    if it["file"] == "torsion":
+        return r * sc ** 4
+    return {f: (None if r[f] is None else r[f] * sc ** POWER[f]) for f in r}
+
+
+# Shapes with a half angle (PLAN.md design point S7): the factor k of such a row also covers 16
+# half angles next to the angle of the row (each against its own mpmath value), so that k does
+# not depend on the rounding of one input.
+NEIGHBOURS = ("circular_sector", "circular_segment")
+MAX_TOLERANCE = 2.0 ** -4
+
+
+def as_floats(y):
+    return {f: (None if y[f] is None else float(y[f])) for f in FIELDS}
+
+
+def neighbour_error(name, p, kind):
+    it = ITEMS[name]
+    worst = mpf(0)
+    for j in range(-8, 9):
+        q = [p[0], rnd(p[1] * (1 + j * 2.0 ** -10), kind)]
+        if j == 0 or checks(name, q, kind):
+            continue
+        o = snap(it["closed"](MP, *unpack(name, q, MP)))
+        e = compare(o, as_floats(float_eval(it["closed"], name, q, kind)), EPS[kind])
+        if not mpmath.isfinite(e):
+            raise SystemExit(f"float evaluation failed for {name} {q} ({kind}): {e}")
+        worst = max(worst, e)
+    return worst
+
+
+def factor(e, k, name, p, kind):
+    """The smallest power of two that is at least k and at least 4 e."""
+    while k < 4 * e:
+        k *= 2
+    if k * EPS[kind] > MAX_TOLERANCE:
+        raise SystemExit(f"the tolerance of {name} {p} ({kind}) is no real check: k = {k}")
+    return k
+
+
+def section_row(name, p, kind, stats):
+    it = ITEMS[name]
+    err = checks(name, p, kind)
+    if err:
+        return err, None, None
+    args = unpack(name, p, MP)
+    o = it["closed"](MP, *args)
+    if kind == "f64":
+        s = route_s_scaled(name, p)
+        d = compare(o, s)
+        if d > S_TOL:
+            raise SystemExit(f"route O and route S differ for {name} {p}: {d}")
+        stats["s_rows"] += 1
+    o = snap(o)
+    if range_status(o, kind) == "out":
+        return "OutOfRange", None, None
+    e = compare(o, as_floats(float_eval(it["closed"], name, p, kind)), EPS[kind])
+    if not mpmath.isfinite(e):
+        raise SystemExit(f"float evaluation failed for {name} {p} ({kind}): {e}")
+    if name in NEIGHBOURS:
+        e = max(e, neighbour_error(name, p, kind))
+    k = factor(e, K_MIN, name, p, kind)
+    if name in NAIVE:
+        en = compare(o, as_floats(float_eval(NAIVE[name], name, p, kind)), EPS[kind])
+        stats["naive"][name] = max(stats["naive"].get(name, 0.0), float(min(en / k, mpf(10) ** 30)))
+    if kind == "f64" and name in X_ITEMS:
+        x = route_x(name, p)
+        if x is not None:
+            dx = max(abs(x[i] - float(o[f])) / float(scales(o)[f])
+                     for i, f in enumerate(["area", "ixx", "iyy", "ixy"]))
+            stats["x_rows"] += 1
+            stats["x_max"] = max(stats["x_max"], dx)
+            if dx > X_TOL:
+                raise SystemExit(f"route X differs for {name} {p}: {dx}")
+    return "-", o, k
+
+
+def torsion_row(name, p, kind, stats):
+    it = ITEMS[name]
+    err = checks(name, p, kind)
+    if err:
+        return err, None, None
+    o = it["closed"](MP, *unpack(name, p, MP))
+    if kind == "f64":
+        s = route_s_scaled(name, p)
+        if abs(o - s) > S_TOL * abs(o):
+            raise SystemExit(f"route O and route S differ for {name} {p}: {o} {s}")
+        stats["s_rows"] += 1
+    lo, hi = (mpf(v) for v in LIMITS[kind])
+    if o >= hi * MARGIN or o <= lo / MARGIN:
+        return "OutOfRange", None, None
+    if o > hi / MARGIN or o < lo * MARGIN:
+        raise NearLimit("j")
+    y = float_eval(it["closed"], name, p, kind)
+    e = abs(mpf(float(y)) - o) / (EPS[kind] * o)
+    k = factor(e, K_MIN, name, p, kind)
+    if name in NAIVE:
+        yn = float(float_eval(NAIVE[name], name, p, kind))
+        en = abs(mpf(yn) - o) / (EPS[kind] * o) if math.isfinite(yn) else mpf(10) ** 30
+        stats["naive"][name] = max(stats["naive"].get(name, 0.0), float(min(en / k, mpf(10) ** 30)))
+    return "-", o, k
+
+
+def plastic_variants(v):
+    """The same polygon with other first vertices (at most 8) and in the other order: the exact
+    result is the same, the rounding of the float evaluation is not."""
+    n = len(v)
+    out = []
+    for s in sorted({(i * n) // 8 for i in range(8)}):
+        r = v[s:] + v[:s]
+        out += [r, [r[0]] + r[:0:-1]]
+    return out
+
+
+def plastic_row(name, p, kind, stats):
+    err = checks(name, p, kind)
+    if err:
+        return err, None, None
+    v = verts_of([mpf(x) for x in p])
+    rings = [(v, 1)]
+    s = F.polygon_plastic(MP, v)
+    area = abs(F.polygon_sums(MP, v)[2])
+    out = {}
+    for axis, key in ((1, "y"), (0, "x")):
+        zo, po = strip_plastic(rings, axis, exact_solve=True)
+        zs, ps = s["zpx" if axis == 1 else "zpy"], s[f"{key}_pna"]
+        ext = (max(c[axis] for c in v) - min(c[axis] for c in v))
+        w, _ = width_fn(rings, axis)
+        scale = abs(po) + ext + area / w(po)
+        if abs(zo - zs) > S_TOL * zo or abs(po - ps) > mpf(10) ** -35 * scale:
+            raise SystemExit(f"plastic routes differ for {p}: {zo} {zs} {po} {ps}")
+        out[key] = (zo, po, scale)
+    stats["s_rows"] += 1
+    _, B = TYPES[kind]
+    e = mpf(0)
+    for variant in plastic_variants(verts_of([B.v(x) for x in p])):
+        with numpy.errstate(all="ignore"), warnings.catch_warnings():
+            warnings.simplefilter("ignore")
+            y = F.polygon_plastic(B, variant)
+        e = max(e, max(abs(mpf(float(y["zpx"])) - out["y"][0]) / out["y"][0],
+                       abs(mpf(float(y["zpy"])) - out["x"][0]) / out["x"][0],
+                       abs(mpf(float(y["x_pna"])) - out["x"][1]) / out["x"][2],
+                       abs(mpf(float(y["y_pna"])) - out["y"][1]) / out["y"][2]) / EPS[kind])
+    if not mpmath.isfinite(e):
+        raise SystemExit(f"float evaluation failed for {name} {p} ({kind})")
+    k = K_MIN_PLASTIC
+    while k < 8 * len(v):
+        k *= 2
+    return "-", out, factor(e, k, name, p, kind)
+
+
+def route_x(name, p):
+    """numpy float64 polygon sums of the outline (no local origin): area, ixx, iyy, ixy."""
+    ring = X_OUTLINES[name]([float(x) for x in p])
+    if ring is None:
+        return None
+    a = sx = sy = sxx = syy = sxy = 0.0
+    for r, sign in ring:
+        x = numpy.array([c[0] for c in r], dtype=numpy.float64)
+        y = numpy.array([c[1] for c in r], dtype=numpy.float64)
+        x1, y1 = numpy.roll(x, -1), numpy.roll(y, -1)
+        cr = x * y1 - x1 * y
+        aa = cr.sum() / 2
+        sg = sign * (1.0 if aa > 0 else -1.0)
+        a += sg * aa
+        sx += sg * (cr * (x + x1)).sum() / 6
+        sy += sg * (cr * (y + y1)).sum() / 6
+        sxx += sg * (cr * (y * y + y * y1 + y1 * y1)).sum() / 12
+        syy += sg * (cr * (x * x + x * x1 + x1 * x1)).sum() / 12
+        sxy += sg * (cr * (x * y1 + 2 * x * y + 2 * x1 * y1 + x1 * y)).sum() / 24
+    cx, cy = sx / a, sy / a
+    return [a, sxx - a * cy * cy, syy - a * cx * cx, sxy - a * cx * cy]
+
+
+def _x_rect(p):
+    return [(rect_ring(0, 0, p[0], p[1]), 1)]
+
+
+def _x_box(p):
+    b, h, t = p
+    return [(rect_ring(0, 0, b, h), 1), (rect_ring(t, t, b - 2 * t, h - 2 * t), -1)]
+
+
+def _x_poly(p):
+    return [(verts_of(p), 1)]
+
+
+X_OUTLINES = {
+    "rectangle": _x_rect,
+    "hollow_rectangle": _x_box,
+    "i_shape": lambda p: [(outline_i(*p), 1)],
+    "i_shape_symmetric": lambda p: [(outline_i(p[0], p[1], p[2], p[1], p[2], p[3]), 1)],
+    "polygon": lambda p: None if abs(p[0]) > 1e5 or abs(p[1]) > 1e5 else _x_poly(p),
+}
+X_ITEMS = set(X_OUTLINES)
+
+# The naive forms: each must miss the tolerance of at least one row of its item (per file type).
+NAIVE = {"hollow_circle": F.naive_hollow_circle, "hollow_rectangle": F.naive_hollow_rectangle,
+         "circular_sector": F.naive_circular_sector, "circular_segment": F.naive_circular_segment,
+         "polygon": F.naive_polygon, "torsion_hollow_circle": F.naive_torsion_hollow_circle}
+
+
+# ---------------------------------------------------------------- files
+
+SEC_COLUMNS = ["item", "case", "params", "mask", "error"] + FIELDS + ["k"]
+TOR_COLUMNS = ["item", "case", "params", "mask", "error", "j", "k"]
+PLA_COLUMNS = ["item", "case", "params", "mask", "error", "zpx", "zpy", "x_pna", "y_pna",
+               "x_scale", "y_scale", "k"]
+
+
+def header(date, kind, what, rows, extra):
+    lines = [f"# generator: tools/oracle/gen_fixtures.py {GENERATOR_VERSION}; python "
+             f"{platform.python_version()}; mpmath {mpmath.__version__}; numpy {numpy.__version__}; "
+             f"date {date}; precision {DPS} digits",
+             f"# file: {kind} {what}; {rows} rows"]
+    lines += [f"# {r}" for r in RULES]
+    lines += [f"# {e}" for e in extra]
+    return lines
+
+
+def params_text(p, kind):
+    return ",".join(fmt(rnd(v, kind)) for v in p) if p else "-"
+
+
+def mask_of(name, p):
+    m = ITEMS[name]["mask"]
+    if m == "V":
+        return "L" * len(p) if p else "-"
+    if m == "C":
+        return "LLLLAW" * (len(p) // 6) if p else "-"
+    if m == "S":
+        return "L" * len(p) if p else "-"
+    if m == "QS":
+        return ("Q" + "L" * (len(p) - 1)) if p else "-"
+    return m
+
+
+def row_of(file, name, p, kind, stats):
+    if file == "sections":
+        return section_row(name, p, kind, stats)
+    if file == "torsion":
+        return torsion_row(name, p, kind, stats)
+    return plastic_row(name, p, kind, stats)
+
+
+def build(date):
+    out = {}
+    summary = {}
+    for kind in ("f64", "f32"):
+        stats = {"s_rows": 0, "x_rows": 0, "x_max": 0.0, "near": 0, "naive": {}}
+        files = {"sections": [], "torsion": [], "plastic": []}
+        for name, it in ITEMS.items():
+            for n, p0 in enumerate(it["cases"]):
+                if isinstance(p0, dict):
+                    p0 = p0[kind]
+                p = [rnd(v, kind) for v in p0]
+                case = f"{name}-{n + 1:02d}"
+                ptxt = params_text(p, kind)
+                mtxt = mask_of(name, p)
+                try:
+                    row = row_of(it["file"], name, p, kind, stats)
+                except NearLimit:
+                    stats["near"] += 1
+                    continue
+                err, o, k = row
+                if it["file"] == "sections":
+                    vals = ["-"] * len(FIELDS) + ["-"] if o is None else (
+                        [("*" if (f == "theta" and o[f] is None) else fmt(o[f])) for f in FIELDS]
+                        + [str(k)])
+                elif it["file"] == "torsion":
+                    vals = ["-", "-"] if o is None else [fmt(o), str(k)]
+                else:
+                    vals = ["-"] * 7 if o is None else [
+                        fmt(o["y"][0]), fmt(o["x"][0]), fmt(o["x"][1]), fmt(o["y"][1]),
+                        fmt(o["x"][2]), fmt(o["y"][2]), str(k)]
+                files[it["file"]].append("\t".join([name, case, ptxt, mtxt, err] + vals))
+        suffix = "" if kind == "f64" else "_f32"
+        cols = {"sections": SEC_COLUMNS, "torsion": TOR_COLUMNS, "plastic": PLA_COLUMNS}
+        what = {"sections": "section properties", "torsion": "St. Venant torsion constants",
+                "plastic": "plastic moduli and neutral axes of polygons"}
+        for nm in NAIVE:
+            if not stats["naive"].get(nm, 0.0) > 1.0:
+                raise SystemExit(f"the naive form of {nm} passes every {kind} row: "
+                                 f"{stats['naive'].get(nm)}")
+        naive = ", ".join(f"{nm} {stats['naive'][nm]:.3g}" for nm in NAIVE)
+        extra = [f"route S rows checked: {stats['s_rows']}; route X (numpy float64 polygon sums, "
+                 f"coarse check {X_TOL}): {stats['x_rows']} rows, largest relative difference "
+                 f"{stats['x_max']:.3e}; cases left out (within a factor {MARGIN:g} of a range limit "
+                 f"of the type): {stats['near']}",
+                 f"naive forms, largest error in units of the row tolerance (above 1 = refused): "
+                 f"{naive}"]
+        for f, rows in files.items():
+            if f == "torsion":
+                ex = extra + ["torsion check: |y - j| <= k eps j"]
+            elif f == "plastic":
+                ex = extra + ["plastic checks: zpx, zpy: |y - o| <= k eps |o|; x_pna: |y - o| <= k "
+                              "eps x_scale; y_pna: |y - o| <= k eps y_scale (scale = |o| + extent + "
+                              "area / width at the axis); k also >= 4 * the error of the float "
+                              "evaluation of formulas.polygon_plastic (edge integrals, bisection); "
+                              "the sliver case 07 is thinner in the f64 file than in the f32 file"]
+            else:
+                ex = extra
+            text = header(date, kind, what[f], len(rows), ex) + ["\t".join(cols[f])] + rows
+            out[f"{f}{suffix}.tsv"] = ("\n".join(text) + "\n", len(rows))
+        summary[kind] = stats
+    return out, summary
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--date", required=True)
+    args = ap.parse_args()
+    root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    fix = os.path.join(root, "tests", "fixtures")
+    os.makedirs(fix, exist_ok=True)
+    out, summary = build(args.date)
+    manifest = ["# sha256 of each fixture file and of the generator sources; rows = data rows (0 for "
+                "a source file). Written by tools/oracle/gen_fixtures.py; checked by "
+                "tools/check_fixtures.py."]
+    for name, (text, rows) in sorted(out.items()):
+        data = text.encode("utf-8")
+        with open(os.path.join(fix, name), "wb") as fh:
+            fh.write(data)
+        manifest.append(f"{hashlib.sha256(data).hexdigest()}  {rows}  tests/fixtures/{name}")
+        print(f"{name}: {rows} rows")
+    for src in ("tools/oracle/formulas.py", "tools/oracle/gen_fixtures.py"):
+        with open(os.path.join(root, src), "rb") as fh:
+            manifest.append(f"{hashlib.sha256(fh.read()).hexdigest()}  0  {src}")
+    with open(os.path.join(fix, "MANIFEST"), "w", encoding="utf-8") as fh:
+        fh.write("\n".join(manifest) + "\n")
+    print(summary)
+
+
+if __name__ == "__main__":
+    main()

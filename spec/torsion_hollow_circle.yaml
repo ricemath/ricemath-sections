@@ -1,0 +1,27 @@
+# Spec of one public item; checked by tools/check_specs.py.
+name: torsion_hollow_circle
+kind: fn
+module: torsion
+status: planned
+row: TORSION-CONSTANTS-CLOSED-FORMS-AND-SERIES
+signature: "pub fn torsion_hollow_circle<T: Float>(diameter: T, thickness: T) -> Result<T, Error>"
+summary: "Torsion constant of a hollow circle."
+fixture: "torsion_hollow_circle"
+frame: "-"
+formulas: "J = pi/8 t (d - t) (d^2 + di^2), di = d - 2t (factored)"
+plastic: "-"
+citations:
+  - source: "Timoshenko, S. P. and Goodier, J. N., Theory of Elasticity (Prandtl stress function, the series for the rectangle, the thin-wall formulas of Bredt)"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits from the closed form, tests/fixtures/torsion.tsv and the _f32 file, rows torsion_hollow_circle; the checks of the fixture header"
+    test: tests/torsion.rs
+  - route: S
+    what: "a second mpmath calculation without the closed form (polygon sums of the outline, boundary quadrature, the stress function, a different series order or exact rationals); the generator fails when it differs from route O by more than 1e-40"
+    test: tests/torsion.rs
+  - route: P
+    what: "the replay properties of tests/common/mod.rs (internal relations of the result, the scale check with all lengths times 2, the error rows); and in the test file of the row: J is the polar second moment of HollowCircle(d, t) within 8 eps"
+    test: tests/torsion.rs
+types: [f32, f64]

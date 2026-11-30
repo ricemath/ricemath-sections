@@ -1,0 +1,29 @@
+# Spec of one public item; checked by tools/check_specs.py.
+name: Trapezoid
+kind: struct
+module: straight
+status: planned
+row: TRIANGLE-TRAPEZOID-AND-REGULAR-POLYGON
+signature: "pub struct Trapezoid<T>"
+methods:
+  - "pub fn new(bottom_width: T, top_width: T, height: T) -> Result<Self, Error>"
+summary: "An isosceles trapezoid with horizontal parallel sides."
+fixture: "trapezoid"
+frame: "vertices (0, 0), (b1, 0), ((b1 + b2)/2, h), ((b1 - b2)/2, h), moved in x by -min(0, (b1 - b2)/2)"
+formulas: "s = b1 + b2; A = h s/2; cy = h (b1 + 2 b2)/(3 s); ixx = h^3 ((b1^2 + 4 b1 b2 + b2^2)/(36 s)) (keep this order: no h^3 b^2 overflow); iyy = h s (b1^2 + b2^2)/48"
+plastic: "zpy = h (b1^2 + b1 b2 + b2^2)/12; zpx: yp = h s / (2 (m + b1)), m = sqrt((b1^2 + b2^2)/2); with k = (b2 - b1)/h and G(y) = b1 (y^2/2 - yp y) + k (y^3/3 - yp y^2/2), zpx = G(h) - 2 G(yp)"
+citations:
+  - source: "Textbook mechanics of materials: closed forms of the area, centroid and second moments of plane shapes (for example Gere and Goodno, Mechanics of Materials; Pilkey, Formulas for Stress, Strain, and Structural Matrices)"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits from the closed form, tests/fixtures/sections.tsv and the _f32 file, rows trapezoid; the checks of the fixture header"
+    test: tests/straight.rs
+  - route: S
+    what: "a second mpmath calculation without the closed form (polygon sums of the outline, boundary quadrature, the stress function, a different series order or exact rationals); the generator fails when it differs from route O by more than 1e-40"
+    test: tests/straight.rs
+  - route: P
+    what: "the replay properties of tests/common/mod.rs (internal relations of the result, the scale check with all lengths times 2, the error rows); and in the test file of the row: Trapezoid(b, b, h) gives area, ixx, iyy, zpx and zpy of Rectangle(b, h), each within 16 eps of its value"
+    test: tests/straight.rs
+types: [f32, f64]
