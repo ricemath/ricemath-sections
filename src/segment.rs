@@ -70,10 +70,7 @@ impl<T: Float> CircularSegment<T> {
     pub fn new(radius: T, half_angle: T) -> Result<Self, Error> {
         check_length("radius", radius)?;
         if half_angle.is_finite() && half_angle > T::ZERO && half_angle <= T::PI {
-            Ok(Self {
-                radius,
-                half_angle,
-            })
+            Ok(Self { radius, half_angle })
         } else {
             Err(Error::InvalidInput {
                 name: "half_angle",
@@ -112,9 +109,9 @@ impl<T: Float> CircularSegment<T> {
 impl<T: Float> Shape<T> for CircularSegment<T> {
     /// Area `A`, centroid above the chord, and centroidal `ixx` and `iyy`.
     ///
-    /// For `a <= pi/2`, strips at `x = R sin u` with the nodes of [`GL16`][gl]: strip height
-    /// over `R` is `2 sin((a + u)/2) sin((a - u)/2)`, then `A = R^2 SA`, `cy = R (SM/SA)`,
-    /// `ixx = R^4 SI - A cy^2`, `iyy = R^4 SJ`. Above `pi/2`,
+    /// For `a <= pi/2`, strips at `x = R sin u` with a 16-point Gauss-Legendre rule: the
+    /// strip height over `R` is `2 sin((a + u)/2) sin((a - u)/2)`, then `A = R^2 SA`,
+    /// `cy = R (SM/SA)`, `ixx = R^4 SI - A cy^2` and `iyy = R^4 SJ`. Above `pi/2`,
     /// `A = R^2/2 (2 a - sin 2a)`, `cy = yb - R cos a` with `yb = (2 R^3 sin^3 a / 3) / A`,
     /// and the closed second moments of the spec. Both branches use
     /// `zpy = 4 R^3 sin^4(a/2) (2 + cos a) / 3` and `zpx = None`.
@@ -133,8 +130,6 @@ impl<T: Float> Shape<T> for CircularSegment<T> {
     /// assert!((s.area - core::f64::consts::PI).abs() < 1e-12);
     /// # Ok::<(), ricemath_sections::Error>(())
     /// ```
-    ///
-    /// [gl]: crate::segment
     fn section(&self) -> Result<Section<T>, Error> {
         let (r, alpha) = (self.radius, self.half_angle);
         let half_pi = T::PI * T::HALF;
@@ -143,11 +138,7 @@ impl<T: Float> Shape<T> for CircularSegment<T> {
         } else {
             closed(r, alpha)
         };
-        let xw = if alpha >= half_pi {
-            r
-        } else {
-            r * alpha.sin()
-        };
+        let xw = if alpha >= half_pi { r } else { r * alpha.sin() };
         let sh = (alpha / T::TWO).sin();
         let sh2 = sh * sh;
         let four = T::from_f64(4.0);
