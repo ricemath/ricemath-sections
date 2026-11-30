@@ -1,3 +1,5 @@
+//! Torsion fixture replays and the independent relations of each spec, for both float types.
+
 mod common;
 
 use ricemath_sections::torsion::*;

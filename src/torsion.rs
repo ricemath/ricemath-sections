@@ -110,7 +110,8 @@ pub fn torsion_rectangle<T: Float>(width: T, height: T) -> Result<T, Error> {
     for n in (1..=4001_u32).step_by(2) {
         let nf = T::from_u32(n);
         let x = nf * T::PI * big / (T::TWO * small);
-        let n5 = T::from_f64(f64::from(n).powi(5));
+        let n64 = f64::from(n);
+        let n5 = T::from_f64((n64 * n64) * (n64 * n64) * n64);
         let term = T::TWO / ((T::TWO * x).exp() + T::ONE) / n5;
         tail += term;
         if term <= limit {
