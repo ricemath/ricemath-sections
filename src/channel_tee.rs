@@ -9,6 +9,28 @@ use crate::input::{Error, check_length, check_less, check_wall};
 use crate::rects::{Rect, section_of_rects};
 use crate::section::{Section, Shape};
 
+/// Accessors named as the dimensions (the fields are private).
+macro_rules! accessors {
+    () => {
+        /// The depth (along y).
+        pub fn depth(&self) -> T {
+            self.depth
+        }
+        /// The flange width (along x).
+        pub fn flange_width(&self) -> T {
+            self.flange_width
+        }
+        /// The flange thickness.
+        pub fn flange_thickness(&self) -> T {
+            self.flange_thickness
+        }
+        /// The web (or stem) thickness.
+        pub fn web_thickness(&self) -> T {
+            self.web_thickness
+        }
+    };
+}
+
 /// A channel: a web on the left and two flanges to the right.
 ///
 /// Frame: bottom flange `[0, bf] x [0, tf]`, top flange `[0, bf] x [d - tf, d]`, web `[0, tw] x [tf, d - tf]`.
@@ -59,25 +81,7 @@ impl<T: Float> Channel<T> {
         })
     }
 
-    /// The depth (along y).
-    pub fn depth(&self) -> T {
-        self.depth
-    }
-
-    /// The flange width (along x).
-    pub fn flange_width(&self) -> T {
-        self.flange_width
-    }
-
-    /// The flange thickness.
-    pub fn flange_thickness(&self) -> T {
-        self.flange_thickness
-    }
-
-    /// The web (or stem) thickness.
-    pub fn web_thickness(&self) -> T {
-        self.web_thickness
-    }
+    accessors!();
 }
 
 impl<T: Float> Shape<T> for Channel<T> {
@@ -165,25 +169,7 @@ impl<T: Float> Tee<T> {
         })
     }
 
-    /// The depth (along y).
-    pub fn depth(&self) -> T {
-        self.depth
-    }
-
-    /// The flange width (along x).
-    pub fn flange_width(&self) -> T {
-        self.flange_width
-    }
-
-    /// The flange thickness.
-    pub fn flange_thickness(&self) -> T {
-        self.flange_thickness
-    }
-
-    /// The web (or stem) thickness.
-    pub fn web_thickness(&self) -> T {
-        self.web_thickness
-    }
+    accessors!();
 }
 
 impl<T: Float> Shape<T> for Tee<T> {
