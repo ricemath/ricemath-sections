@@ -2,7 +2,7 @@
 name: CircularSegment
 kind: struct
 module: segment
-status: planned
+status: implemented
 row: CIRCULAR-SEGMENT-BY-STRIP-QUADRATURE
 signature: "pub struct CircularSegment<T>"
 methods:
