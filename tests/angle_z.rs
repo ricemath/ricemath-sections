@@ -20,39 +20,29 @@ fn z_shape<T: Float>() -> common::Report {
 }
 
 #[test]
-fn angle_replays_f64() {
-    let report = angle::<f64>();
-    assert_eq!((report.rows, report.error_rows), (27, 16));
+fn replays_and_properties_f64() {
+    for (report, expected) in [
+        (angle::<f64>(), (27, 16)),
+        (angle_equal::<f64>(), (21, 12)),
+        (z_shape::<f64>(), (30, 20)),
+    ] {
+        assert_eq!((report.rows, report.error_rows), expected);
+    }
+    angle_properties::<f64>();
+    z_properties::<f64>();
 }
 
 #[test]
-fn angle_replays_f32() {
-    let report = angle::<f32>();
-    assert_eq!((report.rows, report.error_rows), (27, 18));
-}
-
-#[test]
-fn angle_equal_replays_f64() {
-    let report = angle_equal::<f64>();
-    assert_eq!((report.rows, report.error_rows), (21, 12));
-}
-
-#[test]
-fn angle_equal_replays_f32() {
-    let report = angle_equal::<f32>();
-    assert_eq!((report.rows, report.error_rows), (21, 14));
-}
-
-#[test]
-fn z_shape_replays_f64() {
-    let report = z_shape::<f64>();
-    assert_eq!((report.rows, report.error_rows), (30, 20));
-}
-
-#[test]
-fn z_shape_replays_f32() {
-    let report = z_shape::<f32>();
-    assert_eq!((report.rows, report.error_rows), (30, 22));
+fn replays_and_properties_f32() {
+    for (report, expected) in [
+        (angle::<f32>(), (27, 18)),
+        (angle_equal::<f32>(), (21, 14)),
+        (z_shape::<f32>(), (30, 22)),
+    ] {
+        assert_eq!((report.rows, report.error_rows), expected);
+    }
+    angle_properties::<f32>();
+    z_properties::<f32>();
 }
 
 fn close<T: Float>(a: T, b: T, scale: T, eps: f64) {
@@ -136,15 +126,4 @@ fn z_properties<T: Float>() {
         close(s.iyy, sum.iyy, s.polar, 16.0);
         close(s.ixy, sum.ixy, s.polar, 16.0);
     }
-}
-
-#[test]
-fn angle_symmetry() {
-    angle_properties::<f64>();
-    angle_properties::<f32>();
-}
-#[test]
-fn z_symmetry_and_rectangle_sum() {
-    z_properties::<f64>();
-    z_properties::<f32>();
 }
