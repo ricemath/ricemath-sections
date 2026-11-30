@@ -2,7 +2,7 @@
 name: Triangle
 kind: struct
 module: straight
-status: planned
+status: implemented
 row: TRIANGLE-TRAPEZOID-AND-REGULAR-POLYGON
 signature: "pub struct Triangle<T>"
 methods:
