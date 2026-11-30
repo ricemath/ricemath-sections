@@ -2,7 +2,7 @@
 name: Tee
 kind: struct
 module: channel_tee
-status: planned
+status: implemented
 row: CHANNEL-AND-TEE-SHAPES
 signature: "pub struct Tee<T>"
 methods:

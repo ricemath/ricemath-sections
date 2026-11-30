@@ -1,33 +1,112 @@
-//! The section properties of a simple polygon, by Green's theorem.
+//! Section properties of a simple polygon by Green's theorem, without allocation.
 //!
-//! Status: planned. Row `POLYGON-SECTION-BY-GREENS-THEOREM` writes this module and its test file
-//! `tests/polygon.rs`, and sets `status: implemented` in the spec files named below. Nothing else
-//! is in this file yet.
-//!
-//! Items to write (keep each signature exactly; the spec file holds the frame, the formulas,
-//! the plastic moduli and the routes):
-//!
-//! ```text
-//! pub fn polygon<T: Float>(vertices: &[[T; 2]]) -> Result<Section<T>, Error>
-//! ```
-//!
-//! | Item | Spec | Fixture rows |
-//! |---|---|---|
-//! | `polygon` | `spec/polygon.yaml` | `polygon` |
-//!
-//! Input checks (helpers of `crate::input`; design point S4 and the input rules of `PLAN.md`): In
-//! this order: fewer than 3 vertices gives `Error::TooFewVertices { count }`; a coordinate that
-//! is not finite gives `Error::InvalidInput` with the name `"vertices"`; a computed area of 0
-//! gives `Error::ZeroArea`.
-//!
-//! How: Make the sums of the spec about the first vertex as the local origin (design point S5 of
-//! `PLAN.md`), so that a polygon far from the origin keeps its accuracy. A negative signed area
-//! (clockwise order) changes the sign of every sum: both vertex orders give the same result. The
-//! polygon is not closed by a repeated vertex. Self-intersection is not checked. No allocation.
-//! Return `crate::section::finish(Local { ox, oy, .. })` with `zpx: None, zpy: None`.
-//!
-//! The same calculation in Python: `polygon_sums` and `polygon` in `tools/oracle/formulas.py`
-//! (read it, do not change it). Keep its order of operations: the tolerance factor `k` of each
-//! fixture row was measured with that order.
-//!
-//! Source: textbook closed forms; no source text was read (`read: none`). See the spec files.
+//! Sums use the first vertex as a local origin to preserve accuracy far from the frame
+//! origin. The returned centroid is in the caller's frame; moments are centroidal.
+
+use crate::float::Float;
+use crate::input::{Error, check_finite};
+use crate::section::{Local, Section, finish};
+
+/// Computes the section properties of a simple polygon in the caller's coordinate frame.
+///
+/// Vertices follow the boundary in either order; the closing edge is implicit.
+/// Self-intersection is not checked. Plastic moduli are `None`.
+///
+/// With coordinates relative to the first vertex, each edge contributes cross product
+/// `cr = x0*y1 - x1*y0`. Area is `sum(cr)/2`; first moments are
+/// `sum(cr*(x0+x1))/6` and the same in y. Second moments use
+/// `sum(cr*(y0*y0+y0*y1+y1*y1))/12` and the same in x; the product uses
+/// `sum(cr*(x0*y1+2*x0*y0+2*x1*y1+x1*y0))/24`. Signed sums are made positive
+/// for clockwise input, then the parallel-axis rule gives centroidal moments.
+///
+/// # Errors
+///
+/// Checks, in order: [`Error::TooFewVertices`] for fewer than three vertices,
+/// [`Error::InvalidInput`] (name `"vertices"`) for a nonfinite coordinate, and
+/// [`Error::ZeroArea`] for zero computed area. [`Error::OutOfRange`] indicates a
+/// nonfinite result or a positive result below the smallest normal value of `T`.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_sections::polygon::polygon;
+/// let section = polygon(&[[0.0_f64, 0.0], [3.0, 0.0], [3.0, 2.0], [0.0, 2.0]])?;
+/// assert_eq!(section.area, 6.0);
+/// assert_eq!((section.cx, section.cy), (1.5, 1.0));
+/// # Ok::<(), ricemath_sections::Error>(())
+/// ```
+pub fn polygon<T: Float>(vertices: &[[T; 2]]) -> Result<Section<T>, Error> {
+    if vertices.len() < 3 {
+        return Err(Error::TooFewVertices {
+            count: vertices.len(),
+        });
+    }
+    for &[x, y] in vertices {
+        check_finite("vertices", x)?;
+        check_finite("vertices", y)?;
+    }
+    let [ox, oy] = vertices[0];
+    let (mut a, mut sx, mut sy) = (T::ZERO, T::ZERO, T::ZERO);
+    let (mut sxx, mut syy, mut sxy) = (T::ZERO, T::ZERO, T::ZERO);
+    let (mut x_min, mut x_max) = (T::ZERO, T::ZERO);
+    let (mut y_min, mut y_max) = (T::ZERO, T::ZERO);
+    for i in 0..vertices.len() {
+        let [x, y] = vertices[i];
+        let [next_x, next_y] = vertices[(i + 1) % vertices.len()];
+        let (x0, y0) = (x - ox, y - oy);
+        let (x1, y1) = (next_x - ox, next_y - oy);
+        let cr = x0 * y1 - x1 * y0;
+        a += cr;
+        sx += cr * (x0 + x1);
+        sy += cr * (y0 + y1);
+        sxx += cr * (y0 * y0 + y0 * y1 + y1 * y1);
+        syy += cr * (x0 * x0 + x0 * x1 + x1 * x1);
+        sxy += cr * (x0 * y1 + T::TWO * x0 * y0 + T::TWO * x1 * y1 + x1 * y0);
+        if x0 < x_min {
+            x_min = x0;
+        }
+        if x0 > x_max {
+            x_max = x0;
+        }
+        if y0 < y_min {
+            y_min = y0;
+        }
+        if y0 > y_max {
+            y_max = y0;
+        }
+    }
+    a = a / T::TWO;
+    sx = sx / T::from_f64(6.0);
+    sy = sy / T::from_f64(6.0);
+    sxx = sxx / T::from_f64(12.0);
+    syy = syy / T::from_f64(12.0);
+    sxy = sxy / T::from_f64(24.0);
+    if a == T::ZERO {
+        return Err(Error::ZeroArea);
+    }
+    if a < T::ZERO {
+        a = -a;
+        sx = -sx;
+        sy = -sy;
+        sxx = -sxx;
+        syy = -syy;
+        sxy = -sxy;
+    }
+    let (cx, cy) = (sx / a, sy / a);
+    finish(Local {
+        ox,
+        oy,
+        area: a,
+        cx,
+        cy,
+        ixx: sxx - a * cy * cy,
+        iyy: syy - a * cx * cx,
+        ixy: sxy - a * cx * cy,
+        x_min,
+        x_max,
+        y_min,
+        y_max,
+        zpx: None,
+        zpy: None,
+    })
+}
