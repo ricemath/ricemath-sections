@@ -34,14 +34,9 @@ pub struct Triangle<T> {
 impl<T: Float> Triangle<T> {
     /// A triangle with checked dimensions.
     ///
-    /// # Errors
-    ///
     /// [`Error::InvalidInput`] names `"base"`, then `"height"`, when the value is
     /// not finite and greater than 0, then `"apex_offset"` when it is not finite.
-    /// [`Shape::section`] returns [`Error::OutOfRange`] when a result does not fit
-    /// in `T`.
-    ///
-    /// # Example
+    /// [`Shape::section`] returns [`Error::OutOfRange`] when a result does not fit in `T`.
     ///
     /// ```
     /// use ricemath_sections::straight::Triangle;
@@ -116,14 +111,9 @@ pub struct Trapezoid<T> {
 impl<T: Float> Trapezoid<T> {
     /// A trapezoid with checked dimensions.
     ///
-    /// # Errors
-    ///
-    /// [`Error::InvalidInput`] names `"bottom_width"`, `"top_width"` or
-    /// `"height"`, in that order, when the value is not finite and greater than 0.
-    /// [`Shape::section`] returns [`Error::OutOfRange`] when a result does not fit
-    /// in `T`.
-    ///
-    /// # Example
+    /// [`Error::InvalidInput`] names `"bottom_width"`, `"top_width"` or `"height"`,
+    /// in that order, when the value is not finite and greater than 0.
+    /// [`Shape::section`] returns [`Error::OutOfRange`] when a result does not fit in `T`.
     ///
     /// ```
     /// use ricemath_sections::straight::Trapezoid;
@@ -188,10 +178,9 @@ impl<T: Float> Shape<T> for Trapezoid<T> {
 
 /// A regular polygon with a horizontal bottom edge.
 ///
-/// Vertex `k` is at the angle `-pi/2 - pi/n + 2 pi k/n` from the centre
-/// (`k = 0 .. n-1`). The polygon is then moved so the bounding box starts at the
-/// origin. The box is the min and max of a loop over the vertices (no allocation).
-/// Area `n R^2 sin(2 pi/n) / 2`,
+/// Vertex `k` is at `-pi/2 - pi/n + 2 pi k/n` (`k = 0 .. n-1`). The bounding box,
+/// the min and max of a loop over the vertices (no allocation), then starts at the
+/// origin. Area `n R^2 sin(2 pi/n) / 2`,
 /// `ixx = iyy = n R^4 sin(2 pi/n) (2 + cos(2 pi/n)) / 24`, `ixy = 0`.
 /// `zpx` and `zpy` are `None`.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -203,14 +192,10 @@ pub struct RegularPolygon<T> {
 impl<T: Float> RegularPolygon<T> {
     /// A regular polygon with checked dimensions.
     ///
-    /// # Errors
-    ///
-    /// [`Error::InvalidInput`] names `"sides"` when `sides < 3`, before the
-    /// radius is checked. Name `"circumradius"` when the radius is not finite and
-    /// greater than 0. [`Shape::section`] returns [`Error::OutOfRange`] when a
-    /// result does not fit in `T`.
-    ///
-    /// # Example
+    /// [`Error::InvalidInput`] names `"sides"` when `sides < 3`, before the radius
+    /// is checked, and `"circumradius"` when the radius is not finite and greater
+    /// than 0. [`Shape::section`] returns [`Error::OutOfRange`] when a result does
+    /// not fit in `T`.
     ///
     /// ```
     /// use ricemath_sections::straight::RegularPolygon;
