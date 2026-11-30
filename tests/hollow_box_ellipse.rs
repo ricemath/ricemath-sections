@@ -140,9 +140,18 @@ fn an_ellipse_of_equal_axes_matches_the_circle() {
 #[test]
 fn a_round_hollow_ellipse_matches_the_hollow_circle() {
     // Keep `t` large enough that `d - 2 t` still carries the bits of `t`.
-    for (d, t) in [(1.0_f64, 0.1), (2.0, 0.75), (0.3, 0.01), (10.0, 0.5), (4.0, 1.5), (100.0, 1.0)]
-    {
-        let e = HollowEllipse::new(d, d, d - 2.0 * t, d - 2.0 * t).unwrap().section().unwrap();
+    for (d, t) in [
+        (1.0_f64, 0.1),
+        (2.0, 0.75),
+        (0.3, 0.01),
+        (10.0, 0.5),
+        (4.0, 1.5),
+        (100.0, 1.0),
+    ] {
+        let e = HollowEllipse::new(d, d, d - 2.0 * t, d - 2.0 * t)
+            .unwrap()
+            .section()
+            .unwrap();
         let c = HollowCircle::new(d, t).unwrap().section().unwrap();
         within(e.area, c.area, c.area, 64.0);
         within(e.ixx, c.ixx, c.ixx, 64.0);
