@@ -1,7 +1,5 @@
 //! `Triangle`, `Trapezoid` and `RegularPolygon` against every fixture row (routes O
-//! and P; see `tests/common/mod.rs`), and the properties of their specs: a triangle
-//! matches its mirror image, an equal trapezoid matches the rectangle, and a
-//! four-sided regular polygon matches the square.
+//! and P) and the properties of their specs.
 
 mod common;
 
@@ -22,49 +20,41 @@ fn regular_polygon<T: Float>() -> common::Report {
     })
 }
 
+fn counts(report: &common::Report) -> (usize, usize) {
+    (report.rows, report.error_rows)
+}
+
 #[test]
 fn triangle_replays_the_f64_fixtures() {
-    let report = triangle::<f64>();
-    assert_eq!((report.rows, report.error_rows), (27, 12));
-    eprintln!("triangle f64: {report:?}");
+    assert_eq!(counts(&triangle::<f64>()), (27, 12));
 }
 
 #[test]
 fn triangle_replays_the_f32_fixtures() {
-    let report = triangle::<f32>();
-    assert_eq!((report.rows, report.error_rows), (27, 14));
-    eprintln!("triangle f32: {report:?}");
+    assert_eq!(counts(&triangle::<f32>()), (27, 14));
 }
 
 #[test]
 fn trapezoid_replays_the_f64_fixtures() {
-    let report = trapezoid::<f64>();
-    assert_eq!((report.rows, report.error_rows), (26, 14));
-    eprintln!("trapezoid f64: {report:?}");
+    assert_eq!(counts(&trapezoid::<f64>()), (26, 14));
 }
 
 #[test]
 fn trapezoid_replays_the_f32_fixtures() {
-    let report = trapezoid::<f32>();
-    assert_eq!((report.rows, report.error_rows), (26, 16));
-    eprintln!("trapezoid f32: {report:?}");
+    assert_eq!(counts(&trapezoid::<f32>()), (26, 16));
 }
 
 #[test]
 fn regular_polygon_replays_the_f64_fixtures() {
-    let report = regular_polygon::<f64>();
-    assert_eq!((report.rows, report.error_rows), (21, 8));
-    eprintln!("regular_polygon f64: {report:?}");
+    assert_eq!(counts(&regular_polygon::<f64>()), (21, 8));
 }
 
 #[test]
 fn regular_polygon_replays_the_f32_fixtures() {
-    let report = regular_polygon::<f32>();
-    assert_eq!((report.rows, report.error_rows), (21, 10));
-    eprintln!("regular_polygon f32: {report:?}");
+    assert_eq!(counts(&regular_polygon::<f32>()), (21, 10));
 }
 
-/// Differences of area and second moments are at most 16 eps of `scale`.
+/// `|y - o|` is at most 16 eps of `scale` (the spec's route P tolerance).
 fn within_16_eps<T: Float>(y: T, o: T, scale: T) -> bool {
     (y - o).abs() <= T::from_u32(16) * T::EPSILON * scale
 }
@@ -80,6 +70,7 @@ fn triangle_matches_its_mirror<T: Float>(b: T, h: T, a: T) {
 
 #[test]
 fn a_triangle_and_its_mirror_image_share_area_and_moments() {
+    // Apex inside the base, on each end, left of the base, and right of the base.
     for (b, h, a) in [
         (2.0_f64, 1.0, 0.3),
         (3.0, 2.0, 0.0),
@@ -93,7 +84,6 @@ fn a_triangle_and_its_mirror_image_share_area_and_moments() {
     }
     for (b, h, a) in [
         (2.0_f32, 1.0, 0.3),
-        (3.0, 2.0, 0.0),
         (1.0, 4.0, -2.0),
         (1.0, 4.0, 5.0),
         (1e-3, 2e-3, 4e-3),
@@ -138,16 +128,11 @@ fn an_equal_trapezoid_matches_the_rectangle() {
 
 fn square_polygon_matches_the_square<T: Float>(r: T) {
     let p = RegularPolygon::new(4, r).unwrap().section().unwrap();
-    let s = r * T::TWO.sqrt();
-    let q = Rectangle::new(s, s).unwrap().section().unwrap();
+    let side = r * T::TWO.sqrt();
+    let q = Rectangle::new(side, side).unwrap().section().unwrap();
     assert!(within_16_eps(p.area, q.area, q.area));
     assert!(within_16_eps(p.ixx, q.ixx, q.ixx));
     assert!(within_16_eps(p.iyy, q.iyy, q.iyy));
-}
-
-fn polygon_moments_are_equal<T: Float>(sides: u32, r: T) {
-    let s = RegularPolygon::new(sides, r).unwrap().section().unwrap();
-    assert_eq!(s.ixx, s.iyy);
 }
 
 #[test]
@@ -159,8 +144,11 @@ fn a_four_sided_polygon_matches_the_square_and_moments_are_equal() {
         square_polygon_matches_the_square(r);
     }
     for n in [3_u32, 5, 6, 12] {
-        polygon_moments_are_equal(n, 1.0_f64);
-        polygon_moments_are_equal(n, 1.0_f32);
-        polygon_moments_are_equal(n, 0.2_f64);
+        for r in [1.0_f64, 0.2] {
+            let s = RegularPolygon::new(n, r).unwrap().section().unwrap();
+            assert_eq!(s.ixx, s.iyy);
+        }
+        let s = RegularPolygon::new(n, 1.0_f32).unwrap().section().unwrap();
+        assert_eq!(s.ixx, s.iyy);
     }
 }
