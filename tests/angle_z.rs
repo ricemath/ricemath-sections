@@ -139,18 +139,12 @@ fn z_properties<T: Float>() {
 }
 
 #[test]
-fn angle_symmetry_f64() {
+fn angle_symmetry() {
     angle_properties::<f64>();
-}
-#[test]
-fn angle_symmetry_f32() {
     angle_properties::<f32>();
 }
 #[test]
-fn z_symmetry_and_rectangle_sum_f64() {
+fn z_symmetry_and_rectangle_sum() {
     z_properties::<f64>();
-}
-#[test]
-fn z_symmetry_and_rectangle_sum_f32() {
     z_properties::<f32>();
 }
