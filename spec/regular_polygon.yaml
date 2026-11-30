@@ -2,7 +2,7 @@
 name: RegularPolygon
 kind: struct
 module: straight
-status: planned
+status: implemented
 row: TRIANGLE-TRAPEZOID-AND-REGULAR-POLYGON
 signature: "pub struct RegularPolygon<T>"
 methods:
