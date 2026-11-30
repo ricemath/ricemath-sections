@@ -7,6 +7,16 @@ use crate::float::Float;
 use crate::input::{Error, check_finite, check_length};
 use crate::section::{Local, Section, Shape, finish};
 
+// One reader per input dimension: `pub fn <name>(&self)`, as the stub requires.
+macro_rules! dim {
+    ($name:ident: $ty:ty, $doc:literal) => {
+        #[doc = $doc]
+        pub fn $name(&self) -> $ty {
+            self.$name
+        }
+    };
+}
+
 /// A triangle with a horizontal base and an apex at `(apex_offset, height)`.
 ///
 /// Frame: vertices `(0, 0)`, `(base, 0)`, `(apex_offset, height)`, moved in x by
@@ -51,20 +61,9 @@ impl<T: Float> Triangle<T> {
         })
     }
 
-    /// The base (along x, before the frame move).
-    pub fn base(&self) -> T {
-        self.base
-    }
-
-    /// The height (along y).
-    pub fn height(&self) -> T {
-        self.height
-    }
-
-    /// The x coordinate of the apex, before the frame move.
-    pub fn apex_offset(&self) -> T {
-        self.apex_offset
-    }
+    dim!(base: T, "The base (along x, before the frame move).");
+    dim!(height: T, "The height (along y).");
+    dim!(apex_offset: T, "The x coordinate of the apex, before the frame move.");
 }
 
 impl<T: Float> Shape<T> for Triangle<T> {
@@ -145,20 +144,9 @@ impl<T: Float> Trapezoid<T> {
         })
     }
 
-    /// The bottom width (along x).
-    pub fn bottom_width(&self) -> T {
-        self.bottom_width
-    }
-
-    /// The top width (along x).
-    pub fn top_width(&self) -> T {
-        self.top_width
-    }
-
-    /// The height (along y).
-    pub fn height(&self) -> T {
-        self.height
-    }
+    dim!(bottom_width: T, "The bottom width (along x).");
+    dim!(top_width: T, "The top width (along x).");
+    dim!(height: T, "The height (along y).");
 }
 
 impl<T: Float> Shape<T> for Trapezoid<T> {
@@ -246,15 +234,8 @@ impl<T: Float> RegularPolygon<T> {
         })
     }
 
-    /// The number of sides (at least 3).
-    pub fn sides(&self) -> u32 {
-        self.sides
-    }
-
-    /// The circumradius.
-    pub fn circumradius(&self) -> T {
-        self.circumradius
-    }
+    dim!(sides: u32, "The number of sides (at least 3).");
+    dim!(circumradius: T, "The circumradius.");
 }
 
 impl<T: Float> Shape<T> for RegularPolygon<T> {
