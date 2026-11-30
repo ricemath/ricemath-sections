@@ -10,6 +10,18 @@ use crate::input::{Error, check_length, check_less, check_wall};
 use crate::rects::{Rect, section_of_rects};
 use crate::section::{Local, Section, Shape, finish};
 
+/// One accessor per stored dimension. The three shapes share this definition.
+macro_rules! dims {
+    ($($name:ident: $doc:literal),+ $(,)?) => {
+        $(
+            #[doc = $doc]
+            pub fn $name(&self) -> T {
+                self.$name
+            }
+        )+
+    };
+}
+
 /// A hollow rectangle with one wall thickness and sharp corners.
 ///
 /// Bounding box `[0, width] x [0, height]`; the hole is `[t, b - t] x [t, h - t]`. The
@@ -55,20 +67,11 @@ impl<T: Float> HollowRectangle<T> {
         })
     }
 
-    /// The outer width (along x).
-    pub fn width(&self) -> T {
-        self.width
-    }
-
-    /// The outer height (along y).
-    pub fn height(&self) -> T {
-        self.height
-    }
-
-    /// The wall thickness.
-    pub fn thickness(&self) -> T {
-        self.thickness
-    }
+    dims!(
+        width: "The outer width (along x).",
+        height: "The outer height (along y).",
+        thickness: "The wall thickness.",
+    );
 }
 
 impl<T: Float> Shape<T> for HollowRectangle<T> {
@@ -123,15 +126,10 @@ impl<T: Float> Ellipse<T> {
         Ok(Self { width, height })
     }
 
-    /// The full axis along x.
-    pub fn width(&self) -> T {
-        self.width
-    }
-
-    /// The full axis along y.
-    pub fn height(&self) -> T {
-        self.height
-    }
+    dims!(
+        width: "The full axis along x.",
+        height: "The full axis along y.",
+    );
 }
 
 impl<T: Float> Shape<T> for Ellipse<T> {
@@ -212,25 +210,12 @@ impl<T: Float> HollowEllipse<T> {
         })
     }
 
-    /// The outer full axis along x.
-    pub fn width(&self) -> T {
-        self.width
-    }
-
-    /// The outer full axis along y.
-    pub fn height(&self) -> T {
-        self.height
-    }
-
-    /// The inner full axis along x.
-    pub fn inner_width(&self) -> T {
-        self.inner_width
-    }
-
-    /// The inner full axis along y.
-    pub fn inner_height(&self) -> T {
-        self.inner_height
-    }
+    dims!(
+        width: "The outer full axis along x.",
+        height: "The outer full axis along y.",
+        inner_width: "The inner full axis along x.",
+        inner_height: "The inner full axis along y.",
+    );
 }
 
 impl<T: Float> Shape<T> for HollowEllipse<T> {
