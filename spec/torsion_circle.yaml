@@ -2,7 +2,7 @@
 name: torsion_circle
 kind: fn
 module: torsion
-status: planned
+status: implemented
 row: TORSION-CONSTANTS-CLOSED-FORMS-AND-SERIES
 signature: "pub fn torsion_circle<T: Float>(diameter: T) -> Result<T, Error>"
 summary: "Torsion constant of a solid circle."
