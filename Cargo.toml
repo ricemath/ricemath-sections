@@ -1,6 +1,6 @@
 [package]
 name = "ricemath-sections"
-version = "0.0.0"
+version = "0.1.0"
 edition = "2024"
 rust-version = "1.85"
 description = "Geometric properties of cross sections for f32 and f64: area, centroid, second moments of area, principal axes, section moduli, plastic moduli and torsion constants of standard shapes, polygons and composite sections; no_std, bit-identical on every platform through libm."
