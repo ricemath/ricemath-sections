@@ -2,7 +2,7 @@
 name: IShape
 kind: struct
 module: i_shape
-status: planned
+status: implemented
 row: I-SHAPES-EQUAL-AND-UNEQUAL-FLANGES
 signature: "pub struct IShape<T>"
 methods:
