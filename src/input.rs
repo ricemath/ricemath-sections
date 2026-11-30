@@ -67,7 +67,6 @@ pub(crate) fn check_length<T: Float>(name: &'static str, v: T) -> Result<(), Err
 }
 
 /// Checks that `v` is finite (an offset or an angle).
-#[allow(dead_code, reason = "the polygon and composite rows use it")]
 pub(crate) fn check_finite<T: Float>(name: &'static str, v: T) -> Result<(), Error> {
     if v.is_finite() {
         Ok(())
@@ -81,7 +80,6 @@ pub(crate) fn check_finite<T: Float>(name: &'static str, v: T) -> Result<(), Err
 
 /// Checks that `v < bound` (an inner dimension and its outer dimension). Both are checked
 /// lengths. The error names `name`.
-#[allow(dead_code, reason = "the shape rows use it")]
 pub(crate) fn check_less<T: Float>(name: &'static str, v: T, bound: T) -> Result<(), Error> {
     if v < bound {
         Ok(())
