@@ -2,7 +2,7 @@
 name: Angle
 kind: struct
 module: angle_z
-status: planned
+status: implemented
 row: ANGLE-AND-Z-SHAPES
 signature: "pub struct Angle<T>"
 methods:
