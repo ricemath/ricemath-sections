@@ -78,15 +78,33 @@ fn within(got: f64, want: f64, scale: f64, k: f64) {
 #[test]
 fn hollow_rectangle_is_the_outer_rectangle_minus_the_inner_rectangle() {
     // Thick wall, thin wall, square tube, and a wide shallow box.
-    for (b, h, t) in [(4.0_f64, 6.0, 1.0), (20.0, 10.0, 0.01), (5.0, 5.0, 0.4), (8.0, 3.0, 1.4)] {
+    for (b, h, t) in [
+        (4.0_f64, 6.0, 1.0),
+        (20.0, 10.0, 0.01),
+        (5.0, 5.0, 0.4),
+        (8.0, 3.0, 1.4),
+    ] {
         let hollow = HollowRectangle::new(b, h, t).unwrap().section().unwrap();
         let outer = Rectangle::new(b, h).unwrap().section().unwrap();
-        let inner = Rectangle::new(b - 2.0 * t, h - 2.0 * t).unwrap().section().unwrap();
+        let inner = Rectangle::new(b - 2.0 * t, h - 2.0 * t)
+            .unwrap()
+            .section()
+            .unwrap();
         within(hollow.area, outer.area - inner.area, outer.area, 64.0);
         within(hollow.ixx, outer.ixx - inner.ixx, outer.ixx, 64.0);
         within(hollow.iyy, outer.iyy - inner.iyy, outer.iyy, 64.0);
-        within(hollow.zpx.unwrap(), outer.zpx.unwrap() - inner.zpx.unwrap(), outer.zpx.unwrap(), 64.0);
-        within(hollow.zpy.unwrap(), outer.zpy.unwrap() - inner.zpy.unwrap(), outer.zpy.unwrap(), 64.0);
+        within(
+            hollow.zpx.unwrap(),
+            outer.zpx.unwrap() - inner.zpx.unwrap(),
+            outer.zpx.unwrap(),
+            64.0,
+        );
+        within(
+            hollow.zpy.unwrap(),
+            outer.zpy.unwrap() - inner.zpy.unwrap(),
+            outer.zpy.unwrap(),
+            64.0,
+        );
     }
 }
 
@@ -125,8 +143,17 @@ fn an_ellipse_of_equal_axes_matches_the_circle() {
 
 #[test]
 fn a_round_hollow_ellipse_matches_the_hollow_circle() {
-    for (d, t) in [(1.0_f64, 0.1), (2.0, 0.75), (0.3, 0.01), (10.0, 1.0e-4), (4.0, 1.5)] {
-        let e = HollowEllipse::new(d, d, d - 2.0 * t, d - 2.0 * t).unwrap().section().unwrap();
+    for (d, t) in [
+        (1.0_f64, 0.1),
+        (2.0, 0.75),
+        (0.3, 0.01),
+        (10.0, 1.0e-4),
+        (4.0, 1.5),
+    ] {
+        let e = HollowEllipse::new(d, d, d - 2.0 * t, d - 2.0 * t)
+            .unwrap()
+            .section()
+            .unwrap();
         let c = HollowCircle::new(d, t).unwrap().section().unwrap();
         let k = 64.0;
         within(e.area, c.area, c.area, k);
