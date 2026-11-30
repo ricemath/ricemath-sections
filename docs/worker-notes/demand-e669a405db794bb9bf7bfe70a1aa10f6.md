@@ -1,1 +1,0 @@
-- bloat fix: accessors via macro_rules to cut fn count
