@@ -1,46 +1,201 @@
 //! The circular sector and the semicircle.
 //!
-//! Status: planned. Row `CIRCULAR-SECTOR-AND-SEMICIRCLE` writes this module and its test file
-//! `tests/circular.rs`, and sets `status: implemented` in the spec files named below. Nothing
-//! else is in this file yet.
-//!
-//! Items to write (keep each signature exactly; the spec file holds the frame, the formulas,
-//! the plastic moduli and the routes):
-//!
-//! ```text
-//! pub struct CircularSector<T>  (private fields; derive Clone, Copy, Debug, PartialEq)
-//! impl<T: Float> CircularSector<T> {
-//!     pub fn new(radius: T, half_angle: T) -> Result<Self, Error>
-//!     (one accessor for each dimension, named as the parameter: pub fn <name>(&self) -> T)
-//! }
-//! impl<T: Float> Shape<T> for CircularSector<T>  (fn section(&self) -> Result<Section<T>, Error>)
-//! pub struct Semicircle<T>  (private fields; derive Clone, Copy, Debug, PartialEq)
-//! impl<T: Float> Semicircle<T> {
-//!     pub fn new(diameter: T) -> Result<Self, Error>
-//!     (one accessor for each dimension, named as the parameter: pub fn <name>(&self) -> T)
-//! }
-//! impl<T: Float> Shape<T> for Semicircle<T>  (fn section(&self) -> Result<Section<T>, Error>)
-//! ```
-//!
-//! | Item | Spec | Fixture rows |
-//! |---|---|---|
-//! | `CircularSector` | `spec/circular_sector.yaml` | `circular_sector` |
-//! | `Semicircle` | `spec/semicircle.yaml` | `semicircle` |
-//!
-//! Input checks (helpers of `crate::input`; design point S4 and the input rules of `PLAN.md`):
-//! `CircularSector`: `check_length("radius", ..)`; then `half_angle` must be finite, greater than
-//! 0 and at most `T::PI`; else `Error::InvalidInput` with the name `"half_angle"`. `Semicircle`:
-//! `check_length("diameter", ..)`.
-//!
-//! How: Compute the area, the centroid, the centroidal second moments, the bounding box and the
-//! plastic moduli with the formulas of the spec, in the order of operations that the spec gives,
-//! and return `crate::section::finish(Local { .. })` (design points S2, S3 and S5 of `PLAN.md`).
-//! Copy the form of `src/basic.rs`. The sector needs `2 a - sin(2 a)` for its `iyy`: this
-//! difference cancels for a small half angle, so write the private function of the spec (the
-//! series below 1, design point S7 of `PLAN.md`).
-//!
-//! The same calculation in Python: `circular_sector` (with `x_minus_sin`) and `semicircle` in
-//! `tools/oracle/formulas.py` (read it, do not change it). Keep its order of operations: the
-//! tolerance factor `k` of each fixture row was measured with that order.
-//!
-//! Source: textbook closed forms; no source text was read (`read: none`). See the spec files.
+//! A sector is symmetric about the vertical line through its centre. A semicircle is that
+//! sector with half angle `pi/2`, flat side down. Source: textbook closed forms of
+//! mechanics of materials (`read: none`); the fixtures check them against mpmath (route O)
+//! and against the boundary integrals of Green's theorem (route S).
+
+use crate::float::Float;
+use crate::input::{Error, check_length};
+use crate::section::{Local, Section, Shape, finish};
+
+/// `x - sin x`. Below 1 the direct difference cancels, so use the series of design point
+/// S7: `x^3/6 (1 - x^2/20 (1 - x^2/42 (1 - ...)))`, factors `1/((2 n)(2 n + 1))`, `n` from
+/// 9 down to 2, in Horner form.
+fn x_minus_sin<T: Float>(x: T) -> T {
+    if x < T::ONE {
+        let x2 = x * x;
+        let mut acc = T::ONE;
+        for n in (2_u32..=9).rev() {
+            let den = T::from_u32(2 * n * (2 * n + 1));
+            acc = T::ONE - x2 / den * acc;
+        }
+        x * x2 / T::from_f64(6.0) * acc
+    } else {
+        x - x.sin()
+    }
+}
+
+/// A circular sector of radius `radius` and half angle `half_angle` (radians), symmetric
+/// about the vertical line through its centre, the arc opening upward.
+///
+/// The lower-left corner of the bounding box is the origin. The centre lies on the bottom
+/// edge when the half angle is at most `pi/2`, and above that edge when the half angle is
+/// larger (the bottom is then below the centre, before the move to the origin). The half
+/// width is the radius when the half angle is at least `pi/2`, otherwise `R sin(half_angle)`.
+///
+/// With half angle `a` and radius `R`: area `a R^2`, the centroid a distance
+/// `2 R sin(a) / (3 a)` above the centre, `ixx = R^4/8 (2 a + sin(2 a)) - A yb^2`,
+/// `iyy = R^4/8 (2 a - sin(2 a))` (the series for `2 a < 1`), `zpy = 4 R^3 sin^2(a/2) / 3`.
+/// `zpx` is `None` (no closed form in this crate).
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct CircularSector<T> {
+    radius: T,
+    half_angle: T,
+}
+
+impl<T: Float> CircularSector<T> {
+    /// A sector with a checked radius and half angle.
+    ///
+    /// # Errors
+    ///
+    /// [`Error::InvalidInput`] (name `"radius"`) when the radius is NaN, infinite or not
+    /// greater than 0. Name `"half_angle"` when the half angle is NaN, infinite, not
+    /// greater than 0, or greater than pi.
+    ///
+    /// # Example
+    ///
+    /// ```
+    /// use ricemath_sections::circular::CircularSector;
+    /// use ricemath_sections::Shape;
+    /// let s = CircularSector::new(1.0_f64, core::f64::consts::FRAC_PI_2)?.section()?;
+    /// assert!((s.area - core::f64::consts::FRAC_PI_2).abs() < 1e-15);
+    /// assert!(s.zpx.is_none());
+    /// # Ok::<(), ricemath_sections::Error>(())
+    /// ```
+    pub fn new(radius: T, half_angle: T) -> Result<Self, Error> {
+        check_length("radius", radius)?;
+        if half_angle.is_finite() && half_angle > T::ZERO && half_angle <= T::PI {
+            Ok(Self { radius, half_angle })
+        } else {
+            Err(Error::InvalidInput {
+                name: "half_angle",
+                reason: "must be finite, greater than 0 and at most pi",
+            })
+        }
+    }
+
+    /// The radius.
+    pub fn radius(&self) -> T {
+        self.radius
+    }
+
+    /// The half angle, in radians: the angle between the axis of symmetry and one straight
+    /// edge.
+    pub fn half_angle(&self) -> T {
+        self.half_angle
+    }
+}
+
+impl<T: Float> Shape<T> for CircularSector<T> {
+    /// Area `a R^2`, centroidal `ixx` and `iyy` as in the spec, `zpy = 4 R^3 sin^2(a/2) / 3`,
+    /// `zpx` none. The order of operations is that of `circular_sector` in the oracle.
+    fn section(&self) -> Result<Section<T>, Error> {
+        let (r, a) = (self.radius, self.half_angle);
+        let two = T::TWO;
+        let three = T::from_f64(3.0);
+        let eight = T::from_f64(8.0);
+        let area = a * r * r;
+        let q = two * r * r * r * a.sin() / three;
+        let yb = q / area;
+        let s2 = (two * a).sin();
+        let r4 = r * r * r * r;
+        let ixx_o = r4 / eight * (two * a + s2);
+        let iyy = r4 / eight * x_minus_sin(two * a);
+        let ixx = ixx_o - area * yb * yb;
+        let half_pi = T::PI / two;
+        let xw = if a >= half_pi { r } else { r * a.sin() };
+        let c = r * a.cos();
+        let y_min = if c < T::ZERO { c } else { T::ZERO };
+        let sh = (a / two).sin();
+        let zpy = two * (two * r * r * r * sh * sh / three);
+        finish(Local {
+            ox: T::ZERO,
+            oy: T::ZERO,
+            area,
+            cx: xw,
+            cy: yb - y_min,
+            ixx,
+            iyy,
+            ixy: T::ZERO,
+            x_min: T::ZERO,
+            x_max: two * xw,
+            y_min: T::ZERO,
+            y_max: r - y_min,
+            zpx: None,
+            zpy: Some(zpy),
+        })
+    }
+}
+
+/// A semicircle of diameter `diameter`, flat side down. Bounding box `[0, d] x [0, d/2]`.
+///
+/// With `R = d/2`: area `pi R^2 / 2`, the centroid `4 R / (3 pi)` above the flat side,
+/// `ixx = (pi/8 - 8/(9 pi)) R^4`, `iyy = pi R^4 / 8`, `zpy = 2 R^3 / 3`. `zpx` is `None`.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Semicircle<T> {
+    diameter: T,
+}
+
+impl<T: Float> Semicircle<T> {
+    /// A semicircle with a checked diameter.
+    ///
+    /// # Errors
+    ///
+    /// [`Error::InvalidInput`] (name `"diameter"`) when the diameter is NaN, infinite or
+    /// not greater than 0.
+    ///
+    /// # Example
+    ///
+    /// ```
+    /// use ricemath_sections::circular::Semicircle;
+    /// use ricemath_sections::Shape;
+    /// let s = Semicircle::new(2.0_f64)?.section()?;
+    /// assert!((s.area - core::f64::consts::PI / 2.0).abs() < 1e-15);
+    /// assert_eq!(s.zpy, Some(2.0 / 3.0));
+    /// # Ok::<(), ricemath_sections::Error>(())
+    /// ```
+    pub fn new(diameter: T) -> Result<Self, Error> {
+        check_length("diameter", diameter)?;
+        Ok(Self { diameter })
+    }
+
+    /// The diameter of the flat side.
+    pub fn diameter(&self) -> T {
+        self.diameter
+    }
+}
+
+impl<T: Float> Shape<T> for Semicircle<T> {
+    /// Area `pi R^2 / 2`, `ixx = (pi/8 - 8/(9 pi)) R^4`, `iyy = pi R^4 / 8`,
+    /// `zpy = 2 R^3 / 3`, `zpx` none. The order of operations is that of `semicircle` in
+    /// the oracle.
+    fn section(&self) -> Result<Section<T>, Error> {
+        let d = self.diameter;
+        let r = d / T::TWO;
+        let r4 = r * r * r * r;
+        let eight = T::from_f64(8.0);
+        let nine = T::from_f64(9.0);
+        let area = T::PI * r * r / T::TWO;
+        let yb = T::from_f64(4.0) * r / (T::from_f64(3.0) * T::PI);
+        let ixx = (T::PI / eight - eight / (nine * T::PI)) * r4;
+        let iyy = T::PI * r4 / eight;
+        let zpy = T::TWO * r * r * r / T::from_f64(3.0);
+        finish(Local {
+            ox: T::ZERO,
+            oy: T::ZERO,
+            area,
+            cx: r,
+            cy: yb,
+            ixx,
+            iyy,
+            ixy: T::ZERO,
+            x_min: T::ZERO,
+            x_max: d,
+            y_min: T::ZERO,
+            y_max: r,
+            zpx: None,
+            zpy: Some(zpy),
+        })
+    }
+}
