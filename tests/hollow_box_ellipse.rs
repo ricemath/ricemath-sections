@@ -1,7 +1,5 @@
-//! `HollowRectangle`, `Ellipse` and `HollowEllipse` against every fixture row (routes O and P;
-//! see `tests/common/mod.rs`), and the properties of their specs: a hollow rectangle is the
-//! outer rectangle minus the inner rectangle, a round ellipse is a circle, and a round hollow
-//! ellipse is a hollow circle.
+//! `HollowRectangle`, `Ellipse` and `HollowEllipse` against every fixture row (routes O and P)
+//! and the properties of their specs.
 
 mod common;
 

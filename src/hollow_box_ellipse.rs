@@ -72,10 +72,7 @@ impl<T: Float> HollowRectangle<T> {
 }
 
 impl<T: Float> Shape<T> for HollowRectangle<T> {
-    /// The four walls, summed as positive parts about the centroid, including `zpx` and `zpy`.
-    ///
-    /// # Errors
-    ///
+    /// The four walls as positive parts about the centroid, including `zpx` and `zpy`.
     /// [`Error::OutOfRange`] when a result is not finite or a positive result is too small.
     fn section(&self) -> Result<Section<T>, Error> {
         let (b, h, t) = (self.width, self.height, self.thickness);
@@ -139,11 +136,7 @@ impl<T: Float> Ellipse<T> {
 
 impl<T: Float> Shape<T> for Ellipse<T> {
     /// Area `pi a b`, `ixx = pi a b^3 / 4`, `iyy = pi a^3 b / 4`, `zpx = 4 a b^2 / 3`,
-    /// `zpy = 4 a^2 b / 3`, with `a = width / 2` and `b = height / 2`.
-    ///
-    /// # Errors
-    ///
-    /// [`Error::OutOfRange`] when a result is not finite or a positive result is too small.
+    /// `zpy = 4 a^2 b / 3`. [`Error::OutOfRange`] when a result is not finite or too small.
     fn section(&self) -> Result<Section<T>, Error> {
         let (w, h) = (self.width, self.height);
         let four = T::from_f64(4.0);
@@ -241,11 +234,8 @@ impl<T: Float> HollowEllipse<T> {
 }
 
 impl<T: Float> Shape<T> for HollowEllipse<T> {
-    /// The factored forms (no difference of fourth powers). See the type documentation.
-    ///
-    /// # Errors
-    ///
-    /// [`Error::OutOfRange`] when a result is not finite or a positive result is too small.
+    /// Factored forms of the type (no difference of fourth powers). [`Error::OutOfRange`]
+    /// when a result is not finite or a positive result is too small.
     fn section(&self) -> Result<Section<T>, Error> {
         let (w, h) = (self.width, self.height);
         let (wi, hi) = (self.inner_width, self.inner_height);
