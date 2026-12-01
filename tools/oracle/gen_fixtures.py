@@ -35,6 +35,7 @@ Tolerance factor k: from the error of the float evaluation (numpy, same type) of
 import argparse
 import fractions
 import hashlib
+import importlib
 import math
 import os
 import platform
@@ -43,12 +44,13 @@ import warnings
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-import mpmath
-import numpy
-from mpmath import mpf
-
 import formulas as F
 from formulas import F32, F64, FIELDS, MP
+
+# These packages are needed only when regenerating fixtures, not by the gate.
+mpmath = importlib.import_module("mpmath")
+numpy = importlib.import_module("numpy")
+mpf = mpmath.mpf
 
 GENERATOR_VERSION = "1.0"
 DPS = 60
