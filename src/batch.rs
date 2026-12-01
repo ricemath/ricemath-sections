@@ -68,9 +68,23 @@ fn gather<T: Float>(row: &[T], start: usize, checks: &[Result<(), Error>]) -> [T
 }
 /// Computes polygons in vertex-major layout: vertex `i`, lane `k` is at `i * polygons + k`.
 /// Outputs match [`crate::polygon::polygon`] bit for bit, including errors.
+///
+/// # Usage
+/// Use for many polygons with the same vertex count; use [`crate::polygon()`] for one polygon.
+/// `x`, `y`: finite coordinates in one length unit, each of length `vertices * polygons`;
+/// either vertex order; at least 3 vertices. `out` has one slot per polygon.
+/// Common mistakes: a lane-major layout (one polygon after the other), or reading only the
+/// returned `Result`: a bad polygon gives an `Err` in its own `out` slot. In `f32`, very large
+/// or very small dimensions give [`crate::Error::OutOfRange`].
+///
 /// # Errors
-/// Returns [`BatchError`] for unequal lengths or indivisible coordinates.
-/// Zero polygons require empty inputs; lane errors follow the scalar checks.
+/// [`BatchError::LengthMismatch`] when `y` and `x` differ in length, or `out` does not have
+/// `polygons` slots. [`BatchError::VertexLayout`] when `x.len()` is not a multiple of
+/// `polygons`, or `polygons` is 0 and `x` is not empty. Nothing is written then.
+/// A lane holds [`crate::Error`]: `TooFewVertices` (under 3), `InvalidInput` (name
+/// `"vertices"`, NaN or infinite), `ZeroArea` or `OutOfRange`.
+///
+/// # Examples
 /// ```
 /// use ricemath_sections::batch::polygon_batch;
 /// let mut out = [Err(ricemath_sections::Error::ZeroArea)];
@@ -78,6 +92,10 @@ fn gather<T: Float>(row: &[T], start: usize, checks: &[Result<(), Error>]) -> [T
 /// assert_eq!(out[0].as_ref().map(|s| s.area), Ok(2.0));
 /// # Ok::<(), ricemath_sections::batch::BatchError>(())
 /// ```
+///
+/// # See also
+/// [`crate::polygon()`] (one polygon), [`rectangle_batch`] (rectangles from width and height),
+/// [`crate::polygon_plastic`] (plastic moduli, which this batch gives as `None`).
 pub fn polygon_batch<T: Float>(
     x: &[T],
     y: &[T],
@@ -149,8 +167,19 @@ fn polygon_finish<T: Float>(
              x_min, x_max, y_min, y_max; None, None)
 }
 /// Computes rectangle lanes, bit-identical to `Rectangle::new(..)?.section()`.
+///
+/// # Usage
+/// Use for many solid rectangles; use [`Rectangle`] for one. `width` (along x) and `height`
+/// (along y) are finite lengths greater than 0 in one length unit; `out` has the same length.
+/// Common mistakes: mixed units, or reading only the returned `Result`: a bad rectangle gives
+/// an `Err` in its own `out` slot. In `f32`, very large or small sizes give `OutOfRange`.
+///
 /// # Errors
-/// Returns [`BatchError::LengthMismatch`] before writing for unequal lengths.
+/// [`BatchError::LengthMismatch`], before any write, when `height` or `out` differs in length
+/// from `width`. A lane holds [`crate::Error`]: `InvalidInput` (name `"width"` or `"height"`:
+/// NaN, infinite or not greater than 0) or `OutOfRange`.
+///
+/// # Examples
 /// ```
 /// use ricemath_sections::batch::rectangle_batch;
 /// let mut out = [Err(ricemath_sections::Error::ZeroArea)];
@@ -158,6 +187,10 @@ fn polygon_finish<T: Float>(
 /// assert_eq!(out[0].as_ref().map(|s| s.area), Ok(6.0));
 /// # Ok::<(), ricemath_sections::batch::BatchError>(())
 /// ```
+///
+/// # See also
+/// [`Rectangle`] (one rectangle), [`polygon_batch`] (any polygons, no plastic moduli),
+/// [`batch_kernel`] (which lane kernel runs).
 pub fn rectangle_batch<T: Float>(
     width: &[T],
     height: &[T],
@@ -190,9 +223,20 @@ pub fn rectangle_batch<T: Float>(
     Ok(())
 }
 /// Reports the lane kernel selected for this build.
+///
+/// # Usage
+/// Use to record or log which kernel the batch functions run. It takes no input.
+/// The names are `"scalar"`, `"x86-64-v3 avx2"` and `"aarch64 neon"`.
+/// Common mistake: branching on the name for the results; use it as information only.
+///
+/// # Examples
 /// ```
-/// assert!(["scalar", "x86-64-v3 avx2", "aarch64 neon"].contains(&ricemath_sections::batch::batch_kernel()));
+/// use ricemath_sections::batch::batch_kernel;
+/// assert!(["scalar", "x86-64-v3 avx2", "aarch64 neon"].contains(&batch_kernel()));
 /// ```
+///
+/// # See also
+/// [`polygon_batch`] (polygon lanes), [`rectangle_batch`] (rectangle lanes).
 #[must_use]
 pub fn batch_kernel() -> &'static str {
     crate::simd::kernel_name()
