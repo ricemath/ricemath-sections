@@ -72,15 +72,14 @@ fn cases(property: usize, mut run: impl FnMut(&mut Rng, &mut Case)) {
     let seed = SEEDS[property];
     let mut rng = Rng(seed);
     let mut count = 0;
+    let mut case = Case {
+        seed,
+        index: 0,
+        shape: "",
+    };
     for index in 0..CASES {
-        run(
-            &mut rng,
-            &mut Case {
-                seed,
-                index,
-                shape: "",
-            },
-        );
+        case.index = index;
+        run(&mut rng, &mut case);
         count += 1;
     }
     assert!(count >= 2000, "seed {seed:#x}: only {count} cases");
@@ -151,12 +150,8 @@ fn compare<T: Float>(c: &Case, got: Section<T>, want: Section<T>, s: T) {
     ] {
         c.close(name, y, o * factor, scale * factor);
     }
-    c.close(
-        "r2 squared",
-        got.r2 * got.r2,
-        want.r2 * want.r2 * s2,
-        want.r1 * want.r1 * s2,
-    );
+    let (r2, r1) = (want.r2 * s, want.r1 * s);
+    c.close("r2 squared", got.r2 * got.r2, r2 * r2, r1 * r1);
     for (name, y, o) in [
         ("c_left", got.c_left, want.c_left),
         ("c_right", got.c_right, want.c_right),
