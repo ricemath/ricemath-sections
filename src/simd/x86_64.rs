@@ -78,10 +78,11 @@ macro_rules! kernels {
                 upd(sxy, $mul(cr, $add(t, $mul(x1, y0))));
                 let pick = |p: &mut [$t; $w], c: $v, lt: bool| {
                     let old = ld(p);
+                    let cmp = $cmp;
                     let mask = if lt {
-                        $cmp::<arch::_CMP_LT_OQ>(c, old)
+                        cmp::<arch::_CMP_LT_OQ>(c, old)
                     } else {
-                        $cmp::<arch::_CMP_GT_OQ>(c, old)
+                        cmp::<arch::_CMP_GT_OQ>(c, old)
                     };
                     st($blend(old, c, mask), p);
                 };
@@ -106,7 +107,8 @@ macro_rules! kernels {
                 for ((dst, row), d) in r.iter_mut().zip(&s).zip([2.0, 6.0, 6.0, 12.0, 12.0, 24.0]) {
                     *dst = $div(ld(row), $set1(d));
                 }
-                let mask = $cmp::<arch::_CMP_LT_OQ>(r[0], $set1(0.0));
+                let cmp = $cmp;
+                let mask = cmp::<arch::_CMP_LT_OQ>(r[0], $set1(0.0));
                 for (dst, row) in r.iter_mut().zip(s.iter_mut()) {
                     *dst = $blend(*dst, $xor(*dst, $set1(-0.0)), mask);
                     st(*dst, row);
