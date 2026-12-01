@@ -14,7 +14,10 @@ fn main() -> Result<(), ricemath_sections::Error> {
     parts.add(&outer, 0.0, 0.0, 0.0, 1.0)?;
     parts.add(&hole, 2.0, 1.0, 0.0, -1.0)?; // dx, dy in mm; angle in radians
     let s = parts.section()?;
-    println!("A={} mm², centroid=({}, {}) mm, Ixx={} mm⁴", s.area, s.cx, s.cy, s.ixx);
+    println!(
+        "A={} mm², centroid=({}, {}) mm, Ixx={} mm⁴",
+        s.area, s.cx, s.cy, s.ixx
+    );
     assert!((s.area - (outer.area - hole.area)).abs() < 1e-12);
     assert!((s.ixx - (outer.ixx - hole.ixx)).abs() < 1e-12);
     Ok(())
