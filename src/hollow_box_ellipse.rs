@@ -15,6 +15,10 @@ macro_rules! dims {
     ($($name:ident: $doc:literal),+ $(,)?) => {
         $(
             #[doc = $doc]
+            /// # Usage
+            /// Read the stored dimension in the constructor's length unit.
+            /// # See also
+            /// [`Self::new`], [`Shape::section`].
             pub fn $name(&self) -> T {
                 self.$name
             }
