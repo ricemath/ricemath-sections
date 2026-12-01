@@ -2,6 +2,15 @@ package sections
 
 import "cmp"
 
+// checked gives the shape, or the first error in the order of the checks.
+func checked[S any](shape S, checks ...error) (S, error) {
+	if err := cmp.Or(checks...); err != nil {
+		var zero S
+		return zero, err
+	}
+	return shape, nil
+}
+
 // HollowRectangle has one wall thickness t and sharp corners. Frame: the bounding box is [0, width] x [0, height];
 // the hole is [t, b-t] x [t, h-t]. Formulas: the sum of four rectangles (x, y, w, h): the bottom wall (0, 0, b, t),
 // the top wall (0, h-t, b, t), the left wall (0, t, t, h-2t) and the right wall (b-t, t, t, h-2t). There is no
@@ -12,12 +21,9 @@ type HollowRectangle[T Float] struct{ width, height, thickness T }
 // NewHollowRectangle checks width, height and thickness (finite and positive), then that thickness is less than half
 // of the width and of the height.
 func NewHollowRectangle[T Float](width, height, thickness T) (HollowRectangle[T], error) {
-	// cmp.Or gives the first error in the order of the arguments.
-	if err := cmp.Or(checkLength("width", width), checkLength("height", height), checkLength("thickness", thickness),
-		checkWall("thickness", thickness, width), checkWall("thickness", thickness, height)); err != nil {
-		return HollowRectangle[T]{}, err
-	}
-	return HollowRectangle[T]{width, height, thickness}, nil
+	return checked(HollowRectangle[T]{width, height, thickness},
+		checkLength("width", width), checkLength("height", height), checkLength("thickness", thickness),
+		checkWall("thickness", thickness, width), checkWall("thickness", thickness, height))
 }
 
 // Width is the outer width (along x).
@@ -42,10 +48,7 @@ type Ellipse[T Float] struct{ width, height T }
 
 // NewEllipse checks width, then height: each must be finite and positive.
 func NewEllipse[T Float](width, height T) (Ellipse[T], error) {
-	if err := cmp.Or(checkLength("width", width), checkLength("height", height)); err != nil {
-		return Ellipse[T]{}, err
-	}
-	return Ellipse[T]{width, height}, nil
+	return checked(Ellipse[T]{width, height}, checkLength("width", width), checkLength("height", height))
 }
 
 // Width is the full axis along x.
@@ -59,8 +62,8 @@ func (e Ellipse[T]) Section() (Section[T], error) {
 	two, three, four, pi := fromF64[T](2), fromF64[T](3), fromF64[T](4), piOf[T]()
 	a, b := w/two, h/two
 	return finish(local[T]{
-		area: pi * a * b, cx: a, cy: b, ixx: pi * a * b * b * b / four, iyy: pi * a * a * a * b / four,
-		xMax: w, yMax: h, zpx: four * a * b * b / three, zpy: four * a * a * b / three, hasZpx: true, hasZpy: true,
+		area: pi * a * b, cx: a, cy: b, ixx: pi * a * b * b * b / four, iyy: pi * a * a * a * b / four, xMax: w, yMax: h,
+		zpx: four * a * b * b / three, zpy: four * a * a * b / three, hasZpx: true, hasZpy: true,
 	})
 }
 
@@ -69,10 +72,8 @@ func (e Ellipse[T]) Section() (Section[T], error) {
 // db = b - bi (factored forms):
 //
 //	area = pi (a db + bi da)
-//	Ixx = pi/4 (a db (b^2 + b bi + bi^2) + bi^3 da)
-//	Iyy = pi/4 (b da (a^2 + a ai + ai^2) + ai^3 db)
-//	Zpx = 4/3 (a db (b + bi) + bi^2 da)
-//	Zpy = 4/3 (b da (a + ai) + ai^2 db)
+//	Ixx = pi/4 (a db (b^2 + b bi + bi^2) + bi^3 da), Iyy = pi/4 (b da (a^2 + a ai + ai^2) + ai^3 db)
+//	Zpx = 4/3 (a db (b + bi) + bi^2 da), Zpy = 4/3 (b da (a + ai) + ai^2 db)
 //
 // Source: textbook closed forms (read: none).
 // Errors: NewHollowEllipse gives ErrInvalidInput; Section gives ErrOutOfRange.
@@ -81,12 +82,10 @@ type HollowEllipse[T Float] struct{ width, height, innerWidth, innerHeight T }
 // NewHollowEllipse checks width, height, inner_width and inner_height (finite and positive), then that each inner
 // axis is less than its outer axis.
 func NewHollowEllipse[T Float](width, height, innerWidth, innerHeight T) (HollowEllipse[T], error) {
-	if err := cmp.Or(checkLength("width", width), checkLength("height", height),
+	return checked(HollowEllipse[T]{width, height, innerWidth, innerHeight},
+		checkLength("width", width), checkLength("height", height),
 		checkLength("inner_width", innerWidth), checkLength("inner_height", innerHeight),
-		checkLess("inner_width", innerWidth, width), checkLess("inner_height", innerHeight, height)); err != nil {
-		return HollowEllipse[T]{}, err
-	}
-	return HollowEllipse[T]{width, height, innerWidth, innerHeight}, nil
+		checkLess("inner_width", innerWidth, width), checkLess("inner_height", innerHeight, height))
 }
 
 // Width is the outer full axis along x.

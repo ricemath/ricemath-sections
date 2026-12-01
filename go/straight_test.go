@@ -6,13 +6,8 @@ import (
 	"testing"
 )
 
-func triangleOf[T Float](p []T) (Section[T], error) {
-	return sectionOf[T](NewTriangle(p[0], p[1], p[2]))
-}
-
-func trapezoidOf[T Float](p []T) (Section[T], error) {
-	return sectionOf[T](NewTrapezoid(p[0], p[1], p[2]))
-}
+func triangleOf[T Float](p []T) (Section[T], error)  { return sectionOf[T](NewTriangle(p[0], p[1], p[2])) }
+func trapezoidOf[T Float](p []T) (Section[T], error) { return sectionOf[T](NewTrapezoid(p[0], p[1], p[2])) }
 
 // regularPolygonOf converts N as the Rust cast "as u32" does: it saturates; NaN gives 0.
 func regularPolygonOf[T Float](p []T) (Section[T], error) {
@@ -100,9 +95,6 @@ func TestARegularPolygonOfTwoSidesIsRejectedBySides(t *testing.T) {
 	// The sides are checked before the radius.
 	for _, r := range []float64{1, -1} {
 		_, err := NewRegularPolygon(2, r)
-		var invalid *InvalidInputError
-		if !errors.Is(err, ErrInvalidInput) || !errors.As(err, &invalid) || invalid.Name != "sides" {
-			t.Errorf("radius %g: got %v", r, err)
-		}
+		rejectBasic(t, !errors.Is(err, ErrInvalidInput), errorText(err) != "InvalidInput:sides")
 	}
 }
