@@ -47,8 +47,7 @@ func TorsionRectangle[T Float](width, height T) (T, error) {
 			break
 		}
 	}
-	pi := piOf[T]()
-	pi2 := pi * pi
+	pi, pi2 := piOf[T](), T(piOf[T]()*piOf[T]())
 	bracket := T(1)/3 - T(64/(pi2*pi2*pi)*(small/big)*(lambda5-tail))
 	return positive("j", big*small*small*small*bracket)
 }
@@ -83,7 +82,6 @@ func checkSegments[T Float](segments [][2]T) error {
 	return nil
 }
 
-// torsionChecked preserves input error precedence before checking the computed constant.
 func torsionChecked[T Float](j T, checks ...error) (T, error) {
 	for _, err := range checks {
 		if err != nil {

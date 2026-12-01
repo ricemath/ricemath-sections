@@ -79,7 +79,6 @@ func PolygonPlastic[T Float](vertices [][2]T) (Plastic[T], error) {
 	return Plastic[T]{Zpx: zpx, Zpy: zpy, XPna: xc, YPna: yc}, nil
 }
 
-// polygonBelow integrates the edges below y=c; the cut itself contributes zero.
 func polygonBelow[T Float](n int, q func(int) (T, T), c T) (area, moment T) {
 	for i := 0; i < n; i++ {
 		xa, ya := q(i)
@@ -102,8 +101,8 @@ func polygonBelow[T Float](n int, q func(int) (T, T), c T) (area, moment T) {
 }
 
 func polygonEqualAreaLine[T Float](n int, q func(int) (T, T), half T) (T, T) {
-	_, lo := q(0)
-	hi := lo
+	_, first := q(0)
+	lo, hi := first, first
 	for i := 1; i < n; i++ {
 		_, y := q(i)
 		lo, hi = min(lo, y), max(hi, y)

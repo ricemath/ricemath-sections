@@ -39,11 +39,9 @@ func polygonProperties[T Float](t *testing.T) {
 		}
 	})
 	rejectBasic(t, n != 0)
-	moved := make([][2]T, len(v))
-	reversed := make([][2]T, len(v))
+	moved, reversed := make([][2]T, len(v)), make([][2]T, len(v))
 	for i, p := range v {
-		moved[i] = [2]T{p[0] + 16, p[1] - 8}
-		reversed[len(v)-1-i] = p
+		moved[i], reversed[len(v)-1-i] = [2]T{p[0] + 16, p[1] - 8}, p
 	}
 	m, err := Polygon(moved)
 	rejectBasic(t, err != nil, m.Cx != s.Cx+16, m.Cy != s.Cy-8)

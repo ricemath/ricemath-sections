@@ -7,3 +7,4 @@ Added fixture and property tests first. Default Go cache is read-only; using a t
 Tests failed on missing Polygon and PolygonPlastic before implementation. Port now written; renamed polygon bisection helper to avoid the existing rectangle helper.
 Focused race tests pass, including every fixture row, API coverage, both vertex orders, and zero-allocation checks. Reducing repeated code to meet the row limit; running lint and gate.
 Focused race tests still pass after refactoring. Lint passes with its own writable cache; gate continues through the repository checks.
+Gate reached Go lint, then hit a read-only staticcheck cache. Rerunning the unchanged gate with all analysis caches under /tmp.

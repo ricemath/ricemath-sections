@@ -58,10 +58,8 @@ func TestTorsionThinWallProperties(t *testing.T) {
 	get := torsionResult(t)
 	for _, r := range []float64{0.37, 1, 12.5} {
 		thick, length, area := r/100, 2*piOf[float64]()*r, piOf[float64]()*r*r
-		closed := get(TorsionThinWallClosed(area, [][2]float64{{length, thick}}))
-		split := get(TorsionThinWallClosed(area, [][2]float64{{length / 2, thick}, {length / 2, thick}}))
-		open := get(TorsionThinWallOpenApprox([][2]float64{{length, thick}}))
-		other := get(TorsionThinWallOpenApprox([][2]float64{{r, 2 * thick}}))
+		closed, split := get(TorsionThinWallClosed(area, [][2]float64{{length, thick}})), get(TorsionThinWallClosed(area, [][2]float64{{length / 2, thick}, {length / 2, thick}}))
+		open, other := get(TorsionThinWallOpenApprox([][2]float64{{length, thick}})), get(TorsionThinWallOpenApprox([][2]float64{{r, 2 * thick}}))
 		sum := get(TorsionThinWallOpenApprox([][2]float64{{length, thick}, {r, 2 * thick}}))
 		within(t, 8, [3]float64{closed, 2 * piOf[float64]() * r * r * r * thick, closed}, [3]float64{split, closed, closed}, [3]float64{open, length * thick * thick * thick / 3, open}, [3]float64{sum, open + other, sum})
 	}
@@ -94,7 +92,5 @@ func TestEveryRustItemHasAGoForm(t *testing.T) {
 			delete(forms, name)
 		}
 	}
-	for name := range forms {
-		t.Errorf("Go map name absent from Rust re-exports: %s", name)
-	}
+	rejectBasic(t, len(forms) != 0)
 }
