@@ -8,12 +8,14 @@ macro_rules! kernels {
     ($t:ty, $w:literal, $v:ty, $edge:ident, $scale:ident, $rect:ident, $ld1:path, $st1:path,
      $set1:path, $add:path, $sub:path, $mul:path, $div:path, $lt:path, $gt:path, $bsl:path,
      $neg:path) => {
+        #[target_feature(enable = "neon")]
         fn ld(a: &[$t; $w]) -> $v {
-            // SAFETY: the array holds exactly one vector of lanes; NEON is in the target baseline.
+            // SAFETY: the array holds exactly one vector of lanes.
             unsafe { $ld1(a.as_ptr()) }
         }
+        #[target_feature(enable = "neon")]
         fn st(v: $v, a: &mut [$t; $w]) {
-            // SAFETY: the array holds exactly one vector of lanes; NEON is in the target baseline.
+            // SAFETY: the array holds exactly one vector of lanes.
             unsafe { $st1(a.as_mut_ptr(), v) }
         }
         fn rows(chunk: &[[$t; 10]]) -> [[$t; $w]; 10] {
@@ -36,7 +38,10 @@ macro_rules! kernels {
                 }
             }
         }
-        pub(in crate::simd) fn $edge(v: [&[$t]; 6], lanes: &mut [[$t; 10]]) {
+        /// # Safety
+        /// The CPU must support NEON. All six inputs must have `lanes.len()` elements.
+        #[target_feature(enable = "neon")]
+        pub(in crate::simd) unsafe fn $edge(v: [&[$t]; 6], lanes: &mut [[$t; 10]]) {
             let full = lanes.len() - lanes.len() % $w;
             let (head, tail) = lanes.split_at_mut(full);
             for (k, chunk) in head.chunks_exact_mut($w).enumerate() {
@@ -85,7 +90,10 @@ macro_rules! kernels {
             let [ox, oy, x, y, nx, ny] = v.map(|s| s.get(full..).unwrap_or(&[]));
             scalar_edge([ox, oy, x, y, nx, ny], tail);
         }
-        pub(in crate::simd) fn $scale(lanes: &mut [[$t; 10]]) {
+        /// # Safety
+        /// The CPU must support NEON.
+        #[target_feature(enable = "neon")]
+        pub(in crate::simd) unsafe fn $scale(lanes: &mut [[$t; 10]]) {
             let full = lanes.len() - lanes.len() % $w;
             let (head, tail) = lanes.split_at_mut(full);
             for chunk in head.chunks_exact_mut($w) {
@@ -103,7 +111,10 @@ macro_rules! kernels {
             }
             scalar_scale(tail);
         }
-        pub(in crate::simd) fn $rect(bh: (&[$t], &[$t]), mut out: [&mut [$t]; 7]) {
+        /// # Safety
+        /// The CPU must support NEON. All slices must have the same length.
+        #[target_feature(enable = "neon")]
+        pub(in crate::simd) unsafe fn $rect(bh: (&[$t], &[$t]), mut out: [&mut [$t]; 7]) {
             let full = bh.0.len() - bh.0.len() % $w;
             let pairs = bh.0.chunks_exact($w).zip(bh.1.chunks_exact($w));
             for (k, (b, h)) in pairs.enumerate() {
@@ -254,16 +265,19 @@ mod tests {
                     let (mut fast, mut slow) = (lanes.clone(), lanes);
                     let r = |i: usize| v.get(i).map_or(&[][..], Vec::as_slice);
                     let all = [r(0), r(1), r(2), r(3), r(4), r(5)];
-                    $edge(all, &mut fast);
+                    // SAFETY: NEON is in the target baseline; all inputs have `n` elements.
+                    unsafe { $edge(all, &mut fast) };
                     scalar_edge(all, &mut slow);
                     assert!(same(&fast, &slow), "edge n={n}");
-                    $scale(&mut fast);
+                    // SAFETY: NEON is in the target baseline.
+                    unsafe { $scale(&mut fast) };
                     scalar_scale(&mut slow);
                     assert!(same(&fast, &slow), "scale n={n}");
                     let mut a: [Vec<$t>; 7] = core::array::from_fn(|_| zeros(n));
                     let mut b = a.clone();
                     let [p, q, r2, s2, t2, u, w] = a.each_mut().map(Vec::as_mut_slice);
-                    $rect((r(0), r(1)), [p, q, r2, s2, t2, u, w]);
+                    // SAFETY: NEON is in the target baseline; all slices have `n` elements.
+                    unsafe { $rect((r(0), r(1)), [p, q, r2, s2, t2, u, w]) };
                     let [p, q, r2, s2, t2, u, w] = b.each_mut().map(Vec::as_mut_slice);
                     rectangle_terms((r(0), r(1)), p, q, r2, s2, t2, u, w);
                     let flat = |m: &[Vec<$t>]| m.iter().flatten().copied().collect::<Vec<$t>>();
