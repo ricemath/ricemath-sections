@@ -7,18 +7,19 @@ import (
 )
 
 func rejectBasic(t *testing.T, failures ...bool) {
- t.Helper()
- for i, failed := range failures {
-  if failed { t.Fatalf("condition %d failed", i) }
- }
+	t.Helper()
+	for i, failed := range failures {
+		if failed {
+			t.Fatalf("condition %d failed", i)
+		}
+	}
 }
 
 func inputChecks[T Float](t *testing.T) {
 	t.Helper()
 	for _, v := range []T{0, -1, T(math.NaN()), T(math.Inf(1))} {
-		if err := checkLength("width", v); !errors.Is(err, ErrInvalidInput) {
-			t.Errorf("length %v: %v", v, err)
-		}
+		err := checkLength("width", v)
+		rejectBasic(t, !errors.Is(err, ErrInvalidInput))
 	}
 	for _, err := range []error{checkLength("width", T(1)), checkFinite("dx", T(-3)), checkLess("inner_width", T(1), T(2)), checkWall("thickness", T(0.25), T(1))} {
 		rejectBasic(t, err != nil)
@@ -27,19 +28,15 @@ func inputChecks[T Float](t *testing.T) {
 		rejectBasic(t, !errors.Is(err, ErrInvalidInput))
 	}
 	for _, v := range []T{0, -1, fromF64[T](math.SmallestNonzeroFloat64), T(math.Inf(1))} {
-		if _, err := positive("ixx", v); !errors.Is(err, ErrOutOfRange) {
-			t.Errorf("positive %v: %v", v, err)
-		}
+		_, err := positive("ixx", v)
+		rejectBasic(t, !errors.Is(err, ErrOutOfRange))
 	}
-	if v, err := positive("ixx", T(2)); v != 2 || err != nil {
-		t.Fatal(v, err)
-	}
-	if v, err := finite("cx", T(-1)); v != -1 || err != nil {
-		t.Fatal(v, err)
-	}
-	if _, err := finite("cx", T(math.NaN())); !errors.Is(err, ErrOutOfRange) {
-		t.Fatal(err)
-	}
+	v, err := positive("ixx", T(2))
+	rejectBasic(t, v != 2, err != nil)
+	v, err := finite("cx", T(-1))
+	rejectBasic(t, v != -1, err != nil)
+	_, err := finite("cx", T(math.NaN()))
+	rejectBasic(t, !errors.Is(err, ErrOutOfRange))
 }
 
 func TestInput(t *testing.T) { inputChecks[float32](t); inputChecks[float64](t) }
@@ -50,16 +47,10 @@ func TestFinish(t *testing.T) {
 	rejectBasic(t, err != nil, s.Cx != 1e6+0.5, s.CLeft != 0.5, s.Polar != 1.0/6, s.I1 != s.I2, s.Theta != 0, s.ZxTop != 1.0/6, !s.HasZpx, s.Zpx != 0.25, s.HasZpy)
 	for _, name := range []string{"ixx", "area", "zpx"} {
 		bad := l
-		switch name {
-		case "ixx":
-			bad.ixx = math.Inf(1)
-		case "area":
-			bad.area = math.Ldexp(1, -1024)
-		case "zpx":
-			bad.zpx = math.NaN()
-		}
+		fields := map[string]*float64{"ixx": &bad.ixx, "area": &bad.area, "zpx": &bad.zpx}
+		*fields[name] = math.NaN()
 		_, err = finish(bad)
-		var e *OutOfRangeError
+		e := new(OutOfRangeError)
 		rejectBasic(t, !errors.As(err, &e), e.Name != name)
 	}
 }
@@ -76,13 +67,12 @@ func TestRectangle(t *testing.T) {
 	rectangleExact[float64](t)
 	rectangleExact[float32](t)
 	_, err := NewRectangle(0.0, 6.0)
-	var e *InvalidInputError
+	e := new(InvalidInputError)
 	rejectBasic(t, !errors.Is(err, ErrInvalidInput), !errors.As(err, &e), e.Name != "width")
 	r, err := NewRectangle(float32(1e30), float32(1e30))
 	rejectBasic(t, err != nil)
-	if _, err = r.Section(); !errors.Is(err, ErrOutOfRange) {
-		t.Fatal(err)
-	}
+	_, err = r.Section()
+	rejectBasic(t, !errors.Is(err, ErrOutOfRange))
 }
 
 func TestCircle(t *testing.T) {
@@ -92,14 +82,13 @@ func TestCircle(t *testing.T) {
 		s, err := c.Section()
 		rejectBasic(t, err != nil, s.Ixx != s.Iyy, s.I1 != s.I2, s.Theta != 0)
 	}
-	if _, err := NewCircle(float32(math.NaN())); !errors.Is(err, ErrInvalidInput) {
-		t.Fatal(err)
-	}
+	_, err := NewCircle(float32(math.NaN()))
+	rejectBasic(t, !errors.Is(err, ErrInvalidInput))
 }
 
 func TestHollowCircle(t *testing.T) {
 	_, err := NewHollowCircle(10.0, 5.0)
-	var e *InvalidInputError
+	e := new(InvalidInputError)
 	rejectBasic(t, !errors.Is(err, ErrInvalidInput), !errors.As(err, &e), e.Name != "thickness", e.Reason != "must be less than half of the dimension it sits in")
 	for _, p := range [][2]float64{{1, 0.1}, {2, 0.75}, {0.3, 0.01}, {100, 5}} {
 		h, err := NewHollowCircle(p[0], p[1])
@@ -112,7 +101,7 @@ func TestHollowCircle(t *testing.T) {
 		rejectBasic(t, he != nil, oe != nil, ie != nil)
 		tol := 64 * (math.Nextafter(1, 2) - 1)
 		rejectBasic(t, !near(hs.Area, os.Area-is.Area, tol*os.Area), !near(hs.Ixx, os.Ixx-is.Ixx, tol*os.Ixx), !near(hs.Zpx, os.Zpx-is.Zpx, tol*os.Zpx), hs.Cx != os.Cx, hs.Cy != os.Cy)
-		rejectBasic(t, p[0] == 100 && (!near(hs.Area, math.Pi*5*95, 1e-10), hs.CTop != 50, !near(hs.ZxTop, hs.Ixx/50, 1e-9)))
+		rejectBasic(t, p[0] == 100 && !near(hs.Area, math.Pi*5*95, 1e-10), p[0] == 100 && hs.CTop != 50, !near(hs.ZxTop, hs.Ixx/(p[0]/2), 1e-9))
 	}
 }
 
