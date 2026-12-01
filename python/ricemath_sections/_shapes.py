@@ -4,17 +4,43 @@
 import ctypes as ct
 import math
 from collections.abc import Callable
-from dataclasses import make_dataclass
+from dataclasses import dataclass
 from inspect import Parameter, Signature
 
 from ._errors import check
 from ._native import FIELDS, LIB, STRUCTS
 
-Section = make_dataclass(
-    "Section",
-    [(name, float | None if name in ("zpx", "zpy") else float) for name in FIELDS],
-    frozen=True,
-)
+
+@dataclass(frozen=True)
+class Section:
+    """Geometric properties; missing closed forms have None plastic moduli."""
+
+    area: float
+    cx: float
+    cy: float
+    ixx: float
+    iyy: float
+    ixy: float
+    polar: float
+    i1: float
+    i2: float
+    theta: float
+    rx: float
+    ry: float
+    r1: float
+    r2: float
+    c_left: float
+    c_right: float
+    c_bottom: float
+    c_top: float
+    zx_bottom: float
+    zx_top: float
+    zy_left: float
+    zy_right: float
+    zpx: float | None
+    zpy: float | None
+
+
 Section.__module__ = "ricemath_sections"
 PARAMETERS = {
     "rectangle": "width height",
