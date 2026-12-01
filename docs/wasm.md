@@ -7,7 +7,7 @@
 | Part | Work | Status |
 |---|---|---|
 | 1 | Workspace member `wasm/` with the plain C ABI | done |
-| 2 | JavaScript wrapper `wasm/js/` with types | planned |
+| 2 | JavaScript wrapper `wasm/js/` with types | done |
 | 3 | Gate step: build, types check, fixture replay under Node with equal bits | planned |
 | 4 | Document, Node example, README | planned |
 
@@ -84,3 +84,72 @@ Composite parts are 11 values: `shape`, six dimensions in the constructor order 
 | 29 | shift | ixx, iyy, ixy, area, dx, dy | ixx, iyy, ixy |
 | 30 | rotate | ixx, iyy, ixy, angle | ixx, iyy, ixy |
 | 31 | principal | ixx, iyy, ixy | i1, i2, theta |
+
+## JavaScript wrapper
+
+`wasm/js/sections.js` is an ES module for Node 22 and browsers, with hand-written
+types in `sections.d.ts`. It exports `STATUS` (frozen status constants),
+`SectionsError`, and `load`. It imports nothing and performs no network requests.
+The private package `@ricemath/sections` contains no `.wasm` file.
+
+`await load(source)` accepts an `ArrayBuffer`, a typed array, or a compiled
+`WebAssembly.Module`. It instantiates with `{}` and returns exactly `version`,
+`exports` (the instance exports), `functionNames` (a frozen array read from the
+module), `f64`, and `f32`. Function numbers are found by name in that array.
+
+Both `f64` and `f32` have the following 33 members. `Section` is a frozen object
+with the 24 fields listed above. A missing plastic modulus (`zpx` or `zpy`, NaN
+in the ABI) becomes `null`. Raw `call` results retain NaN and are independent
+`Float64Array` copies. The `f32` object rounds float arguments to f32 in the module;
+its results are f32 values represented as JavaScript numbers, including raw results.
+
+| Member | Arguments | Result |
+|---|---|---|
+| `call` | ABI name from `functionNames`, number array or numeric typed array | `Float64Array` |
+| `rectangle` | width, height | `Section` |
+| `circle` | diameter | `Section` |
+| `hollowCircle` | diameter, thickness | `Section` |
+| `hollowRectangle` | width, height, thickness | `Section` |
+| `ellipse` | width, height | `Section` |
+| `hollowEllipse` | width, height, innerWidth, innerHeight | `Section` |
+| `triangle` | base, height, apexOffset | `Section` |
+| `trapezoid` | bottomWidth, topWidth, height | `Section` |
+| `regularPolygon` | sides, circumradius | `Section` |
+| `circularSector` | radius, halfAngle | `Section` |
+| `circularSegment` | radius, halfAngle | `Section` |
+| `semicircle` | diameter | `Section` |
+| `iShape` | depth, topWidth, topThickness, bottomWidth, bottomThickness, webThickness | `Section` |
+| `iShapeSymmetric` | depth, flangeWidth, flangeThickness, webThickness | `Section` |
+| `channel` | depth, flangeWidth, flangeThickness, webThickness | `Section` |
+| `tee` | depth, flangeWidth, flangeThickness, webThickness | `Section` |
+| `zShape` | depth, flangeWidth, flangeThickness, webThickness | `Section` |
+| `angle` | legX, legY, thickness | `Section` |
+| `angleEqual` | leg, thickness | `Section` |
+| `polygon` | vertices: array of `[x, y]` | `Section` |
+| `composite` | parts: array of `{ shape, params, dx, dy, angle, weight }` | `Section` |
+| `torsionCircle` | diameter | number |
+| `torsionHollowCircle` | diameter, thickness | number |
+| `torsionEllipse` | width, height | number |
+| `torsionEquilateralTriangle` | side | number |
+| `torsionRectangle` | width, height | number |
+| `torsionThinWallClosed` | enclosedArea, segments: array of `[length, thickness]` | number |
+| `torsionThinWallOpenApprox` | segments: array of `[length, thickness]` | number |
+| `polygonPlastic` | vertices: array of `[x, y]` | `{ zpx, zpy, xPna, yPna }` |
+| `shift` | `{ ixx, iyy, ixy }`, area, dx, dy | `{ ixx, iyy, ixy }` |
+| `rotate` | `{ ixx, iyy, ixy }`, angle | `{ ixx, iyy, ixy }` |
+| `principal` | `{ ixx, iyy, ixy }` | `{ i1, i2, theta }` |
+
+A composite part's `shape` is one of the 19 standard shape member names (or its
+ABI name); `params` holds up to six constructor arguments, padded with zeros.
+Offsets, angle and weight are explicit. Unknown function or shape names throw
+status 100 before a numerical call. Other failures throw `SectionsError`, with
+`status`, `code` (the module's status name), `input`, `reason`, and numeric `count`.
+Its message is `code (status N)`, followed by `: input reason` when either text
+is present. Module panics remain WebAssembly traps.
+
+```js
+import { load } from './wasm/js/sections.js';
+// bytes is an ArrayBuffer or typed array supplied by the application.
+const sections = await load(bytes);
+console.log(sections.f64.rectangle(4, 6).area); // 24
+```
