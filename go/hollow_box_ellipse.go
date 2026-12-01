@@ -98,7 +98,7 @@ func (e HollowEllipse[T]) InnerHeight() T { return e.innerHeight }
 func (e HollowEllipse[T]) Section() (Section[T], error) {
 	w, h, two, three, four, pi := e.width, e.height, fromF64[T](2), fromF64[T](3), fromF64[T](4), piOf[T]()
 	a, b, ai, bi := w/two, h/two, e.innerWidth/two, e.innerHeight/two
-	da, db := a-ai, b-bi // the factored forms use these differences
+	da, db := a-ai, b-bi
 	return finish(local[T]{
 		area: pi * (T(a*db) + T(bi*da)), cx: a, cy: b, xMax: w, yMax: h,
 		ixx: pi / four * (T(a*db*(T(b*b)+T(b*bi)+T(bi*bi))) + T(bi*bi*bi*da)),

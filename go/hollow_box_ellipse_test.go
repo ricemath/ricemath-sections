@@ -9,7 +9,7 @@ import (
 func hollowRectangleOf[T Float](p []T) (Section[T], error) {
 	return sectionOf[T](NewHollowRectangle(p[0], p[1], p[2]))
 }
-func ellipseOf[T Float](p []T) (Section[T], error)         { return sectionOf[T](NewEllipse(p[0], p[1])) }
+func ellipseOf[T Float](p []T) (Section[T], error) { return sectionOf[T](NewEllipse(p[0], p[1])) }
 func hollowEllipseOf[T Float](p []T) (Section[T], error) {
 	return sectionOf[T](NewHollowEllipse(p[0], p[1], p[2], p[3]))
 }
@@ -44,7 +44,6 @@ func must[T Float](t *testing.T, f func([]T) (Section[T], error), p ...T) Sectio
 }
 
 func TestHollowRectangleIsTheOuterRectangleMinusTheInnerRectangle(t *testing.T) {
-	// Thick wall, thin wall, square tube, and a wide shallow box.
 	for _, c := range [][3]float64{{4, 6, 1}, {20, 10, 0.01}, {5, 5, 0.4}, {8, 3, 1.4}} {
 		b, h, w := c[0], c[1], c[2]
 		y := must(t, hollowRectangleOf[float64], b, h, w)

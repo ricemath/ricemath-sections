@@ -56,8 +56,7 @@ func (s Trapezoid[T]) Height() T { return s.height }
 
 // Section gives the trapezoid properties, or ErrOutOfRange.
 func (s Trapezoid[T]) Section() (Section[T], error) {
-	b1, b2, h := s.bottomWidth, s.topWidth, s.height
-	two, three, four := fromF64[T](2), fromF64[T](3), fromF64[T](4)
+	b1, b2, h, two, three, four := s.bottomWidth, s.topWidth, s.height, fromF64[T](2), fromF64[T](3), fromF64[T](4)
 	x0, right := min((b1-b2)/two, 0), max((b1+b2)/two, b1)
 	sum := b1 + b2
 	m := sqrt((T(b1*b1) + T(b2*b2)) / two)
@@ -67,7 +66,7 @@ func (s Trapezoid[T]) Section() (Section[T], error) {
 		area: h * sum / two, cx: b1/two - x0, cy: h * (b1 + T(two*b2)) / (three * sum),
 		ixx:  h * h * h * ((T(b1*b1) + T(four*b1*b2) + T(b2*b2)) / (fromF64[T](36) * sum)),
 		iyy:  h * sum * (T(b1*b1) + T(b2*b2)) / fromF64[T](48),
-		zpx: g(h) - T(two*g(yp)), zpy: h * (T(b1*b1) + T(b1*b2) + T(b2*b2)) / fromF64[T](12),
+		zpx:  g(h) - T(two*g(yp)), zpy: h * (T(b1*b1) + T(b1*b2) + T(b2*b2)) / fromF64[T](12),
 		xMax: right - x0, yMax: h, hasZpx: true, hasZpy: true,
 	})
 }
@@ -95,8 +94,7 @@ func (s RegularPolygon[T]) Circumradius() T { return s.circumradius }
 
 // Section gives the polygon properties, or ErrOutOfRange.
 func (s RegularPolygon[T]) Section() (Section[T], error) {
-	r, nn := s.circumradius, T(s.sides)
-	two, pi := fromF64[T](2), piOf[T]()
+	r, nn, two, pi := s.circumradius, T(s.sides), fromF64[T](2), piOf[T]()
 	var xMin, xMax, yMin, yMax T
 	// k stays below sides, so it cannot wrap.
 	for k := uint32(0); k < s.sides; k++ {
