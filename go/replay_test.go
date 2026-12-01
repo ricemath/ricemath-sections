@@ -7,7 +7,6 @@ import (
 	"errors"
 	"fmt"
 	"math"
-	"slices"
 	"strings"
 	"testing"
 
@@ -45,25 +44,19 @@ type report struct {
 	maxRatio        float64
 }
 
-func isF32[T Float]() bool { return math.IsInf(float64(fromF64[T](math.MaxFloat64)), 1) }
-
 // fileOf is the fixture file base (sections, torsion or plastic) of the type T.
 func fileOf[T Float](base string) string {
-	if isF32[T]() {
+	if math.IsInf(float64(fromF64[T](math.MaxFloat64)), 1) {
 		return base + "_f32.tsv"
 	}
 	return base + ".tsv"
 }
 
 // rowsOf gives the rows of item in the fixture file.
-func rowsOf(t testing.TB, file string, columns []string, item string) []row {
+func rowsOf(t testing.TB, file string, columns []string, item string) (rows []row) {
 	tab, err := fixture.Read("../tests/fixtures/" + file)
 	if err != nil {
 		t.Fatal(err)
-	}
-	head := slices.Concat([]string{"item", "case", "params", "mask", "error"}, columns, []string{"k"})
-	if !slices.Equal(tab.Columns, head) {
-		t.Fatalf("%s: columns %v, want %v", file, tab.Columns, head)
 	}
 	number := func(field string) value {
 		v, ok, err := fixture.Float(field)
@@ -72,24 +65,20 @@ func rowsOf(t testing.TB, file string, columns []string, item string) []row {
 		}
 		return value{v, ok}
 	}
-	var rows []row
 	for _, f := range tab.Rows {
 		if f[0] != item {
 			continue
 		}
-		r := row{name: f[1], mask: f[3], k: number(f[len(f)-1]).v}
+		r := row{name: f[1], mask: f[3], err: strings.TrimPrefix(f[4], "-"), k: number(f[tab.Col("k")]).v}
 		if f[2] != "-" {
 			if r.params, err = fixture.Floats(f[2]); err != nil {
 				t.Fatalf("%s: bad params %q: %v", f[1], f[2], err)
 			}
 		}
-		if f[4] != "-" {
-			r.err = f[4]
+		for _, name := range columns {
+			r.values = append(r.values, number(f[tab.Col(name)]))
+			r.noTheta = r.noTheta || name == "theta" && f[tab.Col(name)] == "*"
 		}
-		for _, field := range f[5 : 5+len(columns)] {
-			r.values = append(r.values, number(field))
-		}
-		r.noTheta = len(columns) > 9 && f[5+9] == "*"
 		rows = append(rows, r)
 	}
 	return rows
@@ -120,20 +109,13 @@ func fields[T Float](s Section[T]) (out [24]value) {
 	return out
 }
 
-// errorText is the text of an error, as the fixture writes it.
+// errorText is the text of an error, as the fixture writes it: the type name without "Error".
 func errorText(err error) string {
 	var invalid *InvalidInputError
-	switch {
-	case errors.As(err, &invalid):
+	if errors.As(err, &invalid) {
 		return "InvalidInput:" + invalid.Name
-	case errors.Is(err, ErrTooFewVertices):
-		return "TooFewVertices"
-	case errors.Is(err, ErrZeroArea):
-		return "ZeroArea"
-	case errors.Is(err, ErrOutOfRange):
-		return "OutOfRange"
 	}
-	return fmt.Sprint(err)
+	return strings.TrimSuffix(strings.TrimPrefix(fmt.Sprintf("%T", err), "*sections."), "Error")
 }
 
 // over reports an error ratio that is over its tolerance, or is not a number.
@@ -155,11 +137,11 @@ func scales(o []value) (s [24]float64) {
 
 func thetaScale(o []value) float64 { return 1 + (o[7].v+o[8].v)/(o[7].v-o[8].v) }
 
-// failures collects the failed checks of one replay; at names the row.
+// failures collects the report and the failed checks of one replay; at names the row.
 type failures struct {
-	at    string
-	list  []string
-	worst float64 // the largest route O ratio
+	report
+	at   string
+	list []string
 }
 
 func (f *failures) add(format string, args ...any) {
@@ -169,7 +151,7 @@ func (f *failures) add(format string, args ...any) {
 // routeO records the ratio of one route O error to its tolerance.
 func (f *failures) routeO(name string, y, o, ratio, k float64) {
 	if !math.IsNaN(ratio) {
-		f.worst = max(f.worst, ratio)
+		f.maxRatio = max(f.maxRatio, ratio)
 	}
 	if over(ratio) {
 		f.add("O: %s = %g, fixture %g (%.1f times the tolerance, k = %g)", name, y, o, ratio, k)
@@ -183,32 +165,34 @@ func (f *failures) scaled(name string, y, y2, factor, tol float64) {
 	}
 }
 
-// checkSection is route O for every field.
-func checkSection(r row, y [24]value, e float64, f *failures) {
+// checkFields is route O and the scale check for every field; y2 has the inputs times 2.
+func checkFields(r row, y, y2 [24]value, e float64, f *failures) {
 	o, sc := r.values, scales(r.values)
 	for i, name := range fieldNames {
-		a, b := y[i], o[i]
-		if i == 9 && r.noTheta || !a.ok && !b.ok {
+		a, a2, b := y[i], y2[i], o[i]
+		if i == 9 && r.noTheta || !a.ok && !a2.ok && !b.ok {
 			continue
 		}
-		if a.ok != b.ok {
-			f.add("O: %s is %v, fixture %v", name, a, b)
+		if a.ok != b.ok || a.ok != a2.ok {
+			f.add("O, P: %s is %v, scaled %v, fixture %v", name, a, a2, b)
 			continue
 		}
-		var diff, tol float64
+		diff, tol, scale := math.Abs(a.v-b.v), r.k*e*sc[i], sc[i]
 		switch i {
 		case 9:
-			diff, tol = math.Abs(wrap(a.v-b.v)), r.k*e*thetaScale(o)
+			scale = thetaScale(o)
+			diff, tol = math.Abs(wrap(a.v-b.v)), r.k*e*scale
 		case 13:
+			scale = o[12].v
 			diff, tol = math.Abs(float64(a.v*a.v)-float64(b.v*b.v)), r.k*e*o[12].v*o[12].v
-		default:
-			diff, tol = math.Abs(a.v-b.v), r.k*e*sc[i]
 		}
 		ratio := diff / tol
 		if tol <= 0 && a.v == b.v {
 			ratio = 0
 		}
 		f.routeO(name, a.v, b.v, ratio, r.k)
+		factor := math.Ldexp(1, power[i])
+		f.scaled(name, a.v, a2.v, factor, 4*e*factor*scale)
 	}
 }
 
@@ -237,42 +221,24 @@ func checkRelations(r row, y [24]value, e float64, f *failures) {
 	}
 }
 
-// checkScaled is the scale check of route P: y2 is the result with the inputs times 2.
-func checkScaled(r row, y, y2 [24]value, e float64, f *failures) {
-	sc := scales(r.values)
-	sc[9], sc[13] = thetaScale(r.values), r.values[12].v
-	for i, name := range fieldNames {
-		a, b := y[i], y2[i]
-		if i == 9 && r.noTheta || !a.ok && !b.ok {
-			continue
-		}
-		if a.ok != b.ok {
-			f.add("P: scale check of %s: %v vs %v", name, a, b)
-			continue
-		}
-		factor := math.Ldexp(1, power[i])
-		f.scaled(name, a.v, b.v, factor, 4*e*factor*sc[i])
-	}
-}
-
-// replay runs the error rows and gives each value row, with the epsilon of T, to check.
+// replay runs the error rows; check gets each value row, its result y, the result y2 of the
+// inputs times 2 and the epsilon of T.
 func replay[T Float, V any](t testing.TB, base string, columns []string, item string,
-	call func([]T) (V, error), check func(r row, y V, e float64, f *failures),
+	call func([]T) (V, error), check func(r row, y, y2 V, e float64, f *failures),
 ) report {
 	t.Helper()
 	file, e := fileOf[T](base), math.Ldexp(1, -52)
-	if isF32[T]() {
+	if strings.HasSuffix(file, "_f32.tsv") {
 		e = math.Ldexp(1, -23)
 	}
-	var rep report
 	var f failures
 	for _, r := range rowsOf(t, file, columns, item) {
-		rep.rows++
+		f.rows++
 		f.at = fmt.Sprintf("%s %v", r.name, r.params)
 		y, err := call(params[T](r, 1))
 		switch {
 		case r.err != "":
-			rep.errorRows++
+			f.errorRows++
 			if err == nil {
 				f.add("expected %s, got the value %v", r.err, y)
 			} else if errorText(err) != r.err {
@@ -281,45 +247,38 @@ func replay[T Float, V any](t testing.TB, base string, columns []string, item st
 		case err != nil:
 			f.add("error %v", err)
 		default:
-			check(r, y, e, &f)
+			y2, err := call(params[T](r, 2))
+			if err != nil {
+				f.add("P: scaled inputs give %v", err)
+			}
+			check(r, y, y2, e, &f)
 		}
 	}
-	if rep.rows == 0 {
+	if f.rows == 0 {
 		t.Errorf("%s: no rows for %s", file, item)
 	}
 	if len(f.list) > 0 {
 		t.Errorf("%s %s: %d failed checks:\n%s", file, item, len(f.list), strings.Join(f.list, "\n"))
 	}
-	rep.maxRatio = f.worst
-	return rep
+	return f.report
 }
 
 // replaySections replays every row of item in the sections fixture file of T through f.
 func replaySections[T Float](t testing.TB, item string, f func(p []T) (Section[T], error)) report {
 	t.Helper()
-	return replay(t, "sections", fieldNames, item, f, func(r row, s Section[T], e float64, out *failures) {
-		y := fields(s)
-		checkSection(r, y, e, out)
-		checkRelations(r, y, e, out)
-		if s2, err := f(params[T](r, 2)); err != nil {
-			out.add("P: scaled inputs give %v", err)
-		} else {
-			checkScaled(r, y, fields(s2), e, out)
-		}
+	return replay(t, "sections", fieldNames, item, f, func(r row, s, s2 Section[T], e float64, out *failures) {
+		checkFields(r, fields(s), fields(s2), e, out)
+		checkRelations(r, fields(s), e, out)
 	})
 }
 
 // replayTorsion is the same for the torsion files: |y - j| <= k eps j, and j times 16.
 func replayTorsion[T Float](t testing.TB, item string, f func(p []T) (T, error)) report {
 	t.Helper()
-	return replay(t, "torsion", torsionColumns, item, f, func(r row, v T, e float64, out *failures) {
+	return replay(t, "torsion", torsionColumns, item, f, func(r row, v, v2 T, e float64, out *failures) {
 		y, o := float64(v), r.values[0].v
 		out.routeO("j", y, o, math.Abs(y-o)/(r.k*e*o), r.k)
-		if y2, err := f(params[T](r, 2)); err != nil {
-			out.add("P: scaled inputs give %v", err)
-		} else {
-			out.scaled("j", y, float64(y2), 16, 4*e*16*o)
-		}
+		out.scaled("j", y, float64(v2), 16, 4*e*16*o)
 	})
 }
 
@@ -330,20 +289,13 @@ func replayPlastic[T Float](t testing.TB, item string, f func(p []T) (Plastic[T]
 	values := func(p Plastic[T]) [4]float64 {
 		return [4]float64{float64(p.Zpx), float64(p.Zpy), float64(p.XPna), float64(p.YPna)}
 	}
-	return replay(t, "plastic", plasticColumns, item, f, func(r row, p Plastic[T], e float64, out *failures) {
-		o, y := r.values, values(p)
+	return replay(t, "plastic", plasticColumns, item, f, func(r row, p, p2 Plastic[T], e float64, out *failures) {
+		o, y, y2 := r.values, values(p), values(p2)
 		scale := [4]float64{math.Abs(o[0].v), math.Abs(o[1].v), o[4].v, o[5].v}
-		for i, name := range plasticColumns[:4] {
-			out.routeO(name, y[i], o[i].v, math.Abs(y[i]-o[i].v)/(r.k*e*scale[i]), r.k)
-		}
-		p2, err := f(params[T](r, 2))
-		if err != nil {
-			out.add("P: scaled inputs give %v", err)
-			return
-		}
-		y2 := values(p2)
 		for i, factor := range []float64{8, 8, 2, 2} {
-			out.scaled(plasticColumns[i], y[i], y2[i], factor, 4*r.k*e*factor*scale[i])
+			name := plasticColumns[i]
+			out.routeO(name, y[i], o[i].v, math.Abs(y[i]-o[i].v)/(r.k*e*scale[i]), r.k)
+			out.scaled(name, y[i], y2[i], factor, 4*r.k*e*factor*scale[i])
 		}
 	})
 }
