@@ -49,6 +49,7 @@
 //! assert!((s.zx_top - s.ixx / 50.0).abs() < 1e-9);
 //! # Ok::<(), ricemath_sections::Error>(())
 //! ```
+#![forbid(unsafe_code)]
 #![cfg_attr(not(feature = "std"), no_std)]
 
 mod float;
@@ -99,6 +100,6 @@ pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 mod tests {
     #[test]
     fn version_is_set() {
-        assert!(!super::VERSION.is_empty());
+        assert_ne!(super::VERSION, "");
     }
 }

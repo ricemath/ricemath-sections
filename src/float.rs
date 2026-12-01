@@ -6,6 +6,15 @@
 //! `hypot`, `exp`, `tanh`, `mul_add`) goes through the crate `libm`, so a function gives the
 //! same bits on every platform.
 
+#![expect(
+    clippy::return_self_not_must_use,
+    trivial_numeric_casts,
+    clippy::cast_possible_truncation,
+    clippy::cast_precision_loss,
+    clippy::cast_lossless,
+    reason = "lint standard v1 baseline: refactory clears it"
+)]
+
 use core::fmt::{Debug, Display};
 use core::ops::{Add, AddAssign, Div, Mul, Neg, Sub, SubAssign};
 
@@ -206,7 +215,13 @@ mod tests {
         assert!(Float::is_nan(f64::NAN));
         assert!(!Float::is_finite(f32::INFINITY));
         assert_eq!(<f64 as Float>::MANTISSA_DIGITS, 53);
-        assert_eq!(<f32 as Float>::PI, core::f32::consts::PI);
-        assert_eq!(<f64 as Float>::MIN_POSITIVE, f64::MIN_POSITIVE);
+        assert_eq!(
+            <f32 as Float>::PI.to_bits(),
+            core::f32::consts::PI.to_bits()
+        );
+        assert_eq!(
+            <f64 as Float>::MIN_POSITIVE.to_bits(),
+            f64::MIN_POSITIVE.to_bits()
+        );
     }
 }

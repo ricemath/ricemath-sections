@@ -2,6 +2,14 @@
 //! and the property of its spec: half angles `a` and `pi - a` of one radius make the circle,
 //! and the area rises with the half angle.
 
+#[expect(
+    clippy::float_cmp,
+    clippy::needless_pass_by_value,
+    clippy::std_instead_of_core,
+    dead_code,
+    unreachable_pub,
+    reason = "lint standard v1 baseline: refactory clears it"
+)]
 mod common;
 
 use ricemath_sections::segment::CircularSegment;

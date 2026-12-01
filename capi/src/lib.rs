@@ -1,4 +1,35 @@
 //! C interface for section properties, with status codes and a calling-thread error record.
+#![expect(
+    clippy::float_cmp,
+    clippy::cast_possible_truncation,
+    clippy::cast_possible_wrap,
+    clippy::cast_sign_loss,
+    clippy::indexing_slicing,
+    clippy::must_use_candidate,
+    clippy::std_instead_of_core,
+    unused_qualifications,
+    reason = "lint standard v1 baseline: refactory clears it"
+)]
+#![cfg_attr(
+    not(test),
+    expect(
+        clippy::wildcard_imports,
+        reason = "lint standard v1 baseline: refactory clears it"
+    )
+)]
+#![cfg_attr(
+    test,
+    expect(
+        trivial_numeric_casts,
+        clippy::borrow_as_ptr,
+        clippy::undocumented_unsafe_blocks,
+        clippy::items_after_statements,
+        clippy::too_many_lines,
+        clippy::lossy_float_literal,
+        reason = "lint standard v1 baseline: refactory clears it"
+    )
+)]
+
 use core::ffi::c_char;
 use ricemath_sections::*;
 use std::cell::Cell;
