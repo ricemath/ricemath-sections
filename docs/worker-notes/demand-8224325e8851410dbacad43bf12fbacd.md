@@ -8,3 +8,4 @@ The full gate has passed C lint, including the previously reported smoke.c check
 Focused race tests passed for both types and all required row counts. Mutation experiment: Circle Ixx times (1 + 2^-30) made TestReplayBasicShapes/circle.tsv fail with O: ixx; restored the original file. Include this result in the launcher commit message.
 The post-restoration focused race tests passed again. The gate has passed host no_std tests, documentation, microcontroller build, and aarch64 checks so far; waiting for its remaining stages.
 The gate is still running the aarch64 emulated tests; there is no new failure output. The test files remain identical to the retained implementation.
+The initial gate passed aarch64 emulation, C smoke (1150 checks), and WebAssembly replay (1332 rows), then failed only because the default Go cache is read-only. Rerunning the full declared gate with a writable Go cache; no repository setting changes.
