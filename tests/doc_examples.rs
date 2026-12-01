@@ -27,3 +27,31 @@ fn readme_handle_invalid_dimensions_and_other_errors() {
     let huge = Rectangle::new(1e30_f32, 1e30).and_then(|r| r.section());
     assert!(matches!(huge, Err(Error::OutOfRange { .. })));
 }
+
+#[test]
+fn guide_rust_blocks_match_their_executable_tests() -> Result<(), Box<dyn core::error::Error>> {
+    // Given the guide pages, when Rust blocks are read, then each has an identical test.
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let source = std::fs::read_to_string(root.join("tests/doc_examples.rs"))?;
+    let mut pages = 0;
+    for entry in std::fs::read_dir(root.join("docs/guide"))? {
+        let path = entry?.path();
+        if path.extension().is_none_or(|ext| ext != "md") {
+            continue;
+        }
+        pages += 1;
+        let stem = path.file_stem().and_then(|s| s.to_str()).ok_or("page name")?;
+        let text = std::fs::read_to_string(&path)?;
+        let mut blocks = 0;
+        for block in text.split("```rust\n").skip(1) {
+            blocks += 1;
+            let (code, _) = block.split_once("```").ok_or("unclosed Rust block")?;
+            let name = format!("fn {}_block_{blocks}()", stem.replace('-', "_"));
+            let test = code.replace("fn main()", &name);
+            assert!(source.contains(test.trim()), "unmatched example: {stem}");
+        }
+        assert!(blocks > 0, "guide needs a runnable example: {stem}");
+    }
+    assert!((4..=6).contains(&pages));
+    Ok(())
+}
