@@ -17,3 +17,5 @@ The second gate run stopped at Staticcheck's separate read-only cache. Redirecti
 Third gate run has passed native Rust tests, no_std tests, rustdoc, and cross builds; waiting for emulator tests before the remaining cache-adjusted lint stages.
 Third AArch64 emulator run passed; C and WebAssembly passed again. Go staticcheck and golangci-lint are now running with writable caches.
 Go staticcheck/golangci-lint reported zero issues and Go race tests passed. Remaining gate stages are Go cross builds and Python checks.
+Waiting for Go cross builds to populate the fresh writable cache; all completed checks remain green and no further source edits were made.
+Complete: all 18 functions have the requested rustdoc sections and passing examples; full gate ended GATE GREEN with writable /tmp caches. Signatures, behavior, standalone tests, specs, and fixtures remain unchanged.
