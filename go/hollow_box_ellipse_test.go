@@ -6,13 +6,9 @@ import (
 	"testing"
 )
 
-func hollowRectangleOf[T Float](p []T) (Section[T], error) {
-	return sectionOf[T](NewHollowRectangle(p[0], p[1], p[2]))
-}
-func ellipseOf[T Float](p []T) (Section[T], error) { return sectionOf[T](NewEllipse(p[0], p[1])) }
-func hollowEllipseOf[T Float](p []T) (Section[T], error) {
-	return sectionOf[T](NewHollowEllipse(p[0], p[1], p[2], p[3]))
-}
+func hollowRectangleOf[T Float](p []T) (Section[T], error) { return sectionOf[T](NewHollowRectangle(p[0], p[1], p[2])) }
+func ellipseOf[T Float](p []T) (Section[T], error)         { return sectionOf[T](NewEllipse(p[0], p[1])) }
+func hollowEllipseOf[T Float](p []T) (Section[T], error)   { return sectionOf[T](NewHollowEllipse(p[0], p[1], p[2], p[3])) }
 
 func TestReplayHollowAndEllipseShapes(t *testing.T) {
 	replayShape(t, "hollow_rectangle", hollowRectangleOf[float64], 29, 17)

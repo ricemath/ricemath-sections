@@ -1,7 +1,5 @@
 package sections
 
-import "cmp"
-
 // Triangle has a horizontal base and an apex at (apexOffset, height). Frame: the vertices (0, 0), (base, 0),
 // (apexOffset, height), moved in x by -min(0, apexOffset). apexOffset may be negative or greater than base. Formulas
 // (b, h, a): area = b h/2, cy = h/3, Ixx = b h^3/36, Iyy = b h (b^2 - a b + a^2)/36, Ixy = b h^2 (2a - b)/72, Zpx = b
@@ -11,11 +9,8 @@ type Triangle[T Float] struct{ base, height, apexOffset T }
 
 // NewTriangle checks base and height (finite and positive), then apex_offset (finite).
 func NewTriangle[T Float](base, height, apexOffset T) (Triangle[T], error) {
-	// cmp.Or gives the first error in the order of the arguments.
-	if err := cmp.Or(checkLength("base", base), checkLength("height", height), checkFinite("apex_offset", apexOffset)); err != nil {
-		return Triangle[T]{}, err
-	}
-	return Triangle[T]{base, height, apexOffset}, nil
+	return checked(Triangle[T]{base, height, apexOffset},
+		checkLength("base", base), checkLength("height", height), checkFinite("apex_offset", apexOffset))
 }
 
 // Base is the base (along x, before the frame move).
@@ -30,21 +25,11 @@ func (s Triangle[T]) Section() (Section[T], error) {
 	b, h, a := s.base, s.height, s.apexOffset
 	two, three, six := fromF64[T](2), fromF64[T](3), fromF64[T](6)
 	// x0 is the unmoved left edge; the box then starts at x = 0.
-	var x0 T
-	if a < 0 {
-		x0 = a
-	}
-	right := a
-	if b > a {
-		right = b
-	}
+	x0, right := min(a, 0), max(a, b)
 	return finish(local[T]{
-		area: b * h / two, cx: (b+a)/three - x0, cy: h / three,
-		ixx:  b * h * h * h / fromF64[T](36),
-		iyy:  b * h * (T(b*b) - T(a*b) + T(a*a)) / fromF64[T](36),
-		ixy:  b * h * h * (T(two*a) - b) / fromF64[T](72),
-		xMax: right - x0, yMax: h,
-		zpx: b * h * h * (two - sqrt(two)) / six, hasZpx: true,
+		area: b * h / two, cx: (b+a)/three - x0, cy: h / three, xMax: right - x0, yMax: h,
+		ixx: b * h * h * h / fromF64[T](36), iyy: b * h * (T(b*b) - T(a*b) + T(a*a)) / fromF64[T](36),
+		ixy: b * h * h * (T(two*a) - b) / fromF64[T](72), zpx: b * h * h * (two - sqrt(two)) / six, hasZpx: true,
 	})
 }
 
@@ -53,16 +38,13 @@ func (s Triangle[T]) Section() (Section[T], error) {
 // + 2 b2)/(3 s), Ixx = h^3 ((b1^2 + 4 b1 b2 + b2^2)/(36 s)) (that order, so h^3 b^2 does not overflow), Iyy = h s
 // (b1^2 + b2^2)/48, Zpy = h (b1^2 + b1 b2 + b2^2)/12 and Zpx = G(h) - 2 G(yp), with m = sqrt((b1^2 + b2^2)/2), yp = h
 // s/(2 (m + b1)), k = (b2 - b1)/h and G(y) = b1 (y^2/2 - yp y) + k (y^3/3 - yp y^2/2). Source: textbook closed forms
-// (read: none).
-// Errors: NewTrapezoid gives ErrInvalidInput; Section gives ErrOutOfRange.
+// (read: none). Errors: NewTrapezoid gives ErrInvalidInput; Section gives ErrOutOfRange.
 type Trapezoid[T Float] struct{ bottomWidth, topWidth, height T }
 
 // NewTrapezoid checks bottom_width, top_width and height: finite and positive.
 func NewTrapezoid[T Float](bottomWidth, topWidth, height T) (Trapezoid[T], error) {
-	if err := cmp.Or(checkLength("bottom_width", bottomWidth), checkLength("top_width", topWidth), checkLength("height", height)); err != nil {
-		return Trapezoid[T]{}, err
-	}
-	return Trapezoid[T]{bottomWidth, topWidth, height}, nil
+	return checked(Trapezoid[T]{bottomWidth, topWidth, height},
+		checkLength("bottom_width", bottomWidth), checkLength("top_width", topWidth), checkLength("height", height))
 }
 
 // BottomWidth is the bottom width (along x).
@@ -76,14 +58,7 @@ func (s Trapezoid[T]) Height() T { return s.height }
 func (s Trapezoid[T]) Section() (Section[T], error) {
 	b1, b2, h := s.bottomWidth, s.topWidth, s.height
 	two, three, four := fromF64[T](2), fromF64[T](3), fromF64[T](4)
-	var x0 T
-	if b2 > b1 {
-		x0 = (b1 - b2) / two
-	}
-	right := (b1 + b2) / two
-	if b1 > b2 {
-		right = b1
-	}
+	x0, right := min((b1-b2)/two, 0), max((b1+b2)/two, b1)
 	sum := b1 + b2
 	m := sqrt((T(b1*b1) + T(b2*b2)) / two)
 	yp := h * sum / (two * (m + b1))
@@ -114,10 +89,8 @@ type RegularPolygon[T Float] struct {
 // NewRegularPolygon checks sides (at least 3), then circumradius (finite and positive). Each uint32 side count of at
 // least 3 is accepted.
 func NewRegularPolygon[T Float](sides uint32, circumradius T) (RegularPolygon[T], error) {
-	if err := cmp.Or(checkInput("sides", "must be at least 3", sides >= 3), checkLength("circumradius", circumradius)); err != nil {
-		return RegularPolygon[T]{}, err
-	}
-	return RegularPolygon[T]{sides, circumradius}, nil
+	return checked(RegularPolygon[T]{sides, circumradius},
+		checkInput("sides", "must be at least 3", sides >= 3), checkLength("circumradius", circumradius))
 }
 
 // Sides is the number of sides.
