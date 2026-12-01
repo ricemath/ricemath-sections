@@ -27,9 +27,8 @@
 //!
 //! The helper panics at the end with the list of every failed row.
 //!
-//! Items here are used by some test files and not by others, so dead-code warnings are
-//! switched off for this module only.
-#![allow(dead_code)]
+//! Items here are used by some test files and not by others. A test that leaves an item
+//! unused expects `dead_code` on its `mod common;` line.
 
 use std::fs;
 use std::path::PathBuf;
