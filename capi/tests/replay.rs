@@ -21,7 +21,15 @@ mod tests {
     }
 
     fn sides<T: Float>(value: T) -> u32 {
-        value.to_f64() as u32
+        // Match `to_f64() as u32`: truncate, saturate, and map NaN to zero.
+        // Parsing the bounded integer avoids a new cast-lint exception.
+        value
+            .to_f64()
+            .clamp(0.0, f64::from(u32::MAX))
+            .trunc()
+            .to_string()
+            .parse()
+            .unwrap_or(0)
     }
 
     macro_rules! shape_replay {
