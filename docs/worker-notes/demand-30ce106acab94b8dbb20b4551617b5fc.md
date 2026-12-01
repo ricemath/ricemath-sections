@@ -1,13 +1,6 @@
-# Worker notes: demand-30ce106acab94b8dbb20b4551617b5fc
+# SECTIONS-WASM-1-CRATE-CALL-EXPORTS-FOR-ALL-FUNCTIONS
 
-- 2026-12-01T05:20:04Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: none.
-- 2026-12-01T05:21:04Z launcher: no commit for 60 s; 150 s elapsed. Files changed so far: docs/worker-notes/demand-30ce106acab94b8dbb20b4551617b5fc.md.
-- 2026-12-01T05:22:04Z launcher: no commit for 60 s; 210 s elapsed. Files changed so far: docs/worker-notes/demand-30ce106acab94b8dbb20b4551617b5fc.md.
-- 2026-12-01T05:23:04Z launcher: no commit for 60 s; 270 s elapsed. Files changed so far: docs/worker-notes/demand-30ce106acab94b8dbb20b4551617b5fc.md.
-- 2026-12-01T05:24:04Z launcher: no commit for 60 s; 330 s elapsed. Files changed so far: docs/worker-notes/demand-30ce106acab94b8dbb20b4551617b5fc.md.
-- 2026-12-01T05:25:04Z launcher: no commit for 60 s; 390 s elapsed. Files changed so far: docs/worker-notes/demand-30ce106acab94b8dbb20b4551617b5fc.md.
-- 2026-12-01T05:26:04Z launcher: no commit for 60 s; 450 s elapsed. Files changed so far: docs/worker-notes/demand-30ce106acab94b8dbb20b4551617b5fc.md.
-- 2026-12-01T05:27:04Z launcher: no commit for 60 s; 510 s elapsed. Files changed so far: docs/worker-notes/demand-30ce106acab94b8dbb20b4551617b5fc.md.
-- 2026-12-01T05:28:04Z launcher: no commit for 60 s; 570 s elapsed. Files changed so far: docs/worker-notes/demand-30ce106acab94b8dbb20b4551617b5fc.md.
-- 2026-12-01T05:29:04Z launcher: no commit for 60 s; 630 s elapsed. Files changed so far: docs/worker-notes/demand-30ce106acab94b8dbb20b4551617b5fc.md.
-- 2026-12-01T05:30:04Z launcher: no commit for 60 s; 690 s elapsed. Files changed so far: docs/worker-notes/demand-30ce106acab94b8dbb20b4551617b5fc.md.
+Add workspace member `wasm/` with one safe `call` over the 32 public functions (module paths, fixture argument order) and a thread-local C ABI (`f64` and `f32`, no imports). Docs in `docs/wasm.md`. No wasm-bindgen, no new external crate, no edits under `src/`, `tests/`, `tools/` or `capi/`.
+
+- Read `capi/src/lib.rs`, `tests/fixtures.rs` names, and the replay closures so argument order matches the core.
+- Next: write `wasm/Cargo.toml`, `wasm/src/lib.rs`, `docs/wasm.md`, and the root/`AGENTS.md` edits, then test.
