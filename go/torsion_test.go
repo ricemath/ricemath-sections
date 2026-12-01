@@ -31,36 +31,24 @@ func torsionReplay[T Float](t *testing.T, extra int) {
 }
 
 func torsionResult(t *testing.T) func(float64, error) float64 {
-	t.Helper()
-	return func(v float64, err error) float64 {
-		t.Helper()
-		if err != nil {
-			t.Fatal(err)
-		}
-		return v
-	}
+	return func(v float64, err error) float64 { rejectBasic(t, err != nil); return v }
 }
 
 func TestTorsionSolidProperties(t *testing.T) {
 	get := torsionResult(t)
 	for _, d := range []float64{0.37, 1, 12.5} {
-		circle := get(TorsionCircle(d))
-		tube := get(TorsionHollowCircle(d, d/10))
-		ellipse := get(TorsionEllipse(d, d))
+		circle, tube, ellipse := get(TorsionCircle(d)), get(TorsionHollowCircle(d, d/10)), get(TorsionEllipse(d, d))
 		cs, hs := must(t, circleOf[float64], d), must(t, hollowCircleOf[float64], d, d/10)
 		within(t, 8, [3]float64{circle, cs.Polar, circle}, [3]float64{tube, hs.Polar, tube}, [3]float64{ellipse, circle, circle})
 		triangle := get(TorsionEquilateralTriangle(d))
 		rejectBasic(t, triangle >= sqrt(3.0)*d*d*d*d/48)
 		for _, ratio := range []float64{1, 2.5, 1000} {
 			l := d * ratio
-			a := get(TorsionEllipse(l, d))
-			b := get(TorsionEllipse(d, l))
+			a, b := get(TorsionEllipse(l, d)), get(TorsionEllipse(d, l))
 			rejectBasic(t, a != b)
-			a = get(TorsionRectangle(l, d))
-			b = get(TorsionRectangle(d, l))
+			a, b = get(TorsionRectangle(l, d)), get(TorsionRectangle(d, l))
 			rejectBasic(t, a != b)
-			bigger := get(TorsionRectangle(2*l, d))
-			limit := l * d * d * d / 3
+			bigger, limit := get(TorsionRectangle(2*l, d)), l*d*d*d/3
 			rejectBasic(t, a >= limit, bigger <= a, ratio == 1000 && math.Abs(a-limit) > 0.001*limit)
 		}
 	}
