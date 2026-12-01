@@ -55,7 +55,6 @@ func (c Circle[T]) Section() (Section[T], error) {
 // HollowCircle is a pipe of outer diameter d and wall t, in [0,d] x [0,d],
 // centred at (d/2,d/2). With di = d-2*t, Area = pi*t*(d-t),
 // Ixx = Iyy = pi/16*t*(d-t)*(d^2+di^2), Zpx = Zpy = t*(d^2+d*di+di^2)/3.
-// These factored forms preserve thin-wall accuracy.
 type HollowCircle[T Float] struct{ diameter, thickness T }
 
 // NewHollowCircle checks diameter, then thickness, including 2*thickness < diameter.
