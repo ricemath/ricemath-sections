@@ -9,10 +9,6 @@
 //! so a thin wall loses no accuracy. The plastic moduli use the exact equal-area line: the
 //! area on one side of a line is a piecewise linear function of the position of the line.
 //! Source: textbook mechanics of materials (`read: none`).
-#![allow(
-    dead_code,
-    reason = "the rows of the shapes made of rectangles use this module"
-)]
 
 use crate::float::Float;
 use crate::input::Error;
