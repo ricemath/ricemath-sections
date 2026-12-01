@@ -111,7 +111,7 @@ func rowsOf(t testing.TB, file string, columns []string, item string) []row {
 	if !slices.Equal(tab.Columns, head) {
 		t.Fatalf("%s: columns %v, want %v", file, tab.Columns, head)
 	}
-	var rows []row
+	rows := make([]row, 0, len(tab.Rows))
 	for _, f := range tab.Rows {
 		if f[0] == item {
 			rows = append(rows, parseRow(t, f, len(columns)))
