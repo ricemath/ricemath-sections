@@ -3,6 +3,11 @@
 //! Each shape checks its dimensions in `new` and gives the closed forms to
 //! `crate::section::finish`. Source: textbook closed forms (`read: none`).
 
+#![expect(
+    clippy::missing_errors_doc,
+    reason = "lint standard v1 baseline: refactory clears it"
+)]
+
 use crate::float::Float;
 use crate::input::{Error, check_finite, check_length};
 use crate::section::{Local, Section, Shape, finish};
@@ -196,6 +201,7 @@ impl<T: Float> RegularPolygon<T> {
     /// is checked, and `"circumradius"` when the radius is not finite and greater
     /// than 0. [`Shape::section`] returns [`Error::OutOfRange`] when a result does
     /// not fit in `T`.
+    /// Every `u32` side count of at least 3, including `u32::MAX`, is accepted by this constructor.
     ///
     /// ```
     /// use ricemath_sections::straight::RegularPolygon;
