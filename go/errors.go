@@ -2,7 +2,7 @@ package sections
 
 import (
 	"errors"
-	"fmt"
+	"strconv"
 )
 
 // The sentinel of each error type, for errors.Is.
@@ -25,7 +25,7 @@ func (e *InvalidInputError) Is(target error) bool { return target == ErrInvalidI
 type TooFewVerticesError struct{ Count int }
 
 func (e *TooFewVerticesError) Error() string {
-	return fmt.Sprintf("a polygon needs at least 3 vertices, got %d", e.Count)
+	return "a polygon needs at least 3 vertices, got " + strconv.Itoa(e.Count)
 }
 
 // Is reports whether target is ErrTooFewVertices.

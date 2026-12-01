@@ -143,10 +143,7 @@ fi
 what="Go: gofumpt -l and goimports -l print nothing"
 if have_go "$what"; then step "$what"
   for tool in gofumpt goimports; do
-    if have "$tool"; then
-      out=$("$tool" -l go)
-      if [ -n "$out" ]; then printf '%s -l:\n%s\n' "$tool" "$out"; exit 1; fi
-    fi
+    if have "$tool"; then out=$("$tool" -l go); [ -z "$out" ] || { printf '%s -l:\n%s\n' "$tool" "$out"; exit 1; }; fi
   done
 fi
 what="Go: staticcheck and golangci-lint"
