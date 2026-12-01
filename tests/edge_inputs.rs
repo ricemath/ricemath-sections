@@ -39,6 +39,25 @@ macro_rules! edge_inputs {
                 }
             }
 
+            // Relations from the public input contracts, checked after individual arguments.
+            fn relation(item: &str, a: &[T]) -> Option<&'static str> {
+                match item {
+                    "HollowCircle::new" | "torsion_hollow_circle" if 2.0 * a[1] >= a[0] => Some("thickness"),
+                    "HollowRectangle::new" if 2.0 * a[2] >= a[0] || 2.0 * a[2] >= a[1] => Some("thickness"),
+                    "HollowEllipse::new" if a[2] >= a[0] => Some("inner_width"),
+                    "HollowEllipse::new" if a[3] >= a[1] => Some("inner_height"),
+                    "CircularSector::new" | "CircularSegment::new" if a[1] > T::from(std::$float::consts::PI) => Some("half_angle"),
+                    "IShape::new" if a[2] + a[4] >= a[0] => Some("top_thickness"),
+                    "IShape::new" if a[5] >= a[1] || a[5] >= a[3] => Some("web_thickness"),
+                    "IShape::symmetric" | "Channel::new" | "ZShape::new" if 2.0 * a[2] >= a[0] => Some("flange_thickness"),
+                    "Tee::new" if a[2] >= a[0] => Some("flange_thickness"),
+                    "IShape::symmetric" | "Channel::new" | "Tee::new" | "ZShape::new" if a[3] >= a[1] => Some("web_thickness"),
+                    "Angle::new" if a[2] >= a[0] || a[2] >= a[1] => Some("thickness"),
+                    "Angle::equal" if a[1] >= a[0] => Some("thickness"),
+                    _ => None,
+                }
+            }
+
             fn args<R: std::fmt::Debug, const N: usize>(
                 item: &str, names: [&str; N], base: [T; N], offset: Option<usize>,
                 f: impl Fn([T; N]) -> Result<R, Error> + std::panic::RefUnwindSafe,
@@ -53,10 +72,12 @@ macro_rules! edge_inputs {
                         let result = call(&context, || f(input));
                         if !value.is_finite() || (offset != Some(i) && value <= 0.0) {
                             invalid(result, names[i]);
+                        } else if let Some(name) = relation(item, &input) {
+                            invalid(result, name);
                         } else {
                             match result {
                                 Ok(r) => ok(r),
-                                Err(Error::InvalidInput { .. } | Error::OutOfRange { .. }) => {},
+                                Err(Error::OutOfRange { .. }) => {},
                                 other => panic!("{context}: {other:?}"),
                             }
                         }
@@ -171,7 +192,8 @@ macro_rules! edge_inputs {
             #[test]
             fn composites() {
                 assert_eq!(call("empty composite", || Composite::<T>::new().section()), Err(Error::ZeroArea));
-                let part = Rectangle::new(2.0 as T, 1.0).unwrap().section().unwrap();
+                let part = call("composite base section", ||
+                    Rectangle::new(2.0 as T, 1.0).unwrap().section()).unwrap();
                 for (i, name) in ["dx", "dy", "angle", "weight"].into_iter().enumerate() {
                     for value in E {
                         let mut input = [0.0, 0.0, 0.0, 1.0];
@@ -226,9 +248,26 @@ macro_rules! edge_inputs {
                         a[i] = value;
                         let bad = Moments { ixx: a[0], iyy: a[1], ixy: a[2] };
                         let r = call(&context, || rotate(bad, 0.5));
-                        assert!([r.ixx, r.iyy, r.ixy].iter().any(|x| x.is_nan()));
+                        if value.is_nan() {
+                            assert!([r.ixx, r.iyy, r.ixy].into_iter().all(T::is_nan));
+                        } else if i == 2 {
+                            assert_eq!(r.ixx, -value);
+                            assert_eq!(r.iyy, value);
+                            assert_eq!(r.ixy, value);
+                        } else {
+                            assert!(r.ixx.is_nan() || r.iyy.is_nan());
+                            assert!(r.ixy.is_infinite());
+                        }
                         let p = call(&context, || principal(bad));
-                        assert!([p.i1, p.i2, p.theta].iter().any(|x| x.is_nan()));
+                        if value.is_nan() {
+                            assert!([p.i1, p.i2, p.theta].into_iter().all(T::is_nan));
+                        } else if i == 2 {
+                            assert_eq!((p.i1, p.i2), (T::INFINITY, T::NEG_INFINITY));
+                            assert_eq!(p.theta, -value.signum() * std::$float::consts::FRAC_PI_4);
+                        } else {
+                            assert!(p.i1.is_nan() || p.i2.is_nan());
+                            assert!(p.theta.is_finite());
+                        }
                     }
                 }
             }
