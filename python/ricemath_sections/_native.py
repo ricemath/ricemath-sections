@@ -6,8 +6,14 @@ import os
 import sys
 from pathlib import Path
 
-FIELDS = ("area cx cy ixx iyy ixy polar i1 i2 theta rx ry r1 r2 "
-          "c_left c_right c_bottom c_top zx_bottom zx_top zy_left zy_right zpx zpy").strip().split()
+FIELDS = (
+    (
+        "area cx cy ixx iyy ixy polar i1 i2 theta rx ry r1 r2 "
+        "c_left c_right c_bottom c_top zx_bottom zx_top zy_left zy_right zpx zpy"
+    )
+    .strip()
+    .split()
+)
 
 STRUCTS: dict[str, type[ct.Structure]] = {}
 for suffix, scalar in (("", ct.c_double), ("_f32", ct.c_float)):
@@ -46,8 +52,7 @@ circular_segment:ddS semicircle:dS i_shape:ddddddS i_shape_symmetric:ddddS chann
 tee:ddddS angle:dddS angle_equal:ddS z_shape:ddddS polygon:DnS polygon_plastic:DnP
 composite:AnS torsion_circle:dD torsion_hollow_circle:ddD torsion_ellipse:ddD
 torsion_equilateral_triangle:dD torsion_rectangle:ddD torsion_thin_wall_closed:dDnD
-torsion_thin_wall_open_approx:DnD shift:ddddddM rotate:ddddM principal:dddR""".split()
-
+torsion_thin_wall_open_approx:DnD shift:ddddddM rotate:ddddM principal:dddR""".strip().split()
 
 
 class LibraryNotFoundError(OSError):
@@ -74,8 +79,16 @@ def load() -> ct.CDLL:
     for suffix, scalar in (("", ct.c_double), ("_f32", ct.c_float)):
         types = {"d": scalar, "u": ct.c_uint32, "n": ct.c_size_t}
         types.update({"D": ct.POINTER(scalar)})
-        types.update({code: ct.POINTER(STRUCTS[name + suffix]) for code, name in
-                      zip("SPAMR", ("section", "plastic", "part", "moments", "principal"), strict=True)})
+        types.update(
+            {
+                code: ct.POINTER(STRUCTS[name + suffix])
+                for code, name in zip(
+                    "SPAMR",
+                    ("section", "plastic", "part", "moments", "principal"),
+                    strict=True,
+                )
+            },
+        )
         for row in PROTOTYPES:
             name, params = row.split(":")
             function = getattr(library, "rm_sections_" + name + suffix)
