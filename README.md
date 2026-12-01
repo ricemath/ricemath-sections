@@ -175,6 +175,17 @@ of the batch module.
 calculation without the closed form, and route P checks properties (parallel axis, turned axes, cut parts).
 `shift`, `rotate` and `principal` have no fixture rows of their own. See [docs/validation/](docs/validation/README.md).
 
+## Batch API and SIMD
+
+`batch::polygon_batch` computes many polygons of one vertex count in vertex-major layout;
+`batch::rectangle_batch` computes many rectangle sections in one call. Both take input and output
+slices and report layout errors with `BatchError`. Results have the same bits as `polygon` and
+`Rectangle::section`.
+
+Kernels are x86-64-v3 AVX2 chosen at run time, aarch64 NEON, and scalar elsewhere and in `no_std`
+without the target feature. `RICEMATH_SECTIONS_BATCH_KERNEL=scalar` forces the scalar kernel.
+See the [measured benchmarks](docs/benchmarks.md).
+
 ## Use from C, JavaScript or Go
 
 - C: `capi/` gives the functions to C with the bits of the Rust result; not published. See [docs/c-api.md](docs/c-api.md).

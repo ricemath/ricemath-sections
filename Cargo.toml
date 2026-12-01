@@ -60,3 +60,7 @@ unwrap_used = "deny"
 
 [lints]
 workspace = true
+
+[[bench]]
+name = "batch"
+harness = false
