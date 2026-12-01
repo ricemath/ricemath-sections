@@ -12,7 +12,6 @@
     clippy::cast_possible_truncation,
     clippy::cast_precision_loss,
     clippy::cast_lossless,
-    clippy::float_cmp_const,
     reason = "lint standard v1 baseline: refactory clears it"
 )]
 

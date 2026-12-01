@@ -156,11 +156,6 @@ mod tests {
     #[cfg(feature = "std")]
     #[test]
     fn errors_display() {
-        #[expect(
-            rust_2018_idioms,
-            reason = "lint standard v1 baseline: refactory clears it"
-        )]
-        extern crate std;
         use std::string::ToString;
         let e = Error::InvalidInput {
             name: "width",

@@ -16,7 +16,7 @@ FIX = ROOT / "tests" / "fixtures"
 HEADER = "# generator: tools/oracle/gen_fixtures.py "
 
 
-def main():
+def main() -> None:
     errors, listed = [], set()
     lines = (FIX / "MANIFEST").read_text(encoding="utf-8").splitlines()
     for line in lines:
