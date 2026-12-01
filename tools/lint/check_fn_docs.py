@@ -144,24 +144,6 @@ def required_sections(items: list[Token], index: int) -> tuple[str, ...]:
     return HEADINGS + (("# Errors",) if "Result" in signature else ())
 
 
-def macro_doc_literals(
-    items: list[Token], macros: list[tuple[str, int, int]], index: int
-) -> list[Token]:
-    """Collect literal docs at calls to the macro containing a function."""
-    owner = next((m for m in macros if m[1] < index < m[2]), None)
-    literals = []
-    if owner:
-        for call, candidate in enumerate(items[:-2]):
-            if (
-                candidate.text == owner[0]
-                and items[call + 1].text == "!"
-                and not owner[1] <= call <= owner[2]
-            ):
-                last = close(items, call + 2)
-                literals.extend(t for t in items[call + 2 : last] if t.kind == "string")
-    return literals
-
-
 def failures(source: str) -> list[tuple[int, list[str]]]:
     """Return missing sections for public functions and accessor macro docs."""
     items = tokens(source)
@@ -182,7 +164,17 @@ def failures(source: str) -> list[tuple[int, list[str]]]:
                 faults.append((token.offset, missing))
             continue
         # A doc metavariable is checked through every literal at its macro calls.
-        literals = macro_doc_literals(items, macros, index)
+        owner = next((m for m in macros if m[1] < index < m[2]), None)
+        literals = []
+        if owner:
+            for call, candidate in enumerate(items[:-2]):
+                if (
+                    candidate.text == owner[0]
+                    and items[call + 1].text == "!"
+                    and not owner[1] <= call <= owner[2]
+                ):
+                    last = close(items, call + 2)
+                    literals.extend(t for t in items[call + 2 : last] if t.kind == "string")
         if not literals:
             faults.append((token.offset, list(required)))
         for literal in literals:
@@ -192,13 +184,12 @@ def failures(source: str) -> list[tuple[int, list[str]]]:
     return sorted(faults)
 
 
-def main() -> int:
-    """Print stable path:line diagnostics and return a failing exit status."""
+if __name__ == "__main__":
     root = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).resolve().parents[2]
     paths = sorted((root / "src").rglob("*.rs"))
     if not paths:
         print(f"{root / 'src'}: no Rust sources found")
-        return 1
+        sys.exit(1)
     count = 0
     for path in paths:
         source = path.read_text(encoding="utf-8")
@@ -206,8 +197,4 @@ def main() -> int:
             line = source.count("\n", 0, offset) + 1
             print(f"{path.relative_to(root)}:{line}: missing {', '.join(missing)}")
             count += 1
-    return int(count != 0)
-
-
-if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(int(count != 0))
