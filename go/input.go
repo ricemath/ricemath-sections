@@ -8,24 +8,28 @@ func checkLength[T Float](name string, v T) error {
 	}
 	return nil
 }
+
 func checkFinite[T Float](name string, v T) error {
 	if !isFinite(v) {
 		return &InvalidInputError{name, "must be finite"}
 	}
 	return nil
 }
+
 func checkLess[T Float](name string, v, bound T) error {
 	if !(v < bound) {
 		return &InvalidInputError{name, "must be less than the dimension that holds it"}
 	}
 	return nil
 }
+
 func checkWall[T Float](name string, t, dim T) error {
 	if !(t+t < dim) {
 		return &InvalidInputError{name, "must be less than half of the dimension it sits in"}
 	}
 	return nil
 }
+
 func positive[T Float](name string, v T) (T, error) {
 	minimum := math.Ldexp(1, -1022)
 	// This conversion also detects named types with underlying type float32.
@@ -37,6 +41,7 @@ func positive[T Float](name string, v T) (T, error) {
 	}
 	return v, nil
 }
+
 func finite[T Float](name string, v T) (T, error) {
 	if !isFinite(v) {
 		return 0, &OutOfRangeError{name}
