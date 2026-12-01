@@ -10,9 +10,9 @@ import (
 	"testing"
 )
 
-func readGoDoc(t *testing.T) string {
+func readDocFile(t *testing.T, path string) string {
 	t.Helper()
-	b, err := os.ReadFile("../docs/go.md")
+	b, err := os.ReadFile(path)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -30,12 +30,8 @@ func parseGoDoc(t *testing.T, path, source string) (*token.FileSet, *ast.File) {
 }
 
 func TestDocsGoHoldsTheExample(t *testing.T) {
-	guide := readGoDoc(t)
-	b, err := os.ReadFile("example_test.go")
-	if err != nil {
-		t.Fatal(err)
-	}
-	source := string(b)
+	guide := readDocFile(t, "../docs/go.md")
+	source := readDocFile(t, "example_test.go")
 	fs, file := parseGoDoc(t, "example_test.go", source)
 	var want strings.Builder
 	count := 0
@@ -85,51 +81,37 @@ func TestDocsGoHoldsTheExample(t *testing.T) {
 }
 
 func TestDocsGoNamesEveryItem(t *testing.T) {
-	guide := readGoDoc(t)
-	b, err := os.ReadFile("torsion_test.go")
-	if err != nil {
-		t.Fatal(err)
-	}
-	_, file := parseGoDoc(t, "torsion_test.go", string(b))
+	guide := readDocFile(t, "../docs/go.md")
+	_, file := parseGoDoc(t, "torsion_test.go", readDocFile(t, "torsion_test.go"))
 	count := 0
 	for _, decl := range file.Decls {
 		fn, ok := decl.(*ast.FuncDecl)
 		if !ok || fn.Name.Name != "TestEveryRustItemHasAGoForm" {
 			continue
 		}
-		ast.Inspect(fn.Body, func(n ast.Node) bool {
-			assign, ok := n.(*ast.AssignStmt)
+		for _, stmt := range fn.Body.List {
+			assign, ok := stmt.(*ast.AssignStmt)
 			if !ok || len(assign.Lhs) != 1 {
-				return true
+				continue
 			}
 			name, ok := assign.Lhs[0].(*ast.Ident)
 			if !ok || name.Name != "forms" {
-				return true
+				continue
 			}
-			forms, ok := assign.Rhs[0].(*ast.CompositeLit)
-			if !ok {
-				t.Fatal("forms is not a map literal")
-			}
+			// Parse the existing coverage map instead of maintaining a second list.
+			forms := assign.Rhs[0].(*ast.CompositeLit)
 			for _, element := range forms.Elts {
-				pair, ok := element.(*ast.KeyValueExpr)
-				if !ok {
-					t.Fatal("forms entry is not a key/value pair")
-				}
-				value := pair.Value
+				value := element.(*ast.KeyValueExpr).Value
 				if generic, ok := value.(*ast.IndexExpr); ok {
 					value = generic.X
 				}
-				form, ok := value.(*ast.Ident)
-				if !ok {
-					t.Fatal("forms entry is not a named Go item")
-				}
+				form := value.(*ast.Ident)
 				count++
 				if !strings.Contains(guide, "`"+form.Name+"`") {
 					t.Errorf("docs/go.md: missing Go form %s", form.Name)
 				}
 			}
-			return false
-		})
+		}
 	}
 	if count == 0 {
 		t.Fatal("no forms found in TestEveryRustItemHasAGoForm")
