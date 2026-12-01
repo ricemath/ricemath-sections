@@ -2,3 +2,4 @@ I will port polygon geometry, polygon plastic properties, and torsion functions 
 I will first add fixture replays and property tests, and confirm they fail before implementation.
 Only the four assigned Go files will contain implementation changes; this required note records progress.
 I will run focused race tests and the repository gate, preserving the existing branch and fixtures.
+Read Rust formulas and replay contracts; CodeGraph index has no matching symbols. Adding tests before the port.
