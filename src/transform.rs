@@ -32,6 +32,7 @@ pub struct Principal<T> {
 /// Moves centroidal moments to parallel axes through a point from which the centroid is at
 /// `(dx, dy)`: `ixx + area dy^2`, `iyy + area dx^2`, `ixy + area dx dy` (the parallel-axis
 /// rule).
+/// Nonfinite inputs propagate through unchecked arithmetic as NaN or infinite fields without panicking.
 ///
 /// # Example
 ///
@@ -60,6 +61,8 @@ pub fn shift<T: Float>(m: Moments<T>, area: T, dx: T, dy: T) -> Moments<T> {
 ///
 /// To get the moments of an area that is turned by `a` in a fixed frame, use `-a`.
 ///
+/// Nonfinite inputs propagate through unchecked arithmetic as NaN or infinite fields without panicking.
+///
 /// # Example
 ///
 /// ```
@@ -87,6 +90,8 @@ pub fn rotate<T: Float>(m: Moments<T>, angle: T) -> Moments<T> {
 /// The rounded angle `-pi/2` is given as `pi/2` (the same axis), so the angle is in
 /// `(-pi/2, pi/2]`. When `i1` and `i2` are nearly equal, the angle is ill-conditioned (design
 /// point S7).
+///
+/// Nonfinite inputs can produce NaN or infinite moments and a finite or NaN angle without panicking.
 ///
 /// # Example
 ///
