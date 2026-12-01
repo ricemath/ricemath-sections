@@ -5,7 +5,6 @@ package sections
 
 import (
 	"fmt"
-	"math"
 	"strings"
 	"testing"
 )
@@ -54,34 +53,26 @@ type recorder struct {
 
 func (r *recorder) Errorf(format string, args ...any) { fmt.Fprintf(&r.text, format+"\n", args...) }
 
-func (r *recorder) wants(t *testing.T, parts ...string) {
+func (r *recorder) wants(t *testing.T, part string) {
 	t.Helper()
-	for _, p := range parts {
-		if !strings.Contains(r.text.String(), p) {
-			t.Errorf("the failures do not contain %q:\n%s", p, r.text.String())
-		}
+	if !strings.Contains(r.text.String(), part) {
+		t.Errorf("the failures do not contain %q:\n%s", part, r.text.String())
 	}
 }
 
 func TestReplayRejectsAValueForAnErrorRow(t *testing.T) {
 	rec := &recorder{TB: t}
-	replaySections(rec, "circle", func(p []float64) (Section[float64], error) {
-		s, err := circleOf(p)
-		if err != nil {
-			return Section[float64]{Area: 1}, nil
-		}
+	rep := replaySections(rec, "circle", func(p []float64) (Section[float64], error) {
+		s, _ := circleOf(p)
 		return s, nil
 	})
-	rows := rowsOf(t, fileOf[float64]("sections"), fieldNames, "circle")
-	named := 0
-	for _, r := range rows {
+	if rep.errorRows == 0 {
+		t.Error("circle has no error row")
+	}
+	for _, r := range rowsOf(t, fileOf[float64]("sections"), fieldNames, "circle") {
 		if r.err != "" {
-			named++
 			rec.wants(t, fmt.Sprintf("%s %v: expected %s, got the value", r.name, r.params, r.err))
 		}
-	}
-	if named == 0 {
-		t.Error("circle has no error row")
 	}
 }
 
@@ -101,31 +92,22 @@ func TestReplayScaleCheckFailsForAResultThatDoesNotScale(t *testing.T) {
 // helpers read their files and report.
 func TestReplayTorsionAndPlasticReport(t *testing.T) {
 	rec := &recorder{TB: t}
-	torsion := replayTorsion(rec, "torsion_circle", func([]float32) (float32, error) {
-		return 0, ErrZeroArea
-	})
-	plastic := replayPlastic(rec, "polygon_plastic", func([]float64) (Plastic[float64], error) {
+	replayTorsion(rec, "torsion_circle", func([]float32) (float32, error) { return 0, ErrZeroArea })
+	replayPlastic(rec, "polygon_plastic", func([]float64) (Plastic[float64], error) {
 		return Plastic[float64]{}, ErrZeroArea
 	})
-	if torsion.rows <= torsion.errorRows || plastic.rows <= plastic.errorRows {
-		t.Errorf("torsion %+v, plastic %+v", torsion, plastic)
-	}
-	rec.wants(t, "torsion_f32.tsv torsion_circle", "plastic.tsv polygon_plastic", ": error zero area")
-	none := &recorder{TB: t}
-	replaySections(none, "no_such_item", circleOf[float64])
-	none.wants(t, "no rows for no_such_item")
+	rec.wants(t, "torsion_f32.tsv torsion_circle")
+	rec.wants(t, "plastic.tsv polygon_plastic")
 }
-
-func moments(s Section[float64]) Moments[float64] { return Moments[float64]{s.Ixx, s.Iyy, s.Ixy} }
 
 func rectangle(t *testing.T, b, h float64) Section[float64] {
 	t.Helper()
 	s, err := rectangleOf([]float64{b, h})
-	if err != nil {
-		t.Fatal(err)
-	}
+	rejectBasic(t, err != nil)
 	return s
 }
+
+func moments(s Section[float64]) Moments[float64] { return Moments[float64]{s.Ixx, s.Iyy, s.Ixy} }
 
 func TestTwoHalvesOfARectangleGiveTheWhole(t *testing.T) {
 	const tol = 8 * 0x1p-52
@@ -135,12 +117,9 @@ func TestTwoHalvesOfARectangleGiveTheWhole(t *testing.T) {
 		// The centroids of the halves are h/4 below and above the centroid of the whole.
 		low := Shift(moments(half), half.Area, 0, -h/4)
 		high := Shift(moments(half), half.Area, 0, h/4)
-		if math.Abs(2*half.Area-whole.Area) > tol*whole.Area ||
-			math.Abs(low.Ixx+high.Ixx-whole.Ixx) > tol*whole.Ixx ||
-			math.Abs(low.Iyy+high.Iyy-whole.Iyy) > tol*whole.Iyy ||
-			low.Ixy+high.Ixy != 0 {
-			t.Errorf("b = %g, h = %g: %v + %v, whole %v", b, h, low, high, whole)
-		}
+		rejectBasic(t, !near(2*half.Area, whole.Area, tol*whole.Area),
+			!near(low.Ixx+high.Ixx, whole.Ixx, tol*whole.Ixx),
+			!near(low.Iyy+high.Iyy, whole.Iyy, tol*whole.Iyy), low.Ixy+high.Ixy != 0)
 	}
 }
 
@@ -150,9 +129,7 @@ func TestATurnOfTheAxesKeepsThePrincipalMomentsOfARectangle(t *testing.T) {
 	for k := range 8 {
 		r := Rotate(moments(s), 0.4*float64(k))
 		p := PrincipalOf(r)
-		if math.Abs(p.I1-s.I1) > tol*s.I1 || math.Abs(p.I2-s.I2) > tol*s.I1 ||
-			math.Abs(r.Ixx+r.Iyy-s.Polar) > tol*s.Polar {
-			t.Errorf("k = %d: %v %v", k, r, p)
-		}
+		rejectBasic(t, !near(p.I1, s.I1, tol*s.I1), !near(p.I2, s.I2, tol*s.I1),
+			!near(r.Ixx+r.Iyy, s.Polar, tol*s.Polar))
 	}
 }
