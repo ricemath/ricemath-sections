@@ -1,7 +1,6 @@
 # Compute the St. Venant torsion constant
 
-Compute the St. Venant torsion constant J (L⁴) with closed forms, the rectangle series, or Bredt's thin-wall formula for a single closed tube; use the open-section approximation for thin open walls.
-These torsion formulas are cited to Timoshenko and Goodier in the crate's specs (`read: none`).
+Compute the St. Venant torsion constant J (L⁴) with closed forms, the rectangle series, or Bredt's thin-wall formula for a single closed tube; use the open-section approximation for thin open walls. These torsion formulas are cited to Timoshenko and Goodier in the crate's specs (`read: none`).
 
 ## Compute a rectangle and a thin closed tube
 
@@ -35,9 +34,7 @@ All scalar dimensions and segment entries must be finite and greater than zero; 
 
 ## Handle errors and thin-wall assumptions
 
-Use `?`, or match `InvalidInput` to fix the named parameter. For `OutOfRange` (nonfinite or below the smallest normal result), rescale lengths or use `f64` and retry.
-Bredt's formula is `4 A² / sum(length / thickness)`, with area and lengths measured at the wall mid-line. The open approximation is `sum(length * thickness³) / 3`.
-These APIs do not enforce a thickness ratio. Their numerical validation does not bound the error from using a thin-wall model for thick walls.
+Use `?`, or match `InvalidInput` to fix the named parameter. For `OutOfRange` (nonfinite or below the smallest normal result), rescale lengths or use `f64` and retry. Bredt's formula is `4 A² / sum(length / thickness)`, with area and lengths measured at the wall mid-line. The open approximation is `sum(length * thickness³) / 3`. These APIs do not enforce a thickness ratio. Their numerical validation does not bound the error from using a thin-wall model for thick walls.
 
 ## Read accuracy and avoid pitfalls
 
@@ -53,9 +50,7 @@ The [validation report](../validation-report.json) gives largest route O error /
 | thin_wall_closed | 0.000e0 | 1.221e-2 |
 | thin_wall_open_approx | 2.289e-2 | 1.092e-2 |
 
-See [validation](../validation/README.md), the [rectangle series](../../spec/torsion_rectangle.yaml) and [Bredt formula](../../spec/torsion_thin_wall_closed.yaml). Zero observed error is not a general exactness claim.
-Keep one length unit, full axes distinct from semiaxes, and `f32` range limits in mind: J scales with the fourth power of length.
-`Section::polar` is `ixx + iyy`; it is not generally the torsion constant. The crate gives no warping constant or shear area.
+See [validation](../validation/README.md), the [rectangle series](../../spec/torsion_rectangle.yaml) and [Bredt formula](../../spec/torsion_thin_wall_closed.yaml). Zero observed error is not a general exactness claim. Keep one length unit, full axes distinct from semiaxes, and `f32` range limits in mind: J scales with the fourth power of length. `Section::polar` is `ixx + iyy`; it is not generally the torsion constant. The crate gives no warping constant or shear area.
 
 ## Related
 

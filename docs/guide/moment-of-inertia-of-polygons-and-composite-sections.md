@@ -1,7 +1,6 @@
 # Compute moment of inertia of polygons and composite sections
 
-Compute area (L²), centroid (L) and area moment of inertia (L⁴) with Green's theorem for a simple polygon, or the parallel-axis theorem for weighted parts in `Composite`.
-Use a negative weight for a hole and a modular ratio for a transformed section.
+Compute area (L²), centroid (L) and area moment of inertia (L⁴) with Green's theorem for a simple polygon, or the parallel-axis theorem for weighted parts in `Composite`. Use a negative weight for a hole and a modular ratio for a transformed section.
 
 ## Subtract a hole from a polygon section
 
@@ -36,10 +35,7 @@ fn main() -> Result<(), ricemath_sections::Error> {
 
 ## Handle errors and geometry assumptions
 
-Propagate errors with `?`. Correct vertex count, finite inputs or zero area when matching the named errors.
-For `OutOfRange` (a nonfinite result or positive result below the smallest normal value), rescale or use `f64` and retry.
-The closing polygon edge is implicit. Parts are turned about their own frame's origin, then translated; the angle is not a turn about the centroid.
-Place holes inside solid parts. Positive overlaps are counted twice; the accumulator does not compute a geometric union.
+Propagate errors with `?`. Correct vertex count, finite inputs or zero area when matching the named errors. For `OutOfRange` (a nonfinite result or positive result below the smallest normal value), rescale or use `f64` and retry. The closing polygon edge is implicit. Parts are turned about their own frame's origin, then translated; the angle is not a turn about the centroid. Place holes inside solid parts. Positive overlaps are counted twice; the accumulator does not compute a geometric union.
 
 ## Read accuracy and avoid pitfalls
 
@@ -50,9 +46,7 @@ The [validation report](../validation-report.json) gives largest route O error /
 | polygon | 1.788e-1 | 2.115e-1 |
 | composite | 9.038e-2 | 7.480e-2 |
 
-A ratio of 1 is the fixture limit, not a percentage error; see [validation](../validation/README.md), [polygon spec](../../spec/polygon.yaml) and [composite spec](../../spec/composite.yaml).
-Keep one length unit. `f32` can lose small vertex differences at large offsets; move the origin before rounding, or use `f64`.
-Both APIs keep the caller's frame and return centroidal moments. Composite bounds use positive-weight parts; composite plastic moduli are absent.
+A ratio of 1 is the fixture limit, not a percentage error; see [validation](../validation/README.md), [polygon spec](../../spec/polygon.yaml) and [composite spec](../../spec/composite.yaml). Keep one length unit. `f32` can lose small vertex differences at large offsets; move the origin before rounding, or use `f64`. Both APIs keep the caller's frame and return centroidal moments. Composite bounds use positive-weight parts; composite plastic moduli are absent.
 
 ## Related
 

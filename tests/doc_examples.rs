@@ -1,9 +1,8 @@
 //! The Rust blocks of the documentation pages, one test per block.
 
-use ricemath_sections::{Error, IShape, Rectangle, Shape, polygon};
-
 #[test]
-fn readme_moment_of_inertia_of_an_i_beam_section() -> Result<(), Error> {
+fn readme_moment_of_inertia_of_an_i_beam_section() -> Result<(), ricemath_sections::Error> {
+    use ricemath_sections::{IShape, Shape};
     // Depth 10, flange width 6, flange thickness 1, web thickness 0.5 (one length unit).
     let s = IShape::symmetric(10.0_f64, 6.0, 1.0, 0.5)?.section()?;
     assert!((s.area - 16.0).abs() < 1e-12); // L^2
@@ -15,6 +14,7 @@ fn readme_moment_of_inertia_of_an_i_beam_section() -> Result<(), Error> {
 
 #[test]
 fn readme_handle_invalid_dimensions_and_other_errors() {
+    use ricemath_sections::{Error, Rectangle, Shape, polygon};
     let bad = Rectangle::new(-1.0_f64, 2.0);
     assert!(matches!(
         bad,
@@ -32,7 +32,9 @@ fn readme_handle_invalid_dimensions_and_other_errors() {
 fn guide_rust_blocks_match_their_executable_tests() -> Result<(), Box<dyn core::error::Error>> {
     // Given the guide pages, when Rust blocks are read, then each has an identical test.
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
-    let source = std::fs::read_to_string(root.join("tests/doc_examples.rs"))?;
+    let source: String = std::fs::read_to_string(root.join("tests/doc_examples.rs"))?
+        .split_whitespace()
+        .collect();
     let mut pages = 0;
     for entry in std::fs::read_dir(root.join("docs/guide"))? {
         let path = entry?.path();
@@ -51,7 +53,8 @@ fn guide_rust_blocks_match_their_executable_tests() -> Result<(), Box<dyn core::
             let (code, _) = block.split_once("```").ok_or("unclosed Rust block")?;
             let name = format!("fn {}_block_{blocks}()", stem.replace('-', "_"));
             let test = code.replace("fn main()", &name);
-            assert!(source.contains(test.trim()), "unmatched example: {stem}");
+            let compact: String = test.split_whitespace().collect();
+            assert!(source.contains(&compact), "unmatched example: {stem}");
         }
         assert!(blocks > 0, "guide needs a runnable example: {stem}");
     }

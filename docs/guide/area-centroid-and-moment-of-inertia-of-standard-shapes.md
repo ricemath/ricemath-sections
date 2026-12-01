@@ -1,7 +1,6 @@
 # Compute area, centroid and moment of inertia of standard shapes
 
-Compute area (L²), centroid (L) and second moment of area, also called area moment of inertia (L⁴), with a shape constructor followed by `section()`.
-Use one length unit L throughout; this example uses millimetres.
+Compute area (L²), centroid (L) and second moment of area, also called area moment of inertia (L⁴), with a shape constructor followed by `section()`. Use one length unit L throughout; this example uses millimetres.
 
 ## Compute a rectangle section
 
@@ -34,8 +33,7 @@ The [function index](../../README.md#function-index) lists the other shapes and 
 
 ## Handle errors and edge inputs
 
-Propagate errors with `?`, as above, or match `Error::InvalidInput { name, reason }` to correct a dimension.
-A constructor can succeed while `section()` returns `OutOfRange`: a result overflowed or a positive result fell below the float type's smallest normal value. Rescale lengths or use `f64`, then retry.
+Propagate errors with `?`, as above, or match `Error::InvalidInput { name, reason }` to correct a dimension. A constructor can succeed while `section()` returns `OutOfRange`: a result overflowed or a positive result fell below the float type's smallest normal value. Rescale lengths or use `f64`, then retry.
 
 ## Read accuracy and avoid pitfalls
 
@@ -50,9 +48,7 @@ The [validation report](../validation-report.json) gives these largest route O e
 | ellipse | 3.082e-2 | 3.232e-2 |
 | i_shape_symmetric | 6.347e-2 | 5.323e-2 |
 
-A ratio of 1 is the fixture limit, not a relative-error percentage. See [validation](../validation/README.md) and [rectangle formulas](../../spec/rectangle.yaml).
-The origin is the lower-left bounding-box corner; moments are about centroidal axes. `ixx` integrates squared **y** distance.
-Keep units consistent. `f32` can lose small dimensions at large scales. Boxes and I sections have sharp corners, without fillets or taper.
+A ratio of 1 is the fixture limit, not a relative-error percentage. See [validation](../validation/README.md) and [rectangle formulas](../../spec/rectangle.yaml). The origin is the lower-left bounding-box corner; moments are about centroidal axes. `ixx` integrates squared **y** distance. Keep units consistent. `f32` can lose small dimensions at large scales. Boxes and I sections have sharp corners, without fillets or taper.
 
 ## Related
 
