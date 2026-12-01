@@ -1,0 +1,41 @@
+# Repository metadata, for use when the repository becomes public.
+
+description = "Rust crate for cross section properties: area, centroid, moment of inertia (second moment of area), principal axes, radius of gyration, elastic and plastic section modulus and St. Venant torsion constant of standard shapes, polygons and composite sections. f32 and f64, no_std."
+
+topics = [
+    "rust",
+    "no-std",
+    "section-properties",
+    "cross-section",
+    "moment-of-inertia",
+    "second-moment-of-area",
+    "section-modulus",
+    "plastic-section-modulus",
+    "torsion-constant",
+    "centroid",
+    "radius-of-gyration",
+    "principal-axes",
+    "parallel-axis-theorem",
+    "greens-theorem",
+    "structural-engineering",
+    "mechanical-engineering",
+    "mechanics-of-materials",
+    "beam",
+]
+
+search_phrases = [
+    "rust section properties crate",
+    "moment of inertia of a cross section",
+    "second moment of area calculator rust",
+    "area moment of inertia of an I beam",
+    "elastic section modulus of a rectangle",
+    "plastic section modulus of a polygon",
+    "centroid of a composite section",
+    "moment of inertia of a polygon green's theorem",
+    "torsion constant of a rectangle",
+    "bredt thin wall torsion formula",
+    "principal axes of an angle section",
+    "parallel axis theorem rust",
+    "radius of gyration of a pipe",
+    "no_std cross section geometry",
+]

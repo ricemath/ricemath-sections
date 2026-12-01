@@ -133,11 +133,11 @@ Fallible functions return `Result<_, Error>`.
 | `InvalidInput { name, reason }` | an input is NaN, infinite, not greater than 0 where it must be, or in a wrong relation to another input (for example a wall too thick) | constructors, torsion functions, `polygon`, `polygon_plastic`, `Composite::add` |
 | `TooFewVertices { count }` | a polygon has fewer than 3 vertices | `polygon`, `polygon_plastic` |
 | `ZeroArea` | the computed area is 0, or a composite has no part or a weighted area not greater than 0 | `polygon`, `polygon_plastic`, `Composite::section` |
-| `OutOfRange { name }` | a result is not finite, or a positive result is below the smallest normal value of `T` | `section()`, torsion functions, `polygon`, `polygon_plastic` |
+| `OutOfRange { name }` | a result is not finite, or a positive result is below the smallest normal value of `T` | `section()`, `Composite::section`, torsion functions, `polygon`, `polygon_plastic` |
 
-Offsets and angles (for example `apex_offset`, `dx`) only need to be finite. Polygon vertices go around the
-boundary in either direction, with the closing edge implied. Self-intersection is not checked. `shift`,
-`rotate` and `principal` return no `Result`: a non-finite input gives non-finite output.
+`apex_offset`, and `dx`, `dy` and `angle` of `Composite::add`, only need to be finite. Polygon vertices go
+around the boundary in either direction, with the closing edge implied. Self-intersection is not checked.
+`shift`, `rotate` and `principal` return no `Result`: they do not check inputs and do not panic.
 
 ```rust
 use ricemath_sections::{Error, Rectangle, Shape, polygon};
@@ -166,8 +166,8 @@ of the batch module.
 
 ## Accuracy and validation
 
-[docs/validation-report.json](docs/validation-report.json) covers 29 reference sets, each with 666 `f64` rows
-and 666 `f32` rows; 346 of the `f64` rows and 398 of the `f32` rows must return an error.
+[docs/validation-report.json](docs/validation-report.json) covers 29 reference sets, with 666 `f64` rows and
+666 `f32` rows in total; 346 of the `f64` rows and 398 of the `f32` rows must return an error.
 `max_ratio` is the largest route O error as a fraction of the row tolerance (1 is the limit); the largest is
 0.1788 for `f64` and 0.2115 for `f32`. Route O is the closed form at 60 digits (mpmath), route S is a second
 calculation without the closed form, and route P checks properties (parallel axis, turned axes, cut parts).
