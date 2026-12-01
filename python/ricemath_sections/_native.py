@@ -1,3 +1,4 @@
+# Copyright (c) Kevin J. Rice
 """C ABI layouts and one prototype table for both floating point precisions."""
 
 import ctypes as ct

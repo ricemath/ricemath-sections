@@ -1,3 +1,5 @@
+#!/usr/bin/env python3
+# Copyright (c) Kevin J. Rice
 """Given native results, Python returns the same geometry and input errors."""
 
 import pytest

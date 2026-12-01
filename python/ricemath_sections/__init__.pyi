@@ -1,4 +1,4 @@
-"""Typed public interface for the ctypes package."""
+# Copyright (c) Kevin J. Rice
 
 from dataclasses import dataclass
 
@@ -10,7 +10,6 @@ from ._errors import ZeroAreaError as ZeroAreaError
 from ._native import LibraryNotFoundError as LibraryNotFoundError
 
 __version__: str
-__all__: list[str]
 
 @dataclass(frozen=True)
 class Section:
