@@ -5,6 +5,7 @@ use std::path::Path;
 
 const ROOT: &str = env!("CARGO_MANIFEST_DIR");
 const TABLE: &str = "| item | type | rows | error rows | largest error / tolerance |";
+const SEPARATOR: &str = "| --- | --- | --- | --- | --- |";
 const ALL: &str = "Checked on every value row through route P; no separate measurement table.";
 
 fn read(path: &str) -> String {
@@ -295,7 +296,7 @@ fn report_lines_match() {
             }
             let actual: BTreeSet<_> = page
                 .lines()
-                .filter(|line| line.starts_with("| ") && *line != TABLE)
+                .filter(|line| line.starts_with("| ") && *line != TABLE && *line != SEPARATOR)
                 .map(str::to_owned)
                 .collect();
             assert_eq!(
