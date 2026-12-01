@@ -9,3 +9,4 @@ Focused race tests pass, including every fixture row, API coverage, both vertex 
 Focused race tests still pass after refactoring. Lint passes with its own writable cache; gate continues through the repository checks.
 Gate reached Go lint, then hit a read-only staticcheck cache. Rerunning the unchanged gate with all analysis caches under /tmp.
 Lint is green after splitting the property helper. Final gate is running on formatted files; required implementations and tests total fewer than 400 lines.
+- 2026-12-01T22:29:50Z launcher: no commit for 60 s; 510 s elapsed. Files changed so far: docs/worker-notes/demand-eef063e2accd46d2a50d707ad9b7931c.md, go/polygon.go, go/polygon_test.go, go/torsion.go, go/torsion_test.go.
