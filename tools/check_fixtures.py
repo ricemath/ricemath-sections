@@ -1,4 +1,3 @@
-# noqa
 """Gate check of the fixtures (standard library only): python3 -I tools/check_fixtures.py
 
 tests/fixtures/MANIFEST lists the sha256 of each fixture file and of the generator sources
