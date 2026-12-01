@@ -13,3 +13,4 @@ Gate passed aarch64 QEMU, C and WebAssembly checks, then staticcheck failed writ
 Cache-adjusted gate again passed host checks and reached QEMU tests; waiting for completion. The measured report and all implementation files remain unchanged.
 Second QEMU NEON unit run passed in 69.60 s; batch replay passed as well. Continuing the gate through language bindings and Go checks with the writable cache.
 Go static analysis passed with zero issues using the writable cache, and race tests passed; gate is cross-building Go targets. No changes to gate or protected source paths.
+Finished: cache-adjusted tools/gate.sh exited 0 with last line GATE GREEN. Quick and full benchmarks, report test and all gate checks passed; 363 Rust lines. Launcher handles commits; retain the eight measured SIMD ratios above in its commit message.
