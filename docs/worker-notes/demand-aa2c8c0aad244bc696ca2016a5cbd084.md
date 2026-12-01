@@ -11,3 +11,4 @@ AArch64 emulation is slower than host checks; its f32 SIMD test passed after the
 Gate reached Go after passing AArch64, C and WebAssembly checks, then failed on a read-only default Go cache. Rerun the same gate with Go build and lint caches under target/; no project settings changed.
 Rerun passed the host checks again with writable Go caches configured for this command; waiting for the repeated emulated test phase before Go resumes.
 Repeated emulated tests, C smoke/examples and WebAssembly fixture replay passed. The gate now reaches Go using the writable cache; documentation work is complete pending the final gate result.
+Go build/vet passed, but staticcheck used its separate read-only default cache. Rerun with XDG_CACHE_HOME as well as Go/lint cache variables under target/ to cover all tool caches.
