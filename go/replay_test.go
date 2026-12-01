@@ -17,7 +17,7 @@ var (
 		"c_left c_right c_bottom c_top zx_bottom zx_top zy_left zy_right zpx zpy")
 	plasticColumns = strings.Fields("zpx zpy x_pna y_pna x_scale y_scale")
 	// power is the exponent p of each field: inputs times 2 give the field times 2^p.
-	power          = [24]int{2, 1, 1, 4, 4, 4, 4, 4, 4, 0, 1, 1, 1, 1, 1, 1, 1, 1, 3, 3, 3, 3, 3, 3}
+	power = [24]int{2, 1, 1, 4, 4, 4, 4, 4, 4, 0, 1, 1, 1, 1, 1, 1, 1, 1, 3, 3, 3, 3, 3, 3}
 )
 
 // value is a number that can be absent (a fixture '-' or '*', or no plastic modulus).
