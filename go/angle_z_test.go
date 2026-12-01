@@ -3,9 +3,11 @@ package sections
 import "testing"
 
 func angleOf[T Float](p []T) (Section[T], error) { return sectionOf[T](NewAngle(p[0], p[1], p[2])) }
+
 func angleEqualOf[T Float](p []T) (Section[T], error) {
 	return sectionOf[T](NewAngleEqual(p[0], p[1]))
 }
+
 func zShapeOf[T Float](p []T) (Section[T], error) {
 	return sectionOf[T](NewZShape(p[0], p[1], p[2], p[3]))
 }
