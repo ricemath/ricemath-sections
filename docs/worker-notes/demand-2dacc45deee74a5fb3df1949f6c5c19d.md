@@ -4,3 +4,4 @@ Keep dependencies and source modules unchanged; validate quick and full measurem
 The launcher owns commits; keep all work reviewable on disk.
 The document test failed as expected before implementation; added the harness and README section before the existing C/JavaScript/Go heading (no C library heading exists).
 Quick benchmark passed with bit comparisons for both types and batches; 361 Rust lines so far. Checking strict clippy before generating full measurements.
+Full seven-run benchmark and report test passed. Recorded speed-ups (1000/100000 lanes): polygon f64 1.386/1.024, polygon f32 1.619/1.012, rectangle f64 1.554/0.947, rectangle f32 1.572/0.998; retain slower rows. Running the complete gate next.
