@@ -30,6 +30,7 @@ static int unchanged(const void *object, const unsigned char *marker, size_t siz
 /* One body exercises the same contract for both floating-point ABIs. */
 #define PRECISION(T, suffix, label) \
 static void JOIN(check_fields, suffix)(const JOIN(rm_sections_section, suffix) *s, int px, int py) { \
+    if (s == NULL) { CHECK(label " section pointer", 0); return; } \
     FIELD(label, area) FIELD(label, cx) FIELD(label, cy) FIELD(label, ixx) FIELD(label, iyy) FIELD(label, ixy) \
     FIELD(label, polar) FIELD(label, i1) FIELD(label, i2) FIELD(label, theta) FIELD(label, rx) FIELD(label, ry) \
     FIELD(label, r1) FIELD(label, r2) FIELD(label, c_left) FIELD(label, c_right) FIELD(label, c_bottom) \
