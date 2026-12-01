@@ -4,7 +4,7 @@ import { load, SectionsError } from "./sections.js";
 const m = await load(readFileSync(process.argv[2]));
 const show = (label, o, keys, p) =>
   console.log(`${label}: ` + keys.map((k) => `${k}=${o[k] === null ? "null" : o[k].toPrecision(p)}`).join(" "));
-const rect = (width, height) => ({ shape: 0, params: [width, height], dx: 0, dy: 0, angle: 0, weight: 1 });
+const rect = (width, height) => ({ shape: "rectangle", params: [width, height], dx: 0, dy: 0, angle: 0, weight: 1 });
 show("hollowCircle f64", m.f64.hollowCircle(100, 5), ["area", "ixx", "zx_top", "zpx"], 17);
 show("iShapeSymmetric f32", m.f32.iShapeSymmetric(10, 6, 1, 0.5), ["area", "ixx", "zpx"], 9);
 const p = m.f64.polygon([[0, 0], [4, 0], [4, 6], [0, 6]]);
