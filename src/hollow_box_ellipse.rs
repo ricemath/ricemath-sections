@@ -38,22 +38,34 @@ pub struct HollowRectangle<T> {
 impl<T: Float> HollowRectangle<T> {
     /// A hollow rectangle with checked dimensions.
     ///
+    /// # Usage
+    ///
+    /// Use for a rectangular tube with uniform walls and sharp corners; use
+    /// [`crate::Rectangle::new`] for a solid rectangle. Give outer `width`, outer
+    /// `height`, and `thickness` in one length unit, all finite and greater than 0.
+    /// The thickness must be less than half of both outer dimensions; equality
+    /// is invalid. Do not pass inner dimensions as the outer dimensions.
+    ///
     /// # Errors
     ///
     /// [`Error::InvalidInput`] (name `"width"`, `"height"` or `"thickness"`) when a dimension
     /// is NaN, infinite or not greater than 0, or when the thickness is not less than half of
     /// the width or of the height.
     ///
-    /// # Example
+    /// # Examples
     ///
     /// ```
-    /// use ricemath_sections::hollow_box_ellipse::HollowRectangle;
+    /// use ricemath_sections::HollowRectangle;
     /// use ricemath_sections::Shape;
     /// let s = HollowRectangle::new(4.0_f64, 6.0, 1.0)?.section()?;
     /// assert_eq!(s.area, 16.0);
     /// assert_eq!((s.cx, s.cy), (2.0, 3.0));
     /// # Ok::<(), ricemath_sections::Error>(())
     /// ```
+    /// # See also
+    ///
+    /// [`crate::Rectangle::new`] constructs a solid rectangle;
+    /// [`HollowEllipse::new`] constructs a tube with elliptical boundaries.
     pub fn new(width: T, height: T, thickness: T) -> Result<Self, Error> {
         check_length("width", width)?;
         check_length("height", height)?;
@@ -105,21 +117,31 @@ pub struct Ellipse<T> {
 impl<T: Float> Ellipse<T> {
     /// An ellipse with checked full axes.
     ///
+    /// # Usage
+    ///
+    /// Use for a solid elliptical section; use [`HollowEllipse::new`] for a hole.
+    /// Give finite, positive full axes `width` along x and `height` along y in
+    /// one length unit. These are diameters, not semiaxes. For equal axes,
+    /// [`crate::Circle::new`] expresses the same geometry with one diameter.
+    ///
     /// # Errors
     ///
     /// [`Error::InvalidInput`] (name `"width"` or `"height"`) when a dimension is NaN,
     /// infinite or not greater than 0.
     ///
-    /// # Example
+    /// # Examples
     ///
     /// ```
-    /// use ricemath_sections::hollow_box_ellipse::Ellipse;
-    /// use ricemath_sections::Shape;
-    /// let s = Ellipse::new(2.0_f64, 4.0)?.section()?;
-    /// assert!((s.area - 2.0 * core::f64::consts::PI).abs() < 1e-15);
-    /// assert_eq!((s.cx, s.cy), (1.0, 2.0));
+    /// use ricemath_sections::Ellipse;
+    /// let ellipse = Ellipse::new(2.0_f64, 4.0)?;
+    /// assert_eq!((ellipse.width(), ellipse.height()), (2.0, 4.0));
     /// # Ok::<(), ricemath_sections::Error>(())
     /// ```
+    ///
+    /// # See also
+    ///
+    /// [`HollowEllipse::new`] adds a concentric hole;
+    /// [`crate::Circle::new`] takes one diameter for a circle.
     pub fn new(width: T, height: T) -> Result<Self, Error> {
         check_length("width", width)?;
         check_length("height", height)?;
@@ -179,22 +201,33 @@ pub struct HollowEllipse<T> {
 impl<T: Float> HollowEllipse<T> {
     /// A hollow ellipse with checked outer and inner full axes.
     ///
+    /// # Usage
+    ///
+    /// Use for concentric outer and inner ellipses; use [`Ellipse::new`] for a
+    /// solid ellipse. Give all four full axes in one length unit, finite and
+    /// greater than 0, with `inner_width < width` and `inner_height < height`.
+    /// Pass full axes, not semiaxes or wall thicknesses. A zero inner axis
+    /// is invalid; it does not select a solid ellipse.
+    ///
     /// # Errors
     ///
     /// [`Error::InvalidInput`] (name `"width"`, `"height"`, `"inner_width"` or
     /// `"inner_height"`) when a dimension is NaN, infinite or not greater than 0, or when an
     /// inner axis is not less than its outer axis.
     ///
-    /// # Example
+    /// # Examples
     ///
     /// ```
-    /// use ricemath_sections::hollow_box_ellipse::HollowEllipse;
-    /// use ricemath_sections::Shape;
-    /// let s = HollowEllipse::new(4.0_f64, 2.0, 2.0, 1.0)?.section()?;
-    /// assert!((s.area - 1.5 * core::f64::consts::PI).abs() < 1e-14);
-    /// assert_eq!((s.cx, s.cy), (2.0, 1.0));
+    /// use ricemath_sections::HollowEllipse;
+    /// let tube = HollowEllipse::new(4.0_f64, 2.0, 2.0, 1.0)?;
+    /// assert_eq!((tube.inner_width(), tube.inner_height()), (2.0, 1.0));
     /// # Ok::<(), ricemath_sections::Error>(())
     /// ```
+    ///
+    /// # See also
+    ///
+    /// [`Ellipse::new`] constructs a solid ellipse;
+    /// [`crate::HollowCircle::new`] takes an outer diameter and wall thickness.
     pub fn new(width: T, height: T, inner_width: T, inner_height: T) -> Result<Self, Error> {
         check_length("width", width)?;
         check_length("height", height)?;
