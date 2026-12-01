@@ -2,6 +2,8 @@
 # Copyright (c) 2026 Kevin J. Rice
 """Given native results, Python returns the same geometry and input errors."""
 
+import math
+
 import pytest
 import ricemath_sections as sections
 
@@ -29,3 +31,38 @@ def test_invalid(value: float) -> None:
         "must be finite and greater than 0",
     ):
         pytest.fail(str(error))
+
+
+def test_native_bits() -> None:
+    """Given Rust replay results, both precisions preserve every available field bit."""
+    import dataclasses
+    import os
+    import struct
+    from pathlib import Path
+
+    path = Path(os.environ.get("RICEMATH_SECTIONS_RESULTS", "target/python/fixture_results.tsv"))
+    counts: dict[tuple[str, str], int] = {}
+    for line in path.read_text().splitlines():
+        if not line.startswith("R\t"):
+            continue
+        _, kind, name, case, params, status, expected, _ = line.split("\t")
+        function = getattr(sections, name + ("_f32" if kind == "f32" else ""), None)
+        if function is None or status != "0":
+            continue
+        args = [struct.unpack(">d", bytes.fromhex(value))[0] for value in params.split(",")]
+        if name == "regular_polygon":
+            args[0] = int(args[0])
+        result = function(*args)
+        for field, value in zip(dataclasses.fields(result), expected.split(","), strict=True):
+            actual = getattr(result, field.name)
+            reference = struct.unpack(">d", bytes.fromhex(value))[0]
+            if actual is None:
+                if not math.isnan(reference):
+                    pytest.fail(f"{kind} {name} {case}: unexpected None for {field.name}")
+            elif struct.pack("<f" if kind == "f32" else "<d", actual) != struct.pack(
+                "<f" if kind == "f32" else "<d", reference
+            ):
+                pytest.fail(f"{kind} {name} {case}: {field.name}")
+        counts[kind, name] = counts.get((kind, name), 0) + 1
+    if len(counts) != 24 or min(counts.values()) < 2:
+        pytest.fail(f"Insufficient native coverage: {counts}")
