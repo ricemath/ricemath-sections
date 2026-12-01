@@ -47,22 +47,30 @@ pub struct CircularSector<T> {
 impl<T: Float> CircularSector<T> {
     /// A sector with a checked radius and half angle.
     ///
-    /// # Errors
+    /// # Usage
+    /// Use for a pie slice; use [`Semicircle`] for a half disc, and
+    /// [`CircularSegment`](crate::CircularSegment) for a cap cut off by a chord.
+    /// `radius`: finite, greater than 0, any one length unit. `half_angle`: radians, in `(0, pi]`.
+    /// Common mistakes: giving degrees, or the full opening angle instead of half of it.
+    /// `zpx` is `None`. In `f32`, very large or small radii make `section()` return `OutOfRange`.
     ///
+    /// # Errors
     /// [`Error::InvalidInput`] (name `"radius"`) when the radius is NaN, infinite or not
     /// greater than 0. Name `"half_angle"` when the half angle is NaN, infinite, not
     /// greater than 0, or greater than pi.
     ///
-    /// # Example
-    ///
+    /// # Examples
     /// ```
-    /// use ricemath_sections::circular::CircularSector;
-    /// use ricemath_sections::Shape;
+    /// use ricemath_sections::{CircularSector, Shape};
     /// let s = CircularSector::new(1.0_f64, core::f64::consts::FRAC_PI_2)?.section()?;
     /// assert!((s.area - core::f64::consts::FRAC_PI_2).abs() < 1e-15);
     /// assert!(s.zpx.is_none());
     /// # Ok::<(), ricemath_sections::Error>(())
     /// ```
+    ///
+    /// # See also
+    /// [`Semicircle::new`] (half angle `pi/2`, from a diameter),
+    /// [`CircularSegment`](crate::CircularSegment) (bounded by a chord), [`Circle`](crate::Circle).
     pub fn new(radius: T, half_angle: T) -> Result<Self, Error> {
         check_length("radius", radius)?;
         if half_angle.is_finite() && half_angle > T::ZERO && half_angle <= T::PI {
@@ -76,12 +84,39 @@ impl<T: Float> CircularSector<T> {
     }
 
     /// The radius.
+    ///
+    /// # Usage
+    /// Use to read back the checked radius, in the length unit you gave (not a diameter).
+    ///
+    /// # Examples
+    /// ```
+    /// use ricemath_sections::CircularSector;
+    /// assert_eq!(CircularSector::new(2.0_f64, 1.0)?.radius(), 2.0);
+    /// # Ok::<(), ricemath_sections::Error>(())
+    /// ```
+    ///
+    /// # See also
+    /// [`Self::half_angle`] (the other input), [`Semicircle::diameter`] (a diameter instead).
     pub fn radius(&self) -> T {
         self.radius
     }
 
     /// The half angle, in radians: the angle between the axis of symmetry and one straight
     /// edge.
+    ///
+    /// # Usage
+    /// Use to read back the checked half angle. The full opening angle is two times this value;
+    /// it is in radians, not degrees.
+    ///
+    /// # Examples
+    /// ```
+    /// use ricemath_sections::CircularSector;
+    /// assert_eq!(CircularSector::new(2.0_f64, 1.0)?.half_angle(), 1.0);
+    /// # Ok::<(), ricemath_sections::Error>(())
+    /// ```
+    ///
+    /// # See also
+    /// [`Self::radius`] (the other input), [`Self::new`] (the valid range).
     pub fn half_angle(&self) -> T {
         self.half_angle
     }
@@ -140,27 +175,47 @@ pub struct Semicircle<T> {
 impl<T: Float> Semicircle<T> {
     /// A semicircle with a checked diameter.
     ///
-    /// # Errors
+    /// # Usage
+    /// Use for a half disc, flat side down; use [`CircularSector`] for other opening angles.
+    /// `diameter`: finite, greater than 0, any one length unit.
+    /// Common mistake: giving the radius. `zpx` is `None`.
+    /// In `f32`, very large or small diameters make `section()` return `OutOfRange`.
     ///
+    /// # Errors
     /// [`Error::InvalidInput`] (name `"diameter"`) when the diameter is NaN, infinite or
     /// not greater than 0.
     ///
-    /// # Example
-    ///
+    /// # Examples
     /// ```
-    /// use ricemath_sections::circular::Semicircle;
-    /// use ricemath_sections::Shape;
+    /// use ricemath_sections::{Semicircle, Shape};
     /// let s = Semicircle::new(2.0_f64)?.section()?;
     /// assert!((s.area - core::f64::consts::PI / 2.0).abs() < 1e-15);
     /// assert_eq!(s.zpy, Some(2.0 / 3.0));
     /// # Ok::<(), ricemath_sections::Error>(())
     /// ```
+    ///
+    /// # See also
+    /// [`CircularSector::new`] (any half angle, from a radius),
+    /// [`CircularSegment`](crate::CircularSegment) (any cap), [`Circle`](crate::Circle) (full disc).
     pub fn new(diameter: T) -> Result<Self, Error> {
         check_length("diameter", diameter)?;
         Ok(Self { diameter })
     }
 
     /// The diameter of the flat side.
+    ///
+    /// # Usage
+    /// Use to read back the checked diameter, in the length unit you gave (not a radius).
+    ///
+    /// # Examples
+    /// ```
+    /// use ricemath_sections::Semicircle;
+    /// assert_eq!(Semicircle::new(2.0_f64)?.diameter(), 2.0);
+    /// # Ok::<(), ricemath_sections::Error>(())
+    /// ```
+    ///
+    /// # See also
+    /// [`Self::new`] (the checked input), [`CircularSector::radius`] (a radius instead).
     pub fn diameter(&self) -> T {
         self.diameter
     }

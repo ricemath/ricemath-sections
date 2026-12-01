@@ -57,17 +57,23 @@ pub struct Composite<T> {
 impl<T: Float> Composite<T> {
     /// An empty accumulator in the caller's frame. Every sum is 0.
     ///
-    /// # Errors
+    /// # Usage
+    /// Use to build a section from parts, with holes or two materials; for one outline given as
+    /// vertices use [`polygon()`](crate::polygon()). It takes no input; choose `f32` or `f64` by type.
+    /// Common mistake: calling [`Self::section`] before any [`Self::add`].
     ///
+    /// # Errors
     /// Does not fail. [`Self::section`] returns [`Error::ZeroArea`] until a part is accepted.
     ///
-    /// # Example
-    ///
+    /// # Examples
     /// ```
-    /// use ricemath_sections::composite::Composite;
-    /// use ricemath_sections::Error;
+    /// use ricemath_sections::{Composite, Error};
     /// assert_eq!(Composite::<f64>::new().section(), Err(Error::ZeroArea));
     /// ```
+    ///
+    /// # See also
+    /// [`Self::add`] (adds a part), [`Self::section`] (the summed result),
+    /// [`polygon()`](crate::polygon()) (one outline).
     pub fn new() -> Self {
         Self {
             count: 0,
@@ -94,16 +100,19 @@ impl<T: Float> Composite<T> {
     /// bounding box by the four corners of
     /// `[cx - c_left, cx + c_right] x [cy - c_bottom, cy + c_top]`.
     ///
-    /// # Errors
+    /// # Usage
+    /// Use once for each part. `dx`, `dy`: finite, in the length unit of the parts. `angle`:
+    /// finite radians, counterclockwise. `weight`: finite, not 0; 1 is solid, -1 a hole, else a
+    /// modular ratio. Common mistakes: degrees; taking `(dx, dy)` as the new centroid (it moves
+    /// the part's frame origin). For a turned non-rectangle the fibre distances are upper bounds.
     ///
+    /// # Errors
     /// [`Error::InvalidInput`] for a non-finite `"dx"`, `"dy"` or `"angle"`, then for a
     /// `"weight"` that is not finite or is 0. A refused part changes nothing.
     ///
-    /// # Example
-    ///
+    /// # Examples
     /// ```
-    /// use ricemath_sections::composite::Composite;
-    /// use ricemath_sections::{Error, Rectangle, Shape};
+    /// use ricemath_sections::{Composite, Error, Rectangle, Shape};
     /// let part = Rectangle::new(1.0_f64, 1.0)?.section()?;
     /// let mut c = Composite::new();
     /// let bad = c.add(&part, 0.0, 0.0, 0.0, 0.0);
@@ -112,6 +121,10 @@ impl<T: Float> Composite<T> {
     /// assert_eq!(c.section()?.cx, 4.5);
     /// # Ok::<(), Error>(())
     /// ```
+    ///
+    /// # See also
+    /// [`Self::section`] (the summed result), [`Self::new`] (an empty sum),
+    /// [`shift`](crate::shift) and [`rotate`](crate::rotate()) (moments only, one part).
     pub fn add(
         &mut self,
         part: &Section<T>,
@@ -172,17 +185,20 @@ impl<T: Float> Composite<T> {
     ///
     /// `zpx` and `zpy` are `None`.
     ///
-    /// # Errors
+    /// # Usage
+    /// Use after [`Self::add`] to read the result; it does not change the accumulator. Results
+    /// are in the length unit of the parts (area in unit^2, second moments in unit^4).
+    /// Common mistakes: expecting plastic moduli (use [`crate::polygon_plastic`] for a simple
+    /// polygon), or a hole outside the solid parts. A weighted result is a transformed section.
     ///
+    /// # Errors
     /// [`Error::ZeroArea`] when there is no part, or the weighted area is not greater than 0.
     /// [`Error::OutOfRange`] when a result is not finite, a positive result underflows, or the
     /// centroid lies outside the bounding box.
     ///
-    /// # Example
-    ///
+    /// # Examples
     /// ```
-    /// use ricemath_sections::composite::Composite;
-    /// use ricemath_sections::{Rectangle, Shape};
+    /// use ricemath_sections::{Composite, Rectangle, Shape};
     /// let outer = Rectangle::new(2.0_f64, 2.0)?.section()?;
     /// let hole = Rectangle::new(1.0, 1.0)?.section()?;
     /// let mut c = Composite::new();
@@ -192,6 +208,10 @@ impl<T: Float> Composite<T> {
     /// assert_eq!((s.area, s.zpx), (3.0, None));
     /// # Ok::<(), ricemath_sections::Error>(())
     /// ```
+    ///
+    /// # See also
+    /// [`Self::add`] (adds a part), [`polygon()`](crate::polygon()) (one outline),
+    /// [`principal`](crate::principal()) (principal moments from given moments).
     pub fn section(&self) -> Result<Section<T>, Error> {
         if self.count == 0 || self.s0.partial_cmp(&T::ZERO) != Some(core::cmp::Ordering::Greater) {
             return Err(Error::ZeroArea);
