@@ -11,3 +11,4 @@ The gate is still running the aarch64 emulated tests; there is no new failure ou
 The initial gate passed aarch64 emulation, C smoke (1150 checks), and WebAssembly replay (1332 rows), then failed only because the default Go cache is read-only. Rerunning the full declared gate with a writable Go cache; no repository setting changes.
 The full gate rerun uses GOCACHE=/tmp/sections-go3-cache. The retained formatting and C lint findings are already resolved at this head; continuing validation without changing the implementation.
 The cache-adjusted gate has again passed Rust checks and is in aarch64 emulation. The focused tests take about 0.04 seconds excluding race-runtime startup; no test or fixture tolerance was changed.
+Still waiting for the cache-adjusted full gate; emulated SIMD is the slow stage observed in the first run. No additional changes are justified by the checks so far.
