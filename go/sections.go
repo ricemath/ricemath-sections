@@ -13,15 +13,15 @@ type Float interface{ ~float32 | ~float64 }
 // Section holds the geometric properties of a plane section. The fields have the meaning of
 // the fields of the Rust Section.
 type Section[T Float] struct {
-	Area, Cx, Cy                   T // area and centroid
-	Ixx, Iyy, Ixy, Polar           T // centroidal second moments
-	I1, I2, Theta                  T // principal moments and angle of the first axis
-	Rx, Ry, R1, R2                 T // radii of gyration
-	CLeft, CRight, CBottom, CTop   T // distances from the centroid to the bounding box
-	ZxBottom, ZxTop, ZyLeft        T // elastic section moduli
-	ZyRight                        T
-	Zpx, Zpy                       T    // plastic moduli, valid when HasZpx, HasZpy
-	HasZpx, HasZpy                 bool // whether the shape has a closed form
+	Area, Cx, Cy                 T // area and centroid
+	Ixx, Iyy, Ixy, Polar         T // centroidal second moments
+	I1, I2, Theta                T // principal moments and angle of the first axis
+	Rx, Ry, R1, R2               T // radii of gyration
+	CLeft, CRight, CBottom, CTop T // distances from the centroid to the bounding box
+	ZxBottom, ZxTop, ZyLeft      T // elastic section moduli
+	ZyRight                      T
+	Zpx, Zpy                     T    // plastic moduli, valid when HasZpx, HasZpy
+	HasZpx, HasZpy               bool // whether the shape has a closed form
 }
 
 // Plastic holds the plastic moduli and the equal-area lines of a polygon.
