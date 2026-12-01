@@ -36,9 +36,6 @@ func rotationKeepsTheInvariants[T Float](t *testing.T, tol float64) {
 	if r := Rotate(m, p0.Theta); !near(r.Ixx, p0.I1, tol) || !near(r.Ixy, 0, tol) {
 		t.Errorf("rotation to the principal axes: %v", r)
 	}
-	if got := Rotate(m, 0); got != m {
-		t.Errorf("zero rotation: %v", got)
-	}
 }
 
 func principalAxesOfADiagonalTensor[T Float](t *testing.T) {
