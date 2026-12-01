@@ -354,4 +354,104 @@ mod tests {
         assert_eq!(offset_of!(F, zpx), 88);
         assert_eq!(offset_of!(F, zpy), 92);
     }
+    macro_rules! arrays {
+        ($test:ident, $t:ty, $polygon:ident, $plastic:ident, $composite:ident, $part_size:expr, $params:expr, $dx:expr, $weight:expr) => {
+            #[test]
+            fn $test() {
+                let vertices: [[$t; 2]; 4] = [[0.0, 0.0], [4.0, 0.0], [4.0, 6.0], [0.0, 6.0]];
+                let marker = section_to_c(&Rectangle::<$t>::new(1.0, 1.0).unwrap().section().unwrap());
+                let mut out = marker;
+                let expected = section_to_c(&polygon::polygon(&vertices).unwrap());
+                let mut plastic = RmSectionsPlastic { zpx: 0.0, zpy: 0.0, x_pna: 0.0, y_pna: 0.0 };
+                let plastic_marker = plastic;
+                let part = RmSectionsPart { shape: 0, params: [4.0, 6.0, 0.0, 0.0, 0.0, 0.0], dx: 0.0, dy: 0.0, angle: 0.0, weight: 1.0 };
+                // SAFETY: arrays and outputs are valid, aligned and disjoint; rejected counts and nulls are checked before reads.
+                unsafe {
+                    assert_eq!($polygon(vertices.as_ptr().cast(), 4, &mut out), 0);
+                    bits!(out, expected; area, cx, cy, ixx, iyy, ixy, polar, i1, i2, theta, rx, ry, r1, r2, c_left, c_right, c_bottom, c_top, zx_bottom, zx_top, zy_left, zy_right, zpx, zpy);
+                    assert!(out.zpx.is_nan() && out.zpy.is_nan());
+                    assert_eq!(last(), EMPTY);
+                    assert_eq!($plastic(vertices.as_ptr().cast(), 4, &mut plastic), 0);
+                    let expected = plastic::polygon_plastic(&vertices).unwrap();
+                    bits!(plastic, expected; zpx, zpy, x_pna, y_pna);
+                    assert_eq!(last(), EMPTY);
+                    let outer = RmSectionsPart { params: [2.0, 1.0, 0.0, 0.0, 0.0, 0.0], dx: 4.0, ..part };
+                    let hole = RmSectionsPart { shape: 1, params: [0.5, 0.0, 0.0, 0.0, 0.0, 0.0], dx: 4.75, dy: 0.25, weight: -1.0, ..part };
+                    for parts in [&[part][..], &[outer, hole][..]] {
+                        let mut core = Composite::new();
+                        for p in parts {
+                            let s = if p.shape == 0 { Rectangle::new(p.params[0], p.params[1]).unwrap().section().unwrap() }
+                                else { Circle::new(p.params[0]).unwrap().section().unwrap() };
+                            core.add(&s, p.dx, p.dy, p.angle, p.weight).unwrap();
+                        }
+                        assert_eq!($composite(parts.as_ptr(), parts.len(), &mut out), 0);
+                        let expected = section_to_c(&core.section().unwrap());
+                        bits!(out, expected; area, cx, cy, ixx, iyy, ixy, polar, i1, i2, theta, rx, ry, r1, r2, c_left, c_right, c_bottom, c_top, zx_bottom, zx_top, zy_left, zy_right, zpx, zpy);
+                        assert_eq!(last(), EMPTY);
+                    }
+                    out = marker;
+                    for (v, n, code, name) in [
+                        (vertices, 2, 2, ""),
+                        ([[0.0, 0.0], [1.0, 1.0], [2.0, 2.0], [3.0, 3.0]], 3, 3, ""),
+                        ([[<$t>::NAN, 0.0]; 4], 4, 1, "vertices"),
+                    ] {
+                        assert_eq!($polygon(v.as_ptr().cast(), n, &mut out), code);
+                        assert_eq!(last().count, if n == 2 { 2 } else { 0 });
+                        let mut expected_name = [0; 28]; text(&mut expected_name, name);
+                        assert_eq!(last().name, expected_name);
+                        assert_eq!(out, marker);
+                        assert_eq!($plastic(v.as_ptr().cast(), n, &mut plastic), code);
+                    }
+                    assert_eq!($composite(&part, 0, &mut out), 3);
+                    for (bad, name) in [
+                        (RmSectionsPart { shape: 19, ..part }, "shape"),
+                        (RmSectionsPart { shape: 8, params: [2.5; 6], ..part }, "sides"),
+                        (RmSectionsPart { weight: 0.0, ..part }, "weight"),
+                    ] {
+                        assert_eq!($composite(&bad, 1, &mut out), 1);
+                        let mut expected_name = [0; 28]; text(&mut expected_name, name);
+                        assert_eq!(last().name, expected_name);
+                        assert_eq!(out, marker);
+                    }
+                    for count in [0, usize::MAX] {
+                        assert_eq!($polygon(core::ptr::null(), count, &mut out), 5);
+                        assert_eq!(last(), null_error("xy"));
+                        assert_eq!($plastic(core::ptr::null(), count, &mut plastic), 5);
+                        assert_eq!(last(), null_error("xy"));
+                        assert_eq!($composite(core::ptr::null(), count, &mut out), 5);
+                        assert_eq!(last(), null_error("parts"));
+                    }
+                    assert_eq!($polygon(core::ptr::null(), usize::MAX, core::ptr::null_mut()), 5);
+                    assert_eq!(last(), null_error("out"));
+                    assert_eq!($plastic(core::ptr::null(), usize::MAX, core::ptr::null_mut()), 5);
+                    assert_eq!(last(), null_error("out"));
+                    assert_eq!($composite(core::ptr::null(), usize::MAX, core::ptr::null_mut()), 5);
+                    assert_eq!(last(), null_error("out"));
+                    assert_eq!($polygon(vertices.as_ptr().cast(), usize::MAX, &mut out), 1);
+                    assert_eq!(last(), error_record(&Error::InvalidInput { name: "xy", reason: "is too long" }));
+                    assert_eq!($plastic(vertices.as_ptr().cast(), usize::MAX, &mut plastic), 1);
+                    assert_eq!(last(), error_record(&Error::InvalidInput { name: "xy", reason: "is too long" }));
+                    assert_eq!($composite(&part, usize::MAX, &mut out), 1);
+                    assert_eq!(last(), error_record(&Error::InvalidInput { name: "parts", reason: "is too long" }));
+                    assert_eq!(out, marker);
+                    plastic = plastic_marker;
+                    assert_eq!($plastic(vertices.as_ptr().cast(), 2, &mut plastic), 2);
+                    assert_eq!(plastic, plastic_marker);
+                }
+                assert_eq!(size_of::<RmSectionsPlastic<$t>>(), 4 * size_of::<$t>());
+                assert_eq!(size_of::<RmSectionsPart<$t>>(), $part_size);
+                assert_eq!(offset_of!(RmSectionsPart<$t>, params), $params);
+                assert_eq!(offset_of!(RmSectionsPart<$t>, dx), $dx);
+                assert_eq!(offset_of!(RmSectionsPart<$t>, weight), $weight);
+                for sides in [<$t>::NAN, <$t>::INFINITY, -1.0, 2.5, 4294967296.0] {
+                    assert_eq!(shape_section(8, &[sides; 6]), Err(Error::InvalidInput { name: "sides", reason: "must be a whole number" }));
+                }
+                assert!(matches!(shape_section(8, &[0.0 as $t; 6]), Err(Error::InvalidInput { name: "sides", .. })));
+                assert!(shape_section(0, &[4.0 as $t, 6.0, <$t>::NAN, <$t>::NAN, <$t>::NAN, <$t>::NAN]).is_ok());
+            }
+        };
+    }
+    arrays!(arrays_f64, f64, rm_sections_polygon, rm_sections_polygon_plastic, rm_sections_composite, 88, 8, 56, 80);
+    arrays!(arrays_f32, f32, rm_sections_polygon_f32, rm_sections_polygon_plastic_f32, rm_sections_composite_f32, 44, 4, 28, 40);
+
 }
