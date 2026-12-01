@@ -15,7 +15,7 @@ func rejectBasic(t *testing.T, failures ...bool) {
 	}
 }
 
-func inputChecks[T Float](t *testing.T) {
+func inputChecks[T Float](t *testing.T, minimum float64) {
 	t.Helper()
 	for _, v := range []T{0, -1, T(math.NaN()), T(math.Inf(1))} {
 		err := checkLength("width", v)
@@ -27,11 +27,11 @@ func inputChecks[T Float](t *testing.T) {
 	for _, err := range []error{checkFinite("dx", T(math.NaN())), checkLess("inner_width", T(2), T(2)), checkWall("thickness", T(0.5), T(1)), checkWall("thickness", T(math.Inf(1)), T(1))} {
 		rejectBasic(t, !errors.Is(err, ErrInvalidInput))
 	}
-	for _, v := range []T{0, -1, fromF64[T](math.Ldexp(1, -1023)), T(math.Inf(1))} {
+	for _, v := range []T{0, -1, fromF64[T](minimum / 2), T(math.Inf(1))} {
 		_, err := positive("ixx", v)
 		rejectBasic(t, !errors.Is(err, ErrOutOfRange))
 	}
-	for _, want := range []T{2, fromF64[T](math.Ldexp(1, -126))} {
+	for _, want := range []T{2, fromF64[T](minimum)} {
 		v, err := positive("ixx", want)
 		rejectBasic(t, v != want, err != nil)
 	}
@@ -41,7 +41,10 @@ func inputChecks[T Float](t *testing.T) {
 	rejectBasic(t, !errors.Is(err, ErrOutOfRange))
 }
 
-func TestInput(t *testing.T) { inputChecks[float32](t); inputChecks[float64](t) }
+func TestInput(t *testing.T) {
+	inputChecks[float32](t, math.Ldexp(1, -126))
+	inputChecks[float64](t, math.Ldexp(1, -1022))
+}
 
 func TestFinish(t *testing.T) {
 	l := local[float64]{ox: 1e6, area: 1, cx: 0.5, cy: 0.5, ixx: 1.0 / 12, iyy: 1.0 / 12, xMax: 1, yMax: 1, zpx: 0.25, hasZpx: true}
@@ -95,8 +98,9 @@ func TestHollowCircle(t *testing.T) {
 	for _, p := range [][2]float64{{1, 0.1}, {2, 0.75}, {0.3, 0.01}, {100, 5}} {
 		h, err := NewHollowCircle(p[0], p[1])
 		rejectBasic(t, err != nil, h.Diameter() != p[0], h.Thickness() != p[1])
-		o, _ := NewCircle(p[0])
-		i, _ := NewCircle(p[0] - 2*p[1])
+		o, oe := NewCircle(p[0])
+		i, ie := NewCircle(p[0] - 2*p[1])
+		rejectBasic(t, oe != nil, ie != nil)
 		hs, he := h.Section()
 		os, oe := o.Section()
 		is, ie := i.Section()

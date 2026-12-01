@@ -90,5 +90,8 @@ func equalAreaLine[T Float](rects []rect[T], area T, horizontal bool) T {
 		}
 		below += piece
 	}
-	return cuts[n-1]
+	if n > 0 && n <= len(cuts) {
+		return cuts[n-1]
+	}
+	return 0
 }
