@@ -8,3 +8,4 @@ Added all eight property functions and both float instantiations; first focused 
 Focused run: 14/16 pass in 0.35 s. Composite fails strict 64-epsilon tolerance for slender rectangles; investigating zero-angle rotation cancellation without changing library code.
 Clippy passes. Preserved literal requested shift inverse and f32 thickness checks as explicit reproductions; no unauthorized correction or tolerance relaxation.
 Literal requirements reproduce five failures: both shift inverses, f32 hollow-circle limit, and both slender composites; 11/16 pass in 0.47 s. Preparing the owner question and running the gate.
+Stopped for owner decision in NEEDS_OWNER.json: gate passes fixture/spec/fmt/clippy checks then fails five properties (11 pass, 0.29 s); the isolated Rectangle iyy mutation is detected in both types. Library and fixtures remain unchanged.
