@@ -5,9 +5,9 @@ use crate::batch::kernel::rectangle_terms;
 use core::arch::x86_64 as arch;
 
 macro_rules! kernels {
-    ($t:ty, $w:literal, $v:ty, $edge:ident, $scale:ident, $rect:ident, $loadu:ident, $storeu:ident,
-     $set1:ident, $add:ident, $sub:ident, $mul:ident, $div:ident, $cmp:ident, $blend:ident,
-     $xor:ident) => {
+    ($t:ty, $w:literal, $v:ty, $edge:ident, $scale:ident, $rect:ident, $loadu:path, $storeu:path,
+     $set1:path, $add:path, $sub:path, $mul:path, $div:path, $cmp:path, $blend:path,
+     $xor:path) => {
         #[target_feature(enable = "avx2")]
         fn ld(a: &[$t; $w]) -> $v {
             // SAFETY: the array holds exactly one vector of lanes; the load is unaligned.
