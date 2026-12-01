@@ -30,40 +30,51 @@ func torsionReplay[T Float](t *testing.T, extra int) {
 	}
 }
 
+func torsionResult(t *testing.T) func(float64, error) float64 {
+	t.Helper()
+	return func(v float64, err error) float64 {
+		t.Helper()
+		if err != nil {
+			t.Fatal(err)
+		}
+		return v
+	}
+}
+
 func TestTorsionSolidProperties(t *testing.T) {
+	get := torsionResult(t)
 	for _, d := range []float64{0.37, 1, 12.5} {
-		circle, e1 := TorsionCircle(d)
-		tube, e2 := TorsionHollowCircle(d, d/10)
-		ellipse, e3 := TorsionEllipse(d, d)
-		rejectBasic(t, e1 != nil, e2 != nil, e3 != nil)
+		circle := get(TorsionCircle(d))
+		tube := get(TorsionHollowCircle(d, d/10))
+		ellipse := get(TorsionEllipse(d, d))
 		cs, hs := must(t, circleOf[float64], d), must(t, hollowCircleOf[float64], d, d/10)
 		within(t, 8, [3]float64{circle, cs.Polar, circle}, [3]float64{tube, hs.Polar, tube}, [3]float64{ellipse, circle, circle})
-		triangle, e := TorsionEquilateralTriangle(d)
-		rejectBasic(t, e != nil, triangle >= sqrt(3.0)*d*d*d*d/48)
+		triangle := get(TorsionEquilateralTriangle(d))
+		rejectBasic(t, triangle >= sqrt(3.0)*d*d*d*d/48)
 		for _, ratio := range []float64{1, 2.5, 1000} {
 			l := d * ratio
-			a, e1 := TorsionEllipse(l, d)
-			b, e2 := TorsionEllipse(d, l)
-			rejectBasic(t, e1 != nil, e2 != nil, a != b)
-			a, e1 = TorsionRectangle(l, d)
-			b, e2 = TorsionRectangle(d, l)
-			rejectBasic(t, e1 != nil, e2 != nil, a != b)
-			bigger, e := TorsionRectangle(2*l, d)
+			a := get(TorsionEllipse(l, d))
+			b := get(TorsionEllipse(d, l))
+			rejectBasic(t, a != b)
+			a = get(TorsionRectangle(l, d))
+			b = get(TorsionRectangle(d, l))
+			rejectBasic(t, a != b)
+			bigger := get(TorsionRectangle(2*l, d))
 			limit := l * d * d * d / 3
-			rejectBasic(t, e != nil, a >= limit, bigger <= a, ratio == 1000 && math.Abs(a-limit) > 0.001*limit)
+			rejectBasic(t, a >= limit, bigger <= a, ratio == 1000 && math.Abs(a-limit) > 0.001*limit)
 		}
 	}
 }
 
 func TestTorsionThinWallProperties(t *testing.T) {
+	get := torsionResult(t)
 	for _, r := range []float64{0.37, 1, 12.5} {
 		thick, length, area := r/100, 2*piOf[float64]()*r, piOf[float64]()*r*r
-		closed, e1 := TorsionThinWallClosed(area, [][2]float64{{length, thick}})
-		split, e2 := TorsionThinWallClosed(area, [][2]float64{{length / 2, thick}, {length / 2, thick}})
-		open, e3 := TorsionThinWallOpenApprox([][2]float64{{length, thick}})
-		other, e4 := TorsionThinWallOpenApprox([][2]float64{{r, 2 * thick}})
-		sum, e5 := TorsionThinWallOpenApprox([][2]float64{{length, thick}, {r, 2 * thick}})
-		rejectBasic(t, e1 != nil, e2 != nil, e3 != nil, e4 != nil, e5 != nil)
+		closed := get(TorsionThinWallClosed(area, [][2]float64{{length, thick}}))
+		split := get(TorsionThinWallClosed(area, [][2]float64{{length / 2, thick}, {length / 2, thick}}))
+		open := get(TorsionThinWallOpenApprox([][2]float64{{length, thick}}))
+		other := get(TorsionThinWallOpenApprox([][2]float64{{r, 2 * thick}}))
+		sum := get(TorsionThinWallOpenApprox([][2]float64{{length, thick}, {r, 2 * thick}}))
 		within(t, 8, [3]float64{closed, 2 * piOf[float64]() * r * r * r * thick, closed}, [3]float64{split, closed, closed}, [3]float64{open, length * thick * thick * thick / 3, open}, [3]float64{sum, open + other, sum})
 	}
 }
