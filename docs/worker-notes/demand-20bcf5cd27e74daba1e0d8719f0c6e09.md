@@ -12,3 +12,5 @@ Rustdoc links are validated with warnings as errors. Waiting for existing AArch6
 Rust, C, WebAssembly, and AArch64 checks passed. Gate stopped at Go because its default build cache is read-only; rerunning the declared gate with GOCACHE redirected to /tmp.
 The gate rerun again passed Rust tests and rustdoc; existing AArch64 emulator tests are running before Go checks use the writable cache.
 - 2026-12-01T16:47:57Z launcher: no commit for 60 s; 512 s elapsed. Files changed so far: docs/worker-notes/demand-20bcf5cd27e74daba1e0d8719f0c6e09.md, src/angle_z.rs, src/basic.rs.
+AArch64 emulator tests passed again; C and WebAssembly checks passed. Go build and vet now pass with the /tmp cache, and Go lint/tests are next.
+The second gate run stopped at Staticcheck's separate read-only cache. Redirecting XDG and Go lint caches to /tmp and rerunning without repository or gate changes.
