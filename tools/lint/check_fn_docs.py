@@ -166,15 +166,15 @@ def failures(source: str) -> list[tuple[int, list[str]]]:
         # A doc metavariable is checked through every literal at its macro calls.
         owner = next((m for m in macros if m[1] < index < m[2]), None)
         literals = []
-        if owner:
-            for call, candidate in enumerate(items[:-2]):
-                if (
-                    candidate.text == owner[0]
-                    and items[call + 1].text == "!"
-                    and not owner[1] <= call <= owner[2]
-                ):
-                    last = close(items, call + 2)
-                    literals.extend(t for t in items[call + 2 : last] if t.kind == "string")
+        for call, candidate in enumerate(items[:-2]):
+            if (
+                owner
+                and candidate.text == owner[0]
+                and items[call + 1].text == "!"
+                and not owner[1] <= call <= owner[2]
+            ):
+                last = close(items, call + 2)
+                literals.extend(t for t in items[call + 2 : last] if t.kind == "string")
         if not literals:
             faults.append((token.offset, list(required)))
         for literal in literals:
