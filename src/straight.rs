@@ -39,17 +39,33 @@ pub struct Triangle<T> {
 impl<T: Float> Triangle<T> {
     /// A triangle with checked dimensions.
     ///
+    /// # Usage
+    /// Use for a triangle with a horizontal base; use [`Trapezoid::new`] for two
+    /// parallel sides. `base` and `height` must be finite and greater than zero.
+    /// Give both and the finite `apex_offset` in one length unit.
+    /// The offset is measured from the left base vertex, not from the centroid;
+    /// it may be negative or greater than `base`. Call [`Shape::section`] for properties.
+    ///
+    /// # Errors
+    ///
     /// [`Error::InvalidInput`] names `"base"`, then `"height"`, when the value is
     /// not finite and greater than 0, then `"apex_offset"` when it is not finite.
     /// [`Shape::section`] returns [`Error::OutOfRange`] when a result does not fit in `T`.
     ///
+    /// # Examples
+    ///
     /// ```
-    /// use ricemath_sections::straight::Triangle;
+    /// use ricemath_sections::Triangle;
     /// use ricemath_sections::Shape;
     /// let s = Triangle::new(6.0_f64, 6.0, 3.0)?.section()?;
     /// assert_eq!((s.area, s.ixx, s.zpy), (18.0, 36.0, None));
     /// # Ok::<(), ricemath_sections::Error>(())
     /// ```
+    ///
+    /// # See also
+    ///
+    /// [`Trapezoid::new`] constructs an isosceles trapezoid;
+    /// [`crate::polygon()`] accepts arbitrary vertices.
     pub fn new(base: T, height: T, apex_offset: T) -> Result<Self, Error> {
         check_length("base", base)?;
         check_length("height", height)?;
@@ -116,18 +132,33 @@ pub struct Trapezoid<T> {
 impl<T: Float> Trapezoid<T> {
     /// A trapezoid with checked dimensions.
     ///
+    /// # Usage
+    /// Use for an isosceles trapezoid; use [`Triangle::new`] for a pointed apex.
+    /// `bottom_width`, `top_width` and `height` must be finite and greater than
+    /// zero, in one length unit. Either width may be larger; equal widths give
+    /// a rectangle. A zero top width is rejected. Call [`Shape::section`] for properties.
+    ///
+    /// # Errors
+    ///
     /// [`Error::InvalidInput`] names `"bottom_width"`, `"top_width"` or `"height"`,
     /// in that order, when the value is not finite and greater than 0.
     /// [`Shape::section`] returns [`Error::OutOfRange`] when a result does not fit in `T`.
     ///
+    /// # Examples
+    ///
     /// ```
-    /// use ricemath_sections::straight::Trapezoid;
+    /// use ricemath_sections::Trapezoid;
     /// use ricemath_sections::Shape;
     /// let s = Trapezoid::new(2.0_f64, 2.0, 6.0)?.section()?;
     /// assert_eq!((s.area, s.cx, s.cy), (12.0, 1.0, 3.0));
     /// assert!(s.zpx.is_some() && s.zpy.is_some());
     /// # Ok::<(), ricemath_sections::Error>(())
     /// ```
+    ///
+    /// # See also
+    ///
+    /// [`Triangle::new`] constructs a pointed triangle;
+    /// [`crate::Rectangle::new`] constructs the equal-width case directly.
     pub fn new(bottom_width: T, top_width: T, height: T) -> Result<Self, Error> {
         check_length("bottom_width", bottom_width)?;
         check_length("top_width", top_width)?;
@@ -197,20 +228,36 @@ pub struct RegularPolygon<T> {
 impl<T: Float> RegularPolygon<T> {
     /// A regular polygon with checked dimensions.
     ///
+    /// # Usage
+    /// Use for equal sides and angles; use [`crate::polygon()`] for caller vertices.
+    /// `sides` is a dimensionless `u32` of at least 3, with no further limit.
+    /// `circumradius` is a finite, positive length from the centre to a vertex,
+    /// not to an edge. Call [`Shape::section`] for properties; that calculation
+    /// visits every vertex, so very large side counts take correspondingly longer.
+    ///
+    /// # Errors
+    ///
     /// [`Error::InvalidInput`] names `"sides"` when `sides < 3`, before the radius
     /// is checked, and `"circumradius"` when the radius is not finite and greater
     /// than 0. [`Shape::section`] returns [`Error::OutOfRange`] when a result does
     /// not fit in `T`.
     /// Every `u32` side count of at least 3, including `u32::MAX`, is accepted by this constructor.
     ///
+    /// # Examples
+    ///
     /// ```
-    /// use ricemath_sections::straight::RegularPolygon;
+    /// use ricemath_sections::RegularPolygon;
     /// use ricemath_sections::Shape;
     /// let s = RegularPolygon::new(4, 1.0_f64)?.section()?;
     /// assert!((s.area - 2.0).abs() < 1e-12);
     /// assert_eq!((s.ixx, s.zpx), (s.iyy, None));
     /// # Ok::<(), ricemath_sections::Error>(())
     /// ```
+    ///
+    /// # See also
+    ///
+    /// [`crate::polygon()`] accepts arbitrary vertices;
+    /// [`crate::polygon_plastic`] also computes polygon plastic moduli.
     pub fn new(sides: u32, circumradius: T) -> Result<Self, Error> {
         if sides < 3 {
             return Err(Error::InvalidInput {
