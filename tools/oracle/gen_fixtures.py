@@ -41,14 +41,14 @@ import platform
 import sys
 import warnings
 
+import mpmath
+import numpy
+from mpmath import mpf
+
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-import mpmath  # noqa: E402
-import numpy  # noqa: E402
-from mpmath import mpf  # noqa: E402
-
-import formulas as F  # noqa: E402
-from formulas import F32, F64, FIELDS, MP  # noqa: E402
+import formulas as F
+from formulas import F32, F64, FIELDS, MP
 
 GENERATOR_VERSION = "1.0"
 DPS = 60
