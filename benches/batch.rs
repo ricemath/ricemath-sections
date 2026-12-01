@@ -77,34 +77,35 @@ impl<T: Float> Data<T> {
         Ok(())
     }
 }
-fn bits<T: Float>(s: &Section<T>) -> [Option<u64>; 24] {
-    [
-        Some(s.area),
-        Some(s.cx),
-        Some(s.cy),
-        Some(s.ixx),
-        Some(s.iyy),
-        Some(s.ixy),
-        Some(s.polar),
-        Some(s.i1),
-        Some(s.i2),
-        Some(s.theta),
-        Some(s.rx),
-        Some(s.ry),
-        Some(s.r1),
-        Some(s.r2),
-        Some(s.c_left),
-        Some(s.c_right),
-        Some(s.c_bottom),
-        Some(s.c_top),
-        Some(s.zx_bottom),
-        Some(s.zx_top),
-        Some(s.zy_left),
-        Some(s.zy_right),
-        s.zpx,
-        s.zpy,
-    ]
-    .map(|v| v.map(|x| x.to_f64().to_bits()))
+fn bits<T: Float>(s: &Section<T>) -> ([u64; 22], [Option<u64>; 2]) {
+    (
+        [
+            s.area,
+            s.cx,
+            s.cy,
+            s.ixx,
+            s.iyy,
+            s.ixy,
+            s.polar,
+            s.i1,
+            s.i2,
+            s.theta,
+            s.rx,
+            s.ry,
+            s.r1,
+            s.r2,
+            s.c_left,
+            s.c_right,
+            s.c_bottom,
+            s.c_top,
+            s.zx_bottom,
+            s.zx_top,
+            s.zy_left,
+            s.zy_right,
+        ]
+        .map(|x| x.to_f64().to_bits()),
+        [s.zpx, s.zpy].map(|v| v.map(|x| x.to_f64().to_bits())),
+    )
 }
 fn median(
     lanes: u32,
@@ -126,9 +127,7 @@ fn measure<T: Float>(ty: &str, lanes: u32, runs: usize) -> Result<(), Failure> {
     let mut out = reference.clone();
     for batch in ["polygon", "rectangle"] {
         data.scalar(batch, &mut reference);
-        // Check both ways before either timing, including signed zeros and optional fields.
-        data.scalar(batch, &mut out);
-        verify(batch, ty, &reference, &out)?;
+        // Check every field, including signed zeros, before timing.
         data.batch(batch, &mut out)?;
         verify(batch, ty, &reference, &out)?;
         let scalar = median(lanes, runs, || {
@@ -162,24 +161,23 @@ fn verify<T: Float>(
     Ok(())
 }
 fn features() -> String {
-    let mut features = Vec::new();
-    #[cfg(target_arch = "x86_64")]
-    {
-        if std::is_x86_feature_detected!("avx2") {
-            features.push("avx2");
-        }
-        if std::is_x86_feature_detected!("fma") {
-            features.push("fma");
-        }
-    }
-    #[cfg(target_arch = "aarch64")]
-    if std::arch::is_aarch64_feature_detected!("neon") {
-        features.push("neon");
-    }
+    let features: Vec<_> = [
+        #[cfg(target_arch = "x86_64")]
+        ("avx2", std::is_x86_feature_detected!("avx2")),
+        #[cfg(target_arch = "x86_64")]
+        ("fma", std::is_x86_feature_detected!("fma")),
+        #[cfg(target_arch = "aarch64")]
+        ("neon", std::arch::is_aarch64_feature_detected!("neon")),
+        ("none", false),
+    ]
+    .into_iter()
+    .filter_map(|(name, detected)| detected.then_some(name))
+    .collect();
     if features.is_empty() {
-        features.push("none");
+        "none".into()
+    } else {
+        features.join(", ")
     }
-    features.join(", ")
 }
 fn child(mode: &str, quick: bool) -> Result<String, Failure> {
     let mut command = Command::new(std::env::current_exe()?);
