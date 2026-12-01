@@ -53,8 +53,7 @@ func (r *recorder) wants(t *testing.T, part string) {
 	}
 }
 
-// The wrong shape gives a value for each error row, and its cx does not scale with the inputs.
-// The torsion and plastic helpers, with no ported shape yet, get a shape that always fails.
+// A value for each error row and a cx that does not scale; torsion and plastic: only errors.
 func TestReplayFailsForAWrongShape(t *testing.T) {
 	rec := &recorder{TB: t}
 	replaySections(rec, "circle", func(p []float64) (Section[float64], error) {
@@ -69,10 +68,11 @@ func TestReplayFailsForAWrongShape(t *testing.T) {
 			rec.wants(t, fmt.Sprintf("%s %v: expected %s, got the value", r.name, r.params, r.err))
 		}
 	}
-	replayTorsion(rec, "torsion_circle", func([]float32) (float32, error) { return 0, ErrZeroArea })
-	replayPlastic(rec, "polygon_plastic", func([]float64) (Plastic[float64], error) {
+	j := replayTorsion(rec, "torsion_circle", func([]float32) (float32, error) { return 0, ErrZeroArea })
+	z := replayPlastic(rec, "polygon_plastic", func([]float64) (Plastic[float64], error) {
 		return Plastic[float64]{}, ErrZeroArea
 	})
+	rejectBasic(t, j.rows <= j.errorRows, z.rows <= z.errorRows)
 	rec.wants(t, "torsion_f32.tsv torsion_circle")
 	rec.wants(t, "plastic.tsv polygon_plastic")
 }
