@@ -9,3 +9,4 @@ Workspace tests and validation-report comparison passed. The gate is proceeding 
 Host no_std tests, rustdoc, microcontroller build and scalar batch tests passed. AArch64 builds passed; emulated tests are running before C, WebAssembly and Go checks.
 AArch64 emulation is slower than host checks; its f32 SIMD test passed after the long-test notice. Continue waiting for the declared gate without altering unrelated tests or lint baselines.
 Gate reached Go after passing AArch64, C and WebAssembly checks, then failed on a read-only default Go cache. Rerun the same gate with Go build and lint caches under target/; no project settings changed.
+Rerun passed the host checks again with writable Go caches configured for this command; waiting for the repeated emulated test phase before Go resumes.
