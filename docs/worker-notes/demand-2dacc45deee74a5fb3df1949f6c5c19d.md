@@ -11,3 +11,4 @@ no_std tests, rustdoc, microcontroller build and forced-scalar batch tests passe
 aarch64 clippy and no_std build passed; QEMU tests are still running with no failure reported. Waiting for the gate to finish without changing implementation or measurements.
 Gate passed aarch64 QEMU, C and WebAssembly checks, then staticcheck failed writing its cache outside the writable checkout. Rerunning with XDG_CACHE_HOME under /tmp; no repository fix is needed.
 Cache-adjusted gate again passed host checks and reached QEMU tests; waiting for completion. The measured report and all implementation files remain unchanged.
+Second QEMU NEON unit run passed in 69.60 s; batch replay passed as well. Continuing the gate through language bindings and Go checks with the writable cache.
