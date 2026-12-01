@@ -65,6 +65,33 @@ else
   echo "SKIPPED: rust target thumbv7em-none-eabihf is not installed on this host"
 fi
 
+step "SIMD: batch tests with the scalar kernel forced"
+RICEMATH_SECTIONS_BATCH_KERNEL=scalar cargo test --offline --locked $J -p ricemath-sections --test batch --test batch_kernels
+
+step "SIMD: aarch64 NEON kernels pass clippy and build without std (aarch64-unknown-linux-gnu)"
+if rustup target list --installed 2>/dev/null | grep -qx aarch64-unknown-linux-gnu; then
+  cargo clippy --offline --locked $J -p ricemath-sections --target aarch64-unknown-linux-gnu --all-targets -- -D warnings
+  cargo build --offline --locked $J -p ricemath-sections --lib --no-default-features --target aarch64-unknown-linux-gnu
+else
+  echo "SKIPPED: rust target aarch64-unknown-linux-gnu is not installed"
+fi
+
+step "SIMD: aarch64 batch tests under qemu-user"
+QEMU=$(command -v qemu-aarch64-static || command -v qemu-aarch64 || true)
+if ! rustup target list --installed 2>/dev/null | grep -qx aarch64-unknown-linux-gnu; then
+  echo "SKIPPED: rust target aarch64-unknown-linux-gnu is not installed; aarch64 tests under qemu-user"
+elif [ -z "$QEMU" ]; then
+  echo "SKIPPED: qemu-aarch64 is not installed; aarch64 tests under qemu-user"
+elif ! missing=$(have aarch64-linux-gnu-gcc); then
+  echo "$missing; aarch64 tests under qemu-user"
+elif [ ! -d /usr/aarch64-linux-gnu ]; then
+  echo "SKIPPED: sysroot /usr/aarch64-linux-gnu is missing; aarch64 tests under qemu-user"
+else
+  CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER=aarch64-linux-gnu-gcc \
+    CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_RUNNER="$QEMU -L /usr/aarch64-linux-gnu" \
+    cargo test --offline --locked $J -p ricemath-sections --target aarch64-unknown-linux-gnu --lib --test batch --test batch_kernels
+fi
+
 step "C library: release build"
 cargo build --offline --locked $J --release -p ricemath-sections-capi
 mkdir -p target/capi
@@ -167,5 +194,13 @@ if have_go "$what"; then step "$what"
   done
   (cd go && CGO_ENABLED=0 GOOS=linux GOARCH=s390x go vet ./...)
 fi
+
+step "Python: ruff check and ruff format --check (python/)"
+if have ruff; then ruff check --config tools/lint/ruff.toml --select ALL python && ruff format --config tools/lint/ruff.toml --check python; fi
+step "Python: package tests under pytest (ctypes over the C library)"
+if python3 -c 'import pytest' 2>/dev/null; then mkdir -p target/python
+  cargo run --offline --locked $J --quiet -p ricemath-sections-wasm --example fixture_results > target/python/fixture_results.tsv
+  PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_SECTIONS_LIB="$PWD/target/release/libricemath_sections_capi.so" RICEMATH_SECTIONS_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
+else echo "SKIPPED: pytest is not installed; Python package tests"; fi
 
 printf '\nGATE GREEN\n'
