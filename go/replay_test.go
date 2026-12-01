@@ -17,7 +17,6 @@ import (
 var (
 	fieldNames = strings.Fields("area cx cy ixx iyy ixy polar i1 i2 theta rx ry r1 r2 " +
 		"c_left c_right c_bottom c_top zx_bottom zx_top zy_left zy_right zpx zpy")
-	torsionColumns = []string{"j"}
 	plasticColumns = strings.Fields("zpx zpy x_pna y_pna x_scale y_scale")
 	// power is the exponent p of each field: inputs times 2 give the field times 2^p.
 	power = [24]int{2, 1, 1, 4, 4, 4, 4, 4, 4, 0, 1, 1, 1, 1, 1, 1, 1, 1, 3, 3, 3, 3, 3, 3}
@@ -120,8 +119,7 @@ func errorText(err error) string {
 
 // over reports an error ratio that is over its tolerance, or is not a number.
 func over(ratio float64) bool { return math.IsNaN(ratio) || ratio > 1 }
-
-func wrap(d float64) float64 { return d - float64(math.Pi*math.Round(d/math.Pi)) }
+func wrap(d float64) float64  { return d - float64(math.Pi*math.Round(d/math.Pi)) }
 
 // scales gives the check scale of each field (route O) from the fixture values o.
 func scales(o []value) (s [24]float64) {
@@ -130,11 +128,9 @@ func scales(o []value) (s [24]float64) {
 	}
 	s[1] = math.Abs(o[1].v) + o[14].v + o[15].v
 	s[2] = math.Abs(o[2].v) + o[16].v + o[17].v
-	s[5] = o[6].v
-	s[8] = o[7].v
+	s[5], s[8] = o[6].v, o[7].v
 	return s
 }
-
 func thetaScale(o []value) float64 { return 1 + (o[7].v+o[8].v)/(o[7].v-o[8].v) }
 
 // failures collects the report and the failed checks of one replay; at names the row.
@@ -213,16 +209,12 @@ func checkRelations(r row, y [24]value, e float64, f *failures) {
 	rel("zx_bottom c_bottom = ixx", float64(y[18].v*y[16].v), ixx, ixx)
 	rel("zy_left c_left = iyy", float64(y[20].v*y[14].v), iyy, iyy)
 	rel("zy_right c_right = iyy", float64(y[21].v*y[15].v), iyy, iyy)
-	if math.IsNaN(i1) || math.IsNaN(i2) || i1 < i2 {
-		f.add("P: i1 %g < i2 %g", i1, i2)
-	}
-	if math.IsNaN(theta) || theta <= -math.Pi/2-4*e || theta > math.Pi/2+4*e {
-		f.add("P: theta %g outside (-pi/2, pi/2]", theta)
+	if math.IsNaN(i1+i2+theta) || i1 < i2 || theta <= -math.Pi/2-4*e || theta > math.Pi/2+4*e {
+		f.add("P: i1 %g < i2 %g, or theta %g outside (-pi/2, pi/2]", i1, i2, theta)
 	}
 }
 
-// replay runs the error rows; check gets each value row, its result y, the result y2 of the
-// inputs times 2 and the epsilon of T.
+// replay runs the error rows; check gets each value row, y, y2 (inputs times 2) and eps.
 func replay[T Float, V any](t testing.TB, base string, columns []string, item string,
 	call func([]T) (V, error), check func(r row, y, y2 V, e float64, f *failures),
 ) report {
@@ -275,7 +267,7 @@ func replaySections[T Float](t testing.TB, item string, f func(p []T) (Section[T
 // replayTorsion is the same for the torsion files: |y - j| <= k eps j, and j times 16.
 func replayTorsion[T Float](t testing.TB, item string, f func(p []T) (T, error)) report {
 	t.Helper()
-	return replay(t, "torsion", torsionColumns, item, f, func(r row, v, v2 T, e float64, out *failures) {
+	return replay(t, "torsion", []string{"j"}, item, f, func(r row, v, v2 T, e float64, out *failures) {
 		y, o := float64(v), r.values[0].v
 		out.routeO("j", y, o, math.Abs(y-o)/(r.k*e*o), r.k)
 		out.scaled("j", y, float64(v2), 16, 4*e*16*o)

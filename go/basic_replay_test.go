@@ -16,12 +16,8 @@ func sectionOf[T Float, S Shape[T]](s S, err error) (Section[T], error) {
 	return s.Section()
 }
 
-func rectangleOf[T Float](p []T) (Section[T], error) {
-	return sectionOf[T](NewRectangle(p[0], p[1]))
-}
-
-func circleOf[T Float](p []T) (Section[T], error) { return sectionOf[T](NewCircle(p[0])) }
-
+func rectangleOf[T Float](p []T) (Section[T], error) { return sectionOf[T](NewRectangle(p[0], p[1])) }
+func circleOf[T Float](p []T) (Section[T], error)    { return sectionOf[T](NewCircle(p[0])) }
 func hollowCircleOf[T Float](p []T) (Section[T], error) {
 	return sectionOf[T](NewHollowCircle(p[0], p[1]))
 }
@@ -61,6 +57,7 @@ func (r *recorder) wants(t *testing.T, part string) {
 }
 
 // The wrong shape gives a value for each error row, and its cx does not scale with the inputs.
+// The torsion and plastic helpers, with no ported shape yet, get a shape that always fails.
 func TestReplayFailsForAWrongShape(t *testing.T) {
 	rec := &recorder{TB: t}
 	replaySections(rec, "circle", func(p []float64) (Section[float64], error) {
@@ -75,12 +72,6 @@ func TestReplayFailsForAWrongShape(t *testing.T) {
 			rec.wants(t, fmt.Sprintf("%s %v: expected %s, got the value", r.name, r.params, r.err))
 		}
 	}
-}
-
-// No torsion or plastic shape is ported yet: a shape that always fails shows that these
-// helpers read their files and report.
-func TestReplayTorsionAndPlasticReport(t *testing.T) {
-	rec := &recorder{TB: t}
 	replayTorsion(rec, "torsion_circle", func([]float32) (float32, error) { return 0, ErrZeroArea })
 	replayPlastic(rec, "polygon_plastic", func([]float64) (Plastic[float64], error) {
 		return Plastic[float64]{}, ErrZeroArea
@@ -89,23 +80,21 @@ func TestReplayTorsionAndPlasticReport(t *testing.T) {
 	rec.wants(t, "plastic.tsv polygon_plastic")
 }
 
-func moments(s Section[float64]) Moments[float64] { return Moments[float64]{s.Ixx, s.Iyy, s.Ixy} }
-
-func rectangle(t *testing.T, b, h float64) Section[float64] {
+func rectangle(t *testing.T, b, h float64) (Section[float64], Moments[float64]) {
 	t.Helper()
 	s, err := rectangleOf([]float64{b, h})
 	rejectBasic(t, err != nil)
-	return s
+	return s, Moments[float64]{s.Ixx, s.Iyy, s.Ixy}
 }
 
 func TestTwoHalvesOfARectangleGiveTheWhole(t *testing.T) {
 	const tol = 8 * 0x1p-52
 	for _, c := range [][2]float64{{3, 1}, {0.3, 7}, {12.5, 0.75}} {
 		b, h := c[0], c[1]
-		whole, half := rectangle(t, b, h), rectangle(t, b, h/2)
+		whole, _ := rectangle(t, b, h)
+		half, m := rectangle(t, b, h/2)
 		// The centroids of the halves are h/4 below and above the centroid of the whole.
-		low := Shift(moments(half), half.Area, 0, -h/4)
-		high := Shift(moments(half), half.Area, 0, h/4)
+		low, high := Shift(m, half.Area, 0, -h/4), Shift(m, half.Area, 0, h/4)
 		rejectBasic(t, !near(2*half.Area, whole.Area, tol*whole.Area),
 			!near(low.Ixx+high.Ixx, whole.Ixx, tol*whole.Ixx),
 			!near(low.Iyy+high.Iyy, whole.Iyy, tol*whole.Iyy), low.Ixy+high.Ixy != 0)
@@ -114,9 +103,9 @@ func TestTwoHalvesOfARectangleGiveTheWhole(t *testing.T) {
 
 func TestATurnOfTheAxesKeepsThePrincipalMomentsOfARectangle(t *testing.T) {
 	const tol = 8 * 0x1p-52
-	s := rectangle(t, 3, 1)
+	s, m := rectangle(t, 3, 1)
 	for k := range 8 {
-		r := Rotate(moments(s), 0.4*float64(k))
+		r := Rotate(m, 0.4*float64(k))
 		p := PrincipalOf(r)
 		rejectBasic(t, !near(p.I1, s.I1, tol*s.I1), !near(p.I2, s.I2, tol*s.I1),
 			!near(r.Ixx+r.Iyy, s.Polar, tol*s.Polar))
