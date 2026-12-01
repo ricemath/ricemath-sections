@@ -26,6 +26,7 @@ func TestPolygonProperties(t *testing.T) {
 }
 
 func polygonProperties[T Float](t *testing.T) {
+	polygonRectangle[T](t)
 	rpl := replayPlastic(t, "polygon_plastic", plasticOf[T])
 	rejectBasic(t, rpl.rows != 15, rpl.errorRows != 4)
 	v := [][2]T{{0, 0}, {3, 0}, {3, 0.5}, {0.5, 0.5}, {0.5, 2}, {0, 2}}
@@ -58,6 +59,9 @@ func polygonProperties[T Float](t *testing.T) {
 	pr, err := PolygonPlastic(reversed)
 	rejectBasic(t, err != nil)
 	within(t, 64, [3]T{p.Zpx, pr.Zpx, p.Zpx}, [3]T{p.Zpy, pr.Zpy, p.Zpy}, [3]T{p.XPna, pr.XPna, 3}, [3]T{p.YPna, pr.YPna, 2}, [3]T{3 * p.YPna, s.Area / 2, s.Area}, [3]T{1 + T(0.5*(p.XPna-0.5)), s.Area / 2, s.Area})
+}
+
+func polygonRectangle[T Float](t *testing.T) {
 	for _, dim := range [][2]T{{3, 1.5}, {4, 6}} {
 		b, h := dim[0], dim[1]
 		v := [][2]T{{0, 0}, {b, 0}, {b, h}, {0, h}}
@@ -76,7 +80,7 @@ func polygonProperties[T Float](t *testing.T) {
 			v[1], v[2] = v[2], v[1]
 		}
 	}
-	_, err = Polygon([][2]T{{0, 0}, {1, 1}})
+	_, err := Polygon([][2]T{{0, 0}, {1, 1}})
 	var few *TooFewVerticesError
 	rejectBasic(t, !errors.As(err, &few), few.Count != 2)
 }
