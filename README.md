@@ -178,6 +178,9 @@ calculation without the closed form, and route P checks properties (parallel axi
 ## Use from C, JavaScript or Go
 
 - C: `capi/` gives the functions to C with the bits of the Rust result; not published. See [docs/c-api.md](docs/c-api.md).
+
+A pure Go port of every item is in `go/` (package `sections`, standard library only, `float32` and `float64`); see [docs/go.md](docs/go.md).
+
 - JavaScript and WebAssembly: `wasm/` and `wasm/js/` give the section functions to Node and browsers; not published. See [docs/wasm.md](docs/wasm.md).
 - Go: `go/` is a partial port: rectangle, circle, hollow circle, and the shift, rotate and principal rules.
 

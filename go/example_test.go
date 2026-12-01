@@ -78,6 +78,7 @@ func ExampleComposite() {
 	}
 	fmt.Printf("composite: area=%.10g cy=%.10g ixx=%.10g\n", s.Area, s.Cy, s.Ixx)
 	// docs:end
+
 	// Output:
 	// composite: area=20 cy=3 ixx=70.66666667
 }
@@ -102,6 +103,7 @@ func Example_errors() {
 	}
 	fmt.Printf("%v\n", err)
 	// docs:end
+
 	// Output:
 	// invalid input: true
 	// name=width reason=must be finite and greater than 0
