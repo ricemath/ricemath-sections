@@ -14,3 +14,4 @@ The cache-adjusted gate has again passed Rust checks and is in aarch64 emulation
 Still waiting for the cache-adjusted full gate; emulated SIMD is the slow stage observed in the first run. No additional changes are justified by the checks so far.
 The rerun passed emulated SIMD, C checks and WebAssembly replay, and reached Go build with the writable cache. Waiting for formatting, lint, race tests and cross-builds.
 Go build and both formatting checks passed. Staticcheck then failed on its separate read-only default cache; rerunning with XDG_CACHE_HOME, GOCACHE and GOLANGCI_LINT_CACHE under /tmp so all checks can execute.
+The gate is running with every Go and lint cache redirected to writable temporary directories. No code changes or tolerance changes were needed; waiting for the complete gate result.
