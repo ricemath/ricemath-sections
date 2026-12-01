@@ -205,9 +205,12 @@ pub(in crate::simd) use f64k::{edge_f64, rect_f64, scale_f64};
 
 #[cfg(test)]
 mod tests {
+    extern crate std;
+
     use super::{edge_f32, edge_f64, rect_f32, rect_f64, scale_f32, scale_f64};
     use super::{rectangle_terms, scalar_edge, scalar_scale};
     use crate::Float;
+    use std::vec::Vec;
 
     fn next(s: &mut u64) -> u64 {
         *s ^= *s << 13;
@@ -215,23 +218,31 @@ mod tests {
         *s ^= *s << 17;
         *s
     }
+    fn zeros<T: Float>(n: usize) -> Vec<T> {
+        let mut values = Vec::new();
+        values.resize(n, T::ZERO);
+        values
+    }
     fn val<T: Float>(s: &mut u64) -> T {
         let r = next(s);
+        let sub = T::MIN_POSITIVE / T::TWO;
         let special = [
-            0.0,
-            -0.0,
-            1e-310,
-            -1e-310,
-            f64::MAX,
-            -f64::MAX,
-            f64::MAX / 4.0,
-            1.0,
-            -1.0,
+            T::ZERO,
+            -T::ZERO,
+            sub,
+            -sub,
+            T::MAX,
+            -T::MAX,
+            T::MAX / T::from_f64(4.0),
+            T::ONE,
+            -T::ONE,
         ];
-        let scale = [1.0, 1e3, 1e-3, 1e30][usize::try_from(r >> 62).unwrap_or(0)];
+        let scales = [1.0_f64, 1024.0, 0.125, 1_048_576.0];
+        let picked = usize::try_from(r >> 62).unwrap_or(0);
+        let scale = scales.get(picked).copied().unwrap_or(1.0);
         if r % 7 == 0 {
             let i = usize::try_from((r >> 8) % 9).unwrap_or(0);
-            return T::from_f64(special.get(i).copied().unwrap_or(0.0));
+            return special.get(i).copied().unwrap_or(T::ZERO);
         }
         let unit = f64::from(u32::try_from(r >> 32).unwrap_or(0)) / 4_294_967_296.0;
         T::from_f64((unit - 0.5) * scale)
@@ -249,11 +260,12 @@ mod tests {
             #[test]
             fn $name() {
                 if !std::is_x86_feature_detected!("avx2") {
-                    println!("SKIPPED: no avx2");
+                    std::println!("SKIPPED: no avx2");
                     return;
                 }
                 let mut s = 0x9E37_79B9_7F4A_7C15_u64;
-                for round in 0..6000 {
+                // 11_118 rounds cover 100_062 lanes and every length from 1 to 17.
+                for round in 0..11_118 {
                     let n = round % 17 + 1;
                     let v: Vec<Vec<$t>> = (0..6)
                         .map(|_| (0..n).map(|_| val(&mut s)).collect())
@@ -271,7 +283,7 @@ mod tests {
                     unsafe { $scale(&mut fast) };
                     scalar_scale(&mut slow);
                     assert!(same(&fast, &slow), "scale n={n}");
-                    let mut a: [Vec<$t>; 7] = core::array::from_fn(|_| vec![<$t>::ZERO; n]);
+                    let mut a: [Vec<$t>; 7] = core::array::from_fn(|_| zeros(n));
                     let mut b = a.clone();
                     let [p, q, r2, s2, t2, u, w] = a.each_mut().map(Vec::as_mut_slice);
                     // SAFETY: AVX2 was detected above; all slices have `n` elements.
