@@ -122,33 +122,59 @@ def missing_sections(doc: str, required: tuple[str, ...]) -> list[str]:
     return [heading for heading in required if heading not in headings]
 
 
+def required_sections(items: list[Token], index: int) -> tuple[str, ...]:
+    """Find the required headings for a public function, or skip other items."""
+    token = items[index]
+    if token.kind != "code" or token.text != "pub":
+        return ()
+    function = index + 1
+    while function < len(items) and items[function].text in {"const", "async", "unsafe"}:
+        function += 1
+    if function >= len(items) or items[function].text != "fn":
+        return ()
+    # Skip parameters before examining the return type (which may span lines).
+    params = function + 1
+    while params < len(items) and items[params].text != "(":
+        params += 1
+    end = close(items, params) + 1
+    signature = []
+    while end < len(items) and items[end].text not in {"{", ";", "where"}:
+        signature.append(items[end].text)
+        end += 1
+    return HEADINGS + (("# Errors",) if "Result" in signature else ())
+
+
+def macro_doc_literals(
+    items: list[Token], macros: list[tuple[str, int, int]], index: int
+) -> list[Token]:
+    """Collect literal docs at calls to the macro containing a function."""
+    owner = next((m for m in macros if m[1] < index < m[2]), None)
+    literals = []
+    if owner:
+        for call, candidate in enumerate(items[:-2]):
+            if (
+                candidate.text == owner[0]
+                and items[call + 1].text == "!"
+                and not owner[1] <= call <= owner[2]
+            ):
+                last = close(items, call + 2)
+                literals.extend(t for t in items[call + 2 : last] if t.kind == "string")
+    return literals
+
+
 def failures(source: str) -> list[tuple[int, list[str]]]:
     """Return missing sections for public functions and accessor macro docs."""
     items = tokens(source)
-    macros = []
-    for index, token in enumerate(items[:-3]):
-        if token.text == "macro_rules" and items[index + 1].text == "!":
-            begin = index + 3
-            macros.append((items[index + 2].text, begin, close(items, begin)))
+    macros = [
+        (items[index + 2].text, index + 3, close(items, index + 3))
+        for index, token in enumerate(items[:-3])
+        if token.text == "macro_rules" and items[index + 1].text == "!"
+    ]
     faults = []
     for index, token in enumerate(items):
-        if token.kind != "code" or token.text != "pub":
+        required = required_sections(items, index)
+        if not required:
             continue
-        function = index + 1
-        while function < len(items) and items[function].text in {"const", "async", "unsafe"}:
-            function += 1
-        if function >= len(items) or items[function].text != "fn":
-            continue
-        # Skip parameters before examining the return type (which may span lines).
-        params = function + 1
-        while params < len(items) and items[params].text != "(":
-            params += 1
-        end = close(items, params) + 1
-        signature = []
-        while end < len(items) and items[end].text not in {"{", ";", "where"}:
-            signature.append(items[end].text)
-            end += 1
-        required = HEADINGS + (("# Errors",) if "Result" in signature else ())
         doc, dynamic = documentation(items, index)
         if not dynamic:
             missing = missing_sections(doc, required)
@@ -156,17 +182,7 @@ def failures(source: str) -> list[tuple[int, list[str]]]:
                 faults.append((token.offset, missing))
             continue
         # A doc metavariable is checked through every literal at its macro calls.
-        owner = next((m for m in macros if m[1] < index < m[2]), None)
-        literals = []
-        if owner:
-            for call, candidate in enumerate(items[:-2]):
-                if (
-                    candidate.text == owner[0]
-                    and items[call + 1].text == "!"
-                    and not owner[1] <= call <= owner[2]
-                ):
-                    last = close(items, call + 2)
-                    literals.extend(t for t in items[call + 2 : last] if t.kind == "string")
+        literals = macro_doc_literals(items, macros, index)
         if not literals:
             faults.append((token.offset, list(required)))
         for literal in literals:
