@@ -77,12 +77,10 @@ fn gather<T: Float>(row: &[T], start: usize, checks: &[Result<(), Error>]) -> [T
     values
 }
 /// Computes polygons in vertex-major layout: vertex `i`, lane `k` is at `i * polygons + k`.
-/// Each output is bit-identical to [`crate::polygon::polygon`], including lane errors.
-///
+/// Outputs match [`crate::polygon::polygon`] bit for bit, including errors.
 /// # Errors
-/// Returns [`BatchError`] for unequal coordinate lengths, an output length other than
-/// `polygons`, or coordinates not divisible by `polygons`. Zero polygons require empty inputs.
-/// Lane errors follow the scalar vertex-count, coordinate, area and result checks.
+/// Returns [`BatchError`] for unequal lengths or indivisible coordinates.
+/// Zero polygons require empty inputs; lane errors follow the scalar checks.
 /// ```
 /// use ricemath_sections::batch::polygon_batch;
 /// let mut out = [Err(ricemath_sections::Error::ZeroArea)];
@@ -97,24 +95,24 @@ pub fn polygon_batch<T: Float>(
     out: &mut [Result<Section<T>, Error>],
 ) -> Result<(), BatchError> {
     length("y", x.len(), y.len())?;
+    length("out", polygons, out.len())?;
     if (polygons == 0 && !x.is_empty()) || (polygons != 0 && x.len() % polygons != 0) {
         return Err(BatchError::VertexLayout {
             len: x.len(),
             polygons,
         });
     }
-    length("out", polygons, out.len())?;
     if polygons == 0 {
         return Ok(());
     }
     let vertices = x.len() / polygons;
     for (chunk, dest) in out.chunks_mut(BATCH_CHUNK).enumerate() {
         let start = chunk * BATCH_CHUNK;
-        let mut checks = [if vertices < 3 {
-            Err(Error::TooFewVertices { count: vertices })
-        } else {
-            Ok(())
-        }; BATCH_CHUNK];
+        if vertices < 3 {
+            dest.fill(Err(Error::TooFewVertices { count: vertices }));
+            continue;
+        }
+        let mut checks = [Ok(()); BATCH_CHUNK];
         for (xs, ys) in x.chunks_exact(polygons).zip(y.chunks_exact(polygons)) {
             for ((check, &a), &b) in checks
                 .iter_mut()
@@ -156,10 +154,9 @@ fn polygon_finish<T: Float>(
              x_min, x_max, y_min, y_max; None, None)
 }
 /// Computes rectangle lanes, bit-identical to `Rectangle::new(..)?.section()`.
-///
 /// # Errors
-/// Returns [`BatchError::LengthMismatch`] before writing if height or output length
-/// differs from width length. Each lane retains the scalar input and result errors.
+/// Returns [`BatchError::LengthMismatch`] before writing for unequal lengths.
+/// Lane errors follow the scalar checks.
 /// ```
 /// use ricemath_sections::batch::rectangle_batch;
 /// let mut out = [Err(ricemath_sections::Error::ZeroArea)];

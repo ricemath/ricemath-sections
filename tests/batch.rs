@@ -12,26 +12,16 @@ use ricemath_sections::batch::{BatchError, batch_kernel, polygon_batch, rectangl
 use ricemath_sections::{Error, Float, Rectangle, Section, Shape, polygon};
 
 fn same<T: Float>(x: &Result<Section<T>, Error>, y: &Result<Section<T>, Error>) {
-    match (x, y) {
-        (Ok(x), Ok(y)) => assert_eq!(
-            common::fields(x).map(|v| v.map(f64::to_bits)),
-            common::fields(y).map(|v| v.map(f64::to_bits))
-        ),
-        (Err(x), Err(y)) => assert_eq!(x, y),
-        _ => assert_eq!(x, y),
-    }
+    let bits = |s: &Section<T>| common::fields(s).map(|v| v.map(f64::to_bits));
+    assert_eq!(x.as_ref().map(bits), y.as_ref().map(bits));
 }
 fn polygons<T: Float>(lanes: &[Vec<[T; 2]>]) {
     let n = lanes.len();
-    let mut x = Vec::new();
-    let mut y = Vec::new();
-    for i in 0..lanes.first().map_or(0, Vec::len) {
-        for lane in lanes {
-            let [a, b] = lane[i];
-            x.push(a);
-            y.push(b);
-        }
-    }
+    let vertices = 0..lanes.first().map_or(0, Vec::len);
+    let (x, y): (Vec<_>, Vec<_>) = vertices
+        .flat_map(|i| lanes.iter().map(move |lane| lane[i]))
+        .map(|[x, y]| (x, y))
+        .unzip();
     let mut out = vec![Err(Error::ZeroArea); n];
     assert_eq!(polygon_batch(&x, &y, n, &mut out), Ok(()));
     for (s, lane) in out.iter().zip(lanes) {
@@ -57,11 +47,11 @@ fn polygon_fixtures<T: Float>() {
     }
 }
 fn rectangle_fixtures<T: Float>() {
-    let (mut w, mut h) = (Vec::new(), Vec::new());
-    for row in common::rows_of::<T>("sections", &common::FIELDS, "rectangle") {
-        w.push(T::from_f64(row.params[0]));
-        h.push(T::from_f64(row.params[1]));
-    }
+    let rows = common::rows_of::<T>("sections", &common::FIELDS, "rectangle");
+    let (w, h): (Vec<_>, Vec<_>) = rows
+        .iter()
+        .map(|r| (T::from_f64(r.params[0]), T::from_f64(r.params[1])))
+        .unzip();
     rectangles(&w, &h);
 }
 macro_rules! fixtures {
@@ -90,7 +80,7 @@ fn edge_lanes() {
     invalid[2][0] = f64::NAN;
     let huge = square
         .iter()
-        .map(|&[x, y]| [x * f64::MAX, y * f64::MAX])
+        .map(|&[x, y]| [x * (f64::MAX / 2.0), y * f64::MAX])
         .collect();
     polygons(&[clockwise, far, invalid, vec![[0.0, 0.0]; 4], huge]);
     for n in [0, 1, 2] {
