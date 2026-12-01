@@ -196,6 +196,7 @@ impl<T: Float> RegularPolygon<T> {
     /// is checked, and `"circumradius"` when the radius is not finite and greater
     /// than 0. [`Shape::section`] returns [`Error::OutOfRange`] when a result does
     /// not fit in `T`.
+    /// Every `u32` side count of at least 3, including `u32::MAX`, is accepted by this constructor.
     ///
     /// ```
     /// use ricemath_sections::straight::RegularPolygon;
