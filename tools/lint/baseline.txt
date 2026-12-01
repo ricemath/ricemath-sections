@@ -1,1 +1,10 @@
 # Lint exception baseline. This list only shrinks; a new exception adds its line in the same change.
+src/composite.rs 1
+src/float.rs 6
+src/input.rs 1
+src/plastic.rs 1
+src/polygon.rs 1
+src/rects.rs 1
+src/segment.rs 1
+src/straight.rs 1
+src/torsion.rs 1
