@@ -8,3 +8,7 @@ The documentation edit helper initially stopped before writing IShape; corrected
 Started the focused crate doctests; next check documentation-only diffs, rustdoc links, and the full gate.
 Focused doctests passed: 64 tests, zero failures; all 16 scoped functions have Usage, Examples, and See also sections.
 The full gate passed fixture checks, specification checks, formatting, clippy, and lint checks; workspace tests are running.
+Reviewed the complete change against the original base: only documentation and the required worker notes changed, with 16 summaries preserved and Usage limited to eight lines.
+Workspace and no_std tests, warning-free rustdoc, microcontroller build, scalar SIMD tests, aarch64 checks, and C smoke tests passed; remaining gate checks are running.
+The first gate run passed WebAssembly checks, then stopped because the sandbox cannot write the default Go build cache.
+Rerun the unchanged gate with GOCACHE under /tmp; this is a process environment override, with no repository configuration change.
