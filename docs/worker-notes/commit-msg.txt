@@ -1,0 +1,3 @@
+SECTIONS-DOCS-README-AND-PACKAGE-METADATA: README, package metadata, doc examples
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
