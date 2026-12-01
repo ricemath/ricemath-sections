@@ -8,7 +8,10 @@
 //! Source: textbook closed forms; no source text was read (`read: none`). See
 //! `spec/polygon_plastic.yaml`.
 
-#![expect(clippy::indexing_slicing, reason = "lint standard v1 baseline: refactory clears it")]
+#![expect(
+    clippy::indexing_slicing,
+    reason = "lint standard v1 baseline: refactory clears it"
+)]
 
 use crate::float::Float;
 use crate::input::{Error, check_finite, finite, positive};
