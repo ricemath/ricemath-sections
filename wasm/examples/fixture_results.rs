@@ -8,7 +8,11 @@ fn bits(values: &[f64]) -> String {
     if values.is_empty() {
         return "-".into();
     }
-    values.iter().map(|v| format!("{:016x}", v.to_bits())).collect::<Vec<_>>().join(",")
+    values
+        .iter()
+        .map(|v| format!("{:016x}", v.to_bits()))
+        .collect::<Vec<_>>()
+        .join(",")
 }
 
 fn error_text(error: &Error) -> String {
@@ -21,7 +25,10 @@ fn error_text(error: &Error) -> String {
     }
 }
 
-fn replay<T: Float>(files: [&str; 3], kind: &str) -> Result<(usize, usize), Box<dyn core::error::Error>> {
+fn replay<T: Float>(
+    files: [&str; 3],
+    kind: &str,
+) -> Result<(usize, usize), Box<dyn core::error::Error>> {
     let (mut count, mut failed) = (0, 0);
     let mut stdout = io::stdout().lock();
     for file in files {
@@ -31,16 +38,30 @@ fn replay<T: Float>(files: [&str; 3], kind: &str) -> Result<(usize, usize), Box<
             let case = fields.next().ok_or("missing case")?;
             let params = fields.next().ok_or("missing params")?;
             let expected = fields.nth(1).ok_or("missing error")?;
-            let mut args = if params == "-" { Vec::new() } else {
-                params.split(',').map(str::parse::<f64>).collect::<Result<Vec<_>, _>>()?
+            let mut args = if params == "-" {
+                Vec::new()
+            } else {
+                params
+                    .split(',')
+                    .map(str::parse::<f64>)
+                    .collect::<Result<Vec<_>, _>>()?
             };
             if item == "composite" {
-                args = args.chunks_exact(6).flat_map(|p| {
-                    let [width, height, dx, dy, angle, weight] = p else { return Vec::new() };
-                    vec![0.0, *width, *height, 0.0, 0.0, 0.0, 0.0, *dx, *dy, *angle, *weight]
-                }).collect();
+                args = args
+                    .chunks_exact(6)
+                    .flat_map(|p| {
+                        let [width, height, dx, dy, angle, weight] = p else {
+                            return Vec::new();
+                        };
+                        vec![
+                            0.0, *width, *height, 0.0, 0.0, 0.0, 0.0, *dx, *dy, *angle, *weight,
+                        ]
+                    })
+                    .collect();
             }
-            let function = FUNCTION_NAMES.iter().position(|name| name.to_bytes() == item.as_bytes())
+            let function = FUNCTION_NAMES
+                .iter()
+                .position(|name| name.to_bytes() == item.as_bytes())
                 .ok_or("unknown fixture item")?;
             let mut out = Vec::new();
             let result = call::<T>(u32::try_from(function)?, &args, &mut out);
@@ -56,11 +77,18 @@ fn replay<T: Float>(files: [&str; 3], kind: &str) -> Result<(usize, usize), Box<
                 Err(Fault::BadCall(text)) => (format!("BadCall:{text}"), 100, "-"),
             };
             if actual != expected {
-                writeln!(io::stderr(), "{kind} {item} {case}: expected {expected}, got {actual}")?;
+                writeln!(
+                    io::stderr(),
+                    "{kind} {item} {case}: expected {expected}, got {actual}"
+                )?;
                 failed += 1;
             }
-            writeln!(stdout, "R\t{kind}\t{item}\t{case}\t{}\t{status}\t{}\t{name}",
-                bits(&args), bits(&out))?;
+            writeln!(
+                stdout,
+                "R\t{kind}\t{item}\t{case}\t{}\t{status}\t{}\t{name}",
+                bits(&args),
+                bits(&out)
+            )?;
             count += 1;
         }
     }
@@ -69,17 +97,25 @@ fn replay<T: Float>(files: [&str; 3], kind: &str) -> Result<(usize, usize), Box<
 }
 
 fn main() -> Result<(), Box<dyn core::error::Error>> {
-    let (a, af) = replay::<f64>([
-        include_str!("../../../tests/fixtures/sections.tsv"),
-        include_str!("../../../tests/fixtures/torsion.tsv"),
-        include_str!("../../../tests/fixtures/plastic.tsv"),
-    ], "f64")?;
-    let (b, bf) = replay::<f32>([
-        include_str!("../../../tests/fixtures/sections_f32.tsv"),
-        include_str!("../../../tests/fixtures/torsion_f32.tsv"),
-        include_str!("../../../tests/fixtures/plastic_f32.tsv"),
-    ], "f32")?;
+    let (a, af) = replay::<f64>(
+        [
+            include_str!("../../../tests/fixtures/sections.tsv"),
+            include_str!("../../../tests/fixtures/torsion.tsv"),
+            include_str!("../../../tests/fixtures/plastic.tsv"),
+        ],
+        "f64",
+    )?;
+    let (b, bf) = replay::<f32>(
+        [
+            include_str!("../../../tests/fixtures/sections_f32.tsv"),
+            include_str!("../../../tests/fixtures/torsion_f32.tsv"),
+            include_str!("../../../tests/fixtures/plastic_f32.tsv"),
+        ],
+        "f32",
+    )?;
     writeln!(io::stdout(), "END {}", a + b)?;
-    if af + bf != 0 { return Err("fixture error mismatch".into()); }
+    if af + bf != 0 {
+        return Err("fixture error mismatch".into());
+    }
     Ok(())
 }
