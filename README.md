@@ -81,6 +81,10 @@ rows as a fraction of the tolerance of the row (1 is the limit). Where an item h
 The C library `capi/` gives every function to C with the bits of the Rust result. It uses `unsafe` only at the C
 boundary; the Rust crate has none. It is not published; see [docs/c-api.md](docs/c-api.md).
 
+## JavaScript and WebAssembly
+
+The module `wasm/` and the JavaScript wrapper `wasm/js/` give the section functions to Node and browsers, with the bits of the native build. The JavaScript wrapper is not published. See [docs/wasm.md](docs/wasm.md).
+
 ## Licence
 
 MIT OR Apache-2.0. See `NOTICE` for the third-party material used to check it.
