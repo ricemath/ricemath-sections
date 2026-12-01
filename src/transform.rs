@@ -71,6 +71,10 @@ pub fn shift<T: Float>(m: Moments<T>, area: T, dx: T, dy: T) -> Moments<T> {
 /// assert!((m.ixx - 1.0).abs() < 1e-15 && (m.iyy - 3.0).abs() < 1e-15);
 /// ```
 pub fn rotate<T: Float>(m: Moments<T>, angle: T) -> Moments<T> {
+    // A zero rotation returns the input unchanged, so it adds no rounding error.
+    if angle == T::ZERO {
+        return m;
+    }
     let a2 = angle + angle;
     let (s, c) = (a2.sin(), a2.cos());
     let mean = (m.ixx + m.iyy) * T::HALF;
@@ -177,6 +181,56 @@ mod tests {
             ixy: 1e-30,
         });
         assert_eq!(p.theta, core::f64::consts::FRAC_PI_2);
+    }
+
+    #[test]
+    fn rotate_by_zero_is_bit_for_bit_identity() {
+        let samples_f64 = [
+            Moments {
+                ixx: 5.0_f64,
+                iyy: 2.0,
+                ixy: 1.5,
+            },
+            Moments {
+                ixx: 1.0_f64 / 3.0,
+                iyy: 2.0 / 7.0,
+                ixy: -0.1,
+            },
+            Moments {
+                ixx: 1e-300_f64,
+                iyy: 1e300,
+                ixy: -0.0,
+            },
+        ];
+        for m in samples_f64 {
+            let r = rotate(m, 0.0_f64);
+            assert_eq!(r.ixx.to_bits(), m.ixx.to_bits());
+            assert_eq!(r.iyy.to_bits(), m.iyy.to_bits());
+            assert_eq!(r.ixy.to_bits(), m.ixy.to_bits());
+        }
+        let samples_f32 = [
+            Moments {
+                ixx: 5.0_f32,
+                iyy: 2.0,
+                ixy: 1.5,
+            },
+            Moments {
+                ixx: 1.0_f32 / 3.0,
+                iyy: 2.0 / 7.0,
+                ixy: -0.1,
+            },
+            Moments {
+                ixx: 1e-30_f32,
+                iyy: 1e30,
+                ixy: -0.0,
+            },
+        ];
+        for m in samples_f32 {
+            let r = rotate(m, 0.0_f32);
+            assert_eq!(r.ixx.to_bits(), m.ixx.to_bits());
+            assert_eq!(r.iyy.to_bits(), m.iyy.to_bits());
+            assert_eq!(r.ixy.to_bits(), m.ixy.to_bits());
+        }
     }
 
     #[test]
