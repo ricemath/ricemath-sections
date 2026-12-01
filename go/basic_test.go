@@ -27,15 +27,17 @@ func inputChecks[T Float](t *testing.T) {
 	for _, err := range []error{checkFinite("dx", T(math.NaN())), checkLess("inner_width", T(2), T(2)), checkWall("thickness", T(0.5), T(1)), checkWall("thickness", T(math.Inf(1)), T(1))} {
 		rejectBasic(t, !errors.Is(err, ErrInvalidInput))
 	}
-	for _, v := range []T{0, -1, fromF64[T](math.SmallestNonzeroFloat64), T(math.Inf(1))} {
+	for _, v := range []T{0, -1, fromF64[T](math.Ldexp(1, -1023)), T(math.Inf(1))} {
 		_, err := positive("ixx", v)
 		rejectBasic(t, !errors.Is(err, ErrOutOfRange))
 	}
-	v, err := positive("ixx", T(2))
-	rejectBasic(t, v != 2, err != nil)
+	for _, want := range []T{2, fromF64[T](math.Ldexp(1, -126))} {
+		v, err := positive("ixx", want)
+		rejectBasic(t, v != want, err != nil)
+	}
 	v, err := finite("cx", T(-1))
 	rejectBasic(t, v != -1, err != nil)
-	_, err := finite("cx", T(math.NaN()))
+	_, err = finite("cx", T(math.NaN()))
 	rejectBasic(t, !errors.Is(err, ErrOutOfRange))
 }
 
@@ -48,7 +50,7 @@ func TestFinish(t *testing.T) {
 	for _, name := range []string{"ixx", "area", "zpx"} {
 		bad := l
 		fields := map[string]*float64{"ixx": &bad.ixx, "area": &bad.area, "zpx": &bad.zpx}
-		*fields[name] = math.NaN()
+		*fields[name] = map[string]float64{"ixx": math.Inf(1), "area": math.Ldexp(1, -1024), "zpx": math.NaN()}[name]
 		_, err = finish(bad)
 		e := new(OutOfRangeError)
 		rejectBasic(t, !errors.As(err, &e), e.Name != name)
