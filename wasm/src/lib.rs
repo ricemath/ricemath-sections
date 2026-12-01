@@ -288,7 +288,7 @@ fn dispatch<T: Float>(function: u32, args: &[f64]) -> Result<Vec<f64>, Fault> {
         29 => {
             need(args, 6)?;
             Ok(moment_values(transform::shift(
-                moments(args),
+                moments::<T>(args),
                 at(args, 3),
                 at(args, 4),
                 at(args, 5),
@@ -296,7 +296,10 @@ fn dispatch<T: Float>(function: u32, args: &[f64]) -> Result<Vec<f64>, Fault> {
         }
         30 => {
             need(args, 4)?;
-            Ok(moment_values(transform::rotate(moments(args), at(args, 3))))
+            Ok(moment_values(transform::rotate(
+                moments::<T>(args),
+                at(args, 3),
+            )))
         }
         31 => {
             need(args, 3)?;
@@ -504,22 +507,25 @@ mod tests {
         }
     }
 
+    fn sec<T: Float>(shape: Result<impl Shape<T>, Error>) -> Section<T> {
+        shape.unwrap().section().unwrap()
+    }
+
     fn each_function<T: Widen>() {
         let t = T::from_f64;
-        let sec = |shape: Result<impl Shape<T>, Error>| shape.unwrap().section().unwrap();
         let half_pi = core::f64::consts::FRAC_PI_2;
-        check(
+        check::<T>(
             0,
             &[4.0, 6.0],
             section_bits(&sec(basic::Rectangle::new(t(4.0), t(6.0)))),
         );
-        check(1, &[2.0], section_bits(&sec(basic::Circle::new(t(2.0)))));
-        check(
+        check::<T>(1, &[2.0], section_bits(&sec(basic::Circle::new(t(2.0)))));
+        check::<T>(
             2,
             &[1.0, 0.1],
             section_bits(&sec(basic::HollowCircle::new(t(1.0), t(0.1)))),
         );
-        check(
+        check::<T>(
             3,
             &[4.0, 6.0, 1.0],
             section_bits(&sec(hollow_box_ellipse::HollowRectangle::new(
@@ -528,12 +534,12 @@ mod tests {
                 t(1.0),
             ))),
         );
-        check(
+        check::<T>(
             4,
             &[2.0, 4.0],
             section_bits(&sec(hollow_box_ellipse::Ellipse::new(t(2.0), t(4.0)))),
         );
-        check(
+        check::<T>(
             5,
             &[4.0, 2.0, 2.0, 1.0],
             section_bits(&sec(hollow_box_ellipse::HollowEllipse::new(
@@ -543,37 +549,37 @@ mod tests {
                 t(1.0),
             ))),
         );
-        check(
+        check::<T>(
             6,
             &[6.0, 6.0, 3.0],
             section_bits(&sec(straight::Triangle::new(t(6.0), t(6.0), t(3.0)))),
         );
-        check(
+        check::<T>(
             7,
             &[2.0, 2.0, 6.0],
             section_bits(&sec(straight::Trapezoid::new(t(2.0), t(2.0), t(6.0)))),
         );
-        check(
+        check::<T>(
             8,
             &[6.0, 1.0],
             section_bits(&sec(straight::RegularPolygon::new(6, t(1.0)))),
         );
-        check(
+        check::<T>(
             9,
             &[1.0, half_pi],
             section_bits(&sec(circular::CircularSector::new(t(1.0), t(half_pi)))),
         );
-        check(
+        check::<T>(
             10,
             &[1.0, half_pi],
             section_bits(&sec(segment::CircularSegment::new(t(1.0), t(half_pi)))),
         );
-        check(
+        check::<T>(
             11,
             &[2.0],
             section_bits(&sec(circular::Semicircle::new(t(2.0)))),
         );
-        check(
+        check::<T>(
             12,
             &[10.0, 6.0, 1.0, 4.0, 0.5, 0.5],
             section_bits(&sec(i_shape::IShape::new(
@@ -585,7 +591,7 @@ mod tests {
                 t(0.5),
             ))),
         );
-        check(
+        check::<T>(
             13,
             &[10.0, 6.0, 1.0, 0.5],
             section_bits(&sec(i_shape::IShape::symmetric(
@@ -595,7 +601,7 @@ mod tests {
                 t(0.5),
             ))),
         );
-        check(
+        check::<T>(
             14,
             &[10.0, 4.0, 1.0, 1.0],
             section_bits(&sec(channel_tee::Channel::new(
@@ -605,22 +611,22 @@ mod tests {
                 t(1.0),
             ))),
         );
-        check(
+        check::<T>(
             15,
             &[10.0, 4.0, 1.0, 2.0],
             section_bits(&sec(channel_tee::Tee::new(t(10.0), t(4.0), t(1.0), t(2.0)))),
         );
-        check(
+        check::<T>(
             16,
             &[4.0, 3.0, 1.0],
             section_bits(&sec(angle_z::Angle::new(t(4.0), t(3.0), t(1.0)))),
         );
-        check(
+        check::<T>(
             17,
             &[3.0, 1.0],
             section_bits(&sec(angle_z::Angle::equal(t(3.0), t(1.0)))),
         );
-        check(
+        check::<T>(
             18,
             &[6.0, 3.0, 1.0, 0.5],
             section_bits(&sec(angle_z::ZShape::new(t(6.0), t(3.0), t(1.0), t(0.5)))),
@@ -632,7 +638,7 @@ mod tests {
             [t(0.0), t(6.0)],
         ];
         let flat = [0.0, 0.0, 4.0, 0.0, 4.0, 6.0, 0.0, 6.0];
-        check(
+        check::<T>(
             19,
             &flat,
             section_bits(&polygon::polygon(&vertices).unwrap()),
@@ -640,48 +646,48 @@ mod tests {
         let part = sec(basic::Rectangle::new(t(4.0), t(6.0)));
         let mut acc = composite::Composite::new();
         acc.add(&part, t(0.0), t(0.0), t(0.0), t(1.0)).unwrap();
-        check(
+        check::<T>(
             20,
             &[0.0, 4.0, 6.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0],
             section_bits(&acc.section().unwrap()),
         );
-        check(
+        check::<T>(
             21,
             &[2.0],
             widen_all(&[torsion::torsion_circle(t(2.0)).unwrap()]),
         );
-        check(
+        check::<T>(
             22,
             &[1.0, 0.1],
             widen_all(&[torsion::torsion_hollow_circle(t(1.0), t(0.1)).unwrap()]),
         );
-        check(
+        check::<T>(
             23,
             &[2.0, 4.0],
             widen_all(&[torsion::torsion_ellipse(t(2.0), t(4.0)).unwrap()]),
         );
-        check(
+        check::<T>(
             24,
             &[2.0],
             widen_all(&[torsion::torsion_equilateral_triangle(t(2.0)).unwrap()]),
         );
-        check(
+        check::<T>(
             25,
             &[4.0, 6.0],
             widen_all(&[torsion::torsion_rectangle(t(4.0), t(6.0)).unwrap()]),
         );
-        check(
+        check::<T>(
             26,
             &[4.0, 8.0, 0.01],
             widen_all(&[torsion::torsion_thin_wall_closed(t(4.0), &[[t(8.0), t(0.01)]]).unwrap()]),
         );
-        check(
+        check::<T>(
             27,
             &[2.0, 0.01],
             widen_all(&[torsion::torsion_thin_wall_open_approx(&[[t(2.0), t(0.01)]]).unwrap()]),
         );
         let plastic = plastic::polygon_plastic(&vertices).unwrap();
-        check(
+        check::<T>(
             28,
             &flat,
             widen_all(&[plastic.zpx, plastic.zpy, plastic.x_pna, plastic.y_pna]),
@@ -696,7 +702,7 @@ mod tests {
             t(0.5),
             t(-1.0),
         );
-        check(
+        check::<T>(
             29,
             &[1.0, 2.0, 0.0, 3.0, 0.5, -1.0],
             widen_all(&[shifted.ixx, shifted.iyy, shifted.ixy]),
@@ -709,7 +715,7 @@ mod tests {
             },
             t(half_pi),
         );
-        check(
+        check::<T>(
             30,
             &[3.0, 1.0, 0.0, half_pi],
             widen_all(&[turned.ixx, turned.iyy, turned.ixy]),
@@ -719,7 +725,7 @@ mod tests {
             iyy: t(2.0),
             ixy: t(-1.0),
         });
-        check(
+        check::<T>(
             31,
             &[2.0, 2.0, -1.0],
             widen_all(&[principal.i1, principal.i2, principal.theta]),
