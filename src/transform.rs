@@ -34,7 +34,15 @@ pub struct Principal<T> {
 /// rule).
 /// Nonfinite inputs propagate through unchecked arithmetic as NaN or infinite fields without panicking.
 ///
-/// # Example
+/// # Usage
+///
+/// Move centroidal moments to parallel axes; use [`rotate`] to turn axes instead.
+/// Give `m` in length^4, positive `area` in length^2, and signed `dx`, `dy` in the
+/// same length unit. The offsets locate the centroid relative to the new axes.
+/// Inputs should be finite; no ranges are checked. The result is in length^4.
+/// Do not apply this addition to moments already shifted from the centroid.
+///
+/// # Examples
 ///
 /// ```
 /// use ricemath_sections::{Moments, shift};
@@ -42,6 +50,11 @@ pub struct Principal<T> {
 /// let m = shift(Moments { ixx: 2.0 / 12.0, iyy: 8.0 / 12.0, ixy: 0.0 }, 2.0, 0.0, 3.0_f64);
 /// assert!((m.ixx - (1.0 / 6.0 + 18.0)).abs() < 1e-14);
 /// ```
+///
+/// # See also
+///
+/// [`rotate`] turns axes without translating them;
+/// [`principal`] finds the principal moments and their axis angle.
 pub fn shift<T: Float>(m: Moments<T>, area: T, dx: T, dy: T) -> Moments<T> {
     Moments {
         ixx: m.ixx + area * dy * dy,
@@ -63,13 +76,26 @@ pub fn shift<T: Float>(m: Moments<T>, area: T, dx: T, dy: T) -> Moments<T> {
 ///
 /// Nonfinite inputs propagate through unchecked arithmetic as NaN or infinite fields without panicking.
 ///
-/// # Example
+/// # Usage
+///
+/// Find moments about turned axes; use [`shift`] for a change of axis origin.
+/// Give finite `m` in length^4 and a finite `angle` in radians, counterclockwise;
+/// no angle range is imposed or checked. The result is in length^4.
+/// Do not pass degrees. To turn the area in fixed axes, pass the negative angle;
+/// use [`principal`] to find the angle that removes the product of inertia.
+///
+/// # Examples
 ///
 /// ```
 /// use ricemath_sections::{Moments, rotate};
 /// let m = rotate(Moments { ixx: 3.0, iyy: 1.0, ixy: 0.0 }, core::f64::consts::FRAC_PI_2);
 /// assert!((m.ixx - 1.0).abs() < 1e-15 && (m.iyy - 3.0).abs() < 1e-15);
 /// ```
+///
+/// # See also
+///
+/// [`shift`] translates parallel axes;
+/// [`principal`] finds the angle of the larger principal moment.
 pub fn rotate<T: Float>(m: Moments<T>, angle: T) -> Moments<T> {
     // A zero rotation returns the input unchanged, so it adds no rounding error.
     if angle == T::ZERO {
@@ -97,7 +123,16 @@ pub fn rotate<T: Float>(m: Moments<T>, angle: T) -> Moments<T> {
 ///
 /// Nonfinite inputs can produce NaN or infinite moments and a finite or NaN angle without panicking.
 ///
-/// # Example
+/// # Usage
+///
+/// Find extreme second moments and their axis direction; use [`rotate`] when
+/// the axis angle is already known. Give finite `m` in length^4; no validity checks
+/// are made. Returned moments have the same units, with `i1 >= i2`, and `theta`
+/// is in radians in `(-pi/2, pi/2]`. Do not treat it as degrees.
+/// When the moments are nearly equal, small perturbations can change the angle
+/// substantially; the angle is not a reliable orientation in that case.
+///
+/// # Examples
 ///
 /// ```
 /// use ricemath_sections::{Moments, principal};
@@ -105,6 +140,11 @@ pub fn rotate<T: Float>(m: Moments<T>, angle: T) -> Moments<T> {
 /// assert_eq!((p.i1, p.i2), (3.0, 1.0));
 /// assert!((p.theta - core::f64::consts::FRAC_PI_4).abs() < 1e-15);
 /// ```
+///
+/// # See also
+///
+/// [`rotate`] evaluates moments at a chosen angle, including `theta`;
+/// [`shift`] moves centroidal moments to parallel axes.
 pub fn principal<T: Float>(m: Moments<T>) -> Principal<T> {
     if m.ixy == T::ZERO {
         return if m.ixx >= m.iyy {
