@@ -230,12 +230,15 @@ mod tests {
             T::MAX / T::from_f64(4.0),
             T::ONE,
             -T::ONE,
+            T::from_f64(f64::INFINITY),
+            T::from_f64(f64::NEG_INFINITY),
+            T::from_f64(f64::NAN),
         ];
         let scales = [1.0_f64, 1024.0, 0.125, 1_048_576.0];
         let picked = usize::try_from(r >> 62).unwrap_or(0);
         let scale = scales.get(picked).copied().unwrap_or(1.0);
         if r % 7 == 0 {
-            let i = usize::try_from((r >> 8) % 9).unwrap_or(0);
+            let i = usize::try_from((r >> 8) % 12).unwrap_or(0);
             return special.get(i).copied().unwrap_or(T::ZERO);
         }
         let unit = f64::from(u32::try_from(r >> 32).unwrap_or(0)) / 4_294_967_296.0;
