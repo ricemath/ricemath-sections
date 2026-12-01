@@ -121,15 +121,8 @@ pub fn polygon_batch<T: Float>(
         let rows = x.chunks_exact(polygons).zip(y.chunks_exact(polygons));
         let next = rows.clone().skip(1).chain(rows.clone().take(1));
         for ((xs, ys), (nx, ny)) in rows.zip(next) {
-            polygon_edge(
-                &ox,
-                &oy,
-                &gather(xs, start, &checks),
-                &gather(ys, start, &checks),
-                &gather(nx, start, &checks),
-                &gather(ny, start, &checks),
-                &mut acc,
-            );
+            let g = |v| gather(v, start, &checks);
+            polygon_edge(&ox, &oy, &g(xs), &g(ys), &g(nx), &g(ny), &mut acc);
         }
         polygon_scale(&mut acc);
         for (i, ((dest, sums), check)) in dest.iter_mut().zip(acc.lanes).zip(checks).enumerate() {
@@ -193,35 +186,34 @@ pub fn rectangle_batch<T: Float>(
             *check = Rectangle::new(w, h).map(|_| ());
         }
         let (b, h) = (gather(ws, 0, &checks), gather(hs, 0, &checks));
-        let [mut area, mut cx, mut cy, mut ixx, mut iyy, mut zpx, mut zpy] =
-            [[T::ZERO; BATCH_CHUNK]; 7];
+        let [mut a, mut x, mut y, mut xx, mut yy, mut px, mut py] = [[T::ZERO; BATCH_CHUNK]; 7];
         rectangle_terms(
             (&b, &h),
-            &mut area,
-            &mut cx,
-            &mut cy,
-            &mut ixx,
-            &mut iyy,
-            &mut zpx,
-            &mut zpy,
+            &mut a,
+            &mut x,
+            &mut y,
+            &mut xx,
+            &mut yy,
+            &mut px,
+            &mut py,
         );
         for (i, (dest, check)) in dest.iter_mut().zip(checks).enumerate() {
             *dest = check.and_then(|()| {
                 finish(Local {
                     ox: T::ZERO,
                     oy: T::ZERO,
-                    area: at(&area, i),
-                    cx: at(&cx, i),
-                    cy: at(&cy, i),
-                    ixx: at(&ixx, i),
-                    iyy: at(&iyy, i),
+                    area: at(&a, i),
+                    cx: at(&x, i),
+                    cy: at(&y, i),
+                    ixx: at(&xx, i),
+                    iyy: at(&yy, i),
                     ixy: T::ZERO,
                     x_min: T::ZERO,
                     x_max: at(&b, i),
                     y_min: T::ZERO,
                     y_max: at(&h, i),
-                    zpx: Some(at(&zpx, i)),
-                    zpy: Some(at(&zpy, i)),
+                    zpx: Some(at(&px, i)),
+                    zpy: Some(at(&py, i)),
                 })
             });
         }
