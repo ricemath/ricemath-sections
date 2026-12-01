@@ -2,6 +2,8 @@
 use crate::Float;
 use crate::batch::BATCH_CHUNK;
 use crate::batch::kernel::{PolygonSums, polygon_edge, polygon_scale, rectangle_terms};
+#[cfg(all(target_arch = "aarch64", target_feature = "neon"))]
+mod aarch64;
 #[cfg(target_arch = "x86_64")]
 mod x86_64;
 
@@ -47,18 +49,36 @@ pub(crate) fn enabled() -> bool {
 pub(crate) fn enabled() -> bool {
     cfg!(target_feature = "avx2")
 }
-/// True when the AVX2 kernels run.
-#[cfg(not(target_arch = "x86_64"))]
+/// True when the NEON kernels run.
+#[cfg(all(target_arch = "aarch64", target_feature = "neon", feature = "std"))]
+pub(crate) fn enabled() -> bool {
+    static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+    *ON.get_or_init(|| {
+        !std::env::var("RICEMATH_SECTIONS_BATCH_KERNEL").is_ok_and(|v| v == "scalar")
+    })
+}
+/// True when the NEON kernels run.
+#[cfg(all(target_arch = "aarch64", target_feature = "neon", not(feature = "std")))]
+pub(crate) fn enabled() -> bool {
+    true
+}
+/// False: this target has no SIMD kernels.
+#[cfg(not(any(
+    target_arch = "x86_64",
+    all(target_arch = "aarch64", target_feature = "neon")
+)))]
 pub(crate) fn enabled() -> bool {
     false
 }
 
 /// Name of the selected lane kernel.
 pub(crate) fn kernel_name() -> &'static str {
-    if enabled() {
-        "x86-64-v3 avx2"
-    } else {
+    if !enabled() {
         "scalar"
+    } else if cfg!(target_arch = "aarch64") {
+        "aarch64 neon"
+    } else {
+        "x86-64-v3 avx2"
     }
 }
 
@@ -71,6 +91,11 @@ macro_rules! entry {
                 unsafe { self::x86_64::$edge(v, lanes) };
                 return;
             }
+            #[cfg(all(target_arch = "aarch64", target_feature = "neon"))]
+            if enabled() && v.iter().all(|s| s.len() == lanes.len()) {
+                self::aarch64::$edge(v, lanes);
+                return;
+            }
             scalar_edge(v, lanes);
         }
         pub(crate) fn $scale(lanes: &mut [[$t; 10]]) {
@@ -80,6 +105,11 @@ macro_rules! entry {
                 unsafe { self::x86_64::$scale(lanes) };
                 return;
             }
+            #[cfg(all(target_arch = "aarch64", target_feature = "neon"))]
+            if enabled() {
+                self::aarch64::$scale(lanes);
+                return;
+            }
             scalar_scale(lanes);
         }
         pub(crate) fn $rect(bh: (&[$t], &[$t]), out: [&mut [$t]; 7]) {
@@ -87,6 +117,11 @@ macro_rules! entry {
             if enabled() && out.iter().all(|s| s.len() == bh.0.len()) && bh.1.len() == bh.0.len() {
                 // SAFETY: `enabled()` is true only when AVX2 is available.
                 unsafe { self::x86_64::$rect(bh, out) };
+                return;
+            }
+            #[cfg(all(target_arch = "aarch64", target_feature = "neon"))]
+            if enabled() && out.iter().all(|s| s.len() == bh.0.len()) && bh.1.len() == bh.0.len() {
+                self::aarch64::$rect(bh, out);
                 return;
             }
             let [a, x, y, xx, yy, px, py] = out;
