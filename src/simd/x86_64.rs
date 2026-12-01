@@ -41,7 +41,7 @@ macro_rules! kernels {
         /// # Safety
         /// The CPU must support AVX2. All six inputs must have `lanes.len()` elements.
         #[target_feature(enable = "avx2")]
-        pub(super) unsafe fn $edge(v: [&[$t]; 6], lanes: &mut [[$t; 10]]) {
+        pub(in crate::simd) unsafe fn $edge(v: [&[$t]; 6], lanes: &mut [[$t; 10]]) {
             let full = lanes.len() - lanes.len() % $w;
             let (head, tail) = lanes.split_at_mut(full);
             for (k, chunk) in head.chunks_exact_mut($w).enumerate() {
@@ -83,7 +83,7 @@ macro_rules! kernels {
         /// # Safety
         /// The CPU must support AVX2.
         #[target_feature(enable = "avx2")]
-        pub(super) unsafe fn $scale(lanes: &mut [[$t; 10]]) {
+        pub(in crate::simd) unsafe fn $scale(lanes: &mut [[$t; 10]]) {
             let full = lanes.len() - lanes.len() % $w;
             let (head, tail) = lanes.split_at_mut(full);
             for chunk in head.chunks_exact_mut($w) {
@@ -104,7 +104,7 @@ macro_rules! kernels {
         /// # Safety
         /// The CPU must support AVX2. All slices must have the same length.
         #[target_feature(enable = "avx2")]
-        pub(super) unsafe fn $rect(bh: (&[$t], &[$t]), mut out: [&mut [$t]; 7]) {
+        pub(in crate::simd) unsafe fn $rect(bh: (&[$t], &[$t]), mut out: [&mut [$t]; 7]) {
             let full = bh.0.len() - bh.0.len() % $w;
             let pairs = bh.0.chunks_exact($w).zip(bh.1.chunks_exact($w));
             for (k, (b, h)) in pairs.enumerate() {
@@ -151,8 +151,8 @@ mod f32k {
         _mm256_set1_ps, _mm256_add_ps, _mm256_sub_ps, _mm256_mul_ps, _mm256_div_ps,
         _mm256_cmp_ps, _mm256_blendv_ps, _mm256_xor_ps);
 }
-pub(super) use f32k::{edge_f32, rect_f32, scale_f32};
-pub(super) use f64k::{edge_f64, rect_f64, scale_f64};
+pub(in crate::simd) use f32k::{edge_f32, rect_f32, scale_f32};
+pub(in crate::simd) use f64k::{edge_f64, rect_f64, scale_f64};
 
 #[cfg(test)]
 mod tests {

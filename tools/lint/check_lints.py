@@ -638,16 +638,17 @@ def _mutate_pedantic(root: Path) -> None:
     path.write_text(text.replace(old, 'pedantic = "warn"', 1), encoding="utf-8")
 
 
-def _mutate_expect(root: Path) -> None:
-    path = root / "src" / "lib.rs"
-    extra = '\n#[expect(clippy::unwrap_used, reason = "x")]\n'
+def _append_to(root: Path, rel: str, extra: str) -> None:
+    path = root / rel
     path.write_text(path.read_text(encoding="utf-8") + extra, encoding="utf-8")
+
+
+def _mutate_expect(root: Path) -> None:
+    _append_to(root, "src/lib.rs", '\n#[expect(clippy::unwrap_used, reason = "x")]\n')
 
 
 def _mutate_second_unsafe_expect(root: Path) -> None:
-    path = root / "src" / "batch.rs"
-    extra = '\n#[expect(unsafe_code, reason = "x")]\nfn second() {}\n'
-    path.write_text(path.read_text(encoding="utf-8") + extra, encoding="utf-8")
+    _append_to(root, "src/batch.rs", '\n#[expect(unsafe_code, reason = "x")]\nfn second() {}\n')
 
 
 def main(argv: list[str]) -> int:
