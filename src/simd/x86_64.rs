@@ -1,8 +1,8 @@
 //! AVX2 lane kernels. Same operations in the same order as the scalar kernels, no FMA,
 //! min and max as ordered compares and blends, so every lane has the scalar bits.
-use super::{scalar_scale, scalar_edge};
+use super::{scalar_edge, scalar_scale};
 use crate::batch::kernel::rectangle_terms;
-use core::arch::x86_64::*;
+use core::arch::x86_64 as arch;
 
 macro_rules! kernels {
     ($t:ty, $w:literal, $v:ty, $edge:ident, $scale:ident, $rect:ident, $loadu:ident, $storeu:ident,
@@ -66,7 +66,7 @@ macro_rules! kernels {
                 upd(sxy, $mul(cr, $add(t, $mul(x1, y0))));
                 let pick = |p: &mut [$t; $w], c: $v, lt: bool| {
                     let old = ld(p);
-                    let mask = if lt { $cmp::<_CMP_LT_OQ>(c, old) } else { $cmp::<_CMP_GT_OQ>(c, old) };
+                    let mask = if lt { $cmp::<arch::_CMP_LT_OQ>(c, old) } else { $cmp::<arch::_CMP_GT_OQ>(c, old) };
                     st($blend(old, c, mask), p);
                 };
                 pick(x_min, x0, true);
@@ -90,7 +90,7 @@ macro_rules! kernels {
                 for ((dst, row), d) in r.iter_mut().zip(&s).zip([2.0, 6.0, 6.0, 12.0, 12.0, 24.0]) {
                     *dst = $div(ld(row), $set1(d));
                 }
-                let mask = $cmp::<_CMP_LT_OQ>(r[0], $set1(0.0));
+                let mask = $cmp::<arch::_CMP_LT_OQ>(r[0], $set1(0.0));
                 for (dst, row) in r.iter_mut().zip(s.iter_mut()) {
                     *dst = $blend(*dst, $xor(*dst, $set1(-0.0)), mask);
                     st(*dst, row);
@@ -138,23 +138,24 @@ macro_rules! kernels {
     };
 }
 mod f64k {
-    use super::*;
-    kernels!(f64, 4, __m256d, edge_f64, scale_f64, rect_f64, _mm256_loadu_pd, _mm256_storeu_pd,
-        _mm256_set1_pd, _mm256_add_pd, _mm256_sub_pd, _mm256_mul_pd, _mm256_div_pd,
-        _mm256_cmp_pd, _mm256_blendv_pd, _mm256_xor_pd);
+    use super::{arch, rectangle_terms, scalar_edge, scalar_scale};
+    kernels!(f64, 4, arch::__m256d, edge_f64, scale_f64, rect_f64, arch::_mm256_loadu_pd, arch::_mm256_storeu_pd,
+        arch::_mm256_set1_pd, arch::_mm256_add_pd, arch::_mm256_sub_pd, arch::_mm256_mul_pd, arch::_mm256_div_pd,
+        arch::_mm256_cmp_pd, arch::_mm256_blendv_pd, arch::_mm256_xor_pd);
 }
 mod f32k {
-    use super::*;
-    kernels!(f32, 8, __m256, edge_f32, scale_f32, rect_f32, _mm256_loadu_ps, _mm256_storeu_ps,
-        _mm256_set1_ps, _mm256_add_ps, _mm256_sub_ps, _mm256_mul_ps, _mm256_div_ps,
-        _mm256_cmp_ps, _mm256_blendv_ps, _mm256_xor_ps);
+    use super::{arch, rectangle_terms, scalar_edge, scalar_scale};
+    kernels!(f32, 8, arch::__m256, edge_f32, scale_f32, rect_f32, arch::_mm256_loadu_ps, arch::_mm256_storeu_ps,
+        arch::_mm256_set1_ps, arch::_mm256_add_ps, arch::_mm256_sub_ps, arch::_mm256_mul_ps, arch::_mm256_div_ps,
+        arch::_mm256_cmp_ps, arch::_mm256_blendv_ps, arch::_mm256_xor_ps);
 }
 pub(in crate::simd) use f32k::{edge_f32, rect_f32, scale_f32};
 pub(in crate::simd) use f64k::{edge_f64, rect_f64, scale_f64};
 
 #[cfg(test)]
 mod tests {
-    use super::*;
+    use super::{edge_f32, edge_f64, rect_f32, rect_f64, scale_f32, scale_f64};
+    use super::{rectangle_terms, scalar_edge, scalar_scale};
     use crate::Float;
 
     fn next(s: &mut u64) -> u64 {
