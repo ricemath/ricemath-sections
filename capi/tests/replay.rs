@@ -3,19 +3,25 @@
 use core::time::Duration;
 use ricemath_sections::{Error, Float, Section, Shape};
 use ricemath_sections_capi::{
-    RmSectionsError, RmSectionsPart, RmSectionsSection, RM_SECTIONS_SHAPE_RECTANGLE,
-    error_record, error_status, rm_sections_last_error, section_to_c,
+    RM_SECTIONS_SHAPE_RECTANGLE, RmSectionsError, RmSectionsPart, RmSectionsSection, error_record,
+    error_status, rm_sections_last_error, section_to_c,
 };
 use std::{collections::BTreeMap, time::Instant};
 
 trait Replay: Float {
     fn bits(self) -> u64;
-    fn call(item: &str, p: &[Self], out: &mut RmSectionsSection<Self>)
-        -> (Result<Section<Self>, Error>, i32);
+    fn call(
+        item: &str,
+        p: &[Self],
+        out: &mut RmSectionsSection<Self>,
+    ) -> (Result<Section<Self>, Error>, i32);
 }
 
-#[expect(clippy::cast_possible_truncation, clippy::cast_sign_loss,
-    reason = "Match the regular polygon fixture closure, including saturating casts")]
+#[expect(
+    clippy::cast_possible_truncation,
+    clippy::cast_sign_loss,
+    reason = "Match the regular polygon fixture closure, including saturating casts"
+)]
 fn sides<T: Float>(value: T) -> u32 {
     value.to_f64() as u32
 }
@@ -26,7 +32,7 @@ macro_rules! shape_replay {
         shape_replay!(@impl f64, $p; $($item => $module::$shape::$ctor($($arg),*) => $c64;)*);
         shape_replay!(@impl f32, $p; $($item => $module::$shape::$ctor($($arg),*) => $c32;)*);
     };
-    (@impl $t:ty, $p:ident; $($item:literal => $module:ident::$shape:ident::$ctor:ident
+    (@impl $t:ident, $p:ident; $($item:literal => $module:ident::$shape:ident::$ctor:ident
         ($($arg:expr),*) => $c:ident;)*) => {
         impl Replay for $t {
             fn bits(self) -> u64 { u64::from(self.to_bits()) }
@@ -107,8 +113,13 @@ shape_replay!(p;
 fn composite<T: Float>(p: &[T]) -> Result<Section<T>, Error> {
     let mut c = ricemath_sections::composite::Composite::new();
     for q in p.chunks_exact(6) {
-        c.add(&ricemath_sections::basic::Rectangle::new(q[0], q[1])?.section()?,
-            q[2], q[3], q[4], q[5])?;
+        c.add(
+            &ricemath_sections::basic::Rectangle::new(q[0], q[1])?.section()?,
+            q[2],
+            q[3],
+            q[4],
+            q[5],
+        )?;
     }
     c.section()
 }
@@ -127,11 +138,16 @@ macro_rules! section_fields {
         }
     };
 }
-section_fields!(area, cx, cy, ixx, iyy, ixy, polar, i1, i2, theta, rx, ry, r1, r2,
-    c_left, c_right, c_bottom, c_top, zx_bottom, zx_top, zy_left, zy_right, zpx, zpy);
+section_fields!(
+    area, cx, cy, ixx, iyy, ixy, polar, i1, i2, theta, rx, ry, r1, r2, c_left, c_right, c_bottom,
+    c_top, zx_bottom, zx_top, zy_left, zy_right, zpx, zpy
+);
 
-fn compare<T: Replay>(core: Result<Section<T>, Error>, status: i32,
-    out: &RmSectionsSection<T>) -> Vec<String> {
+fn compare<T: Replay>(
+    core: Result<Section<T>, Error>,
+    status: i32,
+    out: &RmSectionsSection<T>,
+) -> Vec<String> {
     let mut failures = Vec::new();
     let (want_status, want) = match &core {
         Ok(s) => (0, section_to_c(s)),
@@ -144,11 +160,21 @@ fn compare<T: Replay>(core: Result<Section<T>, Error>, status: i32,
         failures.push(format!("{field} bits differ"));
     }
     if let Err(e) = core {
-        let mut record = RmSectionsError { count: 0, status: -1, name: [0; 28], reason: [0; 80] };
+        let mut record = RmSectionsError {
+            count: 0,
+            status: -1,
+            name: [0; 28],
+            reason: [0; 80],
+        };
         // SAFETY: record is a live, aligned, exclusively borrowed error record.
-        unsafe { rm_sections_last_error(&raw mut record); }
+        unsafe {
+            rm_sections_last_error(&raw mut record);
+        }
         if record != error_record(&e) {
-            failures.push(format!("error record {record:?}, expected {:?}", error_record(&e)));
+            failures.push(format!(
+                "error record {record:?}, expected {:?}",
+                error_record(&e)
+            ));
         }
     }
     failures
@@ -160,14 +186,21 @@ fn replay<T: Replay>(file: &str, text: &str, expected_errors: usize) {
     let mut errors = 0;
     let mut items = BTreeMap::new();
     let mut failures = Vec::new();
-    for line in text.lines().filter(|line| !line.starts_with(#)) {
-        let mut fields = line.split(t);
+    for line in text.lines().filter(|line| !line.starts_with('#')) {
+        let mut fields = line.split('\t');
         let item = fields.next().expect("item");
-        if item == "item" { continue; }
+        if item == "item" {
+            continue;
+        }
         let case = fields.next().expect("case");
         let params = fields.next().expect("params");
-        let p: Vec<T> = if params == "-" { Vec::new() } else {
-            params.split(,).map(|v| T::from_f64(v.parse::<f64>().expect("numeric input"))).collect()
+        let p: Vec<T> = if params == "-" {
+            Vec::new()
+        } else {
+            params
+                .split(',')
+                .map(|v| T::from_f64(v.parse::<f64>().expect("numeric input")))
+                .collect()
         };
         let mut out = marker();
         let (core, status) = T::call(item, &p, &mut out);
@@ -179,20 +212,37 @@ fn replay<T: Replay>(file: &str, text: &str, expected_errors: usize) {
         }
     }
     let elapsed = start.elapsed();
-    eprintln!("{file}: {rows} replayed rows, {errors} errors, {} items, {elapsed:?}", items.len());
+    eprintln!(
+        "{file}: {rows} replayed rows, {errors} errors, {} items, {elapsed:?}",
+        items.len()
+    );
     assert!(failures.is_empty(), "{}", failures.join("\n"));
     assert_eq!(rows, 541, "{file}: row count");
     assert_eq!(items.len(), 21, "{file}: item coverage");
-    assert_eq!(errors, expected_errors, "{file}: core and fixture error counts disagree");
-    assert!(elapsed < Duration::from_secs(60), "{file}: replay exceeds one minute");
+    assert_eq!(
+        errors, expected_errors,
+        "{file}: core and fixture error counts disagree"
+    );
+    assert!(
+        elapsed < Duration::from_secs(60),
+        "{file}: replay exceeds one minute"
+    );
 }
 
 #[test]
 fn sections_replay_f64() {
-    replay::<f64>("sections.tsv", include_str!("../../tests/fixtures/sections.tsv"), 288);
+    replay::<f64>(
+        "sections.tsv",
+        include_str!("../../tests/fixtures/sections.tsv"),
+        288,
+    );
 }
 
 #[test]
 fn sections_replay_f32() {
-    replay::<f32>("sections_f32.tsv", include_str!("../../tests/fixtures/sections_f32.tsv"), 330);
+    replay::<f32>(
+        "sections_f32.tsv",
+        include_str!("../../tests/fixtures/sections_f32.tsv"),
+        330,
+    );
 }
