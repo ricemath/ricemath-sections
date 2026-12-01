@@ -8,3 +8,4 @@ Full seven-run benchmark and report test passed. Recorded speed-ups (1000/100000
 Gate passed fixture/spec/doc checks, formatting, strict workspace clippy and lint checks; workspace tests are running. Compared README and Cargo.toml with the dependency head: only the intended additions, and Cargo.lock unchanged.
 Workspace tests and doctests passed, including the new report check in 0.00 s; validation-report comparison passed. Gate is compiling and testing no_std mode next.
 no_std tests, rustdoc, microcontroller build and forced-scalar batch tests passed. Gate reached aarch64 all-target clippy (including the harness).
+aarch64 clippy and no_std build passed; QEMU tests are still running with no failure reported. Waiting for the gate to finish without changing implementation or measurements.
