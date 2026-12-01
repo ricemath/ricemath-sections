@@ -116,86 +116,39 @@ fn edge_lanes() {
 #[test]
 fn layout_errors() {
     let sentinel = Rectangle::new(2.0, 3.0).and_then(|r| r.section());
-    for (x, y, n, error) in [
-        (
-            vec![1.0],
-            vec![],
-            1,
-            BatchError::LengthMismatch {
-                argument: "y",
-                expected: 1,
-                found: 0,
-            },
-        ),
-        (
-            vec![],
-            vec![],
-            2,
-            BatchError::LengthMismatch {
-                argument: "out",
-                expected: 2,
-                found: 1,
-            },
-        ),
-        (
-            vec![1.0],
-            vec![1.0],
-            0,
-            BatchError::VertexLayout {
-                len: 1,
-                polygons: 0,
-            },
-        ),
-        (
-            vec![1.0; 3],
-            vec![1.0; 3],
-            2,
-            BatchError::VertexLayout {
-                len: 3,
-                polygons: 2,
-            },
-        ),
+    let mismatch = |argument, expected, found| BatchError::LengthMismatch {
+        argument,
+        expected,
+        found,
+    };
+    let layout = |len, polygons| BatchError::VertexLayout { len, polygons };
+    for (nx, ny, n, no, error) in [
+        (1, 0, 1, 1, mismatch("y", 1, 0)),
+        (0, 0, 2, 1, mismatch("out", 2, 1)),
+        (1, 1, 0, 0, layout(1, 0)),
+        (3, 3, 2, 2, layout(3, 2)),
     ] {
-        let mut out = vec![
-            sentinel;
-            if n == 0 {
-                0
-            } else if n == 2 && x.len() == 3 {
-                2
-            } else {
-                1
-            }
-        ];
-        assert_eq!(polygon_batch(&x, &y, n, &mut out), Err(error));
+        let mut out = vec![sentinel; no];
+        assert_eq!(
+            polygon_batch(&vec![1.0; nx], &vec![1.0; ny], n, &mut out),
+            Err(error)
+        );
         for s in &out {
             same(s, &sentinel);
         }
-        assert!(!error.to_string().is_empty());
+        assert_ne!(error.to_string(), "");
         let e: &dyn core::error::Error = &error;
         assert!(e.source().is_none());
     }
-    for (h, count, error) in [
-        (
-            vec![],
-            1,
-            BatchError::LengthMismatch {
-                argument: "height",
-                expected: 1,
-                found: 0,
-            },
-        ),
-        (
-            vec![1.0],
-            2,
-            BatchError::LengthMismatch {
-                argument: "out",
-                expected: 1,
-                found: 2,
-            },
-        ),
+    for (nh, no, error) in [
+        (0, 1, mismatch("height", 1, 0)),
+        (1, 2, mismatch("out", 1, 2)),
     ] {
-        let mut out = vec![sentinel; count];
-        assert_eq!(rectangle_batch(&[1.0], &h, &mut out), Err(error));
+        let mut out = vec![sentinel; no];
+        assert_eq!(
+            rectangle_batch(&[1.0], &vec![1.0; nh], &mut out),
+            Err(error)
+        );
         for s in &out {
             same(s, &sentinel);
         }
