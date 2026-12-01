@@ -1,7 +1,6 @@
 package sections
 
 // Polygon computes centroidal section properties of a simple boundary in either order.
-// The closing edge is implicit. Self-intersections are not checked; plastic moduli are absent.
 func Polygon[T Float](vertices [][2]T) (Section[T], error) {
 	if err := checkVertices(vertices); err != nil {
 		return Section[T]{}, err
@@ -34,17 +33,14 @@ func checkVertices[T Float](v [][2]T) error {
 		return &TooFewVerticesError{Count: len(v)}
 	}
 	for _, p := range v {
-		for _, x := range p {
-			if err := checkFinite("vertices", x); err != nil {
-				return err
-			}
+		if err := checkInput("vertices", "must be finite", isFinite(p[0]) && isFinite(p[1])); err != nil {
+			return err
 		}
 	}
 	return nil
 }
 
 // PolygonPlastic computes plastic moduli and equal-area axes without allocating.
-// Vertices describe a simple boundary in either order, with an implicit closing edge.
 func PolygonPlastic[T Float](vertices [][2]T) (Plastic[T], error) {
 	if err := checkVertices(vertices); err != nil {
 		return Plastic[T]{}, err
@@ -63,16 +59,11 @@ func PolygonPlastic[T Float](vertices [][2]T) (Plastic[T], error) {
 	if _, err := finite("zpx", a2); err != nil {
 		return Plastic[T]{}, err
 	}
-	clockwise := a2 < 0
-	if clockwise {
-		a2 = -a2
+	start, step := 0, 1
+	if a2 < 0 {
+		a2, start, step = -a2, n-1, -1
 	}
-	ccw := func(i int) (T, T) {
-		if clockwise {
-			i = n - 1 - i
-		}
-		return localPoint(i)
-	}
+	ccw := func(i int) (T, T) { return localPoint(start + step*i) }
 	exchanged := func(i int) (T, T) { x, y := ccw(n - 1 - i); return y, x }
 	yc, zpx := polygonEqualAreaLine(n, ccw, a2/4)
 	xc, zpy := polygonEqualAreaLine(n, exchanged, a2/4)
@@ -117,11 +108,7 @@ func polygonEqualAreaLine[T Float](n int, q func(int) (T, T), half T) (T, T) {
 		_, y := q(i)
 		lo, hi = min(lo, y), max(hi, y)
 	}
-	for {
-		mid := (lo + hi) / 2
-		if lo >= mid || mid >= hi {
-			break
-		}
+	for mid := (lo + hi) / 2; lo < mid && mid < hi; mid = (lo + hi) / 2 {
 		a, _ := polygonBelow(n, q, mid)
 		if a < half {
 			lo = mid

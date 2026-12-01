@@ -76,10 +76,8 @@ func checkSegments[T Float](segments [][2]T) error {
 		return &InvalidInputError{Name: "segments", Reason: "must not be empty"}
 	}
 	for _, s := range segments {
-		for _, v := range s {
-			if err := checkLength("segments", v); err != nil {
-				return err
-			}
+		if err := checkInput("segments", "must be finite and greater than 0", isFinite(s[0]) && s[0] > 0 && isFinite(s[1]) && s[1] > 0); err != nil {
+			return err
 		}
 	}
 	return nil
