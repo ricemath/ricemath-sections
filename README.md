@@ -76,6 +76,11 @@ rows as a fraction of the tolerance of the row (1 is the limit). Where an item h
 | `rotate` | `transform` | function | - | - | - |
 | `principal` | `transform` | function | - | - | - |
 
+## C library
+
+The C library `capi/` gives every function to C with the bits of the Rust result. It uses `unsafe` only at the C
+boundary; the Rust crate has none. It is not published; see [docs/c-api.md](docs/c-api.md).
+
 ## Licence
 
 MIT OR Apache-2.0. See `NOTICE` for the third-party material used to check it.
