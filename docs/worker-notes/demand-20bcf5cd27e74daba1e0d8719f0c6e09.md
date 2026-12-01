@@ -9,3 +9,4 @@ Gate passed fixture/spec checks, formatting, Clippy, and language lint stages; w
 - 2026-12-01T16:43:56Z launcher: no commit for 60 s; 271 s elapsed. Files changed so far: docs/worker-notes/demand-20bcf5cd27e74daba1e0d8719f0c6e09.md, src/angle_z.rs, src/basic.rs.
 Workspace tests, no_std host tests, rustdoc with warnings as errors, and microcontroller build passed; the gate is checking architecture and language bindings next.
 Rustdoc links are validated with warnings as errors. Waiting for existing AArch64 emulator tests in the full gate; no further changes are needed to the documentation.
+Rust, C, WebAssembly, and AArch64 checks passed. Gate stopped at Go because its default build cache is read-only; rerunning the declared gate with GOCACHE redirected to /tmp.
