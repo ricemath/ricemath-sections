@@ -9,9 +9,11 @@ import "math"
 // S2 - S0 c c^T. The bounding box is the turned boxes of the parts with weight > 0. HasZpx and HasZpy are false. Source: textbook closed
 // forms (read: none). Errors: Add gives ErrInvalidInput; Section gives ErrZeroArea or ErrOutOfRange.
 type Composite[T Float] struct {
-	count                                  uint32
-	ox, oy, s0, s1x, s1y, sxx, syy, sxy    T
-	xMin, xMax, yMin, yMax                 T
+	count uint32
+
+	ox, oy, s0, s1x, s1y, sxx, syy, sxy T
+
+	xMin, xMax, yMin, yMax T
 }
 
 // NewComposite gives an empty accumulator in the caller's frame: every sum is 0 and Section gives ErrZeroArea.
