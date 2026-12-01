@@ -13,18 +13,78 @@ use crate::section::{Section, Shape};
 macro_rules! accessors {
     () => {
         /// The depth (along y).
+        ///
+        /// # Usage
+        /// Use to read back this checked input of a channel or tee, in the length unit you gave.
+        /// It is not a result field: [`Section`] (from `section()`) holds the computed properties.
+        ///
+        /// # Examples
+        /// ```
+        /// use ricemath_sections::{Channel, Tee};
+        /// assert_eq!(Channel::new(10.0_f64, 4.0, 1.0, 0.5)?.depth(), 10.0);
+        /// assert_eq!(Tee::new(10.0_f32, 4.0, 1.0, 0.5)?.depth(), 10.0);
+        /// # Ok::<(), ricemath_sections::Error>(())
+        /// ```
+        ///
+        /// # See also
+        /// [`Self::flange_width`], [`Self::flange_thickness`], [`Self::web_thickness`] (the other dimensions).
         pub fn depth(&self) -> T {
             self.depth
         }
         /// The flange width (along x).
+        ///
+        /// # Usage
+        /// Use to read back this checked input of a channel or tee, in the length unit you gave.
+        /// It is not a result field: [`Section`] (from `section()`) holds the computed properties.
+        ///
+        /// # Examples
+        /// ```
+        /// use ricemath_sections::{Channel, Tee};
+        /// assert_eq!(Channel::new(10.0_f64, 4.0, 1.0, 0.5)?.flange_width(), 4.0);
+        /// assert_eq!(Tee::new(10.0_f32, 4.0, 1.0, 0.5)?.flange_width(), 4.0);
+        /// # Ok::<(), ricemath_sections::Error>(())
+        /// ```
+        ///
+        /// # See also
+        /// [`Self::depth`], [`Self::flange_thickness`], [`Self::web_thickness`] (the other dimensions).
         pub fn flange_width(&self) -> T {
             self.flange_width
         }
         /// The flange thickness.
+        ///
+        /// # Usage
+        /// Use to read back this checked input of a channel or tee, in the length unit you gave.
+        /// It is not a result field: [`Section`] (from `section()`) holds the computed properties.
+        ///
+        /// # Examples
+        /// ```
+        /// use ricemath_sections::{Channel, Tee};
+        /// assert_eq!(Channel::new(10.0_f64, 4.0, 1.0, 0.5)?.flange_thickness(), 1.0);
+        /// assert_eq!(Tee::new(10.0_f32, 4.0, 1.0, 0.5)?.flange_thickness(), 1.0);
+        /// # Ok::<(), ricemath_sections::Error>(())
+        /// ```
+        ///
+        /// # See also
+        /// [`Self::depth`], [`Self::flange_width`], [`Self::web_thickness`] (the other dimensions).
         pub fn flange_thickness(&self) -> T {
             self.flange_thickness
         }
         /// The web (or stem) thickness.
+        ///
+        /// # Usage
+        /// Use to read back this checked input of a channel or tee, in the length unit you gave.
+        /// It is not a result field: [`Section`] (from `section()`) holds the computed properties.
+        ///
+        /// # Examples
+        /// ```
+        /// use ricemath_sections::{Channel, Tee};
+        /// assert_eq!(Channel::new(10.0_f64, 4.0, 1.0, 0.5)?.web_thickness(), 0.5);
+        /// assert_eq!(Tee::new(10.0_f32, 4.0, 1.0, 0.5)?.web_thickness(), 0.5);
+        /// # Ok::<(), ricemath_sections::Error>(())
+        /// ```
+        ///
+        /// # See also
+        /// [`Self::depth`], [`Self::flange_width`], [`Self::flange_thickness`] (the other dimensions).
         pub fn web_thickness(&self) -> T {
             self.web_thickness
         }
@@ -45,22 +105,30 @@ pub struct Channel<T> {
 impl<T: Float> Channel<T> {
     /// A channel with checked dimensions.
     ///
-    /// # Errors
+    /// # Usage
+    /// Use for a C shape with sharp corners (web on the left); use [`Tee`] for a flange on a stem.
+    /// Lengths in one unit, finite and greater than 0: `depth` (along y), `flange_width` (along x),
+    /// `flange_thickness` (under half of `depth`), `web_thickness` (under `flange_width`).
+    /// Common mistakes: swapping the two thicknesses, or mixing units (mm and m).
+    /// In `f32`, very large or small sizes make `section()` return `OutOfRange`.
     ///
+    /// # Errors
     /// [`Error::InvalidInput`] when a dimension is NaN, infinite or not greater than 0
     /// (checked in parameter order), when `flange_thickness` is not less than half of `depth`, or when
     /// `web_thickness` is not less than `flange_width`.
     ///
-    /// # Example
-    ///
+    /// # Examples
     /// ```
-    /// use ricemath_sections::channel_tee::Channel;
-    /// use ricemath_sections::Shape;
+    /// use ricemath_sections::{Channel, Shape};
     /// let s = Channel::new(10.0_f64, 4.0, 1.0, 1.0)?.section()?;
     /// assert_eq!(s.area, 16.0);
     /// assert_eq!(s.cy, 5.0);
     /// # Ok::<(), ricemath_sections::Error>(())
     /// ```
+    ///
+    /// # See also
+    /// [`Tee::new`] (one flange), [`IShape`](crate::IShape) (web in the middle),
+    /// [`ZShape`](crate::ZShape) (flanges to opposite sides).
     pub fn new(
         depth: T,
         flange_width: T,
@@ -133,22 +201,30 @@ pub struct Tee<T> {
 impl<T: Float> Tee<T> {
     /// A tee with checked dimensions.
     ///
-    /// # Errors
+    /// # Usage
+    /// Use for a flange on top of a central stem; use [`Channel`] for two flanges on a web.
+    /// Lengths in one unit, finite and greater than 0: `depth` (total, along y), `flange_width`,
+    /// `flange_thickness` (under `depth`), `web_thickness` (the stem, under `flange_width`).
+    /// Common mistakes: giving the stem height as `depth` (it includes the flange), or mixed units.
+    /// In `f32`, very large or small sizes make `section()` return `OutOfRange`.
     ///
+    /// # Errors
     /// [`Error::InvalidInput`] when a dimension is NaN, infinite or not greater than 0
     /// (checked in parameter order), when `flange_thickness` is not less than `depth`, or when
     /// `web_thickness` is not less than `flange_width`.
     ///
-    /// # Example
-    ///
+    /// # Examples
     /// ```
-    /// use ricemath_sections::channel_tee::Tee;
-    /// use ricemath_sections::Shape;
+    /// use ricemath_sections::{Shape, Tee};
     /// let s = Tee::new(10.0_f64, 4.0, 1.0, 2.0)?.section()?;
     /// assert_eq!(s.area, 22.0);
     /// assert_eq!(s.cx, 2.0);
     /// # Ok::<(), ricemath_sections::Error>(())
     /// ```
+    ///
+    /// # See also
+    /// [`Channel::new`] (two flanges), [`IShape`](crate::IShape) (flanges at top and bottom),
+    /// [`Angle`](crate::Angle) (two legs at a corner).
     pub fn new(
         depth: T,
         flange_width: T,
