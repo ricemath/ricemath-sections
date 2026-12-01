@@ -35,6 +35,14 @@ pub struct IShape<T> {
 impl<T: Float> IShape<T> {
     /// An I shape with independently specified top and bottom flanges.
     ///
+    /// # Usage
+    ///
+    /// Use for unequal flanges; use [`Self::symmetric`] when both flanges match.
+    /// Give `depth`, both flange widths and thicknesses, and `web_thickness`
+    /// in one length unit, all finite and greater than 0. Flange thicknesses
+    /// must sum to less than the total depth; the web must be narrower than
+    /// each flange. Depth includes both flanges, not only the clear web height.
+    ///
     /// # Errors
     ///
     /// [`Error::InvalidInput`] names the first nonfinite or nonpositive dimension
@@ -42,12 +50,19 @@ impl<T: Float> IShape<T> {
     /// `depth` (error name `"top_thickness"`), and `web_thickness` must be less
     /// than each flange width (error name `"web_thickness"`).
     ///
+    /// # Examples
+    ///
     /// ```
-    /// use ricemath_sections::i_shape::IShape;
+    /// use ricemath_sections::IShape;
     /// let shape = IShape::new(10.0_f64, 6.0, 1.0, 4.0, 0.5, 0.5)?;
     /// assert_eq!(shape.bottom_width(), 4.0);
     /// # Ok::<(), ricemath_sections::Error>(())
     /// ```
+    ///
+    /// # See also
+    ///
+    /// [`Self::symmetric`] takes one shared flange size;
+    /// [`Self::depth`] returns the total depth.
     pub fn new(
         depth: T,
         top_width: T,
@@ -79,6 +94,15 @@ impl<T: Float> IShape<T> {
     ///
     /// Stores the same dimensions as `new(depth, bf, tf, bf, tf, tw)`.
     ///
+    /// # Usage
+    ///
+    /// Use for equal flanges; use [`Self::new`] for independent flange sizes.
+    /// Give total `depth`, `flange_width`, `flange_thickness`, and `web_thickness`
+    /// in one length unit, all finite and greater than 0. Require
+    /// `2 * flange_thickness < depth` and `web_thickness < flange_width`.
+    /// Do not pass clear web height as total depth; equality at either limit
+    /// is invalid.
+    ///
     /// # Errors
     ///
     /// [`Error::InvalidInput`] names the first nonfinite or nonpositive dimension
@@ -86,12 +110,19 @@ impl<T: Float> IShape<T> {
     /// `depth`, and `web_thickness` must be less than `flange_width`; errors name
     /// `"flange_thickness"` and `"web_thickness"`, respectively.
     ///
+    /// # Examples
+    ///
     /// ```
-    /// use ricemath_sections::i_shape::IShape;
+    /// use ricemath_sections::IShape;
     /// let shape = IShape::symmetric(10.0_f32, 6.0, 1.0, 0.5)?;
     /// assert_eq!(shape.top_width(), shape.bottom_width());
     /// # Ok::<(), ricemath_sections::Error>(())
     /// ```
+    ///
+    /// # See also
+    ///
+    /// [`Self::new`] accepts unequal flanges;
+    /// [`Self::top_width`] returns the stored flange width.
     pub fn symmetric(
         depth: T,
         flange_width: T,
@@ -115,31 +146,157 @@ impl<T: Float> IShape<T> {
     }
 
     /// The total depth along y.
+    ///
+    /// # Usage
+    ///
+    /// Read the overall height, including both flanges, in the constructor's
+    /// length unit; use [`Self::top_thickness`] for only the top flange. The
+    /// value is finite, positive, and greater than the sum of flange thicknesses.
+    /// Do not use it as the clear web height.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_sections::IShape;
+    /// let shape = IShape::new(10.0_f64, 6.0, 1.0, 4.0, 0.5, 0.5)?;
+    /// assert_eq!(shape.depth(), 10.0);
+    /// # Ok::<(), ricemath_sections::Error>(())
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// [`Self::top_thickness`] returns the top flange thickness;
+    /// [`Self::bottom_thickness`] returns the bottom flange thickness.
     pub fn depth(&self) -> T {
         self.depth
     }
 
     /// The top flange width along x.
+    ///
+    /// # Usage
+    ///
+    /// Read the top flange width in the constructor's length unit; use
+    /// [`Self::bottom_width`] for the other flange. It is finite, positive, and
+    /// greater than the web thickness. Do not assume the two widths match
+    /// unless the shape was built with [`Self::symmetric`].
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_sections::IShape;
+    /// let shape = IShape::new(10.0_f64, 6.0, 1.0, 4.0, 0.5, 0.5)?;
+    /// assert_eq!(shape.top_width(), 6.0);
+    /// # Ok::<(), ricemath_sections::Error>(())
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// [`Self::bottom_width`] returns the other flange width;
+    /// [`Self::web_thickness`] returns the web width.
     pub fn top_width(&self) -> T {
         self.top_width
     }
 
     /// The top flange thickness along y.
+    ///
+    /// # Usage
+    ///
+    /// Read the top flange thickness in the constructor's length unit; use
+    /// [`Self::bottom_thickness`] for the other flange. It is finite and positive;
+    /// the two thicknesses sum to less than the depth. Do not confuse thickness
+    /// along y with flange width along x.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_sections::IShape;
+    /// let shape = IShape::new(10.0_f64, 6.0, 1.0, 4.0, 0.5, 0.5)?;
+    /// assert_eq!(shape.top_thickness(), 1.0);
+    /// # Ok::<(), ricemath_sections::Error>(())
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// [`Self::bottom_thickness`] returns the other flange thickness;
+    /// [`Self::top_width`] returns the top flange width.
     pub fn top_thickness(&self) -> T {
         self.top_thickness
     }
 
     /// The bottom flange width along x.
+    ///
+    /// # Usage
+    ///
+    /// Read the bottom flange width in the constructor's length unit; use
+    /// [`Self::top_width`] for the other flange. It is finite, positive, and
+    /// greater than the web thickness. Do not assume this is the bounding-box
+    /// width when the top flange is wider.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_sections::IShape;
+    /// let shape = IShape::new(10.0_f64, 6.0, 1.0, 4.0, 0.5, 0.5)?;
+    /// assert_eq!(shape.bottom_width(), 4.0);
+    /// # Ok::<(), ricemath_sections::Error>(())
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// [`Self::top_width`] returns the other flange width;
+    /// [`Self::web_thickness`] returns the web width.
     pub fn bottom_width(&self) -> T {
         self.bottom_width
     }
 
     /// The bottom flange thickness along y.
+    ///
+    /// # Usage
+    ///
+    /// Read the bottom flange thickness in the constructor's length unit; use
+    /// [`Self::top_thickness`] for the other flange. It is finite and positive;
+    /// the two thicknesses sum to less than the depth. Do not confuse thickness
+    /// along y with flange width along x.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_sections::IShape;
+    /// let shape = IShape::new(10.0_f64, 6.0, 1.0, 4.0, 0.5, 0.5)?;
+    /// assert_eq!(shape.bottom_thickness(), 0.5);
+    /// # Ok::<(), ricemath_sections::Error>(())
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// [`Self::top_thickness`] returns the other flange thickness;
+    /// [`Self::bottom_width`] returns the bottom flange width.
     pub fn bottom_thickness(&self) -> T {
         self.bottom_thickness
     }
 
     /// The web thickness along x.
+    ///
+    /// # Usage
+    ///
+    /// Read the web width along x in the constructor's length unit; use
+    /// [`Self::depth`] for total height along y. This value is finite, positive,
+    /// and less than each flange width. Do not confuse web thickness with
+    /// the clear web height between flanges.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_sections::IShape;
+    /// let shape = IShape::new(10.0_f64, 6.0, 1.0, 4.0, 0.5, 0.5)?;
+    /// assert_eq!(shape.web_thickness(), 0.5);
+    /// # Ok::<(), ricemath_sections::Error>(())
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// [`Self::depth`] returns the total height;
+    /// [`Self::top_thickness`] returns a flange thickness.
     pub fn web_thickness(&self) -> T {
         self.web_thickness
     }

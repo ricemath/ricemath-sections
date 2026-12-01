@@ -29,6 +29,15 @@ use crate::section::Plastic;
 /// area and `(yb-ya)*(2*xa*ua+xa*ub+xb*ua+2*xb*ub)/6` to the first moment. `x_pna` and
 /// `zpy` are the same with x and y exchanged.
 ///
+/// # Usage
+///
+/// Use for plastic moduli (length cubed) and equal-area axis coordinates
+/// (length); use [`crate::polygon()`] for area and elastic properties. Give at
+/// least three finite `[x, y]` vertices in one length unit, ordered along a
+/// simple boundary with nonzero area; either winding is accepted and closure
+/// is implicit. Self-intersections are not checked; do not pass a hole as
+/// an extra loop.
+///
 /// # Errors
 ///
 /// Checks, in order: [`Error::TooFewVertices`] for fewer than three vertices,
@@ -36,15 +45,20 @@ use crate::section::Plastic;
 /// [`Error::ZeroArea`] for zero computed area. [`Error::OutOfRange`] indicates a
 /// nonfinite result or a modulus below the smallest normal value of `T`.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_sections::plastic::polygon_plastic;
+/// use ricemath_sections::polygon_plastic;
 /// let p = polygon_plastic(&[[0.0_f64, 0.0], [2.0, 0.0], [2.0, 4.0], [0.0, 4.0]])?;
 /// assert_eq!((p.zpx, p.zpy), (8.0, 4.0));
 /// assert_eq!((p.x_pna, p.y_pna), (1.0, 2.0));
 /// # Ok::<(), ricemath_sections::Error>(())
 /// ```
+///
+/// # See also
+///
+/// [`crate::polygon()`] computes area and elastic properties without plastic moduli;
+/// [`crate::Rectangle::new`] provides both kinds for a rectangle.
 pub fn polygon_plastic<T: Float>(vertices: &[[T; 2]]) -> Result<Plastic<T>, Error> {
     let n = vertices.len();
     if n < 3 {
