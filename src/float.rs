@@ -19,9 +19,29 @@ use core::fmt::{Debug, Display};
 use core::ops::{Add, AddAssign, Div, Mul, Neg, Sub, SubAssign};
 
 mod private {
-    pub trait Sealed {}
-    impl Sealed for f32 {}
-    impl Sealed for f64 {}
+    /// Hidden per-type hook to the lane kernels of the batch API.
+    pub trait Sealed: Sized {
+        fn simd_edge(v: [&[Self]; 6], lanes: &mut [[Self; 10]]);
+        fn simd_scale(lanes: &mut [[Self; 10]]);
+        fn simd_rect(bh: (&[Self], &[Self]), out: [&mut [Self]; 7]);
+    }
+    macro_rules! hook {
+        ($t:ty, $edge:ident, $scale:ident, $rect:ident) => {
+            impl Sealed for $t {
+                fn simd_edge(v: [&[Self]; 6], lanes: &mut [[Self; 10]]) {
+                    crate::simd::$edge(v, lanes);
+                }
+                fn simd_scale(lanes: &mut [[Self; 10]]) {
+                    crate::simd::$scale(lanes);
+                }
+                fn simd_rect(bh: (&[Self], &[Self]), out: [&mut [Self]; 7]) {
+                    crate::simd::$rect(bh, out);
+                }
+            }
+        };
+    }
+    hook!(f32, edge_f32, scale_f32, rect_f32);
+    hook!(f64, edge_f64, scale_f64, rect_f64);
 }
 
 /// A binary floating-point type that the functions accept: `f32` or `f64`.
