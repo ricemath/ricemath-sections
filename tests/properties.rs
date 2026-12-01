@@ -1,5 +1,5 @@
 //! Deterministic section laws, independent of the generated reference fixtures.
-use ricemath_sections::{Float, Section, Shape};
+use ricemath_sections::{Error, Float, Section, Shape};
 use ricemath_sections::{
     angle_z::{Angle, ZShape},
     basic::{Circle, HollowCircle, Rectangle},
@@ -64,7 +64,7 @@ impl Case {
             self.index
         );
     }
-    fn value<T>(&self, value: Result<T, ricemath_sections::Error>) -> T {
+    fn value<T>(&self, value: Result<T, Error>) -> T {
         value.unwrap_or_else(|e| panic!("{self:?}: {e}"))
     }
 }
@@ -85,9 +85,7 @@ fn cases(property: usize, mut run: impl FnMut(&mut Rng, &mut Case)) {
     }
     assert!(count >= 2000, "seed {seed:#x}: only {count} cases");
 }
-fn section<T: Float>(
-    shape: Result<impl Shape<T>, ricemath_sections::Error>,
-) -> Result<Section<T>, ricemath_sections::Error> {
+fn section<T: Float>(shape: Result<impl Shape<T>, Error>) -> Result<Section<T>, Error> {
     shape.and_then(|s| s.section())
 }
 fn shapes<T: Float>(rng: &mut Rng, scale: T, c: &mut Case) -> Vec<(&'static str, Section<T>)> {
@@ -256,6 +254,11 @@ fn shift_round_trip<T: Float>() {
             let dy = T::from_f64(rng.uniform(-0.1, 0.1)) * s.ry;
             let m = moments(s);
             let r = shift(m, s.area, dx, dy);
+            // Requested inverse: the current API adds the same terms for -dx, -dy.
+            let back = shift(r, s.area, -dx, -dy);
+            c.close("shift round trip ixx", back.ixx, m.ixx, m.ixx);
+            c.close("shift round trip iyy", back.iyy, m.iyy, m.iyy);
+            c.close("shift round trip ixy", back.ixy, m.ixy, s.polar);
             c.close("parallel ixx", r.ixx, m.ixx + s.area * dy * dy, r.ixx);
             c.close("parallel iyy", r.iyy, m.iyy + s.area * dx * dx, r.iyy);
             c.close(
@@ -331,6 +334,10 @@ fn torsion_laws<T: Float>() {
             c.value(Circle::new(w).and_then(|s| s.section())).polar,
             j,
         );
+        c.shape = "HollowCircle";
+        // This requested thickness rounds to w/2 in f32 and violates check_wall.
+        let t = w / T::TWO * T::from_f64(1.0 - 2.0_f64.powi(-30));
+        c.close("solid limit", c.value(torsion_hollow_circle(w, t)), j, j);
         c.shape = "Rectangle";
         let j = c.value(torsion_rectangle(w, h));
         c.close("axis symmetry", c.value(torsion_rectangle(h, w)), j, j);
@@ -341,7 +348,7 @@ fn torsion_laws<T: Float>() {
         }
     });
 }
-fn torsions<T: Float>(w: T, h: T) -> [(&'static str, Result<T, ricemath_sections::Error>); 7] {
+fn torsions<T: Float>(w: T, h: T) -> [(&'static str, Result<T, Error>); 7] {
     [
         ("Circle", torsion_circle(w)),
         (

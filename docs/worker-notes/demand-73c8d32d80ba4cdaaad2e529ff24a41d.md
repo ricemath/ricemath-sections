@@ -6,3 +6,4 @@ Requested clarification for the non-invertible positive-area shift and unreprese
 - 2026-12-01T05:17:52Z launcher: no commit for 60 s; 120 s elapsed. Files changed so far: docs/worker-notes/demand-73c8d32d80ba4cdaaad2e529ff24a41d.md.
 Added all eight property functions and both float instantiations; first focused run is compiling.
 Focused run: 14/16 pass in 0.35 s. Composite fails strict 64-epsilon tolerance for slender rectangles; investigating zero-angle rotation cancellation without changing library code.
+Clippy passes. Preserved literal requested shift inverse and f32 thickness checks as explicit reproductions; no unauthorized correction or tolerance relaxation.
