@@ -6,14 +6,8 @@ import os
 import sys
 from pathlib import Path
 
-FIELDS = (
-    (
-        "area cx cy ixx iyy ixy polar i1 i2 theta rx ry r1 r2 "
-        "c_left c_right c_bottom c_top zx_bottom zx_top zy_left zy_right zpx zpy"
-    )
-    .strip()
-    .split()
-)
+FIELDS = """area cx cy ixx iyy ixy polar i1 i2 theta rx ry r1 r2
+c_left c_right c_bottom c_top zx_bottom zx_top zy_left zy_right zpx zpy""".strip().split()
 
 
 def structure(name: str, layout: list[tuple[str, object]]) -> type[ct.Structure]:
@@ -23,8 +17,8 @@ def structure(name: str, layout: list[tuple[str, object]]) -> type[ct.Structure]
 
 STRUCTS: dict[str, type[ct.Structure]] = {}
 for suffix, scalar in (("", ct.c_double), ("_f32", ct.c_float)):
-    for row in """section: plastic:zpx, zpy,x_pna,y_pna moments:ixx,iyy,ixy
-principal:i1,i2,theta part:dx,dy,angle,weight""".replace("zpx, zpy", "zpx,zpy").split():
+    for row in """section: plastic:zpx,zpy,x_pna,y_pna moments:ixx,iyy,ixy
+principal:i1,i2,theta part:dx,dy,angle,weight""".strip().split():
         kind, names = row.split(":")
         layout = [(name, scalar) for name in (names.split(",") if names else FIELDS)]
         if kind == "part":
@@ -32,13 +26,12 @@ principal:i1,i2,theta part:dx,dy,angle,weight""".replace("zpx, zpy", "zpx,zpy").
         STRUCTS[kind + suffix] = structure(kind + suffix, layout)
 ERROR = structure(
     "error",
-    list(
-        zip(
-            ("count", "status", "name", "reason"),
-            (ct.c_uint64, ct.c_int32, ct.c_char * 28, ct.c_char * 80),
-            strict=True,
-        ),
-    ),
+    [
+        ("count", ct.c_uint64),
+        ("status", ct.c_int32),
+        ("name", ct.c_char * 28),
+        ("reason", ct.c_char * 80),
+    ],
 )
 
 # Lowercase: scalar, uint32, size; uppercase: pointers to scalar or ABI structs.
@@ -76,12 +69,10 @@ def load() -> ct.CDLL:
         names = ("section", "plastic", "part", "moments", "principal")
         types = {"d": scalar, "u": ct.c_uint32, "n": ct.c_size_t}
         types["D"] = ct.POINTER(scalar)
-        types.update(
-            {
-                code: ct.POINTER(STRUCTS[name + suffix])
-                for code, name in zip("SPAMR", names, strict=True)
-            },
-        )
+        types |= {
+            code: ct.POINTER(STRUCTS[name + suffix])
+            for code, name in zip("SPAMR", names, strict=True)
+        }
         for row in PROTOTYPES:
             name, params = row.split(":")
             function = getattr(library, "rm_sections_" + name + suffix)
