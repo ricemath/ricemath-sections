@@ -51,8 +51,9 @@ func polygonProperties[T Float](t *testing.T) {
 	r, err := Polygon(reversed)
 	rejectBasic(t, err != nil)
 	a, b := fields(r), fields(s)
+	scales := map[int]float64{5: float64(s.Polar), 8: float64(s.I1)}
 	for i := range a {
-		within(t, 16, [3]T{T(a[i].v), T(b[i].v), T(max(math.Abs(b[i].v), float64(s.Polar)))})
+		within(t, 16, [3]T{T(a[i].v), T(b[i].v), T(max(math.Abs(b[i].v), scales[i]))})
 	}
 	p, err := PolygonPlastic(v)
 	rejectBasic(t, err != nil)

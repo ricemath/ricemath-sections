@@ -8,3 +8,4 @@ Tests failed on missing Polygon and PolygonPlastic before implementation. Port n
 Focused race tests pass, including every fixture row, API coverage, both vertex orders, and zero-allocation checks. Reducing repeated code to meet the row limit; running lint and gate.
 Focused race tests still pass after refactoring. Lint passes with its own writable cache; gate continues through the repository checks.
 Gate reached Go lint, then hit a read-only staticcheck cache. Rerunning the unchanged gate with all analysis caches under /tmp.
+Lint is green after splitting the property helper. Final gate is running on formatted files; required implementations and tests total fewer than 400 lines.
