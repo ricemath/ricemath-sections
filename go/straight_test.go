@@ -6,8 +6,13 @@ import (
 	"testing"
 )
 
-func triangleOf[T Float](p []T) (Section[T], error)  { return sectionOf[T](NewTriangle(p[0], p[1], p[2])) }
-func trapezoidOf[T Float](p []T) (Section[T], error) { return sectionOf[T](NewTrapezoid(p[0], p[1], p[2])) }
+func triangleOf[T Float](p []T) (Section[T], error) {
+	return sectionOf[T](NewTriangle(p[0], p[1], p[2]))
+}
+
+func trapezoidOf[T Float](p []T) (Section[T], error) {
+	return sectionOf[T](NewTrapezoid(p[0], p[1], p[2]))
+}
 
 // regularPolygonOf converts N as the Rust cast "as u32" does: it saturates; NaN gives 0.
 func regularPolygonOf[T Float](p []T) (Section[T], error) {
@@ -51,8 +56,7 @@ func equalTrapezoidMatchesRectangle[T Float](t *testing.T, b, h T) {
 	trap, err := NewTrapezoid(b, b, h)
 	rejectBasic(t, err != nil, trap.BottomWidth() != b, trap.TopWidth() != b, trap.Height() != h)
 	s, r := must(t, trapezoidOf[T], b, b, h), must(t, rectangleOf[T], b, h)
-	within(t, 16, [3]T{s.Area, r.Area, r.Area}, [3]T{s.Ixx, r.Ixx, r.Ixx}, [3]T{s.Iyy, r.Iyy, r.Iyy},
-		[3]T{s.Zpx, r.Zpx, r.Zpx}, [3]T{s.Zpy, r.Zpy, r.Zpy})
+	within(t, 16, [3]T{s.Area, r.Area, r.Area}, [3]T{s.Ixx, r.Ixx, r.Ixx}, [3]T{s.Iyy, r.Iyy, r.Iyy}, [3]T{s.Zpx, r.Zpx, r.Zpx}, [3]T{s.Zpy, r.Zpy, r.Zpy})
 	rejectBasic(t, !s.HasZpx, !s.HasZpy)
 }
 

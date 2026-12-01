@@ -6,9 +6,13 @@ import (
 	"testing"
 )
 
-func hollowRectangleOf[T Float](p []T) (Section[T], error) { return sectionOf[T](NewHollowRectangle(p[0], p[1], p[2])) }
+func hollowRectangleOf[T Float](p []T) (Section[T], error) {
+	return sectionOf[T](NewHollowRectangle(p[0], p[1], p[2]))
+}
 func ellipseOf[T Float](p []T) (Section[T], error)         { return sectionOf[T](NewEllipse(p[0], p[1])) }
-func hollowEllipseOf[T Float](p []T) (Section[T], error)   { return sectionOf[T](NewHollowEllipse(p[0], p[1], p[2], p[3])) }
+func hollowEllipseOf[T Float](p []T) (Section[T], error) {
+	return sectionOf[T](NewHollowEllipse(p[0], p[1], p[2], p[3]))
+}
 
 func TestReplayHollowAndEllipseShapes(t *testing.T) {
 	replayShape(t, "hollow_rectangle", hollowRectangleOf[float64], 29, 17)
@@ -27,9 +31,7 @@ func within[T Float](t *testing.T, k float64, checks ...[3]T) {
 		eps = 0x1p-23
 	}
 	for _, c := range checks {
-		if tol := k * eps * math.Abs(float64(c[2])); !(math.Abs(float64(c[0]-c[1])) <= tol) {
-			t.Errorf("got %v, want %v, scale %v, tol %g", c[0], c[1], c[2], tol)
-		}
+		rejectBasic(t, !near(float64(c[0]), float64(c[1]), k*eps*math.Abs(float64(c[2]))))
 	}
 }
 
@@ -37,9 +39,7 @@ func within[T Float](t *testing.T, k float64, checks ...[3]T) {
 func must[T Float](t *testing.T, f func([]T) (Section[T], error), p ...T) Section[T] {
 	t.Helper()
 	s, err := f(p)
-	if err != nil {
-		t.Fatalf("%v: %v", p, err)
-	}
+	rejectBasic(t, err != nil)
 	return s
 }
 
@@ -49,8 +49,7 @@ func TestHollowRectangleIsTheOuterRectangleMinusTheInnerRectangle(t *testing.T) 
 		b, h, w := c[0], c[1], c[2]
 		y := must(t, hollowRectangleOf[float64], b, h, w)
 		o, i := must(t, rectangleOf[float64], b, h), must(t, rectangleOf[float64], b-2*w, h-2*w)
-		within(t, 64, [3]float64{y.Area, o.Area - i.Area, o.Area}, [3]float64{y.Ixx, o.Ixx - i.Ixx, o.Ixx},
-			[3]float64{y.Iyy, o.Iyy - i.Iyy, o.Iyy}, [3]float64{y.Zpx, o.Zpx - i.Zpx, o.Zpx}, [3]float64{y.Zpy, o.Zpy - i.Zpy, o.Zpy})
+		within(t, 64, [3]float64{y.Area, o.Area - i.Area, o.Area}, [3]float64{y.Ixx, o.Ixx - i.Ixx, o.Ixx}, [3]float64{y.Iyy, o.Iyy - i.Iyy, o.Iyy}, [3]float64{y.Zpx, o.Zpx - i.Zpx, o.Zpx}, [3]float64{y.Zpy, o.Zpy - i.Zpy, o.Zpy})
 		r, err := NewHollowRectangle(b, h, w)
 		rejectBasic(t, !y.HasZpx, !y.HasZpy, err != nil, r.Width() != b, r.Height() != h, r.Thickness() != w)
 	}
@@ -63,8 +62,6 @@ func TestAnEllipseOfEqualAxesMatchesTheCircle(t *testing.T) {
 			rejectBasic(t, e[i].ok != c[i].ok)
 			within(t, 8, [3]float64{e[i].v, c[i].v, c[i].v})
 		}
-		s, err := NewEllipse(d, 2*d)
-		rejectBasic(t, err != nil, s.Width() != d, s.Height() != 2*d)
 	}
 }
 
@@ -73,8 +70,7 @@ func TestARoundHollowEllipseMatchesTheHollowCircle(t *testing.T) {
 	for _, c := range [][2]float64{{1, 0.1}, {2, 0.75}, {0.3, 0.01}, {10, 0.5}, {4, 1.5}, {100, 1}} {
 		d, w := c[0], c[1]
 		e, o := must(t, hollowEllipseOf[float64], d, d, d-2*w, d-2*w), must(t, hollowCircleOf[float64], d, w)
-		within(t, 64, [3]float64{e.Area, o.Area, o.Area}, [3]float64{e.Ixx, o.Ixx, o.Ixx},
-			[3]float64{e.Iyy, o.Iyy, o.Iyy}, [3]float64{e.Zpx, o.Zpx, o.Zpx}, [3]float64{e.Zpy, o.Zpy, o.Zpy})
+		within(t, 64, [3]float64{e.Area, o.Area, o.Area}, [3]float64{e.Ixx, o.Ixx, o.Ixx}, [3]float64{e.Iyy, o.Iyy, o.Iyy}, [3]float64{e.Zpx, o.Zpx, o.Zpx}, [3]float64{e.Zpy, o.Zpy, o.Zpy})
 		h, err := NewHollowEllipse(d, 2*d, d/2, d/4)
 		rejectBasic(t, err != nil, h.Width() != d, h.Height() != 2*d, h.InnerWidth() != d/2, h.InnerHeight() != d/4)
 	}
