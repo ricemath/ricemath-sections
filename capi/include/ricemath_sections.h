@@ -1,0 +1,158 @@
+/*
+ * Status: 0 ok, 1 invalid_input, 2 too_few_vertices, 3 zero_area,
+ * 4 out_of_range, 5 null_pointer, 6 panic, 7 unknown_error.
+ * A calculation returning status 0 writes *out; another status leaves it unchanged.
+ * A null input or output pointer returns 5, even when count is zero.
+ * Non-null pointers must be aligned and valid for the call. Outputs must be
+ * writable, disjoint from input arrays, and have no concurrent access.
+ * xy and segments hold count pairs (2 * count values); parts holds count structs.
+ * xy pairs are (x, y); segments pairs are (length, thickness).
+ * zpx and zpy are NaN where the crate has no closed form.
+ * Use one length unit: area is unit^2, moduli unit^3, moments and torsion unit^4.
+ * Angles are in radians. This interface provides geometry only.
+ * rm_sections_last_error copies the calling thread's last calculation record
+ * without changing it; no error state is shared between threads. Success clears
+ * the record. Invalid input fills name and reason, too few vertices fills count,
+ * and out of range fills name. Other fields are zero. Text is zero-terminated,
+ * truncated to 27 bytes for name and 79 bytes for reason.
+ * Status-name and version queries do not change the error record.
+ * Returned strings are static and must not be freed.
+ */
+#ifndef RICEMATH_SECTIONS_H
+#define RICEMATH_SECTIONS_H
+#include <stddef.h>
+#include <stdint.h>
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+#define RM_SECTIONS_OK 0
+#define RM_SECTIONS_INVALID_INPUT 1
+#define RM_SECTIONS_TOO_FEW_VERTICES 2
+#define RM_SECTIONS_ZERO_AREA 3
+#define RM_SECTIONS_OUT_OF_RANGE 4
+#define RM_SECTIONS_NULL_POINTER 5
+#define RM_SECTIONS_PANIC 6
+#define RM_SECTIONS_UNKNOWN_ERROR 7
+
+#define RM_SECTIONS_SHAPE_RECTANGLE 0
+#define RM_SECTIONS_SHAPE_CIRCLE 1
+#define RM_SECTIONS_SHAPE_HOLLOW_CIRCLE 2
+#define RM_SECTIONS_SHAPE_HOLLOW_RECTANGLE 3
+#define RM_SECTIONS_SHAPE_ELLIPSE 4
+#define RM_SECTIONS_SHAPE_HOLLOW_ELLIPSE 5
+#define RM_SECTIONS_SHAPE_TRIANGLE 6
+#define RM_SECTIONS_SHAPE_TRAPEZOID 7
+#define RM_SECTIONS_SHAPE_REGULAR_POLYGON 8
+#define RM_SECTIONS_SHAPE_CIRCULAR_SECTOR 9
+#define RM_SECTIONS_SHAPE_CIRCULAR_SEGMENT 10
+#define RM_SECTIONS_SHAPE_SEMICIRCLE 11
+#define RM_SECTIONS_SHAPE_I_SHAPE 12
+#define RM_SECTIONS_SHAPE_I_SHAPE_SYMMETRIC 13
+#define RM_SECTIONS_SHAPE_CHANNEL 14
+#define RM_SECTIONS_SHAPE_TEE 15
+#define RM_SECTIONS_SHAPE_ANGLE 16
+#define RM_SECTIONS_SHAPE_ANGLE_EQUAL 17
+#define RM_SECTIONS_SHAPE_Z_SHAPE 18
+
+typedef struct rm_sections_error { uint64_t count; int32_t status; char name[28]; char reason[80]; } rm_sections_error;
+typedef struct rm_sections_section {
+    double area, cx, cy, ixx, iyy, ixy, polar, i1, i2, theta, rx, ry, r1, r2;
+    double c_left, c_right, c_bottom, c_top, zx_bottom, zx_top, zy_left, zy_right, zpx, zpy;
+} rm_sections_section;
+typedef struct rm_sections_section_f32 {
+    float area, cx, cy, ixx, iyy, ixy, polar, i1, i2, theta, rx, ry, r1, r2;
+    float c_left, c_right, c_bottom, c_top, zx_bottom, zx_top, zy_left, zy_right, zpx, zpy;
+} rm_sections_section_f32;
+typedef struct rm_sections_plastic { double zpx, zpy, x_pna, y_pna; } rm_sections_plastic;
+typedef struct rm_sections_plastic_f32 { float zpx, zpy, x_pna, y_pna; } rm_sections_plastic_f32;
+/* params uses the corresponding shape function's argument order; unused slots are ignored. */
+typedef struct rm_sections_part { uint32_t shape; double params[6]; double dx, dy, angle, weight; } rm_sections_part;
+typedef struct rm_sections_part_f32 { uint32_t shape; float params[6]; float dx, dy, angle, weight; } rm_sections_part_f32;
+typedef struct rm_sections_moments { double ixx, iyy, ixy; } rm_sections_moments;
+typedef struct rm_sections_moments_f32 { float ixx, iyy, ixy; } rm_sections_moments_f32;
+/* Use struct tags: the principal functions share these names in C. */
+struct rm_sections_principal { double i1, i2, theta; };
+struct rm_sections_principal_f32 { float i1, i2, theta; };
+
+/* Shapes. */
+int32_t rm_sections_rectangle(double width, double height, rm_sections_section *out);
+int32_t rm_sections_rectangle_f32(float width, float height, rm_sections_section_f32 *out);
+int32_t rm_sections_circle(double diameter, rm_sections_section *out);
+int32_t rm_sections_circle_f32(float diameter, rm_sections_section_f32 *out);
+int32_t rm_sections_hollow_circle(double diameter, double thickness, rm_sections_section *out);
+int32_t rm_sections_hollow_circle_f32(float diameter, float thickness, rm_sections_section_f32 *out);
+int32_t rm_sections_hollow_rectangle(double width, double height, double thickness, rm_sections_section *out);
+int32_t rm_sections_hollow_rectangle_f32(float width, float height, float thickness, rm_sections_section_f32 *out);
+int32_t rm_sections_ellipse(double width, double height, rm_sections_section *out);
+int32_t rm_sections_ellipse_f32(float width, float height, rm_sections_section_f32 *out);
+int32_t rm_sections_hollow_ellipse(double width, double height, double inner_width, double inner_height, rm_sections_section *out);
+int32_t rm_sections_hollow_ellipse_f32(float width, float height, float inner_width, float inner_height, rm_sections_section_f32 *out);
+int32_t rm_sections_triangle(double base, double height, double apex_offset, rm_sections_section *out);
+int32_t rm_sections_triangle_f32(float base, float height, float apex_offset, rm_sections_section_f32 *out);
+int32_t rm_sections_trapezoid(double bottom_width, double top_width, double height, rm_sections_section *out);
+int32_t rm_sections_trapezoid_f32(float bottom_width, float top_width, float height, rm_sections_section_f32 *out);
+int32_t rm_sections_regular_polygon(uint32_t sides, double circumradius, rm_sections_section *out);
+int32_t rm_sections_regular_polygon_f32(uint32_t sides, float circumradius, rm_sections_section_f32 *out);
+int32_t rm_sections_circular_sector(double radius, double half_angle, rm_sections_section *out);
+int32_t rm_sections_circular_sector_f32(float radius, float half_angle, rm_sections_section_f32 *out);
+int32_t rm_sections_circular_segment(double radius, double half_angle, rm_sections_section *out);
+int32_t rm_sections_circular_segment_f32(float radius, float half_angle, rm_sections_section_f32 *out);
+int32_t rm_sections_semicircle(double diameter, rm_sections_section *out);
+int32_t rm_sections_semicircle_f32(float diameter, rm_sections_section_f32 *out);
+int32_t rm_sections_i_shape(double depth, double top_width, double top_thickness, double bottom_width, double bottom_thickness, double web_thickness, rm_sections_section *out);
+int32_t rm_sections_i_shape_f32(float depth, float top_width, float top_thickness, float bottom_width, float bottom_thickness, float web_thickness, rm_sections_section_f32 *out);
+int32_t rm_sections_i_shape_symmetric(double depth, double flange_width, double flange_thickness, double web_thickness, rm_sections_section *out);
+int32_t rm_sections_i_shape_symmetric_f32(float depth, float flange_width, float flange_thickness, float web_thickness, rm_sections_section_f32 *out);
+int32_t rm_sections_channel(double depth, double flange_width, double flange_thickness, double web_thickness, rm_sections_section *out);
+int32_t rm_sections_channel_f32(float depth, float flange_width, float flange_thickness, float web_thickness, rm_sections_section_f32 *out);
+int32_t rm_sections_tee(double depth, double flange_width, double flange_thickness, double web_thickness, rm_sections_section *out);
+int32_t rm_sections_tee_f32(float depth, float flange_width, float flange_thickness, float web_thickness, rm_sections_section_f32 *out);
+int32_t rm_sections_angle(double leg_x, double leg_y, double thickness, rm_sections_section *out);
+int32_t rm_sections_angle_f32(float leg_x, float leg_y, float thickness, rm_sections_section_f32 *out);
+int32_t rm_sections_angle_equal(double leg, double thickness, rm_sections_section *out);
+int32_t rm_sections_angle_equal_f32(float leg, float thickness, rm_sections_section_f32 *out);
+int32_t rm_sections_z_shape(double depth, double flange_width, double flange_thickness, double web_thickness, rm_sections_section *out);
+int32_t rm_sections_z_shape_f32(float depth, float flange_width, float flange_thickness, float web_thickness, rm_sections_section_f32 *out);
+/* Polygon and plastic. */
+int32_t rm_sections_polygon(const double *xy, size_t count, rm_sections_section *out);
+int32_t rm_sections_polygon_plastic(const double *xy, size_t count, rm_sections_plastic *out);
+/* Composite. */
+int32_t rm_sections_composite(const rm_sections_part *parts, size_t count, rm_sections_section *out);
+/* Polygon and plastic (f32). */
+int32_t rm_sections_polygon_f32(const float *xy, size_t count, rm_sections_section_f32 *out);
+int32_t rm_sections_polygon_plastic_f32(const float *xy, size_t count, rm_sections_plastic_f32 *out);
+/* Composite (f32). */
+int32_t rm_sections_composite_f32(const rm_sections_part_f32 *parts, size_t count, rm_sections_section_f32 *out);
+/* Torsion. */
+int32_t rm_sections_torsion_circle(double diameter, double *out);
+int32_t rm_sections_torsion_circle_f32(float diameter, float *out);
+int32_t rm_sections_torsion_hollow_circle(double diameter, double thickness, double *out);
+int32_t rm_sections_torsion_hollow_circle_f32(float diameter, float thickness, float *out);
+int32_t rm_sections_torsion_ellipse(double width, double height, double *out);
+int32_t rm_sections_torsion_ellipse_f32(float width, float height, float *out);
+int32_t rm_sections_torsion_equilateral_triangle(double side, double *out);
+int32_t rm_sections_torsion_equilateral_triangle_f32(float side, float *out);
+int32_t rm_sections_torsion_rectangle(double width, double height, double *out);
+int32_t rm_sections_torsion_rectangle_f32(float width, float height, float *out);
+int32_t rm_sections_torsion_thin_wall_closed(double enclosed_area, const double *segments, size_t count, double *out);
+int32_t rm_sections_torsion_thin_wall_open_approx(const double *segments, size_t count, double *out);
+int32_t rm_sections_torsion_thin_wall_closed_f32(float enclosed_area, const float *segments, size_t count, float *out);
+int32_t rm_sections_torsion_thin_wall_open_approx_f32(const float *segments, size_t count, float *out);
+/* Transform. */
+int32_t rm_sections_shift(double ixx, double iyy, double ixy, double area, double dx, double dy, rm_sections_moments *out);
+int32_t rm_sections_rotate(double ixx, double iyy, double ixy, double angle, rm_sections_moments *out);
+int32_t rm_sections_principal(double ixx, double iyy, double ixy, struct rm_sections_principal *out);
+int32_t rm_sections_shift_f32(float ixx, float iyy, float ixy, float area, float dx, float dy, rm_sections_moments_f32 *out);
+int32_t rm_sections_rotate_f32(float ixx, float iyy, float ixy, float angle, rm_sections_moments_f32 *out);
+int32_t rm_sections_principal_f32(float ixx, float iyy, float ixy, struct rm_sections_principal_f32 *out);
+/* Status and version. */
+int32_t rm_sections_last_error(rm_sections_error *out);
+const char *rm_sections_status_name(int32_t status);
+const char *rm_sections_version(void);
+
+#ifdef __cplusplus
+}
+#endif
+#endif
