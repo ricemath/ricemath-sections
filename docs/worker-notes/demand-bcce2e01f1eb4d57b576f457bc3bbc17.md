@@ -14,3 +14,4 @@ The first gate run passed WebAssembly checks, then stopped because the sandbox c
 Rerun the unchanged gate with GOCACHE under /tmp; this is a process environment override, with no repository configuration change.
 Go build and vet passed with GOCACHE redirected; staticcheck then hit its separate read-only default cache.
 Rerun with writable XDG, staticcheck, and golangci-lint caches as well; no source changes are needed.
+- 2026-12-01T18:22:20Z launcher: no commit for 60 s; 390 s elapsed. Files changed so far: docs/worker-notes/demand-bcce2e01f1eb4d57b576f457bc3bbc17.md, src/hollow_box_ellipse.rs, src/i_shape.rs, src/plastic.rs, src/polygon.rs, src/segment.rs.
