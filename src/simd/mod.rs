@@ -55,7 +55,11 @@ pub(crate) fn enabled() -> bool {
 
 /// Name of the selected lane kernel.
 pub(crate) fn kernel_name() -> &'static str {
-    if enabled() { "x86-64-v3 avx2" } else { "scalar" }
+    if enabled() {
+        "x86-64-v3 avx2"
+    } else {
+        "scalar"
+    }
 }
 
 macro_rules! entry {

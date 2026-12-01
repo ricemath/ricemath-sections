@@ -58,7 +58,10 @@ mod rects;
 mod section;
 #[cfg_attr(
     target_arch = "x86_64",
-    expect(unsafe_code, reason = "SIMD kernels: std::arch intrinsics, scalar kernels are the reference")
+    expect(
+        unsafe_code,
+        reason = "SIMD kernels: std::arch intrinsics, scalar kernels are the reference"
+    )
 )]
 mod simd;
 

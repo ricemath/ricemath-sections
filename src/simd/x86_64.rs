@@ -45,7 +45,10 @@ macro_rules! kernels {
             let full = lanes.len() - lanes.len() % $w;
             let (head, tail) = lanes.split_at_mut(full);
             for (k, chunk) in head.chunks_exact_mut($w).enumerate() {
-                let r = v.map(|s| s.get(k * $w..k * $w + $w).and_then(|c| <&[$t; $w]>::try_from(c).ok()));
+                let r = v.map(|s| {
+                    s.get(k * $w..k * $w + $w)
+                        .and_then(|c| <&[$t; $w]>::try_from(c).ok())
+                });
                 let [Some(ox), Some(oy), Some(x), Some(y), Some(nx), Some(ny)] = r else {
                     continue;
                 };
@@ -60,13 +63,26 @@ macro_rules! kernels {
                 upd(a, cr);
                 upd(sx, $mul(cr, $add(x0, x1)));
                 upd(sy, $mul(cr, $add(y0, y1)));
-                upd(sxx, $mul(cr, $add($add($mul(y0, y0), $mul(y0, y1)), $mul(y1, y1))));
-                upd(syy, $mul(cr, $add($add($mul(x0, x0), $mul(x0, x1)), $mul(x1, x1))));
-                let t = $add($add($mul(x0, y1), $mul($mul(two, x0), y0)), $mul($mul(two, x1), y1));
+                upd(
+                    sxx,
+                    $mul(cr, $add($add($mul(y0, y0), $mul(y0, y1)), $mul(y1, y1))),
+                );
+                upd(
+                    syy,
+                    $mul(cr, $add($add($mul(x0, x0), $mul(x0, x1)), $mul(x1, x1))),
+                );
+                let t = $add(
+                    $add($mul(x0, y1), $mul($mul(two, x0), y0)),
+                    $mul($mul(two, x1), y1),
+                );
                 upd(sxy, $mul(cr, $add(t, $mul(x1, y0))));
                 let pick = |p: &mut [$t; $w], c: $v, lt: bool| {
                     let old = ld(p);
-                    let mask = if lt { $cmp::<arch::_CMP_LT_OQ>(c, old) } else { $cmp::<arch::_CMP_GT_OQ>(c, old) };
+                    let mask = if lt {
+                        $cmp::<arch::_CMP_LT_OQ>(c, old)
+                    } else {
+                        $cmp::<arch::_CMP_GT_OQ>(c, old)
+                    };
                     st($blend(old, c, mask), p);
                 };
                 pick(x_min, x0, true);
@@ -132,22 +148,55 @@ macro_rules! kernels {
                 }
             }
             let [a, x, y, xx, yy, px, py] = out.map(|o| o.split_at_mut(full).1);
-            let (b, h) = (bh.0.get(full..).unwrap_or(&[]), bh.1.get(full..).unwrap_or(&[]));
+            let (b, h) = (
+                bh.0.get(full..).unwrap_or(&[]),
+                bh.1.get(full..).unwrap_or(&[]),
+            );
             rectangle_terms((b, h), a, x, y, xx, yy, px, py);
         }
     };
 }
 mod f64k {
     use super::{arch, rectangle_terms, scalar_edge, scalar_scale};
-    kernels!(f64, 4, arch::__m256d, edge_f64, scale_f64, rect_f64, arch::_mm256_loadu_pd, arch::_mm256_storeu_pd,
-        arch::_mm256_set1_pd, arch::_mm256_add_pd, arch::_mm256_sub_pd, arch::_mm256_mul_pd, arch::_mm256_div_pd,
-        arch::_mm256_cmp_pd, arch::_mm256_blendv_pd, arch::_mm256_xor_pd);
+    kernels!(
+        f64,
+        4,
+        arch::__m256d,
+        edge_f64,
+        scale_f64,
+        rect_f64,
+        arch::_mm256_loadu_pd,
+        arch::_mm256_storeu_pd,
+        arch::_mm256_set1_pd,
+        arch::_mm256_add_pd,
+        arch::_mm256_sub_pd,
+        arch::_mm256_mul_pd,
+        arch::_mm256_div_pd,
+        arch::_mm256_cmp_pd,
+        arch::_mm256_blendv_pd,
+        arch::_mm256_xor_pd
+    );
 }
 mod f32k {
     use super::{arch, rectangle_terms, scalar_edge, scalar_scale};
-    kernels!(f32, 8, arch::__m256, edge_f32, scale_f32, rect_f32, arch::_mm256_loadu_ps, arch::_mm256_storeu_ps,
-        arch::_mm256_set1_ps, arch::_mm256_add_ps, arch::_mm256_sub_ps, arch::_mm256_mul_ps, arch::_mm256_div_ps,
-        arch::_mm256_cmp_ps, arch::_mm256_blendv_ps, arch::_mm256_xor_ps);
+    kernels!(
+        f32,
+        8,
+        arch::__m256,
+        edge_f32,
+        scale_f32,
+        rect_f32,
+        arch::_mm256_loadu_ps,
+        arch::_mm256_storeu_ps,
+        arch::_mm256_set1_ps,
+        arch::_mm256_add_ps,
+        arch::_mm256_sub_ps,
+        arch::_mm256_mul_ps,
+        arch::_mm256_div_ps,
+        arch::_mm256_cmp_ps,
+        arch::_mm256_blendv_ps,
+        arch::_mm256_xor_ps
+    );
 }
 pub(in crate::simd) use f32k::{edge_f32, rect_f32, scale_f32};
 pub(in crate::simd) use f64k::{edge_f64, rect_f64, scale_f64};
@@ -166,7 +215,17 @@ mod tests {
     }
     fn val<T: Float>(s: &mut u64) -> T {
         let r = next(s);
-        let special = [0.0, -0.0, 1e-310, -1e-310, f64::MAX, -f64::MAX, f64::MAX / 4.0, 1.0, -1.0];
+        let special = [
+            0.0,
+            -0.0,
+            1e-310,
+            -1e-310,
+            f64::MAX,
+            -f64::MAX,
+            f64::MAX / 4.0,
+            1.0,
+            -1.0,
+        ];
         let scale = [1.0, 1e3, 1e-3, 1e30][usize::try_from(r >> 62).unwrap_or(0)];
         if r % 7 == 0 {
             let i = usize::try_from((r >> 8) % 9).unwrap_or(0);
@@ -179,7 +238,9 @@ mod tests {
         (a.is_nan() && b.is_nan()) || a.to_f64().to_bits() == b.to_f64().to_bits()
     }
     fn same<T: Float>(a: &[[T; 10]], b: &[[T; 10]]) -> bool {
-        a.iter().zip(b).all(|(x, y)| x.iter().zip(y).all(|(&p, &q)| eq(p, q)))
+        a.iter()
+            .zip(b)
+            .all(|(x, y)| x.iter().zip(y).all(|(&p, &q)| eq(p, q)))
     }
     macro_rules! compare {
         ($t:ty, $edge:ident, $scale:ident, $rect:ident, $name:ident) => {
@@ -192,7 +253,9 @@ mod tests {
                 let mut s = 0x9E37_79B9_7F4A_7C15_u64;
                 for round in 0..6000 {
                     let n = round % 17 + 1;
-                    let v: Vec<Vec<$t>> = (0..6).map(|_| (0..n).map(|_| val(&mut s)).collect()).collect();
+                    let v: Vec<Vec<$t>> = (0..6)
+                        .map(|_| (0..n).map(|_| val(&mut s)).collect())
+                        .collect();
                     let lanes: Vec<[$t; 10]> =
                         (0..n).map(|_| [(); 10].map(|()| val(&mut s))).collect();
                     let (mut fast, mut slow) = (lanes.clone(), lanes);
@@ -214,7 +277,10 @@ mod tests {
                     let [p, q, r2, s2, t2, u, w] = b.each_mut().map(Vec::as_mut_slice);
                     rectangle_terms((r(0), r(1)), p, q, r2, s2, t2, u, w);
                     let flat = |m: &[Vec<$t>]| m.iter().flatten().copied().collect::<Vec<$t>>();
-                    assert!(flat(&a).iter().zip(flat(&b)).all(|(&x, y)| eq(x, y)), "rect n={n}");
+                    assert!(
+                        flat(&a).iter().zip(flat(&b)).all(|(&x, y)| eq(x, y)),
+                        "rect n={n}"
+                    );
                 }
             }
         };

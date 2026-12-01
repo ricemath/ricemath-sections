@@ -60,12 +60,20 @@ fn dispatch_matches_scalar_functions() {
 fn odd<T: Float>() {
     for n in 1..=17_u32 {
         let w: Vec<T> = (1..=n).map(|i| T::from_f64(f64::from(i) * 0.75)).collect();
-        let h: Vec<T> = (1..=n).map(|i| T::from_f64(f64::from(i % 5) + 0.5)).collect();
+        let h: Vec<T> = (1..=n)
+            .map(|i| T::from_f64(f64::from(i % 5) + 0.5))
+            .collect();
         let lanes: Vec<_> = w
             .iter()
             .zip(&h)
             .map(|(&a, &b)| {
-                vec![[T::ZERO, T::ZERO], [a, T::ZERO], [a, b], [T::ZERO, b], [T::ZERO, b * T::HALF]]
+                vec![
+                    [T::ZERO, T::ZERO],
+                    [a, T::ZERO],
+                    [a, b],
+                    [T::ZERO, b],
+                    [T::ZERO, b * T::HALF],
+                ]
             })
             .collect();
         polygons(&lanes);
