@@ -6,7 +6,9 @@ func channelOf[T Float](p []T) (Section[T], error) {
 	return sectionOf[T](NewChannel(p[0], p[1], p[2], p[3]))
 }
 
-func teeOf[T Float](p []T) (Section[T], error) { return sectionOf[T](NewTee(p[0], p[1], p[2], p[3])) }
+func teeOf[T Float](p []T) (Section[T], error) {
+	return sectionOf[T](NewTee(p[0], p[1], p[2], p[3]))
+}
 
 func TestReplayChannelAndTee(t *testing.T) {
 	replayShape(t, "channel", channelOf[float64], 30, 20)
