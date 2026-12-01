@@ -4,46 +4,25 @@ import "math"
 
 // TorsionCircle gives the St. Venant constant of a circle of full diameter.
 func TorsionCircle[T Float](diameter T) (T, error) {
-	if err := checkLength("diameter", diameter); err != nil {
-		return 0, err
-	}
-	return positive("j", piOf[T]()/32*(diameter*diameter)*(diameter*diameter))
+	return torsionChecked(piOf[T]()/32*(diameter*diameter)*(diameter*diameter), checkLength("diameter", diameter))
 }
 
 // TorsionHollowCircle gives the constant of a circular tube using a factored form.
 func TorsionHollowCircle[T Float](diameter, thickness T) (T, error) {
-	if err := checkLength("diameter", diameter); err != nil {
-		return 0, err
-	}
-	if err := checkLength("thickness", thickness); err != nil {
-		return 0, err
-	}
-	if err := checkWall("thickness", thickness, diameter); err != nil {
-		return 0, err
-	}
 	di := diameter - 2*thickness
-	return positive("j", piOf[T]()/8*thickness*(diameter-thickness)*(T(diameter*diameter)+T(di*di)))
+	return torsionChecked(piOf[T]()/8*thickness*(diameter-thickness)*(T(diameter*diameter)+T(di*di)), checkLength("diameter", diameter), checkLength("thickness", thickness), checkWall("thickness", thickness, diameter))
 }
 
 // TorsionEllipse gives the constant of an ellipse with full width and height.
 func TorsionEllipse[T Float](width, height T) (T, error) {
-	if err := checkLength("width", width); err != nil {
-		return 0, err
-	}
-	if err := checkLength("height", height); err != nil {
-		return 0, err
-	}
 	a, b := width/2, height/2
 	t := a * b
-	return positive("j", piOf[T]()*t*(t*t/(T(a*a)+T(b*b))))
+	return torsionChecked(piOf[T]()*t*(t*t/(T(a*a)+T(b*b))), checkLength("width", width), checkLength("height", height))
 }
 
 // TorsionEquilateralTriangle gives the constant of an equilateral triangle.
 func TorsionEquilateralTriangle[T Float](side T) (T, error) {
-	if err := checkLength("side", side); err != nil {
-		return 0, err
-	}
-	return positive("j", sqrt(T(3))*(side*side)*(side*side)/80)
+	return torsionChecked(sqrt(T(3))*(side*side)*(side*side)/80, checkLength("side", side))
 }
 
 // TorsionRectangle evaluates the exact series using its exponentially decaying tail.
@@ -76,29 +55,20 @@ func TorsionRectangle[T Float](width, height T) (T, error) {
 
 // TorsionThinWallClosed applies the closed-wall formula to [length, thickness] segments.
 func TorsionThinWallClosed[T Float](enclosedArea T, segments [][2]T) (T, error) {
-	if err := checkLength("enclosed_area", enclosedArea); err != nil {
-		return 0, err
-	}
-	if err := checkSegments(segments); err != nil {
-		return 0, err
-	}
 	var sum T
 	for _, s := range segments {
 		sum += s[0] / s[1]
 	}
-	return positive("j", 4*enclosedArea*enclosedArea/sum)
+	return torsionChecked(4*enclosedArea*enclosedArea/sum, checkLength("enclosed_area", enclosedArea), checkSegments(segments))
 }
 
 // TorsionThinWallOpenApprox sums length*thickness^3/3 for thin open walls.
 func TorsionThinWallOpenApprox[T Float](segments [][2]T) (T, error) {
-	if err := checkSegments(segments); err != nil {
-		return 0, err
-	}
 	var sum T
 	for _, s := range segments {
 		sum += T(s[0] * s[1] * s[1] * s[1])
 	}
-	return positive("j", sum/3)
+	return torsionChecked(sum/3, checkSegments(segments))
 }
 
 func checkSegments[T Float](segments [][2]T) error {
@@ -113,4 +83,14 @@ func checkSegments[T Float](segments [][2]T) error {
 		}
 	}
 	return nil
+}
+
+// torsionChecked preserves input error precedence before checking the computed constant.
+func torsionChecked[T Float](j T, checks ...error) (T, error) {
+	for _, err := range checks {
+		if err != nil {
+			return 0, err
+		}
+	}
+	return positive("j", j)
 }
