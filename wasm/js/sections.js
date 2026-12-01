@@ -37,7 +37,7 @@ const sectionFields = [
   "zx_bottom", "zx_top", "zy_left", "zy_right", "zpx", "zpy",
 ];
 const objectOf = (fields, values) => Object.fromEntries(fields.map((key, i) => [key, values[i]]));
-const sectionOf = (values) => Object.freeze(objectOf(sectionFields, values.map(
+const sectionOf = (values) => Object.freeze(objectOf(sectionFields, Array.from(values,
   (value, i) => i >= 22 && Number.isNaN(value) ? null : value,
 )));
 const momentsOf = (values) => objectOf(["ixx", "iyy", "ixy"], values);
