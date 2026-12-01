@@ -10,7 +10,10 @@
 //!
 //! Source: textbook closed forms; no source text was read (`read: none`).
 
-#![expect(clippy::must_use_candidate, reason = "lint standard v1 baseline: refactory clears it")]
+#![expect(
+    clippy::must_use_candidate,
+    reason = "lint standard v1 baseline: refactory clears it"
+)]
 
 use crate::float::Float;
 use crate::input::{Error, check_finite};
