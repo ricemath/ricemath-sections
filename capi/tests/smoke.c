@@ -33,7 +33,7 @@ static void JOIN(smoke, suffix)(void) { \
     JOIN(rm_sections_section, suffix) s, marker; \
     JOIN(rm_sections_plastic, suffix) p; \
     JOIN(rm_sections_moments, suffix) m; \
-    JOIN(rm_sections_principal, suffix) axes; \
+    struct JOIN(rm_sections_principal, suffix) axes; \
     JOIN(rm_sections_part, suffix) part = {RM_SECTIONS_SHAPE_RECTANGLE, {2, 1}, 4, 0, 0, 1}; \
     const T xy[] = {0, 0, 4, 0, 4, 6, 0, 6}; \
     const T plastic_xy[] = {0, 0, 2, 0, 2, 4, 0, 4}; \
