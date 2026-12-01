@@ -191,7 +191,7 @@ pub fn rectangle_batch<T: Float>(
 }
 /// Reports the lane kernel selected for this build.
 /// ```
-/// assert!(["scalar", "x86-64-v3 avx2"].contains(&ricemath_sections::batch::batch_kernel()));
+/// assert!(["scalar", "x86-64-v3 avx2", "aarch64 neon"].contains(&ricemath_sections::batch::batch_kernel()));
 /// ```
 #[must_use]
 pub fn batch_kernel() -> &'static str {
