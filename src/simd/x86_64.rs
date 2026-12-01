@@ -4,16 +4,26 @@ use super::{scalar_edge, scalar_scale};
 use crate::batch::kernel::rectangle_terms;
 use core::arch::x86_64 as arch;
 
-/// Lets a macro metavariable path take a const-generic predicate.
-macro_rules! path {
-    ($p:path) => {
-        $p
-    };
+#[target_feature(enable = "avx2")]
+fn lt_pd(a: arch::__m256d, b: arch::__m256d) -> arch::__m256d {
+    arch::_mm256_cmp_pd::<{ arch::_CMP_LT_OQ }>(a, b)
+}
+#[target_feature(enable = "avx2")]
+fn gt_pd(a: arch::__m256d, b: arch::__m256d) -> arch::__m256d {
+    arch::_mm256_cmp_pd::<{ arch::_CMP_GT_OQ }>(a, b)
+}
+#[target_feature(enable = "avx2")]
+fn lt_ps(a: arch::__m256, b: arch::__m256) -> arch::__m256 {
+    arch::_mm256_cmp_ps::<{ arch::_CMP_LT_OQ }>(a, b)
+}
+#[target_feature(enable = "avx2")]
+fn gt_ps(a: arch::__m256, b: arch::__m256) -> arch::__m256 {
+    arch::_mm256_cmp_ps::<{ arch::_CMP_GT_OQ }>(a, b)
 }
 
 macro_rules! kernels {
     ($t:ty, $w:literal, $v:ty, $edge:ident, $scale:ident, $rect:ident, $loadu:path, $storeu:path,
-     $set1:path, $add:path, $sub:path, $mul:path, $div:path, $cmp:path, $blend:path,
+     $set1:path, $add:path, $sub:path, $mul:path, $div:path, $lt:path, $gt:path, $blend:path,
      $xor:path) => {
         #[target_feature(enable = "avx2")]
         fn ld(a: &[$t; $w]) -> $v {
@@ -85,11 +95,7 @@ macro_rules! kernels {
                 upd(sxy, $mul(cr, $add(t, $mul(x1, y0))));
                 let pick = |p: &mut [$t; $w], c: $v, lt: bool| {
                     let old = ld(p);
-                    let mask = if lt {
-                        path!($cmp)::<{ arch::_CMP_LT_OQ }>(c, old)
-                    } else {
-                        path!($cmp)::<{ arch::_CMP_GT_OQ }>(c, old)
-                    };
+                    let mask = if lt { $lt(c, old) } else { $gt(c, old) };
                     st($blend(old, c, mask), p);
                 };
                 pick(x_min, x0, true);
@@ -113,7 +119,7 @@ macro_rules! kernels {
                 for ((dst, row), d) in r.iter_mut().zip(&s).zip([2.0, 6.0, 6.0, 12.0, 12.0, 24.0]) {
                     *dst = $div(ld(row), $set1(d));
                 }
-                let mask = path!($cmp)::<{ arch::_CMP_LT_OQ }>(r[0], $set1(0.0));
+                let mask = $lt(r[0], $set1(0.0));
                 for (dst, row) in r.iter_mut().zip(s.iter_mut()) {
                     *dst = $blend(*dst, $xor(*dst, $set1(-0.0)), mask);
                     st(*dst, row);
@@ -179,7 +185,8 @@ mod f64k {
         arch::_mm256_sub_pd,
         arch::_mm256_mul_pd,
         arch::_mm256_div_pd,
-        arch::_mm256_cmp_pd,
+        super::lt_pd,
+        super::gt_pd,
         arch::_mm256_blendv_pd,
         arch::_mm256_xor_pd
     );
@@ -200,7 +207,8 @@ mod f32k {
         arch::_mm256_sub_ps,
         arch::_mm256_mul_ps,
         arch::_mm256_div_ps,
-        arch::_mm256_cmp_ps,
+        super::lt_ps,
+        super::gt_ps,
         arch::_mm256_blendv_ps,
         arch::_mm256_xor_ps
     );
