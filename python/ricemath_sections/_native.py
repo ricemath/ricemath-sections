@@ -10,11 +10,6 @@ FIELDS = """area cx cy ixx iyy ixy polar i1 i2 theta rx ry r1 r2
 c_left c_right c_bottom c_top zx_bottom zx_top zy_left zy_right zpx zpy""".strip().split()
 
 
-def structure(name: str, layout: list[tuple[str, object]]) -> type[ct.Structure]:
-    """Create a ctypes structure in header field order."""
-    return type("rm_sections_" + name, (ct.Structure,), {"_fields_": layout})
-
-
 STRUCTS: dict[str, type[ct.Structure]] = {}
 for suffix, scalar in (("", ct.c_double), ("_f32", ct.c_float)):
     for row in """section: plastic:zpx,zpy,x_pna,y_pna moments:ixx,iyy,ixy
@@ -23,16 +18,15 @@ principal:i1,i2,theta part:dx,dy,angle,weight""".strip().split():
         layout = [(name, scalar) for name in (names.split(",") if names else FIELDS)]
         if kind == "part":
             layout = [("shape", ct.c_uint32), ("params", scalar * 6), *layout]
-        STRUCTS[kind + suffix] = structure(kind + suffix, layout)
-ERROR = structure(
-    "error",
-    [
-        ("count", ct.c_uint64),
-        ("status", ct.c_int32),
-        ("name", ct.c_char * 28),
-        ("reason", ct.c_char * 80),
-    ],
-)
+        key = kind + suffix
+        STRUCTS[key] = type("rm_sections_" + key, (ct.Structure,), {"_fields_": layout})
+error_fields = [
+    ("count", ct.c_uint64),
+    ("status", ct.c_int32),
+    ("name", ct.c_char * 28),
+    ("reason", ct.c_char * 80),
+]
+ERROR = type("rm_sections_error", (ct.Structure,), {"_fields_": error_fields})
 
 # Lowercase: scalar, uint32, size; uppercase: pointers to scalar or ABI structs.
 PROTOTYPES = """rectangle:ddS circle:dS hollow_circle:ddS hollow_rectangle:dddS ellipse:ddS

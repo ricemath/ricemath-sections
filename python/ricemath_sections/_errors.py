@@ -10,11 +10,11 @@ class SectionsError(Exception):
     """A failed native calculation with its status and diagnostic fields."""
 
     def __init__(self, status: int, record: ct.Structure) -> None:
-        self.status = status
-        self.status_name = LIB.rm_sections_status_name(status).decode()
-        self.name = record.name.decode()
-        self.reason = record.reason.decode()
-        self.count = record.count
+        self.status: int = status
+        self.status_name: str = LIB.rm_sections_status_name(status).decode()
+        self.name: str = record.name.decode()
+        self.reason: str = record.reason.decode()
+        self.count: int = record.count
         super().__init__(f"{self.status_name}: {self.name} {self.reason}".strip())
 
 
