@@ -1,3 +1,0 @@
-SECTIONS-GO-5: fix staticcheck QF1001 in go/angle_z_test.go; gate green
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
