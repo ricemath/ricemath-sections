@@ -6,8 +6,13 @@ import (
 	"testing"
 )
 
-func triangleOf[T Float](p []T) (Section[T], error)  { return sectionOf[T](NewTriangle(p[0], p[1], p[2])) }
-func trapezoidOf[T Float](p []T) (Section[T], error) { return sectionOf[T](NewTrapezoid(p[0], p[1], p[2])) }
+func triangleOf[T Float](p []T) (Section[T], error) {
+	return sectionOf[T](NewTriangle(p[0], p[1], p[2]))
+}
+
+func trapezoidOf[T Float](p []T) (Section[T], error) {
+	return sectionOf[T](NewTrapezoid(p[0], p[1], p[2]))
+}
 
 // regularPolygonOf converts N as the Rust cast "as u32" does: it saturates; NaN gives 0.
 func regularPolygonOf[T Float](p []T) (Section[T], error) {
