@@ -6,3 +6,4 @@ The revised harness is 288 lines; the quick benchmark and document test pass, an
 Total task additions are below 400 lines, including notes; formatting, host tests, no_std checks, and aarch64 clippy pass. Gate platform checks continue.
 The gate is still running existing aarch64 tests under QEMU with no failures reported; waiting for its required final result.
 All Rust, aarch64, C, and Wasm checks passed; Go staticcheck hit a read-only cache. Rerunning the gate with XDG_CACHE_HOME in /tmp.
+The gate rerun passes host checks and has reached QEMU again; only the temporary cache environment differs.
