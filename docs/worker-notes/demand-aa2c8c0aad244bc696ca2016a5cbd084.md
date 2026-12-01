@@ -15,3 +15,4 @@ Go build/vet passed, but staticcheck used its separate read-only default cache. 
 Third gate run uses writable caches for all tools. Host checks passed again and emulated AArch64 tests are in progress; existing source lint baseline remains outside this task.
 - 2026-12-01T19:10:24Z launcher: no commit for 60 s; 511 s elapsed. Files changed so far: README.md, docs/guide/index.md, docs/worker-notes/demand-aa2c8c0aad244bc696ca2016a5cbd084.md, tests/doc_examples.rs.
 Writable caches resolved the environment failures: staticcheck and golangci-lint passed with zero issues. Go race tests and remaining cross builds are running.
+Go race tests and benchmarks passed. Cross builds are still running with a cold writable cache; no additional code or documentation changes are needed.
