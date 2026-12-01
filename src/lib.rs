@@ -59,6 +59,7 @@ mod section;
 
 pub mod angle_z;
 pub mod basic;
+pub mod batch;
 pub mod channel_tee;
 pub mod circular;
 pub mod composite;
