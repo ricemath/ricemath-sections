@@ -49,6 +49,7 @@
 //! assert!((s.zx_top - s.ixx / 50.0).abs() < 1e-9);
 //! # Ok::<(), ricemath_sections::Error>(())
 //! ```
+#![forbid(unsafe_code)]
 #![cfg_attr(not(feature = "std"), no_std)]
 
 mod float;
