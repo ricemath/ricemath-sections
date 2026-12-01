@@ -76,9 +76,24 @@ impl<T: Float> Triangle<T> {
         })
     }
 
-    dim!(base: T, "The base (along x, before the frame move).");
-    dim!(height: T, "The height (along y).");
-    dim!(apex_offset: T, "The x coordinate of the apex, before the frame move.");
+    dim!(base: T, "The base (along x, before the frame move).
+# Examples
+```
+let shape = ricemath_sections::Triangle::new(4.0_f64, 3.0, 1.0).expect(\"valid dimensions\");
+assert_eq!(shape.base(), 4.0);
+```");
+    dim!(height: T, "The height (along y).
+# Examples
+```
+let shape = ricemath_sections::Triangle::new(4.0_f64, 3.0, 1.0).expect(\"valid dimensions\");
+assert_eq!(shape.height(), 3.0);
+```");
+    dim!(apex_offset: T, "The x coordinate of the apex, before the frame move.
+# Examples
+```
+let shape = ricemath_sections::Triangle::new(4.0_f64, 3.0, 1.0).expect(\"valid dimensions\");
+assert_eq!(shape.apex_offset(), 1.0);
+```");
 }
 
 impl<T: Float> Shape<T> for Triangle<T> {
@@ -169,9 +184,24 @@ impl<T: Float> Trapezoid<T> {
         })
     }
 
-    dim!(bottom_width: T, "The bottom width (along x).");
-    dim!(top_width: T, "The top width (along x).");
-    dim!(height: T, "The height (along y).");
+    dim!(bottom_width: T, "The bottom width (along x).
+# Examples
+```
+let shape = ricemath_sections::Trapezoid::new(4.0_f64, 2.0, 3.0).expect(\"valid dimensions\");
+assert_eq!(shape.bottom_width(), 4.0);
+```");
+    dim!(top_width: T, "The top width (along x).
+# Examples
+```
+let shape = ricemath_sections::Trapezoid::new(4.0_f64, 2.0, 3.0).expect(\"valid dimensions\");
+assert_eq!(shape.top_width(), 2.0);
+```");
+    dim!(height: T, "The height (along y).
+# Examples
+```
+let shape = ricemath_sections::Trapezoid::new(4.0_f64, 2.0, 3.0).expect(\"valid dimensions\");
+assert_eq!(shape.height(), 3.0);
+```");
 }
 
 impl<T: Float> Shape<T> for Trapezoid<T> {
@@ -271,8 +301,18 @@ impl<T: Float> RegularPolygon<T> {
         })
     }
 
-    dim!(sides: u32, "The number of sides (at least 3).");
-    dim!(circumradius: T, "The circumradius.");
+    dim!(sides: u32, "The number of sides (at least 3).
+# Examples
+```
+let shape = ricemath_sections::RegularPolygon::new(6, 2.0_f64).expect(\"valid dimensions\");
+assert_eq!(shape.sides(), 6);
+```");
+    dim!(circumradius: T, "The circumradius.
+# Examples
+```
+let shape = ricemath_sections::RegularPolygon::new(6, 2.0_f64).expect(\"valid dimensions\");
+assert_eq!(shape.circumradius(), 2.0);
+```");
 }
 
 impl<T: Float> Shape<T> for RegularPolygon<T> {
