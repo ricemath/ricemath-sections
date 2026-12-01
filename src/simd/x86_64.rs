@@ -75,9 +75,7 @@ macro_rules! kernels {
                 pick(y_max, y0, false);
                 unrows(chunk, &s);
             }
-            let n = full;
-            let cut = |i: &[$t]| i.get(n..).unwrap_or(&[]);
-            let [ox, oy, x, y, nx, ny] = v.map(cut);
+            let [ox, oy, x, y, nx, ny] = v.map(|s| s.get(full..).unwrap_or(&[]));
             scalar_edge([ox, oy, x, y, nx, ny], tail);
         }
         /// # Safety
