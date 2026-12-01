@@ -56,5 +56,5 @@ Property checks belong to route P and are not additional measured rows.
 
 | item | type | rows | error rows | largest error / tolerance |
 | --- | --- | --- | --- | --- |
-| composite | f64 | 22 | 9 | 1.087e-1 |
-| composite | f32 | 22 | 11 | 1.049e-1 |
+| composite | f64 | 22 | 9 | 9.038e-2 |
+| composite | f32 | 22 | 11 | 7.480e-2 |
