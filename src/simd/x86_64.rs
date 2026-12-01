@@ -153,3 +153,73 @@ mod f32k {
 }
 pub(super) use f32k::{edge_f32, rect_f32, scale_f32};
 pub(super) use f64k::{edge_f64, rect_f64, scale_f64};
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::Float;
+
+    fn next(s: &mut u64) -> u64 {
+        *s ^= *s << 13;
+        *s ^= *s >> 7;
+        *s ^= *s << 17;
+        *s
+    }
+    fn val<T: Float>(s: &mut u64) -> T {
+        let r = next(s);
+        let special = [0.0, -0.0, 1e-310, -1e-310, f64::MAX, -f64::MAX, f64::MAX / 4.0, 1.0, -1.0];
+        let scale = [1.0, 1e3, 1e-3, 1e30][usize::try_from(r >> 62).unwrap_or(0)];
+        if r % 7 == 0 {
+            let i = usize::try_from((r >> 8) % 9).unwrap_or(0);
+            return T::from_f64(special.get(i).copied().unwrap_or(0.0));
+        }
+        let unit = f64::from(u32::try_from(r >> 32).unwrap_or(0)) / 4_294_967_296.0;
+        T::from_f64((unit - 0.5) * scale)
+    }
+    fn eq<T: Float>(a: T, b: T) -> bool {
+        (a.is_nan() && b.is_nan()) || a.to_f64().to_bits() == b.to_f64().to_bits()
+    }
+    fn same<T: Float>(a: &[[T; 10]], b: &[[T; 10]]) -> bool {
+        a.iter().zip(b).all(|(x, y)| x.iter().zip(y).all(|(&p, &q)| eq(p, q)))
+    }
+    macro_rules! compare {
+        ($t:ty, $edge:ident, $scale:ident, $rect:ident, $name:ident) => {
+            #[test]
+            fn $name() {
+                if !std::is_x86_feature_detected!("avx2") {
+                    println!("SKIPPED: no avx2");
+                    return;
+                }
+                let mut s = 0x9E37_79B9_7F4A_7C15_u64;
+                for round in 0..6000 {
+                    let n = round % 17 + 1;
+                    let v: Vec<Vec<$t>> = (0..6).map(|_| (0..n).map(|_| val(&mut s)).collect()).collect();
+                    let lanes: Vec<[$t; 10]> =
+                        (0..n).map(|_| [(); 10].map(|()| val(&mut s))).collect();
+                    let (mut fast, mut slow) = (lanes.clone(), lanes);
+                    let r = |i: usize| v.get(i).map_or(&[][..], Vec::as_slice);
+                    let all = [r(0), r(1), r(2), r(3), r(4), r(5)];
+                    // SAFETY: AVX2 was detected above; all inputs have `n` elements.
+                    unsafe { $edge(all, &mut fast) };
+                    scalar_edge(all, &mut slow);
+                    assert!(same(&fast, &slow), "edge n={n}");
+                    // SAFETY: AVX2 was detected above.
+                    unsafe { $scale(&mut fast) };
+                    scalar_scale(&mut slow);
+                    assert!(same(&fast, &slow), "scale n={n}");
+                    let mut a: Vec<Vec<$t>> = (0..7).map(|_| vec![<$t>::ZERO; n]).collect();
+                    let mut b = a.clone();
+                    let [p, q, r2, s2, t2, u, w] = a.each_mut().map(Vec::as_mut_slice);
+                    // SAFETY: AVX2 was detected above; all slices have `n` elements.
+                    unsafe { $rect((r(0), r(1)), [p, q, r2, s2, t2, u, w]) };
+                    let [p, q, r2, s2, t2, u, w] = b.each_mut().map(Vec::as_mut_slice);
+                    rectangle_terms((r(0), r(1)), p, q, r2, s2, t2, u, w);
+                    let flat = |m: &[Vec<$t>]| m.iter().flatten().copied().collect::<Vec<$t>>();
+                    assert!(flat(&a).iter().zip(flat(&b)).all(|(&x, y)| eq(x, y)), "rect n={n}");
+                }
+            }
+        };
+    }
+    compare!(f64, edge_f64, scale_f64, rect_f64, avx2_matches_scalar_f64);
+    compare!(f32, edge_f32, scale_f32, rect_f32, avx2_matches_scalar_f32);
+}
