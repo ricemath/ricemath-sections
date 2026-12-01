@@ -3,3 +3,4 @@ Read the project plan and APIs; preserve library code and fixtures.
 Verify focused tests, mutation sensitivity, runtime, and the declared gate.
 Read plan, fixture tolerance rules, and shape/transform/torsion APIs; CodeGraph has no indexed symbols.
 Requested clarification for the non-invertible positive-area shift and unrepresentable f32 limit; implementing independent laws now.
+- 2026-12-01T05:17:52Z launcher: no commit for 60 s; 120 s elapsed. Files changed so far: docs/worker-notes/demand-73c8d32d80ba4cdaaad2e529ff24a41d.md.
