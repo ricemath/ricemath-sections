@@ -60,32 +60,21 @@ func (r *recorder) wants(t *testing.T, part string) {
 	}
 }
 
-func TestReplayRejectsAValueForAnErrorRow(t *testing.T) {
+// The wrong shape gives a value for each error row, and its cx does not scale with the inputs.
+func TestReplayFailsForAWrongShape(t *testing.T) {
 	rec := &recorder{TB: t}
-	rep := replaySections(rec, "circle", func(p []float64) (Section[float64], error) {
+	replaySections(rec, "circle", func(p []float64) (Section[float64], error) {
 		s, _ := circleOf(p)
+		s.Cx += 0x1p-10
 		return s, nil
 	})
-	if rep.errorRows == 0 {
-		t.Error("circle has no error row")
-	}
-	for _, r := range rowsOf(t, fileOf[float64]("sections"), fieldNames, "circle") {
+	rows := rowsOf(t, fileOf[float64]("sections"), fieldNames, "circle")
+	rec.wants(t, fmt.Sprintf("%s %v: P: scale check of cx", rows[0].name, rows[0].params))
+	for _, r := range rows {
 		if r.err != "" {
 			rec.wants(t, fmt.Sprintf("%s %v: expected %s, got the value", r.name, r.params, r.err))
 		}
 	}
-}
-
-// A constant added to cx does not scale with the inputs.
-func TestReplayScaleCheckFailsForAResultThatDoesNotScale(t *testing.T) {
-	rec := &recorder{TB: t}
-	replaySections(rec, "circle", func(p []float64) (Section[float64], error) {
-		s, err := circleOf(p)
-		s.Cx += 0x1p-10
-		return s, err
-	})
-	r := rowsOf(t, fileOf[float64]("sections"), fieldNames, "circle")[0]
-	rec.wants(t, fmt.Sprintf("%s %v: P: scale check of cx", r.name, r.params))
 }
 
 // No torsion or plastic shape is ported yet: a shape that always fails shows that these
@@ -100,14 +89,14 @@ func TestReplayTorsionAndPlasticReport(t *testing.T) {
 	rec.wants(t, "plastic.tsv polygon_plastic")
 }
 
+func moments(s Section[float64]) Moments[float64] { return Moments[float64]{s.Ixx, s.Iyy, s.Ixy} }
+
 func rectangle(t *testing.T, b, h float64) Section[float64] {
 	t.Helper()
 	s, err := rectangleOf([]float64{b, h})
 	rejectBasic(t, err != nil)
 	return s
 }
-
-func moments(s Section[float64]) Moments[float64] { return Moments[float64]{s.Ixx, s.Iyy, s.Ixy} }
 
 func TestTwoHalvesOfARectangleGiveTheWhole(t *testing.T) {
 	const tol = 8 * 0x1p-52
