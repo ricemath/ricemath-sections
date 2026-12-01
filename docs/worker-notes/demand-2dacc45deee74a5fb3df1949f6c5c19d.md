@@ -10,3 +10,4 @@ Workspace tests and doctests passed, including the new report check in 0.00 s; v
 no_std tests, rustdoc, microcontroller build and forced-scalar batch tests passed. Gate reached aarch64 all-target clippy (including the harness).
 aarch64 clippy and no_std build passed; QEMU tests are still running with no failure reported. Waiting for the gate to finish without changing implementation or measurements.
 Gate passed aarch64 QEMU, C and WebAssembly checks, then staticcheck failed writing its cache outside the writable checkout. Rerunning with XDG_CACHE_HOME under /tmp; no repository fix is needed.
+Cache-adjusted gate again passed host checks and reached QEMU tests; waiting for completion. The measured report and all implementation files remain unchanged.
