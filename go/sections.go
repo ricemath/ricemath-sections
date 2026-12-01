@@ -38,8 +38,7 @@ type Moments[T Float] struct{ Ixx, Iyy, Ixy T }
 type Principal[T Float] struct{ I1, I2, Theta T }
 
 // Shift moves centroidal moments to parallel axes through a point from which the centroid is
-// at (dx, dy).
-// Here and below, T(x*y) forbids a fused multiply-add: same results on every architecture.
+// at (dx, dy). Here and below, T(x*y) forbids a fused multiply-add: same results everywhere.
 func Shift[T Float](m Moments[T], area, dx, dy T) Moments[T] {
 	return Moments[T]{
 		Ixx: m.Ixx + T(area*dy*dy),
