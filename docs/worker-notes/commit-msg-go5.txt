@@ -1,6 +1,0 @@
-Go library part 5: CircularSector, Semicircle, CircularSegment, Angle, ZShape
-
-Ports src/circular.rs, src/segment.rs and src/angle_z.rs to go/ with the fixture replays.
-Not compiled or run in this session (go test was refused), so no largest ratios yet.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
