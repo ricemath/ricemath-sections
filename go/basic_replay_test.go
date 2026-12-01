@@ -15,9 +15,11 @@ func sectionOf[T Float, S Shape[T]](s S, err error) (Section[T], error) {
 	return s.Section()
 }
 
-func rectangleOf[T Float](p []T) (Section[T], error)    { return sectionOf[T](NewRectangle(p[0], p[1])) }
-func circleOf[T Float](p []T) (Section[T], error)       { return sectionOf[T](NewCircle(p[0])) }
-func hollowCircleOf[T Float](p []T) (Section[T], error) { return sectionOf[T](NewHollowCircle(p[0], p[1])) }
+func rectangleOf[T Float](p []T) (Section[T], error) { return sectionOf[T](NewRectangle(p[0], p[1])) }
+func circleOf[T Float](p []T) (Section[T], error)    { return sectionOf[T](NewCircle(p[0])) }
+func hollowCircleOf[T Float](p []T) (Section[T], error) {
+	return sectionOf[T](NewHollowCircle(p[0], p[1]))
+}
 
 func replayShape[T Float](t *testing.T, item string, f func([]T) (Section[T], error), rows, errorRows int) {
 	t.Run(fileOf[T](item), func(t *testing.T) {
