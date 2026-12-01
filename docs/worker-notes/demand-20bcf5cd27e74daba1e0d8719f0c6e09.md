@@ -2,3 +2,5 @@ I will document the 18 public functions in src/angle_z.rs and src/basic.rs.
 I will use the repository specs and implementation for ranges, errors, and examples.
 I will preserve signatures and behavior, then run doctests, rustdoc, and the project gate.
 - 2026-12-01T16:40:55Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-20bcf5cd27e74daba1e0d8719f0c6e09.md.
+Read the rules, five shape specs, implementation, and gate; confirmed all 18 functions lack required sections. Next add short constructor and accessor docs using root type imports.
+Added Usage, Errors where fallible, Examples, and See also for all 18 functions. Checking doctests and confirming only rustdoc changed in the two modules.

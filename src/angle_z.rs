@@ -22,17 +22,32 @@ pub struct Angle<T> {
 impl<T: Float> Angle<T> {
     /// Creates an angle with checked leg lengths and uniform thickness.
     ///
+    /// # Usage
+    ///
+    /// Use for an L section with possibly unequal legs; use [`Self::equal`] for equal legs.
+    /// All inputs are finite, positive lengths in one unit, with `thickness` less
+    /// than both `leg_x` and `leg_y`. Leg lengths include the shared corner; do not
+    /// subtract the thickness from either leg before calling.
+    ///
     /// # Errors
-    /// Returns [`Error::InvalidInput`] for a nonfinite or nonpositive dimension,
-    /// checked in parameter order, then for thickness not less than either leg.
+    ///
+    /// [`Error::InvalidInput`] for a nonfinite or nonpositive dimension, checked
+    /// in parameter order, then for `thickness >= leg_x` or `thickness >= leg_y`
+    /// (named `"thickness"`).
+    ///
+    /// # Examples
     ///
     /// ```
-    /// use ricemath_sections::{angle_z::Angle, Shape};
+    /// use ricemath_sections::{Angle, Shape};
     /// let s = Angle::new(4.0_f64, 3.0, 1.0)?.section()?;
     /// assert_eq!(s.area, 6.0);
     /// assert!(s.ixy < 0.0);
     /// # Ok::<(), ricemath_sections::Error>(())
     /// ```
+    ///
+    /// # See also
+    ///
+    /// [`Self::equal`] constructs equal legs; [`Shape::section`] computes section properties.
     pub fn new(leg_x: T, leg_y: T, thickness: T) -> Result<Self, Error> {
         check_length("leg_x", leg_x)?;
         check_length("leg_y", leg_y)?;
@@ -48,16 +63,30 @@ impl<T: Float> Angle<T> {
 
     /// Creates an angle with equal legs in the same frame as [`Self::new`].
     ///
+    /// # Usage
+    ///
+    /// Use for equal horizontal and vertical legs; use [`Self::new`] for unequal legs.
+    /// `leg` and `thickness` are finite, positive lengths in one unit, with
+    /// `thickness < leg`. The leg includes the shared corner; zero thickness
+    /// and thickness equal to the leg are invalid.
+    ///
     /// # Errors
-    /// Returns [`Error::InvalidInput`] for nonfinite or nonpositive `leg`, then
-    /// `thickness`, or for thickness not less than the leg.
+    ///
+    /// [`Error::InvalidInput`] for nonfinite or nonpositive `leg`, then
+    /// `thickness`, or for `thickness >= leg` (named `"thickness"`).
+    ///
+    /// # Examples
     ///
     /// ```
-    /// use ricemath_sections::{angle_z::Angle, Shape};
+    /// use ricemath_sections::{Angle, Shape};
     /// let s = Angle::equal(3.0_f64, 1.0)?.section()?;
     /// assert_eq!(s.area, 5.0);
     /// # Ok::<(), ricemath_sections::Error>(())
     /// ```
+    ///
+    /// # See also
+    ///
+    /// [`Self::new`] accepts independent leg lengths; [`Shape::section`] computes section properties.
     pub fn equal(leg: T, thickness: T) -> Result<Self, Error> {
         check_length("leg", leg)?;
         check_length("thickness", thickness)?;
@@ -70,14 +99,68 @@ impl<T: Float> Angle<T> {
     }
 
     /// The horizontal leg length.
+    ///
+    /// # Usage
+    ///
+    /// Read the full x extent, including the corner, in the input length unit.
+    /// The result is finite and positive, and exceeds [`Self::thickness`].
+    /// Use [`Self::leg_y`] for the vertical leg; do not treat this as the clear length.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_sections::Angle;
+    /// let shape = Angle::new(4.0_f64, 3.0, 1.0).unwrap();
+    /// assert_eq!(shape.leg_x(), 4.0);
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// [`Self::leg_y`] reads the vertical leg; [`Self::thickness`] reads the shared thickness.
     pub fn leg_x(&self) -> T {
         self.leg_x
     }
     /// The vertical leg length.
+    ///
+    /// # Usage
+    ///
+    /// Read the full y extent, including the corner, in the input length unit.
+    /// The result is finite and positive, and exceeds [`Self::thickness`].
+    /// Use [`Self::leg_x`] for the horizontal leg; do not subtract the corner twice.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_sections::Angle;
+    /// let shape = Angle::new(4.0_f64, 3.0, 1.0).unwrap();
+    /// assert_eq!(shape.leg_y(), 3.0);
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// [`Self::leg_x`] reads the horizontal leg; [`Self::thickness`] reads the shared thickness.
     pub fn leg_y(&self) -> T {
         self.leg_y
     }
     /// The uniform thickness of both legs.
+    ///
+    /// # Usage
+    ///
+    /// Read the leg thickness in the input length unit. It is finite, positive,
+    /// and less than both leg lengths. Use [`Self::leg_x`] or [`Self::leg_y`]
+    /// for overall extents; thickness is not a clear leg length.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_sections::Angle;
+    /// let shape = Angle::new(4.0_f64, 3.0, 1.0).unwrap();
+    /// assert_eq!(shape.thickness(), 1.0);
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// [`Self::leg_x`] reads the horizontal extent; [`Self::leg_y`] reads the vertical extent.
     pub fn thickness(&self) -> T {
         self.thickness
     }
@@ -121,18 +204,34 @@ pub struct ZShape<T> {
 impl<T: Float> ZShape<T> {
     /// Creates a Z section with equal flanges and checked dimensions.
     ///
+    /// # Usage
+    ///
+    /// Use for a Z section with the bottom flange left and top flange right.
+    /// All inputs are finite, positive lengths in one unit; `flange_thickness`
+    /// is less than `depth / 2`, and `web_thickness` is less than `flange_width`.
+    /// Depth includes both flanges, and flange width includes the web; do not
+    /// pass clear dimensions. Use [`crate::Channel::new`] for flanges on the same side.
+    ///
     /// # Errors
-    /// Returns [`Error::InvalidInput`] for a nonfinite or nonpositive dimension
-    /// in parameter order, then for flange thickness not less than half the
-    /// depth, then for web thickness not less than flange width.
+    ///
+    /// [`Error::InvalidInput`] for a nonfinite or nonpositive dimension in
+    /// parameter order, then for `flange_thickness >= depth / 2` (named
+    /// `"flange_thickness"`), then for `web_thickness >= flange_width` (named
+    /// `"web_thickness"`).
+    ///
+    /// # Examples
     ///
     /// ```
-    /// use ricemath_sections::{angle_z::ZShape, Shape};
+    /// use ricemath_sections::{ZShape, Shape};
     /// let s = ZShape::new(6.0_f64, 3.0, 1.0, 0.5)?.section()?;
     /// assert_eq!(s.area, 8.0);
     /// assert_eq!(s.cy, 3.0);
     /// # Ok::<(), ricemath_sections::Error>(())
     /// ```
+    ///
+    /// # See also
+    ///
+    /// [`crate::Channel::new`] constructs a channel; [`Shape::section`] computes section properties.
     pub fn new(
         depth: T,
         flange_width: T,
@@ -154,18 +253,90 @@ impl<T: Float> ZShape<T> {
     }
 
     /// The total depth along y.
+    ///
+    /// # Usage
+    ///
+    /// Read the overall y extent in the input length unit. It is finite, positive,
+    /// and greater than twice [`Self::flange_thickness`]. Use that accessor for
+    /// flange thickness; this depth includes both flanges, not just the clear web.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_sections::ZShape;
+    /// let shape = ZShape::new(6.0_f64, 3.0, 1.0, 0.5).unwrap();
+    /// assert_eq!(shape.depth(), 6.0);
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// [`Self::flange_thickness`] reads flange thickness; [`Self::flange_width`] reads flange width.
     pub fn depth(&self) -> T {
         self.depth
     }
     /// The width of each flange along x, including the web thickness.
+    ///
+    /// # Usage
+    ///
+    /// Read one flange width in the input length unit. It is finite, positive,
+    /// and greater than [`Self::web_thickness`]. This includes the web; it is
+    /// not the overall x extent of the Z section. Use [`Self::depth`] for the y extent.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_sections::ZShape;
+    /// let shape = ZShape::new(6.0_f64, 3.0, 1.0, 0.5).unwrap();
+    /// assert_eq!(shape.flange_width(), 3.0);
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// [`Self::web_thickness`] reads web thickness; [`Self::depth`] reads total depth.
     pub fn flange_width(&self) -> T {
         self.flange_width
     }
     /// The thickness of each flange along y.
+    ///
+    /// # Usage
+    ///
+    /// Read one flange thickness in the input length unit. It is finite,
+    /// positive, and less than half [`Self::depth`]. Do not confuse it with
+    /// [`Self::web_thickness`], which is measured along x.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_sections::ZShape;
+    /// let shape = ZShape::new(6.0_f64, 3.0, 1.0, 0.5).unwrap();
+    /// assert_eq!(shape.flange_thickness(), 1.0);
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// [`Self::web_thickness`] reads web thickness; [`Self::depth`] reads total depth.
     pub fn flange_thickness(&self) -> T {
         self.flange_thickness
     }
     /// The web thickness along x.
+    ///
+    /// # Usage
+    ///
+    /// Read the web thickness in the input length unit. It is finite, positive,
+    /// and less than [`Self::flange_width`]. Do not confuse it with
+    /// [`Self::flange_thickness`], which is measured along y.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_sections::ZShape;
+    /// let shape = ZShape::new(6.0_f64, 3.0, 1.0, 0.5).unwrap();
+    /// assert_eq!(shape.web_thickness(), 0.5);
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// [`Self::flange_thickness`] reads flange thickness; [`Self::flange_width`] reads flange width.
     pub fn web_thickness(&self) -> T {
         self.web_thickness
     }

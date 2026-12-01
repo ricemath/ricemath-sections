@@ -21,21 +21,33 @@ pub struct Rectangle<T> {
 impl<T: Float> Rectangle<T> {
     /// A rectangle with checked dimensions.
     ///
+    /// # Usage
+    ///
+    /// Use for a solid rectangle aligned with x and y; use
+    /// [`crate::HollowRectangle::new`] for a rectangular tube. `width` and `height`
+    /// are finite, positive lengths in one unit. Width is along x and height
+    /// along y; swapping them exchanges the corresponding second moments.
+    /// Zero dimensions do not represent a valid section.
+    ///
     /// # Errors
     ///
     /// [`Error::InvalidInput`] (name `"width"` or `"height"`) when a dimension is NaN,
-    /// infinite or not greater than 0.
+    /// infinite or not greater than 0. Width is checked before height.
     ///
-    /// # Example
+    /// # Examples
     ///
     /// ```
     /// use ricemath_sections::{Rectangle, Shape};
     /// let s = Rectangle::new(2.0_f64, 6.0)?.section()?;
     /// assert_eq!(s.area, 12.0);
-    /// assert_eq!(s.ixx, 36.0); // b h^3 / 12
-    /// assert_eq!(s.zpx, Some(18.0)); // b h^2 / 4
+    /// assert_eq!(s.ixx, 36.0);
+    /// assert_eq!(s.zpx, Some(18.0));
     /// # Ok::<(), ricemath_sections::Error>(())
     /// ```
+    ///
+    /// # See also
+    ///
+    /// [`crate::HollowRectangle::new`] constructs a tube; [`Shape::section`] computes section properties.
     pub fn new(width: T, height: T) -> Result<Self, Error> {
         check_length("width", width)?;
         check_length("height", height)?;
@@ -43,11 +55,45 @@ impl<T: Float> Rectangle<T> {
     }
 
     /// The width (along x).
+    ///
+    /// # Usage
+    ///
+    /// Read the x extent in the input length unit. The result is finite and
+    /// positive. Use [`Self::height`] for the y extent; this is a length, not area.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_sections::Rectangle;
+    /// let shape = Rectangle::new(2.0_f64, 6.0).unwrap();
+    /// assert_eq!(shape.width(), 2.0);
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// [`Self::height`] reads the y extent; [`Shape::section`] computes area and moments.
     pub fn width(&self) -> T {
         self.width
     }
 
     /// The height (along y).
+    ///
+    /// # Usage
+    ///
+    /// Read the y extent in the input length unit. The result is finite and
+    /// positive. Use [`Self::width`] for the x extent; do not interchange the axes.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_sections::Rectangle;
+    /// let shape = Rectangle::new(2.0_f64, 6.0).unwrap();
+    /// assert_eq!(shape.height(), 6.0);
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// [`Self::width`] reads the x extent; [`Shape::section`] computes area and moments.
     pub fn height(&self) -> T {
         self.height
     }
@@ -88,26 +134,54 @@ pub struct Circle<T> {
 impl<T: Float> Circle<T> {
     /// A circle with a checked diameter.
     ///
+    /// # Usage
+    ///
+    /// Use for a solid circular section; use [`HollowCircle::new`] for a pipe.
+    /// `diameter` is a finite, positive length in your chosen unit. Pass the
+    /// full diameter, not the radius; zero diameter is invalid.
+    ///
     /// # Errors
     ///
-    /// [`Error::InvalidInput`] (name `"diameter"`) when the diameter is NaN, infinite or not
-    /// greater than 0.
+    /// [`Error::InvalidInput`] (name `"diameter"`) when the diameter is NaN,
+    /// infinite or not greater than 0.
     ///
-    /// # Example
+    /// # Examples
     ///
     /// ```
     /// use ricemath_sections::{Circle, Shape};
     /// let s = Circle::new(2.0_f64)?.section()?;
-    /// assert!((s.area - core::f64::consts::PI).abs() < 1e-15);
-    /// assert_eq!(s.zpx, Some(8.0 / 6.0)); // d^3 / 6
+    /// assert_eq!(s.cx, 1.0);
+    /// assert_eq!(s.zpx, Some(8.0 / 6.0));
     /// # Ok::<(), ricemath_sections::Error>(())
     /// ```
+    ///
+    /// # See also
+    ///
+    /// [`HollowCircle::new`] constructs a pipe; [`Shape::section`] computes section properties.
     pub fn new(diameter: T) -> Result<Self, Error> {
         check_length("diameter", diameter)?;
         Ok(Self { diameter })
     }
 
     /// The diameter.
+    ///
+    /// # Usage
+    ///
+    /// Read the full circle diameter in the input length unit. The result is
+    /// finite and positive. It is not the radius; use [`Shape::section`] for area
+    /// and moments rather than treating this length as a section property.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_sections::Circle;
+    /// let shape = Circle::new(2.0_f64).unwrap();
+    /// assert_eq!(shape.diameter(), 2.0);
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// [`Self::new`] checks a diameter; [`HollowCircle::diameter`] reads a pipe outer diameter.
     pub fn diameter(&self) -> T {
         self.diameter
     }
@@ -151,20 +225,35 @@ pub struct HollowCircle<T> {
 impl<T: Float> HollowCircle<T> {
     /// A pipe with checked dimensions.
     ///
+    /// # Usage
+    ///
+    /// Use for a circular tube; use [`Circle::new`] for a solid circle.
+    /// `diameter` is the outer diameter and `thickness` the radial wall thickness,
+    /// both finite, positive lengths in one unit, with `thickness < diameter / 2`.
+    /// Do not pass an inner diameter or a radius. Zero wall thickness and a wall
+    /// reaching the centre are invalid.
+    ///
     /// # Errors
     ///
-    /// [`Error::InvalidInput`] (name `"diameter"` or `"thickness"`) when a dimension is NaN,
-    /// infinite or not greater than 0, or when the thickness is not less than half of the
-    /// diameter.
+    /// [`Error::InvalidInput`] (name `"diameter"` or `"thickness"`) when a dimension
+    /// is NaN, infinite or not greater than 0, checked in parameter order; also
+    /// when `thickness >= diameter / 2` (named `"thickness"`).
     ///
-    /// # Example
+    /// # Examples
     ///
     /// ```
     /// use ricemath_sections::{HollowCircle, Shape};
-    /// let s = HollowCircle::new(1.0_f64, 0.1)?.section()?;
-    /// assert!((s.area - core::f64::consts::PI * 0.09).abs() < 1e-15);
+    /// let pipe = HollowCircle::new(1.0_f64, 0.1)?;
+    /// assert_eq!(pipe.diameter(), 1.0);
+    /// let s = pipe.section()?;
+    /// assert_eq!(s.cx, 0.5);
+    /// assert_eq!(s.ixx, s.iyy);
     /// # Ok::<(), ricemath_sections::Error>(())
     /// ```
+    ///
+    /// # See also
+    ///
+    /// [`Circle::new`] constructs a solid circle; [`Shape::section`] computes section properties.
     pub fn new(diameter: T, thickness: T) -> Result<Self, Error> {
         check_length("diameter", diameter)?;
         check_length("thickness", thickness)?;
@@ -176,11 +265,47 @@ impl<T: Float> HollowCircle<T> {
     }
 
     /// The outer diameter.
+    ///
+    /// # Usage
+    ///
+    /// Read the full outer diameter in the input length unit. It is finite,
+    /// positive, and greater than twice [`Self::thickness`]. This is neither
+    /// the inner diameter nor the radius; use [`Self::thickness`] for the wall.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_sections::HollowCircle;
+    /// let shape = HollowCircle::new(1.0_f64, 0.1).unwrap();
+    /// assert_eq!(shape.diameter(), 1.0);
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// [`Self::thickness`] reads radial wall thickness; [`Circle::diameter`] reads a solid diameter.
     pub fn diameter(&self) -> T {
         self.diameter
     }
 
     /// The wall thickness.
+    ///
+    /// # Usage
+    ///
+    /// Read the radial wall thickness in the input length unit. It is finite,
+    /// positive, and less than half [`Self::diameter`]. The wall occurs on both
+    /// sides of a diameter; do not mistake this for the diameter difference.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_sections::HollowCircle;
+    /// let shape = HollowCircle::new(1.0_f64, 0.1).unwrap();
+    /// assert_eq!(shape.thickness(), 0.1);
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// [`Self::diameter`] reads the outer diameter; [`Self::new`] checks the wall dimensions.
     pub fn thickness(&self) -> T {
         self.thickness
     }
