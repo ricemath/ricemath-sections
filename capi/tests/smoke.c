@@ -16,10 +16,8 @@ static int unchanged(const void *object, const unsigned char *marker, size_t siz
     return memcmp(object, marker, size) == 0;
 }
 #define FIELD(label, field) CHECK(label " " #field, isfinite(s->field));
-#define SECTION(suffix, label, px, py, call) do { \
-    CHECK(label " " #call, (call) == RM_SECTIONS_OK); \
-    JOIN(check_fields, suffix)(&s, px, py); \
-} while (0)
+#define SECTION(suffix, label, px, py, call) \
+    JOIN(check_section, suffix)(label " " #call, (call), &s, px, py)
 #define SCALAR(label, call) do { \
     CHECK(label " " #call, (call) == RM_SECTIONS_OK); \
     CHECK(label " torsion finite", isfinite(j)); \
@@ -38,6 +36,11 @@ static void JOIN(check_fields, suffix)(const JOIN(rm_sections_section, suffix) *
     FIELD(label, c_top) FIELD(label, zx_bottom) FIELD(label, zx_top) FIELD(label, zy_left) FIELD(label, zy_right) \
     CHECK(label " zpx", px ? isfinite(s->zpx) : isnan(s->zpx)); \
     CHECK(label " zpy", py ? isfinite(s->zpy) : isnan(s->zpy)); \
+} \
+static void JOIN(check_section, suffix)(const char *name, int32_t status, \
+        const JOIN(rm_sections_section, suffix) *s, int px, int py) { \
+    CHECK(name, status == RM_SECTIONS_OK); \
+    JOIN(check_fields, suffix)(s, px, py); \
 } \
 static void JOIN(smoke, suffix)(void) { \
     JOIN(rm_sections_section, suffix) s = {0}; \
