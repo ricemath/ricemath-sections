@@ -8,7 +8,7 @@
 |---|---|---|
 | 1 | Workspace member `wasm/` with the plain C ABI | done |
 | 2 | JavaScript wrapper `wasm/js/` with types | done |
-| 3 | Gate step: build, types check, fixture replay under Node with equal bits | planned |
+| 3 | Gate step: build, types check, fixture replay under Node with equal bits | done |
 | 4 | Document, Node example, README | planned |
 
 ## Module ABI
@@ -153,3 +153,49 @@ import { load } from './wasm/js/sections.js';
 const sections = await load(bytes);
 console.log(sections.f64.rectangle(4, 6).area); // 24
 ```
+
+## Tests and proof of equal bits
+
+After the C library checks, `tools/gate.sh` builds the release module for
+`wasm32-unknown-unknown`, copies it to `target/wasm/ricemath_sections_wasm.wasm`,
+and runs these three programs:
+
+- `wasm/tests/check-types.mjs` compares the JavaScript value exports and live
+  member names with `sections.d.ts`, and checks the private package metadata.
+- `wasm/examples/fixture_results.rs` calls the native ABI for all six generated
+  fixture files. It checks success or the expected core error, including the
+  input name for `InvalidInput`, and emits native argument and result bits.
+- `wasm/tests/replay.mjs` checks that the module imports nothing, replays the
+  native calls under Node, and compares statuses, error input names, result
+  lengths and every result bit, including NaN bits. It also checks named wrappers
+  and the version against the root `Cargo.toml`.
+
+The native stream has eight tab-separated fields per row:
+`R`, float type (`f64` or `f32`), item, case, arguments, status, results, error
+input name. Argument and result lists contain comma-separated, 16-digit
+hexadecimal `f64::to_bits` values. An empty list, an error result, or an absent
+input name is `-`. The final line is `END 1332`. Each type has 666 rows:
+541 section rows, 110 torsion rows and 15 plastic rows. Composite rectangle
+parts expand from six fixture parameters to the eleven ABI parameters.
+
+The named-wrapper checks use these flat argument lists for both float types:
+
+| Wrapper | ABI name | Flat arguments |
+|---|---|---|
+| `iShape` | `i_shape` | `[10, 6, 1, 4, 1, 1]` |
+| `torsionThinWallClosed` | `torsion_thin_wall_closed` | `[12, 4, 0.2, 3, 0.2]` |
+| `polygonPlastic` | `polygon_plastic` | `[0, 0, 4, 0, 4, 6, 0, 6]` |
+| `shift` | `shift` | `[72, 32, 0, 24, 2, 3]` |
+| `principal` | `principal` | `[72, 32, 0]` |
+
+A successful run prints:
+
+```text
+types check: 3 exports, 10 declarations, 71 members match
+wasm replay: 1332 fixture rows with equal bits (f64 666, f32 666), 17 wrapper checks
+```
+
+The gate prints `SKIPPED: node is not installed; WebAssembly checks` when Node
+is absent, or `SKIPPED: rust target wasm32-unknown-unknown is not installed;
+WebAssembly checks` when the target is absent. These skips permit the remaining
+gate checks to finish; they do not establish proof of equal WebAssembly bits.
