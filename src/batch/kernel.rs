@@ -28,35 +28,21 @@ pub(super) fn polygon_edge<T: Float>(
         *sxx += cr * (y0 * y0 + y0 * y1 + y1 * y1);
         *syy += cr * (x0 * x0 + x0 * x1 + x1 * x1);
         *sxy += cr * (x0 * y1 + T::TWO * x0 * y0 + T::TWO * x1 * y1 + x1 * y0);
-        if x0 < *xmin {
-            *xmin = x0;
-        }
-        if x0 > *xmax {
-            *xmax = x0;
-        }
-        if y0 < *ymin {
-            *ymin = y0;
-        }
-        if y0 > *ymax {
-            *ymax = y0;
-        }
+        *xmin = if x0 < *xmin { x0 } else { *xmin };
+        *xmax = if x0 > *xmax { x0 } else { *xmax };
+        *ymin = if y0 < *ymin { y0 } else { *ymin };
+        *ymax = if y0 > *ymax { y0 } else { *ymax };
     }
 }
 pub(super) fn polygon_scale<T: Float>(acc: &mut PolygonSums<T>) {
-    for [a, sx, sy, sxx, syy, sxy, ..] in &mut acc.lanes {
-        *a = *a / T::TWO;
-        *sx = *sx / T::from_f64(6.0);
-        *sy = *sy / T::from_f64(6.0);
-        *sxx = *sxx / T::from_f64(12.0);
-        *syy = *syy / T::from_f64(12.0);
-        *sxy = *sxy / T::from_f64(24.0);
-        if *a < T::ZERO {
-            *a = -*a;
-            *sx = -*sx;
-            *sy = -*sy;
-            *sxx = -*sxx;
-            *syy = -*syy;
-            *sxy = -*sxy;
+    for sums in &mut acc.lanes {
+        for (v, divisor) in sums.iter_mut().zip([2.0, 6.0, 6.0, 12.0, 12.0, 24.0]) {
+            *v = *v / T::from_f64(divisor);
+        }
+        if at(sums, 0) < T::ZERO {
+            for v in sums.iter_mut().take(6) {
+                *v = -*v;
+            }
         }
     }
 }
