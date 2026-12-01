@@ -64,9 +64,8 @@ func (s Trapezoid[T]) Section() (Section[T], error) {
 	g := func(y T) T { return T(b1*(T(y*y/two)-T(yp*y))) + T(k*(T(y*y*y/three)-T(yp*y*y/two))) }
 	return finish(local[T]{
 		area: h * sum / two, cx: b1/two - x0, cy: h * (b1 + T(two*b2)) / (three * sum),
-		ixx:  h * h * h * ((T(b1*b1) + T(four*b1*b2) + T(b2*b2)) / (fromF64[T](36) * sum)),
-		iyy:  h * sum * (T(b1*b1) + T(b2*b2)) / fromF64[T](48),
-		zpx:  g(h) - T(two*g(yp)), zpy: h * (T(b1*b1) + T(b1*b2) + T(b2*b2)) / fromF64[T](12),
+		ixx: h * h * h * ((T(b1*b1) + T(four*b1*b2) + T(b2*b2)) / (fromF64[T](36) * sum)), iyy: h * sum * (T(b1*b1) + T(b2*b2)) / fromF64[T](48),
+		zpx: g(h) - T(two*g(yp)), zpy: h * (T(b1*b1) + T(b1*b2) + T(b2*b2)) / fromF64[T](12),
 		xMax: right - x0, yMax: h, hasZpx: true, hasZpy: true,
 	})
 }
