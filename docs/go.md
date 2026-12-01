@@ -289,7 +289,7 @@ fmt.Printf("%v\n", err)
 
 <!-- expected output of go/example_test.go -->
 ```text
-composite: area=20 cy=3 ixx=70.66666667
+composite: area=21 cy=3 ixx=70.66666667
 invalid input: true
 name=width reason=must be finite and greater than 0
 invalid input width: must be finite and greater than 0

@@ -10,9 +10,9 @@ import (
 	"testing"
 )
 
-func readGoDoc(t *testing.T, path string) string {
+func readGoDoc(t *testing.T) string {
 	t.Helper()
-	b, err := os.ReadFile(path)
+	b, err := os.ReadFile("../docs/go.md")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -30,8 +30,12 @@ func parseGoDoc(t *testing.T, path, source string) (*token.FileSet, *ast.File) {
 }
 
 func TestDocsGoHoldsTheExample(t *testing.T) {
-	guide := readGoDoc(t, "../docs/go.md")
-	source := readGoDoc(t, "example_test.go")
+	guide := readGoDoc(t)
+	b, err := os.ReadFile("example_test.go")
+	if err != nil {
+		t.Fatal(err)
+	}
+	source := string(b)
 	fs, file := parseGoDoc(t, "example_test.go", source)
 	var want strings.Builder
 	count := 0
@@ -81,8 +85,12 @@ func TestDocsGoHoldsTheExample(t *testing.T) {
 }
 
 func TestDocsGoNamesEveryItem(t *testing.T) {
-	guide := readGoDoc(t, "../docs/go.md")
-	_, file := parseGoDoc(t, "torsion_test.go", readGoDoc(t, "torsion_test.go"))
+	guide := readGoDoc(t)
+	b, err := os.ReadFile("torsion_test.go")
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, file := parseGoDoc(t, "torsion_test.go", string(b))
 	count := 0
 	for _, decl := range file.Decls {
 		fn, ok := decl.(*ast.FuncDecl)
