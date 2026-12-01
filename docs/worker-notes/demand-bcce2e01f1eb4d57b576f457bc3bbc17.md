@@ -12,3 +12,5 @@ Reviewed the complete change against the original base: only documentation and t
 Workspace and no_std tests, warning-free rustdoc, microcontroller build, scalar SIMD tests, aarch64 checks, and C smoke tests passed; remaining gate checks are running.
 The first gate run passed WebAssembly checks, then stopped because the sandbox cannot write the default Go build cache.
 Rerun the unchanged gate with GOCACHE under /tmp; this is a process environment override, with no repository configuration change.
+Go build and vet passed with GOCACHE redirected; staticcheck then hit its separate read-only default cache.
+Rerun with writable XDG, staticcheck, and golangci-lint caches as well; no source changes are needed.
