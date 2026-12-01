@@ -1,19 +1,25 @@
 //! Special floating-point inputs must return documented results without unwinding.
 use ricemath_sections::{Error, Section, Shape};
 use std::panic::{UnwindSafe, catch_unwind};
-
 fn call<R>(context: &str, f: impl FnOnce() -> R + UnwindSafe) -> R {
     catch_unwind(f).unwrap_or_else(|_| panic!("panicked: {context}"))
 }
-
 fn invalid<R: std::fmt::Debug>(result: Result<R, Error>, name: &str) {
     assert!(
         matches!(result, Err(Error::InvalidInput { name: n, .. }) if n == name),
         "expected InvalidInput({name}), got {result:?}"
     );
 }
-
 macro_rules! edge_inputs {
+    (@shape $offset:expr; $ctor:path; $($name:ident = $value:expr),+) => {
+        shape(stringify!($ctor), [$(stringify!($name)),+], [$($value),+], $offset,
+            |[$($name),+]| $ctor($($name),+));
+    };
+    (@torsion $ctor:path; $($name:ident = $value:expr),+) => {
+        args(stringify!($ctor), [$(stringify!($name)),+], [$($value),+], None,
+            |[$($name),+]| $ctor($($name),+),
+            |j| assert!(j.is_finite() && j >= T::MIN_POSITIVE));
+    };
     ($module:ident, $float:ident) => {
         mod $module {
             use super::*;
@@ -33,42 +39,16 @@ macro_rules! edge_inputs {
                 T::MAX,
                 -T::MAX,
             ];
-
             fn finite(s: Section<T>) {
                 let fields = [
-                    s.area,
-                    s.cx,
-                    s.cy,
-                    s.ixx,
-                    s.iyy,
-                    s.ixy,
-                    s.polar,
-                    s.i1,
-                    s.i2,
-                    s.theta,
-                    s.rx,
-                    s.ry,
-                    s.r1,
-                    s.r2,
-                    s.c_left,
-                    s.c_right,
-                    s.c_bottom,
-                    s.c_top,
-                    s.zx_bottom,
-                    s.zx_top,
-                    s.zy_left,
-                    s.zy_right,
+                    &[s.area, s.cx, s.cy, s.ixx, s.iyy, s.ixy][..],
+                    &[s.polar, s.i1, s.i2, s.theta, s.rx, s.ry][..],
+                    &[s.r1, s.r2, s.c_left, s.c_right, s.c_bottom, s.c_top][..],
+                    &[s.zx_bottom, s.zx_top, s.zy_left, s.zy_right][..],
                 ];
-                assert!(
-                    fields
-                        .into_iter()
-                        .chain(s.zpx)
-                        .chain(s.zpy)
-                        .all(T::is_finite),
-                    "nonfinite section: {s:?}"
-                );
+                assert!(fields.into_iter().flatten().copied().chain(s.zpx).chain(s.zpy)
+                    .all(T::is_finite), "nonfinite section: {s:?}");
             }
-
             fn section(result: Result<Section<T>, Error>) {
                 match result {
                     Ok(s) => finite(s),
@@ -76,10 +56,10 @@ macro_rules! edge_inputs {
                     other => panic!("unexpected section result: {other:?}"),
                 }
             }
-
             // Relations from the public input contracts, checked after individual arguments.
             fn relation(item: &str, a: &[T]) -> Option<&'static str> {
-                match item {
+                let item = item.replace(' ', "");
+                match item.as_str() {
                     "HollowCircle::new" | "torsion_hollow_circle" if 2.0 * a[1] >= a[0] => {
                         Some("thickness")
                     }
@@ -109,7 +89,6 @@ macro_rules! edge_inputs {
                     _ => None,
                 }
             }
-
             fn args<R: std::fmt::Debug, const N: usize>(
                 item: &str,
                 names: [&str; N],
@@ -139,7 +118,6 @@ macro_rules! edge_inputs {
                     }
                 }
             }
-
             fn shape<S: Shape<T> + std::fmt::Debug + std::panic::RefUnwindSafe, const N: usize>(
                 item: &str,
                 names: [&str; N],
@@ -151,180 +129,38 @@ macro_rules! edge_inputs {
                     section(call(&format!("{item}.section on {s:?}"), || s.section()));
                 });
             }
-
             #[test]
             fn constructors() {
-                shape(
-                    "Rectangle::new",
-                    ["width", "height"],
-                    [2.0, 1.0],
-                    None,
-                    |a| Rectangle::new(a[0], a[1]),
-                );
-                shape("Circle::new", ["diameter"], [2.0], None, |a| {
-                    Circle::new(a[0])
-                });
-                shape(
-                    "HollowCircle::new",
-                    ["diameter", "thickness"],
-                    [4.0, 0.5],
-                    None,
-                    |a| HollowCircle::new(a[0], a[1]),
-                );
-                shape(
-                    "HollowRectangle::new",
-                    ["width", "height", "thickness"],
-                    [4.0, 6.0, 0.5],
-                    None,
-                    |a| HollowRectangle::new(a[0], a[1], a[2]),
-                );
-                shape("Ellipse::new", ["width", "height"], [4.0, 2.0], None, |a| {
-                    Ellipse::new(a[0], a[1])
-                });
-                shape(
-                    "HollowEllipse::new",
-                    ["width", "height", "inner_width", "inner_height"],
-                    [4.0, 6.0, 2.0, 3.0],
-                    None,
-                    |a| HollowEllipse::new(a[0], a[1], a[2], a[3]),
-                );
-                shape(
-                    "Triangle::new",
-                    ["base", "height", "apex_offset"],
-                    [4.0, 3.0, 2.0],
-                    Some(2),
-                    |a| Triangle::new(a[0], a[1], a[2]),
-                );
-                shape(
-                    "Trapezoid::new",
-                    ["bottom_width", "top_width", "height"],
-                    [4.0, 2.0, 3.0],
-                    None,
-                    |a| Trapezoid::new(a[0], a[1], a[2]),
-                );
+                edge_inputs!(@shape None; Rectangle::new; width=2.0, height=1.0);
+                edge_inputs!(@shape None; Circle::new; diameter=2.0);
+                edge_inputs!(@shape None; HollowCircle::new; diameter=4.0, thickness=0.5);
+                edge_inputs!(@shape None; HollowRectangle::new; width=4.0, height=6.0, thickness=0.5);
+                edge_inputs!(@shape None; Ellipse::new; width=4.0, height=2.0);
+                edge_inputs!(@shape None; HollowEllipse::new; width=4.0, height=6.0, inner_width=2.0, inner_height=3.0);
+                edge_inputs!(@shape Some(2); Triangle::new; base=4.0, height=3.0, apex_offset=2.0);
+                edge_inputs!(@shape None; Trapezoid::new; bottom_width=4.0, top_width=2.0, height=3.0);
+                edge_inputs!(@shape None; CircularSector::new; radius=2.0, half_angle=1.0);
+                edge_inputs!(@shape None; CircularSegment::new; radius=2.0, half_angle=1.0);
+                edge_inputs!(@shape None; Semicircle::new; diameter=2.0);
+                edge_inputs!(@shape None; IShape::new; depth=10.0, top_width=6.0, top_thickness=1.0, bottom_width=4.0, bottom_thickness=0.5, web_thickness=0.5);
+                edge_inputs!(@shape None; IShape::symmetric; depth=10.0, flange_width=6.0, flange_thickness=1.0, web_thickness=0.5);
+                edge_inputs!(@shape None; Channel::new; depth=10.0, flange_width=4.0, flange_thickness=1.0, web_thickness=0.5);
+                edge_inputs!(@shape None; Tee::new; depth=10.0, flange_width=4.0, flange_thickness=1.0, web_thickness=0.5);
+                edge_inputs!(@shape None; Angle::new; leg_x=4.0, leg_y=3.0, thickness=0.5);
+                edge_inputs!(@shape None; Angle::equal; leg=4.0, thickness=0.5);
+                edge_inputs!(@shape None; ZShape::new; depth=10.0, flange_width=4.0, flange_thickness=1.0, web_thickness=0.5);
                 shape("RegularPolygon::new", ["circumradius"], [2.0], None, |a| {
                     RegularPolygon::new(4, a[0])
                 });
-                shape(
-                    "CircularSector::new",
-                    ["radius", "half_angle"],
-                    [2.0, 1.0],
-                    None,
-                    |a| CircularSector::new(a[0], a[1]),
-                );
-                shape(
-                    "CircularSegment::new",
-                    ["radius", "half_angle"],
-                    [2.0, 1.0],
-                    None,
-                    |a| CircularSegment::new(a[0], a[1]),
-                );
-                shape("Semicircle::new", ["diameter"], [2.0], None, |a| {
-                    Semicircle::new(a[0])
-                });
-                shape(
-                    "IShape::new",
-                    [
-                        "depth",
-                        "top_width",
-                        "top_thickness",
-                        "bottom_width",
-                        "bottom_thickness",
-                        "web_thickness",
-                    ],
-                    [10.0, 6.0, 1.0, 4.0, 0.5, 0.5],
-                    None,
-                    |a| IShape::new(a[0], a[1], a[2], a[3], a[4], a[5]),
-                );
-                shape(
-                    "IShape::symmetric",
-                    ["depth", "flange_width", "flange_thickness", "web_thickness"],
-                    [10.0, 6.0, 1.0, 0.5],
-                    None,
-                    |a| IShape::symmetric(a[0], a[1], a[2], a[3]),
-                );
-                shape(
-                    "Channel::new",
-                    ["depth", "flange_width", "flange_thickness", "web_thickness"],
-                    [10.0, 4.0, 1.0, 0.5],
-                    None,
-                    |a| Channel::new(a[0], a[1], a[2], a[3]),
-                );
-                shape(
-                    "Tee::new",
-                    ["depth", "flange_width", "flange_thickness", "web_thickness"],
-                    [10.0, 4.0, 1.0, 0.5],
-                    None,
-                    |a| Tee::new(a[0], a[1], a[2], a[3]),
-                );
-                shape(
-                    "Angle::new",
-                    ["leg_x", "leg_y", "thickness"],
-                    [4.0, 3.0, 0.5],
-                    None,
-                    |a| Angle::new(a[0], a[1], a[2]),
-                );
-                shape(
-                    "Angle::equal",
-                    ["leg", "thickness"],
-                    [4.0, 0.5],
-                    None,
-                    |a| Angle::equal(a[0], a[1]),
-                );
-                shape(
-                    "ZShape::new",
-                    ["depth", "flange_width", "flange_thickness", "web_thickness"],
-                    [10.0, 4.0, 1.0, 0.5],
-                    None,
-                    |a| ZShape::new(a[0], a[1], a[2], a[3]),
-                );
             }
-
             #[test]
             fn torsion_arguments() {
-                let ok = |j: T| assert!(j.is_finite() && j >= T::MIN_POSITIVE);
-                args(
-                    "torsion_circle",
-                    ["diameter"],
-                    [2.0],
-                    None,
-                    |a| torsion_circle(a[0]),
-                    ok,
-                );
-                args(
-                    "torsion_ellipse",
-                    ["width", "height"],
-                    [4.0, 2.0],
-                    None,
-                    |a| torsion_ellipse(a[0], a[1]),
-                    ok,
-                );
-                args(
-                    "torsion_equilateral_triangle",
-                    ["side"],
-                    [2.0],
-                    None,
-                    |a| torsion_equilateral_triangle(a[0]),
-                    ok,
-                );
-                args(
-                    "torsion_hollow_circle",
-                    ["diameter", "thickness"],
-                    [4.0, 0.5],
-                    None,
-                    |a| torsion_hollow_circle(a[0], a[1]),
-                    ok,
-                );
-                args(
-                    "torsion_rectangle",
-                    ["width", "height"],
-                    [4.0, 2.0],
-                    None,
-                    |a| torsion_rectangle(a[0], a[1]),
-                    ok,
-                );
+                edge_inputs!(@torsion torsion_circle; diameter=2.0);
+                edge_inputs!(@torsion torsion_ellipse; width=4.0, height=2.0);
+                edge_inputs!(@torsion torsion_equilateral_triangle; side=2.0);
+                edge_inputs!(@torsion torsion_hollow_circle; diameter=4.0, thickness=0.5);
+                edge_inputs!(@torsion torsion_rectangle; width=4.0, height=2.0);
             }
-
             #[test]
             fn side_counts() {
                 for sides in [0, 1, 2] {
@@ -341,7 +177,6 @@ macro_rules! edge_inputs {
                 .unwrap();
                 assert_eq!(p.sides(), u32::MAX);
             }
-
             #[test]
             fn slices() {
                 let line: [[T; 2]; 3] = [[0.0, 0.0], [1.0, 1.0], [2.0, 2.0]];
@@ -413,7 +248,6 @@ macro_rules! edge_inputs {
                     |j| assert!(j.is_finite() && j >= T::MIN_POSITIVE),
                 );
             }
-
             #[test]
             fn composites() {
                 assert_eq!(
@@ -455,7 +289,6 @@ macro_rules! edge_inputs {
                 });
                 assert_eq!(result, Err(Error::ZeroArea));
             }
-
             #[test]
             fn transforms() {
                 for value in &E[..3] {
