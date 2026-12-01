@@ -61,10 +61,11 @@ impl Case {
         let bound = 64.0 * T::EPSILON.to_f64() * scale.to_f64().abs();
         assert!(
             error <= bound,
-            "shape={} seed={:#x} case={} {field}: got {got}, want {want}, error {error}, bound {bound}",
+            "shape={} seed={:#x} case={} {field}: got {got}, want {want}, error {error}, bound {bound}, tolerance units {}",
             self.shape,
             self.seed,
-            self.index
+            self.index,
+            error / bound
         );
     }
     fn value<T>(&self, value: Result<T, Error>) -> T {
