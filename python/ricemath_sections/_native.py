@@ -6,32 +6,9 @@ import os
 import sys
 from pathlib import Path
 
-FIELDS = [
-    "area",
-    "cx",
-    "cy",
-    "ixx",
-    "iyy",
-    "ixy",
-    "polar",
-    "i1",
-    "i2",
-    "theta",
-    "rx",
-    "ry",
-    "r1",
-    "r2",
-    "c_left",
-    "c_right",
-    "c_bottom",
-    "c_top",
-    "zx_bottom",
-    "zx_top",
-    "zy_left",
-    "zy_right",
-    "zpx",
-    "zpy",
-]
+FIELDS = ("area cx cy ixx iyy ixy polar i1 i2 theta rx ry r1 r2 "
+          "c_left c_right c_bottom c_top zx_bottom zx_top zy_left zy_right zpx zpy").strip().split()
+
 STRUCTS: dict[str, type[ct.Structure]] = {}
 for suffix, scalar in (("", ct.c_double), ("_f32", ct.c_float)):
     for kind, names in (
@@ -62,38 +39,15 @@ ERROR = type(
     },
 )
 
-PROTOTYPES = """rectangle:scalar,scalar,*section
-circle:scalar,*section
-hollow_circle:scalar,scalar,*section
-hollow_rectangle:scalar,scalar,scalar,*section
-ellipse:scalar,scalar,*section
-hollow_ellipse:scalar,scalar,scalar,scalar,*section
-triangle:scalar,scalar,scalar,*section
-trapezoid:scalar,scalar,scalar,*section
-regular_polygon:uint32,scalar,*section
-circular_sector:scalar,scalar,*section
-circular_segment:scalar,scalar,*section
-semicircle:scalar,*section
-i_shape:scalar,scalar,scalar,scalar,scalar,scalar,*section
-i_shape_symmetric:scalar,scalar,scalar,scalar,*section
-channel:scalar,scalar,scalar,scalar,*section
-tee:scalar,scalar,scalar,scalar,*section
-angle:scalar,scalar,scalar,*section
-angle_equal:scalar,scalar,*section
-z_shape:scalar,scalar,scalar,scalar,*section
-polygon:*scalar,size,*section
-polygon_plastic:*scalar,size,*plastic
-composite:*part,size,*section
-torsion_circle:scalar,*scalar
-torsion_hollow_circle:scalar,scalar,*scalar
-torsion_ellipse:scalar,scalar,*scalar
-torsion_equilateral_triangle:scalar,*scalar
-torsion_rectangle:scalar,scalar,*scalar
-torsion_thin_wall_closed:scalar,*scalar,size,*scalar
-torsion_thin_wall_open_approx:*scalar,size,*scalar
-shift:scalar,scalar,scalar,scalar,scalar,scalar,*moments
-rotate:scalar,scalar,scalar,scalar,*moments
-principal:scalar,scalar,scalar,*principal""".splitlines()
+# Lowercase: scalar, uint32, size; uppercase: pointers to scalar or ABI structs.
+PROTOTYPES = """rectangle:ddS circle:dS hollow_circle:ddS hollow_rectangle:dddS ellipse:ddS
+hollow_ellipse:ddddS triangle:dddS trapezoid:dddS regular_polygon:udS circular_sector:ddS
+circular_segment:ddS semicircle:dS i_shape:ddddddS i_shape_symmetric:ddddS channel:ddddS
+tee:ddddS angle:dddS angle_equal:ddS z_shape:ddddS polygon:DnS polygon_plastic:DnP
+composite:AnS torsion_circle:dD torsion_hollow_circle:ddD torsion_ellipse:ddD
+torsion_equilateral_triangle:dD torsion_rectangle:ddD torsion_thin_wall_closed:dDnD
+torsion_thin_wall_open_approx:DnD shift:ddddddM rotate:ddddM principal:dddR""".split()
+
 
 
 class LibraryNotFoundError(OSError):
@@ -118,22 +72,14 @@ def load() -> ct.CDLL:
         )
         raise LibraryNotFoundError(message) from error
     for suffix, scalar in (("", ct.c_double), ("_f32", ct.c_float)):
-        types = {
-            "scalar": scalar,
-            "uint32": ct.c_uint32,
-            "size": ct.c_size_t,
-            **{
-                name: STRUCTS[name + suffix]
-                for name in ("section", "plastic", "part", "moments", "principal")
-            },
-        }
+        types = {"d": scalar, "u": ct.c_uint32, "n": ct.c_size_t}
+        types.update({"D": ct.POINTER(scalar)})
+        types.update({code: ct.POINTER(STRUCTS[name + suffix]) for code, name in
+                      zip("SPAMR", ("section", "plastic", "part", "moments", "principal"), strict=True)})
         for row in PROTOTYPES:
             name, params = row.split(":")
             function = getattr(library, "rm_sections_" + name + suffix)
-            function.argtypes = [
-                ct.POINTER(types[token[1:]]) if token.startswith("*") else types[token]
-                for token in params.split(",")
-            ]
+            function.argtypes = [types[token] for token in params]
             function.restype = ct.c_int32
     for name, params, result in (
         ("last_error", [ct.POINTER(ERROR)], ct.c_int32),
