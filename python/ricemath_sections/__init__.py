@@ -22,4 +22,5 @@ for _name, _parameters in _shapes.PARAMETERS.items():
         globals()[_name + _suffix] = _shapes.constructor(_name, _parameters, _suffix)
         _exports.append(_name + _suffix)
 
-__all__ = [*_exports]
+__all__ = []
+__all__.extend(_exports)

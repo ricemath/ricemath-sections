@@ -2,7 +2,11 @@
 # Copyright (c) 2026 Kevin J. Rice
 """Given native results, Python returns the same geometry and input errors."""
 
+import dataclasses
 import math
+import os
+import struct
+from pathlib import Path
 
 import pytest
 import ricemath_sections as sections
@@ -35,11 +39,6 @@ def test_invalid(value: float) -> None:
 
 def test_native_bits() -> None:
     """Given Rust replay results, both precisions preserve every available field bit."""
-    import dataclasses
-    import os
-    import struct
-    from pathlib import Path
-
     path = Path(os.environ.get("RICEMATH_SECTIONS_RESULTS", "target/python/fixture_results.tsv"))
     counts: dict[tuple[str, str], int] = {}
     for line in path.read_text().splitlines():
@@ -60,9 +59,11 @@ def test_native_bits() -> None:
                 if not math.isnan(reference):
                     pytest.fail(f"{kind} {name} {case}: unexpected None for {field.name}")
             elif struct.pack("<f" if kind == "f32" else "<d", actual) != struct.pack(
-                "<f" if kind == "f32" else "<d", reference
+                "<f" if kind == "f32" else "<d",
+                reference,
             ):
                 pytest.fail(f"{kind} {name} {case}: {field.name}")
         counts[kind, name] = counts.get((kind, name), 0) + 1
-    if len(counts) != 24 or min(counts.values()) < 2:
+    expected_functions, minimum_cases = 24, 2
+    if len(counts) != expected_functions or min(counts.values()) < minimum_cases:
         pytest.fail(f"Insufficient native coverage: {counts}")
