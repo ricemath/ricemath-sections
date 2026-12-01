@@ -17,7 +17,6 @@ macro_rules! section {
         })
     };
 }
-
 /// Maximum number of lanes held on the stack at once.
 pub const BATCH_CHUNK: usize = 64;
 /// A batch layout fault; returned before any output is written.
@@ -43,16 +42,7 @@ pub enum BatchError {
 }
 impl fmt::Display for BatchError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        match self {
-            Self::LengthMismatch {
-                argument,
-                expected,
-                found,
-            } => write!(f, "{argument}: expected length {expected}, found {found}"),
-            Self::VertexLayout { len, polygons } => {
-                write!(f, "{len} coordinates cannot form {polygons} polygons")
-            }
-        }
+        write!(f, "{self:?}")
     }
 }
 impl core::error::Error for BatchError {}
@@ -114,11 +104,8 @@ pub fn polygon_batch<T: Float>(
         }
         let mut checks = [Ok(()); BATCH_CHUNK];
         for (xs, ys) in x.chunks_exact(polygons).zip(y.chunks_exact(polygons)) {
-            for ((check, &a), &b) in checks
-                .iter_mut()
-                .zip(xs.iter().skip(start))
-                .zip(ys.iter().skip(start))
-            {
+            let coordinates = xs.iter().zip(ys).skip(start);
+            for (check, (&a, &b)) in checks.iter_mut().zip(coordinates) {
                 *check = check
                     .and_then(|()| check_finite("vertices", a))
                     .and_then(|()| check_finite("vertices", b));
@@ -171,11 +158,8 @@ pub fn rectangle_batch<T: Float>(
 ) -> Result<(), BatchError> {
     length("height", width.len(), height.len())?;
     length("out", width.len(), out.len())?;
-    for ((ws, hs), dest) in width
-        .chunks(BATCH_CHUNK)
-        .zip(height.chunks(BATCH_CHUNK))
-        .zip(out.chunks_mut(BATCH_CHUNK))
-    {
+    let pairs = width.chunks(BATCH_CHUNK).zip(height.chunks(BATCH_CHUNK));
+    for ((ws, hs), dest) in pairs.zip(out.chunks_mut(BATCH_CHUNK)) {
         let mut checks = [Ok(()); BATCH_CHUNK];
         for ((check, &w), &h) in checks.iter_mut().zip(ws).zip(hs) {
             *check = Rectangle::new(w, h).map(|_| ());

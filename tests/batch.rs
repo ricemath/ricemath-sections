@@ -10,7 +10,6 @@
 mod common;
 use ricemath_sections::batch::{BatchError, batch_kernel, polygon_batch, rectangle_batch};
 use ricemath_sections::{Error, Float, Rectangle, Section, Shape, polygon};
-
 fn same<T: Float>(x: &Result<Section<T>, Error>, y: &Result<Section<T>, Error>) {
     let bits = |s: &Section<T>| common::fields(s).map(|v| v.map(f64::to_bits));
     assert_eq!(x.as_ref().map(bits), y.as_ref().map(bits));
