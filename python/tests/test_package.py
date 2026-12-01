@@ -13,7 +13,7 @@ import pytest
 import ricemath_sections as sections
 
 
-def test_public_interface() -> None:
+def test_public_interface(tmp_path: Path) -> None:
     """Given the stub, every exported name and constructor parameter is declared."""
     tree = ast.parse(Path("python/ricemath_sections/__init__.pyi").read_text())
     functions = {node.name: node for node in tree.body if isinstance(node, ast.FunctionDef)}
@@ -28,10 +28,6 @@ def test_public_interface() -> None:
     version = Path("Cargo.toml").read_text().split('version = "')[1].split('"')[0]
     if sections.__version__ != version:
         pytest.fail("Package version differs from Cargo.toml")
-
-
-def test_missing_library(tmp_path: Path) -> None:
-    """Given an explicit missing library, import fails with both search locations."""
     missing = tmp_path / "absent.so"
     result = subprocess.run(
         [sys.executable, "-c", "import ricemath_sections"],
