@@ -1,7 +1,6 @@
 # Compute elastic and plastic section modulus
 
-Compute elastic section modulus and plastic section modulus (both L³) from `Section`, and plastic neutral axes (equal-area lines, L) of a simple polygon with `polygon_plastic`.
-The example uses millimetres and a rectangle's closed forms.
+Compute elastic section modulus and plastic section modulus (both L³) from `Section`, and plastic neutral axes (equal-area lines, L) of a simple polygon with `polygon_plastic`. The example uses millimetres and a rectangle's closed forms.
 
 ## Compute moduli and plastic neutral axes
 
@@ -32,10 +31,7 @@ The closing edge is implicit. See [rectangle](../../spec/rectangle.yaml) and [po
 
 ## Handle errors and missing moduli
 
-Use `?` to propagate errors. Match `TooFewVertices` or `ZeroArea` to repair the outline; match `InvalidInput` to correct coordinates or dimensions.
-`OutOfRange` means a nonfinite result or a positive modulus below the smallest normal value: rescale or use `f64` and retry.
-`zpx` and `zpy` are `Option` fields. Handle `None` explicitly; it does not mean zero. `polygon()` leaves both absent; call `polygon_plastic()` for a simple outline.
-Composite plastic moduli are absent. Triangles have only `zpx`; sectors, segments and semicircles have only `zpy`; regular polygons have neither in `Section`.
+Use `?` to propagate errors. Match `TooFewVertices` or `ZeroArea` to repair the outline; match `InvalidInput` to correct coordinates or dimensions. `OutOfRange` means a nonfinite result or a positive modulus below the smallest normal value: rescale or use `f64` and retry. `zpx` and `zpy` are `Option` fields. Handle `None` explicitly; it does not mean zero. `polygon()` leaves both absent; call `polygon_plastic()` for a simple outline. Composite plastic moduli are absent. Triangles have only `zpx`; sectors, segments and semicircles have only `zpy`; regular polygons have neither in `Section`.
 
 ## Read accuracy and avoid pitfalls
 
@@ -46,10 +42,7 @@ From the [validation report](../validation-report.json), the largest route O err
 | rectangle | 3.100e-2 | 3.344e-2 |
 | polygon_plastic | 1.788e-1 | 2.017e-1 |
 
-These are fixture ratios (1 is the limit), not percentage error or design accuracy; see [validation](../validation/README.md).
-Elastic fields are `zx_top`, `zx_bottom`, `zy_left`, `zy_right`: each is the relevant second moment divided by an extreme-fibre distance.
-Plastic fields use equal-area axes, which need not pass through the centroid. Naming conventions S, Z and W vary between texts; use field definitions.
-Keep one length unit. `f32` can round distinct vertices together at large offsets; use `f64` or move the origin before that rounding occurs.
+These are fixture ratios (1 is the limit), not percentage error or design accuracy; see [validation](../validation/README.md). Elastic fields are `zx_top`, `zx_bottom`, `zy_left`, `zy_right`: each is the relevant second moment divided by an extreme-fibre distance. Plastic fields use equal-area axes, which need not pass through the centroid. Naming conventions S, Z and W vary between texts; use field definitions. Keep one length unit. `f32` can round distinct vertices together at large offsets; use `f64` or move the origin before that rounding occurs.
 
 ## Related
 
