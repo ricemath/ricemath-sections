@@ -64,22 +64,10 @@ fn rectangle_fixtures<T: Float>() {
     }
     rectangles(&w, &h);
 }
-#[test]
-fn polygon_fixture_lanes_f64() {
-    polygon_fixtures::<f64>();
+macro_rules! fixtures {
+    ($($name:ident: $runner:ident<$ty:ty>),*) => { $(#[test] fn $name() { $runner::<$ty>(); })* };
 }
-#[test]
-fn polygon_fixture_lanes_f32() {
-    polygon_fixtures::<f32>();
-}
-#[test]
-fn rectangle_fixture_lanes_f64() {
-    rectangle_fixtures::<f64>();
-}
-#[test]
-fn rectangle_fixture_lanes_f32() {
-    rectangle_fixtures::<f32>();
-}
+fixtures!(polygon_fixture_lanes_f64: polygon_fixtures<f64>, polygon_fixture_lanes_f32: polygon_fixtures<f32>, rectangle_fixture_lanes_f64: rectangle_fixtures<f64>, rectangle_fixture_lanes_f32: rectangle_fixtures<f32>);
 #[test]
 fn chunk_edges() {
     for n in [0, 1, 63, 64, 65, 200] {

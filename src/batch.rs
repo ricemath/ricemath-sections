@@ -5,6 +5,18 @@ use crate::{Error, Float, Rectangle, Section};
 use core::fmt;
 use kernel::{PolygonSums, at, polygon_edge, polygon_scale, rectangle_terms};
 mod kernel;
+// Groups are origin; area/centroid/moments; bounds; plastic moduli.
+macro_rules! section {
+    ($ox:expr, $oy:expr; $a:expr, $cx:expr, $cy:expr, $xx:expr, $yy:expr, $xy:expr;
+     $xmin:expr, $xmax:expr, $ymin:expr, $ymax:expr; $px:expr, $py:expr) => {
+        finish(Local {
+            ox: $ox, oy: $oy, area: $a, cx: $cx, cy: $cy,
+            ixx: $xx, iyy: $yy, ixy: $xy,
+            x_min: $xmin, x_max: $xmax, y_min: $ymin, y_max: $ymax,
+            zpx: $px, zpy: $py,
+        })
+    };
+}
 
 /// Maximum number of lanes held on the stack at once.
 pub const BATCH_CHUNK: usize = 64;
@@ -140,19 +152,8 @@ fn polygon_finish<T: Float>(
         return Err(Error::ZeroArea);
     }
     let (cx, cy) = (sx / a, sy / a);
-    section(
-        [ox, oy],
-        [
-            a,
-            cx,
-            cy,
-            sxx - a * cy * cy,
-            syy - a * cx * cx,
-            sxy - a * cx * cy,
-        ],
-        [x_min, x_max, y_min, y_max],
-        [None, None],
-    )
+    section!(ox, oy; a, cx, cy, sxx - a * cy * cy, syy - a * cx * cx, sxy - a * cx * cy;
+             x_min, x_max, y_min, y_max; None, None)
 }
 /// Computes rectangle lanes, bit-identical to `Rectangle::new(..)?.section()`.
 ///
@@ -196,19 +197,9 @@ pub fn rectangle_batch<T: Float>(
         );
         for (i, (dest, check)) in dest.iter_mut().zip(checks).enumerate() {
             *dest = check.and_then(|()| {
-                section(
-                    [T::ZERO; 2],
-                    [
-                        at(&a, i),
-                        at(&x, i),
-                        at(&y, i),
-                        at(&xx, i),
-                        at(&yy, i),
-                        T::ZERO,
-                    ],
-                    [T::ZERO, at(&b, i), T::ZERO, at(&h, i)],
-                    [Some(at(&px, i)), Some(at(&py, i))],
-                )
+                let [a, x, y, xx, yy, px, py] = [&a, &x, &y, &xx, &yy, &px, &py].map(|v| at(v, i));
+                section!(T::ZERO, T::ZERO; a, x, y, xx, yy, T::ZERO;
+                         T::ZERO, at(&b, i), T::ZERO, at(&h, i); Some(px), Some(py))
             });
         }
     }
@@ -221,28 +212,4 @@ pub fn rectangle_batch<T: Float>(
 #[must_use]
 pub fn batch_kernel() -> &'static str {
     "scalar"
-}
-
-fn section<T: Float>(
-    [ox, oy]: [T; 2],
-    [area, cx, cy, ixx, iyy, ixy]: [T; 6],
-    [x_min, x_max, y_min, y_max]: [T; 4],
-    [zpx, zpy]: [Option<T>; 2],
-) -> Result<Section<T>, Error> {
-    finish(Local {
-        ox,
-        oy,
-        area,
-        cx,
-        cy,
-        ixx,
-        iyy,
-        ixy,
-        x_min,
-        x_max,
-        y_min,
-        y_max,
-        zpx,
-        zpy,
-    })
 }
