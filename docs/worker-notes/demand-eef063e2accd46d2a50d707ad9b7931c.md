@@ -4,3 +4,4 @@ Only the four assigned Go files will contain implementation changes; this requir
 I will run focused race tests and the repository gate, preserving the existing branch and fixtures.
 Read Rust formulas and replay contracts; CodeGraph index has no matching symbols. Adding tests before the port.
 Added fixture and property tests first. Default Go cache is read-only; using a task cache under /tmp for verification.
+Tests failed on missing Polygon and PolygonPlastic before implementation. Port now written; renamed polygon bisection helper to avoid the existing rectangle helper.
