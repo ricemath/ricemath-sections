@@ -9,7 +9,23 @@
 | 1 | Workspace member `wasm/` with the plain C ABI | done |
 | 2 | JavaScript wrapper `wasm/js/` with types | done |
 | 3 | Gate step: build, types check, fixture replay under Node with equal bits | done |
-| 4 | Document, Node example, README | planned |
+| 4 | Document, Node example, README | done |
+
+## Build
+
+Owner step, the gate does not install it:
+
+```sh
+rustup target add wasm32-unknown-unknown
+```
+
+Then build the module. There is no wasm-bindgen, no wasm-pack and no npm.
+
+```sh
+cargo build --release --target wasm32-unknown-unknown -p ricemath-sections-wasm
+```
+
+The output is `target/wasm32-unknown-unknown/release/ricemath_sections_wasm.wasm`.
 
 ## Module ABI
 
@@ -199,3 +215,48 @@ The gate prints `SKIPPED: node is not installed; WebAssembly checks` when Node
 is absent, or `SKIPPED: rust target wasm32-unknown-unknown is not installed;
 WebAssembly checks` when the target is absent. These skips permit the remaining
 gate checks to finish; they do not establish proof of equal WebAssembly bits.
+
+## Use from Node
+
+```js
+import { readFileSync } from "node:fs";
+import { load } from "./wasm/js/sections.js";
+
+const m = await load(readFileSync("target/wasm/ricemath_sections_wasm.wasm"));
+console.log(m.f64.rectangle(4, 6).area);
+```
+
+## Rules
+
+- Use one instance per thread. The module has no import.
+- The `f32` object rounds each float argument to f32 and gives f32 values.
+- `sides` must be a whole number from 0 to 4294967295.
+- One call takes at most 16777216 values.
+- One length unit, and radians, as in the Rust crate.
+- `zpx` and `zpy` are `null` where the crate has no closed form.
+- A Rust panic is a `WebAssembly.RuntimeError`.
+- The functions give geometry only, not a design.
+- `@ricemath/sections` in `wasm/js/package.json` is private and not published.
+- A browser example page is not made yet.
+
+## Example
+
+The example is `wasm/js/example.mjs`. Run it with:
+
+```sh
+node wasm/js/example.mjs target/wasm/ricemath_sections_wasm.wasm
+```
+
+The gate runs it and compares the output with this block.
+
+<!-- expected output of wasm/js/example.mjs -->
+
+```text
+hollowCircle f64: area=1492.2565104551518 ixx=1688115.1774523905 zx_top=33762.303549047814 zpx=45166.666666666664
+iShapeSymmetric f32: area=16.0000000 ixx=265.333313 zpx=62.0000000
+polygon: area=24 cx=2 cy=3 zpx=null
+composite: area=20 cy=3 ixx=70.66666666666667
+torsionRectangle: 75.1721122082089
+principal: i1=4.08113883008419 i2=0.9188611699158102 theta=-0.1608752771983211
+error: status=1 code=invalid_input input=width reason=must be finite and greater than 0
+```
