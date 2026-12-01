@@ -140,22 +140,19 @@ fn polygon_finish<T: Float>(
         return Err(Error::ZeroArea);
     }
     let (cx, cy) = (sx / a, sy / a);
-    finish(Local {
-        ox,
-        oy,
-        area: a,
-        cx,
-        cy,
-        ixx: sxx - a * cy * cy,
-        iyy: syy - a * cx * cx,
-        ixy: sxy - a * cx * cy,
-        x_min,
-        x_max,
-        y_min,
-        y_max,
-        zpx: None,
-        zpy: None,
-    })
+    section(
+        [ox, oy],
+        [
+            a,
+            cx,
+            cy,
+            sxx - a * cy * cy,
+            syy - a * cx * cx,
+            sxy - a * cx * cy,
+        ],
+        [x_min, x_max, y_min, y_max],
+        [None, None],
+    )
 }
 /// Computes rectangle lanes, bit-identical to `Rectangle::new(..)?.section()`.
 ///
@@ -199,22 +196,19 @@ pub fn rectangle_batch<T: Float>(
         );
         for (i, (dest, check)) in dest.iter_mut().zip(checks).enumerate() {
             *dest = check.and_then(|()| {
-                finish(Local {
-                    ox: T::ZERO,
-                    oy: T::ZERO,
-                    area: at(&a, i),
-                    cx: at(&x, i),
-                    cy: at(&y, i),
-                    ixx: at(&xx, i),
-                    iyy: at(&yy, i),
-                    ixy: T::ZERO,
-                    x_min: T::ZERO,
-                    x_max: at(&b, i),
-                    y_min: T::ZERO,
-                    y_max: at(&h, i),
-                    zpx: Some(at(&px, i)),
-                    zpy: Some(at(&py, i)),
-                })
+                section(
+                    [T::ZERO; 2],
+                    [
+                        at(&a, i),
+                        at(&x, i),
+                        at(&y, i),
+                        at(&xx, i),
+                        at(&yy, i),
+                        T::ZERO,
+                    ],
+                    [T::ZERO, at(&b, i), T::ZERO, at(&h, i)],
+                    [Some(at(&px, i)), Some(at(&py, i))],
+                )
             });
         }
     }
@@ -227,4 +221,28 @@ pub fn rectangle_batch<T: Float>(
 #[must_use]
 pub fn batch_kernel() -> &'static str {
     "scalar"
+}
+
+fn section<T: Float>(
+    [ox, oy]: [T; 2],
+    [area, cx, cy, ixx, iyy, ixy]: [T; 6],
+    [x_min, x_max, y_min, y_max]: [T; 4],
+    [zpx, zpy]: [Option<T>; 2],
+) -> Result<Section<T>, Error> {
+    finish(Local {
+        ox,
+        oy,
+        area,
+        cx,
+        cy,
+        ixx,
+        iyy,
+        ixy,
+        x_min,
+        x_max,
+        y_min,
+        y_max,
+        zpx,
+        zpy,
+    })
 }
