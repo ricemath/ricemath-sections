@@ -67,12 +67,9 @@ func TestTorsionThinWallProperties(t *testing.T) {
 
 func TestEveryRustItemHasAGoForm(t *testing.T) {
 	forms := map[string]any{
-		"Rectangle": NewRectangle[float64], "Circle": NewCircle[float64], "HollowCircle": NewHollowCircle[float64],
-		"HollowRectangle": NewHollowRectangle[float64], "Ellipse": NewEllipse[float64], "HollowEllipse": NewHollowEllipse[float64],
-		"Triangle": NewTriangle[float64], "Trapezoid": NewTrapezoid[float64], "RegularPolygon": NewRegularPolygon[float64],
-		"CircularSector": NewCircularSector[float64], "CircularSegment": NewCircularSegment[float64], "Semicircle": NewSemicircle[float64],
-		"IShape": NewIShape[float64], "Channel": NewChannel[float64], "Tee": NewTee[float64], "Angle": NewAngle[float64], "ZShape": NewZShape[float64], "Composite": NewComposite[float64],
-		"polygon": Polygon[float64], "polygon_plastic": PolygonPlastic[float64], "shift": Shift[float64], "rotate": Rotate[float64], "principal": PrincipalOf[float64],
+		"Rectangle": NewRectangle[float64], "Circle": NewCircle[float64], "HollowCircle": NewHollowCircle[float64], "HollowRectangle": NewHollowRectangle[float64], "Ellipse": NewEllipse[float64], "HollowEllipse": NewHollowEllipse[float64],
+		"Triangle": NewTriangle[float64], "Trapezoid": NewTrapezoid[float64], "RegularPolygon": NewRegularPolygon[float64], "CircularSector": NewCircularSector[float64], "CircularSegment": NewCircularSegment[float64], "Semicircle": NewSemicircle[float64],
+		"IShape": NewIShape[float64], "Channel": NewChannel[float64], "Tee": NewTee[float64], "Angle": NewAngle[float64], "ZShape": NewZShape[float64], "Composite": NewComposite[float64], "polygon": Polygon[float64], "polygon_plastic": PolygonPlastic[float64], "shift": Shift[float64], "rotate": Rotate[float64], "principal": PrincipalOf[float64],
 		"torsion_circle": TorsionCircle[float64], "torsion_hollow_circle": TorsionHollowCircle[float64], "torsion_ellipse": TorsionEllipse[float64], "torsion_equilateral_triangle": TorsionEquilateralTriangle[float64], "torsion_rectangle": TorsionRectangle[float64], "torsion_thin_wall_closed": TorsionThinWallClosed[float64], "torsion_thin_wall_open_approx": TorsionThinWallOpenApprox[float64],
 	}
 	source, err := os.ReadFile("../src/lib.rs")
