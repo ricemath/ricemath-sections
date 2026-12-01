@@ -99,17 +99,17 @@ fn replay<T: Float>(
 fn main() -> Result<(), Box<dyn core::error::Error>> {
     let (a, af) = replay::<f64>(
         [
-            include_str!("../../../tests/fixtures/sections.tsv"),
-            include_str!("../../../tests/fixtures/torsion.tsv"),
-            include_str!("../../../tests/fixtures/plastic.tsv"),
+            include_str!("../../tests/fixtures/sections.tsv"),
+            include_str!("../../tests/fixtures/torsion.tsv"),
+            include_str!("../../tests/fixtures/plastic.tsv"),
         ],
         "f64",
     )?;
     let (b, bf) = replay::<f32>(
         [
-            include_str!("../../../tests/fixtures/sections_f32.tsv"),
-            include_str!("../../../tests/fixtures/torsion_f32.tsv"),
-            include_str!("../../../tests/fixtures/plastic_f32.tsv"),
+            include_str!("../../tests/fixtures/sections_f32.tsv"),
+            include_str!("../../tests/fixtures/torsion_f32.tsv"),
+            include_str!("../../tests/fixtures/plastic_f32.tsv"),
         ],
         "f32",
     )?;
