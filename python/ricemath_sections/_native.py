@@ -52,7 +52,7 @@ def load() -> ct.CDLL:
     default = Path(__file__).resolve().parents[2] / "target" / "release" / filename
     explicit = os.environ.get("RICEMATH_SECTIONS_LIB")
     try:
-        library = ct.CDLL(explicit if explicit is not None else str(default))
+        library = ct.CDLL(str(Path(explicit).resolve()) if explicit is not None else str(default))
     except OSError as error:
         message = (
             f"Cannot load RICEMATH_SECTIONS_LIB={explicit!r}; "
