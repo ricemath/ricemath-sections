@@ -18,15 +18,10 @@ func rejectBasic(t *testing.T, failures ...bool) {
 func inputChecks[T Float](t *testing.T, minimum float64) {
 	t.Helper()
 	for _, v := range []T{0, -1, T(math.NaN()), T(math.Inf(1))} {
-		err := checkLength("width", v)
-		rejectBasic(t, !errors.Is(err, ErrInvalidInput))
+		rejectBasic(t, !errors.Is(checkLength("width", v), ErrInvalidInput))
 	}
-	for _, err := range []error{checkLength("width", T(1)), checkFinite("dx", T(-3)), checkLess("inner_width", T(1), T(2)), checkWall("thickness", T(0.25), T(1))} {
-		rejectBasic(t, err != nil)
-	}
-	for _, err := range []error{checkFinite("dx", T(math.NaN())), checkLess("inner_width", T(2), T(2)), checkWall("thickness", T(0.5), T(1)), checkWall("thickness", T(math.Inf(1)), T(1))} {
-		rejectBasic(t, !errors.Is(err, ErrInvalidInput))
-	}
+	rejectBasic(t, checkLength("width", T(1)) != nil, checkFinite("dx", T(-3)) != nil, checkLess("inner_width", T(1), T(2)) != nil, checkWall("thickness", T(0.25), T(1)) != nil)
+	rejectBasic(t, !errors.Is(checkFinite("dx", T(math.NaN())), ErrInvalidInput), !errors.Is(checkLess("inner_width", T(2), T(2)), ErrInvalidInput), !errors.Is(checkWall("thickness", T(0.5), T(1)), ErrInvalidInput), !errors.Is(checkWall("thickness", fromF64[T](math.MaxFloat64), fromF64[T](math.MaxFloat64)), ErrInvalidInput))
 	for _, v := range []T{0, -1, fromF64[T](minimum / 2), T(math.Inf(1))} {
 		_, err := positive("ixx", v)
 		rejectBasic(t, !errors.Is(err, ErrOutOfRange))

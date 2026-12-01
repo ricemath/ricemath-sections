@@ -59,9 +59,11 @@ func equalAreaLine[T Float](rects []rect[T], area T, horizontal bool) T {
 	half := area * 0.5
 	var cuts [2 * maxRects]T
 	n := 0
+	var last T
 	for _, r := range rects {
 		lo, size, _ := r.span(horizontal)
 		for _, v := range [2]T{lo, lo + size} {
+			last = max(last, v)
 			i := n
 			for i > 0 && cuts[i-1] > v {
 				cuts[i] = cuts[i-1]
@@ -90,8 +92,5 @@ func equalAreaLine[T Float](rects []rect[T], area T, horizontal bool) T {
 		}
 		below += piece
 	}
-	if n > 0 && n <= len(cuts) {
-		return cuts[n-1]
-	}
-	return 0
+	return last
 }
