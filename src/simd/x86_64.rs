@@ -1,0 +1,155 @@
+//! AVX2 lane kernels. Same operations in the same order as the scalar kernels, no FMA,
+//! min and max as ordered compares and blends, so every lane has the scalar bits.
+use super::{scalar_scale, scalar_edge};
+use crate::batch::kernel::rectangle_terms;
+use core::arch::x86_64::*;
+
+macro_rules! kernels {
+    ($t:ty, $w:literal, $v:ty, $edge:ident, $scale:ident, $rect:ident, $loadu:ident, $storeu:ident,
+     $set1:ident, $add:ident, $sub:ident, $mul:ident, $div:ident, $cmp:ident, $blend:ident,
+     $xor:ident) => {
+        #[target_feature(enable = "avx2")]
+        fn ld(a: &[$t; $w]) -> $v {
+            // SAFETY: the array holds exactly one vector of lanes; the load is unaligned.
+            unsafe { $loadu(a.as_ptr()) }
+        }
+        #[target_feature(enable = "avx2")]
+        fn st(v: $v, a: &mut [$t; $w]) {
+            // SAFETY: the array holds exactly one vector of lanes; the store is unaligned.
+            unsafe { $storeu(a.as_mut_ptr(), v) }
+        }
+        fn rows(chunk: &[[$t; 10]]) -> [[$t; $w]; 10] {
+            let mut s = [[0.0; $w]; 10];
+            for (k, lane) in chunk.iter().enumerate() {
+                for (row, &val) in s.iter_mut().zip(lane) {
+                    if let Some(d) = row.get_mut(k) {
+                        *d = val;
+                    }
+                }
+            }
+            s
+        }
+        fn unrows(chunk: &mut [[$t; 10]], s: &[[$t; $w]; 10]) {
+            for (k, lane) in chunk.iter_mut().enumerate() {
+                for (row, d) in s.iter().zip(lane.iter_mut()) {
+                    if let Some(&val) = row.get(k) {
+                        *d = val;
+                    }
+                }
+            }
+        }
+        /// # Safety
+        /// The CPU must support AVX2. All six inputs must have `lanes.len()` elements.
+        #[target_feature(enable = "avx2")]
+        pub(super) unsafe fn $edge(v: [&[$t]; 6], lanes: &mut [[$t; 10]]) {
+            let full = lanes.len() - lanes.len() % $w;
+            let (head, tail) = lanes.split_at_mut(full);
+            for (k, chunk) in head.chunks_exact_mut($w).enumerate() {
+                let r = v.map(|s| s.get(k * $w..k * $w + $w).and_then(|c| <&[$t; $w]>::try_from(c).ok()));
+                let [Some(ox), Some(oy), Some(x), Some(y), Some(nx), Some(ny)] = r else {
+                    continue;
+                };
+                let (ox, oy) = (ld(ox), ld(oy));
+                let (x0, y0) = ($sub(ld(x), ox), $sub(ld(y), oy));
+                let (x1, y1) = ($sub(ld(nx), ox), $sub(ld(ny), oy));
+                let cr = $sub($mul(x0, y1), $mul(x1, y0));
+                let two = $set1(2.0);
+                let mut s = rows(chunk);
+                let [a, sx, sy, sxx, syy, sxy, x_min, x_max, y_min, y_max] = s.each_mut();
+                let upd = |p: &mut [$t; $w], d: $v| st($add(ld(p), d), p);
+                upd(a, cr);
+                upd(sx, $mul(cr, $add(x0, x1)));
+                upd(sy, $mul(cr, $add(y0, y1)));
+                upd(sxx, $mul(cr, $add($add($mul(y0, y0), $mul(y0, y1)), $mul(y1, y1))));
+                upd(syy, $mul(cr, $add($add($mul(x0, x0), $mul(x0, x1)), $mul(x1, x1))));
+                let t = $add($add($mul(x0, y1), $mul($mul(two, x0), y0)), $mul($mul(two, x1), y1));
+                upd(sxy, $mul(cr, $add(t, $mul(x1, y0))));
+                let pick = |p: &mut [$t; $w], c: $v, lt: bool| {
+                    let old = ld(p);
+                    let mask = if lt { $cmp::<_CMP_LT_OQ>(c, old) } else { $cmp::<_CMP_GT_OQ>(c, old) };
+                    st($blend(old, c, mask), p);
+                };
+                pick(x_min, x0, true);
+                pick(x_max, x0, false);
+                pick(y_min, y0, true);
+                pick(y_max, y0, false);
+                unrows(chunk, &s);
+            }
+            let n = full;
+            let cut = |i: &[$t]| i.get(n..).unwrap_or(&[]);
+            let [ox, oy, x, y, nx, ny] = v.map(cut);
+            scalar_edge([ox, oy, x, y, nx, ny], tail);
+        }
+        /// # Safety
+        /// The CPU must support AVX2.
+        #[target_feature(enable = "avx2")]
+        pub(super) unsafe fn $scale(lanes: &mut [[$t; 10]]) {
+            let full = lanes.len() - lanes.len() % $w;
+            let (head, tail) = lanes.split_at_mut(full);
+            for chunk in head.chunks_exact_mut($w) {
+                let mut s = rows(chunk);
+                let mut r = [$set1(0.0); 6];
+                for ((dst, row), d) in r.iter_mut().zip(&s).zip([2.0, 6.0, 6.0, 12.0, 12.0, 24.0]) {
+                    *dst = $div(ld(row), $set1(d));
+                }
+                let mask = $cmp::<_CMP_LT_OQ>(r[0], $set1(0.0));
+                for (dst, row) in r.iter_mut().zip(s.iter_mut()) {
+                    *dst = $blend(*dst, $xor(*dst, $set1(-0.0)), mask);
+                    st(*dst, row);
+                }
+                unrows(chunk, &s);
+            }
+            scalar_scale(tail);
+        }
+        /// # Safety
+        /// The CPU must support AVX2. All slices must have the same length.
+        #[target_feature(enable = "avx2")]
+        pub(super) unsafe fn $rect(bh: (&[$t], &[$t]), mut out: [&mut [$t]; 7]) {
+            let full = bh.0.len() - bh.0.len() % $w;
+            let pairs = bh.0.chunks_exact($w).zip(bh.1.chunks_exact($w));
+            for (k, (b, h)) in pairs.enumerate() {
+                let (Ok(b), Ok(h)) = (<&[$t; $w]>::try_from(b), <&[$t; $w]>::try_from(h)) else {
+                    continue;
+                };
+                let (b, h) = (ld(b), ld(h));
+                let (half, twelve, four) = ($set1(0.5), $set1(12.0), $set1(4.0));
+                let bh_ = $mul(b, h);
+                let terms = [
+                    bh_,
+                    $mul(b, half),
+                    $mul(h, half),
+                    $div($mul($mul(bh_, h), h), twelve),
+                    $div($mul($mul($mul(h, b), b), b), twelve),
+                    $div($mul(bh_, h), four),
+                    $div($mul($mul(h, b), b), four),
+                ];
+                let mut r = [[0.0; $w]; 7];
+                for (row, term) in r.iter_mut().zip(terms) {
+                    st(term, row);
+                }
+                for (o, row) in out.iter_mut().zip(&r) {
+                    if let Some(d) = o.get_mut(k * $w..k * $w + $w) {
+                        d.copy_from_slice(row);
+                    }
+                }
+            }
+            let [a, x, y, xx, yy, px, py] = out.map(|o| o.split_at_mut(full).1);
+            let (b, h) = (bh.0.get(full..).unwrap_or(&[]), bh.1.get(full..).unwrap_or(&[]));
+            rectangle_terms((b, h), a, x, y, xx, yy, px, py);
+        }
+    };
+}
+mod f64k {
+    use super::*;
+    kernels!(f64, 4, __m256d, edge_f64, scale_f64, rect_f64, _mm256_loadu_pd, _mm256_storeu_pd,
+        _mm256_set1_pd, _mm256_add_pd, _mm256_sub_pd, _mm256_mul_pd, _mm256_div_pd,
+        _mm256_cmp_pd, _mm256_blendv_pd, _mm256_xor_pd);
+}
+mod f32k {
+    use super::*;
+    kernels!(f32, 8, __m256, edge_f32, scale_f32, rect_f32, _mm256_loadu_ps, _mm256_storeu_ps,
+        _mm256_set1_ps, _mm256_add_ps, _mm256_sub_ps, _mm256_mul_ps, _mm256_div_ps,
+        _mm256_cmp_ps, _mm256_blendv_ps, _mm256_xor_ps);
+}
+pub(super) use f32k::{edge_f32, rect_f32, scale_f32};
+pub(super) use f64k::{edge_f64, rect_f64, scale_f64};
