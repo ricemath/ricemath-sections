@@ -76,19 +76,16 @@ func PolygonPlastic[T Float](vertices [][2]T) (Plastic[T], error) {
 	exchanged := func(i int) (T, T) { x, y := ccw(n - 1 - i); return y, x }
 	yc, zpx := polygonEqualAreaLine(n, ccw, a2/4)
 	xc, zpy := polygonEqualAreaLine(n, exchanged, a2/4)
-	var p Plastic[T]
-	var err error
-	if p.Zpx, err = positive("zpx", zpx); err != nil {
-		return p, err
+	zpx, e1 := positive("zpx", zpx)
+	zpy, e2 := positive("zpy", zpy)
+	xc, e3 := finite("x_pna", ox+xc)
+	yc, e4 := finite("y_pna", oy+yc)
+	for _, err := range [...]error{e1, e2, e3, e4} {
+		if err != nil {
+			return Plastic[T]{}, err
+		}
 	}
-	if p.Zpy, err = positive("zpy", zpy); err != nil {
-		return p, err
-	}
-	if p.XPna, err = finite("x_pna", ox+xc); err != nil {
-		return p, err
-	}
-	p.YPna, err = finite("y_pna", oy+yc)
-	return p, err
+	return Plastic[T]{Zpx: zpx, Zpy: zpy, XPna: xc, YPna: yc}, nil
 }
 
 // polygonBelow integrates the edges below y=c; the cut itself contributes zero.
