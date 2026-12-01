@@ -17,3 +17,4 @@ Go build and both formatting checks passed. Staticcheck then failed on its separ
 The gate is running with every Go and lint cache redirected to writable temporary directories. No code changes or tolerance changes were needed; waiting for the complete gate result.
 The final gate run is waiting on emulated SIMD again; earlier stages passed. The only persistent work in this session is the required validation notes.
 Continuing to wait for the full gate completion with writable caches; no new implementation finding has appeared.
+The final run reached Go staticcheck and golangci-lint after passing Go build and formatting. Waiting for the lint, race, cross-build and Python stages to finish.
