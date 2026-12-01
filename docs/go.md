@@ -31,21 +31,14 @@ Import as `sections "github.com/ricemath/ricemath-sections-rust/go"`. Geometry o
 
 | Rust type / constructor | Go type | Go constructor |
 |---|---|---|
-| `Rectangle::new` | `Rectangle` | `NewRectangle` |
-| `Circle::new` | `Circle` | `NewCircle` |
-| `HollowCircle::new` | `HollowCircle` | `NewHollowCircle` |
-| `HollowRectangle::new` | `HollowRectangle` | `NewHollowRectangle` |
-| `Ellipse::new` | `Ellipse` | `NewEllipse` |
-| `HollowEllipse::new` | `HollowEllipse` | `NewHollowEllipse` |
-| `Triangle::new` | `Triangle` | `NewTriangle` |
-| `Trapezoid::new` | `Trapezoid` | `NewTrapezoid` |
-| `RegularPolygon::new` | `RegularPolygon` | `NewRegularPolygon` |
-| `CircularSector::new` | `CircularSector` | `NewCircularSector` |
-| `CircularSegment::new` | `CircularSegment` | `NewCircularSegment` |
-| `Semicircle::new` | `Semicircle` | `NewSemicircle` |
+| `Rectangle::new`, `Circle::new` | `Rectangle`, `Circle` | `NewRectangle`, `NewCircle` |
+| `HollowCircle::new`, `HollowRectangle::new` | `HollowCircle`, `HollowRectangle` | `NewHollowCircle`, `NewHollowRectangle` |
+| `Ellipse::new`, `HollowEllipse::new` | `Ellipse`, `HollowEllipse` | `NewEllipse`, `NewHollowEllipse` |
+| `Triangle::new`, `Trapezoid::new` | `Triangle`, `Trapezoid` | `NewTriangle`, `NewTrapezoid` |
+| `RegularPolygon::new`, `CircularSector::new` | `RegularPolygon`, `CircularSector` | `NewRegularPolygon`, `NewCircularSector` |
+| `CircularSegment::new`, `Semicircle::new` | `CircularSegment`, `Semicircle` | `NewCircularSegment`, `NewSemicircle` |
 | `IShape::new`, `IShape::symmetric` | `IShape` | `NewIShape`, `NewIShapeSymmetric` |
-| `Channel::new` | `Channel` | `NewChannel` |
-| `Tee::new` | `Tee` | `NewTee` |
+| `Channel::new`, `Tee::new` | `Channel`, `Tee` | `NewChannel`, `NewTee` |
 | `Angle::new`, `Angle::equal` | `Angle` | `NewAngle`, `NewAngleEqual` |
 | `ZShape::new` | `ZShape` | `NewZShape` |
 | `Composite::new` | `Composite` | `NewComposite` (use `NewComposite[T]()`) |
