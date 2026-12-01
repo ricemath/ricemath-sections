@@ -37,10 +37,9 @@ type Moments[T Float] struct{ Ixx, Iyy, Ixy T }
 // the axis of I1, counterclockwise, in (-pi/2, pi/2].
 type Principal[T Float] struct{ I1, I2, Theta T }
 
-// The conversions T(x*y) forbid a fused multiply-add, so results match on every architecture.
-
 // Shift moves centroidal moments to parallel axes through a point from which the centroid is
 // at (dx, dy).
+// Here and below, T(x*y) forbids a fused multiply-add: same results on every architecture.
 func Shift[T Float](m Moments[T], area, dx, dy T) Moments[T] {
 	return Moments[T]{
 		Ixx: m.Ixx + T(area*dy*dy),
@@ -88,14 +87,11 @@ func PrincipalOf[T Float](m Moments[T]) Principal[T] {
 }
 
 // The math functions work in float64 and round once to T.
-
 func sin[T Float](x T) T      { return T(math.Sin(float64(x))) }
 func cos[T Float](x T) T      { return T(math.Cos(float64(x))) }
 func atan2[T Float](y, x T) T { return T(math.Atan2(float64(y), float64(x))) }
 func hypot[T Float](x, y T) T { return T(math.Hypot(float64(x), float64(y))) }
 func sqrt[T Float](x T) T     { return T(math.Sqrt(float64(x))) }
-
 // fromF64 converts a float64 variable, as the Rust T::from_f64 does.
 func fromF64[T Float](c float64) T { return T(c) }
-
 func piOf[T Float]() T { return fromF64[T](math.Pi) }

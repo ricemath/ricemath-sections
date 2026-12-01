@@ -23,7 +23,6 @@ func TestVersion(t *testing.T) {
 func near[T Float](a, b T, tol float64) bool { return math.Abs(float64(a)-float64(b)) <= tol }
 
 func rotationKeepsTheInvariants[T Float](t *testing.T, tol float64) {
-	t.Helper()
 	m := Moments[T]{Ixx: 5, Iyy: 2, Ixy: 1.5}
 	p0 := PrincipalOf(m)
 	for k := range 12 {
@@ -39,7 +38,6 @@ func rotationKeepsTheInvariants[T Float](t *testing.T, tol float64) {
 }
 
 func principalAxesOfADiagonalTensor[T Float](t *testing.T) {
-	t.Helper()
 	halfPi := fromF64[T](math.Pi / 2)
 	for _, c := range []struct {
 		m    Moments[T]
@@ -59,10 +57,8 @@ func principalAxesOfADiagonalTensor[T Float](t *testing.T) {
 }
 
 func shiftIsTheParallelAxisRule[T Float](t *testing.T) {
-	t.Helper()
-	got := Shift(Moments[T]{1, 2, 0.5}, 4, 2, -1)
-	if want := (Moments[T]{5, 18, -7.5}); got != want {
-		t.Errorf("Shift = %v, want %v", got, want)
+	if got := Shift(Moments[T]{1, 2, 0.5}, 4, 2, -1); got != (Moments[T]{5, 18, -7.5}) {
+		t.Errorf("Shift = %v", got)
 	}
 }
 
