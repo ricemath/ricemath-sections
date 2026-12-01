@@ -558,10 +558,39 @@ mod tests {
         assert_eq!(offset_of!(F, zpx), 88);
         assert_eq!(offset_of!(F, zpy), 92);
     }
+    macro_rules! dispatch {
+                    ($t:ty, $number:expr, $shape:ident::$ctor:ident($($arg:expr),*), [$($param:expr),*]) => {{
+                        let mut params = [<$t>::NAN; 6];
+                        let used: &[$t] = &[$($param),*];
+                        params[..used.len()].copy_from_slice(used);
+                        let actual = section_to_c(&shape_section($number, &params).unwrap());
+                        let expected = section_to_c(&$shape::<$t>::$ctor($($arg),*).unwrap().section().unwrap());
+                        bits!(actual, expected; area, cx, cy, ixx, iyy, ixy, polar, i1, i2, theta, rx, ry, r1, r2, c_left, c_right, c_bottom, c_top, zx_bottom, zx_top, zy_left, zy_right, zpx, zpy);
+                    }};
+                }
     macro_rules! arrays {
         ($test:ident, $t:ty, $polygon:ident, $plastic:ident, $composite:ident, $part_size:expr, $params:expr, $dx:expr, $weight:expr) => {
             #[test]
             fn $test() {
+                dispatch!($t, 0, Rectangle::new(4.0, 6.0), [4.0, 6.0]);
+                dispatch!($t, 1, Circle::new(2.0), [2.0]);
+                dispatch!($t, 2, HollowCircle::new(2.0, 0.1), [2.0, 0.1]);
+                dispatch!($t, 3, HollowRectangle::new(4.0, 6.0, 0.1), [4.0, 6.0, 0.1]);
+                dispatch!($t, 4, Ellipse::new(2.0, 4.0), [2.0, 4.0]);
+                dispatch!($t, 5, HollowEllipse::new(4.0, 2.0, 2.0, 1.0), [4.0, 2.0, 2.0, 1.0]);
+                dispatch!($t, 6, Triangle::new(6.0, 6.0, 3.0), [6.0, 6.0, 3.0]);
+                dispatch!($t, 7, Trapezoid::new(2.0, 3.0, 6.0), [2.0, 3.0, 6.0]);
+                dispatch!($t, 8, RegularPolygon::new(6, 1.0), [6.0, 1.0]);
+                dispatch!($t, 9, CircularSector::new(1.0, 0.7), [1.0, 0.7]);
+                dispatch!($t, 10, CircularSegment::new(1.0, 0.7), [1.0, 0.7]);
+                dispatch!($t, 11, Semicircle::new(2.0), [2.0]);
+                dispatch!($t, 12, IShape::new(10.0, 6.0, 1.0, 4.0, 0.5, 0.5), [10.0, 6.0, 1.0, 4.0, 0.5, 0.5]);
+                dispatch!($t, 13, IShape::symmetric(10.0, 6.0, 1.0, 0.5), [10.0, 6.0, 1.0, 0.5]);
+                dispatch!($t, 14, Channel::new(10.0, 4.0, 1.0, 1.0), [10.0, 4.0, 1.0, 1.0]);
+                dispatch!($t, 15, Tee::new(10.0, 4.0, 1.0, 2.0), [10.0, 4.0, 1.0, 2.0]);
+                dispatch!($t, 16, Angle::new(4.0, 3.0, 1.0), [4.0, 3.0, 1.0]);
+                dispatch!($t, 17, Angle::equal(3.0, 1.0), [3.0, 1.0]);
+                dispatch!($t, 18, ZShape::new(6.0, 3.0, 1.0, 0.5), [6.0, 3.0, 1.0, 0.5]);
                 let vertices: [[$t; 2]; 4] = [[0.0, 0.0], [4.0, 0.0], [4.0, 6.0], [0.0, 6.0]];
                 let marker = section_to_c(&Rectangle::<$t>::new(1.0, 1.0).unwrap().section().unwrap());
                 let mut out = marker;
@@ -581,7 +610,7 @@ mod tests {
                     assert_eq!(last(), EMPTY);
                     let outer = RmSectionsPart { params: [2.0, 1.0, 0.0, 0.0, 0.0, 0.0], dx: 4.0, ..part };
                     let hole = RmSectionsPart { shape: 1, params: [0.5, 0.0, 0.0, 0.0, 0.0, 0.0], dx: 4.75, dy: 0.25, weight: -1.0, ..part };
-                    for parts in [&[part][..], &[outer, hole][..]] {
+                    for parts in [&[part][..], &[outer, hole][..], &[RmSectionsPart { dx: 2.0, dy: -1.0, angle: 0.3, weight: 2.0, ..part }][..]] {
                         let mut core = Composite::new();
                         for p in parts {
                             let s = if p.shape == 0 { Rectangle::new(p.params[0], p.params[1]).unwrap().section().unwrap() }
