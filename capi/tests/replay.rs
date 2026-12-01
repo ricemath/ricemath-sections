@@ -1,4 +1,8 @@
 //! Replay section fixture inputs through the core and the exported C boundary.
+#![expect(
+    clippy::indexing_slicing,
+    reason = "Fixture parameter positions follow the checked-in core replay closures"
+)]
 
 use core::time::Duration;
 use ricemath_sections::{Error, Float, Section, Shape};
@@ -180,6 +184,11 @@ fn compare<T: Replay>(
     failures
 }
 
+#[expect(
+    clippy::expect_used,
+    clippy::print_stderr,
+    reason = "Malformed fixture inputs must fail the test; counts are required test output"
+)]
 fn replay<T: Replay>(file: &str, text: &str, expected_errors: usize) {
     let start = Instant::now();
     let mut rows = 0;
