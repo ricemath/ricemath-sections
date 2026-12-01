@@ -598,7 +598,9 @@ def self_test(root: Path) -> int:
         "allow": _mutate_allow,
         "pedantic": _mutate_pedantic,
         "expect": _mutate_expect,
-        "second_unsafe_expect": _mutate_second_unsafe_expect,
+        "second_unsafe_expect": lambda r: _append_to(
+            r, "src/batch.rs", '\n#[expect(unsafe_code, reason = "x")]\nfn second() {}\n'
+        ),
     }
     with tempfile.TemporaryDirectory(prefix="lint-standard-") as tmp:
         clean = Path(tmp) / "clean"
@@ -645,10 +647,6 @@ def _append_to(root: Path, rel: str, extra: str) -> None:
 
 def _mutate_expect(root: Path) -> None:
     _append_to(root, "src/lib.rs", '\n#[expect(clippy::unwrap_used, reason = "x")]\n')
-
-
-def _mutate_second_unsafe_expect(root: Path) -> None:
-    _append_to(root, "src/batch.rs", '\n#[expect(unsafe_code, reason = "x")]\nfn second() {}\n')
 
 
 def main(argv: list[str]) -> int:
