@@ -18,13 +18,6 @@ func plasticOf[T Float](p []T) (Plastic[T], error) { return PolygonPlastic(pairs
 func TestPolygonReplay(t *testing.T) {
 	replayShape(t, "polygon", polygonOf[float64], 27, 8)
 	replayShape(t, "polygon", polygonOf[float32], 27, 10)
-	plasticReplay[float64](t)
-	plasticReplay[float32](t)
-}
-
-func plasticReplay[T Float](t *testing.T) {
-	r := replayPlastic(t, "polygon_plastic", plasticOf[T])
-	rejectBasic(t, r.rows != 15, r.errorRows != 4)
 }
 
 func TestPolygonProperties(t *testing.T) {
@@ -35,9 +28,19 @@ func TestPolygonProperties(t *testing.T) {
 }
 
 func polygonProperties[T Float](t *testing.T) {
+	rpl := replayPlastic(t, "polygon_plastic", plasticOf[T])
+	rejectBasic(t, rpl.rows != 15, rpl.errorRows != 4)
 	v := [][2]T{{0, 0}, {3, 0}, {3, 0.5}, {0.5, 0.5}, {0.5, 2}, {0, 2}}
 	s, err := Polygon(v)
 	rejectBasic(t, err != nil)
+	n := testing.AllocsPerRun(10, func() {
+		_, e := Polygon(v)
+		_, p := PolygonPlastic(v)
+		if e != nil || p != nil {
+			panic("valid polygon rejected")
+		}
+	})
+	rejectBasic(t, n != 0)
 	moved := make([][2]T, len(v))
 	reversed := make([][2]T, len(v))
 	for i, p := range v {
@@ -83,16 +86,4 @@ func polygonRectangle[T Float](t *testing.T) {
 	_, err := Polygon([][2]T{{0, 0}, {1, 1}})
 	var few *TooFewVerticesError
 	rejectBasic(t, !errors.As(err, &few), few.Count != 2)
-}
-
-func TestPolygonNoAllocation(t *testing.T) {
-	v := [][2]float64{{0, 0}, {4, 0}, {4, 6}, {0, 6}}
-	n := testing.AllocsPerRun(10, func() {
-		_, e := Polygon(v)
-		_, p := PolygonPlastic(v)
-		if e != nil || p != nil {
-			panic("valid polygon rejected")
-		}
-	})
-	rejectBasic(t, n != 0)
 }
