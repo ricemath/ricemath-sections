@@ -1,7 +1,6 @@
 //! Scalar arithmetic in the operation order of the single-section functions.
 use super::BATCH_CHUNK;
 use crate::Float;
-
 pub(crate) struct PolygonSums<T> {
     pub(crate) lanes: [[T; 10]; BATCH_CHUNK],
 }

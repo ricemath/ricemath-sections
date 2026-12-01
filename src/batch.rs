@@ -143,7 +143,6 @@ fn polygon_finish<T: Float>(
 /// Computes rectangle lanes, bit-identical to `Rectangle::new(..)?.section()`.
 /// # Errors
 /// Returns [`BatchError::LengthMismatch`] before writing for unequal lengths.
-/// Lane errors follow the scalar checks.
 /// ```
 /// use ricemath_sections::batch::rectangle_batch;
 /// let mut out = [Err(ricemath_sections::Error::ZeroArea)];
@@ -165,20 +164,12 @@ pub fn rectangle_batch<T: Float>(
             *check = Rectangle::new(w, h).map(|_| ());
         }
         let (b, h) = (gather(ws, 0, &checks), gather(hs, 0, &checks));
-        let [mut a, mut x, mut y, mut xx, mut yy, mut px, mut py] = [[T::ZERO; BATCH_CHUNK]; 7];
-        rectangle_terms(
-            (&b, &h),
-            &mut a,
-            &mut x,
-            &mut y,
-            &mut xx,
-            &mut yy,
-            &mut px,
-            &mut py,
-        );
+        let mut terms = [[T::ZERO; BATCH_CHUNK]; 7];
+        let [a, x, y, xx, yy, px, py] = &mut terms;
+        rectangle_terms((&b, &h), a, x, y, xx, yy, px, py);
         for (i, (dest, check)) in dest.iter_mut().zip(checks).enumerate() {
             *dest = check.and_then(|()| {
-                let [a, x, y, xx, yy, px, py] = [&a, &x, &y, &xx, &yy, &px, &py].map(|v| at(v, i));
+                let [a, x, y, xx, yy, px, py] = terms.each_ref().map(|v| at(v, i));
                 section!(T::ZERO, T::ZERO; a, x, y, xx, yy, T::ZERO;
                          T::ZERO, at(&b, i), T::ZERO, at(&h, i); Some(px), Some(py))
             });
