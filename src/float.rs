@@ -215,7 +215,13 @@ mod tests {
         assert!(Float::is_nan(f64::NAN));
         assert!(!Float::is_finite(f32::INFINITY));
         assert_eq!(<f64 as Float>::MANTISSA_DIGITS, 53);
-        assert_eq!(<f32 as Float>::PI.to_bits(), core::f32::consts::PI.to_bits());
-        assert_eq!(<f64 as Float>::MIN_POSITIVE.to_bits(), f64::MIN_POSITIVE.to_bits());
+        assert_eq!(
+            <f32 as Float>::PI.to_bits(),
+            core::f32::consts::PI.to_bits()
+        );
+        assert_eq!(
+            <f64 as Float>::MIN_POSITIVE.to_bits(),
+            f64::MIN_POSITIVE.to_bits()
+        );
     }
 }

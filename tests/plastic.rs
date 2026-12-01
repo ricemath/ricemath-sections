@@ -2,7 +2,14 @@
 //! and the properties of its spec: a rectangle outline, the reverse vertex order, and half of
 //! the area on one side of each equal-area line.
 
-#[expect(clippy::float_cmp, clippy::needless_pass_by_value, clippy::std_instead_of_core, dead_code, unreachable_pub, reason = "lint standard v1 baseline: refactory clears it")]
+#[expect(
+    clippy::float_cmp,
+    clippy::needless_pass_by_value,
+    clippy::std_instead_of_core,
+    dead_code,
+    unreachable_pub,
+    reason = "lint standard v1 baseline: refactory clears it"
+)]
 mod common;
 
 use ricemath_sections::plastic::polygon_plastic;
