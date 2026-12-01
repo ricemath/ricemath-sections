@@ -1,3 +1,0 @@
-SECTIONS-GO-6: format go/channel_tee_test.go (blank line before var)
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
