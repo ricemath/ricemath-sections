@@ -2,13 +2,13 @@
 use super::BATCH_CHUNK;
 use crate::Float;
 
-pub(super) struct PolygonSums<T> {
-    pub(super) lanes: [[T; 10]; BATCH_CHUNK],
+pub(crate) struct PolygonSums<T> {
+    pub(crate) lanes: [[T; 10]; BATCH_CHUNK],
 }
-pub(super) fn at<T: Float>(values: &[T], i: usize) -> T {
+pub(crate) fn at<T: Float>(values: &[T], i: usize) -> T {
     values.get(i).copied().unwrap_or(T::ZERO)
 }
-pub(super) fn polygon_edge<T: Float>(
+pub(crate) fn polygon_edge<T: Float>(
     ox: &[T],
     oy: &[T],
     x: &[T],
@@ -34,7 +34,7 @@ pub(super) fn polygon_edge<T: Float>(
         *ymax = if y0 > *ymax { y0 } else { *ymax };
     }
 }
-pub(super) fn polygon_scale<T: Float>(acc: &mut PolygonSums<T>) {
+pub(crate) fn polygon_scale<T: Float>(acc: &mut PolygonSums<T>) {
     for sums in &mut acc.lanes {
         for (v, divisor) in sums.iter_mut().zip([2.0, 6.0, 6.0, 12.0, 12.0, 24.0]) {
             *v = *v / T::from_f64(divisor);
@@ -46,7 +46,7 @@ pub(super) fn polygon_scale<T: Float>(acc: &mut PolygonSums<T>) {
         }
     }
 }
-pub(super) fn rectangle_terms<T: Float>(
+pub(crate) fn rectangle_terms<T: Float>(
     (b, h): (&[T], &[T]),
     area: &mut [T],
     cx: &mut [T],
