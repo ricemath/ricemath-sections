@@ -2,7 +2,7 @@
 name: torsion_thin_wall_open_approx
 kind: fn
 module: torsion
-status: planned
+status: implemented
 row: TORSION-CONSTANTS-CLOSED-FORMS-AND-SERIES
 signature: "pub fn torsion_thin_wall_open_approx<T: Float>(segments: &[[T; 2]]) -> Result<T, Error>"
 summary: "Torsion constant of a thin-walled open section, the approximation sum(b t^3)/3; segments are [length, thickness]."

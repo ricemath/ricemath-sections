@@ -2,7 +2,7 @@
 name: torsion_hollow_circle
 kind: fn
 module: torsion
-status: planned
+status: implemented
 row: TORSION-CONSTANTS-CLOSED-FORMS-AND-SERIES
 signature: "pub fn torsion_hollow_circle<T: Float>(diameter: T, thickness: T) -> Result<T, Error>"
 summary: "Torsion constant of a hollow circle."
