@@ -1,17 +1,31 @@
 //! Deterministic section laws, independent of the generated reference fixtures.
 use ricemath_sections::{Float, Section, Shape};
 use ricemath_sections::{
-    angle_z::{Angle, ZShape}, basic::{Circle, HollowCircle, Rectangle},
-    channel_tee::{Channel, Tee}, circular::{CircularSector, Semicircle},
-    composite::Composite, hollow_box_ellipse::{Ellipse, HollowEllipse, HollowRectangle},
-    i_shape::IShape, polygon::polygon, segment::CircularSegment,
-    straight::{RegularPolygon, Trapezoid, Triangle}, torsion::*,
+    angle_z::{Angle, ZShape},
+    basic::{Circle, HollowCircle, Rectangle},
+    channel_tee::{Channel, Tee},
+    circular::{CircularSector, Semicircle},
+    composite::Composite,
+    hollow_box_ellipse::{Ellipse, HollowEllipse, HollowRectangle},
+    i_shape::IShape,
+    polygon::polygon,
+    segment::CircularSegment,
+    straight::{RegularPolygon, Trapezoid, Triangle},
+    torsion::*,
     transform::{Moments, rotate, shift},
 };
 
 const CASES: usize = 2000;
-const SEEDS: [u64; 8] = [0x543a_9801, 0x2c57_b913, 0x7791_2345, 0xa129_78bf,
-    0x3129_cde1, 0x934f_1207, 0x7821_eacf, 0x6ac9_001f];
+const SEEDS: [u64; 8] = [
+    0x543a_9801,
+    0x2c57_b913,
+    0x7791_2345,
+    0xa129_78bf,
+    0x3129_cde1,
+    0x934f_1207,
+    0x7821_eacf,
+    0x6ac9_001f,
+];
 struct Rng(u64);
 impl Rng {
     fn next(&mut self) -> u64 {
@@ -23,20 +37,29 @@ impl Rng {
     fn uniform(&mut self, lo: f64, hi: f64) -> f64 {
         lo + (hi - lo) * ((self.next() >> 11) as f64 / 9007199254740992.0)
     }
-    fn length<T: Float>(&mut self) -> T { T::from_f64(self.uniform(0.1, 10.0)) }
+    fn length<T: Float>(&mut self) -> T {
+        T::from_f64(self.uniform(0.1, 10.0))
+    }
     fn scale<T: Float>(&mut self) -> T {
         T::from_f64(2.0_f64.powi((self.next() % 9) as i32 - 4))
     }
 }
 #[derive(Debug)]
-struct Case { seed: u64, index: usize, shape: &'static str }
+struct Case {
+    seed: u64,
+    index: usize,
+    shape: &'static str,
+}
 impl Case {
     // k=64: fixture floor 32, doubled for two evaluations. Fixture scales apply:
     // ixy/polar, i2/i1, centroid/extents, r2 squared/r1 squared, conditioned theta.
     fn close<T: Float>(&self, field: &str, got: T, want: T, scale: T) {
         let error = (got.to_f64() - want.to_f64()).abs();
         let bound = 64.0 * T::EPSILON.to_f64() * scale.to_f64().abs();
-        assert!(error <= bound, "{self:?} {field}: got {got}, want {want}, error {error}, bound {bound}");
+        assert!(
+            error <= bound,
+            "{self:?} {field}: got {got}, want {want}, error {error}, bound {bound}"
+        );
     }
     fn value<T>(&self, value: Result<T, ricemath_sections::Error>) -> T {
         value.unwrap_or_else(|e| panic!("{self:?}: {e}"))
@@ -47,13 +70,24 @@ fn cases(property: usize, mut run: impl FnMut(&mut Rng, &mut Case)) {
     let mut rng = Rng(seed);
     let mut count = 0;
     for index in 0..CASES {
-        run(&mut rng, &mut Case { seed, index, shape: "" });
+        run(
+            &mut rng,
+            &mut Case {
+                seed,
+                index,
+                shape: "",
+            },
+        );
         count += 1;
     }
     assert!(count >= 2000, "seed {seed:#x}: only {count} cases");
 }
 fn shapes<T: Float>(rng: &mut Rng, scale: T, c: &mut Case) -> Vec<(&'static str, Section<T>)> {
-    let (b, h, d) = (rng.length::<T>() * scale, rng.length::<T>() * scale, rng.length::<T>() * scale);
+    let (b, h, d) = (
+        rng.length::<T>() * scale,
+        rng.length::<T>() * scale,
+        rng.length::<T>() * scale,
+    );
     let w = T::from_f64(rng.uniform(1.0, 10.0)) * scale;
     let depth = T::from_f64(rng.uniform(1.0, 10.0)) * scale;
     let limit = w.to_f64().min(depth.to_f64()) / scale.to_f64() * 0.4;
@@ -62,28 +96,64 @@ fn shapes<T: Float>(rng: &mut Rng, scale: T, c: &mut Case) -> Vec<(&'static str,
     let apex = T::from_f64(rng.uniform(-1.0, 2.0)) * b;
     let n = 3 + (rng.next() % 30) as u32;
     let mut out = Vec::new();
-    let mut add = |name, result| { c.shape = name; out.push((name, c.value(result))); };
+    let mut add = |name, result| {
+        c.shape = name;
+        out.push((name, c.value(result)));
+    };
     add("Rectangle", Rectangle::new(b, h).and_then(|s| s.section()));
     add("Circle", Circle::new(d).and_then(|s| s.section()));
-    add("HollowCircle", HollowCircle::new(w, t).and_then(|s| s.section()));
-    add("HollowRectangle", HollowRectangle::new(w, depth, t).and_then(|s| s.section()));
+    add(
+        "HollowCircle",
+        HollowCircle::new(w, t).and_then(|s| s.section()),
+    );
+    add(
+        "HollowRectangle",
+        HollowRectangle::new(w, depth, t).and_then(|s| s.section()),
+    );
     add("Ellipse", Ellipse::new(b, h).and_then(|s| s.section()));
-    add("HollowEllipse", HollowEllipse::new(w, depth, w-t, depth-t).and_then(|s| s.section()));
-    add("Triangle", Triangle::new(b, h, apex).and_then(|s| s.section()));
-    add("Trapezoid", Trapezoid::new(b, d, h).and_then(|s| s.section()));
-    add("RegularPolygon", RegularPolygon::new(n, d).and_then(|s| s.section()));
-    add("CircularSector", CircularSector::new(d, a).and_then(|s| s.section()));
-    add("CircularSegment", CircularSegment::new(d, a).and_then(|s| s.section()));
+    add(
+        "HollowEllipse",
+        HollowEllipse::new(w, depth, w - t, depth - t).and_then(|s| s.section()),
+    );
+    add(
+        "Triangle",
+        Triangle::new(b, h, apex).and_then(|s| s.section()),
+    );
+    add(
+        "Trapezoid",
+        Trapezoid::new(b, d, h).and_then(|s| s.section()),
+    );
+    add(
+        "RegularPolygon",
+        RegularPolygon::new(n, d).and_then(|s| s.section()),
+    );
+    add(
+        "CircularSector",
+        CircularSector::new(d, a).and_then(|s| s.section()),
+    );
+    add(
+        "CircularSegment",
+        CircularSegment::new(d, a).and_then(|s| s.section()),
+    );
     add("Semicircle", Semicircle::new(d).and_then(|s| s.section()));
-    add("IShape", IShape::new(depth, w, t, w, t, t).and_then(|s| s.section()));
-    add("Channel", Channel::new(depth, w, t, t).and_then(|s| s.section()));
+    add(
+        "IShape",
+        IShape::new(depth, w, t, w, t, t).and_then(|s| s.section()),
+    );
+    add(
+        "Channel",
+        Channel::new(depth, w, t, t).and_then(|s| s.section()),
+    );
     add("Tee", Tee::new(depth, w, t, t).and_then(|s| s.section()));
     add("Angle", Angle::new(w, depth, t).and_then(|s| s.section()));
-    add("ZShape", ZShape::new(depth, w, t, t).and_then(|s| s.section()));
+    add(
+        "ZShape",
+        ZShape::new(depth, w, t, t).and_then(|s| s.section()),
+    );
     out
 }
 fn compare<T: Float>(c: &Case, got: Section<T>, want: Section<T>, s: T) {
-    let (s2, s3, s4) = (s*s, s*s*s, s*s*s*s);
+    let (s2, s3, s4) = (s * s, s * s * s, s * s * s * s);
     for (name, y, o, factor, scale) in [
         ("area", got.area, want.area, s2, want.area),
         ("ixx", got.ixx, want.ixx, s4, want.ixx),
@@ -92,29 +162,64 @@ fn compare<T: Float>(c: &Case, got: Section<T>, want: Section<T>, s: T) {
         ("polar", got.polar, want.polar, s4, want.polar),
         ("i1", got.i1, want.i1, s4, want.i1),
         ("i2", got.i2, want.i2, s4, want.i1),
-        ("cx", got.cx, want.cx, s, want.cx.abs()+want.c_left+want.c_right),
-        ("cy", got.cy, want.cy, s, want.cy.abs()+want.c_bottom+want.c_top),
-        ("rx", got.rx, want.rx, s, want.rx), ("ry", got.ry, want.ry, s, want.ry),
+        (
+            "cx",
+            got.cx,
+            want.cx,
+            s,
+            want.cx.abs() + want.c_left + want.c_right,
+        ),
+        (
+            "cy",
+            got.cy,
+            want.cy,
+            s,
+            want.cy.abs() + want.c_bottom + want.c_top,
+        ),
+        ("rx", got.rx, want.rx, s, want.rx),
+        ("ry", got.ry, want.ry, s, want.ry),
         ("r1", got.r1, want.r1, s, want.r1),
-        ("r2 squared", got.r2*got.r2, want.r2*want.r2, s2, want.r1*want.r1),
+        (
+            "r2 squared",
+            got.r2 * got.r2,
+            want.r2 * want.r2,
+            s2,
+            want.r1 * want.r1,
+        ),
         ("c_left", got.c_left, want.c_left, s, want.c_left),
         ("c_right", got.c_right, want.c_right, s, want.c_right),
         ("c_bottom", got.c_bottom, want.c_bottom, s, want.c_bottom),
         ("c_top", got.c_top, want.c_top, s, want.c_top),
-        ("zx_bottom", got.zx_bottom, want.zx_bottom, s3, want.zx_bottom),
+        (
+            "zx_bottom",
+            got.zx_bottom,
+            want.zx_bottom,
+            s3,
+            want.zx_bottom,
+        ),
         ("zx_top", got.zx_top, want.zx_top, s3, want.zx_top),
         ("zy_left", got.zy_left, want.zy_left, s3, want.zy_left),
         ("zy_right", got.zy_right, want.zy_right, s3, want.zy_right),
-    ] { c.close(name, y, o*factor, scale*factor); }
+    ] {
+        c.close(name, y, o * factor, scale * factor);
+    }
     if want.i1 != want.i2 {
         let pi = T::PI.to_f64();
-        let delta = (got.theta.to_f64()-want.theta.to_f64()+pi/2.0).rem_euclid(pi)-pi/2.0;
-        c.close("theta", T::from_f64(delta), T::ZERO,
-            T::ONE+(want.i1+want.i2)/(want.i1-want.i2));
+        let delta = (got.theta.to_f64() - want.theta.to_f64() + pi / 2.0).rem_euclid(pi) - pi / 2.0;
+        c.close(
+            "theta",
+            T::from_f64(delta),
+            T::ZERO,
+            T::ONE + (want.i1 + want.i2) / (want.i1 - want.i2),
+        );
     }
 }
 fn moments<T: Float>(s: Section<T>) -> Moments<T> {
-    Moments { ixx: s.ixx, iyy: s.iyy, ixy: s.ixy }
+    Moments {
+        ixx: s.ixx,
+        iyy: s.iyy,
+        ixy: s.ixy,
+    }
 }
 // length_scaling: dimensional homogeneity gives powers L, L^2, L^3 and L^4.
 fn length_scaling<T: Float>() {
@@ -128,7 +233,9 @@ fn length_scaling<T: Float>() {
             compare(c, got, want, s);
             for (y, o) in [(got.zpx, want.zpx), (got.zpy, want.zpy)] {
                 assert_eq!(y.is_some(), o.is_some(), "{c:?} plastic availability");
-                if let (Some(y), Some(o)) = (y, o) { c.close("plastic", y, o*s*s*s, o*s*s*s); }
+                if let (Some(y), Some(o)) = (y, o) {
+                    c.close("plastic", y, o * s * s * s, o * s * s * s);
+                }
             }
         }
     });
@@ -138,10 +245,15 @@ fn principal_invariants<T: Float>() {
     cases(1, |rng, c| {
         for (name, s) in shapes(rng, T::ONE, c) {
             c.shape = name;
-            c.close("trace", s.i1+s.i2, s.ixx+s.iyy, s.polar);
-            c.close("determinant", s.i1*s.i2, s.ixx*s.iyy-s.ixy*s.ixy, s.i1*s.i1);
+            c.close("trace", s.i1 + s.i2, s.ixx + s.iyy, s.polar);
+            c.close(
+                "determinant",
+                s.i1 * s.i2,
+                s.ixx * s.iyy - s.ixy * s.ixy,
+                s.i1 * s.i1,
+            );
             assert!(s.i1 >= s.i2, "{c:?} principal ordering");
-            c.close("polar", s.polar, s.ixx+s.iyy, s.polar);
+            c.close("polar", s.polar, s.ixx + s.iyy, s.polar);
         }
     });
 }
@@ -153,11 +265,15 @@ fn rotate_keeps_invariants<T: Float>() {
             c.shape = name;
             let m = moments(s);
             let r = rotate(m, a);
-            c.close("trace", r.ixx+r.iyy, s.polar, s.polar);
-            c.close("determinant", r.ixx*r.iyy-r.ixy*r.ixy,
-                m.ixx*m.iyy-m.ixy*m.ixy, s.i1*s.i1);
+            c.close("trace", r.ixx + r.iyy, s.polar, s.polar);
+            c.close(
+                "determinant",
+                r.ixx * r.iyy - r.ixy * r.ixy,
+                m.ixx * m.iyy - m.ixy * m.ixy,
+                s.i1 * s.i1,
+            );
             let back = rotate(r, -a);
-            for (y, o) in [(back.ixx,m.ixx), (back.iyy,m.iyy), (back.ixy,m.ixy)] {
+            for (y, o) in [(back.ixx, m.ixx), (back.iyy, m.iyy), (back.ixy, m.ixy)] {
                 c.close("inverse rotation", y, o, s.polar);
             }
         }
@@ -172,9 +288,14 @@ fn shift_round_trip<T: Float>() {
             let dy = T::from_f64(rng.uniform(-0.1, 0.1)) * s.ry;
             let m = moments(s);
             let r = shift(m, s.area, dx, dy);
-            c.close("parallel ixx", r.ixx, m.ixx+s.area*dy*dy, r.ixx);
-            c.close("parallel iyy", r.iyy, m.iyy+s.area*dx*dx, r.iyy);
-            c.close("parallel ixy", r.ixy, m.ixy+s.area*dx*dy, r.ixx+r.iyy);
+            c.close("parallel ixx", r.ixx, m.ixx + s.area * dy * dy, r.ixx);
+            c.close("parallel iyy", r.iyy, m.iyy + s.area * dx * dx, r.iyy);
+            c.close(
+                "parallel ixy",
+                r.ixy,
+                m.ixy + s.area * dx * dy,
+                r.ixx + r.iyy,
+            );
         }
     });
 }
@@ -183,15 +304,15 @@ fn shift_round_trip<T: Float>() {
 fn polygon_matches_closed_form<T: Float>() {
     cases(4, |rng, c| {
         let (b, h) = (rng.length::<T>(), rng.length::<T>());
-        let apex = T::from_f64(rng.uniform(0.0, 1.0))*b;
-        let dx = T::from_f64(rng.uniform(-0.25, 0.25))*b;
-        let dy = T::from_f64(rng.uniform(-0.25, 0.25))*h;
+        let apex = T::from_f64(rng.uniform(0.0, 1.0)) * b;
+        let dx = T::from_f64(rng.uniform(-0.25, 0.25)) * b;
+        let dy = T::from_f64(rng.uniform(-0.25, 0.25)) * h;
         let z = T::ZERO;
-        let rectangle = c.value(Rectangle::new(b,h).and_then(|s| s.section()));
-        let triangle = c.value(Triangle::new(b,h,apex).and_then(|s| s.section()));
+        let rectangle = c.value(Rectangle::new(b, h).and_then(|s| s.section()));
+        let triangle = c.value(Triangle::new(b, h, apex).and_then(|s| s.section()));
         for (name, mut vertices, section) in [
-            ("Rectangle", vec![[z,z],[b,z],[b,h],[z,h]], rectangle),
-            ("Triangle", vec![[z,z],[b,z],[apex,h]], triangle),
+            ("Rectangle", vec![[z, z], [b, z], [b, h], [z, h]], rectangle),
+            ("Triangle", vec![[z, z], [b, z], [apex, h]], triangle),
         ] {
             c.shape = name;
             for _ in 0..2 {
@@ -201,9 +322,13 @@ fn polygon_matches_closed_form<T: Float>() {
                 }
                 vertices.reverse();
             }
-            for v in &mut vertices { v[0] += dx; v[1] += dy; }
+            for v in &mut vertices {
+                v[0] += dx;
+                v[1] += dy;
+            }
             let mut moved = section;
-            moved.cx += dx; moved.cy += dy;
+            moved.cx += dx;
+            moved.cy += dy;
             compare(c, c.value(polygon(&vertices)), moved, T::ONE);
         }
     });
@@ -214,10 +339,13 @@ fn regular_polygon_limit<T: Float>() {
     cases(5, |rng, c| {
         c.shape = "RegularPolygon/Circle";
         let r = rng.length::<T>();
-        let p = c.value(RegularPolygon::new(512,r).and_then(|s| s.section()));
-        let circle = c.value(Circle::new(r+r).and_then(|s| s.section()));
-        for (y,o) in [(p.area,circle.area), (p.ixx,circle.ixx)] {
-            assert!((y-o).abs() <= T::from_f64(1e-4)*o, "{c:?} polygon limit: {y} vs {o}");
+        let p = c.value(RegularPolygon::new(512, r).and_then(|s| s.section()));
+        let circle = c.value(Circle::new(r + r).and_then(|s| s.section()));
+        for (y, o) in [(p.area, circle.area), (p.ixx, circle.ixx)] {
+            assert!(
+                (y - o).abs() <= T::from_f64(1e-4) * o,
+                "{c:?} polygon limit: {y} vs {o}"
+            );
         }
     });
 }
@@ -225,25 +353,54 @@ fn regular_polygon_limit<T: Float>() {
 // removing a vanishing hole gives a solid circle, and every J has dimension L^4.
 fn torsion_laws<T: Float>() {
     cases(6, |rng, c| {
-        let (w,h) = (rng.length::<T>(),rng.length::<T>());
+        let (w, h) = (rng.length::<T>(), rng.length::<T>());
         let s = rng.scale::<T>();
         let j = c.value(torsion_circle(w));
         c.shape = "Circle";
-        c.close("J=polar", j, c.value(Circle::new(w).and_then(|s| s.section())).polar, j);
+        c.close(
+            "J=polar",
+            j,
+            c.value(Circle::new(w).and_then(|s| s.section())).polar,
+            j,
+        );
         c.shape = "Rectangle";
-        let j = c.value(torsion_rectangle(w,h));
-        c.close("axis symmetry", c.value(torsion_rectangle(h,w)), j, j);
+        let j = c.value(torsion_rectangle(w, h));
+        c.close("axis symmetry", c.value(torsion_rectangle(h, w)), j, j);
         for (name, y, o) in [
-            ("Circle", torsion_circle(w*s), torsion_circle(w)),
-            ("HollowCircle", torsion_hollow_circle(w*s,w*s/T::from_f64(8.0)), torsion_hollow_circle(w,w/T::from_f64(8.0))),
-            ("Ellipse", torsion_ellipse(w*s,h*s), torsion_ellipse(w,h)),
-            ("Triangle", torsion_equilateral_triangle(w*s), torsion_equilateral_triangle(w)),
-            ("Rectangle", torsion_rectangle(w*s,h*s), torsion_rectangle(w,h)),
-            ("ClosedTube", torsion_thin_wall_closed(w*h*s*s,&[[w*s,h*s]]), torsion_thin_wall_closed(w*h,&[[w,h]])),
-            ("OpenSection", torsion_thin_wall_open_approx(&[[w*s,h*s]]), torsion_thin_wall_open_approx(&[[w,h]])),
+            ("Circle", torsion_circle(w * s), torsion_circle(w)),
+            (
+                "HollowCircle",
+                torsion_hollow_circle(w * s, w * s / T::from_f64(8.0)),
+                torsion_hollow_circle(w, w / T::from_f64(8.0)),
+            ),
+            (
+                "Ellipse",
+                torsion_ellipse(w * s, h * s),
+                torsion_ellipse(w, h),
+            ),
+            (
+                "Triangle",
+                torsion_equilateral_triangle(w * s),
+                torsion_equilateral_triangle(w),
+            ),
+            (
+                "Rectangle",
+                torsion_rectangle(w * s, h * s),
+                torsion_rectangle(w, h),
+            ),
+            (
+                "ClosedTube",
+                torsion_thin_wall_closed(w * h * s * s, &[[w * s, h * s]]),
+                torsion_thin_wall_closed(w * h, &[[w, h]]),
+            ),
+            (
+                "OpenSection",
+                torsion_thin_wall_open_approx(&[[w * s, h * s]]),
+                torsion_thin_wall_open_approx(&[[w, h]]),
+            ),
         ] {
             c.shape = name;
-            let expected = c.value(o)*s*s*s*s;
+            let expected = c.value(o) * s * s * s * s;
             c.close("J scaling", c.value(y), expected, expected);
         }
     });
@@ -252,12 +409,12 @@ fn torsion_laws<T: Float>() {
 fn composite_of_halves<T: Float>() {
     cases(7, |rng, c| {
         c.shape = "Composite/Rectangle";
-        let (w,h) = (rng.length::<T>(), rng.length::<T>());
-        let half = c.value(Rectangle::new(w/T::TWO,h).and_then(|s| s.section()));
-        let whole = c.value(Rectangle::new(w,h).and_then(|s| s.section()));
+        let (w, h) = (rng.length::<T>(), rng.length::<T>());
+        let half = c.value(Rectangle::new(w / T::TWO, h).and_then(|s| s.section()));
+        let whole = c.value(Rectangle::new(w, h).and_then(|s| s.section()));
         let mut composite = Composite::new();
-        c.value(composite.add(&half,T::ZERO,T::ZERO,T::ZERO,T::ONE));
-        c.value(composite.add(&half,w/T::TWO,T::ZERO,T::ZERO,T::ONE));
+        c.value(composite.add(&half, T::ZERO, T::ZERO, T::ZERO, T::ONE));
+        c.value(composite.add(&half, w / T::TWO, T::ZERO, T::ZERO, T::ONE));
         compare(c, c.value(composite.section()), whole, T::ONE);
     });
 }
@@ -268,7 +425,27 @@ macro_rules! properties {
         }
     };
 }
-properties!(f64_laws, f64, length_scaling, principal_invariants, rotate_keeps_invariants,
-    shift_round_trip, polygon_matches_closed_form, regular_polygon_limit, torsion_laws, composite_of_halves);
-properties!(f32_laws, f32, length_scaling, principal_invariants, rotate_keeps_invariants,
-    shift_round_trip, polygon_matches_closed_form, regular_polygon_limit, torsion_laws, composite_of_halves);
+properties!(
+    f64_laws,
+    f64,
+    length_scaling,
+    principal_invariants,
+    rotate_keeps_invariants,
+    shift_round_trip,
+    polygon_matches_closed_form,
+    regular_polygon_limit,
+    torsion_laws,
+    composite_of_halves
+);
+properties!(
+    f32_laws,
+    f32,
+    length_scaling,
+    principal_invariants,
+    rotate_keeps_invariants,
+    shift_round_trip,
+    polygon_matches_closed_form,
+    regular_polygon_limit,
+    torsion_laws,
+    composite_of_halves
+);
