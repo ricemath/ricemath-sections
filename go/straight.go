@@ -2,11 +2,10 @@ package sections
 
 import "cmp"
 
-// Triangle has a horizontal base and an apex at (apexOffset, height). Frame: the vertices
-// (0, 0), (base, 0), (apexOffset, height), moved in x by -min(0, apexOffset). apexOffset
-// may be negative or greater than base. Formulas (b, h, a): area = b h/2, cy = h/3,
-// Ixx = b h^3/36, Iyy = b h (b^2 - a b + a^2)/36, Ixy = b h^2 (2a - b)/72,
-// Zpx = b h^2 (2 - sqrt(2))/6; no Zpy. Source: textbook closed forms (read: none).
+// Triangle has a horizontal base and an apex at (apexOffset, height). Frame: the vertices (0, 0), (base, 0),
+// (apexOffset, height), moved in x by -min(0, apexOffset). apexOffset may be negative or greater than base. Formulas
+// (b, h, a): area = b h/2, cy = h/3, Ixx = b h^3/36, Iyy = b h (b^2 - a b + a^2)/36, Ixy = b h^2 (2a - b)/72, Zpx = b
+// h^2 (2 - sqrt(2))/6; no Zpy. Source: textbook closed forms (read: none).
 // Errors: NewTriangle gives ErrInvalidInput; Section gives ErrOutOfRange.
 type Triangle[T Float] struct{ base, height, apexOffset T }
 
@@ -21,10 +20,8 @@ func NewTriangle[T Float](base, height, apexOffset T) (Triangle[T], error) {
 
 // Base is the base (along x, before the frame move).
 func (s Triangle[T]) Base() T { return s.base }
-
 // Height is the height (along y).
 func (s Triangle[T]) Height() T { return s.height }
-
 // ApexOffset is the x coordinate of the apex, before the frame move.
 func (s Triangle[T]) ApexOffset() T { return s.apexOffset }
 
@@ -51,14 +48,12 @@ func (s Triangle[T]) Section() (Section[T], error) {
 	})
 }
 
-// Trapezoid is isosceles with horizontal parallel sides. Frame: (0, 0), (b1, 0),
-// ((b1+b2)/2, h), ((b1-b2)/2, h), moved in x by -min(0, (b1-b2)/2).
-// Formulas (b1 = bottomWidth, b2 = topWidth, s = b1 + b2): area = h s/2,
-// cy = h (b1 + 2 b2)/(3 s), Ixx = h^3 ((b1^2 + 4 b1 b2 + b2^2)/(36 s)) (that order, so
-// h^3 b^2 does not overflow), Iyy = h s (b1^2 + b2^2)/48,
-// Zpy = h (b1^2 + b1 b2 + b2^2)/12 and Zpx = G(h) - 2 G(yp), with
-// m = sqrt((b1^2 + b2^2)/2), yp = h s/(2 (m + b1)), k = (b2 - b1)/h and
-// G(y) = b1 (y^2/2 - yp y) + k (y^3/3 - yp y^2/2). Source: textbook closed forms (read: none).
+// Trapezoid is isosceles with horizontal parallel sides. Frame: (0, 0), (b1, 0), ((b1+b2)/2, h), ((b1-b2)/2, h),
+// moved in x by -min(0, (b1-b2)/2). Formulas (b1 = bottomWidth, b2 = topWidth, s = b1 + b2): area = h s/2, cy = h (b1
+// + 2 b2)/(3 s), Ixx = h^3 ((b1^2 + 4 b1 b2 + b2^2)/(36 s)) (that order, so h^3 b^2 does not overflow), Iyy = h s
+// (b1^2 + b2^2)/48, Zpy = h (b1^2 + b1 b2 + b2^2)/12 and Zpx = G(h) - 2 G(yp), with m = sqrt((b1^2 + b2^2)/2), yp = h
+// s/(2 (m + b1)), k = (b2 - b1)/h and G(y) = b1 (y^2/2 - yp y) + k (y^3/3 - yp y^2/2). Source: textbook closed forms
+// (read: none).
 // Errors: NewTrapezoid gives ErrInvalidInput; Section gives ErrOutOfRange.
 type Trapezoid[T Float] struct{ bottomWidth, topWidth, height T }
 
@@ -72,10 +67,8 @@ func NewTrapezoid[T Float](bottomWidth, topWidth, height T) (Trapezoid[T], error
 
 // BottomWidth is the bottom width (along x).
 func (s Trapezoid[T]) BottomWidth() T { return s.bottomWidth }
-
 // TopWidth is the top width (along x).
 func (s Trapezoid[T]) TopWidth() T { return s.topWidth }
-
 // Height is the height (along y).
 func (s Trapezoid[T]) Height() T { return s.height }
 
@@ -108,20 +101,18 @@ func (s Trapezoid[T]) Section() (Section[T], error) {
 	})
 }
 
-// RegularPolygon has a horizontal bottom edge. Frame: vertex k is at the angle
-// -pi/2 - pi/n + 2 pi k/n (k = 0 .. n-1); the bounding box, the min and max of a loop
-// over the vertices (no allocation), starts at the origin.
-// Formulas (n = sides, R = circumradius): area = n R^2 sin(2 pi/n)/2,
-// Ixx = Iyy = n R^4 sin(2 pi/n) (2 + cos(2 pi/n))/24, Ixy = 0; no Zpx and no Zpy.
-// Source: textbook closed forms (read: none).
+// RegularPolygon has a horizontal bottom edge. Frame: vertex k is at the angle -pi/2 - pi/n + 2 pi k/n (k = 0 ..
+// n-1); the bounding box, the min and max of a loop over the vertices (no allocation), starts at the origin. Formulas
+// (n = sides, R = circumradius): area = n R^2 sin(2 pi/n)/2, Ixx = Iyy = n R^4 sin(2 pi/n) (2 + cos(2 pi/n))/24, Ixy
+// = 0; no Zpx and no Zpy. Source: textbook closed forms (read: none).
 // Errors: NewRegularPolygon gives ErrInvalidInput; Section gives ErrOutOfRange.
 type RegularPolygon[T Float] struct {
 	sides        uint32
 	circumradius T
 }
 
-// NewRegularPolygon checks sides (at least 3), then circumradius (finite and positive).
-// Each uint32 side count of at least 3 is accepted.
+// NewRegularPolygon checks sides (at least 3), then circumradius (finite and positive). Each uint32 side count of at
+// least 3 is accepted.
 func NewRegularPolygon[T Float](sides uint32, circumradius T) (RegularPolygon[T], error) {
 	if err := cmp.Or(checkInput("sides", "must be at least 3", sides >= 3), checkLength("circumradius", circumradius)); err != nil {
 		return RegularPolygon[T]{}, err
@@ -131,7 +122,6 @@ func NewRegularPolygon[T Float](sides uint32, circumradius T) (RegularPolygon[T]
 
 // Sides is the number of sides.
 func (s RegularPolygon[T]) Sides() uint32 { return s.sides }
-
 // Circumradius is the circumradius.
 func (s RegularPolygon[T]) Circumradius() T { return s.circumradius }
 

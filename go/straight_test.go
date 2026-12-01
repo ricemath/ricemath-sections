@@ -32,26 +32,12 @@ func TestReplayStraightShapes(t *testing.T) {
 	replayShape(t, "regular_polygon", regularPolygonOf[float32], 21, 10)
 }
 
-// within16 requires |y - o| <= 16 eps scale (route P tolerance) for each {y, o, scale}.
-func within16[T Float](t *testing.T, checks ...[3]T) {
-	t.Helper()
-	eps := T(0x1p-52)
-	if math.IsInf(float64(fromF64[T](math.MaxFloat64)), 1) {
-		eps = T(0x1p-23)
-	}
-	for _, c := range checks {
-		if !(T(math.Abs(float64(c[0]-c[1]))) <= 16*eps*c[2]) {
-			t.Errorf("got %v, want %v, scale %v", c[0], c[1], c[2])
-		}
-	}
-}
-
 func triangleMatchesItsMirror[T Float](t *testing.T, b, h, a T) {
 	t.Helper()
 	left, err := NewTriangle(b, h, a)
 	rejectBasic(t, err != nil, left.Base() != b, left.Height() != h, left.ApexOffset() != a)
 	s, m := must(t, triangleOf[T], b, h, a), must(t, triangleOf[T], b, h, b-a)
-	within16(t, [3]T{s.Area, m.Area, s.Polar}, [3]T{s.Ixx, m.Ixx, s.Polar}, [3]T{s.Iyy, m.Iyy, s.Polar}, [3]T{s.Ixy, -m.Ixy, s.Polar})
+	within(t, 16, [3]T{s.Area, m.Area, s.Polar}, [3]T{s.Ixx, m.Ixx, s.Polar}, [3]T{s.Iyy, m.Iyy, s.Polar}, [3]T{s.Ixy, -m.Ixy, s.Polar})
 	rejectBasic(t, !s.HasZpx, s.HasZpy)
 }
 
@@ -70,7 +56,7 @@ func equalTrapezoidMatchesRectangle[T Float](t *testing.T, b, h T) {
 	trap, err := NewTrapezoid(b, b, h)
 	rejectBasic(t, err != nil, trap.BottomWidth() != b, trap.TopWidth() != b, trap.Height() != h)
 	s, r := must(t, trapezoidOf[T], b, b, h), must(t, rectangleOf[T], b, h)
-	within16(t, [3]T{s.Area, r.Area, r.Area}, [3]T{s.Ixx, r.Ixx, r.Ixx}, [3]T{s.Iyy, r.Iyy, r.Iyy},
+	within(t, 16, [3]T{s.Area, r.Area, r.Area}, [3]T{s.Ixx, r.Ixx, r.Ixx}, [3]T{s.Iyy, r.Iyy, r.Iyy},
 		[3]T{s.Zpx, r.Zpx, r.Zpx}, [3]T{s.Zpy, r.Zpy, r.Zpy})
 	rejectBasic(t, !s.HasZpx, !s.HasZpy)
 }
@@ -90,7 +76,7 @@ func squarePolygonMatchesTheSquare[T Float](t *testing.T, r T) {
 	rejectBasic(t, err != nil, poly.Sides() != 4, poly.Circumradius() != r)
 	side := r * sqrt(T(2))
 	p, q := must(t, regularPolygonOf[T], 4, r), must(t, rectangleOf[T], side, side)
-	within16(t, [3]T{p.Area, q.Area, q.Area}, [3]T{p.Ixx, q.Ixx, q.Ixx}, [3]T{p.Iyy, q.Iyy, q.Iyy})
+	within(t, 16, [3]T{p.Area, q.Area, q.Area}, [3]T{p.Ixx, q.Ixx, q.Ixx}, [3]T{p.Iyy, q.Iyy, q.Iyy})
 }
 
 func TestAFourSidedPolygonMatchesTheSquareAndMomentsAreEqual(t *testing.T) {
