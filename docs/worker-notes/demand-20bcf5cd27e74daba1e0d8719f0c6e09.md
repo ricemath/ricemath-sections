@@ -16,3 +16,4 @@ AArch64 emulator tests passed again; C and WebAssembly checks passed. Go build a
 The second gate run stopped at Staticcheck's separate read-only cache. Redirecting XDG and Go lint caches to /tmp and rerunning without repository or gate changes.
 Third gate run has passed native Rust tests, no_std tests, rustdoc, and cross builds; waiting for emulator tests before the remaining cache-adjusted lint stages.
 Third AArch64 emulator run passed; C and WebAssembly passed again. Go staticcheck and golangci-lint are now running with writable caches.
+Go staticcheck/golangci-lint reported zero issues and Go race tests passed. Remaining gate stages are Go cross builds and Python checks.
