@@ -32,8 +32,8 @@ impl<T: Float> Data<T> {
                         2.0 * core::f64::consts::PI * f64::from(u32::try_from(i).unwrap_or(0))
                             / 16.0;
                     [
-                        T::from_f64(r * libm::cos(angle)),
-                        T::from_f64(r * libm::sin(angle)),
+                        T::from_f64(r * <f64 as Float>::cos(angle)),
+                        T::from_f64(r * <f64 as Float>::sin(angle)),
                     ]
                 })
             })
@@ -47,7 +47,9 @@ impl<T: Float> Data<T> {
             x,
             y,
             width: radii.iter().map(|&r| T::from_f64(r)).collect(),
-            height: radii.iter().map(|&r| T::from_f64(r + 1.0)).collect(),
+            height: (0..lanes)
+                .map(|k| T::from_f64(2.0 + f64::from(k) / f64::from(lanes)))
+                .collect(),
         }
     }
     fn scalar(&self, batch: &str, out: &mut [Lane<T>]) {
