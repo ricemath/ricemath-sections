@@ -1,92 +1,194 @@
-# ricemath-sections
+# ricemath-sections: moment of inertia, section modulus and torsion constant of cross sections in Rust
 
-Geometric properties of cross sections for structural and mechanical work, in Rust for `f32` and `f64`:
-area, centroid, second moments of area, product of inertia, principal axes, radii of gyration, elastic and
-plastic section moduli, and St. Venant torsion constants. For standard shapes (rectangle, circle, pipe, box,
-ellipse, triangle, trapezoid, regular polygon, sector, segment, I, channel, tee, angle, Z), for any simple
-polygon, and for composite sections of such parts. `no_std`, no allocation, no unsafe code, results
-bit-identical on every platform (all transcendental math through `libm`).
+Compute section properties (area, centroid, second moment of area also called area moment of inertia, principal
+axes, radius of gyration, elastic and plastic section modulus, St. Venant torsion constant J) of beam and shaft
+cross sections, for structural and mechanical engineers and scientists, in `f32` and `f64`, with closed forms,
+Green's theorem for polygons, the parallel-axis theorem and Bredt's thin-wall formulas.
 
-The crate gives geometry only. It has no shape database, no design code check, no material data and no
-units: give all lengths in one unit, and the results are in that unit (area in unit^2, moduli in unit^3,
-second moments and torsion constants in unit^4). A result is not a design. The user is responsible for the
-use of a result.
+The crate is unit-neutral. Give all lengths in one length unit `L`. Areas are in L², section moduli in L³,
+second moments and torsion constants in L⁴, and angles in radians. The crate gives geometry only: no shape
+database, no design code check and no material data. A result is not a design, and the user is responsible for
+its use.
 
-## Status: release 0.1 is ready for the owner, nothing published
+## What you can compute
 
-All items of release 0.1 are written and checked. The version is 0.1.0. Nothing is on crates.io yet; the
-crate has `publish = false`. The owner does the first publish (`docs/release-checklist-0.1.md`).
+- [Area, centroid and moment of inertia of standard shapes](docs/guide/area-centroid-and-moment-of-inertia-of-standard-shapes.md): rectangle, circle, pipe, box, ellipse, triangle, trapezoid, regular polygon, sector, segment, I, channel, tee, angle, Z.
+- [Elastic and plastic section modulus](docs/guide/section-modulus-and-plastic-section-modulus.md): `zx`, `zy`, `zpx`, `zpy` and the equal-area (plastic neutral) axes.
+- [Moment of inertia of a polygon or a composite section](docs/guide/moment-of-inertia-of-polygons-and-composite-sections.md): any simple polygon, holes, and parts weighted by a modular ratio.
+- [Principal axes and the parallel-axis theorem](docs/guide/principal-axes-and-parallel-axis-theorem.md): shift, rotate and principal second moments (Mohr's circle relations).
+- [St. Venant torsion constant](docs/guide/st-venant-torsion-constant.md): solid and hollow circle, ellipse, equilateral triangle, rectangle, closed and open thin-walled sections.
+
+## Add the crate to a Cargo project
+
+The version is 0.1.0. The crate is not on crates.io (`publish = false`). Depend on a local checkout:
+
+```toml
+[dependencies]
+ricemath-sections = { path = "../ricemath-sections-rust" }
+```
+
+## Compute the moment of inertia of an I beam section
 
 ```rust
-use ricemath_sections::{Error, Rectangle, Shape};
+use ricemath_sections::{Error, IShape, Shape};
 
 fn main() -> Result<(), Error> {
-    // A 100 mm x 200 mm rectangle; lengths in mm.
-    let s = Rectangle::new(100.0_f64, 200.0)?.section()?;
-    assert_eq!(s.area, 20_000.0);
-    assert_eq!((s.cx, s.cy), (50.0, 100.0));
-    assert_eq!(s.zpx, Some(1_000_000.0)); // b h^2 / 4, in mm^3
+    // Depth 10, flange width 6, flange thickness 1, web thickness 0.5 (one length unit).
+    let s = IShape::symmetric(10.0_f64, 6.0, 1.0, 0.5)?.section()?;
+    assert!((s.area - 16.0).abs() < 1e-12); // L^2
+    assert!((s.ixx - 3184.0 / 12.0).abs() < 1e-9); // L^4
+    assert!((s.zx_top - s.ixx / 5.0).abs() < 1e-9); // L^3
+    assert!(s.zpx.is_some_and(|z| (z - 62.0).abs() < 1e-9)); // L^3
     Ok(())
 }
 ```
 
-Every item is checked against its closed form at 60 digits (mpmath), against a second calculation that does
-not use the closed form (polygon sums of the outline, boundary integrals, a stress function, a direct
-series), and by properties (the parallel-axis rule, a turn of the axes, a shape cut into parts, a hollow
-shape as outer minus inner, the scale of every result).
+## Function index
 
-## Items
+Every function below is available at the crate root. `L` is your length unit. `T` is `f32` or `f64`.
 
-Every item is also re-exported at the crate root. "Plastic moduli" names the plastic section moduli that the
-item gives; "none" means that the result holds `None`, and "-" means that the item has no such result. The
-two ratio columns are `max_ratio` of `docs/validation-report.json`: the largest route O error of the fixture
-rows as a fraction of the tolerance of the row (1 is the limit). Where an item has two fixture sets
-(`IShape`, `Angle`), the larger value is given. The transform rules have no fixture rows of their own.
+### Shape constructors
 
-| Item | Module | Kind | Plastic moduli | Max ratio f64 | Max ratio f32 |
-|---|---|---|---|---|---|
-| `Rectangle` | `basic` | shape type | `zpx`, `zpy` | 3.100e-2 | 3.344e-2 |
-| `Circle` | `basic` | shape type | `zpx`, `zpy` | 5.960e-2 | 3.448e-2 |
-| `HollowCircle` | `basic` | shape type | `zpx`, `zpy` | 4.697e-2 | 5.057e-2 |
-| `HollowRectangle` | `hollow_box_ellipse` | shape type | `zpx`, `zpy` | 7.184e-2 | 6.423e-2 |
-| `Ellipse` | `hollow_box_ellipse` | shape type | `zpx`, `zpy` | 3.082e-2 | 3.232e-2 |
-| `HollowEllipse` | `hollow_box_ellipse` | shape type | `zpx`, `zpy` | 3.729e-2 | 3.078e-2 |
-| `Triangle` | `straight` | shape type | `zpx` | 5.333e-2 | 4.478e-2 |
-| `Trapezoid` | `straight` | shape type | `zpx`, `zpy` | 4.742e-2 | 5.064e-2 |
-| `RegularPolygon` | `straight` | shape type | none | 9.375e-2 | 4.901e-2 |
-| `CircularSector` | `circular` | shape type | `zpy` | 1.623e-1 | 1.045e-1 |
-| `Semicircle` | `circular` | shape type | `zpy` | 9.533e-2 | 5.677e-2 |
-| `CircularSegment` | `segment` | shape type | `zpy` | 1.639e-1 | 1.724e-1 |
-| `IShape` | `i_shape` | shape type | `zpx`, `zpy` | 6.347e-2 | 7.456e-2 |
-| `Channel` | `channel_tee` | shape type | `zpx`, `zpy` | 5.659e-2 | 7.666e-2 |
-| `Tee` | `channel_tee` | shape type | `zpx`, `zpy` | 7.013e-2 | 1.702e-1 |
-| `Angle` | `angle_z` | shape type | `zpx`, `zpy` | 5.804e-2 | 7.206e-2 |
-| `ZShape` | `angle_z` | shape type | `zpx`, `zpy` | 6.339e-2 | 5.645e-2 |
-| `Composite` | `composite` | shape type | none | 1.087e-1 | 1.049e-1 |
-| `polygon` | `polygon` | function | none | 1.788e-1 | 2.115e-1 |
-| `polygon_plastic` | `plastic` | function | `zpx`, `zpy` | 1.788e-1 | 2.017e-1 |
-| `torsion_circle` | `torsion` | function | - | 3.611e-2 | 2.409e-2 |
-| `torsion_hollow_circle` | `torsion` | function | - | 3.058e-2 | 1.626e-2 |
-| `torsion_ellipse` | `torsion` | function | - | 2.740e-2 | 2.730e-2 |
-| `torsion_equilateral_triangle` | `torsion` | function | - | 2.753e-2 | 1.601e-2 |
-| `torsion_rectangle` | `torsion` | function | - | 4.612e-2 | 8.953e-2 |
-| `torsion_thin_wall_closed` | `torsion` | function | - | 0.000e0 | 1.221e-2 |
-| `torsion_thin_wall_open_approx` | `torsion` | function | - | 2.289e-2 | 1.092e-2 |
-| `shift` | `transform` | function | - | - | - |
-| `rotate` | `transform` | function | - | - | - |
-| `principal` | `transform` | function | - | - | - |
+Each constructor returns `Result<Self, Error>`. Call `section()` (trait `Shape`) on the value to get a
+[`Section`](#read-the-fields-of-a-section-result).
 
-## C library
+| Function | Returns | Main inputs | Note |
+|---|---|---|---|
+| `Rectangle::new` | rectangle; `section()` in L, L², L³, L⁴ | `width`, `height` (L) | `zpx`, `zpy` given |
+| `Circle::new` | solid circle | `diameter` (L) | `zpx`, `zpy` given |
+| `HollowCircle::new` | pipe (circular tube) | outer `diameter`, wall `thickness` (L) | `zpx`, `zpy` given |
+| `HollowRectangle::new` | box section (rectangular tube) | `width`, `height`, `thickness` (L) | sharp corners |
+| `Ellipse::new` | solid ellipse | full axes `width`, `height` (L) | `zpx`, `zpy` given |
+| `HollowEllipse::new` | elliptical tube | `width`, `height`, `inner_width`, `inner_height` (L) | concentric |
+| `Triangle::new` | triangle | `base`, `height`, `apex_offset` (L) | `zpx` only |
+| `Trapezoid::new` | isosceles trapezoid | `bottom_width`, `top_width`, `height` (L) | `zpx`, `zpy` given |
+| `RegularPolygon::new` | regular polygon | `sides` (count, at least 3), `circumradius` (L) | no plastic moduli |
+| `CircularSector::new` | circular sector | `radius` (L), `half_angle` (rad, at most pi) | `zpy` only |
+| `Semicircle::new` | semicircle, flat side down | `diameter` (L) | `zpy` only |
+| `CircularSegment::new` | circular segment (chord and arc) | `radius` (L), `half_angle` (rad, at most pi) | `zpy` only |
+| `IShape::new` | I section, unequal flanges | `depth`, `top_width`, `top_thickness`, `bottom_width`, `bottom_thickness`, `web_thickness` (L) | no fillets or taper |
+| `IShape::symmetric` | I section, equal flanges | `depth`, `flange_width`, `flange_thickness`, `web_thickness` (L) | no fillets or taper |
+| `Channel::new` | channel (C section) | `depth`, `flange_width`, `flange_thickness`, `web_thickness` (L) | web on the left |
+| `Tee::new` | T section | `depth`, `flange_width`, `flange_thickness`, `web_thickness` (L) | flange on top |
+| `Angle::new` | angle (L section) | `leg_x`, `leg_y`, `thickness` (L) | `ixy` is negative |
+| `Angle::equal` | equal-leg angle | `leg`, `thickness` (L) | `ixy` is negative |
+| `ZShape::new` | Z section, equal flanges | `depth`, `flange_width`, `flange_thickness`, `web_thickness` (L) | `ixy` is positive |
+| `Composite::new` | empty composite section | none | also `Default` |
 
-The C library `capi/` gives every function to C with the bits of the Rust result. It uses `unsafe` only at the C
-boundary; the Rust crate has none. It is not published; see [docs/c-api.md](docs/c-api.md).
+### Methods
 
-## JavaScript and WebAssembly
+| Function | Returns | Main inputs | Note |
+|---|---|---|---|
+| `Shape::section` | `Result<Section<T>, Error>` (L, L², L³, L⁴, rad) | a shape | every shape type above |
+| `Composite::add` | `Result<(), Error>` | `part` (`&Section`), `dx`, `dy` (L), `angle` (rad), `weight` (no unit) | weight 1 solid, -1 hole, other: modular ratio |
+| `Composite::section` | `Result<Section<T>, Error>` (L, L², L³, L⁴, rad) | the added parts | no plastic moduli |
 
-The module `wasm/` and the JavaScript wrapper `wasm/js/` give the section functions to Node and browsers, with the bits of the native build. The JavaScript wrapper is not published. See [docs/wasm.md](docs/wasm.md).
+Shape types also have read accessors named as their dimensions (for example `width()` and `thickness()`,
+in L; `half_angle()` in radians).
 
-## Licence
+### Polygon, torsion and transform functions
 
-MIT OR Apache-2.0. See `NOTICE` for the third-party material used to check it.
+| Function | Returns | Main inputs | Note |
+|---|---|---|---|
+| `polygon` | `Section`: area (L²), centroid (L), second moments (L⁴), elastic moduli (L³) | `vertices` `[[x, y]]` (L) | Green's theorem; simple polygon; no plastic moduli |
+| `polygon_plastic` | `Plastic`: `zpx`, `zpy` (L³), `x_pna`, `y_pna` (L) | `vertices` `[[x, y]]` (L) | plastic neutral axes by bisection |
+| `torsion_circle` | torsion constant J (L⁴) | `diameter` (L) | solid circle |
+| `torsion_hollow_circle` | J (L⁴) | `diameter`, `thickness` (L) | pipe |
+| `torsion_ellipse` | J (L⁴) | full axes `width`, `height` (L) | solid ellipse |
+| `torsion_equilateral_triangle` | J (L⁴) | `side` (L) | solid triangle |
+| `torsion_rectangle` | J (L⁴) | `width`, `height` (L) | series solution |
+| `torsion_thin_wall_closed` | J (L⁴) | `enclosed_area` (L²), `segments` `[[length, thickness]]` (L) | Bredt formula, single closed tube |
+| `torsion_thin_wall_open_approx` | J (L⁴) | `segments` `[[length, thickness]]` (L) | approximation: sum of length × thickness³ / 3 |
+| `shift` | `Moments` `ixx`, `iyy`, `ixy` (L⁴) | centroidal `Moments` (L⁴), `area` (L²), `dx`, `dy` (L) | parallel-axis theorem |
+| `rotate` | `Moments` about turned axes (L⁴) | `Moments` (L⁴), `angle` (rad, counterclockwise) | axes turn, not the area |
+| `principal` | `Principal`: `i1`, `i2` (L⁴), `theta` (rad) | `Moments` (L⁴) | principal second moments |
 
-Development cycle 2 (dev-002) starts from the dev-001 close-out (3f6b759adceb).
+The root also has the types `Section`, `Plastic`, `Moments`, `Principal`, `Error`, the traits `Shape` and
+`Float`, and the constant `VERSION`. Batch functions for many polygons or rectangles are in the module `batch`
+and are not re-exported at the root.
+
+## Read the fields of a section result
+
+| Fields | Meaning | Unit |
+|---|---|---|
+| `area` | area | L² |
+| `cx`, `cy` | centroid | L |
+| `ixx`, `iyy`, `ixy` | second moments and product of inertia about centroidal axes | L⁴ |
+| `polar` | polar second moment `ixx + iyy` (not the torsion constant) | L⁴ |
+| `i1`, `i2` | principal second moments | L⁴ |
+| `theta` | angle of the `i1` axis | rad |
+| `rx`, `ry`, `r1`, `r2` | radii of gyration | L |
+| `c_left`, `c_right`, `c_bottom`, `c_top` | extreme fibre distances to the bounding box | L |
+| `zx_bottom`, `zx_top`, `zy_left`, `zy_right` | elastic section moduli | L³ |
+| `zpx`, `zpy` | plastic section moduli, `Option`; `None` where the crate has no closed form | L³ |
+
+A standard shape has the lower-left corner of its bounding box at the origin.
+
+## Handle invalid dimensions and other errors
+
+Fallible functions return `Result<_, Error>`.
+
+| Error | Returned when | Returned by |
+|---|---|---|
+| `InvalidInput { name, reason }` | an input is NaN, infinite, not greater than 0 where it must be, or in a wrong relation to another input (for example a wall too thick) | constructors, torsion functions, `polygon`, `polygon_plastic`, `Composite::add` |
+| `TooFewVertices { count }` | a polygon has fewer than 3 vertices | `polygon`, `polygon_plastic` |
+| `ZeroArea` | the computed area is 0, or a composite has no part or a weighted area not greater than 0 | `polygon`, `polygon_plastic`, `Composite::section` |
+| `OutOfRange { name }` | a result is not finite, or a positive result is below the smallest normal value of `T` | `section()`, `Composite::section`, torsion functions, `polygon`, `polygon_plastic` |
+
+`apex_offset`, and `dx`, `dy` and `angle` of `Composite::add`, only need to be finite. Polygon vertices go
+around the boundary in either direction, with the closing edge implied. Self-intersection is not checked.
+`shift`, `rotate` and `principal` return no `Result`: they do not check inputs and do not panic.
+
+```rust
+use ricemath_sections::{Error, Rectangle, Shape, polygon};
+
+fn main() {
+    let bad = Rectangle::new(-1.0_f64, 2.0);
+    assert!(matches!(bad, Err(Error::InvalidInput { name: "width", .. })));
+    let two = polygon(&[[0.0_f64, 0.0], [1.0, 0.0]]);
+    assert!(matches!(two, Err(Error::TooFewVertices { count: 2 })));
+    let line = polygon(&[[0.0_f64, 0.0], [1.0, 0.0], [2.0, 0.0]]);
+    assert!(matches!(line, Err(Error::ZeroArea)));
+    let huge = Rectangle::new(1e30_f32, 1e30).and_then(|r| r.section());
+    assert!(matches!(huge, Err(Error::OutOfRange { .. })));
+}
+```
+
+## Choose f32 or f64, and build without std
+
+The types and functions are generic over `Float`, which `f32` and `f64` implement. The type of the inputs sets
+the type of the results.
+
+The crate is `no_std` without the default feature `std`, and it allocates nothing. Set
+`default-features = false` on the dependency. The only dependency is `libm`; all transcendental math goes
+through it, so results are the same bits on every platform. Unsafe code is limited to the x86_64 SIMD kernels
+of the batch module.
+
+## Accuracy and validation
+
+[docs/validation-report.json](docs/validation-report.json) covers 29 reference sets, with 666 `f64` rows and
+666 `f32` rows in total; 346 of the `f64` rows and 398 of the `f32` rows must return an error.
+`max_ratio` is the largest route O error as a fraction of the row tolerance (1 is the limit); the largest is
+0.1788 for `f64` and 0.2115 for `f32`. Route O is the closed form at 60 digits (mpmath), route S is a second
+calculation without the closed form, and route P checks properties (parallel axis, turned axes, cut parts).
+`shift`, `rotate` and `principal` have no fixture rows of their own. See [docs/validation/](docs/validation/README.md).
+
+## Use from C, JavaScript or Go
+
+- C: `capi/` gives the functions to C with the bits of the Rust result; not published. See [docs/c-api.md](docs/c-api.md).
+- JavaScript and WebAssembly: `wasm/` and `wasm/js/` give the section functions to Node and browsers; not published. See [docs/wasm.md](docs/wasm.md).
+- Go: `go/` is a partial port: rectangle, circle, hollow circle, and the shift, rotate and principal rules.
+
+## Sources, citations and licence
+
+"Read: none" means that no source text was read; the crate records no page or equation locator.
+
+| Source | Used for | Read state |
+|---|---|---|
+| Textbook mechanics of materials (for example Gere and Goodno, *Mechanics of Materials*; Pilkey, *Formulas for Stress, Strain, and Structural Matrices*) | shapes, composite sections, transform rules | none |
+| Timoshenko, S. P. and Goodier, J. N., *Theory of Elasticity* | torsion: Prandtl stress function, rectangle series, Bredt thin-wall formulas | none |
+| Green's theorem in the plane (textbook calculus) | `polygon`, `polygon_plastic` | none |
+
+The citations are in `spec/*.yaml`.
+
+Licence: MIT OR Apache-2.0. See `NOTICE` for the third-party material used to check the crate.
