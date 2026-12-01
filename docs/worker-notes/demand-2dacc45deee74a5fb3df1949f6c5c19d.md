@@ -7,3 +7,4 @@ Total task additions are below 400 lines, including notes; formatting, host test
 The gate is still running existing aarch64 tests under QEMU with no failures reported; waiting for its required final result.
 All Rust, aarch64, C, and Wasm checks passed; Go staticcheck hit a read-only cache. Rerunning the gate with XDG_CACHE_HOME in /tmp.
 The gate rerun passes host checks and has reached QEMU again; only the temporary cache environment differs.
+Finished: quick benchmark and document test pass; full gate with a writable temporary cache exits 0 and ends GATE GREEN. Budget fix preserves all 24 field comparisons.
