@@ -72,8 +72,9 @@ typedef struct rm_sections_part { uint32_t shape; double params[6]; double dx, d
 typedef struct rm_sections_part_f32 { uint32_t shape; float params[6]; float dx, dy, angle, weight; } rm_sections_part_f32;
 typedef struct rm_sections_moments { double ixx, iyy, ixy; } rm_sections_moments;
 typedef struct rm_sections_moments_f32 { float ixx, iyy, ixy; } rm_sections_moments_f32;
-typedef struct rm_sections_principal { double i1, i2, theta; } rm_sections_principal;
-typedef struct rm_sections_principal_f32 { float i1, i2, theta; } rm_sections_principal_f32;
+/* Use struct tags: the principal functions share these names in C. */
+struct rm_sections_principal { double i1, i2, theta; };
+struct rm_sections_principal_f32 { float i1, i2, theta; };
 
 /* Shapes. */
 int32_t rm_sections_rectangle(double width, double height, rm_sections_section *out);
@@ -142,10 +143,10 @@ int32_t rm_sections_torsion_thin_wall_open_approx_f32(const float *segments, siz
 /* Transform. */
 int32_t rm_sections_shift(double ixx, double iyy, double ixy, double area, double dx, double dy, rm_sections_moments *out);
 int32_t rm_sections_rotate(double ixx, double iyy, double ixy, double angle, rm_sections_moments *out);
-int32_t rm_sections_principal(double ixx, double iyy, double ixy, rm_sections_principal *out);
+int32_t rm_sections_principal(double ixx, double iyy, double ixy, struct rm_sections_principal *out);
 int32_t rm_sections_shift_f32(float ixx, float iyy, float ixy, float area, float dx, float dy, rm_sections_moments_f32 *out);
 int32_t rm_sections_rotate_f32(float ixx, float iyy, float ixy, float angle, rm_sections_moments_f32 *out);
-int32_t rm_sections_principal_f32(float ixx, float iyy, float ixy, rm_sections_principal_f32 *out);
+int32_t rm_sections_principal_f32(float ixx, float iyy, float ixy, struct rm_sections_principal_f32 *out);
 /* Status and version. */
 int32_t rm_sections_last_error(rm_sections_error *out);
 const char *rm_sections_status_name(int32_t status);
