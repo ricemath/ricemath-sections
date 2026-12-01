@@ -3,7 +3,9 @@
 //! One instance per thread. A panic is a trap. The module imports nothing.
 //! Argument lists are `f64`; the `f32` call rounds each float argument to `f32`.
 
-#![expect(clippy::cast_possible_truncation, clippy::cast_possible_wrap, clippy::cast_sign_loss, clippy::indexing_slicing, clippy::missing_errors_doc, clippy::std_instead_of_core, unused_qualifications, reason = "lint standard v1 baseline: refactory clears it") ]
+#![expect(clippy::float_cmp, clippy::cast_possible_truncation, clippy::cast_possible_wrap, clippy::cast_sign_loss, clippy::indexing_slicing, clippy::missing_errors_doc, clippy::std_instead_of_core, unused_qualifications, reason = "lint standard v1 baseline: refactory clears it") ]
+#![cfg_attr(test, expect(clippy::too_many_lines, clippy::assert_is_empty, clippy::undocumented_unsafe_blocks, reason = "lint standard v1 baseline: refactory clears it"))]
+
 use core::ffi::{CStr, c_char};
 use ricemath_sections::transform::{Moments, Principal};
 use ricemath_sections::{
