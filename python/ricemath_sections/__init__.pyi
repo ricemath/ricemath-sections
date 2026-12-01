@@ -1,42 +1,14 @@
 # Copyright (c) 2026 Kevin J. Rice
 
-from dataclasses import dataclass
-
 from ._errors import InvalidInputError as InvalidInputError
 from ._errors import OutOfRangeError as OutOfRangeError
 from ._errors import SectionsError as SectionsError
 from ._errors import TooFewVerticesError as TooFewVerticesError
 from ._errors import ZeroAreaError as ZeroAreaError
 from ._native import LibraryNotFoundError as LibraryNotFoundError
+from ._shapes import Section as Section
 
 __version__: str
-
-@dataclass(frozen=True)
-class Section:
-    area: float
-    cx: float
-    cy: float
-    ixx: float
-    iyy: float
-    ixy: float
-    polar: float
-    i1: float
-    i2: float
-    theta: float
-    rx: float
-    ry: float
-    r1: float
-    r2: float
-    c_left: float
-    c_right: float
-    c_bottom: float
-    c_top: float
-    zx_bottom: float
-    zx_top: float
-    zy_left: float
-    zy_right: float
-    zpx: float | None
-    zpy: float | None
 
 def rectangle(width: float, height: float) -> Section: ...
 def rectangle_f32(width: float, height: float) -> Section: ...
