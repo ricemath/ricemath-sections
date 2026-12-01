@@ -82,12 +82,9 @@ func TestAFourSidedPolygonMatchesTheSquareAndMomentsAreEqual(t *testing.T) {
 		squarePolygonMatchesTheSquare(t, r)
 	}
 	for _, n := range []float64{3, 5, 6, 12} {
-		for _, r := range []float64{1, 0.2} {
-			s := must(t, regularPolygonOf[float64], n, r)
-			rejectBasic(t, s.Ixx != s.Iyy, s.HasZpx, s.HasZpy)
-		}
-		s := must(t, regularPolygonOf[float32], float32(n), 1)
-		rejectBasic(t, s.Ixx != s.Iyy)
+		s, small := must(t, regularPolygonOf[float64], n, 1), must(t, regularPolygonOf[float64], n, 0.2)
+		single := must(t, regularPolygonOf[float32], float32(n), 1)
+		rejectBasic(t, s.Ixx != s.Iyy, small.Ixx != small.Iyy, single.Ixx != single.Iyy, s.HasZpx, s.HasZpy, small.HasZpx, small.HasZpy)
 	}
 }
 

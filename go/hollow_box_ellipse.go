@@ -11,25 +11,32 @@ func checked[S any](shape S, checks ...error) (S, error) {
 	return shape, nil
 }
 
-// HollowRectangle has one wall thickness t and sharp corners. Frame: the bounding box is [0, width] x [0, height];
-// the hole is [t, b-t] x [t, h-t]. Formulas: the sum of four rectangles (x, y, w, h): the bottom wall (0, 0, b, t),
-// the top wall (0, h-t, b, t), the left wall (0, t, t, h-2t) and the right wall (b-t, t, t, h-2t). There is no
-// difference of powers b h^3 - bi hi^3. Source: textbook closed forms (read: none).
-// Errors: NewHollowRectangle gives ErrInvalidInput; Section gives ErrOutOfRange.
-type HollowRectangle[T Float] struct{ width, height, thickness T }
+// box holds the outer extents of a shape and gives their getters.
+type box[T Float] struct{ width, height T }
 
-// NewHollowRectangle checks width, height and thickness (finite and positive), then that thickness is less than half
-// of the width and of the height.
+// Width is the outer extent along x (a full axis for an ellipse).
+func (b box[T]) Width() T { return b.width }
+
+// Height is the outer extent along y (a full axis for an ellipse).
+func (b box[T]) Height() T { return b.height }
+
+// HollowRectangle has one wall thickness t and sharp corners. Frame: the bounding box is [0, width] x [0, height]; the hole is [t, b-t] x
+// [t, h-t]. Formulas: the sum of four rectangles (x, y, w, h): the bottom wall (0, 0, b, t), the top wall (0, h-t, b, t), the left wall
+// (0, t, t, h-2t) and the right wall (b-t, t, t, h-2t). There is no difference of powers b h^3 - bi hi^3. Source: textbook closed forms
+// (read: none). Errors: NewHollowRectangle gives ErrInvalidInput; Section gives ErrOutOfRange.
+type HollowRectangle[T Float] struct {
+	box[T]
+	thickness T
+}
+
+// NewHollowRectangle checks width, height and thickness (finite and positive), then that thickness is less than half of the width and of
+// the height.
 func NewHollowRectangle[T Float](width, height, thickness T) (HollowRectangle[T], error) {
-	return checked(HollowRectangle[T]{width, height, thickness},
+	return checked(HollowRectangle[T]{box[T]{width, height}, thickness},
 		checkLength("width", width), checkLength("height", height), checkLength("thickness", thickness),
 		checkWall("thickness", thickness, width), checkWall("thickness", thickness, height))
 }
 
-// Width is the outer width (along x).
-func (r HollowRectangle[T]) Width() T { return r.width }
-// Height is the outer height (along y).
-func (r HollowRectangle[T]) Height() T { return r.height }
 // Thickness is the wall thickness.
 func (r HollowRectangle[T]) Thickness() T { return r.thickness }
 
@@ -40,21 +47,15 @@ func (r HollowRectangle[T]) Section() (Section[T], error) {
 	return sectionOfRects([]rect[T]{{0, 0, b, t}, {0, h - t, b, t}, {0, t, t, innerH}, {b - t, t, t, innerH}})
 }
 
-// Ellipse is solid, given by its full axes. Frame: the bounding box is [0, width] x [0, height], centred at (a, b)
-// with a = width/2 and b = height/2. Formulas: area = pi a b, Ixx = pi a b^3/4, Iyy = pi a^3 b/4, Zpx = 4 a b^2/3,
-// Zpy = 4 a^2 b/3. Source: textbook closed forms (read: none).
-// Errors: NewEllipse gives ErrInvalidInput; Section gives ErrOutOfRange.
-type Ellipse[T Float] struct{ width, height T }
+// Ellipse is solid, given by its full axes. Frame: the bounding box is [0, width] x [0, height], centred at (a, b) with a = width/2 and b
+// = height/2. Formulas: area = pi a b, Ixx = pi a b^3/4, Iyy = pi a^3 b/4, Zpx = 4 a b^2/3, Zpy = 4 a^2 b/3. Source: textbook closed forms
+// (read: none). Errors: NewEllipse gives ErrInvalidInput; Section gives ErrOutOfRange.
+type Ellipse[T Float] struct{ box[T] }
 
 // NewEllipse checks width, then height: each must be finite and positive.
 func NewEllipse[T Float](width, height T) (Ellipse[T], error) {
-	return checked(Ellipse[T]{width, height}, checkLength("width", width), checkLength("height", height))
+	return checked(Ellipse[T]{box[T]{width, height}}, checkLength("width", width), checkLength("height", height))
 }
-
-// Width is the full axis along x.
-func (e Ellipse[T]) Width() T { return e.width }
-// Height is the full axis along y.
-func (e Ellipse[T]) Height() T { return e.height }
 
 // Section gives the ellipse properties, or ErrOutOfRange.
 func (e Ellipse[T]) Section() (Section[T], error) {
@@ -67,33 +68,31 @@ func (e Ellipse[T]) Section() (Section[T], error) {
 	})
 }
 
-// HollowEllipse is an ellipse minus a concentric inner ellipse. Frame: the bounding box is [0, width] x [0, height],
-// centred at (a, b). Formulas, with a = width/2, b = height/2, ai = innerWidth/2, bi = innerHeight/2, da = a - ai and
-// db = b - bi (factored forms):
+// HollowEllipse is an ellipse minus a concentric inner ellipse. Frame: the bounding box is [0, width] x [0, height], centred at (a, b).
+// Formulas, with a = width/2, b = height/2, ai = innerWidth/2, bi = innerHeight/2, da = a - ai and db = b - bi (factored forms):
 //
 //	area = pi (a db + bi da)
 //	Ixx = pi/4 (a db (b^2 + b bi + bi^2) + bi^3 da), Iyy = pi/4 (b da (a^2 + a ai + ai^2) + ai^3 db)
 //	Zpx = 4/3 (a db (b + bi) + bi^2 da), Zpy = 4/3 (b da (a + ai) + ai^2 db)
 //
-// Source: textbook closed forms (read: none).
-// Errors: NewHollowEllipse gives ErrInvalidInput; Section gives ErrOutOfRange.
-type HollowEllipse[T Float] struct{ width, height, innerWidth, innerHeight T }
+// Source: textbook closed forms (read: none). Errors: NewHollowEllipse gives ErrInvalidInput; Section gives ErrOutOfRange.
+type HollowEllipse[T Float] struct {
+	box[T]
+	innerWidth, innerHeight T
+}
 
-// NewHollowEllipse checks width, height, inner_width and inner_height (finite and positive), then that each inner
-// axis is less than its outer axis.
+// NewHollowEllipse checks width, height, inner_width and inner_height (finite and positive), then that each inner axis is less than its
+// outer axis.
 func NewHollowEllipse[T Float](width, height, innerWidth, innerHeight T) (HollowEllipse[T], error) {
-	return checked(HollowEllipse[T]{width, height, innerWidth, innerHeight},
+	return checked(HollowEllipse[T]{box[T]{width, height}, innerWidth, innerHeight},
 		checkLength("width", width), checkLength("height", height),
 		checkLength("inner_width", innerWidth), checkLength("inner_height", innerHeight),
 		checkLess("inner_width", innerWidth, width), checkLess("inner_height", innerHeight, height))
 }
 
-// Width is the outer full axis along x.
-func (e HollowEllipse[T]) Width() T { return e.width }
-// Height is the outer full axis along y.
-func (e HollowEllipse[T]) Height() T { return e.height }
 // InnerWidth is the inner full axis along x.
 func (e HollowEllipse[T]) InnerWidth() T { return e.innerWidth }
+
 // InnerHeight is the inner full axis along y.
 func (e HollowEllipse[T]) InnerHeight() T { return e.innerHeight }
 
@@ -101,8 +100,7 @@ func (e HollowEllipse[T]) InnerHeight() T { return e.innerHeight }
 func (e HollowEllipse[T]) Section() (Section[T], error) {
 	w, h := e.width, e.height
 	two, three, four, pi := fromF64[T](2), fromF64[T](3), fromF64[T](4), piOf[T]()
-	a, b := w/two, h/two
-	ai, bi := e.innerWidth/two, e.innerHeight/two
+	a, b, ai, bi := w/two, h/two, e.innerWidth/two, e.innerHeight/two
 	da, db := a-ai, b-bi
 	return finish(local[T]{
 		area: pi * (T(a*db) + T(bi*da)), cx: a, cy: b, xMax: w, yMax: h,
