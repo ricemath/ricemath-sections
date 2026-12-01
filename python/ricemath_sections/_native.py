@@ -15,6 +15,12 @@ FIELDS = (
     .split()
 )
 
+
+def structure(name: str, layout: list[tuple[str, object]]) -> type[ct.Structure]:
+    """Create a ctypes structure in header field order."""
+    return type("rm_sections_" + name, (ct.Structure,), {"_fields_": layout})
+
+
 STRUCTS: dict[str, type[ct.Structure]] = {}
 for suffix, scalar in (("", ct.c_double), ("_f32", ct.c_float)):
     for kind, names in (
@@ -27,22 +33,16 @@ for suffix, scalar in (("", ct.c_double), ("_f32", ct.c_float)):
         layout = [(name, scalar) for name in names]
         if kind == "part":
             layout = [("shape", ct.c_uint32), ("params", scalar * 6), *layout]
-        STRUCTS[kind + suffix] = type(
-            "rm_sections_" + kind + suffix,
-            (ct.Structure,),
-            {"_fields_": layout},
+        STRUCTS[kind + suffix] = structure(kind + suffix, layout)
+ERROR = structure(
+    "error",
+    list(
+        zip(
+            ("count", "status", "name", "reason"),
+            (ct.c_uint64, ct.c_int32, ct.c_char * 28, ct.c_char * 80),
+            strict=True,
         )
-ERROR = type(
-    "rm_sections_error",
-    (ct.Structure,),
-    {
-        "_fields_": [
-            ("count", ct.c_uint64),
-            ("status", ct.c_int32),
-            ("name", ct.c_char * 28),
-            ("reason", ct.c_char * 80),
-        ],
-    },
+    ),
 )
 
 # Lowercase: scalar, uint32, size; uppercase: pointers to scalar or ABI structs.
@@ -77,16 +77,13 @@ def load() -> ct.CDLL:
         )
         raise LibraryNotFoundError(message) from error
     for suffix, scalar in (("", ct.c_double), ("_f32", ct.c_float)):
+        names = ("section", "plastic", "part", "moments", "principal")
         types = {"d": scalar, "u": ct.c_uint32, "n": ct.c_size_t}
-        types.update({"D": ct.POINTER(scalar)})
+        types["D"] = ct.POINTER(scalar)
         types.update(
             {
                 code: ct.POINTER(STRUCTS[name + suffix])
-                for code, name in zip(
-                    "SPAMR",
-                    ("section", "plastic", "part", "moments", "principal"),
-                    strict=True,
-                )
+                for code, name in zip("SPAMR", names, strict=True)
             },
         )
         for row in PROTOTYPES:

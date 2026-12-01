@@ -17,13 +17,7 @@ def test_public_interface() -> None:
     """Given the stub, every exported name and constructor parameter is declared."""
     tree = ast.parse(Path("python/ricemath_sections/__init__.pyi").read_text())
     functions = {node.name: node for node in tree.body if isinstance(node, ast.FunctionDef)}
-    declared = set(functions) | {node.name for node in tree.body if isinstance(node, ast.ClassDef)}
-    declared |= {
-        alias.asname or alias.name
-        for node in tree.body
-        if isinstance(node, ast.ImportFrom)
-        for alias in node.names
-    }
+    declared = {getattr(node, "name", None) for node in ast.walk(tree)}
     if set(sections.__all__) - declared:
         pytest.fail("Missing stub exports")
     for name, node in functions.items():
@@ -31,11 +25,8 @@ def test_public_interface() -> None:
             arg.arg for arg in node.args.args
         ]:
             pytest.fail(name)
-    if sections.__version__ != next(
-        line.split('"')[1]
-        for line in Path("Cargo.toml").read_text().splitlines()
-        if line.startswith("version =")
-    ):
+    version = Path("Cargo.toml").read_text().split('version = "')[1].split('"')[0]
+    if sections.__version__ != version:
         pytest.fail("Package version differs from Cargo.toml")
 
 
@@ -49,10 +40,6 @@ def test_missing_library(tmp_path: Path) -> None:
         text=True,
         check=False,
     )
-    if (
-        result.returncode == 0
-        or "LibraryNotFoundError" not in result.stderr
-        or str(missing) not in result.stderr
-        or "target/release" not in result.stderr
-    ):
+    messages = ("LibraryNotFoundError", str(missing), "target/release")
+    if not result.returncode or not all(message in result.stderr for message in messages):
         pytest.fail(result.stderr)

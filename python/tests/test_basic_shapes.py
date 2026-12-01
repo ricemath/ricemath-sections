@@ -55,14 +55,10 @@ def test_native_bits() -> None:
         for field, value in zip(dataclasses.fields(result), expected.split(","), strict=True):
             actual = getattr(result, field.name)
             reference = struct.unpack(">d", bytes.fromhex(value))[0]
-            if actual is None:
-                if not math.isnan(reference):
-                    pytest.fail(f"{kind} {name} {case}: unexpected None for {field.name}")
-            elif struct.pack("<f" if kind == "f32" else "<d", actual) != struct.pack(
-                "<f" if kind == "f32" else "<d",
-                reference,
-            ):
-                pytest.fail(f"{kind} {name} {case}: {field.name}")
+            if (actual is None) != math.isnan(reference):
+                pytest.fail(f"{kind} {name} {case}: {field.name} optional value")
+            if actual is not None and struct.pack(">d", actual).hex() != value:
+                pytest.fail(f"{kind} {name} {case}: {field.name} bits")
         counts[kind, name] = counts.get((kind, name), 0) + 1
     expected_functions, minimum_cases = 24, 2
     if len(counts) != expected_functions or min(counts.values()) < minimum_cases:
