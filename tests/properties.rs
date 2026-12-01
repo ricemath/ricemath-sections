@@ -249,8 +249,8 @@ fn shift_round_trip<T: Float>() {
             let dy = T::from_f64(rng.uniform(-0.1, 0.1)) * s.ry;
             let m = moments(s);
             let r = shift(m, s.area, dx, dy);
-            // Requested inverse: the current API adds the same terms for -dx, -dy.
-            let back = shift(r, s.area, -dx, -dy);
+            // Negative area subtracts the parallel-axis terms at the same offsets.
+            let back = shift(r, -s.area, dx, dy);
             c.close("shift round trip ixx", back.ixx, m.ixx, m.ixx);
             c.close("shift round trip iyy", back.iyy, m.iyy, m.iyy);
             c.close("shift round trip ixy", back.ixy, m.ixy, s.polar);
@@ -330,8 +330,8 @@ fn torsion_laws<T: Float>() {
             j,
         );
         c.shape = "HollowCircle";
-        // This requested thickness rounds to w/2 in f32 and violates check_wall.
-        let t = w / T::TWO * T::from_f64(1.0 - 2.0_f64.powi(-30));
+        // Representable in both types; the remaining hole changes J by about 2^-80.
+        let t = w / T::TWO * T::from_f64(1.0 - 2.0_f64.powi(-20));
         c.close("solid limit", c.value(torsion_hollow_circle(w, t)), j, j);
         c.shape = "Rectangle";
         let j = c.value(torsion_rectangle(w, h));
