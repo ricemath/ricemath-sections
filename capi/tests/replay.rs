@@ -166,24 +166,221 @@ mod tests {
             failures.push(format!("{field} bits differ"));
         }
         if let Err(e) = core {
-            let mut record = RmSectionsError {
-                count: 0,
-                status: -1,
-                name: [0; 28],
-                reason: [0; 80],
-            };
-            // SAFETY: record is a live, aligned, exclusively borrowed error record.
-            unsafe {
-                rm_sections_last_error(&raw mut record);
-            }
-            if record != error_record(&e) {
-                failures.push(format!(
-                    "error record {record:?}, expected {:?}",
-                    error_record(&e)
-                ));
-            }
+            failures.extend(record_difference(&e));
         }
         failures
+    }
+
+    fn record_difference(e: &Error) -> Option<String> {
+        let mut record = RmSectionsError {
+            count: 0,
+            status: -1,
+            name: [0; 28],
+            reason: [0; 80],
+        };
+        // SAFETY: record is a live, aligned, exclusively borrowed error record.
+        unsafe {
+            rm_sections_last_error(&raw mut record);
+        }
+        let want = error_record(e);
+        (record != want).then(|| format!("error record {record:?}, expected {want:?}"))
+    }
+
+    // The input rule of both replays: "-" is the empty list.
+    fn inputs<T: Float>(params: &str) -> Vec<T> {
+        if params == "-" {
+            Vec::new()
+        } else {
+            params
+                .split(',')
+                .map(|v| T::from_f64(v.parse::<f64>().expect("numeric input")))
+                .collect()
+        }
+    }
+
+    // Core values and C values of one torsion or plastic call, with the C status.
+    type Values<T> = (Result<Vec<T>, Error>, i32, Vec<T>);
+
+    trait ReplayValues: Replay {
+        fn values(item: &str, p: &[Self], marker: Self) -> Values<Self>;
+    }
+
+    macro_rules! value_replay {
+        ($t:ident, $circle:ident, $hollow:ident, $ellipse:ident, $triangle:ident,
+            $rectangle:ident, $closed:ident, $open:ident, $plastic:ident) => {
+            impl ReplayValues for $t {
+                fn values(item: &str, p: &[Self], marker: Self) -> Values<Self> {
+                    use ricemath_sections::torsion;
+                    use ricemath_sections_capi as c;
+                    let pairs = |q: &[Self]| -> Vec<[Self; 2]> {
+                        q.chunks_exact(2).map(|v| [v[0], v[1]]).collect()
+                    };
+                    if item == "polygon_plastic" {
+                        let want = ricemath_sections::plastic::polygon_plastic(&pairs(p))
+                            .map(|r| vec![r.zpx, r.zpy, r.x_pna, r.y_pna]);
+                        let mut out = c::RmSectionsPlastic {
+                            zpx: marker,
+                            zpy: marker,
+                            x_pna: marker,
+                            y_pna: marker,
+                        };
+                        // SAFETY: p is live and aligned, even when empty; out is disjoint.
+                        let status = unsafe { c::$plastic(p.as_ptr(), p.len() / 2, &raw mut out) };
+                        return (want, status, vec![out.zpx, out.zpy, out.x_pna, out.y_pna]);
+                    }
+                    let mut out = marker;
+                    let o = &raw mut out;
+                    let (want, status) = match item {
+                        "torsion_circle" => {
+                            // SAFETY: o points to a live, aligned, exclusively borrowed value.
+                            let status = unsafe { c::$circle(p[0], o) };
+                            (torsion::torsion_circle(p[0]), status)
+                        }
+                        "torsion_hollow_circle" => {
+                            // SAFETY: o points to a live, aligned, exclusively borrowed value.
+                            let status = unsafe { c::$hollow(p[0], p[1], o) };
+                            (torsion::torsion_hollow_circle(p[0], p[1]), status)
+                        }
+                        "torsion_ellipse" => {
+                            // SAFETY: o points to a live, aligned, exclusively borrowed value.
+                            let status = unsafe { c::$ellipse(p[0], p[1], o) };
+                            (torsion::torsion_ellipse(p[0], p[1]), status)
+                        }
+                        "torsion_equilateral_triangle" => {
+                            // SAFETY: o points to a live, aligned, exclusively borrowed value.
+                            let status = unsafe { c::$triangle(p[0], o) };
+                            (torsion::torsion_equilateral_triangle(p[0]), status)
+                        }
+                        "torsion_rectangle" => {
+                            // SAFETY: o points to a live, aligned, exclusively borrowed value.
+                            let status = unsafe { c::$rectangle(p[0], p[1], o) };
+                            (torsion::torsion_rectangle(p[0], p[1]), status)
+                        }
+                        "torsion_thin_wall_closed" => {
+                            let s = &p[1..];
+                            // SAFETY: s is live and aligned, even when empty; o is disjoint.
+                            let status = unsafe { c::$closed(p[0], s.as_ptr(), s.len() / 2, o) };
+                            (torsion::torsion_thin_wall_closed(p[0], &pairs(s)), status)
+                        }
+                        "torsion_thin_wall_open_approx" => {
+                            // SAFETY: p is live and aligned, even when empty; o is disjoint.
+                            let status = unsafe { c::$open(p.as_ptr(), p.len() / 2, o) };
+                            (torsion::torsion_thin_wall_open_approx(&pairs(p)), status)
+                        }
+                        _ => panic!("unknown fixture item {item}"),
+                    };
+                    (want.map(|j| vec![j]), status, vec![out])
+                }
+            }
+        };
+    }
+    value_replay!(
+        f64,
+        rm_sections_torsion_circle,
+        rm_sections_torsion_hollow_circle,
+        rm_sections_torsion_ellipse,
+        rm_sections_torsion_equilateral_triangle,
+        rm_sections_torsion_rectangle,
+        rm_sections_torsion_thin_wall_closed,
+        rm_sections_torsion_thin_wall_open_approx,
+        rm_sections_polygon_plastic
+    );
+    value_replay!(
+        f32,
+        rm_sections_torsion_circle_f32,
+        rm_sections_torsion_hollow_circle_f32,
+        rm_sections_torsion_ellipse_f32,
+        rm_sections_torsion_equilateral_triangle_f32,
+        rm_sections_torsion_rectangle_f32,
+        rm_sections_torsion_thin_wall_closed_f32,
+        rm_sections_torsion_thin_wall_open_approx_f32,
+        rm_sections_polygon_plastic_f32
+    );
+
+    // Returns (rows, error rows, items) and appends each difference to `failures`.
+    fn replay_values<T: ReplayValues>(
+        file: &str,
+        text: &str,
+        failures: &mut Vec<String>,
+    ) -> (usize, usize, usize) {
+        let start = Instant::now();
+        let mut rows = 0;
+        let mut errors = 0;
+        let mut items = BTreeMap::new();
+        for line in text.lines().filter(|line| !line.starts_with('#')) {
+            let mut fields = line.split('\t');
+            let item = fields.next().expect("item");
+            if item == "item" {
+                continue;
+            }
+            let case = fields.next().expect("case");
+            let p: Vec<T> = inputs(fields.next().expect("params"));
+            let marker = T::from_f64(-123.25);
+            let (core, status, got) = T::values(item, &p, marker);
+            rows += 1;
+            errors += usize::from(core.is_err());
+            *items.entry(item).or_insert(0_usize) += 1;
+            let (want_status, want) = match &core {
+                Ok(v) => (0, v.clone()),
+                Err(e) => (error_status(e), vec![marker; got.len()]),
+            };
+            let mut found = Vec::new();
+            if status != want_status {
+                found.push(format!("status {status}, expected {want_status}"));
+            }
+            let bits = |v: &[T]| -> Vec<u64> { v.iter().copied().map(T::bits).collect() };
+            if bits(&got) != bits(&want) {
+                found.push(format!("value bits differ: {got:?}, expected {want:?}"));
+            }
+            if let Err(e) = &core {
+                found.extend(record_difference(e));
+            }
+            failures.extend(
+                found
+                    .into_iter()
+                    .map(|f| format!("{file} {item} {case}: {f}")),
+            );
+        }
+        let elapsed = start.elapsed();
+        eprintln!(
+            "{file}: {rows} replayed rows, {errors} errors, {} items, {elapsed:?}",
+            items.len()
+        );
+        assert!(
+            elapsed < Duration::from_secs(60),
+            "{file}: replay exceeds one minute"
+        );
+        (rows, errors, items.len())
+    }
+
+    #[test]
+    fn torsion_and_plastic_replay() {
+        let mut failures = Vec::new();
+        let counts = [
+            replay_values::<f64>(
+                "torsion.tsv",
+                include_str!("../../tests/fixtures/torsion.tsv"),
+                &mut failures,
+            ),
+            replay_values::<f32>(
+                "torsion_f32.tsv",
+                include_str!("../../tests/fixtures/torsion_f32.tsv"),
+                &mut failures,
+            ),
+            replay_values::<f64>(
+                "plastic.tsv",
+                include_str!("../../tests/fixtures/plastic.tsv"),
+                &mut failures,
+            ),
+            replay_values::<f32>(
+                "plastic_f32.tsv",
+                include_str!("../../tests/fixtures/plastic_f32.tsv"),
+                &mut failures,
+            ),
+        ];
+        assert!(failures.is_empty(), "{}", failures.join("\n"));
+        // (rows, error rows, items) in the order of the files above.
+        assert_eq!(counts, [(110, 54, 7), (110, 64, 7), (15, 4, 1), (15, 4, 1)]);
     }
 
     fn replay<T: Replay>(file: &str, text: &str, expected_errors: usize) {
@@ -199,15 +396,7 @@ mod tests {
                 continue;
             }
             let case = fields.next().expect("case");
-            let params = fields.next().expect("params");
-            let p: Vec<T> = if params == "-" {
-                Vec::new()
-            } else {
-                params
-                    .split(',')
-                    .map(|v| T::from_f64(v.parse::<f64>().expect("numeric input")))
-                    .collect()
-            };
+            let p: Vec<T> = inputs(fields.next().expect("params"));
             let mut out = marker();
             let (core, status) = T::call(item, &p, &mut out);
             errors += usize::from(core.is_err());
