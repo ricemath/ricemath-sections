@@ -49,15 +49,25 @@
 //! assert!((s.zx_top - s.ixx / 50.0).abs() < 1e-9);
 //! # Ok::<(), ricemath_sections::Error>(())
 //! ```
+#![deny(unsafe_code)]
 #![cfg_attr(not(feature = "std"), no_std)]
 
 mod float;
 mod input;
 mod rects;
 mod section;
+#[cfg_attr(
+    target_arch = "x86_64",
+    expect(
+        unsafe_code,
+        reason = "SIMD kernels: std::arch intrinsics, scalar kernels are the reference"
+    )
+)]
+mod simd;
 
 pub mod angle_z;
 pub mod basic;
+pub mod batch;
 pub mod channel_tee;
 pub mod circular;
 pub mod composite;
@@ -99,6 +109,6 @@ pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 mod tests {
     #[test]
     fn version_is_set() {
-        assert!(!super::VERSION.is_empty());
+        assert_ne!(super::VERSION, "");
     }
 }

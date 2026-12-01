@@ -1,0 +1,873 @@
+//! Thin WebAssembly calls for every public section function.
+//!
+//! One instance per thread. A panic is a trap. The module imports nothing.
+//! Argument lists are `f64`; the `f32` call rounds each float argument to `f32`.
+
+#![expect(
+    clippy::float_cmp,
+    clippy::cast_possible_truncation,
+    clippy::cast_possible_wrap,
+    clippy::cast_sign_loss,
+    clippy::indexing_slicing,
+    clippy::missing_errors_doc,
+    clippy::std_instead_of_core,
+    unused_qualifications,
+    reason = "lint standard v1 baseline: refactory clears it"
+)]
+#![cfg_attr(
+    test,
+    expect(
+        clippy::too_many_lines,
+        clippy::assert_is_empty,
+        clippy::undocumented_unsafe_blocks,
+        reason = "lint standard v1 baseline: refactory clears it"
+    )
+)]
+
+use core::ffi::{CStr, c_char};
+use ricemath_sections::transform::{Moments, Principal};
+use ricemath_sections::{
+    Error, Float, Section, Shape, angle_z, basic, channel_tee, circular, composite,
+    hollow_box_ellipse, i_shape, plastic, polygon, segment, straight, torsion, transform,
+};
+use ricemath_sections_capi::{
+    RmSectionsError, error_record, rm_sections_status_name, rm_sections_version, section_to_c,
+};
+use std::cell::RefCell;
+
+/// Status when the argument list does not match the function.
+pub const RM_SECTIONS_WASM_BAD_CALL: i32 = 100;
+
+const MAX_VALUES: usize = 16_777_216;
+const ARITY: [usize; 19] = [2, 1, 2, 3, 2, 4, 3, 3, 2, 2, 2, 1, 6, 4, 4, 4, 3, 2, 4];
+const EMPTY: RmSectionsError = RmSectionsError {
+    count: 0,
+    status: 0,
+    name: [0; 28],
+    reason: [0; 80],
+};
+
+/// Names of function numbers 0 to 31, in call order.
+pub const FUNCTION_NAMES: [&CStr; 32] = [
+    c"rectangle",
+    c"circle",
+    c"hollow_circle",
+    c"hollow_rectangle",
+    c"ellipse",
+    c"hollow_ellipse",
+    c"triangle",
+    c"trapezoid",
+    c"regular_polygon",
+    c"circular_sector",
+    c"circular_segment",
+    c"semicircle",
+    c"i_shape",
+    c"i_shape_symmetric",
+    c"channel",
+    c"tee",
+    c"angle",
+    c"angle_equal",
+    c"z_shape",
+    c"polygon",
+    c"composite",
+    c"torsion_circle",
+    c"torsion_hollow_circle",
+    c"torsion_ellipse",
+    c"torsion_equilateral_triangle",
+    c"torsion_rectangle",
+    c"torsion_thin_wall_closed",
+    c"torsion_thin_wall_open_approx",
+    c"polygon_plastic",
+    c"shift",
+    c"rotate",
+    c"principal",
+];
+
+/// A rejected call, or a core error.
+#[derive(Debug)]
+pub enum Fault {
+    /// The function number or the argument list is not valid for a call.
+    BadCall(&'static str),
+    /// The core returned an error.
+    Core(ricemath_sections::Error),
+}
+
+struct State {
+    args: Vec<f64>,
+    result: Vec<f64>,
+    error: RmSectionsError,
+}
+
+std::thread_local! {
+    static STATE: RefCell<State> = const {
+        RefCell::new(State { args: Vec::new(), result: Vec::new(), error: EMPTY })
+    };
+}
+
+fn whole_u32(value: f64) -> Option<u32> {
+    if !value.is_finite() || !(0.0..=4_294_967_295.0).contains(&value) {
+        return None;
+    }
+    let number = value as u32;
+    (f64::from(number) == value).then_some(number)
+}
+
+fn at<T: Float>(args: &[f64], index: usize) -> T {
+    T::from_f64(args[index])
+}
+
+fn need(args: &[f64], count: usize) -> Result<(), Fault> {
+    if args.len() == count {
+        Ok(())
+    } else {
+        Err(Fault::BadCall("wrong argument count"))
+    }
+}
+
+fn pairs<T: Float>(args: &[f64]) -> Result<Vec<[T; 2]>, Fault> {
+    if args.len() % 2 != 0 {
+        return Err(Fault::BadCall("odd pair list"));
+    }
+    Ok(args
+        .chunks_exact(2)
+        .map(|pair| [T::from_f64(pair[0]), T::from_f64(pair[1])])
+        .collect())
+}
+
+fn built<T: Float>(made: Result<impl Shape<T>, Error>) -> Result<Section<T>, Fault> {
+    made.map_err(Fault::Core)?.section().map_err(Fault::Core)
+}
+
+fn shape_of<T: Float>(shape: u32, dims: &[f64]) -> Result<Section<T>, Fault> {
+    let x = |i: usize| T::from_f64(dims[i]);
+    match shape {
+        0 => built(basic::Rectangle::new(x(0), x(1))),
+        1 => built(basic::Circle::new(x(0))),
+        2 => built(basic::HollowCircle::new(x(0), x(1))),
+        3 => built(hollow_box_ellipse::HollowRectangle::new(x(0), x(1), x(2))),
+        4 => built(hollow_box_ellipse::Ellipse::new(x(0), x(1))),
+        5 => built(hollow_box_ellipse::HollowEllipse::new(
+            x(0),
+            x(1),
+            x(2),
+            x(3),
+        )),
+        6 => built(straight::Triangle::new(x(0), x(1), x(2))),
+        7 => built(straight::Trapezoid::new(x(0), x(1), x(2))),
+        8 => {
+            let sides = whole_u32(dims[0]).ok_or(Fault::BadCall("bad sides"))?;
+            built(straight::RegularPolygon::new(sides, x(1)))
+        }
+        9 => built(circular::CircularSector::new(x(0), x(1))),
+        10 => built(segment::CircularSegment::new(x(0), x(1))),
+        11 => built(circular::Semicircle::new(x(0))),
+        12 => built(i_shape::IShape::new(x(0), x(1), x(2), x(3), x(4), x(5))),
+        13 => built(i_shape::IShape::symmetric(x(0), x(1), x(2), x(3))),
+        14 => built(channel_tee::Channel::new(x(0), x(1), x(2), x(3))),
+        15 => built(channel_tee::Tee::new(x(0), x(1), x(2), x(3))),
+        16 => built(angle_z::Angle::new(x(0), x(1), x(2))),
+        17 => built(angle_z::Angle::equal(x(0), x(1))),
+        18 => built(angle_z::ZShape::new(x(0), x(1), x(2), x(3))),
+        _ => Err(Fault::BadCall("bad shape")),
+    }
+}
+
+fn section_values<T: Float>(section: &Section<T>) -> Vec<f64> {
+    let c = section_to_c(section);
+    [
+        c.area,
+        c.cx,
+        c.cy,
+        c.ixx,
+        c.iyy,
+        c.ixy,
+        c.polar,
+        c.i1,
+        c.i2,
+        c.theta,
+        c.rx,
+        c.ry,
+        c.r1,
+        c.r2,
+        c.c_left,
+        c.c_right,
+        c.c_bottom,
+        c.c_top,
+        c.zx_bottom,
+        c.zx_top,
+        c.zy_left,
+        c.zy_right,
+        c.zpx,
+        c.zpy,
+    ]
+    .into_iter()
+    .map(Float::to_f64)
+    .collect()
+}
+
+fn polygon_of<T: Float>(args: &[f64]) -> Result<Section<T>, Fault> {
+    polygon::polygon(&pairs(args)?).map_err(Fault::Core)
+}
+
+fn composite_of<T: Float>(args: &[f64]) -> Result<Section<T>, Fault> {
+    if args.len() % 11 != 0 {
+        return Err(Fault::BadCall("wrong argument count"));
+    }
+    let mut acc = composite::Composite::new();
+    for part in args.chunks(11) {
+        let shape = whole_u32(part[0])
+            .filter(|n| *n <= 18)
+            .ok_or(Fault::BadCall("bad shape"))?;
+        acc.add(
+            &shape_of::<T>(shape, &part[1..7])?,
+            at(part, 7),
+            at(part, 8),
+            at(part, 9),
+            at(part, 10),
+        )
+        .map_err(Fault::Core)?;
+    }
+    acc.section().map_err(Fault::Core)
+}
+
+fn thin_closed<T: Float>(args: &[f64]) -> Result<T, Fault> {
+    if args.is_empty() {
+        return Err(Fault::BadCall("wrong argument count"));
+    }
+    if args.len() % 2 == 0 {
+        return Err(Fault::BadCall("odd pair list"));
+    }
+    torsion::torsion_thin_wall_closed(at(args, 0), &pairs(&args[1..])?).map_err(Fault::Core)
+}
+
+fn thin_open<T: Float>(args: &[f64]) -> Result<T, Fault> {
+    torsion::torsion_thin_wall_open_approx(&pairs(args)?).map_err(Fault::Core)
+}
+
+fn torsion_of<T: Float>(function: u32, args: &[f64]) -> Result<T, Fault> {
+    match function {
+        21 => {
+            need(args, 1)?;
+            torsion::torsion_circle(at(args, 0)).map_err(Fault::Core)
+        }
+        22 => {
+            need(args, 2)?;
+            torsion::torsion_hollow_circle(at(args, 0), at(args, 1)).map_err(Fault::Core)
+        }
+        23 => {
+            need(args, 2)?;
+            torsion::torsion_ellipse(at(args, 0), at(args, 1)).map_err(Fault::Core)
+        }
+        24 => {
+            need(args, 1)?;
+            torsion::torsion_equilateral_triangle(at(args, 0)).map_err(Fault::Core)
+        }
+        25 => {
+            need(args, 2)?;
+            torsion::torsion_rectangle(at(args, 0), at(args, 1)).map_err(Fault::Core)
+        }
+        26 => thin_closed(args),
+        27 => thin_open(args),
+        _ => Err(Fault::BadCall("unknown function")),
+    }
+}
+
+fn moments<T: Float>(args: &[f64]) -> Moments<T> {
+    Moments {
+        ixx: at(args, 0),
+        iyy: at(args, 1),
+        ixy: at(args, 2),
+    }
+}
+
+fn moment_values<T: Float>(m: Moments<T>) -> Vec<f64> {
+    [m.ixx, m.iyy, m.ixy]
+        .into_iter()
+        .map(Float::to_f64)
+        .collect()
+}
+
+fn dispatch<T: Float>(function: u32, args: &[f64]) -> Result<Vec<f64>, Fault> {
+    match function {
+        0..=18 => {
+            if args.len() != ARITY[function as usize] {
+                return Err(Fault::BadCall("wrong argument count"));
+            }
+            Ok(section_values(&shape_of::<T>(function, args)?))
+        }
+        19 => Ok(section_values(&polygon_of::<T>(args)?)),
+        20 => Ok(section_values(&composite_of::<T>(args)?)),
+        21..=27 => Ok(vec![torsion_of::<T>(function, args)?.to_f64()]),
+        28 => {
+            let p: ricemath_sections::Plastic<T> =
+                plastic::polygon_plastic(&pairs(args)?).map_err(Fault::Core)?;
+            Ok([p.zpx, p.zpy, p.x_pna, p.y_pna]
+                .into_iter()
+                .map(Float::to_f64)
+                .collect())
+        }
+        29 => {
+            need(args, 6)?;
+            Ok(moment_values(transform::shift(
+                moments::<T>(args),
+                at(args, 3),
+                at(args, 4),
+                at(args, 5),
+            )))
+        }
+        30 => {
+            need(args, 4)?;
+            Ok(moment_values(transform::rotate(
+                moments::<T>(args),
+                at(args, 3),
+            )))
+        }
+        31 => {
+            need(args, 3)?;
+            let p: Principal<T> = transform::principal(moments(args));
+            Ok([p.i1, p.i2, p.theta]
+                .into_iter()
+                .map(Float::to_f64)
+                .collect())
+        }
+        _ => Err(Fault::BadCall("unknown function")),
+    }
+}
+
+/// Runs one function and replaces `out` with the flat result.
+///
+/// Float arguments are `T::from_f64`. No formula lives here: each arm calls the core
+/// item by its module path, in the argument order of that item's fixture closure.
+/// On failure `out` is left unchanged.
+pub fn call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
+    if args.len() > MAX_VALUES {
+        return Err(Fault::BadCall("list above 16777216 values"));
+    }
+    let values = dispatch::<T>(function, args)?;
+    out.clear();
+    out.extend(values);
+    Ok(())
+}
+
+fn bad_call_record(text: &str) -> RmSectionsError {
+    let mut error = RmSectionsError {
+        status: RM_SECTIONS_WASM_BAD_CALL,
+        ..EMPTY
+    };
+    for (dst, src) in error.reason[..79].iter_mut().zip(text.bytes()) {
+        *dst = src as c_char;
+    }
+    error
+}
+
+fn args_ptr(count: u32) -> *mut f64 {
+    STATE.with(|cell| {
+        let mut state = cell.borrow_mut();
+        state.args.clear();
+        state.args.resize(count as usize, 0.0);
+        state.args.as_mut_ptr()
+    })
+}
+
+fn run<T: Float>(function: u32) -> i32 {
+    STATE.with(|cell| {
+        let state = &mut *cell.borrow_mut();
+        match call::<T>(function, &state.args, &mut state.result) {
+            Ok(()) => {
+                state.error = EMPTY;
+                0
+            }
+            Err(fault) => {
+                state.result.clear();
+                state.error = match fault {
+                    Fault::Core(error) => error_record(&error),
+                    Fault::BadCall(text) => bad_call_record(text),
+                };
+                state.error.status
+            }
+        }
+    })
+}
+
+fn addr(ptr: *const u8) -> u32 {
+    ptr as usize as u32
+}
+
+fn status_name_ptr(status: i32) -> *const c_char {
+    if status == RM_SECTIONS_WASM_BAD_CALL {
+        c"bad_call".as_ptr()
+    } else {
+        rm_sections_status_name(status)
+    }
+}
+
+fn version_ptr() -> *const c_char {
+    rm_sections_version()
+}
+
+/// Argument buffer for this thread: `count` zeros. The host writes `f64` values here.
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_sections_wasm_args(count: u32) -> u32 {
+    addr(args_ptr(count).cast())
+}
+
+/// Runs function `function` in `f64`. Returns the status.
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_sections_wasm_call(function: u32) -> i32 {
+    run::<f64>(function)
+}
+
+/// Runs function `function` in `f32` (each float argument rounded to `f32`). Returns the status.
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_sections_wasm_call_f32(function: u32) -> i32 {
+    run::<f32>(function)
+}
+
+/// Address of the result `f64` list for this thread.
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_sections_wasm_result_ptr() -> u32 {
+    STATE.with(|cell| addr(cell.borrow_mut().result.as_mut_ptr().cast()))
+}
+
+/// Number of result values from the last call on this thread.
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_sections_wasm_result_len() -> u32 {
+    STATE.with(|cell| cell.borrow().result.len() as u32)
+}
+
+/// Address of the calling-thread [`RmSectionsError`] record.
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_sections_wasm_error_ptr() -> u32 {
+    STATE.with(|cell| addr(std::ptr::addr_of!(cell.borrow().error).cast()))
+}
+
+/// Number of function numbers (`32`).
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_sections_wasm_function_count() -> u32 {
+    32
+}
+
+/// Address of the function name, or `0` when `function` is above 31.
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_sections_wasm_function_name(function: u32) -> u32 {
+    FUNCTION_NAMES
+        .get(function as usize)
+        .map_or(0, |name| addr(name.as_ptr().cast()))
+}
+
+/// Address of the status name. Status 100 is `bad_call`.
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_sections_wasm_status_name(status: i32) -> u32 {
+    addr(status_name_ptr(status).cast())
+}
+
+/// Address of the core version string.
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_sections_wasm_version() -> u32 {
+    addr(version_ptr().cast())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    trait Widen: Float {
+        fn widen(self) -> f64;
+    }
+    impl Widen for f64 {
+        fn widen(self) -> f64 {
+            self
+        }
+    }
+    impl Widen for f32 {
+        fn widen(self) -> f64 {
+            f64::from(self)
+        }
+    }
+
+    fn widen_all<T: Widen>(fields: &[T]) -> Vec<f64> {
+        fields.iter().copied().map(Widen::widen).collect()
+    }
+
+    fn section_bits<T: Widen>(section: &Section<T>) -> Vec<f64> {
+        let c = section_to_c(section);
+        widen_all(&[
+            c.area,
+            c.cx,
+            c.cy,
+            c.ixx,
+            c.iyy,
+            c.ixy,
+            c.polar,
+            c.i1,
+            c.i2,
+            c.theta,
+            c.rx,
+            c.ry,
+            c.r1,
+            c.r2,
+            c.c_left,
+            c.c_right,
+            c.c_bottom,
+            c.c_top,
+            c.zx_bottom,
+            c.zx_top,
+            c.zy_left,
+            c.zy_right,
+            c.zpx,
+            c.zpy,
+        ])
+    }
+
+    fn check<T: Widen>(function: u32, args: &[f64], expect: Vec<f64>) {
+        let mut out = Vec::new();
+        call::<T>(function, args, &mut out).unwrap();
+        assert_eq!(out.len(), expect.len(), "{function}");
+        for (i, (got, want)) in out.iter().zip(expect).enumerate() {
+            assert_eq!(got.to_bits(), want.to_bits(), "{function} [{i}]");
+        }
+    }
+
+    fn sec<T: Float>(shape: Result<impl Shape<T>, Error>) -> Section<T> {
+        shape.unwrap().section().unwrap()
+    }
+
+    fn each_function<T: Widen>() {
+        let t = T::from_f64;
+        let half_pi = core::f64::consts::FRAC_PI_2;
+        check::<T>(
+            0,
+            &[4.0, 6.0],
+            section_bits(&sec(basic::Rectangle::new(t(4.0), t(6.0)))),
+        );
+        check::<T>(1, &[2.0], section_bits(&sec(basic::Circle::new(t(2.0)))));
+        check::<T>(
+            2,
+            &[1.0, 0.1],
+            section_bits(&sec(basic::HollowCircle::new(t(1.0), t(0.1)))),
+        );
+        check::<T>(
+            3,
+            &[4.0, 6.0, 1.0],
+            section_bits(&sec(hollow_box_ellipse::HollowRectangle::new(
+                t(4.0),
+                t(6.0),
+                t(1.0),
+            ))),
+        );
+        check::<T>(
+            4,
+            &[2.0, 4.0],
+            section_bits(&sec(hollow_box_ellipse::Ellipse::new(t(2.0), t(4.0)))),
+        );
+        check::<T>(
+            5,
+            &[4.0, 2.0, 2.0, 1.0],
+            section_bits(&sec(hollow_box_ellipse::HollowEllipse::new(
+                t(4.0),
+                t(2.0),
+                t(2.0),
+                t(1.0),
+            ))),
+        );
+        check::<T>(
+            6,
+            &[6.0, 6.0, 3.0],
+            section_bits(&sec(straight::Triangle::new(t(6.0), t(6.0), t(3.0)))),
+        );
+        check::<T>(
+            7,
+            &[2.0, 2.0, 6.0],
+            section_bits(&sec(straight::Trapezoid::new(t(2.0), t(2.0), t(6.0)))),
+        );
+        check::<T>(
+            8,
+            &[6.0, 1.0],
+            section_bits(&sec(straight::RegularPolygon::new(6, t(1.0)))),
+        );
+        check::<T>(
+            9,
+            &[1.0, half_pi],
+            section_bits(&sec(circular::CircularSector::new(t(1.0), t(half_pi)))),
+        );
+        check::<T>(
+            10,
+            &[1.0, half_pi],
+            section_bits(&sec(segment::CircularSegment::new(t(1.0), t(half_pi)))),
+        );
+        check::<T>(
+            11,
+            &[2.0],
+            section_bits(&sec(circular::Semicircle::new(t(2.0)))),
+        );
+        check::<T>(
+            12,
+            &[10.0, 6.0, 1.0, 4.0, 0.5, 0.5],
+            section_bits(&sec(i_shape::IShape::new(
+                t(10.0),
+                t(6.0),
+                t(1.0),
+                t(4.0),
+                t(0.5),
+                t(0.5),
+            ))),
+        );
+        check::<T>(
+            13,
+            &[10.0, 6.0, 1.0, 0.5],
+            section_bits(&sec(i_shape::IShape::symmetric(
+                t(10.0),
+                t(6.0),
+                t(1.0),
+                t(0.5),
+            ))),
+        );
+        check::<T>(
+            14,
+            &[10.0, 4.0, 1.0, 1.0],
+            section_bits(&sec(channel_tee::Channel::new(
+                t(10.0),
+                t(4.0),
+                t(1.0),
+                t(1.0),
+            ))),
+        );
+        check::<T>(
+            15,
+            &[10.0, 4.0, 1.0, 2.0],
+            section_bits(&sec(channel_tee::Tee::new(t(10.0), t(4.0), t(1.0), t(2.0)))),
+        );
+        check::<T>(
+            16,
+            &[4.0, 3.0, 1.0],
+            section_bits(&sec(angle_z::Angle::new(t(4.0), t(3.0), t(1.0)))),
+        );
+        check::<T>(
+            17,
+            &[3.0, 1.0],
+            section_bits(&sec(angle_z::Angle::equal(t(3.0), t(1.0)))),
+        );
+        check::<T>(
+            18,
+            &[6.0, 3.0, 1.0, 0.5],
+            section_bits(&sec(angle_z::ZShape::new(t(6.0), t(3.0), t(1.0), t(0.5)))),
+        );
+        let vertices = [
+            [t(0.0), t(0.0)],
+            [t(4.0), t(0.0)],
+            [t(4.0), t(6.0)],
+            [t(0.0), t(6.0)],
+        ];
+        let flat = [0.0, 0.0, 4.0, 0.0, 4.0, 6.0, 0.0, 6.0];
+        check::<T>(
+            19,
+            &flat,
+            section_bits(&polygon::polygon(&vertices).unwrap()),
+        );
+        let part = sec(basic::Rectangle::new(t(4.0), t(6.0)));
+        let mut acc = composite::Composite::new();
+        acc.add(&part, t(0.0), t(0.0), t(0.0), t(1.0)).unwrap();
+        check::<T>(
+            20,
+            &[0.0, 4.0, 6.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0],
+            section_bits(&acc.section().unwrap()),
+        );
+        check::<T>(
+            21,
+            &[2.0],
+            widen_all(&[torsion::torsion_circle(t(2.0)).unwrap()]),
+        );
+        check::<T>(
+            22,
+            &[1.0, 0.1],
+            widen_all(&[torsion::torsion_hollow_circle(t(1.0), t(0.1)).unwrap()]),
+        );
+        check::<T>(
+            23,
+            &[2.0, 4.0],
+            widen_all(&[torsion::torsion_ellipse(t(2.0), t(4.0)).unwrap()]),
+        );
+        check::<T>(
+            24,
+            &[2.0],
+            widen_all(&[torsion::torsion_equilateral_triangle(t(2.0)).unwrap()]),
+        );
+        check::<T>(
+            25,
+            &[4.0, 6.0],
+            widen_all(&[torsion::torsion_rectangle(t(4.0), t(6.0)).unwrap()]),
+        );
+        check::<T>(
+            26,
+            &[4.0, 8.0, 0.01],
+            widen_all(&[torsion::torsion_thin_wall_closed(t(4.0), &[[t(8.0), t(0.01)]]).unwrap()]),
+        );
+        check::<T>(
+            27,
+            &[2.0, 0.01],
+            widen_all(&[torsion::torsion_thin_wall_open_approx(&[[t(2.0), t(0.01)]]).unwrap()]),
+        );
+        let plastic = plastic::polygon_plastic(&vertices).unwrap();
+        check::<T>(
+            28,
+            &flat,
+            widen_all(&[plastic.zpx, plastic.zpy, plastic.x_pna, plastic.y_pna]),
+        );
+        let shifted = transform::shift(
+            Moments {
+                ixx: t(1.0),
+                iyy: t(2.0),
+                ixy: t(0.0),
+            },
+            t(3.0),
+            t(0.5),
+            t(-1.0),
+        );
+        check::<T>(
+            29,
+            &[1.0, 2.0, 0.0, 3.0, 0.5, -1.0],
+            widen_all(&[shifted.ixx, shifted.iyy, shifted.ixy]),
+        );
+        let turned = transform::rotate(
+            Moments {
+                ixx: t(3.0),
+                iyy: t(1.0),
+                ixy: t(0.0),
+            },
+            t(half_pi),
+        );
+        check::<T>(
+            30,
+            &[3.0, 1.0, 0.0, half_pi],
+            widen_all(&[turned.ixx, turned.iyy, turned.ixy]),
+        );
+        let principal = transform::principal(Moments {
+            ixx: t(2.0),
+            iyy: t(2.0),
+            ixy: t(-1.0),
+        });
+        check::<T>(
+            31,
+            &[2.0, 2.0, -1.0],
+            widen_all(&[principal.i1, principal.i2, principal.theta]),
+        );
+        STATE.with(|cell| cell.borrow_mut().args = vec![4.0, 6.0]);
+        assert_eq!(run::<T>(0), 0);
+        let stored = STATE.with(|cell| {
+            let state = cell.borrow();
+            assert_eq!(state.error, EMPTY);
+            state.result.clone()
+        });
+        let mut direct = Vec::new();
+        call::<T>(0, &[4.0, 6.0], &mut direct).unwrap();
+        assert_eq!(stored.len(), direct.len());
+        for (got, want) in stored.iter().zip(direct) {
+            assert_eq!(got.to_bits(), want.to_bits());
+        }
+    }
+
+    #[test]
+    fn each_function_matches_the_core_bits() {
+        each_function::<f64>();
+        each_function::<f32>();
+    }
+
+    fn reason_text(reason: &[c_char; 80]) -> String {
+        let bytes: Vec<u8> = reason
+            .iter()
+            .take_while(|byte| **byte != 0)
+            .map(|byte| *byte as u8)
+            .collect();
+        String::from_utf8(bytes).unwrap()
+    }
+
+    fn assert_bad(function: u32, args: &[f64], text: &str) {
+        STATE.with(|cell| cell.borrow_mut().args = args.to_vec());
+        assert_eq!(run::<f64>(function), RM_SECTIONS_WASM_BAD_CALL);
+        STATE.with(|cell| {
+            let state = cell.borrow();
+            assert!(state.result.is_empty());
+            assert_eq!(state.error.status, RM_SECTIONS_WASM_BAD_CALL);
+            assert_eq!(state.error.count, 0);
+            assert!(state.error.name.iter().all(|byte| *byte == 0));
+            assert_eq!(reason_text(&state.error.reason), text);
+        });
+    }
+
+    #[test]
+    fn bad_calls_return_100_and_an_empty_result() {
+        assert_bad(32, &[], "unknown function");
+        assert_bad(0, &[1.0, 2.0, 3.0], "wrong argument count");
+        assert_bad(19, &[0.0, 0.0, 1.0, 0.0, 1.0], "odd pair list");
+        assert_bad(8, &[2.5, 1.0], "bad sides");
+        assert_bad(20, &[0.0; 10], "wrong argument count");
+    }
+
+    #[test]
+    fn core_errors_fill_the_record_and_clear_the_result() {
+        STATE.with(|cell| cell.borrow_mut().args = vec![0.0, 6.0]);
+        assert_eq!(run::<f64>(0), 1);
+        let record = STATE.with(|cell| {
+            let state = cell.borrow();
+            assert!(state.result.is_empty());
+            state.error
+        });
+        let err = basic::Rectangle::new(0.0, 6.0).unwrap_err();
+        assert_eq!(record, error_record(&err));
+        assert_eq!(
+            record.name,
+            error_record(&Error::InvalidInput {
+                name: "width",
+                reason: ""
+            })
+            .name
+        );
+        STATE.with(|cell| cell.borrow_mut().args = vec![0.0, 0.0, 1.0, 0.0]);
+        assert_eq!(run::<f64>(19), 2);
+        let record = STATE.with(|cell| {
+            let state = cell.borrow();
+            assert!(state.result.is_empty());
+            state.error
+        });
+        let err = polygon::polygon(&[[0.0, 0.0], [1.0, 0.0]]).unwrap_err();
+        assert_eq!(record, error_record(&err));
+    }
+
+    #[test]
+    fn names_follow_the_fixture_lists() {
+        assert_eq!(FUNCTION_NAMES.len(), 32);
+        let src = include_str!("../../tests/fixtures.rs");
+        let mut from = 0;
+        for name in &FUNCTION_NAMES[..28] {
+            let needle = format!("\"{}\"", name.to_str().unwrap());
+            let at = src[from..]
+                .find(&needle)
+                .unwrap_or_else(|| panic!("missing {needle}"));
+            from += at + needle.len();
+        }
+        assert_eq!(rm_sections_wasm_function_count(), 32);
+        assert_eq!(rm_sections_wasm_function_name(32), 0);
+        assert_eq!(FUNCTION_NAMES[0].to_bytes(), b"rectangle");
+        assert_eq!(
+            FUNCTION_NAMES[27].to_bytes(),
+            b"torsion_thin_wall_open_approx"
+        );
+        assert_eq!(FUNCTION_NAMES[28].to_bytes(), b"polygon_plastic");
+        assert_eq!(FUNCTION_NAMES[31].to_bytes(), b"principal");
+    }
+
+    #[test]
+    fn status_name_of_100_is_bad_call_and_version_matches() {
+        // SAFETY: status 100 selects the static `c"bad_call"`; status 1 selects the static
+        // string from `rm_sections_status_name`. Both are zero-terminated and live forever.
+        let bad = unsafe { CStr::from_ptr(status_name_ptr(RM_SECTIONS_WASM_BAD_CALL)) };
+        let invalid = unsafe { CStr::from_ptr(status_name_ptr(1)) };
+        assert_eq!(bad.to_bytes(), b"bad_call");
+        assert_eq!(invalid.to_bytes(), b"invalid_input");
+        assert_eq!(rm_sections_wasm_status_name(100), addr(bad.as_ptr().cast()));
+        // SAFETY: `version_ptr` returns the core version as a static zero-terminated string.
+        let version = unsafe { CStr::from_ptr(version_ptr()) };
+        assert_eq!(version.to_str().unwrap(), ricemath_sections::VERSION);
+        assert_eq!(rm_sections_wasm_version(), addr(version.as_ptr().cast()));
+    }
+}

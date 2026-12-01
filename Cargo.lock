@@ -14,3 +14,18 @@ version = "0.1.0"
 dependencies = [
  "libm",
 ]
+
+[[package]]
+name = "ricemath-sections-capi"
+version = "0.1.0"
+dependencies = [
+ "ricemath-sections",
+]
+
+[[package]]
+name = "ricemath-sections-wasm"
+version = "0.1.0"
+dependencies = [
+ "ricemath-sections",
+ "ricemath-sections-capi",
+]

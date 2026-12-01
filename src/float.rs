@@ -6,13 +6,42 @@
 //! `hypot`, `exp`, `tanh`, `mul_add`) goes through the crate `libm`, so a function gives the
 //! same bits on every platform.
 
+#![expect(
+    clippy::return_self_not_must_use,
+    trivial_numeric_casts,
+    clippy::cast_possible_truncation,
+    clippy::cast_precision_loss,
+    clippy::cast_lossless,
+    reason = "lint standard v1 baseline: refactory clears it"
+)]
+
 use core::fmt::{Debug, Display};
 use core::ops::{Add, AddAssign, Div, Mul, Neg, Sub, SubAssign};
 
 mod private {
-    pub trait Sealed {}
-    impl Sealed for f32 {}
-    impl Sealed for f64 {}
+    /// Hidden per-type hook to the lane kernels of the batch API.
+    pub trait Sealed: Sized {
+        fn simd_edge(v: [&[Self]; 6], lanes: &mut [[Self; 10]]);
+        fn simd_scale(lanes: &mut [[Self; 10]]);
+        fn simd_rect(bh: (&[Self], &[Self]), out: [&mut [Self]; 7]);
+    }
+    macro_rules! hook {
+        ($t:ty, $edge:ident, $scale:ident, $rect:ident) => {
+            impl Sealed for $t {
+                fn simd_edge(v: [&[Self]; 6], lanes: &mut [[Self; 10]]) {
+                    crate::simd::$edge(v, lanes);
+                }
+                fn simd_scale(lanes: &mut [[Self; 10]]) {
+                    crate::simd::$scale(lanes);
+                }
+                fn simd_rect(bh: (&[Self], &[Self]), out: [&mut [Self]; 7]) {
+                    crate::simd::$rect(bh, out);
+                }
+            }
+        };
+    }
+    hook!(f32, edge_f32, scale_f32, rect_f32);
+    hook!(f64, edge_f64, scale_f64, rect_f64);
 }
 
 /// A binary floating-point type that the functions accept: `f32` or `f64`.
@@ -206,7 +235,13 @@ mod tests {
         assert!(Float::is_nan(f64::NAN));
         assert!(!Float::is_finite(f32::INFINITY));
         assert_eq!(<f64 as Float>::MANTISSA_DIGITS, 53);
-        assert_eq!(<f32 as Float>::PI, core::f32::consts::PI);
-        assert_eq!(<f64 as Float>::MIN_POSITIVE, f64::MIN_POSITIVE);
+        assert_eq!(
+            <f32 as Float>::PI.to_bits(),
+            core::f32::consts::PI.to_bits()
+        );
+        assert_eq!(
+            <f64 as Float>::MIN_POSITIVE.to_bits(),
+            f64::MIN_POSITIVE.to_bits()
+        );
     }
 }
