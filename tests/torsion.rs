@@ -1,5 +1,6 @@
 //! Torsion fixture replays and the independent relations of each spec, for both float types.
 
+#![expect(clippy::float_cmp, reason = "lint standard v1 baseline: refactory clears it") ]
 mod common;
 
 use ricemath_sections::torsion::*;
