@@ -2,3 +2,5 @@ I will inspect the retained Go replay implementation and the repository rules.
 I will fix the retained gate findings within the two authorized Go test files.
 I will verify the focused replays and mutation detection, then run the project gate.
 The launcher owns commits; I will leave the validated changes on disk.
+The retained files already match gofumpt and goimports; formatting produced no diff. Focused race tests and the full gate are running; I am checking the replay rules against the Rust helper.
+The first focused run could not write the default Go cache; retrying with GOCACHE=/tmp/sections-go3-cache. The Rust and Go scales, angle handling and powers agree; no source fix is needed so far.
