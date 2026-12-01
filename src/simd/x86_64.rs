@@ -4,6 +4,13 @@ use super::{scalar_edge, scalar_scale};
 use crate::batch::kernel::rectangle_terms;
 use core::arch::x86_64 as arch;
 
+/// Lets a macro metavariable path take a const-generic predicate.
+macro_rules! path {
+    ($p:path) => {
+        $p
+    };
+}
+
 macro_rules! kernels {
     ($t:ty, $w:literal, $v:ty, $edge:ident, $scale:ident, $rect:ident, $loadu:path, $storeu:path,
      $set1:path, $add:path, $sub:path, $mul:path, $div:path, $cmp:path, $blend:path,
@@ -78,11 +85,10 @@ macro_rules! kernels {
                 upd(sxy, $mul(cr, $add(t, $mul(x1, y0))));
                 let pick = |p: &mut [$t; $w], c: $v, lt: bool| {
                     let old = ld(p);
-                    let cmp = $cmp;
                     let mask = if lt {
-                        cmp::<arch::_CMP_LT_OQ>(c, old)
+                        path!($cmp)::<{ arch::_CMP_LT_OQ }>(c, old)
                     } else {
-                        cmp::<arch::_CMP_GT_OQ>(c, old)
+                        path!($cmp)::<{ arch::_CMP_GT_OQ }>(c, old)
                     };
                     st($blend(old, c, mask), p);
                 };
@@ -107,8 +113,7 @@ macro_rules! kernels {
                 for ((dst, row), d) in r.iter_mut().zip(&s).zip([2.0, 6.0, 6.0, 12.0, 12.0, 24.0]) {
                     *dst = $div(ld(row), $set1(d));
                 }
-                let cmp = $cmp;
-                let mask = cmp::<arch::_CMP_LT_OQ>(r[0], $set1(0.0));
+                let mask = path!($cmp)::<{ arch::_CMP_LT_OQ }>(r[0], $set1(0.0));
                 for (dst, row) in r.iter_mut().zip(s.iter_mut()) {
                     *dst = $blend(*dst, $xor(*dst, $set1(-0.0)), mask);
                     st(*dst, row);
@@ -203,10 +208,8 @@ mod f32k {
 pub(in crate::simd) use f32k::{edge_f32, rect_f32, scale_f32};
 pub(in crate::simd) use f64k::{edge_f64, rect_f64, scale_f64};
 
-#[cfg(test)]
+#[cfg(all(test, feature = "std"))]
 mod tests {
-    extern crate std;
-
     use super::{edge_f32, edge_f64, rect_f32, rect_f64, scale_f32, scale_f64};
     use super::{rectangle_terms, scalar_edge, scalar_scale};
     use crate::Float;
