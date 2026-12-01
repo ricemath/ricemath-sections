@@ -271,7 +271,7 @@ mod tests {
                     unsafe { $scale(&mut fast) };
                     scalar_scale(&mut slow);
                     assert!(same(&fast, &slow), "scale n={n}");
-                    let mut a: Vec<Vec<$t>> = (0..7).map(|_| vec![<$t>::ZERO; n]).collect();
+                    let mut a: [Vec<$t>; 7] = core::array::from_fn(|_| vec![<$t>::ZERO; n]);
                     let mut b = a.clone();
                     let [p, q, r2, s2, t2, u, w] = a.each_mut().map(Vec::as_mut_slice);
                     // SAFETY: AVX2 was detected above; all slices have `n` elements.

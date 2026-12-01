@@ -88,7 +88,7 @@ fn odd_lane_counts() {
 fn special<T: Float>() {
     let v = |a: f64, b: f64| [T::from_f64(a), T::from_f64(b)];
     let big = T::MAX.to_f64();
-    let tiny = 1e-310;
+    let tiny = (T::MIN_POSITIVE / T::TWO).to_f64();
     let square = vec![v(0.0, 0.0), v(2.0, 0.0), v(2.0, 1.0), v(0.0, 1.0)];
     let mut cw = square.clone();
     cw.reverse();
