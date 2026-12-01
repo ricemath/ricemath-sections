@@ -6,3 +6,4 @@ The retained files already match gofumpt and goimports; formatting produced no d
 The first focused run could not write the default Go cache; retrying with GOCACHE=/tmp/sections-go3-cache. The Rust and Go scales, angle handling and powers agree; no source fix is needed so far.
 The full gate has passed C lint, including the previously reported smoke.c checks, and is building Rust tests. Both Go files remain unchanged because their formatting is already correct.
 Focused race tests passed for both types and all required row counts. Mutation experiment: Circle Ixx times (1 + 2^-30) made TestReplayBasicShapes/circle.tsv fail with O: ixx; restored the original file. Include this result in the launcher commit message.
+The post-restoration focused race tests passed again. The gate has passed host no_std tests, documentation, microcontroller build, and aarch64 checks so far; waiting for its remaining stages.
