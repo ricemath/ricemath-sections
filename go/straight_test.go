@@ -60,8 +60,10 @@ func triangleMatchesItsMirror[T Float](t *testing.T, b, h, a T) {
 
 func TestATriangleAndItsMirrorImageShareAreaAndMoments(t *testing.T) {
 	// Apex inside the base, on each end, left of the base, and right of the base.
-	for _, c := range [][3]float64{{2, 1, 0.3}, {3, 2, 0}, {3, 2, 3}, {1, 4, -2}, {1, 4, 5},
-		{1e-6, 2e-6, -3e-6}, {1e6, 2e6, 4e6}} {
+	for _, c := range [][3]float64{
+		{2, 1, 0.3}, {3, 2, 0}, {3, 2, 3}, {1, 4, -2}, {1, 4, 5},
+		{1e-6, 2e-6, -3e-6}, {1e6, 2e6, 4e6},
+	} {
 		triangleMatchesItsMirror(t, c[0], c[1], c[2])
 	}
 	for _, c := range [][3]float32{{2, 1, 0.3}, {1, 4, -2}, {1, 4, 5}, {1e-3, 2e-3, 4e-3}} {
