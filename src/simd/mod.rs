@@ -44,10 +44,10 @@ pub(crate) fn enabled() -> bool {
         !forced && std::is_x86_feature_detected!("avx2") && std::is_x86_feature_detected!("fma")
     })
 }
-/// True when the AVX2 kernels run.
+/// The no_std dispatch policy selects the scalar kernels.
 #[cfg(all(target_arch = "x86_64", not(feature = "std")))]
 pub(crate) fn enabled() -> bool {
-    cfg!(target_feature = "avx2")
+    false
 }
 /// True when the NEON kernels run.
 #[cfg(all(target_arch = "aarch64", target_feature = "neon", feature = "std"))]
@@ -57,10 +57,10 @@ pub(crate) fn enabled() -> bool {
         !std::env::var("RICEMATH_SECTIONS_BATCH_KERNEL").is_ok_and(|v| v == "scalar")
     })
 }
-/// True when the NEON kernels run.
+/// The no_std dispatch policy selects the scalar kernels.
 #[cfg(all(target_arch = "aarch64", target_feature = "neon", not(feature = "std")))]
 pub(crate) fn enabled() -> bool {
-    true
+    false
 }
 /// False: this target has no SIMD kernels.
 #[cfg(not(any(
