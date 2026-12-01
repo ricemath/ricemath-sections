@@ -11,6 +11,7 @@ src/straight.rs 1
 src/torsion.rs 1
 tests/angle_z.rs 5
 tests/basic.rs 5
+tests/batch.rs 5
 tests/channel_tee.rs 5
 tests/circular.rs 5
 tests/composite.rs 5
