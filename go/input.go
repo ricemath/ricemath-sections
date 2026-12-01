@@ -3,29 +3,24 @@ package sections
 import "math"
 
 func checkLength[T Float](name string, v T) error {
-	if !isFinite(v) || v <= 0 {
-		return &InvalidInputError{name, "must be finite and greater than 0"}
-	}
-	return nil
+	return checkInput(name, "must be finite and greater than 0", isFinite(v) && v > 0)
 }
 
 func checkFinite[T Float](name string, v T) error {
-	if !isFinite(v) {
-		return &InvalidInputError{name, "must be finite"}
-	}
-	return nil
+	return checkInput(name, "must be finite", isFinite(v))
 }
 
 func checkLess[T Float](name string, v, bound T) error {
-	if !(v < bound) {
-		return &InvalidInputError{name, "must be less than the dimension that holds it"}
-	}
-	return nil
+	return checkInput(name, "must be less than the dimension that holds it", v < bound)
 }
 
 func checkWall[T Float](name string, t, dim T) error {
-	if !(t+t < dim) {
-		return &InvalidInputError{name, "must be less than half of the dimension it sits in"}
+	return checkInput(name, "must be less than half of the dimension it sits in", t+t < dim)
+}
+
+func checkInput(name, reason string, valid bool) error {
+	if !valid {
+		return &InvalidInputError{name, reason}
 	}
 	return nil
 }
