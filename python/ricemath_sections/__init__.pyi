@@ -1,4 +1,4 @@
-# Copyright (c) Kevin J. Rice
+# Copyright (c) 2026 Kevin J. Rice
 
 from dataclasses import dataclass
 
@@ -49,10 +49,16 @@ def hollow_rectangle_f32(width: float, height: float, thickness: float) -> Secti
 def ellipse(width: float, height: float) -> Section: ...
 def ellipse_f32(width: float, height: float) -> Section: ...
 def hollow_ellipse(
-    width: float, height: float, inner_width: float, inner_height: float
+    width: float,
+    height: float,
+    inner_width: float,
+    inner_height: float,
 ) -> Section: ...
 def hollow_ellipse_f32(
-    width: float, height: float, inner_width: float, inner_height: float
+    width: float,
+    height: float,
+    inner_width: float,
+    inner_height: float,
 ) -> Section: ...
 def triangle(base: float, height: float, apex_offset: float) -> Section: ...
 def triangle_f32(base: float, height: float, apex_offset: float) -> Section: ...

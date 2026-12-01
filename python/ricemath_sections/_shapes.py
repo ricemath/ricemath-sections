@@ -1,4 +1,4 @@
-# Copyright (c) Kevin J. Rice
+# Copyright (c) 2026 Kevin J. Rice
 """Immutable geometry and basic shape constructors in both precisions."""
 
 import ctypes as ct
@@ -59,7 +59,7 @@ def constructor(name: str, parameters: str, suffix: str) -> Callable[..., Sectio
                 if field in ("zpx", "zpy") and math.isnan(getattr(output, field))
                 else getattr(output, field)
                 for field in FIELDS
-            )
+            ),
         )
 
     shape.__name__ = name + suffix

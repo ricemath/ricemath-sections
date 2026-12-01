@@ -1,4 +1,4 @@
-# Copyright (c) Kevin J. Rice
+# Copyright (c) 2026 Kevin J. Rice
 """Exceptions preserving the calling thread's C error record."""
 
 import ctypes as ct
