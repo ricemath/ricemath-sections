@@ -58,7 +58,10 @@ impl Case {
         let bound = 64.0 * T::EPSILON.to_f64() * scale.to_f64().abs();
         assert!(
             error <= bound,
-            "{self:?} {field}: got {got}, want {want}, error {error}, bound {bound}"
+            "shape={} seed={:#x} case={} {field}: got {got}, want {want}, error {error}, bound {bound}",
+            self.shape,
+            self.seed,
+            self.index
         );
     }
     fn value<T>(&self, value: Result<T, ricemath_sections::Error>) -> T {
@@ -82,6 +85,11 @@ fn cases(property: usize, mut run: impl FnMut(&mut Rng, &mut Case)) {
     }
     assert!(count >= 2000, "seed {seed:#x}: only {count} cases");
 }
+fn section<T: Float>(
+    shape: Result<impl Shape<T>, ricemath_sections::Error>,
+) -> Result<Section<T>, ricemath_sections::Error> {
+    shape.and_then(|s| s.section())
+}
 fn shapes<T: Float>(rng: &mut Rng, scale: T, c: &mut Case) -> Vec<(&'static str, Section<T>)> {
     let (b, h, d) = (
         rng.length::<T>() * scale,
@@ -100,56 +108,29 @@ fn shapes<T: Float>(rng: &mut Rng, scale: T, c: &mut Case) -> Vec<(&'static str,
         c.shape = name;
         out.push((name, c.value(result)));
     };
-    add("Rectangle", Rectangle::new(b, h).and_then(|s| s.section()));
-    add("Circle", Circle::new(d).and_then(|s| s.section()));
-    add(
-        "HollowCircle",
-        HollowCircle::new(w, t).and_then(|s| s.section()),
-    );
+    add("Rectangle", section(Rectangle::new(b, h)));
+    add("Circle", section(Circle::new(d)));
+    add("HollowCircle", section(HollowCircle::new(w, t)));
     add(
         "HollowRectangle",
-        HollowRectangle::new(w, depth, t).and_then(|s| s.section()),
+        section(HollowRectangle::new(w, depth, t)),
     );
-    add("Ellipse", Ellipse::new(b, h).and_then(|s| s.section()));
+    add("Ellipse", section(Ellipse::new(b, h)));
     add(
         "HollowEllipse",
-        HollowEllipse::new(w, depth, w - t, depth - t).and_then(|s| s.section()),
+        section(HollowEllipse::new(w, depth, w - t, depth - t)),
     );
-    add(
-        "Triangle",
-        Triangle::new(b, h, apex).and_then(|s| s.section()),
-    );
-    add(
-        "Trapezoid",
-        Trapezoid::new(b, d, h).and_then(|s| s.section()),
-    );
-    add(
-        "RegularPolygon",
-        RegularPolygon::new(n, d).and_then(|s| s.section()),
-    );
-    add(
-        "CircularSector",
-        CircularSector::new(d, a).and_then(|s| s.section()),
-    );
-    add(
-        "CircularSegment",
-        CircularSegment::new(d, a).and_then(|s| s.section()),
-    );
-    add("Semicircle", Semicircle::new(d).and_then(|s| s.section()));
-    add(
-        "IShape",
-        IShape::new(depth, w, t, w, t, t).and_then(|s| s.section()),
-    );
-    add(
-        "Channel",
-        Channel::new(depth, w, t, t).and_then(|s| s.section()),
-    );
-    add("Tee", Tee::new(depth, w, t, t).and_then(|s| s.section()));
-    add("Angle", Angle::new(w, depth, t).and_then(|s| s.section()));
-    add(
-        "ZShape",
-        ZShape::new(depth, w, t, t).and_then(|s| s.section()),
-    );
+    add("Triangle", section(Triangle::new(b, h, apex)));
+    add("Trapezoid", section(Trapezoid::new(b, d, h)));
+    add("RegularPolygon", section(RegularPolygon::new(n, d)));
+    add("CircularSector", section(CircularSector::new(d, a)));
+    add("CircularSegment", section(CircularSegment::new(d, a)));
+    add("Semicircle", section(Semicircle::new(d)));
+    add("IShape", section(IShape::new(depth, w, t, w, t, t)));
+    add("Channel", section(Channel::new(depth, w, t, t)));
+    add("Tee", section(Tee::new(depth, w, t, t)));
+    add("Angle", section(Angle::new(w, depth, t)));
+    add("ZShape", section(ZShape::new(depth, w, t, t)));
     out
 }
 fn compare<T: Float>(c: &Case, got: Section<T>, want: Section<T>, s: T) {
