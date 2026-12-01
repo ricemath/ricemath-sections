@@ -1,0 +1,5 @@
+SECTIONS-GO-1: Go module go/ with types, errors, transform, fixture reader, gate steps
+
+Not yet verified by the gate.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
