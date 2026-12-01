@@ -1,5 +1,7 @@
-SECTIONS-GO-1: Go module go/ with types, errors, transform, fixture reader, gate steps
+SECTIONS-GO-1: compact the Go module to the 400-line limit
 
-Not yet verified by the gate.
+UNVERIFIED: go test, gofumpt and tools/gate.sh were refused by the session
+permissions. Nothing was compiled or run. The seconds that the Go steps add
+to the gate are not measured.
 
 Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
