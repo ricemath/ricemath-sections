@@ -1,9 +1,9 @@
+# Copyright (c) Kevin J. Rice
 """Exceptions preserving the calling thread's C error record."""
 
 import ctypes as ct
 
 from ._native import ERROR, LIB
-from ._native import LibraryNotFoundError as LibraryNotFoundError
 
 
 class SectionsError(Exception):
