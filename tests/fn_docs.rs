@@ -51,17 +51,15 @@ fn public_function_docs_are_enforced() {
     );
     assert!(check(&source).status.success());
     // Given macro-generated accessors, then check each supplied doc literal.
-    let source = format!(
-        r##"macro_rules! access {{
-        ($name:ident, $doc:literal) => {{ #[doc = $doc] pub fn $name() {{}} }};
-    }}
+    let source = r##"macro_rules! access {
+        ($name:ident, $doc:literal) => { #[doc = $doc] pub fn $name() {} };
+    }
     access!(good, r#"# Usage
     # Examples
     # See also"#);
     access!(bad, "missing sections");
-    "##
-    );
-    assert_eq!(check(&source).status.code(), Some(1));
+    "##;
+    assert_eq!(check(source).status.code(), Some(1));
     let good = source.replace("missing sections", "# Usage\\n# Examples\\n# See also");
     assert!(check(&good).status.success());
     // Given this crate, when checked, then every public function passes.

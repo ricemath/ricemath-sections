@@ -85,9 +85,24 @@ impl<T: Float> HollowRectangle<T> {
     }
 
     dims!(
-        width: "The outer width (along x).",
-        height: "The outer height (along y).",
-        thickness: "The wall thickness.",
+        width: "The outer width (along x).
+# Examples
+```
+let shape = ricemath_sections::HollowRectangle::new(4.0_f64, 3.0, 0.5).expect(\"valid dimensions\");
+assert_eq!(shape.width(), 4.0);
+```",
+        height: "The outer height (along y).
+# Examples
+```
+let shape = ricemath_sections::HollowRectangle::new(4.0_f64, 3.0, 0.5).expect(\"valid dimensions\");
+assert_eq!(shape.height(), 3.0);
+```",
+        thickness: "The wall thickness.
+# Examples
+```
+let shape = ricemath_sections::HollowRectangle::new(4.0_f64, 3.0, 0.5).expect(\"valid dimensions\");
+assert_eq!(shape.thickness(), 0.5);
+```",
     );
 }
 
@@ -154,8 +169,18 @@ impl<T: Float> Ellipse<T> {
     }
 
     dims!(
-        width: "The full axis along x.",
-        height: "The full axis along y.",
+        width: "The full axis along x.
+# Examples
+```
+let shape = ricemath_sections::Ellipse::new(4.0_f64, 3.0).expect(\"valid dimensions\");
+assert_eq!(shape.width(), 4.0);
+```",
+        height: "The full axis along y.
+# Examples
+```
+let shape = ricemath_sections::Ellipse::new(4.0_f64, 3.0).expect(\"valid dimensions\");
+assert_eq!(shape.height(), 3.0);
+```",
     );
 }
 
@@ -249,10 +274,30 @@ impl<T: Float> HollowEllipse<T> {
     }
 
     dims!(
-        width: "The outer full axis along x.",
-        height: "The outer full axis along y.",
-        inner_width: "The inner full axis along x.",
-        inner_height: "The inner full axis along y.",
+        width: "The outer full axis along x.
+# Examples
+```
+let shape = ricemath_sections::HollowEllipse::new(4.0_f64, 3.0, 2.0, 1.0).expect(\"valid dimensions\");
+assert_eq!(shape.width(), 4.0);
+```",
+        height: "The outer full axis along y.
+# Examples
+```
+let shape = ricemath_sections::HollowEllipse::new(4.0_f64, 3.0, 2.0, 1.0).expect(\"valid dimensions\");
+assert_eq!(shape.height(), 3.0);
+```",
+        inner_width: "The inner full axis along x.
+# Examples
+```
+let shape = ricemath_sections::HollowEllipse::new(4.0_f64, 3.0, 2.0, 1.0).expect(\"valid dimensions\");
+assert_eq!(shape.inner_width(), 2.0);
+```",
+        inner_height: "The inner full axis along y.
+# Examples
+```
+let shape = ricemath_sections::HollowEllipse::new(4.0_f64, 3.0, 2.0, 1.0).expect(\"valid dimensions\");
+assert_eq!(shape.inner_height(), 1.0);
+```",
     );
 }
 
