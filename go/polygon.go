@@ -122,7 +122,7 @@ func polygonEqualAreaLine[T Float](n int, q func(int) (T, T), half T) (T, T) {
 	}
 	for {
 		mid := (lo + hi) / 2
-		if !(lo < mid && mid < hi) {
+		if lo >= mid || mid >= hi {
 			break
 		}
 		a, _ := polygonBelow(n, q, mid)
