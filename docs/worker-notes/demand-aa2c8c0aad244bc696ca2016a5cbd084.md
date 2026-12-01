@@ -8,3 +8,4 @@ Full gate passed formatting and clippy; its existing lint baseline check reporte
 Workspace tests and validation-report comparison passed. The gate is proceeding through no_std tests and binding checks; all five existing guides remain covered with no pages still to write.
 Host no_std tests, rustdoc, microcontroller build and scalar batch tests passed. AArch64 builds passed; emulated tests are running before C, WebAssembly and Go checks.
 AArch64 emulation is slower than host checks; its f32 SIMD test passed after the long-test notice. Continue waiting for the declared gate without altering unrelated tests or lint baselines.
+Gate reached Go after passing AArch64, C and WebAssembly checks, then failed on a read-only default Go cache. Rerun the same gate with Go build and lint caches under target/; no project settings changed.
