@@ -93,7 +93,8 @@ macro_rules! entry {
             }
             #[cfg(all(target_arch = "aarch64", target_feature = "neon"))]
             if enabled() && v.iter().all(|s| s.len() == lanes.len()) {
-                self::aarch64::$edge(v, lanes);
+                // SAFETY: NEON is in the target baseline of this cfg.
+                unsafe { self::aarch64::$edge(v, lanes) };
                 return;
             }
             scalar_edge(v, lanes);
@@ -107,7 +108,8 @@ macro_rules! entry {
             }
             #[cfg(all(target_arch = "aarch64", target_feature = "neon"))]
             if enabled() {
-                self::aarch64::$scale(lanes);
+                // SAFETY: NEON is in the target baseline of this cfg.
+                unsafe { self::aarch64::$scale(lanes) };
                 return;
             }
             scalar_scale(lanes);
@@ -121,7 +123,8 @@ macro_rules! entry {
             }
             #[cfg(all(target_arch = "aarch64", target_feature = "neon"))]
             if enabled() && out.iter().all(|s| s.len() == bh.0.len()) && bh.1.len() == bh.0.len() {
-                self::aarch64::$rect(bh, out);
+                // SAFETY: NEON is in the target baseline of this cfg.
+                unsafe { self::aarch64::$rect(bh, out) };
                 return;
             }
             let [a, x, y, xx, yy, px, py] = out;
