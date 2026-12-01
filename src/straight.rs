@@ -3,11 +3,6 @@
 //! Each shape checks its dimensions in `new` and gives the closed forms to
 //! `crate::section::finish`. Source: textbook closed forms (`read: none`).
 
-#![expect(
-    clippy::missing_errors_doc,
-    reason = "lint standard v1 baseline: refactory clears it"
-)]
-
 use crate::float::Float;
 use crate::input::{Error, check_finite, check_length};
 use crate::section::{Local, Section, Shape, finish};
