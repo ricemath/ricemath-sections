@@ -136,13 +136,13 @@ unsafe fn run<T: Float>(
     record.status
 }
 macro_rules! shape {
-    ($f64:ident, $f32:ident, $shape:ident::$ctor:ident($($arg:ident: $kind:ident),*)) => {
+    ($f64:ident, $f32:ident, $shape:ident::$ctor:ident($($arg:ident: $kind:ident),* $(,)?)) => {
         shape!(@one $f64, f64, $shape::$ctor($($arg: $kind),*));
         shape!(@one $f32, f32, $shape::$ctor($($arg: $kind),*));
     };
     (@type T, $t:ty) => { $t };
     (@type u32, $t:ty) => { u32 };
-    (@one $name:ident, $t:ty, $shape:ident::$ctor:ident($($arg:ident: $kind:ident),*)) => {
+    (@one $name:ident, $t:ty, $shape:ident::$ctor:ident($($arg:ident: $kind:ident),* $(,)?)) => {
         #[doc = concat!("Section properties from `", stringify!($shape), "::", stringify!($ctor), "`.")]
         /// # Safety
         /// A non-null `out` must be aligned and writable for one section, with no concurrent access.
@@ -153,108 +153,25 @@ macro_rules! shape {
         }
     };
 }
-shape!(
-    rm_sections_rectangle,
-    rm_sections_rectangle_f32,
-    Rectangle::new(width: T, height: T)
-);
-shape!(
-    rm_sections_circle,
-    rm_sections_circle_f32,
-    Circle::new(diameter: T)
-);
-shape!(
-    rm_sections_hollow_circle,
-    rm_sections_hollow_circle_f32,
-    HollowCircle::new(diameter: T, thickness: T)
-);
-shape!(
-    rm_sections_hollow_rectangle,
-    rm_sections_hollow_rectangle_f32,
-    HollowRectangle::new(width: T, height: T, thickness: T)
-);
-shape!(
-    rm_sections_ellipse,
-    rm_sections_ellipse_f32,
-    Ellipse::new(width: T, height: T)
-);
-shape!(
-    rm_sections_hollow_ellipse,
-    rm_sections_hollow_ellipse_f32,
-    HollowEllipse::new(width: T, height: T, inner_width: T, inner_height: T)
-);
-shape!(
-    rm_sections_triangle,
-    rm_sections_triangle_f32,
-    Triangle::new(base: T, height: T, apex_offset: T)
-);
-shape!(
-    rm_sections_trapezoid,
-    rm_sections_trapezoid_f32,
-    Trapezoid::new(bottom_width: T, top_width: T, height: T)
-);
-shape!(
-    rm_sections_regular_polygon,
-    rm_sections_regular_polygon_f32,
-    RegularPolygon::new(sides: u32, circumradius: T)
-);
-shape!(
-    rm_sections_circular_sector,
-    rm_sections_circular_sector_f32,
-    CircularSector::new(radius: T, half_angle: T)
-);
-shape!(
-    rm_sections_circular_segment,
-    rm_sections_circular_segment_f32,
-    CircularSegment::new(radius: T, half_angle: T)
-);
-shape!(
-    rm_sections_semicircle,
-    rm_sections_semicircle_f32,
-    Semicircle::new(diameter: T)
-);
-shape!(
-    rm_sections_i_shape,
-    rm_sections_i_shape_f32,
-    IShape::new(
-        depth: T,
-        top_width: T,
-        top_thickness: T,
-        bottom_width: T,
-        bottom_thickness: T,
-        web_thickness: T,
-    )
-);
-shape!(
-    rm_sections_i_shape_symmetric,
-    rm_sections_i_shape_symmetric_f32,
-    IShape::symmetric(depth: T, flange_width: T, flange_thickness: T, web_thickness: T)
-);
-shape!(
-    rm_sections_channel,
-    rm_sections_channel_f32,
-    Channel::new(depth: T, flange_width: T, flange_thickness: T, web_thickness: T)
-);
-shape!(
-    rm_sections_tee,
-    rm_sections_tee_f32,
-    Tee::new(depth: T, flange_width: T, flange_thickness: T, web_thickness: T)
-);
-shape!(
-    rm_sections_angle,
-    rm_sections_angle_f32,
-    Angle::new(leg_x: T, leg_y: T, thickness: T)
-);
-shape!(
-    rm_sections_angle_equal,
-    rm_sections_angle_equal_f32,
-    Angle::equal(leg: T, thickness: T)
-);
-shape!(
-    rm_sections_z_shape,
-    rm_sections_z_shape_f32,
-    ZShape::new(depth: T, flange_width: T, flange_thickness: T, web_thickness: T)
-);
+shape! { rm_sections_rectangle, rm_sections_rectangle_f32, Rectangle::new(width: T, height: T) }
+shape! { rm_sections_circle, rm_sections_circle_f32, Circle::new(diameter: T) }
+shape! { rm_sections_hollow_circle, rm_sections_hollow_circle_f32, HollowCircle::new(diameter: T, thickness: T) }
+shape! { rm_sections_hollow_rectangle, rm_sections_hollow_rectangle_f32, HollowRectangle::new(width: T, height: T, thickness: T) }
+shape! { rm_sections_ellipse, rm_sections_ellipse_f32, Ellipse::new(width: T, height: T) }
+shape! { rm_sections_hollow_ellipse, rm_sections_hollow_ellipse_f32, HollowEllipse::new(width: T, height: T, inner_width: T, inner_height: T) }
+shape! { rm_sections_triangle, rm_sections_triangle_f32, Triangle::new(base: T, height: T, apex_offset: T) }
+shape! { rm_sections_trapezoid, rm_sections_trapezoid_f32, Trapezoid::new(bottom_width: T, top_width: T, height: T) }
+shape! { rm_sections_regular_polygon, rm_sections_regular_polygon_f32, RegularPolygon::new(sides: u32, circumradius: T) }
+shape! { rm_sections_circular_sector, rm_sections_circular_sector_f32, CircularSector::new(radius: T, half_angle: T) }
+shape! { rm_sections_circular_segment, rm_sections_circular_segment_f32, CircularSegment::new(radius: T, half_angle: T) }
+shape! { rm_sections_semicircle, rm_sections_semicircle_f32, Semicircle::new(diameter: T) }
+shape! { rm_sections_i_shape, rm_sections_i_shape_f32, IShape::new( depth: T, top_width: T, top_thickness: T, bottom_width: T, bottom_thickness: T, web_thickness: T) }
+shape! { rm_sections_i_shape_symmetric, rm_sections_i_shape_symmetric_f32, IShape::symmetric(depth: T, flange_width: T, flange_thickness: T, web_thickness: T) }
+shape! { rm_sections_channel, rm_sections_channel_f32, Channel::new(depth: T, flange_width: T, flange_thickness: T, web_thickness: T) }
+shape! { rm_sections_tee, rm_sections_tee_f32, Tee::new(depth: T, flange_width: T, flange_thickness: T, web_thickness: T) }
+shape! { rm_sections_angle, rm_sections_angle_f32, Angle::new(leg_x: T, leg_y: T, thickness: T) }
+shape! { rm_sections_angle_equal, rm_sections_angle_equal_f32, Angle::equal(leg: T, thickness: T) }
+shape! { rm_sections_z_shape, rm_sections_z_shape_f32, ZShape::new(depth: T, flange_width: T, flange_thickness: T, web_thickness: T) }
 
 /// Copies the calling-thread error without changing it. Null returns status 5.
 /// # Safety
@@ -401,15 +318,11 @@ mod tests {
             4
         );
         assert_eq!(out, marker);
-        assert_eq!(
-            last(),
-            error_record(
-                &RegularPolygon::new(6, 1e-80)
-                    .unwrap()
-                    .section()
-                    .unwrap_err()
-            )
-        );
+        let e = RegularPolygon::new(6, 1e-80)
+            .unwrap()
+            .section()
+            .unwrap_err();
+        assert_eq!(last(), error_record(&e));
         assert_eq!(error_status(&Error::TooFewVertices { count: 2 }), 2);
         assert_eq!(error_record(&Error::TooFewVertices { count: 2 }).count, 2);
         assert_eq!(error_record(&Error::ZeroArea).status, 3);
@@ -450,30 +363,17 @@ mod tests {
         assert_eq!(VERSION_BYTES[VERSION_BYTES.len() - 1], 0);
         assert_eq!(rm_sections_version(), VERSION_BYTES.as_ptr().cast());
         assert_eq!(size_of::<RmSectionsError>(), 120);
-        assert_eq!(
-            (
-                offset_of!(RmSectionsError, count),
-                offset_of!(RmSectionsError, status),
-                offset_of!(RmSectionsError, name),
-                offset_of!(RmSectionsError, reason)
-            ),
-            (0, 8, 12, 40)
-        );
-        assert_eq!(
-            (
-                size_of::<RmSectionsSection<f64>>(),
-                offset_of!(RmSectionsSection<f64>, zpx),
-                offset_of!(RmSectionsSection<f64>, zpy)
-            ),
-            (192, 176, 184)
-        );
-        assert_eq!(
-            (
-                size_of::<RmSectionsSection<f32>>(),
-                offset_of!(RmSectionsSection<f32>, zpx),
-                offset_of!(RmSectionsSection<f32>, zpy)
-            ),
-            (96, 88, 92)
-        );
+        assert_eq!(offset_of!(RmSectionsError, count), 0);
+        assert_eq!(offset_of!(RmSectionsError, status), 8);
+        assert_eq!(offset_of!(RmSectionsError, name), 12);
+        assert_eq!(offset_of!(RmSectionsError, reason), 40);
+        type D = RmSectionsSection<f64>;
+        type F = RmSectionsSection<f32>;
+        assert_eq!(size_of::<D>(), 192);
+        assert_eq!(offset_of!(D, zpx), 176);
+        assert_eq!(offset_of!(D, zpy), 184);
+        assert_eq!(size_of::<F>(), 96);
+        assert_eq!(offset_of!(F, zpx), 88);
+        assert_eq!(offset_of!(F, zpy), 92);
     }
 }
