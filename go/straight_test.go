@@ -93,7 +93,6 @@ func TestAFourSidedPolygonMatchesTheSquareAndMomentsAreEqual(t *testing.T) {
 }
 
 func TestARegularPolygonOfTwoSidesIsRejectedBySides(t *testing.T) {
-	// The sides are checked before the radius.
 	for _, r := range []float64{1, -1} {
 		_, err := NewRegularPolygon(2, r)
 		rejectBasic(t, !errors.Is(err, ErrInvalidInput), errorText(err) != "InvalidInput:sides")
