@@ -2,6 +2,7 @@ package sections
 
 import (
 	"math"
+	"strings"
 	"testing"
 )
 
@@ -22,12 +23,16 @@ func TestReplayHollowAndEllipseShapes(t *testing.T) {
 	replayShape(t, "hollow_ellipse", hollowEllipseOf[float32], 32, 23)
 }
 
-// within requires |got - want| <= k eps |scale| for each {got, want, scale}.
-func within(t *testing.T, k float64, checks ...[3]float64) {
+// within requires |got - want| <= k eps(T) |scale| for each {got, want, scale}.
+func within[T Float](t *testing.T, k float64, checks ...[3]T) {
 	t.Helper()
+	eps := 0x1p-52
+	if strings.HasSuffix(fileOf[T](""), "_f32.tsv") {
+		eps = 0x1p-23
+	}
 	for _, c := range checks {
-		if tol := k * 0x1p-52 * math.Abs(c[2]); !(math.Abs(c[0]-c[1]) <= tol) {
-			t.Errorf("got %g, want %g, scale %g, tol %g", c[0], c[1], c[2], tol)
+		if tol := k * eps * math.Abs(float64(c[2])); !(math.Abs(float64(c[0]-c[1])) <= tol) {
+			t.Errorf("got %v, want %v, scale %v, tol %g", c[0], c[1], c[2], tol)
 		}
 	}
 }
