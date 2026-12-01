@@ -8,11 +8,18 @@ Use `principal`, `rotate` and `shift` to compute principal second moments of are
 fn main() -> Result<(), ricemath_sections::Error> {
     use ricemath_sections::{Moments, Rectangle, Shape, principal, rotate, shift};
     let s = Rectangle::new(4.0_f64, 2.0)?.section()?; // mm
-    let m = Moments { ixx: s.ixx, iyy: s.iyy, ixy: s.ixy };
+    let m = Moments {
+        ixx: s.ixx,
+        iyy: s.iyy,
+        ixy: s.ixy,
+    };
     let moved = shift(m, s.area, 0.0, 3.0); // centroid 3 mm above new x axis
     let p = principal(m);
     let aligned = rotate(m, p.theta);
-    println!("Shifted Ixx={} mm⁴; I1={}, I2={} mm⁴; angle={} rad", moved.ixx, p.i1, p.i2, p.theta);
+    println!(
+        "Shifted Ixx={} mm⁴; I1={}, I2={} mm⁴; angle={} rad",
+        moved.ixx, p.i1, p.i2, p.theta
+    );
     assert!((moved.ixx - (m.ixx + s.area * 3.0 * 3.0)).abs() < 1e-12);
     assert!(aligned.ixy.abs() < 1e-12);
     Ok(())

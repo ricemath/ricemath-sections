@@ -52,8 +52,8 @@ fn guide_rust_blocks_match_their_executable_tests() -> Result<(), Box<dyn core::
             blocks += 1;
             let (code, _) = block.split_once("```").ok_or("unclosed Rust block")?;
             let name = format!("fn {}_block_{blocks}()", stem.replace('-', "_"));
-            let test = code.replace("fn main()", &name);
-            let compact: String = test.split_whitespace().collect();
+            let runnable = code.replace("fn main()", &name);
+            let compact: String = runnable.split_whitespace().collect();
             assert!(source.contains(&compact), "unmatched example: {stem}");
         }
         assert!(blocks > 0, "guide needs a runnable example: {stem}");
