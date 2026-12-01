@@ -56,10 +56,9 @@ mod tests {
             .collect()
     }
 
-    fn call(row: &Row) -> Outcome {
-        let p = &row.p;
+    fn marker() -> RmSectionsSection<f64> {
         let m = -123.25;
-        let mut s = RmSectionsSection {
+        RmSectionsSection {
             area: m,
             cx: m,
             cy: m,
@@ -84,15 +83,26 @@ mod tests {
             zy_right: m,
             zpx: m,
             zpy: m,
-        };
+        }
+    }
+
+    fn call(row: &Row) -> Outcome {
+        let p = &row.p;
+        let mut s = marker();
         let out = &raw mut s;
         let status = match row.item {
-            // SAFETY: out is a live, aligned, exclusively borrowed section.
-            "rectangle" => unsafe { rm_sections_rectangle(p[0], p[1], out) },
-            // SAFETY: p is live and aligned, even when empty; out is disjoint.
-            "polygon" => unsafe { rm_sections_polygon(p.as_ptr(), p.len() / 2, out) },
-            // SAFETY: out is a live, aligned, exclusively borrowed section.
-            "regular_polygon" => unsafe { rm_sections_regular_polygon(sides(p[0]), p[1], out) },
+            "rectangle" => {
+                // SAFETY: out is a live, aligned, exclusively borrowed section.
+                unsafe { rm_sections_rectangle(p[0], p[1], out) }
+            }
+            "polygon" => {
+                // SAFETY: p is live and aligned, even when empty; out is disjoint.
+                unsafe { rm_sections_polygon(p.as_ptr(), p.len() / 2, out) }
+            }
+            "regular_polygon" => {
+                // SAFETY: out is a live, aligned, exclusively borrowed section.
+                unsafe { rm_sections_regular_polygon(sides(p[0]), p[1], out) }
+            }
             item => panic!("unknown fixture item {item}"),
         };
         let mut record = RmSectionsError {

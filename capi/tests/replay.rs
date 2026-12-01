@@ -210,7 +210,7 @@ mod tests {
             $rectangle:ident, $closed:ident, $open:ident, $plastic:ident) => {
             impl ReplayValues for $t {
                 fn values(item: &str, p: &[Self], marker: Self) -> Values<Self> {
-                    use ricemath_sections::torsion as core;
+                    use ricemath_sections::torsion;
                     use ricemath_sections_capi as c;
                     let pairs = |q: &[Self]| -> Vec<[Self; 2]> {
                         q.chunks_exact(2).map(|v| [v[0], v[1]]).collect()
@@ -230,39 +230,42 @@ mod tests {
                     }
                     let mut out = marker;
                     let o = &raw mut out;
-                    // SAFETY (all calls below): out is a live, aligned, exclusively borrowed
-                    // value; each segment slice is live and aligned, even when empty, and
-                    // does not overlap out.
                     let (want, status) = match item {
-                        "torsion_circle" => (core::torsion_circle(p[0]), unsafe {
-                            c::$circle(p[0], o)
-                        }),
+                        "torsion_circle" => {
+                            // SAFETY: o points to a live, aligned, exclusively borrowed value.
+                            let status = unsafe { c::$circle(p[0], o) };
+                            (torsion::torsion_circle(p[0]), status)
+                        }
                         "torsion_hollow_circle" => {
-                            (core::torsion_hollow_circle(p[0], p[1]), unsafe {
-                                c::$hollow(p[0], p[1], o)
-                            })
+                            // SAFETY: o points to a live, aligned, exclusively borrowed value.
+                            let status = unsafe { c::$hollow(p[0], p[1], o) };
+                            (torsion::torsion_hollow_circle(p[0], p[1]), status)
                         }
-                        "torsion_ellipse" => (core::torsion_ellipse(p[0], p[1]), unsafe {
-                            c::$ellipse(p[0], p[1], o)
-                        }),
+                        "torsion_ellipse" => {
+                            // SAFETY: o points to a live, aligned, exclusively borrowed value.
+                            let status = unsafe { c::$ellipse(p[0], p[1], o) };
+                            (torsion::torsion_ellipse(p[0], p[1]), status)
+                        }
                         "torsion_equilateral_triangle" => {
-                            (core::torsion_equilateral_triangle(p[0]), unsafe {
-                                c::$triangle(p[0], o)
-                            })
+                            // SAFETY: o points to a live, aligned, exclusively borrowed value.
+                            let status = unsafe { c::$triangle(p[0], o) };
+                            (torsion::torsion_equilateral_triangle(p[0]), status)
                         }
-                        "torsion_rectangle" => (core::torsion_rectangle(p[0], p[1]), unsafe {
-                            c::$rectangle(p[0], p[1], o)
-                        }),
+                        "torsion_rectangle" => {
+                            // SAFETY: o points to a live, aligned, exclusively borrowed value.
+                            let status = unsafe { c::$rectangle(p[0], p[1], o) };
+                            (torsion::torsion_rectangle(p[0], p[1]), status)
+                        }
                         "torsion_thin_wall_closed" => {
                             let s = &p[1..];
-                            (core::torsion_thin_wall_closed(p[0], &pairs(s)), unsafe {
-                                c::$closed(p[0], s.as_ptr(), s.len() / 2, o)
-                            })
+                            // SAFETY: s is live and aligned, even when empty; o is disjoint.
+                            let status = unsafe { c::$closed(p[0], s.as_ptr(), s.len() / 2, o) };
+                            (torsion::torsion_thin_wall_closed(p[0], &pairs(s)), status)
                         }
                         "torsion_thin_wall_open_approx" => {
-                            (core::torsion_thin_wall_open_approx(&pairs(p)), unsafe {
-                                c::$open(p.as_ptr(), p.len() / 2, o)
-                            })
+                            // SAFETY: p is live and aligned, even when empty; o is disjoint.
+                            let status = unsafe { c::$open(p.as_ptr(), p.len() / 2, o) };
+                            (torsion::torsion_thin_wall_open_approx(&pairs(p)), status)
                         }
                         _ => panic!("unknown fixture item {item}"),
                     };
@@ -325,7 +328,8 @@ mod tests {
             if status != want_status {
                 found.push(format!("status {status}, expected {want_status}"));
             }
-            if !got.iter().map(|v| v.bits()).eq(want.iter().map(|v| v.bits())) {
+            let bits = |v: &[T]| -> Vec<u64> { v.iter().copied().map(T::bits).collect() };
+            if bits(&got) != bits(&want) {
                 found.push(format!("value bits differ: {got:?}, expected {want:?}"));
             }
             if let Err(e) = &core {
