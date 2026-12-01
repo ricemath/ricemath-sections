@@ -6,3 +6,4 @@ All five README computation groups already have part 1 pages; add the missing in
 The new coverage test failed as expected before the index existed. Added the index and README navigation; all 10 documentation tests now pass, including link and anchor checks. Next run the full gate.
 Full gate passed formatting and clippy; its existing lint baseline check reported a src/straight.rs count mismatch and continued. C checks are running; no source changes are needed for this documentation task.
 Workspace tests and validation-report comparison passed. The gate is proceeding through no_std tests and binding checks; all five existing guides remain covered with no pages still to write.
+Host no_std tests, rustdoc, microcontroller build and scalar batch tests passed. AArch64 builds passed; emulated tests are running before C, WebAssembly and Go checks.
