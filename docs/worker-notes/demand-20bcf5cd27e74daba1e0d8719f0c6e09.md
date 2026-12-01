@@ -10,3 +10,4 @@ Gate passed fixture/spec checks, formatting, Clippy, and language lint stages; w
 Workspace tests, no_std host tests, rustdoc with warnings as errors, and microcontroller build passed; the gate is checking architecture and language bindings next.
 Rustdoc links are validated with warnings as errors. Waiting for existing AArch64 emulator tests in the full gate; no further changes are needed to the documentation.
 Rust, C, WebAssembly, and AArch64 checks passed. Gate stopped at Go because its default build cache is read-only; rerunning the declared gate with GOCACHE redirected to /tmp.
+The gate rerun again passed Rust tests and rustdoc; existing AArch64 emulator tests are running before Go checks use the writable cache.
