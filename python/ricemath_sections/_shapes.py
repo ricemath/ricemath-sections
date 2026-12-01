@@ -77,8 +77,5 @@ def constructor(name: str, parameters: str, suffix: str) -> Callable[..., Sectio
 
     shape.__name__ = name + suffix
     shape.__doc__ = f"Return {name} geometry; invalid inputs raise InvalidInputError."
-    shape.__annotations__ = {
-        parameter.name: parameter.annotation for parameter in signature.parameters.values()
-    } | {"return": Section}
     shape.__signature__ = signature
     return shape
