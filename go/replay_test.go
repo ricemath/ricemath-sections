@@ -1,7 +1,5 @@
 package sections
 
-// The fixture replay helpers: the port of tests/common/mod.rs, with its routes and tolerances.
-
 import (
 	"errors"
 	"fmt"

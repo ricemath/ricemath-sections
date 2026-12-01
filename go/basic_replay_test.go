@@ -1,7 +1,5 @@
 package sections
 
-// The fixture rows of Rectangle, Circle and HollowCircle (the port of tests/basic.rs).
-
 import (
 	"fmt"
 	"strings"
