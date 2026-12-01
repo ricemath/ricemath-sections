@@ -42,8 +42,7 @@ func (r HollowRectangle[T]) Thickness() T { return r.thickness }
 
 // Section gives the properties, including Zpx and Zpy, or ErrOutOfRange.
 func (r HollowRectangle[T]) Section() (Section[T], error) {
-	b, h, t := r.width, r.height, r.thickness
-	innerH := h - T(fromF64[T](2)*t)
+	b, h, t, innerH := r.width, r.height, r.thickness, r.height-T(fromF64[T](2)*r.thickness)
 	return sectionOfRects([]rect[T]{{0, 0, b, t}, {0, h - t, b, t}, {0, t, t, innerH}, {b - t, t, t, innerH}})
 }
 
@@ -59,8 +58,7 @@ func NewEllipse[T Float](width, height T) (Ellipse[T], error) {
 
 // Section gives the ellipse properties, or ErrOutOfRange.
 func (e Ellipse[T]) Section() (Section[T], error) {
-	w, h := e.width, e.height
-	two, three, four, pi := fromF64[T](2), fromF64[T](3), fromF64[T](4), piOf[T]()
+	w, h, two, three, four, pi := e.width, e.height, fromF64[T](2), fromF64[T](3), fromF64[T](4), piOf[T]()
 	a, b := w/two, h/two
 	return finish(local[T]{
 		area: pi * a * b, cx: a, cy: b, ixx: pi * a * b * b * b / four, iyy: pi * a * a * a * b / four, xMax: w, yMax: h,
@@ -98,10 +96,9 @@ func (e HollowEllipse[T]) InnerHeight() T { return e.innerHeight }
 
 // Section gives the hollow ellipse properties, or ErrOutOfRange.
 func (e HollowEllipse[T]) Section() (Section[T], error) {
-	w, h := e.width, e.height
-	two, three, four, pi := fromF64[T](2), fromF64[T](3), fromF64[T](4), piOf[T]()
+	w, h, two, three, four, pi := e.width, e.height, fromF64[T](2), fromF64[T](3), fromF64[T](4), piOf[T]()
 	a, b, ai, bi := w/two, h/two, e.innerWidth/two, e.innerHeight/two
-	da, db := a-ai, b-bi
+	da, db := a-ai, b-bi // the factored forms use these differences
 	return finish(local[T]{
 		area: pi * (T(a*db) + T(bi*da)), cx: a, cy: b, xMax: w, yMax: h,
 		ixx: pi / four * (T(a*db*(T(b*b)+T(b*bi)+T(bi*bi))) + T(bi*bi*bi*da)),

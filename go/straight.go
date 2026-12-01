@@ -23,8 +23,7 @@ func (s Triangle[T]) ApexOffset() T { return s.apexOffset }
 
 // Section gives the triangle properties, or ErrOutOfRange.
 func (s Triangle[T]) Section() (Section[T], error) {
-	b, h, a := s.base, s.height, s.apexOffset
-	two, three, six := fromF64[T](2), fromF64[T](3), fromF64[T](6)
+	b, h, a, two, three, six := s.base, s.height, s.apexOffset, fromF64[T](2), fromF64[T](3), fromF64[T](6)
 	x0, right := min(a, 0), max(a, b) // x0 is the unmoved left edge
 	return finish(local[T]{
 		area: b * h / two, cx: (b+a)/three - x0, cy: h / three, xMax: right - x0, yMax: h,
@@ -62,18 +61,14 @@ func (s Trapezoid[T]) Section() (Section[T], error) {
 	x0, right := min((b1-b2)/two, 0), max((b1+b2)/two, b1)
 	sum := b1 + b2
 	m := sqrt((T(b1*b1) + T(b2*b2)) / two)
-	yp := h * sum / (two * (m + b1))
-	k := (b2 - b1) / h
-	g := func(y T) T {
-		return T(b1*(T(y*y/two)-T(yp*y))) + T(k*(T(y*y*y/three)-T(yp*y*y/two)))
-	}
+	yp, k := h*sum/(two*(m+b1)), (b2-b1)/h
+	g := func(y T) T { return T(b1*(T(y*y/two)-T(yp*y))) + T(k*(T(y*y*y/three)-T(yp*y*y/two))) }
 	return finish(local[T]{
 		area: h * sum / two, cx: b1/two - x0, cy: h * (b1 + T(two*b2)) / (three * sum),
 		ixx:  h * h * h * ((T(b1*b1) + T(four*b1*b2) + T(b2*b2)) / (fromF64[T](36) * sum)),
 		iyy:  h * sum * (T(b1*b1) + T(b2*b2)) / fromF64[T](48),
-		xMax: right - x0, yMax: h,
 		zpx: g(h) - T(two*g(yp)), zpy: h * (T(b1*b1) + T(b1*b2) + T(b2*b2)) / fromF64[T](12),
-		hasZpx: true, hasZpy: true,
+		xMax: right - x0, yMax: h, hasZpx: true, hasZpy: true,
 	})
 }
 
