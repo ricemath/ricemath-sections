@@ -79,3 +79,5 @@ rows as a fraction of the tolerance of the row (1 is the limit). Where an item h
 ## Licence
 
 MIT OR Apache-2.0. See `NOTICE` for the third-party material used to check it.
+
+Development cycle 2 (dev-002) starts from the dev-001 close-out (3f6b759adceb).
