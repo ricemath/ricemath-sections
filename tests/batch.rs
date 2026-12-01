@@ -133,5 +133,26 @@ fn layout_errors() {
 }
 #[test]
 fn kernel_name() {
-    assert!(["scalar", "x86-64-v3 avx2"].contains(&batch_kernel()));
+    let expected = "scalar";
+    #[cfg(all(feature = "std", target_arch = "x86_64"))]
+    let expected = if std::is_x86_feature_detected!("avx2")
+        && std::is_x86_feature_detected!("fma")
+    {
+        "x86-64-v3 avx2"
+    } else {
+        expected
+    };
+    #[cfg(all(feature = "std", target_arch = "aarch64", target_feature = "neon"))]
+    let expected = {
+        let _ = expected;
+        "aarch64 neon"
+    };
+    let expected = if std::env::var("RICEMATH_SECTIONS_BATCH_KERNEL")
+        .is_ok_and(|value| value == "scalar")
+    {
+        "scalar"
+    } else {
+        expected
+    };
+    assert_eq!(batch_kernel(), expected);
 }
