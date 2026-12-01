@@ -29,8 +29,7 @@ class Token(NamedTuple):
 
 def tokens(source: str) -> list[Token]:
     """Tokenize Rust, including nested block comments and raw strings."""
-    result = []
-    end = 0
+    result, end = [], 0
     for match in LEXEME.finditer(source):
         if match.start() < end:
             continue
@@ -85,8 +84,7 @@ def close(items: list[Token], start: int) -> int:
 
 def documentation(items: list[Token], start: int) -> tuple[str, bool]:
     """Collect the attached line docs and doc attributes before an item."""
-    docs = []
-    dynamic = False
+    docs, dynamic = [], False
     index = start - 1
     while index >= 0:
         token = items[index]
@@ -114,8 +112,7 @@ def documentation(items: list[Token], start: int) -> tuple[str, bool]:
 
 def missing_sections(doc: str, required: tuple[str, ...]) -> list[str]:
     """Require headings outside fenced examples, not incidental mentions."""
-    headings = set()
-    fenced = False
+    headings, fenced = set(), False
     for raw_line in doc.splitlines():
         line = raw_line.strip()
         if line.startswith(("```", "~~~")):
