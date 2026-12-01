@@ -9,3 +9,6 @@ Fault check: swapping torsion_rectangle arguments only on wasm32 makes replay ex
 Warm WebAssembly gate step adds 0.415 seconds, including build, types check, native fixture output and Node replay.
 Both gate skip branches pass with shell command stubs: missing Node and missing wasm target each print the required SKIPPED line and end GATE GREEN.
 Documented the stream format, exact wrapper arguments and measured output. Starting the complete project gate.
+Replay rejects missing/wrong/duplicate END, truncated rows, a changed result bit, extra results and a changed NaN payload; all seven trials exit 1 in less than one second each. Native output has 1332 R lines and END 1332.
+Complete: nice -n 10 tools/gate.sh exits 0 and ends GATE GREEN; 1332 rows match bits, 17 wrapper checks pass, and types report 3 exports / 10 declarations / 71 members. No fixture, dependency, or permanent ABI/wrapper change was needed.
+Commit-message evidence for the launcher: removing principal makes check-types exit 1; wasm-only torsion_rectangle argument exchange makes replay exit 1 with 16 named differences; both edits restored; warm added step measured 0.415 seconds. Git writes are left to the launcher as required.
