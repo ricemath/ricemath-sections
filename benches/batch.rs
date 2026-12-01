@@ -77,33 +77,22 @@ impl<T: Float> Data<T> {
         Ok(())
     }
 }
-fn bits<T: Float>(s: &Section<T>) -> ([u64; 22], [Option<u64>; 2]) {
+fn bits<T: Float>(s: &Section<T>) -> ([[u64; 2]; 11], [Option<u64>; 2]) {
     (
         [
-            s.area,
-            s.cx,
-            s.cy,
-            s.ixx,
-            s.iyy,
-            s.ixy,
-            s.polar,
-            s.i1,
-            s.i2,
-            s.theta,
-            s.rx,
-            s.ry,
-            s.r1,
-            s.r2,
-            s.c_left,
-            s.c_right,
-            s.c_bottom,
-            s.c_top,
-            s.zx_bottom,
-            s.zx_top,
-            s.zy_left,
-            s.zy_right,
+            [s.area, s.cx],
+            [s.cy, s.ixx],
+            [s.iyy, s.ixy],
+            [s.polar, s.i1],
+            [s.i2, s.theta],
+            [s.rx, s.ry],
+            [s.r1, s.r2],
+            [s.c_left, s.c_right],
+            [s.c_bottom, s.c_top],
+            [s.zx_bottom, s.zx_top],
+            [s.zy_left, s.zy_right],
         ]
-        .map(|x| x.to_f64().to_bits()),
+        .map(|pair| pair.map(|x| x.to_f64().to_bits())),
         [s.zpx, s.zpy].map(|v| v.map(|x| x.to_f64().to_bits())),
     )
 }
@@ -129,7 +118,11 @@ fn measure<T: Float>(ty: &str, lanes: u32, runs: usize) -> Result<(), Failure> {
         data.scalar(batch, &mut reference);
         // Check every field, including signed zeros, before timing.
         data.batch(batch, &mut out)?;
-        verify(batch, ty, &reference, &out)?;
+        for (lane, (a, b)) in reference.iter().zip(&out).enumerate() {
+            if a.is_err() || a.as_ref().map(bits) != b.as_ref().map(bits) {
+                return Err(format!("{batch} {ty}: result differs at lane {lane}").into());
+            }
+        }
         let scalar = median(lanes, runs, || {
             data.scalar(batch, &mut out);
             black_box(&out);
@@ -144,19 +137,6 @@ fn measure<T: Float>(ty: &str, lanes: u32, runs: usize) -> Result<(), Failure> {
             std::io::stdout().lock(),
             "{batch}\t{ty}\t{lanes}\t{scalar}\t{batch_time}"
         )?;
-    }
-    Ok(())
-}
-fn verify<T: Float>(
-    batch: &str,
-    ty: &str,
-    reference: &[Lane<T>],
-    out: &[Lane<T>],
-) -> Result<(), Failure> {
-    for (lane, (a, b)) in reference.iter().zip(out).enumerate() {
-        if a.is_err() || a.as_ref().map(bits) != b.as_ref().map(bits) {
-            return Err(format!("{batch} {ty}: result differs at lane {lane}").into());
-        }
     }
     Ok(())
 }
