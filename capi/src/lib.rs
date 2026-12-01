@@ -168,6 +168,210 @@ shape! { rm_sections_tee, rm_sections_tee_f32, Tee::new(depth: T, flange_width: 
 shape! { rm_sections_angle, rm_sections_angle_f32, Angle::new(leg_x: T, leg_y: T, thickness: T) }
 shape! { rm_sections_angle_equal, rm_sections_angle_equal_f32, Angle::equal(leg: T, thickness: T) }
 shape! { rm_sections_z_shape, rm_sections_z_shape_f32, ZShape::new(depth: T, flange_width: T, flange_thickness: T, web_thickness: T) }
+// The table keeps the public shape numbers and their constructor dispatch together.
+macro_rules! shape_numbers {
+    ($($name:ident = $number:literal => $shape:ident::$ctor:ident($($index:literal),*);)*) => {
+        $(#[doc = concat!("Shape number for `", stringify!($shape), "::", stringify!($ctor), "`.")]
+        pub const $name: u32 = $number;)*
+        /// Builds a core section using the leading dimensions in `params`.
+        /// Unused dimensions are ignored. Regular polygon sides must fit in `u32` exactly.
+        /// # Errors
+        /// Returns the constructor or section error, or invalid `shape` or `sides` input.
+        pub fn shape_section<T: Float>(shape: u32, params: &[T; 6]) -> Result<Section<T>, Error> {
+            match shape {
+                $($name => $shape::$ctor($(params[$index]),*)?.section(),)*
+                RM_SECTIONS_SHAPE_REGULAR_POLYGON => {
+                    let sides = params[0].to_f64();
+                    if !sides.is_finite() || !(0.0..=4294967295.0).contains(&sides) || sides != f64::from(sides as u32) {
+                        return Err(Error::InvalidInput { name: "sides", reason: "must be a whole number" });
+                    }
+                    RegularPolygon::new(sides as u32, params[1])?.section()
+                }
+                _ => Err(Error::InvalidInput { name: "shape", reason: "is not a shape number" }),
+            }
+        }
+    };
+}
+/// Shape number for a regular polygon.
+pub const RM_SECTIONS_SHAPE_REGULAR_POLYGON: u32 = 8;
+shape_numbers! {
+    RM_SECTIONS_SHAPE_RECTANGLE = 0 => Rectangle::new(0, 1);
+    RM_SECTIONS_SHAPE_CIRCLE = 1 => Circle::new(0);
+    RM_SECTIONS_SHAPE_HOLLOW_CIRCLE = 2 => HollowCircle::new(0, 1);
+    RM_SECTIONS_SHAPE_HOLLOW_RECTANGLE = 3 => HollowRectangle::new(0, 1, 2);
+    RM_SECTIONS_SHAPE_ELLIPSE = 4 => Ellipse::new(0, 1);
+    RM_SECTIONS_SHAPE_HOLLOW_ELLIPSE = 5 => HollowEllipse::new(0, 1, 2, 3);
+    RM_SECTIONS_SHAPE_TRIANGLE = 6 => Triangle::new(0, 1, 2);
+    RM_SECTIONS_SHAPE_TRAPEZOID = 7 => Trapezoid::new(0, 1, 2);
+    RM_SECTIONS_SHAPE_CIRCULAR_SECTOR = 9 => CircularSector::new(0, 1);
+    RM_SECTIONS_SHAPE_CIRCULAR_SEGMENT = 10 => CircularSegment::new(0, 1);
+    RM_SECTIONS_SHAPE_SEMICIRCLE = 11 => Semicircle::new(0);
+    RM_SECTIONS_SHAPE_I_SHAPE = 12 => IShape::new(0, 1, 2, 3, 4, 5);
+    RM_SECTIONS_SHAPE_I_SHAPE_SYMMETRIC = 13 => IShape::symmetric(0, 1, 2, 3);
+    RM_SECTIONS_SHAPE_CHANNEL = 14 => Channel::new(0, 1, 2, 3);
+    RM_SECTIONS_SHAPE_TEE = 15 => Tee::new(0, 1, 2, 3);
+    RM_SECTIONS_SHAPE_ANGLE = 16 => Angle::new(0, 1, 2);
+    RM_SECTIONS_SHAPE_ANGLE_EQUAL = 17 => Angle::equal(0, 1);
+    RM_SECTIONS_SHAPE_Z_SHAPE = 18 => ZShape::new(0, 1, 2, 3);
+}
+/// C plastic moduli and neutral axes, in core field order.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct RmSectionsPlastic<T> {
+    /// Plastic modulus about x.
+    pub zpx: T,
+    /// Plastic modulus about y.
+    pub zpy: T,
+    /// Vertical plastic neutral axis coordinate.
+    pub x_pna: T,
+    /// Horizontal plastic neutral axis coordinate.
+    pub y_pna: T,
+}
+/// A standard shape, placed and weighted in a composite section.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct RmSectionsPart<T> {
+    /// One of the `RM_SECTIONS_SHAPE_*` numbers.
+    pub shape: u32,
+    /// Dimensions in the order of the corresponding shape export; unused entries are ignored.
+    pub params: [T; 6],
+    /// Horizontal displacement after the turn.
+    pub dx: T,
+    /// Vertical displacement after the turn.
+    pub dy: T,
+    /// Turn about the shape frame origin, in radians.
+    pub angle: T,
+    /// Finite nonzero weight; negative for a hole.
+    pub weight: T,
+}
+// Caller supplies a valid aligned array whenever its pointer and length pass these checks.
+unsafe fn array<'a, T>(
+    ptr: *const T,
+    count: usize,
+    name: &'static str,
+) -> Result<&'a [T], RmSectionsError> {
+    if ptr.is_null() {
+        return Err(null_error(name));
+    }
+    if count > isize::MAX as usize / core::mem::size_of::<T>() {
+        return Err(error_record(&Error::InvalidInput {
+            name,
+            reason: "is too long",
+        }));
+    }
+    // SAFETY: caller guarantees alignment, initialized elements and lifetime; null and byte length were checked.
+    Ok(unsafe { core::slice::from_raw_parts(ptr, count) })
+}
+unsafe fn pairs<'a, T>(xy: *const T, count: usize) -> Result<&'a [[T; 2]], RmSectionsError> {
+    // SAFETY: caller provides count pairs; [T; 2] has the alignment of T. array checks null and total byte length.
+    unsafe { array(xy.cast::<[T; 2]>(), count, "xy") }
+}
+unsafe fn run_array<C>(out: *mut C, f: impl FnOnce() -> Result<C, RmSectionsError>) -> i32 {
+    let record = if out.is_null() {
+        null_error("out")
+    } else {
+        match std::panic::catch_unwind(std::panic::AssertUnwindSafe(f)) {
+            Ok(Ok(value)) => {
+                // SAFETY: caller guarantees a valid aligned output disjoint from the input arrays.
+                unsafe {
+                    out.write(value);
+                }
+                EMPTY
+            }
+            Ok(Err(record)) => record,
+            Err(_) => RmSectionsError {
+                status: RM_SECTIONS_PANIC,
+                ..EMPTY
+            },
+        }
+    };
+    LAST.set(record);
+    record.status
+}
+macro_rules! array_exports {
+    ($t:ty, $polygon:ident, $plastic:ident, $composite:ident) => {
+        /// Polygon properties from `count` coordinate pairs (`2 * count` values).
+        /// # Safety
+        /// Non-null `xy` points to that many aligned initialized values, readable for the call.
+        /// Non-null `out` is aligned and writable for one section and does not overlap `xy`.
+        #[unsafe(no_mangle)]
+        pub unsafe extern "C" fn $polygon(
+            xy: *const $t,
+            count: usize,
+            out: *mut RmSectionsSection<$t>,
+        ) -> i32 {
+            // SAFETY: caller guarantees the arrays and output; helpers check nulls and lengths before reads.
+            unsafe {
+                run_array(out, || {
+                    polygon::polygon(pairs(xy, count)?)
+                        .map(|s| section_to_c(&s))
+                        .map_err(|e| error_record(&e))
+                })
+            }
+        }
+        /// Plastic properties from `count` coordinate pairs (`2 * count` values).
+        /// # Safety
+        /// Non-null `xy` points to that many aligned initialized values, readable for the call.
+        /// Non-null `out` is aligned and writable for one plastic result and does not overlap `xy`.
+        #[unsafe(no_mangle)]
+        pub unsafe extern "C" fn $plastic(
+            xy: *const $t,
+            count: usize,
+            out: *mut RmSectionsPlastic<$t>,
+        ) -> i32 {
+            // SAFETY: caller guarantees the arrays and output; helpers check nulls and lengths before reads.
+            unsafe {
+                run_array(out, || {
+                    plastic::polygon_plastic(pairs(xy, count)?)
+                        .map(|p| RmSectionsPlastic {
+                            zpx: p.zpx,
+                            zpy: p.zpy,
+                            x_pna: p.x_pna,
+                            y_pna: p.y_pna,
+                        })
+                        .map_err(|e| error_record(&e))
+                })
+            }
+        }
+        /// Composite properties from `count` part records, accumulated in order.
+        /// # Safety
+        /// Non-null `parts` points to `count` aligned initialized part records, readable for the call.
+        /// Non-null `out` is aligned and writable for one section and does not overlap `parts`.
+        #[unsafe(no_mangle)]
+        pub unsafe extern "C" fn $composite(
+            parts: *const RmSectionsPart<$t>,
+            count: usize,
+            out: *mut RmSectionsSection<$t>,
+        ) -> i32 {
+            // SAFETY: caller guarantees the arrays and output; helpers check nulls and lengths before reads.
+            unsafe {
+                run_array(out, || {
+                    let mut c = Composite::new();
+                    for p in array(parts, count, "parts")? {
+                        let s = shape_section(p.shape, &p.params).map_err(|e| error_record(&e))?;
+                        c.add(&s, p.dx, p.dy, p.angle, p.weight)
+                            .map_err(|e| error_record(&e))?;
+                    }
+                    c.section()
+                        .map(|s| section_to_c(&s))
+                        .map_err(|e| error_record(&e))
+                })
+            }
+        }
+    };
+}
+array_exports!(
+    f64,
+    rm_sections_polygon,
+    rm_sections_polygon_plastic,
+    rm_sections_composite
+);
+array_exports!(
+    f32,
+    rm_sections_polygon_f32,
+    rm_sections_polygon_plastic_f32,
+    rm_sections_composite_f32
+);
 /// Copies the calling-thread error without changing it. Null returns status 5.
 /// # Safety
 /// A non-null `out` must be aligned and writable for one error record, with no concurrent access.
@@ -354,4 +558,152 @@ mod tests {
         assert_eq!(offset_of!(F, zpx), 88);
         assert_eq!(offset_of!(F, zpy), 92);
     }
+    macro_rules! dispatch {
+                    ($t:ty, $number:expr, $shape:ident::$ctor:ident($($arg:expr),*), [$($param:expr),*]) => {{
+                        let mut params = [<$t>::NAN; 6];
+                        let used: &[$t] = &[$($param),*];
+                        params[..used.len()].copy_from_slice(used);
+                        let actual = section_to_c(&shape_section($number, &params).unwrap());
+                        let expected = section_to_c(&$shape::<$t>::$ctor($($arg),*).unwrap().section().unwrap());
+                        bits!(actual, expected; area, cx, cy, ixx, iyy, ixy, polar, i1, i2, theta, rx, ry, r1, r2, c_left, c_right, c_bottom, c_top, zx_bottom, zx_top, zy_left, zy_right, zpx, zpy);
+                    }};
+                }
+    macro_rules! arrays {
+        ($test:ident, $t:ty, $polygon:ident, $plastic:ident, $composite:ident, $part_size:expr, $params:expr, $dx:expr, $weight:expr) => {
+            #[test]
+            fn $test() {
+                dispatch!($t, 0, Rectangle::new(4.0, 6.0), [4.0, 6.0]);
+                dispatch!($t, 1, Circle::new(2.0), [2.0]);
+                dispatch!($t, 2, HollowCircle::new(2.0, 0.1), [2.0, 0.1]);
+                dispatch!($t, 3, HollowRectangle::new(4.0, 6.0, 0.1), [4.0, 6.0, 0.1]);
+                dispatch!($t, 4, Ellipse::new(2.0, 4.0), [2.0, 4.0]);
+                dispatch!($t, 5, HollowEllipse::new(4.0, 2.0, 2.0, 1.0), [4.0, 2.0, 2.0, 1.0]);
+                dispatch!($t, 6, Triangle::new(6.0, 6.0, 3.0), [6.0, 6.0, 3.0]);
+                dispatch!($t, 7, Trapezoid::new(2.0, 3.0, 6.0), [2.0, 3.0, 6.0]);
+                dispatch!($t, 8, RegularPolygon::new(6, 1.0), [6.0, 1.0]);
+                dispatch!($t, 9, CircularSector::new(1.0, 0.7), [1.0, 0.7]);
+                dispatch!($t, 10, CircularSegment::new(1.0, 0.7), [1.0, 0.7]);
+                dispatch!($t, 11, Semicircle::new(2.0), [2.0]);
+                dispatch!($t, 12, IShape::new(10.0, 6.0, 1.0, 4.0, 0.5, 0.5), [10.0, 6.0, 1.0, 4.0, 0.5, 0.5]);
+                dispatch!($t, 13, IShape::symmetric(10.0, 6.0, 1.0, 0.5), [10.0, 6.0, 1.0, 0.5]);
+                dispatch!($t, 14, Channel::new(10.0, 4.0, 1.0, 1.0), [10.0, 4.0, 1.0, 1.0]);
+                dispatch!($t, 15, Tee::new(10.0, 4.0, 1.0, 2.0), [10.0, 4.0, 1.0, 2.0]);
+                dispatch!($t, 16, Angle::new(4.0, 3.0, 1.0), [4.0, 3.0, 1.0]);
+                dispatch!($t, 17, Angle::equal(3.0, 1.0), [3.0, 1.0]);
+                dispatch!($t, 18, ZShape::new(6.0, 3.0, 1.0, 0.5), [6.0, 3.0, 1.0, 0.5]);
+                let vertices: [[$t; 2]; 4] = [[0.0, 0.0], [4.0, 0.0], [4.0, 6.0], [0.0, 6.0]];
+                let marker = section_to_c(&Rectangle::<$t>::new(1.0, 1.0).unwrap().section().unwrap());
+                let mut out = marker;
+                let expected = section_to_c(&polygon::polygon(&vertices).unwrap());
+                let mut plastic = RmSectionsPlastic { zpx: 0.0, zpy: 0.0, x_pna: 0.0, y_pna: 0.0 };
+                let plastic_marker = plastic;
+                let part = RmSectionsPart { shape: 0, params: [4.0, 6.0, 0.0, 0.0, 0.0, 0.0], dx: 0.0, dy: 0.0, angle: 0.0, weight: 1.0 };
+                // SAFETY: arrays and outputs are valid, aligned and disjoint; rejected counts and nulls are checked before reads.
+                unsafe {
+                    assert_eq!($polygon(vertices.as_ptr().cast(), 4, &mut out), 0);
+                    bits!(out, expected; area, cx, cy, ixx, iyy, ixy, polar, i1, i2, theta, rx, ry, r1, r2, c_left, c_right, c_bottom, c_top, zx_bottom, zx_top, zy_left, zy_right, zpx, zpy);
+                    assert!(out.zpx.is_nan() && out.zpy.is_nan());
+                    assert_eq!(last(), EMPTY);
+                    assert_eq!($plastic(vertices.as_ptr().cast(), 4, &mut plastic), 0);
+                    let expected = plastic::polygon_plastic(&vertices).unwrap();
+                    bits!(plastic, expected; zpx, zpy, x_pna, y_pna);
+                    assert_eq!(last(), EMPTY);
+                    let outer = RmSectionsPart { params: [2.0, 1.0, 0.0, 0.0, 0.0, 0.0], dx: 4.0, ..part };
+                    let hole = RmSectionsPart { shape: 1, params: [0.5, 0.0, 0.0, 0.0, 0.0, 0.0], dx: 4.75, dy: 0.25, weight: -1.0, ..part };
+                    for parts in [&[part][..], &[outer, hole][..], &[RmSectionsPart { dx: 2.0, dy: -1.0, angle: 0.3, weight: 2.0, ..part }][..]] {
+                        let mut core = Composite::new();
+                        for p in parts {
+                            let s = if p.shape == 0 { Rectangle::new(p.params[0], p.params[1]).unwrap().section().unwrap() }
+                                else { Circle::new(p.params[0]).unwrap().section().unwrap() };
+                            core.add(&s, p.dx, p.dy, p.angle, p.weight).unwrap();
+                        }
+                        assert_eq!($composite(parts.as_ptr(), parts.len(), &mut out), 0);
+                        let expected = section_to_c(&core.section().unwrap());
+                        bits!(out, expected; area, cx, cy, ixx, iyy, ixy, polar, i1, i2, theta, rx, ry, r1, r2, c_left, c_right, c_bottom, c_top, zx_bottom, zx_top, zy_left, zy_right, zpx, zpy);
+                        assert_eq!(last(), EMPTY);
+                    }
+                    out = marker;
+                    for (v, n, code, name) in [
+                        (vertices, 2, 2, ""),
+                        ([[0.0, 0.0], [1.0, 1.0], [2.0, 2.0], [3.0, 3.0]], 3, 3, ""),
+                        ([[<$t>::NAN, 0.0]; 4], 4, 1, "vertices"),
+                    ] {
+                        assert_eq!($polygon(v.as_ptr().cast(), n, &mut out), code);
+                        assert_eq!(last().count, if n == 2 { 2 } else { 0 });
+                        let mut expected_name = [0; 28]; text(&mut expected_name, name);
+                        assert_eq!(last().name, expected_name);
+                        assert_eq!(out, marker);
+                        assert_eq!($plastic(v.as_ptr().cast(), n, &mut plastic), code);
+                    }
+                    assert_eq!($composite(&part, 0, &mut out), 3);
+                    for (bad, name) in [
+                        (RmSectionsPart { shape: 19, ..part }, "shape"),
+                        (RmSectionsPart { shape: 8, params: [2.5; 6], ..part }, "sides"),
+                        (RmSectionsPart { weight: 0.0, ..part }, "weight"),
+                    ] {
+                        assert_eq!($composite(&bad, 1, &mut out), 1);
+                        let mut expected_name = [0; 28]; text(&mut expected_name, name);
+                        assert_eq!(last().name, expected_name);
+                        assert_eq!(out, marker);
+                    }
+                    for count in [0, usize::MAX] {
+                        assert_eq!($polygon(core::ptr::null(), count, &mut out), 5);
+                        assert_eq!(last(), null_error("xy"));
+                        assert_eq!($plastic(core::ptr::null(), count, &mut plastic), 5);
+                        assert_eq!(last(), null_error("xy"));
+                        assert_eq!($composite(core::ptr::null(), count, &mut out), 5);
+                        assert_eq!(last(), null_error("parts"));
+                    }
+                    assert_eq!($polygon(core::ptr::null(), usize::MAX, core::ptr::null_mut()), 5);
+                    assert_eq!(last(), null_error("out"));
+                    assert_eq!($plastic(core::ptr::null(), usize::MAX, core::ptr::null_mut()), 5);
+                    assert_eq!(last(), null_error("out"));
+                    assert_eq!($composite(core::ptr::null(), usize::MAX, core::ptr::null_mut()), 5);
+                    assert_eq!(last(), null_error("out"));
+                    assert_eq!($polygon(vertices.as_ptr().cast(), usize::MAX, &mut out), 1);
+                    assert_eq!(last(), error_record(&Error::InvalidInput { name: "xy", reason: "is too long" }));
+                    assert_eq!($plastic(vertices.as_ptr().cast(), usize::MAX, &mut plastic), 1);
+                    assert_eq!(last(), error_record(&Error::InvalidInput { name: "xy", reason: "is too long" }));
+                    assert_eq!($composite(&part, usize::MAX, &mut out), 1);
+                    assert_eq!(last(), error_record(&Error::InvalidInput { name: "parts", reason: "is too long" }));
+                    assert_eq!(out, marker);
+                    plastic = plastic_marker;
+                    assert_eq!($plastic(vertices.as_ptr().cast(), 2, &mut plastic), 2);
+                    assert_eq!(plastic, plastic_marker);
+                }
+                assert_eq!(size_of::<RmSectionsPlastic<$t>>(), 4 * size_of::<$t>());
+                assert_eq!(size_of::<RmSectionsPart<$t>>(), $part_size);
+                assert_eq!(offset_of!(RmSectionsPart<$t>, params), $params);
+                assert_eq!(offset_of!(RmSectionsPart<$t>, dx), $dx);
+                assert_eq!(offset_of!(RmSectionsPart<$t>, weight), $weight);
+                for sides in [<$t>::NAN, <$t>::INFINITY, -1.0, 2.5, 4294967296.0] {
+                    assert_eq!(shape_section(8, &[sides; 6]), Err(Error::InvalidInput { name: "sides", reason: "must be a whole number" }));
+                }
+                assert!(matches!(shape_section(8, &[0.0 as $t; 6]), Err(Error::InvalidInput { name: "sides", .. })));
+                assert!(shape_section(0, &[4.0 as $t, 6.0, <$t>::NAN, <$t>::NAN, <$t>::NAN, <$t>::NAN]).is_ok());
+            }
+        };
+    }
+    arrays!(
+        arrays_f64,
+        f64,
+        rm_sections_polygon,
+        rm_sections_polygon_plastic,
+        rm_sections_composite,
+        88,
+        8,
+        56,
+        80
+    );
+    arrays!(
+        arrays_f32,
+        f32,
+        rm_sections_polygon_f32,
+        rm_sections_polygon_plastic_f32,
+        rm_sections_composite_f32,
+        44,
+        4,
+        28,
+        40
+    );
 }
