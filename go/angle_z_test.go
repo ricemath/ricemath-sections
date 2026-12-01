@@ -42,7 +42,7 @@ func angleProperties[T Float](t *testing.T) {
 		within(t, 16, [3]T{s.Ixx, s.Iyy, s.Ixx}, [3]T{s.Theta, piOf[T]() / 4, 1})
 		xy, yx := must(t, angleOf[T], a, b, w), must(t, angleOf[T], b, a, w)
 		within(t, 16, [3]T{xy.Ixx, yx.Iyy, xy.Polar}, [3]T{xy.Iyy, yx.Ixx, xy.Polar})
-		rejectBasic(t, !(s.Ixy < 0))
+		rejectBasic(t, s.Ixy >= 0)
 	}
 }
 
@@ -53,7 +53,7 @@ func zProperties[T Float](t *testing.T) {
 		rejectBasic(t, err != nil, z.Depth() != d, z.FlangeWidth() != bf, z.FlangeThickness() != tf, z.WebThickness() != tw)
 		s := must(t, zShapeOf[T], d, bf, tf, tw)
 		within(t, 8, [3]T{s.Cy, d * 0.5, d}, [3]T{s.Cx, bf - tw*0.5, bf})
-		rejectBasic(t, !(s.Ixy > 0))
+		rejectBasic(t, s.Ixy <= 0)
 		var sum Moments[T]
 		for _, r := range [][4]T{{0, 0, bf, tf}, {bf - tw, tf, tw, d - 2*tf}, {bf - tw, d - tf, bf, tf}} {
 			rs := must(t, rectangleOf[T], r[2], r[3])
