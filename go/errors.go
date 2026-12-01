@@ -16,9 +16,7 @@ var (
 // InvalidInputError reports an input that is not valid.
 type InvalidInputError struct{ Name, Reason string }
 
-func (e *InvalidInputError) Error() string {
-	return fmt.Sprintf("invalid input %s: %s", e.Name, e.Reason)
-}
+func (e *InvalidInputError) Error() string { return "invalid input " + e.Name + ": " + e.Reason }
 
 // Is reports whether target is ErrInvalidInput.
 func (e *InvalidInputError) Is(target error) bool { return target == ErrInvalidInput }
@@ -45,7 +43,7 @@ func (e *ZeroAreaError) Is(target error) bool { return target == ErrZeroArea }
 type OutOfRangeError struct{ Name string }
 
 func (e *OutOfRangeError) Error() string {
-	return fmt.Sprintf("result %s is out of the range of the float type", e.Name)
+	return "result " + e.Name + " is out of the range of the float type"
 }
 
 // Is reports whether target is ErrOutOfRange.
