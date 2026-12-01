@@ -56,22 +56,34 @@ pub struct CircularSegment<T> {
 impl<T: Float> CircularSegment<T> {
     /// A segment with a checked radius and half angle.
     ///
+    /// # Usage
+    ///
+    /// Use for the area between a horizontal chord and its arc; use
+    /// [`crate::CircularSector::new`] for the area between two radii and an arc.
+    /// Give finite `radius > 0` in one length unit and finite `half_angle` in
+    /// radians with `0 < half_angle <= pi`. Pass half the central angle, not
+    /// the full angle or degrees; zero is invalid, while pi gives a full disk.
+    ///
     /// # Errors
     ///
     /// [`Error::InvalidInput`] (name `"radius"`) when the radius is NaN, infinite or not
     /// greater than 0. The same error (name `"half_angle"`) when the half angle is NaN,
     /// infinite, not greater than 0, or greater than pi.
     ///
-    /// # Example
+    /// # Examples
     ///
     /// ```
-    /// use ricemath_sections::segment::CircularSegment;
-    /// use ricemath_sections::Shape;
-    /// let s = CircularSegment::new(1.0_f64, core::f64::consts::FRAC_PI_2)?.section()?;
-    /// assert!((s.area - core::f64::consts::PI / 2.0).abs() < 1e-12);
-    /// assert_eq!(s.zpx, None);
+    /// use ricemath_sections::CircularSegment;
+    /// let segment = CircularSegment::new(1.0_f64, core::f64::consts::FRAC_PI_2)?;
+    /// assert_eq!(segment.radius(), 1.0);
+    /// assert_eq!(segment.half_angle(), core::f64::consts::FRAC_PI_2);
     /// # Ok::<(), ricemath_sections::Error>(())
     /// ```
+    ///
+    /// # See also
+    ///
+    /// [`crate::CircularSector::new`] constructs a sector between radii;
+    /// [`crate::Semicircle::new`] constructs the half-disk case.
     pub fn new(radius: T, half_angle: T) -> Result<Self, Error> {
         check_length("radius", radius)?;
         if half_angle.is_finite() && half_angle > T::ZERO && half_angle <= T::PI {
@@ -86,26 +98,48 @@ impl<T: Float> CircularSegment<T> {
 
     /// The radius.
     ///
-    /// # Example
+    /// # Usage
+    ///
+    /// Read the stored circle radius in the constructor's length unit; use
+    /// [`Self::half_angle`] for the angular size. The radius is finite and
+    /// greater than 0. This is not the diameter or the chord length.
+    ///
+    /// # Examples
     ///
     /// ```
-    /// use ricemath_sections::segment::CircularSegment;
+    /// use ricemath_sections::CircularSegment;
     /// assert_eq!(CircularSegment::new(1.5_f64, 1.0)?.radius(), 1.5);
     /// # Ok::<(), ricemath_sections::Error>(())
     /// ```
+    ///
+    /// # See also
+    ///
+    /// [`Self::half_angle`] returns the angular parameter;
+    /// [`Self::new`] checks both input dimensions.
     pub fn radius(&self) -> T {
         self.radius
     }
 
     /// The half angle, in radians.
     ///
-    /// # Example
+    /// # Usage
+    ///
+    /// Read half the central angle, in radians, with `0 < half_angle <= pi`;
+    /// use [`Self::radius`] for the length scale. The value is finite. Double it
+    /// for the full central angle; do not interpret it as degrees.
+    ///
+    /// # Examples
     ///
     /// ```
-    /// use ricemath_sections::segment::CircularSegment;
+    /// use ricemath_sections::CircularSegment;
     /// assert_eq!(CircularSegment::new(1.0_f64, 1.25)?.half_angle(), 1.25);
     /// # Ok::<(), ricemath_sections::Error>(())
     /// ```
+    ///
+    /// # See also
+    ///
+    /// [`Self::radius`] returns the circle radius;
+    /// [`Self::new`] checks the radius and half angle.
     pub fn half_angle(&self) -> T {
         self.half_angle
     }

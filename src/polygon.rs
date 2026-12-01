@@ -24,6 +24,15 @@ use crate::section::{Local, Section, finish};
 /// `sum(cr*(x0*y1+2*x0*y0+2*x1*y1+x1*y0))/24`. Signed sums are made positive
 /// for clockwise input, then the parallel-axis rule gives centroidal moments.
 ///
+/// # Usage
+///
+/// Use for area, centroid, and centroidal moments of a simple polygon; use
+/// [`crate::polygon_plastic`] for plastic moduli, which are `None` here. Give
+/// at least three finite `[x, y]` vertices in one length unit, ordered along
+/// the boundary, with nonzero area; either winding is accepted and closure
+/// is implicit. Area is in length squared and moments in length to the fourth.
+/// Self-intersections are not checked; unordered points are not a boundary.
+///
 /// # Errors
 ///
 /// Checks, in order: [`Error::TooFewVertices`] for fewer than three vertices,
@@ -31,15 +40,20 @@ use crate::section::{Local, Section, finish};
 /// [`Error::ZeroArea`] for zero computed area. [`Error::OutOfRange`] indicates a
 /// nonfinite result or a positive result below the smallest normal value of `T`.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_sections::polygon::polygon;
+/// use ricemath_sections::polygon;
 /// let section = polygon(&[[0.0_f64, 0.0], [3.0, 0.0], [3.0, 2.0], [0.0, 2.0]])?;
 /// assert_eq!(section.area, 6.0);
 /// assert_eq!((section.cx, section.cy), (1.5, 1.0));
 /// # Ok::<(), ricemath_sections::Error>(())
 /// ```
+///
+/// # See also
+///
+/// [`crate::polygon_plastic`] computes plastic moduli and equal-area axes;
+/// [`crate::Rectangle::new`] provides a checked rectangular shape.
 pub fn polygon<T: Float>(vertices: &[[T; 2]]) -> Result<Section<T>, Error> {
     if vertices.len() < 3 {
         return Err(Error::TooFewVertices {

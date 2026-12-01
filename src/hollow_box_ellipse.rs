@@ -62,6 +62,7 @@ impl<T: Float> HollowRectangle<T> {
     /// assert_eq!((s.cx, s.cy), (2.0, 3.0));
     /// # Ok::<(), ricemath_sections::Error>(())
     /// ```
+    ///
     /// # See also
     ///
     /// [`crate::Rectangle::new`] constructs a solid rectangle;
