@@ -16,7 +16,10 @@ fn readme_moment_of_inertia_of_an_i_beam_section() -> Result<(), Error> {
 #[test]
 fn readme_handle_invalid_dimensions_and_other_errors() {
     let bad = Rectangle::new(-1.0_f64, 2.0);
-    assert!(matches!(bad, Err(Error::InvalidInput { name: "width", .. })));
+    assert!(matches!(
+        bad,
+        Err(Error::InvalidInput { name: "width", .. })
+    ));
     let two = polygon(&[[0.0_f64, 0.0], [1.0, 0.0]]);
     assert!(matches!(two, Err(Error::TooFewVertices { count: 2 })));
     let line = polygon(&[[0.0_f64, 0.0], [1.0, 0.0], [2.0, 0.0]]);
