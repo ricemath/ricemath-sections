@@ -135,6 +135,8 @@ fn shapes<T: Float>(rng: &mut Rng, scale: T, c: &mut Case) -> Vec<(&'static str,
 }
 fn compare<T: Float>(c: &Case, got: Section<T>, want: Section<T>, s: T) {
     let (s2, s3, s4) = (s * s, s * s * s, s * s * s * s);
+    let xscale = want.cx.abs() + want.c_left + want.c_right;
+    let yscale = want.cy.abs() + want.c_bottom + want.c_top;
     for (name, y, o, factor, scale) in [
         ("area", got.area, want.area, s2, want.area),
         ("ixx", got.ixx, want.ixx, s4, want.ixx),
@@ -143,56 +145,41 @@ fn compare<T: Float>(c: &Case, got: Section<T>, want: Section<T>, s: T) {
         ("polar", got.polar, want.polar, s4, want.polar),
         ("i1", got.i1, want.i1, s4, want.i1),
         ("i2", got.i2, want.i2, s4, want.i1),
-        (
-            "cx",
-            got.cx,
-            want.cx,
-            s,
-            want.cx.abs() + want.c_left + want.c_right,
-        ),
-        (
-            "cy",
-            got.cy,
-            want.cy,
-            s,
-            want.cy.abs() + want.c_bottom + want.c_top,
-        ),
+        ("cx", got.cx, want.cx, s, xscale),
+        ("cy", got.cy, want.cy, s, yscale),
         ("rx", got.rx, want.rx, s, want.rx),
         ("ry", got.ry, want.ry, s, want.ry),
         ("r1", got.r1, want.r1, s, want.r1),
-        (
-            "r2 squared",
-            got.r2 * got.r2,
-            want.r2 * want.r2,
-            s2,
-            want.r1 * want.r1,
-        ),
-        ("c_left", got.c_left, want.c_left, s, want.c_left),
-        ("c_right", got.c_right, want.c_right, s, want.c_right),
-        ("c_bottom", got.c_bottom, want.c_bottom, s, want.c_bottom),
-        ("c_top", got.c_top, want.c_top, s, want.c_top),
-        (
-            "zx_bottom",
-            got.zx_bottom,
-            want.zx_bottom,
-            s3,
-            want.zx_bottom,
-        ),
-        ("zx_top", got.zx_top, want.zx_top, s3, want.zx_top),
-        ("zy_left", got.zy_left, want.zy_left, s3, want.zy_left),
-        ("zy_right", got.zy_right, want.zy_right, s3, want.zy_right),
     ] {
         c.close(name, y, o * factor, scale * factor);
+    }
+    c.close(
+        "r2 squared",
+        got.r2 * got.r2,
+        want.r2 * want.r2 * s2,
+        want.r1 * want.r1 * s2,
+    );
+    for (name, y, o) in [
+        ("c_left", got.c_left, want.c_left),
+        ("c_right", got.c_right, want.c_right),
+        ("c_bottom", got.c_bottom, want.c_bottom),
+        ("c_top", got.c_top, want.c_top),
+    ] {
+        c.close(name, y, o * s, o * s);
+    }
+    for (name, y, o) in [
+        ("zx_bottom", got.zx_bottom, want.zx_bottom),
+        ("zx_top", got.zx_top, want.zx_top),
+        ("zy_left", got.zy_left, want.zy_left),
+        ("zy_right", got.zy_right, want.zy_right),
+    ] {
+        c.close(name, y, o * s3, o * s3);
     }
     if want.i1 != want.i2 {
         let pi = T::PI.to_f64();
         let delta = (got.theta.to_f64() - want.theta.to_f64() + pi / 2.0).rem_euclid(pi) - pi / 2.0;
-        c.close(
-            "theta",
-            T::from_f64(delta),
-            T::ZERO,
-            T::ONE + (want.i1 + want.i2) / (want.i1 - want.i2),
-        );
+        let scale = T::ONE + (want.i1 + want.i2) / (want.i1 - want.i2);
+        c.close("theta", T::from_f64(delta), T::ZERO, scale);
     }
 }
 fn moments<T: Float>(s: Section<T>) -> Moments<T> {
@@ -347,44 +334,26 @@ fn torsion_laws<T: Float>() {
         c.shape = "Rectangle";
         let j = c.value(torsion_rectangle(w, h));
         c.close("axis symmetry", c.value(torsion_rectangle(h, w)), j, j);
-        for (name, y, o) in [
-            ("Circle", torsion_circle(w * s), torsion_circle(w)),
-            (
-                "HollowCircle",
-                torsion_hollow_circle(w * s, w * s / T::from_f64(8.0)),
-                torsion_hollow_circle(w, w / T::from_f64(8.0)),
-            ),
-            (
-                "Ellipse",
-                torsion_ellipse(w * s, h * s),
-                torsion_ellipse(w, h),
-            ),
-            (
-                "Triangle",
-                torsion_equilateral_triangle(w * s),
-                torsion_equilateral_triangle(w),
-            ),
-            (
-                "Rectangle",
-                torsion_rectangle(w * s, h * s),
-                torsion_rectangle(w, h),
-            ),
-            (
-                "ClosedTube",
-                torsion_thin_wall_closed(w * h * s * s, &[[w * s, h * s]]),
-                torsion_thin_wall_closed(w * h, &[[w, h]]),
-            ),
-            (
-                "OpenSection",
-                torsion_thin_wall_open_approx(&[[w * s, h * s]]),
-                torsion_thin_wall_open_approx(&[[w, h]]),
-            ),
-        ] {
+        for ((name, y), (_, o)) in torsions(w * s, h * s).into_iter().zip(torsions(w, h)) {
             c.shape = name;
             let expected = c.value(o) * s * s * s * s;
             c.close("J scaling", c.value(y), expected, expected);
         }
     });
+}
+fn torsions<T: Float>(w: T, h: T) -> [(&'static str, Result<T, ricemath_sections::Error>); 7] {
+    [
+        ("Circle", torsion_circle(w)),
+        (
+            "HollowCircle",
+            torsion_hollow_circle(w, w / T::from_f64(8.0)),
+        ),
+        ("Ellipse", torsion_ellipse(w, h)),
+        ("Triangle", torsion_equilateral_triangle(w)),
+        ("Rectangle", torsion_rectangle(w, h)),
+        ("ClosedTube", torsion_thin_wall_closed(w * h, &[[w, h]])),
+        ("OpenSection", torsion_thin_wall_open_approx(&[[w, h]])),
+    ]
 }
 // composite_of_halves: integration is additive for two disjoint rectangle halves.
 fn composite_of_halves<T: Float>() {
@@ -400,27 +369,12 @@ fn composite_of_halves<T: Float>() {
     });
 }
 macro_rules! properties {
-    ($module:ident, $ty:ty, $($property:ident),+ $(,)?) => {
-        mod $module {
-            $(#[test] fn $property() { super::$property::<$ty>(); })+
-        }
+    ($($property:ident),+ $(,)?) => {
+        mod f64_laws { $(#[test] fn $property() { super::$property::<f64>(); })+ }
+        mod f32_laws { $(#[test] fn $property() { super::$property::<f32>(); })+ }
     };
 }
 properties!(
-    f64_laws,
-    f64,
-    length_scaling,
-    principal_invariants,
-    rotate_keeps_invariants,
-    shift_round_trip,
-    polygon_matches_closed_form,
-    regular_polygon_limit,
-    torsion_laws,
-    composite_of_halves
-);
-properties!(
-    f32_laws,
-    f32,
     length_scaling,
     principal_invariants,
     rotate_keeps_invariants,
