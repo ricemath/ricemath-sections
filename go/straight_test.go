@@ -9,9 +9,11 @@ import (
 func triangleOf[T Float](p []T) (Section[T], error) {
 	return sectionOf[T](NewTriangle(p[0], p[1], p[2]))
 }
+
 func trapezoidOf[T Float](p []T) (Section[T], error) {
 	return sectionOf[T](NewTrapezoid(p[0], p[1], p[2]))
 }
+
 func regularPolygonOf[T Float](p []T) (Section[T], error) {
 	return sectionOf[T](NewRegularPolygon(sidesOf(float64(p[0])), p[1]))
 }
