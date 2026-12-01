@@ -11,6 +11,10 @@ use crate::section::{Local, Section, Shape, finish};
 macro_rules! dim {
     ($name:ident: $ty:ty, $doc:literal) => {
         #[doc = $doc]
+        /// # Usage
+        /// Read the stored input. Lengths retain the constructor's length unit.
+        /// # See also
+        /// [`Self::new`], [`Shape::section`].
         pub fn $name(&self) -> $ty {
             self.$name
         }

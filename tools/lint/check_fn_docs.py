@@ -116,8 +116,8 @@ def missing_sections(doc: str, required: tuple[str, ...]) -> list[str]:
     """Require headings outside fenced examples, not incidental mentions."""
     headings = set()
     fenced = False
-    for line in doc.splitlines():
-        line = line.strip()
+    for raw_line in doc.splitlines():
+        line = raw_line.strip()
         if line.startswith(("```", "~~~")):
             fenced = not fenced
         elif not fenced:
@@ -173,7 +173,7 @@ def failures(source: str) -> list[tuple[int, list[str]]]:
         if not literals:
             faults.append((token.offset, list(required)))
         for literal in literals:
-            missing = missing_sections(literal.text, required)
+            missing = missing_sections(doc + "\n" + literal.text, required)
             if missing:
                 faults.append((literal.offset, missing))
     return sorted(faults)
