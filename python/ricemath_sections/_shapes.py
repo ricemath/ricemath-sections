@@ -2,10 +2,10 @@
 """Immutable geometry and basic shape constructors in both precisions."""
 
 import ctypes as ct
-import inspect
 import math
 from collections.abc import Callable
 from dataclasses import make_dataclass
+from inspect import Parameter, Signature
 
 from ._errors import check
 from ._native import FIELDS, LIB, STRUCTS
@@ -14,11 +14,8 @@ Section = make_dataclass(
     "Section",
     [(name, float | None if name in ("zpx", "zpy") else float) for name in FIELDS],
     frozen=True,
-    namespace={
-        "__module__": "ricemath_sections",
-        "__doc__": "Geometric properties in the caller's length unit; angles are radians.",
-    },
 )
+Section.__module__ = "ricemath_sections"
 PARAMETERS = {
     "rectangle": "width height",
     "circle": "diameter",
@@ -37,14 +34,10 @@ PARAMETERS = {
 
 def constructor(name: str, parameters: str, suffix: str) -> Callable[..., Section]:
     """Build a checked constructor with the public named Python signature."""
-    signature = inspect.Signature(
+    signature = Signature(
         [
-            inspect.Parameter(
-                parameter,
-                inspect.Parameter.POSITIONAL_OR_KEYWORD,
-                annotation=int if parameter == "sides" else float,
-            )
-            for parameter in parameters.split()
+            Parameter(p, Parameter.POSITIONAL_OR_KEYWORD, annotation=int if p == "sides" else float)
+            for p in parameters.split()
         ],
         return_annotation=Section,
     )
@@ -53,14 +46,8 @@ def constructor(name: str, parameters: str, suffix: str) -> Callable[..., Sectio
         bound = signature.bind(*args, **kwargs)
         output = STRUCTS["section" + suffix]()
         check(getattr(LIB, "rm_sections_" + name + suffix)(*bound.args, ct.byref(output)))
-        return Section(
-            *(
-                None
-                if field in ("zpx", "zpy") and math.isnan(getattr(output, field))
-                else getattr(output, field)
-                for field in FIELDS
-            ),
-        )
+        values = [getattr(output, field) for field in FIELDS]
+        return Section(*(None if math.isnan(value) else value for value in values))
 
     shape.__name__ = name + suffix
     shape.__doc__ = f"Return {name} geometry; invalid inputs raise InvalidInputError."

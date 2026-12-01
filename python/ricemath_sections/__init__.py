@@ -4,15 +4,14 @@
 from . import _errors, _native, _shapes
 
 __version__: str = _native.LIB.rm_sections_version().decode()
-_exports = [
-    "InvalidInputError",
-    "LibraryNotFoundError",
-    "OutOfRangeError",
-    "Section",
-    "SectionsError",
-    "TooFewVerticesError",
-    "ZeroAreaError",
-]
+_exports = (
+    (
+        "Section SectionsError InvalidInputError TooFewVerticesError ZeroAreaError "
+        "OutOfRangeError LibraryNotFoundError"
+    )
+    .strip()
+    .split()
+)
 Section = _shapes.Section
 LibraryNotFoundError = _native.LibraryNotFoundError
 for _name in set(_exports) - {"Section", "LibraryNotFoundError"}:

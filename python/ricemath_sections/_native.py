@@ -23,14 +23,10 @@ def structure(name: str, layout: list[tuple[str, object]]) -> type[ct.Structure]
 
 STRUCTS: dict[str, type[ct.Structure]] = {}
 for suffix, scalar in (("", ct.c_double), ("_f32", ct.c_float)):
-    for kind, names in (
-        ("section", FIELDS),
-        ("plastic", ["zpx", "zpy", "x_pna", "y_pna"]),
-        ("moments", ["ixx", "iyy", "ixy"]),
-        ("principal", ["i1", "i2", "theta"]),
-        ("part", ["dx", "dy", "angle", "weight"]),
-    ):
-        layout = [(name, scalar) for name in names]
+    for row in """section: plastic:zpx, zpy,x_pna,y_pna moments:ixx,iyy,ixy
+principal:i1,i2,theta part:dx,dy,angle,weight""".replace("zpx, zpy", "zpx,zpy").split():
+        kind, names = row.split(":")
+        layout = [(name, scalar) for name in (names.split(",") if names else FIELDS)]
         if kind == "part":
             layout = [("shape", ct.c_uint32), ("params", scalar * 6), *layout]
         STRUCTS[kind + suffix] = structure(kind + suffix, layout)
@@ -41,7 +37,7 @@ ERROR = structure(
             ("count", "status", "name", "reason"),
             (ct.c_uint64, ct.c_int32, ct.c_char * 28, ct.c_char * 80),
             strict=True,
-        )
+        ),
     ),
 )
 
