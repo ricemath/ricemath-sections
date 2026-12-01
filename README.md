@@ -10,6 +10,8 @@ second moments and torsion constants in L⁴, and angles in radians. The crate g
 database, no design code check and no material data. A result is not a design, and the user is responsible for
 its use.
 
+Find a task in the [guide index and function map](docs/guide/index.md).
+
 ## What you can compute
 
 - [Area, centroid and moment of inertia of standard shapes](docs/guide/area-centroid-and-moment-of-inertia-of-standard-shapes.md): rectangle, circle, pipe, box, ellipse, triangle, trapezoid, regular polygon, sector, segment, I, channel, tee, angle, Z.
