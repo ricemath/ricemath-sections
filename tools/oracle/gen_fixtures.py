@@ -41,38 +41,6 @@ import platform
 import sys
 import warnings
 
-def refresh_source_hashes():
-    """Refresh provenance after comment-only edits, preserving verified fixture bytes.
-
-    This mode needs only the standard library. Numerical or generator logic changes
-    require a full generation run instead.
-    """
-    root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-    manifest_path = os.path.join(root, "tests", "fixtures", "MANIFEST")
-    with open(manifest_path, encoding="utf-8") as stream:
-        lines = stream.read().splitlines()
-    refreshed = []
-    for line in lines:
-        if not line.strip() or line.startswith("#"):
-            refreshed.append(line)
-            continue
-        digest, rows, path = line.split(None, 2)
-        with open(os.path.join(root, path), "rb") as stream:
-            actual = hashlib.sha256(stream.read()).hexdigest()
-        if path in ("tools/oracle/formulas.py", "tools/oracle/gen_fixtures.py"):
-            line = f"{actual}  {rows}  {path}"
-        elif actual != digest:
-            raise SystemExit(f"{path}: fixture changed; run full generation")
-        refreshed.append(line)
-    with open(manifest_path, "w", encoding="utf-8") as stream:
-        stream.write("\n".join(refreshed) + "\n")
-
-
-if sys.argv[1:] == ["--refresh-source-hashes"]:
-    refresh_source_hashes()
-    sys.exit(0)
-
-
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import mpmath
