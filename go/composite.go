@@ -9,11 +9,9 @@ import "math"
 // S2 - S0 c c^T. The bounding box is the turned boxes of the parts with weight > 0. HasZpx and HasZpy are false. Source: textbook closed
 // forms (read: none). Errors: Add gives ErrInvalidInput; Section gives ErrZeroArea or ErrOutOfRange.
 type Composite[T Float] struct {
-	count uint32
-
+	count                               uint32
 	ox, oy, s0, s1x, s1y, sxx, syy, sxy T
-
-	xMin, xMax, yMin, yMax T
+	xMin, xMax, yMin, yMax              T
 }
 
 // NewComposite gives an empty accumulator in the caller's frame: every sum is 0 and Section gives ErrZeroArea.
@@ -75,13 +73,13 @@ func (c *Composite[T]) Add(part Section[T], dx, dy, angle, weight T) error {
 // Section gives the summed section in the caller's frame: centroid S1 / S0, moments S2 - S0 c c^T. It gives ErrZeroArea when there is
 // no part or the weighted area is not greater than 0, and ErrOutOfRange when a result is not usable. It does not change c.
 func (c Composite[T]) Section() (Section[T], error) {
-	if c.count == 0 || !(c.s0 > 0) {
-		return Section[T]{}, &ZeroAreaError{}
+	if c.count != 0 && c.s0 > 0 {
+		cx, cy := c.s1x/c.s0, c.s1y/c.s0
+		return finish(local[T]{
+			ox: c.ox, oy: c.oy, area: c.s0, cx: cx, cy: cy,
+			ixx: c.sxx - T(c.s0*cy*cy), iyy: c.syy - T(c.s0*cx*cx), ixy: c.sxy - T(c.s0*cx*cy),
+			xMin: c.xMin, xMax: c.xMax, yMin: c.yMin, yMax: c.yMax,
+		})
 	}
-	cx, cy := c.s1x/c.s0, c.s1y/c.s0
-	return finish(local[T]{
-		ox: c.ox, oy: c.oy, area: c.s0, cx: cx, cy: cy,
-		ixx: c.sxx - T(c.s0*cy*cy), iyy: c.syy - T(c.s0*cx*cx), ixy: c.sxy - T(c.s0*cx*cy),
-		xMin: c.xMin, xMax: c.xMax, yMin: c.yMin, yMax: c.yMax,
-	})
+	return Section[T]{}, &ZeroAreaError{}
 }

@@ -45,9 +45,9 @@ func (s IShape[T]) WebThickness() T { return s.webThickness }
 
 // Section sums the bottom flange, web and top flange, with both plastic moduli, or gives ErrOutOfRange.
 func (s IShape[T]) Section() (Section[T], error) {
-	width := s.topWidth
-	if !(s.topWidth > s.bottomWidth) {
-		width = s.bottomWidth
+	width := s.bottomWidth
+	if s.topWidth > s.bottomWidth {
+		width = s.topWidth
 	}
 	xc := width / 2
 	return sectionOfRects([]rect[T]{
