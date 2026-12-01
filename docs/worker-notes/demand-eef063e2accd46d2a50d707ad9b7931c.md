@@ -5,3 +5,4 @@ I will run focused race tests and the repository gate, preserving the existing b
 Read Rust formulas and replay contracts; CodeGraph index has no matching symbols. Adding tests before the port.
 Added fixture and property tests first. Default Go cache is read-only; using a task cache under /tmp for verification.
 Tests failed on missing Polygon and PolygonPlastic before implementation. Port now written; renamed polygon bisection helper to avoid the existing rectangle helper.
+Focused race tests pass, including every fixture row, API coverage, both vertex orders, and zero-allocation checks. Reducing repeated code to meet the row limit; running lint and gate.

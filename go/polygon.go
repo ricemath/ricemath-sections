@@ -12,23 +12,13 @@ func Polygon[T Float](vertices [][2]T) (Section[T], error) {
 		w := vertices[(i+1)%len(vertices)]
 		x, y, u, vv := v[0]-ox, v[1]-oy, w[0]-ox, w[1]-oy
 		cr := T(x*vv) - T(u*y)
-		a += cr
-		sx += T(cr * (x + u))
-		sy += T(cr * (y + vv))
+		a, sx, sy = a+cr, sx+T(cr*(x+u)), sy+T(cr*(y+vv))
 		sxx += T(cr * (T(y*y) + T(y*vv) + T(vv*vv)))
 		syy += T(cr * (T(x*x) + T(x*u) + T(u*u)))
 		sxy += T(cr * (T(x*vv) + T(2*x*y) + T(2*u*vv) + T(u*y)))
-		xmin = min(xmin, x)
-		xmax = max(xmax, x)
-		ymin = min(ymin, y)
-		ymax = max(ymax, y)
+		xmin, xmax, ymin, ymax = min(xmin, x), max(xmax, x), min(ymin, y), max(ymax, y)
 	}
-	a /= 2
-	sx /= 6
-	sy /= 6
-	sxx /= 12
-	syy /= 12
-	sxy /= 24
+	a, sx, sy, sxx, syy, sxy = a/2, sx/6, sy/6, sxx/12, syy/12, sxy/24
 	if a == 0 {
 		return Section[T]{}, &ZeroAreaError{}
 	}
@@ -59,8 +49,7 @@ func PolygonPlastic[T Float](vertices [][2]T) (Plastic[T], error) {
 	if err := checkVertices(vertices); err != nil {
 		return Plastic[T]{}, err
 	}
-	n := len(vertices)
-	ox, oy := vertices[0][0], vertices[0][1]
+	n, ox, oy := len(vertices), vertices[0][0], vertices[0][1]
 	localPoint := func(i int) (T, T) { return vertices[i][0] - ox, vertices[i][1] - oy }
 	var a2 T
 	for i := range vertices {
@@ -129,8 +118,7 @@ func polygonEqualAreaLine[T Float](n int, q func(int) (T, T), half T) (T, T) {
 	hi := lo
 	for i := 1; i < n; i++ {
 		_, y := q(i)
-		lo = min(lo, y)
-		hi = max(hi, y)
+		lo, hi = min(lo, y), max(hi, y)
 	}
 	for {
 		mid := (lo + hi) / 2
