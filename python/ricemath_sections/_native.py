@@ -1,4 +1,4 @@
-# Copyright (c) Kevin J. Rice
+# Copyright (c) 2026 Kevin J. Rice
 """C ABI layouts and one prototype table for both floating point precisions."""
 
 import ctypes as ct
@@ -45,7 +45,9 @@ for suffix, scalar in (("", ct.c_double), ("_f32", ct.c_float)):
         if kind == "part":
             layout = [("shape", ct.c_uint32), ("params", scalar * 6), *layout]
         STRUCTS[kind + suffix] = type(
-            "rm_sections_" + kind + suffix, (ct.Structure,), {"_fields_": layout}
+            "rm_sections_" + kind + suffix,
+            (ct.Structure,),
+            {"_fields_": layout},
         )
 ERROR = type(
     "rm_sections_error",
@@ -56,44 +58,42 @@ ERROR = type(
             ("status", ct.c_int32),
             ("name", ct.c_char * 28),
             ("reason", ct.c_char * 80),
-        ]
+        ],
     },
 )
 
-PROTOTYPES = [
-    "rectangle:scalar,scalar,*section",
-    "circle:scalar,*section",
-    "hollow_circle:scalar,scalar,*section",
-    "hollow_rectangle:scalar,scalar,scalar,*section",
-    "ellipse:scalar,scalar,*section",
-    "hollow_ellipse:scalar,scalar,scalar,scalar,*section",
-    "triangle:scalar,scalar,scalar,*section",
-    "trapezoid:scalar,scalar,scalar,*section",
-    "regular_polygon:uint32,scalar,*section",
-    "circular_sector:scalar,scalar,*section",
-    "circular_segment:scalar,scalar,*section",
-    "semicircle:scalar,*section",
-    "i_shape:scalar,scalar,scalar,scalar,scalar,scalar,*section",
-    "i_shape_symmetric:scalar,scalar,scalar,scalar,*section",
-    "channel:scalar,scalar,scalar,scalar,*section",
-    "tee:scalar,scalar,scalar,scalar,*section",
-    "angle:scalar,scalar,scalar,*section",
-    "angle_equal:scalar,scalar,*section",
-    "z_shape:scalar,scalar,scalar,scalar,*section",
-    "polygon:*scalar,size,*section",
-    "polygon_plastic:*scalar,size,*plastic",
-    "composite:*part,size,*section",
-    "torsion_circle:scalar,*scalar",
-    "torsion_hollow_circle:scalar,scalar,*scalar",
-    "torsion_ellipse:scalar,scalar,*scalar",
-    "torsion_equilateral_triangle:scalar,*scalar",
-    "torsion_rectangle:scalar,scalar,*scalar",
-    "torsion_thin_wall_closed:scalar,*scalar,size,*scalar",
-    "torsion_thin_wall_open_approx:*scalar,size,*scalar",
-    "shift:scalar,scalar,scalar,scalar,scalar,scalar,*moments",
-    "rotate:scalar,scalar,scalar,scalar,*moments",
-    "principal:scalar,scalar,scalar,*principal",
-]
+PROTOTYPES = """rectangle:scalar,scalar,*section
+circle:scalar,*section
+hollow_circle:scalar,scalar,*section
+hollow_rectangle:scalar,scalar,scalar,*section
+ellipse:scalar,scalar,*section
+hollow_ellipse:scalar,scalar,scalar,scalar,*section
+triangle:scalar,scalar,scalar,*section
+trapezoid:scalar,scalar,scalar,*section
+regular_polygon:uint32,scalar,*section
+circular_sector:scalar,scalar,*section
+circular_segment:scalar,scalar,*section
+semicircle:scalar,*section
+i_shape:scalar,scalar,scalar,scalar,scalar,scalar,*section
+i_shape_symmetric:scalar,scalar,scalar,scalar,*section
+channel:scalar,scalar,scalar,scalar,*section
+tee:scalar,scalar,scalar,scalar,*section
+angle:scalar,scalar,scalar,*section
+angle_equal:scalar,scalar,*section
+z_shape:scalar,scalar,scalar,scalar,*section
+polygon:*scalar,size,*section
+polygon_plastic:*scalar,size,*plastic
+composite:*part,size,*section
+torsion_circle:scalar,*scalar
+torsion_hollow_circle:scalar,scalar,*scalar
+torsion_ellipse:scalar,scalar,*scalar
+torsion_equilateral_triangle:scalar,*scalar
+torsion_rectangle:scalar,scalar,*scalar
+torsion_thin_wall_closed:scalar,*scalar,size,*scalar
+torsion_thin_wall_open_approx:*scalar,size,*scalar
+shift:scalar,scalar,scalar,scalar,scalar,scalar,*moments
+rotate:scalar,scalar,scalar,scalar,*moments
+principal:scalar,scalar,scalar,*principal""".splitlines()
 
 
 class LibraryNotFoundError(OSError):
@@ -112,7 +112,10 @@ def load() -> ct.CDLL:
     try:
         library = ct.CDLL(explicit if explicit is not None else str(default))
     except OSError as error:
-        message = f"Cannot load RICEMATH_SECTIONS_LIB={explicit!r}; repository library: {default}: {error}"
+        message = (
+            f"Cannot load RICEMATH_SECTIONS_LIB={explicit!r}; "
+            f"repository library: {default}: {error}"
+        )
         raise LibraryNotFoundError(message) from error
     for suffix, scalar in (("", ct.c_double), ("_f32", ct.c_float)):
         types = {
