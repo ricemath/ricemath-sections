@@ -133,5 +133,5 @@ fn layout_errors() {
 }
 #[test]
 fn kernel_name() {
-    assert_eq!(batch_kernel(), "scalar");
+    assert!(["scalar", "x86-64-v3 avx2"].contains(&batch_kernel()));
 }
