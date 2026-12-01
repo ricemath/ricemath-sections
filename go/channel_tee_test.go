@@ -2,9 +2,7 @@ package sections
 
 import "testing"
 
-func channelOf[T Float](p []T) (Section[T], error) {
-	return sectionOf[T](NewChannel(p[0], p[1], p[2], p[3]))
-}
+func channelOf[T Float](p []T) (Section[T], error) { return sectionOf[T](NewChannel(p[0], p[1], p[2], p[3])) }
 
 func teeOf[T Float](p []T) (Section[T], error) { return sectionOf[T](NewTee(p[0], p[1], p[2], p[3])) }
 
@@ -14,12 +12,10 @@ func TestReplayChannelAndTee(t *testing.T) {
 	replayShape(t, "tee", teeOf[float64], 30, 20)
 	replayShape(t, "tee", teeOf[float32], 30, 22)
 }
-
 var channelTeeCases = [][4]float64{{10, 4, 1, 0.5}, {3.7, 2.1, 0.3, 0.2}, {250, 80, 12, 7}}
 
 // partMoments gives the Ixx and Iyy of a rectangle w x h about the point (px, py), for a whole with its centroid at (cx, cy).
 func partMoments(t *testing.T, w, h, px, py float64, whole Section[float64]) (float64, float64) {
-	t.Helper()
 	r, m := rectangle(t, w, h)
 	s := Shift(m, r.Area, whole.Cx-px, whole.Cy-py)
 	return s.Ixx, s.Iyy

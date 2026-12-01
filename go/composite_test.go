@@ -26,15 +26,10 @@ func TestReplayComposite(t *testing.T) {
 	replayShape(t, "composite", compositeOf[float32], 22, 11)
 }
 
-func rectF64(t *testing.T, w, h float64) Section[float64] {
-	t.Helper()
-	s, _ := rectangle(t, w, h)
-	return s
-}
+func rectF64(t *testing.T, w, h float64) Section[float64] { s, _ := rectangle(t, w, h); return s }
 
 // addAll adds each part (a section and dx, dy, angle, weight) and gives the accumulator.
 func addAll(t *testing.T, parts ...func(c *Composite[float64]) error) Composite[float64] {
-	t.Helper()
 	c := NewComposite[float64]()
 	for _, add := range parts {
 		rejectBasic(t, add(&c) != nil)
