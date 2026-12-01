@@ -12,7 +12,7 @@ import (
 
 func readDocFile(t *testing.T, path string) string {
 	t.Helper()
-	b, err := os.ReadFile(path)
+	b, err := os.ReadFile(path) //nolint:gosec // Callers supply only fixed repository test paths.
 	if err != nil {
 		t.Fatal(err)
 	}
