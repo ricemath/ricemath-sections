@@ -1,6 +1,7 @@
 //! Replay every fixture item and write a deterministic JSON validation report.
 //! Usage: cargo run --offline --locked --example validation_report -- <output-path>
 
+#![expect(clippy::cast_possible_truncation, clippy::cast_sign_loss, clippy::doc_markdown, clippy::expect_used, clippy::indexing_slicing, clippy::std_instead_of_core, clippy::too_many_lines, reason = "lint standard v1 baseline: refactory clears it") ]
 #[path = "../tests/common/mod.rs"]
 mod common;
 
