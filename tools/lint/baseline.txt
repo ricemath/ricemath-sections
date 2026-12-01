@@ -8,7 +8,6 @@ src/plastic.rs 1
 src/polygon.rs 1
 src/rects.rs 1
 src/segment.rs 1
-src/straight.rs 1
 src/torsion.rs 1
 tests/angle_z.rs 5
 tests/basic.rs 5
