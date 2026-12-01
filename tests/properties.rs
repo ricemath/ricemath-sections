@@ -35,7 +35,10 @@ impl Rng {
         self.0.wrapping_mul(0x2545_f491_4f6c_dd1d)
     }
     fn uniform(&mut self, lo: f64, hi: f64) -> f64 {
-        lo + (hi - lo) * ((self.next() >> 11) as f64 / 9007199254740992.0)
+        let [a, b, c, d, e, f, g, h] = (self.next() >> 11).to_be_bytes();
+        let bits = f64::from(u32::from_be_bytes([a, b, c, d])) * 4_294_967_296.0
+            + f64::from(u32::from_be_bytes([e, f, g, h]));
+        lo + (hi - lo) * (bits / 9_007_199_254_740_992.0)
     }
     fn length<T: Float>(&mut self) -> T {
         T::from_f64(self.uniform(0.1, 10.0))
