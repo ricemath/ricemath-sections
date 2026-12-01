@@ -1,7 +1,6 @@
 package sections
 
-// Rectangle, Circle and HollowCircle against every fixture row (the port of tests/basic.rs),
-// and the checks that the replay helpers fail when they must.
+// The fixture rows of Rectangle, Circle and HollowCircle (the port of tests/basic.rs).
 
 import (
 	"fmt"
@@ -16,11 +15,9 @@ func sectionOf[T Float, S Shape[T]](s S, err error) (Section[T], error) {
 	return s.Section()
 }
 
-func rectangleOf[T Float](p []T) (Section[T], error) { return sectionOf[T](NewRectangle(p[0], p[1])) }
-func circleOf[T Float](p []T) (Section[T], error)    { return sectionOf[T](NewCircle(p[0])) }
-func hollowCircleOf[T Float](p []T) (Section[T], error) {
-	return sectionOf[T](NewHollowCircle(p[0], p[1]))
-}
+func rectangleOf[T Float](p []T) (Section[T], error)    { return sectionOf[T](NewRectangle(p[0], p[1])) }
+func circleOf[T Float](p []T) (Section[T], error)       { return sectionOf[T](NewCircle(p[0])) }
+func hollowCircleOf[T Float](p []T) (Section[T], error) { return sectionOf[T](NewHollowCircle(p[0], p[1])) }
 
 func replayShape[T Float](t *testing.T, item string, f func([]T) (Section[T], error), rows, errorRows int) {
 	t.Run(fileOf[T](item), func(t *testing.T) {

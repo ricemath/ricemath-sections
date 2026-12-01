@@ -1,7 +1,6 @@
 package sections
 
-// The fixture replay helpers: the port of tests/common/mod.rs, with the same routes O and P
-// and the same tolerances (the rules are in the fixture headers and in that file).
+// The fixture replay helpers: the port of tests/common/mod.rs, with its routes and tolerances.
 
 import (
 	"errors"
@@ -13,7 +12,6 @@ import (
 	"github.com/ricemath/ricemath-sections-rust/go/internal/fixture"
 )
 
-// The value columns; fieldNames are the fields of Section in the order of fields.
 var (
 	fieldNames = strings.Fields("area cx cy ixx iyy ixy polar i1 i2 theta rx ry r1 r2 " +
 		"c_left c_right c_bottom c_top zx_bottom zx_top zy_left zy_right zpx zpy")
@@ -131,6 +129,7 @@ func scales(o []value) (s [24]float64) {
 	s[5], s[8] = o[6].v, o[7].v
 	return s
 }
+
 func thetaScale(o []value) float64 { return 1 + (o[7].v+o[8].v)/(o[7].v-o[8].v) }
 
 // failures collects the report and the failed checks of one replay; at names the row.
@@ -274,8 +273,7 @@ func replayTorsion[T Float](t testing.TB, item string, f func(p []T) (T, error))
 	})
 }
 
-// replayPlastic is the same for the plastic files: the moduli within k eps |o|, the axes
-// within k eps scale; the scale check: moduli times 8, axes times 2.
+// replayPlastic: moduli within k eps |o| and times 8; axes within k eps scale and times 2.
 func replayPlastic[T Float](t testing.TB, item string, f func(p []T) (Plastic[T], error)) report {
 	t.Helper()
 	values := func(p Plastic[T]) [4]float64 {
@@ -285,9 +283,8 @@ func replayPlastic[T Float](t testing.TB, item string, f func(p []T) (Plastic[T]
 		o, y, y2 := r.values, values(p), values(p2)
 		scale := [4]float64{math.Abs(o[0].v), math.Abs(o[1].v), o[4].v, o[5].v}
 		for i, factor := range []float64{8, 8, 2, 2} {
-			name := plasticColumns[i]
-			out.routeO(name, y[i], o[i].v, math.Abs(y[i]-o[i].v)/(r.k*e*scale[i]), r.k)
-			out.scaled(name, y[i], y2[i], factor, 4*r.k*e*factor*scale[i])
+			out.routeO(plasticColumns[i], y[i], o[i].v, math.Abs(y[i]-o[i].v)/(r.k*e*scale[i]), r.k)
+			out.scaled(plasticColumns[i],y[i], y2[i], factor, 4*r.k*e*factor*scale[i])
 		}
 	})
 }
