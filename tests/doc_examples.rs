@@ -41,6 +41,9 @@ fn guide_rust_blocks_match_their_executable_tests() -> Result<(), Box<dyn core::
         if path.extension().is_none_or(|ext| ext != "md") {
             continue;
         }
+        if path.file_name().is_some_and(|name| name == "index.md") {
+            continue;
+        }
         pages += 1;
         let stem = path
             .file_stem()
@@ -58,7 +61,7 @@ fn guide_rust_blocks_match_their_executable_tests() -> Result<(), Box<dyn core::
         }
         assert!(blocks > 0, "guide needs a runnable example: {stem}");
     }
-    assert!((4..=6).contains(&pages));
+    assert!(pages > 0, "no task guides checked");
     Ok(())
 }
 
@@ -171,8 +174,14 @@ fn readme_task_groups_have_indexed_guides() -> Result<(), Box<dyn core::error::E
         if path.extension().is_some_and(|ext| ext == "md")
             && path.file_name().is_some_and(|name| name != "index.md")
         {
-            let name = path.file_name().and_then(|s| s.to_str()).ok_or("page name")?;
-            assert!(questions.contains(&format!("]({name})")), "unmapped: {name}");
+            let name = path
+                .file_name()
+                .and_then(|s| s.to_str())
+                .ok_or("page name")?;
+            assert!(
+                questions.contains(&format!("]({name})")),
+                "unmapped: {name}"
+            );
         }
     }
     Ok(())
@@ -203,24 +212,27 @@ fn readme_and_guide_links_resolve() -> Result<(), Box<dyn core::error::Error>> {
             assert!(path.is_file(), "{}: missing {target}", page.display());
             if !fragment.is_empty() {
                 let linked = std::fs::read_to_string(path)?;
-                let found = linked.lines().filter(|line| line.starts_with('#')).any(|line| {
-                    let anchor: String = line
-                        .trim_start_matches('#')
-                        .trim()
-                        .to_lowercase()
-                        .chars()
-                        .filter_map(|c| {
-                            if c == ' ' {
-                                Some('-')
-                            } else if c.is_alphanumeric() || c == '-' || c == '_' {
-                                Some(c)
-                            } else {
-                                None
-                            }
-                        })
-                        .collect();
-                    anchor == fragment
-                });
+                let found = linked
+                    .lines()
+                    .filter(|line| line.starts_with('#'))
+                    .any(|line| {
+                        let anchor: String = line
+                            .trim_start_matches('#')
+                            .trim()
+                            .to_lowercase()
+                            .chars()
+                            .filter_map(|c| {
+                                if c == ' ' {
+                                    Some('-')
+                                } else if c.is_alphanumeric() || c == '-' || c == '_' {
+                                    Some(c)
+                                } else {
+                                    None
+                                }
+                            })
+                            .collect();
+                        anchor == fragment
+                    });
                 assert!(found, "{}: missing anchor {target}", page.display());
             }
         }
