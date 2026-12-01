@@ -235,7 +235,7 @@ def bbox_pieces(pieces):
     return min(xs), max(xs), min(ys), max(ys)
 
 
-def from_sums(sums, bbox, zpx, zpy, ox=0, oy=0):
+def from_sums(sums, bbox, zpx, zpy, ox: float = 0, oy: float = 0):
     a, sx, sy, sxx, syy, sxy = sums
     cx, cy = sx / a, sy / a
     return F.finish(MP, mpf(ox), mpf(oy), a, cx, cy, sxx - a * cy * cy, syy - a * cx * cx, sxy - a * cx * cy,
@@ -345,6 +345,7 @@ def strip_plastic(rings, axis, exact_solve=False):
             else:
                 hi = mid
         pna = (lo + hi) / 2
+    assert pna is not None, "neutral axis must lie in a width interval"
     zp = mpf(0)
     for pc in pieces:
         a, b = pc[0], pc[1]
@@ -420,15 +421,18 @@ def reverse_piece(pc):
 
 
 def s_ellipse_family(w, h, wi=None, hi=None):
+    assert (wi is None) == (hi is None), "inner axes must be supplied together"
     a, b = w / 2, h / 2
     pcs = circle_pieces(a, b, a, b)
     if wi is not None:
+        assert hi is not None
         pcs += circle_pieces(a, b, wi / 2, hi / 2, ccw=False)
     sums = green_pieces(pcs)
     zp = []
     for axis in (1, 0):
         half = ellipse_half(a, b, a, b, axis)
         if wi is not None:
+            assert hi is not None
             half += ellipse_half(a, b, wi / 2, hi / 2, axis, sign=-1)
         zp.append(2 * half_q(half, b if axis == 1 else a, axis))
     return from_sums(sums, bbox_pieces(pcs), zp[0], zp[1])
@@ -607,6 +611,7 @@ def s_composite(p):
             for x, y in ring:
                 box = [x, x, y, y] if box is None else [min(box[0], x), max(box[1], x),
                                                         min(box[2], y), max(box[3], y)]
+    assert box is not None, "composite must contain a positive-weight part"
     return from_sums(sums, tuple(box), None, None, mx, my)
 
 
@@ -673,7 +678,8 @@ def s_torsion_thin_wall_closed(p):
 
 
 def s_torsion_thin_wall_open_approx(p):
-    r = sum(frac(p[i]) * frac(p[i + 1]) ** 3 for i in range(0, len(p), 2)) / 3
+    r = sum((frac(p[i]) * frac(p[i + 1]) ** 3 for i in range(0, len(p), 2)),
+            fractions.Fraction(0)) / 3
     return mpf(r.numerator) / r.denominator
 
 
