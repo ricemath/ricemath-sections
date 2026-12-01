@@ -32,16 +32,16 @@ static int failed;
 /* One body exercises the same contract for both floating-point ABIs. */
 #define PRECISION(T, suffix, label) \
 static void JOIN(smoke, suffix)(void) { \
-    JOIN(rm_sections_section, suffix) s, marker; \
-    JOIN(rm_sections_plastic, suffix) p; \
-    JOIN(rm_sections_moments, suffix) m; \
-    struct JOIN(rm_sections_principal, suffix) axes; \
+    JOIN(rm_sections_section, suffix) s = {0}, marker; \
+    JOIN(rm_sections_plastic, suffix) p = {0}; \
+    JOIN(rm_sections_moments, suffix) m = {0}; \
+    struct JOIN(rm_sections_principal, suffix) axes = {0}; \
     JOIN(rm_sections_part, suffix) part = {RM_SECTIONS_SHAPE_RECTANGLE, {2, 1}, 4, 0, 0, 1}; \
     const T xy[] = {0, 0, 4, 0, 4, 6, 0, 6}; \
     const T plastic_xy[] = {0, 0, 2, 0, 2, 4, 0, 4}; \
     const T segments[] = {8, (T)0.01}; \
     const T open_segments[] = {2, (T)0.01, 1, (T)0.02}; \
-    rm_sections_error e; T j = 0; \
+    rm_sections_error e = {0}; T j = 0; \
     SECTION(label, 1, 1, FN(rectangle, suffix)(4, 6, &s)); \
     CHECK(label " rectangle exact", s.area == 24 && s.cx == 2 && s.cy == 3 && s.ixx == 72 && s.iyy == 32 && s.ixy == 0); \
     SECTION(label, 1, 1, FN(circle, suffix)(2, &s)); \
