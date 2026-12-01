@@ -6,10 +6,11 @@
 
 static unsigned checks;
 static int failed;
-#define CHECK(name, condition) do { \
-    ++checks; \
-    if (!(condition)) { printf("FAIL: %s\n", name); failed = 1; } \
-} while (0)
+static void check(const char *name, int condition) {
+    ++checks;
+    if (!condition) { printf("FAIL: %s\n", name); failed = 1; }
+}
+#define CHECK(name, condition) check(name, (condition))
 #define FIELD(label, field) CHECK(label " " #field, isfinite(s.field));
 #define SECTION(label, px, py, call) do { \
     CHECK(label " " #call, (call) == RM_SECTIONS_OK); \
@@ -32,7 +33,8 @@ static int failed;
 /* One body exercises the same contract for both floating-point ABIs. */
 #define PRECISION(T, suffix, label) \
 static void JOIN(smoke, suffix)(void) { \
-    JOIN(rm_sections_section, suffix) s = {0}, marker; \
+    JOIN(rm_sections_section, suffix) s = {0}; \
+    unsigned char marker[sizeof s]; \
     JOIN(rm_sections_plastic, suffix) p = {0}; \
     JOIN(rm_sections_moments, suffix) m = {0}; \
     struct JOIN(rm_sections_principal, suffix) axes = {0}; \
@@ -82,18 +84,18 @@ static void JOIN(smoke, suffix)(void) { \
     CHECK(label " rotate finite", isfinite(m.ixx) && isfinite(m.iyy) && isfinite(m.ixy)); \
     CHECK(label " principal", FN(principal, suffix)(4, 1, (T)0.5, &axes) == 0); \
     CHECK(label " principal finite", isfinite(axes.i1) && isfinite(axes.i2) && isfinite(axes.theta)); \
-    memset(&s, 0x5a, sizeof s); memcpy(&marker, &s, sizeof s); \
+    memset(&s, 0x5a, sizeof s); memcpy(marker, &s, sizeof s); \
     CHECK(label " invalid rectangle", FN(rectangle, suffix)(0, 6, &s) == 1); \
-    CHECK(label " output preserved", memcmp(&s, &marker, sizeof s) == 0); \
+    CHECK(label " output preserved", memcmp(&s, marker, sizeof s) == 0); \
     CHECK(label " last error", rm_sections_last_error(&e) == 0); \
     CHECK(label " width error", e.status == 1 && strcmp(e.name, "width") == 0); \
     CHECK(label " too few vertices", FN(polygon, suffix)(xy, 2, &s) == 2); \
     CHECK(label " vertex error record", rm_sections_last_error(&e) == 0 && e.status == 2 && e.count == 2); \
-    CHECK(label " polygon output preserved", memcmp(&s, &marker, sizeof s) == 0); \
+    CHECK(label " polygon output preserved", memcmp(&s, marker, sizeof s) == 0); \
     part.shape = 19; \
     CHECK(label " invalid shape", FN(composite, suffix)(&part, 1, &s) == 1); \
     CHECK(label " shape error record", rm_sections_last_error(&e) == 0 && e.status == 1 && strcmp(e.name, "shape") == 0); \
-    CHECK(label " composite output preserved", memcmp(&s, &marker, sizeof s) == 0); \
+    CHECK(label " composite output preserved", memcmp(&s, marker, sizeof s) == 0); \
     CHECK(label " null input", FN(polygon, suffix)(NULL, 0, &s) == 5); \
     CHECK(label " null output", FN(rectangle, suffix)(4, 6, NULL) == 5); \
     CHECK(label " success clears error", FN(rectangle, suffix)(4, 6, &s) == 0 && rm_sections_last_error(&e) == 0 && e.status == 0); \
@@ -120,7 +122,7 @@ int main(void) {
     /* Stop before FFI writes if a header layout is wrong. */
     if (!failed) { smoke(); smoke_f32(); }
     CHECK("last error null", rm_sections_last_error(NULL) == RM_SECTIONS_NULL_POINTER);
-    for (i = 0; i < 8; ++i) CHECK(names[i], strcmp(rm_sections_status_name(i), names[i]) == 0);
+    for (i = 0; i < 8; ++i) { CHECK(names[i], strcmp(rm_sections_status_name(i), names[i]) == 0); }
     CHECK("unknown status", strcmp(rm_sections_status_name(99), "unknown") == 0);
     CHECK("version", rm_sections_version()[0] != '\0');
     printf("%u checks\n", checks);
