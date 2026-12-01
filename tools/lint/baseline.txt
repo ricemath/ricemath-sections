@@ -3,6 +3,7 @@ capi/src/lib.rs 15
 examples/validation_report.rs 11
 src/composite.rs 1
 src/float.rs 5
+src/lib.rs 1
 src/plastic.rs 1
 src/polygon.rs 1
 src/rects.rs 1

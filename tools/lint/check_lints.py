@@ -355,6 +355,20 @@ def walk_files(root: Path) -> list[Path]:
     return found
 
 
+def unsafe_policy_ok(root: Path, lib: str) -> bool:
+    """Accept forbid, or deny with exactly one `expect(unsafe_code` and it on `mod simd;`."""
+    if "#![forbid(unsafe_code)]" in lib:
+        return True
+    if "#![deny(unsafe_code)]" not in lib:
+        return False
+    total = 0
+    for path in walk_files(root / "src"):
+        text = read_text(path) if path.suffix == ".rs" else None
+        total += len(re.findall(r"expect\(\s*unsafe_code", text or ""))
+    on_mod = re.search(r"expect\(\s*unsafe_code[^\]]*\]\s*mod\s+simd\s*;", lib)
+    return total == 1 and on_mod is not None
+
+
 def check_workspace_lints(root: Path, faults: list[str]) -> None:
     cargo_path = root / "Cargo.toml"
     text = read_text(cargo_path)
@@ -364,8 +378,8 @@ def check_workspace_lints(root: Path, faults: list[str]) -> None:
     if EXPECTED_TABLES not in text:
         add(faults, "Cargo.toml", "workspace lint tables differ from lint standard v1")
     lib = read_text(root / "src" / "lib.rs")
-    if lib is None or "#![forbid(unsafe_code)]" not in lib:
-        add(faults, "src/lib.rs", "missing #![forbid(unsafe_code)]")
+    if lib is None or not unsafe_policy_ok(root, lib):
+        add(faults, "src/lib.rs", "missing #![forbid(unsafe_code)] or the one simd exception")
     for path in workspace_cargo_files(root, text):
         shown = rel_path(root, path) if path.is_file() else path.relative_to(root).as_posix()
         member = read_text(path)
@@ -584,6 +598,7 @@ def self_test(root: Path) -> int:
         "allow": _mutate_allow,
         "pedantic": _mutate_pedantic,
         "expect": _mutate_expect,
+        "second_unsafe_expect": _mutate_second_unsafe_expect,
     }
     with tempfile.TemporaryDirectory(prefix="lint-standard-") as tmp:
         clean = Path(tmp) / "clean"
@@ -626,6 +641,12 @@ def _mutate_pedantic(root: Path) -> None:
 def _mutate_expect(root: Path) -> None:
     path = root / "src" / "lib.rs"
     extra = '\n#[expect(clippy::unwrap_used, reason = "x")]\n'
+    path.write_text(path.read_text(encoding="utf-8") + extra, encoding="utf-8")
+
+
+def _mutate_second_unsafe_expect(root: Path) -> None:
+    path = root / "src" / "batch.rs"
+    extra = '\n#[expect(unsafe_code, reason = "x")]\nfn second() {}\n'
     path.write_text(path.read_text(encoding="utf-8") + extra, encoding="utf-8")
 
 
