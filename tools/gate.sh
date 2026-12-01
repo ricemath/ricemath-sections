@@ -27,7 +27,8 @@ cargo clippy --offline --locked $J --workspace --all-targets -- -D warnings
 
 have() { command -v "$1" >/dev/null 2>&1 || { echo "SKIPPED: $1 is not installed"; return 1; }; }
 step "lint standard v1"
-python3 -I tools/lint/check_lints.py && python3 -I tools/lint/check_lints.py --self-test
+python3 -I tools/lint/check_lints.py
+python3 -I tools/lint/check_lints.py --self-test
 step "C lint v1"
 C_INC="-I capi/include"; C_HEADERS="capi/include/*.h"; C_FILES=$(find capi -name '*.c' 2>/dev/null | sort)
 if [ -z "$C_FILES" ]; then echo "SKIPPED: no C files"
@@ -199,7 +200,7 @@ if have_go "$what"; then step "$what"
 fi
 
 step "Python: ruff check and ruff format --check (python/)"
-if have ruff; then ruff check --config tools/lint/ruff.toml --select ALL python && ruff format --config tools/lint/ruff.toml --check python; fi
+if have ruff; then ruff check --config tools/lint/ruff.toml --select ALL python; ruff format --config tools/lint/ruff.toml --check python; fi
 step "Python: package tests under pytest (ctypes over the C library)"
 if python3 -c 'import pytest' 2>/dev/null; then mkdir -p target/python
   cargo run --offline --locked $J --quiet -p ricemath-sections-wasm --example fixture_results > target/python/fixture_results.tsv
