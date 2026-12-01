@@ -140,3 +140,90 @@ fn st_venant_torsion_constant_block_1() -> Result<(), ricemath_sections::Error> 
     assert!((tube - 4.0 * 8.0 * 8.0 / (12.0 / 0.01)).abs() < 1e-12);
     Ok(())
 }
+
+#[test]
+fn readme_task_groups_have_indexed_guides() -> Result<(), Box<dyn core::error::Error>> {
+    // Given README task groups, when the index is read, then every group has a linked guide.
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let readme = std::fs::read_to_string(root.join("README.md"))?;
+    let index = std::fs::read_to_string(root.join("docs/guide/index.md"))?;
+    let groups = readme
+        .split_once("## What you can compute\n")
+        .ok_or("missing computation groups")?
+        .1
+        .split("\n## ")
+        .next()
+        .ok_or("missing groups")?;
+    let mut count = 0;
+    for link in groups.split("](docs/guide/").skip(1) {
+        let (page, _) = link.split_once(')').ok_or("unclosed guide link")?;
+        assert!(root.join("docs/guide").join(page).is_file(), "{page}");
+        assert!(index.contains(&format!("]({page})")), "unindexed: {page}");
+        count += 1;
+    }
+    assert!(count > 0, "no README task groups checked");
+    let questions = index
+        .split_once("## Which function do I need?\n")
+        .ok_or("missing question map")?
+        .1;
+    for entry in std::fs::read_dir(root.join("docs/guide"))? {
+        let path = entry?.path();
+        if path.extension().is_some_and(|ext| ext == "md")
+            && path.file_name().is_some_and(|name| name != "index.md")
+        {
+            let name = path.file_name().and_then(|s| s.to_str()).ok_or("page name")?;
+            assert!(questions.contains(&format!("]({name})")), "unmapped: {name}");
+        }
+    }
+    Ok(())
+}
+
+#[test]
+fn readme_and_guide_links_resolve() -> Result<(), Box<dyn core::error::Error>> {
+    // Given README and guide links, when resolved relative to each page, then targets exist.
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let mut pages = vec![root.join("README.md")];
+    for entry in std::fs::read_dir(root.join("docs/guide"))? {
+        let path = entry?.path();
+        if path.extension().is_some_and(|ext| ext == "md") {
+            pages.push(path);
+        }
+    }
+    for page in pages {
+        let text = std::fs::read_to_string(&page)?;
+        for link in text.split("](").skip(1) {
+            let (target, _) = link.split_once(')').ok_or("unclosed Markdown link")?;
+            assert!(!target.contains("://"), "non-repository link: {target}");
+            let (file, fragment) = target.split_once('#').unwrap_or((target, ""));
+            let path = if file.is_empty() {
+                page.clone()
+            } else {
+                page.parent().ok_or("page directory")?.join(file)
+            };
+            assert!(path.is_file(), "{}: missing {target}", page.display());
+            if !fragment.is_empty() {
+                let linked = std::fs::read_to_string(path)?;
+                let found = linked.lines().filter(|line| line.starts_with('#')).any(|line| {
+                    let anchor: String = line
+                        .trim_start_matches('#')
+                        .trim()
+                        .to_lowercase()
+                        .chars()
+                        .filter_map(|c| {
+                            if c == ' ' {
+                                Some('-')
+                            } else if c.is_alphanumeric() || c == '-' || c == '_' {
+                                Some(c)
+                            } else {
+                                None
+                            }
+                        })
+                        .collect();
+                    anchor == fragment
+                });
+                assert!(found, "{}: missing anchor {target}", page.display());
+            }
+        }
+    }
+    Ok(())
+}
