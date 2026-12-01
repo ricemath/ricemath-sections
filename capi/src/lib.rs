@@ -2,7 +2,6 @@
 use core::ffi::c_char;
 use ricemath_sections::*;
 use std::cell::Cell;
-
 /// Status: ok.
 pub const RM_SECTIONS_OK: i32 = 0;
 /// Status: invalid input.
@@ -19,7 +18,6 @@ pub const RM_SECTIONS_NULL_POINTER: i32 = 5;
 pub const RM_SECTIONS_PANIC: i32 = 6;
 /// Status: unknown error.
 pub const RM_SECTIONS_UNKNOWN_ERROR: i32 = 7;
-
 /// Error details for the calling thread. Start with all fields zero, then set `status`.
 /// `InvalidInput` fills `name` and `reason`; `TooFewVertices` fills `count`;
 /// `OutOfRange` fills `name`. Texts are cut at 27 or 79 bytes, then a zero byte.
@@ -42,7 +40,6 @@ const EMPTY: RmSectionsError = RmSectionsError {
     reason: [0; 80],
 };
 std::thread_local! { static LAST: Cell<RmSectionsError> = const { Cell::new(EMPTY) }; }
-
 /// Returns the C status of a core error, including future variants.
 pub fn error_status(e: &Error) -> i32 {
     match e {
@@ -109,7 +106,6 @@ section!(
     area, cx, cy, ixx, iyy, ixy, polar, i1, i2, theta, rx, ry, r1, r2, c_left, c_right, c_bottom,
     c_top, zx_bottom, zx_top, zy_left, zy_right
 );
-
 unsafe fn run<T: Float>(
     out: *mut RmSectionsSection<T>,
     f: impl FnOnce() -> Result<Section<T>, Error>,
@@ -172,7 +168,6 @@ shape! { rm_sections_tee, rm_sections_tee_f32, Tee::new(depth: T, flange_width: 
 shape! { rm_sections_angle, rm_sections_angle_f32, Angle::new(leg_x: T, leg_y: T, thickness: T) }
 shape! { rm_sections_angle_equal, rm_sections_angle_equal_f32, Angle::equal(leg: T, thickness: T) }
 shape! { rm_sections_z_shape, rm_sections_z_shape_f32, ZShape::new(depth: T, flange_width: T, flange_thickness: T, web_thickness: T) }
-
 /// Copies the calling-thread error without changing it. Null returns status 5.
 /// # Safety
 /// A non-null `out` must be aligned and writable for one error record, with no concurrent access.
@@ -217,7 +212,6 @@ static VERSION_BYTES: [u8; ricemath_sections::VERSION.len() + 1] = const {
 pub extern "C" fn rm_sections_version() -> *const c_char {
     VERSION_BYTES.as_ptr().cast()
 }
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -268,46 +262,35 @@ mod tests {
             }
         };
     }
-    precision!(shapes_f64, f64, rm_sections_rectangle, rm_sections_regular_polygon;
-        rm_sections_rectangle => Rectangle::new(4.0, 6.0);
-        rm_sections_circle => Circle::new(2.0);
-        rm_sections_hollow_circle => HollowCircle::new(1.0, 0.1);
-        rm_sections_hollow_rectangle => HollowRectangle::new(4.0, 6.0, 1.0);
-        rm_sections_ellipse => Ellipse::new(2.0, 4.0);
-        rm_sections_hollow_ellipse => HollowEllipse::new(4.0, 2.0, 2.0, 1.0);
-        rm_sections_triangle => Triangle::new(6.0, 6.0, 3.0);
-        rm_sections_trapezoid => Trapezoid::new(2.0, 2.0, 6.0);
-        rm_sections_regular_polygon => RegularPolygon::new(6, 1.0);
-        rm_sections_circular_sector => CircularSector::new(1.0, core::f64::consts::FRAC_PI_2);
-        rm_sections_circular_segment => CircularSegment::new(1.0, core::f64::consts::FRAC_PI_2);
-        rm_sections_semicircle => Semicircle::new(2.0);
-        rm_sections_i_shape => IShape::new(10.0, 6.0, 1.0, 4.0, 0.5, 0.5);
-        rm_sections_i_shape_symmetric => IShape::symmetric(10.0, 6.0, 1.0, 0.5);
-        rm_sections_channel => Channel::new(10.0, 4.0, 1.0, 1.0);
-        rm_sections_tee => Tee::new(10.0, 4.0, 1.0, 2.0);
-        rm_sections_angle => Angle::new(4.0, 3.0, 1.0);
-        rm_sections_angle_equal => Angle::equal(3.0, 1.0);
-        rm_sections_z_shape => ZShape::new(6.0, 3.0, 1.0, 0.5));
-    precision!(shapes_f32, f32, rm_sections_rectangle_f32, rm_sections_regular_polygon_f32;
-        rm_sections_rectangle_f32 => Rectangle::new(4.0, 6.0);
-        rm_sections_circle_f32 => Circle::new(2.0);
-        rm_sections_hollow_circle_f32 => HollowCircle::new(1.0, 0.1);
-        rm_sections_hollow_rectangle_f32 => HollowRectangle::new(4.0, 6.0, 1.0);
-        rm_sections_ellipse_f32 => Ellipse::new(2.0, 4.0);
-        rm_sections_hollow_ellipse_f32 => HollowEllipse::new(4.0, 2.0, 2.0, 1.0);
-        rm_sections_triangle_f32 => Triangle::new(6.0, 6.0, 3.0);
-        rm_sections_trapezoid_f32 => Trapezoid::new(2.0, 2.0, 6.0);
-        rm_sections_regular_polygon_f32 => RegularPolygon::new(6, 1.0);
-        rm_sections_circular_sector_f32 => CircularSector::new(1.0, core::f32::consts::FRAC_PI_2);
-        rm_sections_circular_segment_f32 => CircularSegment::new(1.0, core::f32::consts::FRAC_PI_2);
-        rm_sections_semicircle_f32 => Semicircle::new(2.0);
-        rm_sections_i_shape_f32 => IShape::new(10.0, 6.0, 1.0, 4.0, 0.5, 0.5);
-        rm_sections_i_shape_symmetric_f32 => IShape::symmetric(10.0, 6.0, 1.0, 0.5);
-        rm_sections_channel_f32 => Channel::new(10.0, 4.0, 1.0, 1.0);
-        rm_sections_tee_f32 => Tee::new(10.0, 4.0, 1.0, 2.0);
-        rm_sections_angle_f32 => Angle::new(4.0, 3.0, 1.0);
-        rm_sections_angle_equal_f32 => Angle::equal(3.0, 1.0);
-        rm_sections_z_shape_f32 => ZShape::new(6.0, 3.0, 1.0, 0.5));
+    macro_rules! both_precisions {
+        ($( $double:ident, $single:ident => $shape:ident::$ctor:ident($($arg:expr),*) );*) => {
+            precision!(shapes_f64, f64, rm_sections_rectangle, rm_sections_regular_polygon;
+                $($double => $shape::$ctor($($arg),*));*);
+            precision!(shapes_f32, f32, rm_sections_rectangle_f32, rm_sections_regular_polygon_f32;
+                $($single => $shape::$ctor($($arg),*));*);
+        };
+    }
+    both_precisions! {
+        rm_sections_rectangle, rm_sections_rectangle_f32 => Rectangle::new(4.0, 6.0);
+        rm_sections_circle, rm_sections_circle_f32 => Circle::new(2.0);
+        rm_sections_hollow_circle, rm_sections_hollow_circle_f32 => HollowCircle::new(1.0, 0.1);
+        rm_sections_hollow_rectangle, rm_sections_hollow_rectangle_f32 => HollowRectangle::new(4.0, 6.0, 1.0);
+        rm_sections_ellipse, rm_sections_ellipse_f32 => Ellipse::new(2.0, 4.0);
+        rm_sections_hollow_ellipse, rm_sections_hollow_ellipse_f32 => HollowEllipse::new(4.0, 2.0, 2.0, 1.0);
+        rm_sections_triangle, rm_sections_triangle_f32 => Triangle::new(6.0, 6.0, 3.0);
+        rm_sections_trapezoid, rm_sections_trapezoid_f32 => Trapezoid::new(2.0, 2.0, 6.0);
+        rm_sections_regular_polygon, rm_sections_regular_polygon_f32 => RegularPolygon::new(6, 1.0);
+        rm_sections_circular_sector, rm_sections_circular_sector_f32 => CircularSector::new(1.0, Float::from_f64(core::f64::consts::FRAC_PI_2));
+        rm_sections_circular_segment, rm_sections_circular_segment_f32 => CircularSegment::new(1.0, Float::from_f64(core::f64::consts::FRAC_PI_2));
+        rm_sections_semicircle, rm_sections_semicircle_f32 => Semicircle::new(2.0);
+        rm_sections_i_shape, rm_sections_i_shape_f32 => IShape::new(10.0, 6.0, 1.0, 4.0, 0.5, 0.5);
+        rm_sections_i_shape_symmetric, rm_sections_i_shape_symmetric_f32 => IShape::symmetric(10.0, 6.0, 1.0, 0.5);
+        rm_sections_channel, rm_sections_channel_f32 => Channel::new(10.0, 4.0, 1.0, 1.0);
+        rm_sections_tee, rm_sections_tee_f32 => Tee::new(10.0, 4.0, 1.0, 2.0);
+        rm_sections_angle, rm_sections_angle_f32 => Angle::new(4.0, 3.0, 1.0);
+        rm_sections_angle_equal, rm_sections_angle_equal_f32 => Angle::equal(3.0, 1.0);
+        rm_sections_z_shape, rm_sections_z_shape_f32 => ZShape::new(6.0, 3.0, 1.0, 0.5)
+    }
     #[test]
     fn range_and_records() {
         let mut out = section_to_c(&Rectangle::new(4.0, 6.0).unwrap().section().unwrap());
@@ -342,19 +325,14 @@ mod tests {
     }
     #[test]
     fn names_version_layouts() {
-        let names = [
-            c"ok",
-            c"invalid_input",
-            c"too_few_vertices",
-            c"zero_area",
-            c"out_of_range",
-            c"null_pointer",
-            c"panic",
-            c"unknown_error",
-            c"unknown",
-        ];
-        for (status, name) in [0, 1, 2, 3, 4, 5, 6, 7, 99].into_iter().zip(names) {
-            assert_eq!(rm_sections_status_name(status), name.as_ptr());
+        let names = "ok invalid_input too_few_vertices zero_area out_of_range null_pointer panic unknown_error unknown";
+        for (status, name) in [0, 1, 2, 3, 4, 5, 6, 7, 99]
+            .into_iter()
+            .zip(names.split(' '))
+        {
+            // SAFETY: status_name returns a static zero-terminated string for every status.
+            let actual = unsafe { std::ffi::CStr::from_ptr(rm_sections_status_name(status)) };
+            assert_eq!(actual.to_bytes(), name.as_bytes());
         }
         assert_eq!(
             &VERSION_BYTES[..VERSION_BYTES.len() - 1],
