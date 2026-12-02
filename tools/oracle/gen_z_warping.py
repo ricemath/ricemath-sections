@@ -101,7 +101,8 @@ def main() -> None:
     header = [
         (
             f"# generator: tools/oracle/gen_z_warping.py 1.0; python {platform.python_version()}; "
-            f"mpmath {mp.__version__}; numpy {np.__version__}; date {args.date}; precision 60 digits"
+            f"mpmath {mp.__version__}; numpy {np.__version__}; date {args.date}; "
+            "precision 60 digits"
         ),
         "# bounds: |cw-o| <= k eps |o|; |centre-o| <= k eps (bf+d); eps=2^-52 or 2^-23",
         "# k: smallest power of two >= 4 * largest numpy error / (eps scale), at least 32",

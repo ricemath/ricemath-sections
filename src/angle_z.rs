@@ -381,7 +381,10 @@ impl<T: Float> ZShape<T> {
     ///
     /// [`Self::warping_constant`] uses this pole; [`Shape::section`] computes the centroid.
     pub fn shear_centre(&self) -> [T; 2] {
-        [self.flange_width - self.web_thickness * T::HALF, self.depth * T::HALF]
+        [
+            self.flange_width - self.web_thickness * T::HALF,
+            self.depth * T::HALF,
+        ]
     }
 
     /// Returns the thin-wall midline warping constant in length units to power six.
