@@ -3,6 +3,8 @@
 //! Each shape is a union of rectangles given to `crate::rects::section_of_rects`, in the order
 //! of its spec file (`spec/channel.yaml`, `spec/tee.yaml`). Source: textbook closed forms
 //! (`read: none`); the fixtures `channel` and `tee` check them (routes O and P).
+//! Thin-wall shear centres and channel warping use midlines; independent sectorial
+//! quadrature validates their closed forms in `tests/data/channel_warping.tsv` (O, S, P).
 
 use crate::float::Float;
 use crate::input::{Error, check_length, check_less, check_wall};
@@ -149,6 +151,63 @@ impl<T: Float> Channel<T> {
         })
     }
 
+    /// Thin-wall shear-centre x coordinate; y is `depth/2`.
+    ///
+    /// # Usage
+    /// Uses flange and web midlines with `b = bf - tw/2`, `h = d - tf`.
+    /// Returns `tw/2 - 3 b² tf / (6 b tf + h tw)` in the input length unit.
+    /// This is a thin-wall approximation; a thin channel has its centre left of the web.
+    ///
+    /// # Examples
+    /// ```
+    /// use ricemath_sections::channel_tee::Channel;
+    /// let c = Channel::new(10.0_f64, 4.0, 0.1, 0.1)?;
+    /// assert!(c.shear_centre_x() < 0.0);
+    /// # Ok::<(), ricemath_sections::Error>(())
+    /// ```
+    ///
+    /// # See also
+    /// [`Self::warping_constant`], [`Tee::shear_centre_y`].
+    pub fn shear_centre_x(&self) -> T {
+        let b = self.flange_width - self.web_thickness * T::HALF;
+        let h = self.depth - self.flange_thickness;
+        let bt = b * self.flange_thickness;
+        self.web_thickness * T::HALF
+            - T::from_f64(3.0) * b * bt / (T::from_f64(6.0) * bt + h * self.web_thickness)
+    }
+
+    /// Thin-wall warping constant, in the input length unit to the sixth power.
+    ///
+    /// # Usage
+    /// Uses the same midlines as [`Self::shear_centre_x`]. With `b = bf - tw/2`
+    /// and `h = d - tf`, returns `tf b³ h² (3 b tf + 2 h tw) / (12 (6 b tf + h tw))`.
+    /// This is the integral of the squared normalized sectorial coordinate times wall thickness.
+    ///
+    /// # Examples
+    /// ```
+    /// use ricemath_sections::channel_tee::Channel;
+    /// let c = Channel::new(10.0_f32, 4.0, 0.1, 0.1)?;
+    /// assert!(c.warping_constant() > 0.0);
+    /// # Ok::<(), ricemath_sections::Error>(())
+    /// ```
+    ///
+    /// # See also
+    /// [`Self::shear_centre_x`].
+    pub fn warping_constant(&self) -> T {
+        let b = self.flange_width - self.web_thickness * T::HALF;
+        let h = self.depth - self.flange_thickness;
+        let bt = b * self.flange_thickness;
+        let ht = h * self.web_thickness;
+        self.flange_thickness
+            * b
+            * b
+            * b
+            * h
+            * h
+            * ((T::from_f64(3.0) * bt + T::TWO * ht)
+                / (T::from_f64(12.0) * (T::from_f64(6.0) * bt + ht)))
+    }
+
     accessors!();
 }
 
@@ -243,6 +302,26 @@ impl<T: Float> Tee<T> {
             flange_thickness,
             web_thickness,
         })
+    }
+
+    /// Thin-wall shear-centre y coordinate at the meeting of the midlines.
+    ///
+    /// # Usage
+    /// Returns `depth - flange_thickness/2`; x is `flange_width/2`.
+    /// In this midline model the tee has zero warping constant.
+    ///
+    /// # Examples
+    /// ```
+    /// use ricemath_sections::channel_tee::Tee;
+    /// let t = Tee::new(10.0_f64, 4.0, 1.0, 0.5)?;
+    /// assert_eq!(t.shear_centre_y(), 9.5);
+    /// # Ok::<(), ricemath_sections::Error>(())
+    /// ```
+    ///
+    /// # See also
+    /// [`Channel::shear_centre_x`], [`Self::flange_thickness`].
+    pub fn shear_centre_y(&self) -> T {
+        self.depth - self.flange_thickness * T::HALF
     }
 
     accessors!();
