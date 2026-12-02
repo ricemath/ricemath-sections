@@ -33,6 +33,70 @@ pub struct IShape<T> {
 }
 
 impl<T: Float> IShape<T> {
+    /// The thin-wall shear centre's y coordinate in the bounding-box frame.
+    ///
+    /// # Usage
+    ///
+    /// Use the flange and web midline model. The x coordinate is the common
+    /// centreline, `max(top_width, bottom_width) / 2`. The result has the input
+    /// length unit. This is a thin-wall approximation, including for stocky
+    /// inputs accepted by the constructor; the web contributes no flange inertia.
+    /// Extreme dimensions can cause floating-point overflow or underflow.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_sections::i_shape::IShape;
+    /// let shape = IShape::symmetric(10.0_f64, 6.0, 1.0, 0.5)?;
+    /// assert!((shape.shear_centre_y() - 5.0).abs() < 1e-12);
+    /// # Ok::<(), ricemath_sections::Error>(())
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// [`Self::warping_constant`] uses the same thin-wall midlines.
+    pub fn shear_centre_y(&self) -> T {
+        let (h, i1, i2) = self.warping_terms();
+        self.bottom_thickness / T::TWO + h * (i1 / (i1 + i2))
+    }
+
+    /// The thin-wall sectorial warping constant, in the input length unit^6.
+    ///
+    /// # Usage
+    ///
+    /// Use the open flange and web midlines, with sectorial coordinates
+    /// normalized at the shear centre. With flange midline spacing `h` and
+    /// flange inertias `I1 = tt * bt^3 / 12`, `I2 = tb * bb^3 / 12`, this is
+    /// `h^2 * I1 * I2 / (I1 + I2)`. Equal flanges give `tf * bf^3 * h^2 / 24`.
+    /// This thin-wall approximation does not model solid-section warping.
+    /// Extreme dimensions can cause floating-point overflow or underflow.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_sections::i_shape::IShape;
+    /// let shape = IShape::symmetric(10.0_f64, 6.0, 1.0, 0.5)?;
+    /// assert!((shape.warping_constant() - 729.0).abs() < 1e-12);
+    /// # Ok::<(), ricemath_sections::Error>(())
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// [`Self::shear_centre_y`] gives the pole's y coordinate.
+    pub fn warping_constant(&self) -> T {
+        let (h, i1, i2) = self.warping_terms();
+        h * h * (i1 / (i1 + i2)) * i2
+    }
+
+    fn warping_terms(&self) -> (T, T, T) {
+        let h = self.depth - self.top_thickness / T::TWO - self.bottom_thickness / T::TWO;
+        let i1 = self.top_thickness * self.top_width * self.top_width * self.top_width
+            / T::from_f64(12.0);
+        let i2 = self.bottom_thickness * self.bottom_width * self.bottom_width * self.bottom_width
+            / T::from_f64(12.0);
+        (h, i1, i2)
+    }
+
     /// An I shape with independently specified top and bottom flanges.
     ///
     /// # Usage
