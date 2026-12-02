@@ -6,3 +6,4 @@ Ruff passes with one parameterized boundary integrand and four generator functio
 Pyright reports zero errors and warnings. The 60-digit O/S oracle regenerated successfully with no data changes; AST count confirms four generator functions.
 Gate passed workspace tests, old I-shape fixtures, validation pages, no_std tests, and documentation; aarch64 emulation is still running.
 Gate reached Go linting after Rust, aarch64, C and WebAssembly passed; staticcheck could not write its default cache. Rerun with XDG_CACHE_HOME under target/.
+Gate rerun with a writable cache has passed lint, workspace/no_std tests and docs again; waiting for emulated tests before Go checks.
