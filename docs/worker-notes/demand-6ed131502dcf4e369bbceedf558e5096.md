@@ -1,3 +1,4 @@
 Inspect the merged I-shape work and the function-budget finding.
 Reduce added functions to eight while preserving independent oracle routes and test coverage.
 Run focused Rust tests, oracle checks where available, and the unchanged project gate.
+Reduced oracle wrappers: route O now lives at its only call site; CLI setup stays in the main guard. Independent sectorial route and Rust tests are unchanged.

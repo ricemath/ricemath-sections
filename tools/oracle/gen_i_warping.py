@@ -15,14 +15,6 @@ np = importlib.import_module("numpy")
 MPFloat: TypeAlias = Any
 
 
-def closed(p: list[MPFloat]) -> tuple[MPFloat, MPFloat]:
-    """Evaluate route O from the specified flange formulas."""
-    d, bt, tt, bb, tb, _ = p
-    h = d - tt / 2 - tb / 2
-    i1, i2 = tt * bt**3 / 12, tb * bb**3 / 12
-    return tb / 2 + h * i1 / (i1 + i2), h**2 * i1 * i2 / (i1 + i2)
-
-
 def sectorial(p: list[MPFloat]) -> tuple[MPFloat, MPFloat]:
     """Integrate the branched midline and remove constant and linear modes."""
     d, bt, tt, bb, tb, tw = p
@@ -96,7 +88,12 @@ def rows() -> Iterator[str]:
         for index, case in enumerate(cases):
             rounded = [kind(x) for x in case]
             p = [mp.mpf(float(x)) for x in rounded]
-            reference, independent = closed(p), sectorial(p)
+            # Route O: the specified closed forms, independent of integration.
+            d, bt, tt, bb, tb, _ = p
+            h = d - tt / 2 - tb / 2
+            i1, i2 = tt * bt**3 / 12, tb * bb**3 / 12
+            reference = tb / 2 + h * i1 / (i1 + i2), h**2 * i1 * i2 / (i1 + i2)
+            independent = sectorial(p)
             assert all(
                 abs(a - b) < mp.mpf("1e-40")
                 for a, b in zip(reference, independent, strict=True)
@@ -120,8 +117,7 @@ def rows() -> Iterator[str]:
             yield "\t".join(fields)
 
 
-def main() -> None:
-    """Write reproducible data with explicit versions and tolerance rules."""
+if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--date", required=True)
     args = parser.parse_args()
@@ -136,7 +132,3 @@ def main() -> None:
     output = Path(__file__).resolve().parents[2] / "tests/data/i_warping.tsv"
     with mp.workdps(60):
         output.write_text("\n".join([*header, *rows()]) + "\n", encoding="utf-8")
-
-
-if __name__ == "__main__":
-    main()
