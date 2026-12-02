@@ -4,11 +4,13 @@ import argparse
 import importlib
 import platform
 from pathlib import Path
+from typing import TypeVar
 
 import numpy as np
 
 # Regeneration dependency, loaded like the other fixture generators.
 mp = importlib.import_module("mpmath")
+Scalar = TypeVar("Scalar")
 
 
 def segment_oracle(p: list) -> list:
@@ -42,7 +44,7 @@ def quadrature(p: list) -> list:
         walls.append((x, y, dx, dy, t * length, start, increment))
         start += increment
 
-    def integral(ax: int, ay: int, power: int, sx, sy):
+    def integral(ax: int, ay: int, power: int, sx: Scalar, sy: Scalar) -> Scalar:
         return sum(
             area
             * mp.quad(
