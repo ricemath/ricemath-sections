@@ -10,3 +10,4 @@ Corrected the tiny-root property to permit only rounding-sized decreases while p
 Focused tests passed: both fillet types, all legacy I-shape and thin-wall rows, and all five validation-page checks. Updated module documentation to cover the filleted path accurately.
 The full gate passed spec checks, rustdoc coverage, formatting, clippy and language linters; workspace test compilation is still running. No new warnings or lint exceptions were added.
 Reviewed the complete diff against the authorized base: only the six task files and required worker notes differ; 382 added lines, clean whitespace, and the old rectangle arithmetic is unchanged.
+Workspace tests passed and the generated validation report matched exactly. The gate is now checking no_std mode; no protected files changed.
