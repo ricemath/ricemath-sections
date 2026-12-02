@@ -25,8 +25,9 @@ def sectorial(p: list[mp.mpf]) -> tuple[mp.mpf, mp.mpf]:
     # Arbitrary pole and starting coordinate, deliberately off both axes.
     px, py, start = bt / 7, -d / 3, d * bb / 11
 
-    def edge(a: tuple, b: tuple, omega: mp.mpf,
-             thickness: mp.mpf) -> tuple[Callable, mp.mpf]:
+    def edge(
+        a: tuple, b: tuple, omega: mp.mpf, thickness: mp.mpf
+    ) -> tuple[Callable, mp.mpf]:
         dx, dy = b[0] - a[0], b[1] - a[1]
 
         def coordinate(s: mp.mpf) -> tuple[mp.mpf, mp.mpf]:
@@ -49,9 +50,15 @@ def sectorial(p: list[mp.mpf]) -> tuple[mp.mpf, mp.mpf]:
     edges += [edge((0, yt), (sign * bt / 2, yt), web_end, tt) for sign in (-1, 1)]
 
     def integrate(function: Callable) -> mp.mpf:
-        return sum(weight * mp.quad(lambda s, sample=sample: function(sample(s)),
-                                    [0, 1], method="gauss-legendre")
-                   for sample, weight in edges)
+        return sum(
+            weight
+            * mp.quad(
+                lambda s, sample=sample: function(sample(s)),
+                [0, 1],
+                method="gauss-legendre",
+            )
+            for sample, weight in edges
+        )
 
     gram = mp.matrix(3, 3)
     rhs = mp.matrix(3, 1)
@@ -68,28 +75,37 @@ def sectorial(p: list[mp.mpf]) -> tuple[mp.mpf, mp.mpf]:
         residual = integrate(lambda v, i=i: normalized(v) * v[i])
         assert abs(residual) < mp.mpf("1e-40")
     assert abs(px + c[2]) < mp.mpf("1e-40")
-    return py - c[1], integrate(lambda v: normalized(v)**2)
+    return py - c[1], integrate(lambda v: normalized(v) ** 2)
 
 
 def rows() -> Iterator[str]:
     """Cover symmetry, unequal flanges, thickness and dimensional scales."""
     cases = [
-        (10, 6, 1, 6, 1, .5), (10, 6, 1, 4, .5, .5),
-        (10, 4, .5, 6, 1, .5), (1, 1, .001, 1, .001, .001),
-        (10, 9, 4, 8, 5, 2), (10, 1, .1, 20, .2, .01),
-        (10, 20, .2, 1, .1, .01), (3, 2, .2, 2, .4, .1),
-        (3, 2, .4, 2, .2, .1), (.01, .006, .001, .004, .0005, .0002),
-        (1000, 600, 10, 400, 5, 2), (7.3, 4.7, .13, 2.9, .27, .09),
-        (2, .3, .0001, .7, .0002, .00001),
-        (12, 8, 2, 8, 2, 1), (1.1, 5.3, .49, 2.7, .6, .2),
+        (10, 6, 1, 6, 1, 0.5),
+        (10, 6, 1, 4, 0.5, 0.5),
+        (10, 4, 0.5, 6, 1, 0.5),
+        (1, 1, 0.001, 1, 0.001, 0.001),
+        (10, 9, 4, 8, 5, 2),
+        (10, 1, 0.1, 20, 0.2, 0.01),
+        (10, 20, 0.2, 1, 0.1, 0.01),
+        (3, 2, 0.2, 2, 0.4, 0.1),
+        (3, 2, 0.4, 2, 0.2, 0.1),
+        (0.01, 0.006, 0.001, 0.004, 0.0005, 0.0002),
+        (1000, 600, 10, 400, 5, 2),
+        (7.3, 4.7, 0.13, 2.9, 0.27, 0.09),
+        (2, 0.3, 0.0001, 0.7, 0.0002, 0.00001),
+        (12, 8, 2, 8, 2, 1),
+        (1.1, 5.3, 0.49, 2.7, 0.6, 0.2),
     ]
     for kind in (np.float64, np.float32):
         for index, case in enumerate(cases):
             rounded = [kind(x) for x in case]
             p = [mp.mpf(float(x)) for x in rounded]
             reference, independent = closed(p), sectorial(p)
-            assert all(abs(a - b) < mp.mpf("1e-40")
-                       for a, b in zip(reference, independent, strict=True))
+            assert all(
+                abs(a - b) < mp.mpf("1e-40")
+                for a, b in zip(reference, independent, strict=True)
+            )
             # Force every arithmetic operation to the row's numpy type.
             d, bt, tt, bb, tb, _ = rounded
             h = d - tt / kind(2) - tb / kind(2)
@@ -98,8 +114,10 @@ def rows() -> Iterator[str]:
             fraction = i1 / (i1 + i2)
             evaluated = tb / kind(2) + h * fraction, h * h * fraction * i2
             scales = p[0], abs(reference[1])
-            error = max(abs(mp.mpf(float(a)) - b) / (mp.mpf(float(np.finfo(kind).eps)) * s)
-                        for a, b, s in zip(evaluated, reference, scales, strict=True))
+            error = max(
+                abs(mp.mpf(float(a)) - b) / (mp.mpf(float(np.finfo(kind).eps)) * s)
+                for a, b, s in zip(evaluated, reference, scales, strict=True)
+            )
             k = 2 ** math.ceil(math.log2(max(32, float(4 * error))))
             fields = [kind.__name__.replace("float", "f"), str(index)]
             fields += [format(float(x), ".17g") for x in rounded]
