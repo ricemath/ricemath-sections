@@ -8,7 +8,7 @@ macro_rules! replay {
             let data = include_str!("data/i_warping.tsv");
             assert!(data.contains("bound: Cw k*eps*abs(reference); y_sc k*eps*depth"));
             let mut count = 0;
-            for line in data.lines().filter(|s| !s.starts_with(#) && !s.is_empty()) {
+            for line in data.lines().filter(|s| !s.starts_with('#') && !s.is_empty()) {
                 let fields: Vec<_> = line.split_whitespace().collect();
                 assert_eq!(fields.len(), 11);
                 if fields[0] != $kind {
