@@ -18,3 +18,4 @@ All QEMU tests passed; the gate has reached C library release and binding checks
 Gate reached Go linters after passing Rust, C and WebAssembly checks, but staticcheck could not write its read-only default cache. Rerunning with XDG_CACHE_HOME and Go linter caches in writable /tmp.
 The full gate rerun is underway with writable tool caches; the previous failure was environmental and outside the task's file set.
 The rerun again passed all specification and lint checks and is rebuilding workspace tests after the final documentation adjustment.
+The rerun's workspace tests are progressing without failures; writable-cache settings remain command-local and no repository configuration changed.
