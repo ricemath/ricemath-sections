@@ -3,13 +3,12 @@
 """Given a package, exports, signatures, version and loader diagnostics agree."""
 
 import ast
+import ctypes as ct
 import inspect
 import os
 import subprocess
 import sys
 from concurrent.futures import ThreadPoolExecutor
-
-import ctypes as ct
 from pathlib import Path
 
 import pytest
@@ -71,7 +70,6 @@ def test_code_decodes_on_another_thread() -> None:
 @pytest.mark.parametrize("code", [4, 513, 2305, 99])
 def test_code_without_argument(code: int) -> None:
     """Given absent or unknown positions, decoding keeps only available diagnostics."""
-
     with pytest.raises(sections.SectionsError) as caught:
         check(code, ("width",))
     if caught.value.name:

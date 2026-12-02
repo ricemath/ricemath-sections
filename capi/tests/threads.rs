@@ -4,8 +4,8 @@
 mod tests {
 
     use ricemath_sections_capi::{
-        RmSectionsSection, rm_sections_error_kind, rm_sections_error_kind_name, rm_sections_polygon,
-        rm_sections_rectangle, rm_sections_regular_polygon,
+        RmSectionsSection, rm_sections_error_kind, rm_sections_error_kind_name,
+        rm_sections_polygon, rm_sections_rectangle, rm_sections_regular_polygon,
     };
     use std::{sync::Barrier, time::Instant};
 
@@ -141,17 +141,24 @@ mod tests {
             let mut out = marker();
             // SAFETY: out is aligned, writable and exclusive.
             unsafe { rm_sections_rectangle(4.0, 0.0, &raw mut out) }
-        }).join().unwrap();
+        })
+        .join()
+        .unwrap();
         std::thread::spawn(move || {
             let mut out = marker();
             // SAFETY: out is aligned, writable and exclusive.
-            assert_eq!(unsafe { rm_sections_rectangle(0.0, 6.0, &raw mut out) }, 257);
+            assert_eq!(
+                unsafe { rm_sections_rectangle(0.0, 6.0, &raw mut out) },
+                257
+            );
             assert_eq!(rm_sections_error_kind(code), 1);
             // SAFETY: the query returns a static C string.
             let name = unsafe { std::ffi::CStr::from_ptr(rm_sections_error_kind_name(code)) };
             assert_eq!(name.to_bytes(), b"invalid_input");
             assert_eq!((code >> 8) - 1, 1);
-        }).join().unwrap();
+        })
+        .join()
+        .unwrap();
     }
 
     #[test]

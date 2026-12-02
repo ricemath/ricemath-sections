@@ -30,9 +30,7 @@ def test_invalid(value: float) -> None:
     error = caught.value
     if hasattr(error, "reason") or hasattr(error, "count"):
         pytest.fail("Removed diagnostic attributes are present")
-    if (error.status, error.name) != (1, "width") or str(error) != (
-        "invalid_input: width"
-    ):
+    if (error.status, error.name) != (1, "width") or str(error) != ("invalid_input: width"):
         pytest.fail(str(error))
 
 

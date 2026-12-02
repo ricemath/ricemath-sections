@@ -59,10 +59,13 @@ pub fn error_status(e: &Error) -> i32 {
     }
 }
 fn core_error(e: &Error) -> (i32, &'static str) {
-    (error_status(e), match e {
-        Error::InvalidInput { name, .. } => name,
-        _ => "",
-    })
+    (
+        error_status(e),
+        match e {
+            Error::InvalidInput { name, .. } => name,
+            _ => "",
+        },
+    )
 }
 fn error_code(kind: i32, name: &str, args: &[&str]) -> i32 {
     let name = if name == "vertices" && args.first() == Some(&"xy") {
@@ -72,7 +75,9 @@ fn error_code(kind: i32, name: &str, args: &[&str]) -> i32 {
     } else {
         name
     };
-    let position = args.iter().position(|arg| *arg == name)
+    let position = args
+        .iter()
+        .position(|arg| *arg == name)
         .and_then(|p| i32::try_from(p).ok());
     kind + position.map_or(0, |p| 256 * (p + 1))
 }
@@ -108,7 +113,11 @@ unsafe fn run<T: Float>(
     f: impl FnOnce() -> Result<Section<T>, Error>,
 ) -> i32 {
     // SAFETY: caller guarantees the output requirements; run_array checks null before writing.
-    unsafe { run_array(out, args, || f().map(|s| section_to_c(&s)).map_err(|e| core_error(&e))) }
+    unsafe {
+        run_array(out, args, || {
+            f().map(|s| section_to_c(&s)).map_err(|e| core_error(&e))
+        })
+    }
 }
 macro_rules! shape {
     ($f64:ident, $f32:ident, $shape:ident::$ctor:ident($($arg:ident: $kind:ident),* $(,)?)) => {
@@ -257,7 +266,9 @@ unsafe fn run_array<C>(
     match std::panic::catch_unwind(std::panic::AssertUnwindSafe(f)) {
         Ok(Ok(value)) => {
             // SAFETY: caller guarantees a valid aligned output disjoint from the input arrays.
-            unsafe { out.write(value); }
+            unsafe {
+                out.write(value);
+            }
             RM_SECTIONS_OK
         }
         Ok(Err((kind, name))) => error_code(kind, name, args),
@@ -476,14 +487,18 @@ macro_rules! transform_exports {
         ) -> i32 {
             // SAFETY: the caller guarantees the output pointer requirements.
             unsafe {
-                run_array(out, &["ixx", "iyy", "ixy", "area", "dx", "dy", "out"], || {
-                    Ok(moments_to_c(transform::shift(
-                        Moments { ixx, iyy, ixy },
-                        area,
-                        dx,
-                        dy,
-                    )))
-                })
+                run_array(
+                    out,
+                    &["ixx", "iyy", "ixy", "area", "dx", "dy", "out"],
+                    || {
+                        Ok(moments_to_c(transform::shift(
+                            Moments { ixx, iyy, ixy },
+                            area,
+                            dx,
+                            dy,
+                        )))
+                    },
+                )
             }
         }
         /// Second moments from `transform::rotate`.
@@ -588,8 +603,15 @@ mod tests {
     use core::mem::{offset_of, size_of};
     fn test_code(e: &Error, args: &[&str]) -> i32 {
         let kind = error_status(e);
-        let name = if let Error::InvalidInput { name, .. } = e { name } else { &"" };
-        kind + args.iter().position(|a| a == name).map_or(0, |p| 256 * (i32::try_from(p).unwrap() + 1))
+        let name = if let Error::InvalidInput { name, .. } = e {
+            name
+        } else {
+            &""
+        };
+        kind + args
+            .iter()
+            .position(|a| a == name)
+            .map_or(0, |p| 256 * (i32::try_from(p).unwrap() + 1))
     }
     macro_rules! bits {
         ($a:expr, $b:expr; $($field:ident),*) => {
@@ -658,7 +680,10 @@ mod tests {
         let mut out = section_to_c(&Rectangle::new(4.0, 6.0).unwrap().section().unwrap());
         let marker = out;
         // SAFETY: out is a valid writable section.
-        assert_eq!(unsafe { rm_sections_regular_polygon(6, 1e-80, &mut out) }, 4);
+        assert_eq!(
+            unsafe { rm_sections_regular_polygon(6, 1e-80, &mut out) },
+            4
+        );
         assert_eq!(out, marker);
         assert_eq!(rm_sections_error_kind(513), 1);
     }
