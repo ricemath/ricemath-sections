@@ -119,6 +119,16 @@ int main(void) {
     const char *names[] = {"ok", "invalid_input", "too_few_vertices", "zero_area",
         "out_of_range", "null_pointer", "panic", "unknown_error"};
     int32_t i;
+    CHECK("error detail size", sizeof(rm_sections_error_detail) == 208);
+    CHECK("error detail code offset", offsetof(rm_sections_error_detail, code) == 0);
+    CHECK("error detail set offset", offsetof(rm_sections_error_detail, set) == 4);
+    CHECK("error detail expected offset", offsetof(rm_sections_error_detail, expected) == 8);
+    CHECK("error detail found offset", offsetof(rm_sections_error_detail, found) == 16);
+    CHECK("error detail index offset", offsetof(rm_sections_error_detail, index) == 24);
+    CHECK("error detail expected_value offset", offsetof(rm_sections_error_detail, expected_value) == 32);
+    CHECK("error detail found_value offset", offsetof(rm_sections_error_detail, found_value) == 40);
+    CHECK("error detail field offset", offsetof(rm_sections_error_detail, field) == 48);
+    CHECK("error detail reason offset", offsetof(rm_sections_error_detail, reason) == 80);
     CHECK("section size", sizeof(rm_sections_section) == 192);
     CHECK("section zpx offset", offsetof(rm_sections_section, zpx) == 176);
     CHECK("section f32 size", sizeof(rm_sections_section_f32) == 96);
