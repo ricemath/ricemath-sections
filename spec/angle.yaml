@@ -12,8 +12,7 @@ methods:
 summary: "An angle with the corner at the origin."
 fixture: "angle,angle_equal"
 frame: "horizontal leg [0, leg_x] x [0, t]; vertical leg [0, t] x [t, leg_y]"
-formulas: "rectangles (x, y, w, h), in this order: horizontal leg (0, 0, leg_x, t); vertical leg (0, t, t, leg_y - t); give them to crate::rects::section_of_rects; ixy is not 0 (negative for this frame)"
-# Thin-wall shear centre is the meeting point of leg midlines, (t/2, t/2); angle Cw is zero.
+formulas: "rectangles (x, y, w, h), in this order: horizontal leg (0, 0, leg_x, t); vertical leg (0, t, t, leg_y - t); give them to crate::rects::section_of_rects; ixy is not 0 (negative for this frame); Thin-wall shear centre is the meeting point of leg midlines, (t/2, t/2); angle Cw is zero."
 plastic: "zpx and zpy from crate::rects::section_of_rects"
 citations:
   - source: "Textbook mechanics of materials: closed forms of the area, centroid and second moments of plane shapes (for example Gere and Goodno, Mechanics of Materials; Pilkey, Formulas for Stress, Strain, and Structural Matrices)"

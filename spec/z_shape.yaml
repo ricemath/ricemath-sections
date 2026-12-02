@@ -12,8 +12,7 @@ methods:
 summary: "A Z shape: bottom flange to the left, top flange to the right."
 fixture: "z_shape"
 frame: "bottom flange [0, bf] x [0, tf]; web [bf - tw, bf] x [tf, d - tf]; top flange [bf - tw, 2 bf - tw] x [d - tf, d]"
-formulas: "rectangles (x, y, w, h), in this order: bottom flange (0, 0, bf, tf); web (bf - tw, tf, tw, d - 2 tf); top flange (bf - tw, d - tf, bf, tf); give them to crate::rects::section_of_rects; point symmetric, ixy is not 0 (positive for this frame)"
-# Thin-wall midlines: bottom (0, tf/2) to (xw, tf/2), web to (xw, d-tf/2), top to (2*xw, d-tf/2), xw=bf-tw/2; thicknesses tf,tw,tf. Shear centre (xw,d/2) by point symmetry. Pole there; omega starts at zero at the bottom free end and is linear on each segment. Subtract int omega*t*ds / int t*ds. Cw=sum t*L*(a^2+a*b+b^2)/3 for normalized endpoint values a,b; length power six.
+formulas: "rectangles (x, y, w, h), in this order: bottom flange (0, 0, bf, tf); web (bf - tw, tf, tw, d - 2 tf); top flange (bf - tw, d - tf, bf, tf); give them to crate::rects::section_of_rects; point symmetric, ixy is not 0 (positive for this frame); Thin-wall midlines: bottom (0, tf/2) to (xw, tf/2), web to (xw, d-tf/2), top to (2*xw, d-tf/2), xw=bf-tw/2; thicknesses tf,tw,tf. Shear centre (xw,d/2) by point symmetry. Pole there; omega starts at zero at the bottom free end and is linear on each segment. Subtract int omega*t*ds / int t*ds. Cw=sum t*L*(a^2+a*b+b^2)/3 for normalized endpoint values a,b; length power six."
 plastic: "zpx and zpy from crate::rects::section_of_rects"
 citations:
   - source: "Textbook mechanics of materials: closed forms of the area, centroid and second moments of plane shapes (for example Gere and Goodno, Mechanics of Materials; Pilkey, Formulas for Stress, Strain, and Structural Matrices)"
