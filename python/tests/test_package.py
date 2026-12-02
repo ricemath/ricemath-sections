@@ -7,10 +7,15 @@ import inspect
 import os
 import subprocess
 import sys
+from concurrent.futures import ThreadPoolExecutor
+
+import ctypes as ct
 from pathlib import Path
 
 import pytest
 import ricemath_sections as sections
+from ricemath_sections._errors import check
+from ricemath_sections._native import LIB, STRUCTS
 
 
 def test_public_interface(tmp_path: Path) -> None:
@@ -39,3 +44,35 @@ def test_public_interface(tmp_path: Path) -> None:
     messages = ("LibraryNotFoundError", str(missing), "target/release")
     if not result.returncode or not all(message in result.stderr for message in messages):
         pytest.fail(result.stderr)
+
+
+def test_code_decodes_on_another_thread() -> None:
+    """Given a finished caller, when another thread decodes, its error survives."""
+
+    def first() -> int:
+        output = STRUCTS["section"]()
+        return LIB.rm_sections_rectangle(4.0, 0.0, ct.byref(output))
+
+    def second(code: int) -> None:
+        output = STRUCTS["section"]()
+        LIB.rm_sections_rectangle(0.0, 6.0, ct.byref(output))
+        with pytest.raises(sections.InvalidInputError) as caught:
+            check(code, ("width", "height", "out"))
+        error = caught.value
+        if (error.status, error.status_name, error.name) != (1, "invalid_input", "height"):
+            pytest.fail(str(error))
+
+    with ThreadPoolExecutor(max_workers=1) as origin:
+        code = origin.submit(first).result()
+    with ThreadPoolExecutor(max_workers=1) as decoder:
+        decoder.submit(second, code).result()
+
+
+@pytest.mark.parametrize("code", [4, 513, 2305, 99])
+def test_code_without_argument(code: int) -> None:
+    """Given absent or unknown positions, decoding keeps only available diagnostics."""
+
+    with pytest.raises(sections.SectionsError) as caught:
+        check(code, ("width",))
+    if caught.value.name:
+        pytest.fail(str(caught.value))
