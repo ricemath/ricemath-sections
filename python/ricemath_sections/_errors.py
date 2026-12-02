@@ -1,21 +1,17 @@
 # Copyright (c) 2026 Kevin J. Rice
-"""Exceptions preserving the calling thread's C error record."""
+"""Exceptions decoded from stateless C error codes."""
 
-import ctypes as ct
-
-from ._native import ERROR, LIB
+from collections.abc import Sequence
 
 
 class SectionsError(Exception):
     """A failed native calculation with its status and diagnostic fields."""
 
-    def __init__(self, status: int, record: ct.Structure) -> None:
+    def __init__(self, status: int, status_name: str, name: str) -> None:
         self.status: int = status
-        self.status_name: str = LIB.rm_sections_status_name(status).decode()
-        self.name: str = record.name.decode()
-        self.reason: str = record.reason.decode()
-        self.count: int = record.count
-        super().__init__(f"{self.status_name}: {self.name} {self.reason}".strip())
+        self.status_name: str = status_name
+        self.name: str = name
+        super().__init__(status_name + (": " + name if name else ""))
 
 
 class InvalidInputError(SectionsError, ValueError):
@@ -34,15 +30,21 @@ class OutOfRangeError(SectionsError, ArithmeticError):
     """A result exceeds the floating point range."""
 
 
-def check(status: int) -> None:
-    """Copy the native error immediately, then raise its Python counterpart."""
-    if status:
-        record = ERROR()
-        LIB.rm_sections_last_error(ct.byref(record))
+def check(code: int, argument_names: Sequence[str]) -> None:
+    """Decode only the supplied code and C argument names, then raise."""
+    if code:
+        status = code & 255
+        position = (code >> 8) - 1
+        name = argument_names[position] if 0 <= position < len(argument_names) else ""
+        names = (
+            "ok", "invalid_input", "too_few_vertices", "zero_area", "out_of_range",
+            "null_pointer", "panic", "unknown_error",
+        )
+        status_name = names[status] if status < len(names) else "unknown"
         error_type = {
             1: InvalidInputError,
             2: TooFewVerticesError,
             3: ZeroAreaError,
             4: OutOfRangeError,
         }.get(status, SectionsError)
-        raise error_type(status, record)
+        raise error_type(status, status_name, "" if status == 4 else name)
