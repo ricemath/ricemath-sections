@@ -20,21 +20,12 @@ citations:
     read: none
 validation:
   - route: O
-    what: "mpmath at 60 digits from the closed form, tests/fixtures/sections.tsv and the _f32 file, rows circular_sector; the checks of the fixture header"
-    test: tests/circular.rs
-  - route: S
-    what: "a second mpmath calculation without the closed form (polygon sums of the outline, boundary quadrature, the stress function, a different series order or exact rationals); the generator fails when it differs from route O by more than 1e-40"
-    test: tests/circular.rs
-  - route: P
-    what: "the replay properties of tests/common/mod.rs (internal relations of the result, the scale check with all lengths times 2, the error rows); and in the test file of the row: CircularSector(r, pi/2) gives area, ixx, iyy, cy and zpy of Semicircle(2 r), each within 64 eps of its value"
-    test: tests/circular.rs
-  - route: O
-    what: "annular factored forms at 60 digits in tools/oracle/gen_annular_sector.py; typed tests/data/annular_sector.tsv rows with numpy-derived power-of-two k and k eps scale bounds"
+    what: "mpmath at 60 digits from the closed form, tests/fixtures/sections.tsv and the _f32 file, rows circular_sector; the checks of the fixture header; solid-sector tests in tests/circular.rs; annular factored forms at 60 digits in tools/oracle/gen_annular_sector.py; typed tests/data/annular_sector.tsv rows with numpy-derived power-of-two k and k eps scale bounds"
     test: tests/annular_sector.rs
   - route: S
-    what: "annular mpmath polar double integrals over rho and phi of 1, y, x^2, y^2 and abs(x); sampled box including stationary angles; agreement with O within 1e-40 before data is written"
+    what: "a second mpmath calculation without the closed form (polygon sums of the outline, boundary quadrature, the stress function, a different series order or exact rationals); the generator fails when it differs from route O by more than 1e-40; solid-sector tests in tests/circular.rs; annular mpmath polar double integrals over rho and phi of 1, y, x^2, y^2 and abs(x); sampled box including stationary angles; agreement with O within 1e-40 before data is written"
     test: tests/annular_sector.rs
   - route: P
-    what: "annular area, iyy and zpy equal outer minus inner solid sector within 64 eps of outer scale; tiny inner radius gives the solid limit; lengths times 2 give area times 4, moments times 16 and zpy times 8; invalid dimensions and validation order for both types"
+    what: "the replay properties of tests/common/mod.rs (internal relations of the result, the scale check with all lengths times 2, the error rows); and in the test file of the row: CircularSector(r, pi/2) gives area, ixx, iyy, cy and zpy of Semicircle(2 r), each within 64 eps of its value; solid-sector tests in tests/circular.rs; annular area, iyy and zpy equal outer minus inner solid sector within 64 eps of outer scale; tiny inner radius gives the solid limit; lengths times 2 give area times 4, moments times 16 and zpy times 8; invalid dimensions and validation order for both types"
     test: tests/annular_sector.rs
 types: [f32, f64]
