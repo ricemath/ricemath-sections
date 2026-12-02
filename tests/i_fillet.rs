@@ -42,7 +42,8 @@ macro_rules! replay {
                     base.area, base.ixx, base.iyy, base.zpx.unwrap(), base.zpy.unwrap()
                 ]) {
                     // Tiny roots can add less than one rounding unit in f32.
-                    if r > 0.001 { assert!(a > old); } else { close(a, old); }
+                    assert!(a >= old || (a - old).abs() <= k * <$ty>::EPSILON * old);
+                    if r > 0.001 { assert!(a > old); }
                 }
                 // Given doubled lengths, all dimensional powers must agree.
                 let doubled = IShape::symmetric_filleted(
