@@ -1,9 +1,5 @@
 # Copyright (c) 2026 Kevin J. Rice
 
-from ._errors import InvalidInputError as InvalidInputError
-from ._errors import OutOfRangeError as OutOfRangeError
-from ._errors import TooFewVerticesError as TooFewVerticesError
-from ._errors import ZeroAreaError as ZeroAreaError
 from ._native import LibraryNotFoundError as LibraryNotFoundError
 from ._shapes import Section as Section
 
@@ -12,6 +8,11 @@ class SectionsError(Exception):
     status_name: str
     name: str
     def __init__(self, status: int, status_name: str, name: str) -> None: ...
+
+class InvalidInputError(SectionsError, ValueError): ...
+class TooFewVerticesError(SectionsError, ValueError): ...
+class ZeroAreaError(SectionsError, ValueError): ...
+class OutOfRangeError(SectionsError, ArithmeticError): ...
 
 __version__: str
 
