@@ -185,6 +185,33 @@ another calculation or after the original thread ends. Calls can run concurrentl
 The code omits the bad `parts` item field, vertex `count` (supplied by the caller), result name of `out_of_range`, and reason text.
 Python exceptions retain their class, `status` (kind), `status_name` and argument `name`; `reason` and `count` are removed.
 
+## Error details
+
+The caller owns `rm_sections_error_detail`; f64 and f32 use the same 208-byte layout
+on 32-bit and 64-bit targets. Part 2 adds an optional pointer to it as the last
+argument of each function that can fail; the current function signatures are unchanged.
+
+| Field | C type | Byte offset |
+|---|---|---|
+| `code` | `int32_t` | 0 |
+| `set` | `uint32_t` | 4 |
+| `expected` | `uint64_t` | 8 |
+| `found` | `uint64_t` | 16 |
+| `index` | `uint64_t` | 24 |
+| `expected_value` | `double` | 32 |
+| `found_value` | `double` | 40 |
+| `field` | `char[32]` | 48 |
+| `reason` | `char[128]` | 80 |
+
+A numeric field is valid only when its `set` bit is set; otherwise it is zero.
+The `RM_SECTIONS_DETAIL_` bits are `EXPECTED` = 1, `FOUND` = 2, `INDEX` = 4,
+`EXPECTED_VALUE` = 8 and `FOUND_VALUE` = 16. A vertex count of zero still sets `FOUND`.
+Texts are UTF-8, cut at a character boundary to at most 31 (`field`) or 127 (`reason`)
+bytes, with zero in every remaining byte and always at the end. Empty means none.
+`field` is the core name: `vertices`, a part field such as `dx`, `width` or `shape`,
+or the result name of `out_of_range` such as `ixx`. The code identifies the C argument.
+The reason is copied from the core error; no reason text is invented.
+
 ## Units
 
 Use one length unit for all inputs. The area is in unit^2, the moduli in unit^3, the second moments and the

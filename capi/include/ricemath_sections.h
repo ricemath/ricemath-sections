@@ -22,6 +22,9 @@
  * rm_sections_error_kind_name(code), and position with (code >> 8) - 1.
  * There is no stored error state; a code can be decoded on any thread.
  * Returned strings are static and must not be freed.
+ * The error detail struct belongs to the caller.
+ * Its size is 208 bytes for both f64 and f32 functions.
+ * Part 2 adds an optional detail pointer as the last argument of functions that can fail.
  */
 #ifndef RICEMATH_SECTIONS_H
 #define RICEMATH_SECTIONS_H
@@ -40,6 +43,24 @@ extern "C" {
 #define RM_SECTIONS_NULL_POINTER 5
 #define RM_SECTIONS_PANIC 6
 #define RM_SECTIONS_UNKNOWN_ERROR 7
+
+#define RM_SECTIONS_DETAIL_EXPECTED 1u
+#define RM_SECTIONS_DETAIL_FOUND 2u
+#define RM_SECTIONS_DETAIL_INDEX 4u
+#define RM_SECTIONS_DETAIL_EXPECTED_VALUE 8u
+#define RM_SECTIONS_DETAIL_FOUND_VALUE 16u
+
+typedef struct rm_sections_error_detail {
+    int32_t code;
+    uint32_t set;
+    uint64_t expected;
+    uint64_t found;
+    uint64_t index;
+    double expected_value;
+    double found_value;
+    char field[32];
+    char reason[128];
+} rm_sections_error_detail;
 
 #define RM_SECTIONS_SHAPE_RECTANGLE 0
 #define RM_SECTIONS_SHAPE_CIRCLE 1
