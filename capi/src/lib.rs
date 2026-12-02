@@ -2,7 +2,6 @@
 #![expect(
     clippy::float_cmp,
     clippy::cast_possible_truncation,
-    clippy::cast_possible_wrap,
     clippy::cast_sign_loss,
     clippy::indexing_slicing,
     clippy::must_use_candidate,

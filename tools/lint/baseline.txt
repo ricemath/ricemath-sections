@@ -1,5 +1,5 @@
 # Lint exception baseline. This list only shrinks; a new exception adds its line in the same change.
-capi/src/lib.rs 15
+capi/src/lib.rs 14
 examples/validation_report.rs 11
 src/composite.rs 1
 src/float.rs 5

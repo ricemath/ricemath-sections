@@ -146,8 +146,8 @@ mod tests {
         .unwrap();
         std::thread::spawn(move || {
             let mut out = marker();
-            // SAFETY: out is aligned, writable and exclusive.
             assert_eq!(
+                // SAFETY: out is aligned, writable and exclusive.
                 unsafe { rm_sections_rectangle(0.0, 6.0, &raw mut out) },
                 257
             );
