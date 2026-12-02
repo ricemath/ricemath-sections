@@ -164,6 +164,28 @@ impl<T: Float> Angle<T> {
     pub fn thickness(&self) -> T {
         self.thickness
     }
+
+    /// Returns the thin-wall shear centre at the meeting point of the leg midlines.
+    ///
+    /// # Usage
+    ///
+    /// Coordinates use the input frame and length unit. The thin-wall angle has
+    /// zero warping constant; this midline model does not include corner effects.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_sections::angle_z::Angle;
+    /// let a = Angle::new(4.0_f64, 3.0, 0.5).unwrap();
+    /// assert_eq!(a.shear_centre(), [0.25, 0.25]);
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// [`Shape::section`] computes the area centroid, which generally differs.
+    pub fn shear_centre(&self) -> [T; 2] {
+        [self.thickness * T::HALF; 2]
+    }
 }
 
 impl<T: Float> Shape<T> for Angle<T> {
@@ -340,6 +362,66 @@ impl<T: Float> ZShape<T> {
     pub fn web_thickness(&self) -> T {
         self.web_thickness
     }
+
+    /// Returns the thin-wall shear centre, equal to the centroid by point symmetry.
+    ///
+    /// # Usage
+    ///
+    /// Coordinates use the input frame and length unit.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_sections::angle_z::ZShape;
+    /// let z = ZShape::new(6.0_f64, 3.0, 1.0, 0.5).unwrap();
+    /// assert_eq!(z.shear_centre(), [2.75, 3.0]);
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// [`Self::warping_constant`] uses this pole; [`Shape::section`] computes the centroid.
+    pub fn shear_centre(&self) -> [T; 2] {
+        [self.flange_width - self.web_thickness * T::HALF, self.depth * T::HALF]
+    }
+
+    /// Returns the thin-wall midline warping constant in length units to power six.
+    ///
+    /// # Usage
+    ///
+    /// Integrates the mean-normalized sectorial coordinate squared over three
+    /// straight wall midlines, with the pole at [`Self::shear_centre`]. Flange
+    /// midlines run from each free edge to the web midline. This model excludes
+    /// finite-thickness corner effects. Extreme dimensions can overflow or underflow.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_sections::angle_z::ZShape;
+    /// let z = ZShape::new(6.0_f64, 3.0, 1.0, 0.5).unwrap();
+    /// assert!(z.warping_constant() > 0.0);
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// [`Self::shear_centre`] gives the pole; [`Shape::section`] gives area moments.
+    pub fn warping_constant(&self) -> T {
+        let b = self.flange_width - self.web_thickness * T::HALF;
+        let h = self.depth - self.flange_thickness;
+        let flange = self.flange_thickness * b;
+        let web = self.web_thickness * h;
+        let area = T::TWO * flange + web;
+        let omega = b * (h * T::HALF);
+        // Raw endpoint values are 0, omega, omega, 0. Normalize without
+        // subtracting nearly equal values when the web dominates the area.
+        let free = -omega * ((flange + web) / area);
+        let junction = omega * (flange / area);
+        T::TWO * sectorial_segment(flange, free, junction)
+            + sectorial_segment(web, junction, junction)
+    }
+}
+
+fn sectorial_segment<T: Float>(wall_area: T, a: T, b: T) -> T {
+    wall_area * ((a * a + a * b + b * b) / T::from_u32(3))
 }
 
 impl<T: Float> Shape<T> for ZShape<T> {
