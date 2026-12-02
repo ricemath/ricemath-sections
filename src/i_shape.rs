@@ -1,4 +1,4 @@
-//! I shapes with parallel flanges and sharp corners, of equal or unequal dimensions.
+//! I shapes with parallel flanges; symmetric shapes can include circular root fillets.
 //!
 //! The bounding box is `[0, max(top_width, bottom_width)] x [0, depth]`.
 //! Both flanges and the web share its vertical centreline. Properties are sums of
@@ -8,9 +8,9 @@
 use crate::float::Float;
 use crate::input::{Error, check_length, check_less, check_wall};
 use crate::rects::{Rect, section_of_rects};
-use crate::section::{Section, Shape};
+use crate::section::{Local, Section, Shape, finish};
 
-/// An I shape with two centred flanges and a web, without fillets or taper.
+/// An I shape with two centred flanges and a web, with optional symmetric root fillets.
 ///
 /// The origin is the lower-left corner of the bounding box. Section properties
 /// sum the bottom flange, web and top flange as disjoint rectangles.
@@ -30,6 +30,7 @@ pub struct IShape<T> {
     bottom_width: T,
     bottom_thickness: T,
     web_thickness: T,
+    root_radius: T,
 }
 
 impl<T: Float> IShape<T> {
@@ -41,6 +42,7 @@ impl<T: Float> IShape<T> {
     /// centreline, `max(top_width, bottom_width) / 2`. The result has the input
     /// length unit. This is a thin-wall approximation, including for stocky
     /// inputs accepted by the constructor; the web contributes no flange inertia.
+    /// Root fillets do not alter this thin-wall model.
     /// Extreme dimensions can cause floating-point overflow or underflow.
     ///
     /// # Examples
@@ -69,6 +71,7 @@ impl<T: Float> IShape<T> {
     /// flange inertias `I1 = tt * bt^3 / 12`, `I2 = tb * bb^3 / 12`, this is
     /// `h^2 * I1 * I2 / (I1 + I2)`. Equal flanges give `tf * bf^3 * h^2 / 24`.
     /// This thin-wall approximation does not model solid-section warping.
+    /// Root fillets do not alter this thin-wall model.
     /// Extreme dimensions can cause floating-point overflow or underflow.
     ///
     /// # Examples
@@ -151,6 +154,7 @@ impl<T: Float> IShape<T> {
             bottom_width,
             bottom_thickness,
             web_thickness,
+            root_radius: T::ZERO,
         })
     }
 
@@ -206,6 +210,100 @@ impl<T: Float> IShape<T> {
             bottom_width: flange_width,
             bottom_thickness: flange_thickness,
             web_thickness,
+            root_radius: T::ZERO,
+        })
+    }
+
+    /// A symmetric I shape with four circular root fillets.
+    ///
+    /// # Usage
+    ///
+    /// Give the dimensions of [`Self::symmetric`] and a positive root radius.
+    /// Each fillet adds an r by r square minus a quarter disc between web and
+    /// flange. Require `2*r < depth - 2*flange_thickness` and
+    /// `2*r < flange_width - web_thickness`; tangency at either limit is invalid.
+    ///
+    /// # Errors
+    ///
+    /// Checks [`Self::symmetric`] first, then returns [`Error::InvalidInput`]
+    /// named `"root_radius"` for a nonfinite, nonpositive or excessive radius.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_sections::i_shape::IShape;
+    /// let s = IShape::symmetric_filleted(10.0_f64, 6.0, 1.0, 0.5, 0.4)?;
+    /// assert_eq!(s.root_radius(), 0.4);
+    /// # Ok::<(), ricemath_sections::Error>(())
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// [`Self::symmetric`] gives sharp corners; [`Self::root_radius`] reads r.
+    pub fn symmetric_filleted(
+        depth: T,
+        flange_width: T,
+        flange_thickness: T,
+        web_thickness: T,
+        root_radius: T,
+    ) -> Result<Self, Error> {
+        let mut shape = Self::symmetric(depth, flange_width, flange_thickness, web_thickness)?;
+        check_length("root_radius", root_radius)?;
+        check_wall("root_radius", root_radius, depth - T::TWO * flange_thickness)?;
+        check_wall("root_radius", root_radius, flange_width - web_thickness)?;
+        shape.root_radius = root_radius;
+        Ok(shape)
+    }
+
+    /// The root radius, or zero for sharp corners.
+    ///
+    /// # Usage
+    ///
+    /// Read the radius in the constructor's length unit. Only
+    /// [`Self::symmetric_filleted`] stores a positive value.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_sections::i_shape::IShape;
+    /// assert_eq!(IShape::symmetric(10.0_f64, 6.0, 1.0, 0.5)?.root_radius(), 0.0);
+    /// # Ok::<(), ricemath_sections::Error>(())
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// [`Self::symmetric_filleted`] adds root fillets.
+    pub fn root_radius(&self) -> T {
+        self.root_radius
+    }
+
+    fn filleted_section(&self) -> Result<Section<T>, Error> {
+        let (d, b, t, w, r) = (self.depth, self.top_width, self.top_thickness,
+            self.web_thickness, self.root_radius);
+        let four = T::from_f64(4.0);
+        let h = d - T::TWO * t;
+        let yf = (d - t) / T::TWO;
+        let a = (T::ONE - T::PI / four) * r * r;
+        let s1 = r * r * r / T::from_f64(6.0);
+        let s2 = (T::ONE / T::from_f64(3.0) - T::PI / T::from_f64(16.0))
+            * r * r * r * r;
+        let dy = d / T::TWO - t - r;
+        let dx = w / T::TWO + r;
+        let ixx = T::TWO * b * t * (t * t / T::from_f64(12.0) + yf * yf)
+            + w * h * h * h / T::from_f64(12.0)
+            + four * (a * dy * dy + T::TWO * dy * s1 + s2);
+        let iyy = T::TWO * t * b * b * b / T::from_f64(12.0)
+            + h * w * w * w / T::from_f64(12.0)
+            + four * (a * dx * dx - T::TWO * dx * s1 + s2);
+        finish(Local {
+            ox: T::ZERO, oy: T::ZERO,
+            area: T::TWO * b * t + w * h + four * a,
+            cx: b / T::TWO, cy: d / T::TWO, ixx, iyy, ixy: T::ZERO,
+            x_min: T::ZERO, x_max: b, y_min: T::ZERO, y_max: d,
+            zpx: Some(T::TWO * b * t * yf + w * h * h / four
+                + four * (a * dy + s1)),
+            zpy: Some(t * b * b / T::TWO + h * w * w / four
+                + four * (a * dx - s1)),
         })
     }
 
@@ -375,6 +473,9 @@ impl<T: Float> Shape<T> for IShape<T> {
     /// [`Error::OutOfRange`] when a result is nonfinite or a required positive
     /// result is smaller than the smallest normal value of `T`.
     fn section(&self) -> Result<Section<T>, Error> {
+        if self.root_radius > T::ZERO {
+            return self.filleted_section();
+        }
         let width = if self.top_width > self.bottom_width {
             self.top_width
         } else {
