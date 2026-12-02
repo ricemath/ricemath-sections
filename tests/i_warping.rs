@@ -8,7 +8,10 @@ macro_rules! replay {
             let data = include_str!("data/i_warping.tsv");
             assert!(data.contains("bound: Cw k*eps*abs(reference); y_sc k*eps*depth"));
             let mut count = 0;
-            for line in data.lines().filter(|s| !s.starts_with('#') && !s.is_empty()) {
+            for line in data
+                .lines()
+                .filter(|s| !s.starts_with('#') && !s.is_empty())
+            {
                 let fields: Vec<_> = line.split_whitespace().collect();
                 assert_eq!(fields.len(), 11);
                 if fields[0] != $kind {
@@ -24,8 +27,12 @@ macro_rules! replay {
                 assert!(k >= 32.0 && k.log2().fract().abs() < <$ty>::EPSILON);
                 let close = |a: $ty, b: $ty, scale: $ty| {
                     assert!(a.is_finite() && b.is_finite());
-                    assert!((a - b).abs() <= k * <$ty>::EPSILON * scale,
-                        "{} {}: {a} versus {b}", $kind, fields[1]);
+                    assert!(
+                        (a - b).abs() <= k * <$ty>::EPSILON * scale,
+                        "{} {}: {a} versus {b}",
+                        $kind,
+                        fields[1]
+                    );
                 };
                 // Given a typed oracle row, when evaluated, then both bounds hold.
                 let shape = IShape::new(d, bt, tt, bb, tb, tw).expect("valid row");
@@ -35,8 +42,9 @@ macro_rules! replay {
                 close(actual_cw, cw, cw.abs());
                 assert!(actual_cw > 0.0);
                 // Given doubled lengths, then y doubles and Cw scales by 2^6.
-                let doubled = IShape::new(d * 2.0, bt * 2.0, tt * 2.0,
-                    bb * 2.0, tb * 2.0, tw * 2.0).expect("scaled row");
+                let doubled =
+                    IShape::new(d * 2.0, bt * 2.0, tt * 2.0, bb * 2.0, tb * 2.0, tw * 2.0)
+                        .expect("scaled row");
                 close(doubled.shear_centre_y(), actual_y * 2.0, d * 2.0);
                 close(doubled.warping_constant(), actual_cw * 64.0, cw * 64.0);
                 // Given exchanged flanges, then y reflects and Cw is unchanged.
@@ -44,8 +52,7 @@ macro_rules! replay {
                 close(swapped.shear_centre_y(), d - actual_y, d);
                 close(swapped.warping_constant(), actual_cw, cw);
                 // Given equal flanges, then the shear centre is at half depth.
-                if (bt - bb).abs() < <$ty>::MIN_POSITIVE
-                    && (tt - tb).abs() < <$ty>::MIN_POSITIVE {
+                if (bt - bb).abs() < <$ty>::MIN_POSITIVE && (tt - tb).abs() < <$ty>::MIN_POSITIVE {
                     let symmetric = IShape::symmetric(d, bt, tt, tw).expect("symmetric row");
                     close(symmetric.shear_centre_y(), d / 2.0, d);
                     close(symmetric.warping_constant(), actual_cw, cw);
