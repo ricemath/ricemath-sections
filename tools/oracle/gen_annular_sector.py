@@ -4,7 +4,7 @@ import argparse
 import importlib
 import math
 import platform
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from pathlib import Path
 from typing import Any, TypeAlias
 
@@ -69,7 +69,7 @@ def integrated(p: list[MPFloat]) -> list[MPFloat]:
     ]
 
 
-def evaluated(p: list, kind: Any) -> list:
+def evaluated(p: list, kind: Callable) -> list:
     """Evaluate the Rust operation order with every arithmetic step in the row type."""
     radius, inner, a = p
     two, three, eight = kind(2), kind(3), kind(8)
