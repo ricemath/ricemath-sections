@@ -19,3 +19,4 @@ Gate reached Go linters after passing Rust, C and WebAssembly checks, but static
 The full gate rerun is underway with writable tool caches; the previous failure was environmental and outside the task's file set.
 The rerun again passed all specification and lint checks and is rebuilding workspace tests after the final documentation adjustment.
 The rerun's workspace tests are progressing without failures; writable-cache settings remain command-local and no repository configuration changed.
+The rerun advanced through host checks to the existing QEMU SIMD tests; those tests are slower under emulation, with no failures reported.
