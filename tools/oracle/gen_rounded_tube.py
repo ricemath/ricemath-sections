@@ -4,13 +4,17 @@ import argparse
 import importlib
 import math
 import platform
+from collections.abc import Iterator
 from pathlib import Path
+from typing import Any, TypeAlias
 
 mp = importlib.import_module("mpmath")
 np = importlib.import_module("numpy")
+# Scalars may be mpmath or numpy values; mpmath has no type stubs.
+Scalar: TypeAlias = Any
 
 
-def forms(p, pi):
+def forms(p: list[Scalar], pi: Scalar) -> list[Scalar]:
     """Route O: positive straight walls and quarter annuli."""
     b, h, t, ro = p
     n = type(b)
@@ -20,7 +24,7 @@ def forms(p, pi):
     s1 = t * (ro * ro + ro * ri + ri * ri) / n(3)
     s2 = pi * t * (ro + ri) * (ro * ro + ri * ri) / n(16)
 
-    def axis(dim, d, other):
+    def axis(dim: Scalar, d: Scalar, other: Scalar) -> tuple[Scalar, Scalar]:
         wall = n(4) * other * t
         offset = (dim - t) / n(2)
         inertia = (
@@ -36,7 +40,7 @@ def forms(p, pi):
     return [n(4) * t * (dx + dy) + n(4) * a, ix, iy, zx, zy]
 
 
-def boundary(p):
+def boundary(p: list[Scalar]) -> list[Scalar]:
     """Route S: integrate each quadrant outline, with no annulus formulas.
 
     Green primitives for area, y^2, x^2, |y| and |x| are integrated
@@ -46,17 +50,17 @@ def boundary(p):
     """
     b, h, t, ro = p
 
-    def outline(a, c, radius):
+    def outline(a: Scalar, c: Scalar, radius: Scalar) -> list[Scalar]:
         dx, dy = a - radius, c - radius
 
-        def integrands(x, y):
+        def integrands(x: Scalar, y: Scalar) -> list[Scalar]:
             return [x, x * y**2, x**3 / 3, x * y, x**2 / 2]
 
         result = []
         for j in range(5):
-            line = mp.quad(lambda y: integrands(a, y)[j], [0, dy])
+            line = mp.quad(lambda y, j=j: integrands(a, y)[j], [0, dy])
             arc = mp.quad(
-                lambda u: integrands(dx + radius * mp.cos(u), dy + radius * mp.sin(u))[j]
+                lambda u, j=j: integrands(dx + radius * mp.cos(u), dy + radius * mp.sin(u))[j]
                 * radius * mp.cos(u),
                 [0, mp.pi / 2],
             )
@@ -68,7 +72,7 @@ def boundary(p):
     return [a - b for a, b in zip(outer, inner, strict=True)]
 
 
-def rows():
+def rows() -> Iterator[str]:
     """Cover square, wide, thin, near-thickness and near-half-width radii."""
     cases = [
         (8, 6, 0.5, 1), (6, 8, 0.5, 1), (8, 8, 0.5, 1),
