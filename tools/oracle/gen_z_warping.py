@@ -11,7 +11,7 @@ import numpy as np
 mp = importlib.import_module("mpmath")
 
 
-def segment_oracle(p: list[mp.mpf]) -> list[mp.mpf]:
+def segment_oracle(p: list) -> list:
     """Integrate linear sectorial coordinates by endpoint sums (route O)."""
     d, bf, tf, tw = p
     b, h = bf - tw / 2, d - tf
@@ -24,7 +24,7 @@ def segment_oracle(p: list[mp.mpf]) -> list[mp.mpf]:
     return [b, d / 2, cw]
 
 
-def quadrature(p: list[mp.mpf]) -> list[mp.mpf]:
+def quadrature(p: list) -> list:
     """Recover another pole and starting value by orthogonality (route S)."""
     d, bf, tf, tw = p
     b, h = bf - tw / 2, d - tf
@@ -42,7 +42,7 @@ def quadrature(p: list[mp.mpf]) -> list[mp.mpf]:
         walls.append((x, y, dx, dy, t * length, start, increment))
         start += increment
 
-    def integral(ax: int, ay: int, power: int, sx: mp.mpf, sy: mp.mpf) -> mp.mpf:
+    def integral(ax: int, ay: int, power: int, sx, sy):
         return sum(
             area
             * mp.quad(
