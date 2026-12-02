@@ -21,3 +21,5 @@ The rerun again passed all specification and lint checks and is rebuilding works
 The rerun's workspace tests are progressing without failures; writable-cache settings remain command-local and no repository configuration changed.
 The rerun advanced through host checks to the existing QEMU SIMD tests; those tests are slower under emulation, with no failures reported.
 Rust, QEMU, C and WebAssembly checks passed again; Go linters are now using writable caches and proceeding beyond the original environmental failure.
+Go staticcheck and golangci-lint passed with zero issues; race tests passed. The gate is finishing Go cross builds.
+Complete: the full gate exited successfully with GATE GREEN using writable /tmp caches; focused tests, oracle agreement and scope/whitespace review passed.
