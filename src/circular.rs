@@ -99,19 +99,17 @@ impl<T: Float> CircularSector<T> {
     ///
     /// # Usage
     /// Use for a curved plate, or a half tube when `half_angle = pi/2`.
-    /// Radii use one length unit; the half angle is in radians in `(0, pi]`.
-    /// The origin is the lower-left bounding-box corner; `zpx` is `None`.
+    /// Radii use one length unit; the half angle is in radians in `(0, pi]`; `zpx` is `None`.
     ///
     /// # Errors
     /// Checks `radius` and `half_angle` as in [`Self::new`] first, then returns
-    /// [`Error::InvalidInput`] with name `"inner_radius"` unless it is finite,
-    /// greater than zero and less than `radius`.
+    /// [`Error::InvalidInput`] with name `"inner_radius"` unless finite and in `(0, radius)`.
     ///
     /// # Examples
     /// ```
     /// use ricemath_sections::{circular::CircularSector, Shape};
-    /// let shape = CircularSector::annular(2.0_f64, 1.0, core::f64::consts::FRAC_PI_2)?;
-    /// assert!((shape.section()?.area - 1.5 * core::f64::consts::PI).abs() < 1e-14);
+    /// let s = CircularSector::annular(2.0_f64, 1.0, 1.0)?.section()?;
+    /// assert_eq!(s.area, 3.0);
     /// # Ok::<(), ricemath_sections::Error>(())
     /// ```
     ///
