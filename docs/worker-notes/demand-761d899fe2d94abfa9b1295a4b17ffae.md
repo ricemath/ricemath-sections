@@ -16,3 +16,4 @@ No_std tests, rustdoc, microcontroller checks and aarch64 builds passed; the gat
 The aarch64 test build completed; QEMU unit tests are progressing successfully. No implementation changes are pending.
 All QEMU tests passed; the gate has reached C library release and binding checks. The scoped change remains complete.
 Gate reached Go linters after passing Rust, C and WebAssembly checks, but staticcheck could not write its read-only default cache. Rerunning with XDG_CACHE_HOME and Go linter caches in writable /tmp.
+The full gate rerun is underway with writable tool caches; the previous failure was environmental and outside the task's file set.
