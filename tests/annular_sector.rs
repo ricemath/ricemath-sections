@@ -56,7 +56,8 @@ macro_rules! checks {
             assert_eq!(count, 10);
             // Given a vanishing inner radius, then the solid-sector limit holds.
             for a in [0.01, 1.0, 2.0, 3.0] {
-                let solid = CircularSector::new(2.0 as $ty, a).unwrap();
+                let radius: $ty = 2.0;
+                let solid = CircularSector::new(radius, a).unwrap();
                 assert_eq!(solid.inner_radius(), 0.0);
                 let s = solid.section().unwrap();
                 let t = CircularSector::annular(2.0, <$ty>::EPSILON, a).unwrap().section().unwrap();
