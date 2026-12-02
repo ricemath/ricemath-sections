@@ -1,11 +1,14 @@
 """Generate thin-wall angle/Z references; independent quadrature recovers the Z pole."""
 
 import argparse
+import importlib
 import platform
 from pathlib import Path
 
-import mpmath as mp
 import numpy as np
+
+# Regeneration dependency, loaded like the other fixture generators.
+mp = importlib.import_module("mpmath")
 
 
 def segment_oracle(p: list[mp.mpf]) -> list[mp.mpf]:
@@ -54,7 +57,7 @@ def quadrature(p: list[mp.mpf]) -> list[mp.mpf]:
         )
 
     zero = mp.mpf(0)
-    xx, xy, yy = [integral(a, c, 0, zero, zero) for a, c in [(2, 0), (1, 1), (0, 2)]]
+    xx, xy, yy = [integral(a, c, 0, zero, zero) for a, c in ((2, 0), (1, 1), (0, 2))]
     sx, sy = mp.lu_solve(
         mp.matrix([[-xy, xx], [-yy, xy]]),
         mp.matrix([-integral(1, 0, 1, zero, zero), -integral(0, 1, 1, zero, zero)]),
@@ -94,7 +97,6 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--date", required=True)
     args = parser.parse_args()
-    mp.mp.dps = 60
     header = [
         (
             f"# generator: tools/oracle/gen_z_warping.py 1.0; python {platform.python_version()}; "
@@ -115,7 +117,7 @@ def main() -> None:
              (1e-4, 3e-5, 1e-6, 2e-6), (1e4, 3e3, 1e2, 2e2),
              (3, 7, 0.03, 0.02), (7, 3, 0.02, 0.03)]
     rows = []
-    for dtype in [np.float64, np.float32]:
+    for dtype in (np.float64, np.float32):
         eps = mp.mpf(float(np.finfo(dtype).eps))
         for case, dimensions in enumerate(cases):
             p = np.array(dimensions, dtype=dtype)
@@ -145,4 +147,5 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    with mp.workdps(60):
+        main()
