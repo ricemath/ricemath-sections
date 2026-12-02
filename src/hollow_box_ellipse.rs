@@ -170,12 +170,20 @@ impl<T: Float> Shape<T> for HollowRectangle<T> {
             let (ixx, zpx) = moments(h, dy, dx);
             let (iyy, zpy) = moments(b, dx, dy);
             return finish(Local {
-                ox: T::ZERO, oy: T::ZERO,
+                ox: T::ZERO,
+                oy: T::ZERO,
                 area: four * t * (dx + dy) + four * a,
-                cx: b / T::TWO, cy: h / T::TWO,
-                ixx, iyy, ixy: T::ZERO,
-                x_min: T::ZERO, x_max: b, y_min: T::ZERO, y_max: h,
-                zpx: Some(zpx), zpy: Some(zpy),
+                cx: b / T::TWO,
+                cy: h / T::TWO,
+                ixx,
+                iyy,
+                ixy: T::ZERO,
+                x_min: T::ZERO,
+                x_max: b,
+                y_min: T::ZERO,
+                y_max: h,
+                zpx: Some(zpx),
+                zpy: Some(zpy),
             });
         }
         let inner_h = h - T::TWO * t;
