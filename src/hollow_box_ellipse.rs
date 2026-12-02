@@ -28,10 +28,11 @@ macro_rules! dims {
 
 /// A hollow rectangle with one wall thickness and sharp or rounded corners.
 ///
-/// Bounding box `[0, width] x [0, height]`; the hole is `[t, b - t] x [t, h - t]`. The
-/// section is the sum of four rectangles, in order: the bottom wall `(0, 0, b, t)`, the top
+/// Bounding box `[0, width] x [0, height]`. With sharp corners the hole is
+/// `[t, b - t] x [t, h - t]`, and the section is the sum of four rectangles, in order: the bottom wall `(0, 0, b, t)`, the top
 /// wall `(0, h - t, b, t)`, the left wall `(0, t, t, h - 2 t)` and the right wall
-/// `(b - t, t, t, h - 2 t)`. There is no difference of powers `b h^3 - bi hi^3`.
+/// `(b - t, t, t, h - 2 t)`. Rounded corners use four shorter walls and four
+/// quarter annuli with concentric radii `outer_radius` and `outer_radius - t`.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct HollowRectangle<T> {
     width: T,

@@ -2,20 +2,6 @@
 use ricemath_sections::hollow_box_ellipse::HollowRectangle;
 use ricemath_sections::{Error, Shape};
 
-#[test]
-fn rounded_constructor() {
-    // Given valid dimensions, when constructed, then both radii modes are accessible.
-    let tube = HollowRectangle::rounded(8.0_f64, 6.0, 0.5, 1.0).unwrap();
-    assert_eq!(tube.outer_radius(), 1.0);
-    assert_eq!(
-        HollowRectangle::new(8.0_f64, 6.0, 0.5)
-            .unwrap()
-            .outer_radius(),
-        0.0
-    );
-    assert!(tube.section().unwrap().area > 0.0);
-}
-
 macro_rules! errors {
     ($name:ident, $ty:ty) => {
         #[test]
@@ -75,10 +61,9 @@ macro_rules! replay {
                     );
                 };
                 let fields = |b, h, t, r| {
-                    let s = HollowRectangle::rounded(b, h, t, r)
-                        .unwrap()
-                        .section()
-                        .unwrap();
+                    let shape = HollowRectangle::rounded(b, h, t, r).unwrap();
+                    assert_eq!(shape.outer_radius(), r);
+                    let s = shape.section().unwrap();
                     assert_eq!((s.cx, s.cy, s.ixy), (b / 2.0, h / 2.0, 0.0));
                     [s.area, s.ixx, s.iyy, s.zpx.unwrap(), s.zpy.unwrap()]
                 };
@@ -100,7 +85,9 @@ macro_rules! replay {
                     close(a, r);
                 }
                 // Given the sharp tube, rounding removes corner area and reduces moments.
-                let sharp = HollowRectangle::new(b, h, t).unwrap().section().unwrap();
+                let sharp = HollowRectangle::new(b, h, t).unwrap();
+                assert_eq!(sharp.outer_radius(), 0.0);
+                let sharp = sharp.section().unwrap();
                 let ri = ro - t;
                 close(
                     actual[0],
