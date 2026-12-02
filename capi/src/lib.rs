@@ -600,6 +600,87 @@ pub extern "C" fn rm_sections_version() -> *const c_char {
 mod tests {
     use super::*;
     use core::mem::{offset_of, size_of};
+    #[test]
+    fn error_detail_layout() {
+        type D = RmSectionsErrorDetail;
+        assert_eq!(size_of::<D>(), 208);
+        assert_eq!(offset_of!(D, code), 0);
+        assert_eq!(offset_of!(D, set), 4);
+        assert_eq!(offset_of!(D, expected), 8);
+        assert_eq!(offset_of!(D, found), 16);
+        assert_eq!(offset_of!(D, index), 24);
+        assert_eq!(offset_of!(D, expected_value), 32);
+        assert_eq!(offset_of!(D, found_value), 40);
+        assert_eq!(offset_of!(D, field), 48);
+        assert_eq!(offset_of!(D, reason), 80);
+        assert!(size_of::<Fault>() < 128);
+        assert_eq!([RM_SECTIONS_DETAIL_EXPECTED, RM_SECTIONS_DETAIL_FOUND,
+            RM_SECTIONS_DETAIL_INDEX, RM_SECTIONS_DETAIL_EXPECTED_VALUE,
+            RM_SECTIONS_DETAIL_FOUND_VALUE], [1, 2, 4, 8, 16]);
+    }
+    fn check_text(actual: &[c_char], expected: &str) {
+        let bytes: Vec<u8> = actual.iter().map(|c| c.to_ne_bytes()[0]).collect();
+        let end = bytes.iter().position(|b| *b == 0).unwrap();
+        assert_eq!(core::str::from_utf8(bytes.get(..end).unwrap()), Ok(expected));
+        assert!(bytes.iter().skip(end).all(|b| *b == 0));
+    }
+    fn check_detail(e: &Error, args: &[&str], code: i32, field: &str, reason: &str,
+        found: Option<u64>) {
+        let d = fault_of(e, args).detail();
+        assert_eq!(d.code, code);
+        let (kind, name) = core_error(e);
+        assert_eq!(d.code, error_code(kind, name, args));
+        assert_eq!(d.set, if found.is_some() { 2 } else { 0 });
+        assert_eq!(d.found, found.unwrap_or(0));
+        assert_eq!((d.expected, d.index), (0, 0));
+        assert_eq!((d.expected_value.to_bits(), d.found_value.to_bits()), (0, 0));
+        check_text(&d.field, field);
+        check_text(&d.reason, reason);
+    }
+    #[test]
+    fn error_detail_core_mapping() {
+        let rectangle = &["width", "height", "out"];
+        let polygon = &["xy", "count", "out"];
+        let composite = &["parts", "count", "out"];
+        check_detail(&Rectangle::<f64>::new(0.0, 6.0).unwrap_err(), rectangle,
+            257, "width", "must be finite and greater than 0", None);
+        let vertices = [[f64::NAN, 0.0], [1.0, 0.0], [0.0, 1.0]];
+        check_detail(&polygon::polygon(&vertices).unwrap_err(), polygon,
+            257, "vertices", "must be finite", None);
+        check_detail(&Error::InvalidInput { name: "dx", reason: "must be finite" },
+            composite, 257, "dx", "must be finite", None);
+        check_detail(&shape_section(99, &[0.0_f64; 6]).unwrap_err(), composite,
+            257, "shape", "is not a shape number", None);
+        check_detail(&Rectangle::<f64>::new(0.0, 6.0).unwrap_err(), composite,
+            257, "width", "must be finite and greater than 0", None);
+        for count in [0, 2] {
+            check_detail(&Error::TooFewVertices { count }, polygon,
+                2, "", "", Some(u64::try_from(count).unwrap()));
+        }
+        check_detail(&Error::OutOfRange { name: "ixx" }, rectangle, 4, "ixx", "", None);
+        check_detail(&Error::ZeroArea, polygon, 3, "", "", None);
+    }
+    #[test]
+    fn error_detail_text_boundaries() {
+        for text in ["a".repeat(31), "a".repeat(32), "a".repeat(40),
+            format!("{}é", "a".repeat(30))] {
+            let d = Fault { code: 1, field: "", reason: "", found: None };
+            let mut detail = d.detail();
+            copy_text(&mut detail.field, &text);
+            let count = if text.is_char_boundary(31) { 31 } else { 30 };
+            check_text(&detail.field, text.get(..count).unwrap());
+        }
+        for length in [127, 128, 140] {
+            let text = "b".repeat(length);
+            let mut detail = Fault { code: 1, field: "", reason: "", found: None }.detail();
+            copy_text(&mut detail.reason, &text);
+            check_text(&detail.reason, text.get(..127).unwrap());
+        }
+        let text = format!("{}é", "b".repeat(126));
+        let mut detail = Fault { code: 1, field: "", reason: "", found: None }.detail();
+        copy_text(&mut detail.reason, &text);
+        check_text(&detail.reason, text.get(..126).unwrap());
+    }
     fn test_code(e: &Error, args: &[&str]) -> i32 {
         let kind = error_status(e);
         let name = if let Error::InvalidInput { name, .. } = e {
