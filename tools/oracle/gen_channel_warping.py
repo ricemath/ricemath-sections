@@ -2,16 +2,20 @@
 
 import argparse
 import datetime as dt
+import importlib
 import platform
 from collections.abc import Callable
 from pathlib import Path
+from typing import Any
 
-import mpmath as mp
 import numpy as np
 
-type Scalar = mp.mpf | np.float64 | np.float32
-type Point = tuple[mp.mpf, mp.mpf]
-type Edge = tuple[Point, Point, mp.mpf, mp.mpf]
+# mpmath is an optional, untyped dependency of the oracle environment.
+mp = importlib.import_module("mpmath")
+
+type Scalar = Any
+type Point = tuple[Scalar, Scalar]
+type Edge = tuple[Point, Point, Scalar, Scalar]
 
 
 def closed(
@@ -27,7 +31,7 @@ def closed(
     )
 
 
-def sectorial(edges: list[Edge]) -> tuple[mp.mpf, mp.mpf, mp.mpf]:
+def sectorial(edges: list[Edge]) -> tuple[Scalar, Scalar, Scalar]:
     """Route S: integrate omega = integral(x dy - y dx) on oriented edges.
 
     Remove its weighted projection on 1, y, -x. The two linear coefficients
@@ -35,7 +39,7 @@ def sectorial(edges: list[Edge]) -> tuple[mp.mpf, mp.mpf, mp.mpf]:
     Each edge carries its starting sectorial coordinate, allowing branches.
     """
 
-    def integrate(fn: Callable[[mp.mpf, mp.mpf, mp.mpf], mp.mpf]) -> mp.mpf:
+    def integrate(fn: Callable[[Scalar, Scalar, Scalar], Scalar]) -> Scalar:
         total = mp.mpf(0)
         for (x0, y0), (x1, y1), t, start in edges:
             dx, dy = x1 - x0, y1 - y0
@@ -75,8 +79,8 @@ def sectorial(edges: list[Edge]) -> tuple[mp.mpf, mp.mpf, mp.mpf]:
 
 
 def independent(
-    d: mp.mpf, bf: mp.mpf, tf: mp.mpf, tw: mp.mpf
-) -> tuple[mp.mpf, mp.mpf, mp.mpf]:
+    d: Scalar, bf: Scalar, tf: Scalar, tw: Scalar
+) -> tuple[Scalar, Scalar, Scalar]:
     """Midline geometry only: channel path, then three tee branches."""
     points = [(bf, d - tf / 2), (tw / 2, d - tf / 2), (tw / 2, tf / 2), (bf, tf / 2)]
     edges, start = [], mp.mpf(0)
@@ -95,11 +99,11 @@ def independent(
     tx, ty, tcw = sectorial(
         [
             (junction, tip, t, mp.mpf(0))
-            for tip, t in [
+            for tip, t in (
                 ((mp.mpf(0), d - tf / 2), tf),
                 ((bf, d - tf / 2), tf),
                 ((bf / 2, mp.mpf(0)), tw),
-            ]
+            )
         ]
     )
     assert abs(tx - bf / 2) < mp.mpf("1e-40")
@@ -107,12 +111,12 @@ def independent(
     return xs, cw, ty
 
 
+@mp.workdps(60)
 def main() -> None:
     """Check both routes and write type-specific reference rows."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--date", required=True, type=dt.date.fromisoformat)
     args = parser.parse_args()
-    mp.mp.dps = 60
     cases = [
         ("thin", (10, 4, 0.01, 0.01)),
         ("stocky", (10, 4, 1, 0.5)),
