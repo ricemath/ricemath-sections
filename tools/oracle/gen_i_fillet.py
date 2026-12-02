@@ -59,7 +59,7 @@ def boundary(p: list[Scalar]) -> list[Scalar]:
         return x ** (px + 1) * y**py * dy / (px + 1)
 
     moments = []
-    for powers in [(0, 0), (0, 2), (2, 0), (0, 1), (1, 0)]:
+    for powers in ((0, 0), (0, 2), (2, 0), (0, 1), (1, 0)):
         total = mp.mpf(0)
         for index, (start, end) in enumerate(pairwise(vertices)):
             total += mp.quad(partial(integrand, powers=powers, edge=(start, end),
@@ -68,37 +68,6 @@ def boundary(p: list[Scalar]) -> list[Scalar]:
         # x,y >= 0 here: first moments give the absolute moments of all halves.
         moments.append(4 * total)
     return moments
-
-
-def rows() -> list[str]:
-    """Cover deep, shallow, thin, scaled and near-limit fillets in both types."""
-    cases = [
-        (10, 6, 1, 0.5, 0.4), (100, 6, 1, 0.5, 2),
-        (3, 20, 1, 0.5, 0.49), (10, 6, 0.01, 0.001, 0.2),
-        (10, 6, 1, 0.5, 2.749), (3, 20, 1, 0.5, 0.49999),
-        (10, 6, 1, 0.5, 0.00001), (2, 2, 0.1, 0.1, 0.89),
-        (1, 1, 0.1, 0.1, 0.3999), (7.3, 4.7, 0.13, 0.09, 0.21),
-    ]
-    result = []
-    for kind in (np.float64, np.float32):
-        for index, case in enumerate(cases):
-            rounded = [kind(x) for x in case]
-            p = [mp.mpf(float(x)) for x in rounded]
-            reference = closed(p, mp.mpf)
-            independent = boundary(p)
-            assert all(abs(a - b) < mp.mpf("1e-40")
-                       for a, b in zip(reference, independent, strict=True))
-            evaluated = closed(rounded, kind)
-            error = max(
-                abs(mp.mpf(float(a)) - b) / (mp.mpf(float(np.finfo(kind).eps)) * abs(b))
-                for a, b in zip(evaluated, reference, strict=True)
-            )
-            k = 2 ** math.ceil(math.log2(max(32, float(4 * error))))
-            fields = [kind.__name__.replace("float", "f"), str(index)]
-            fields += [format(float(x), ".17g") for x in rounded]
-            fields += [mp.nstr(x, 50) for x in reference] + [str(k)]
-            result.append("\t".join(fields))
-    return result
 
 
 if __name__ == "__main__":
@@ -115,4 +84,30 @@ if __name__ == "__main__":
     ]
     output = Path(__file__).resolve().parents[2] / "tests/data/i_fillet.tsv"
     with mp.workdps(60):
-        output.write_text("\n".join([*header, *rows()]) + "\n", encoding="utf-8")
+        cases = [
+            (10, 6, 1, 0.5, 0.4), (100, 6, 1, 0.5, 2),
+            (3, 20, 1, 0.5, 0.49), (10, 6, 0.01, 0.001, 0.2),
+            (10, 6, 1, 0.5, 2.749), (3, 20, 1, 0.5, 0.49999),
+            (10, 6, 1, 0.5, 0.00001), (2, 2, 0.1, 0.1, 0.89),
+            (1, 1, 0.1, 0.1, 0.3999), (7.3, 4.7, 0.13, 0.09, 0.21),
+        ]
+        result = []
+        for kind in (np.float64, np.float32):
+            for index, case in enumerate(cases):
+                rounded = [kind(x) for x in case]
+                p = [mp.mpf(float(x)) for x in rounded]
+                reference = closed(p, mp.mpf)
+                independent = boundary(p)
+                assert all(abs(a - b) < mp.mpf("1e-40")
+                           for a, b in zip(reference, independent, strict=True))
+                evaluated = closed(rounded, kind)
+                error = max(
+                    abs(mp.mpf(float(a)) - b) / (mp.mpf(float(np.finfo(kind).eps)) * abs(b))
+                    for a, b in zip(evaluated, reference, strict=True)
+                )
+                k = 2 ** math.ceil(math.log2(max(32, float(4 * error))))
+                fields = [kind.__name__.replace("float", "f"), str(index)]
+                fields += [format(float(x), ".17g") for x in rounded]
+                fields += [mp.nstr(x, 50) for x in reference] + [str(k)]
+                result.append("\t".join(fields))
+        output.write_text("\n".join([*header, *result]) + "\n", encoding="utf-8")
