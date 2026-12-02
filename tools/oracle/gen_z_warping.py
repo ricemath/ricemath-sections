@@ -44,7 +44,7 @@ def quadrature(p: list) -> list:
         walls.append((x, y, dx, dy, t * length, start, increment))
         start += increment
 
-    def integral(ax: int, ay: int, power: int, sx: Scalar, sy: Scalar) -> Scalar:
+    def integral(ax: int, ay: int, power: int, sx: Scalar, sy: Scalar) -> Scalar | int:
         return sum(
             area
             * mp.quad(
