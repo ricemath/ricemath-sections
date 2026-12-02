@@ -6,13 +6,16 @@ import math
 import platform
 from collections.abc import Callable, Iterator
 from pathlib import Path
+from typing import Any, TypeAlias
 
 # Optional oracle packages, loaded only when regenerating data.
 mp = importlib.import_module("mpmath")
 np = importlib.import_module("numpy")
+# mpmath has no type stubs; keep its scalar boundary explicit.
+MPFloat: TypeAlias = Any
 
 
-def closed(p: list) -> tuple:
+def closed(p: list[MPFloat]) -> tuple[MPFloat, MPFloat]:
     """Evaluate route O from the specified flange formulas."""
     d, bt, tt, bb, tb, _ = p
     h = d - tt / 2 - tb / 2
@@ -20,7 +23,7 @@ def closed(p: list) -> tuple:
     return tb / 2 + h * i1 / (i1 + i2), h**2 * i1 * i2 / (i1 + i2)
 
 
-def sectorial(p: list) -> tuple:
+def sectorial(p: list[MPFloat]) -> tuple[MPFloat, MPFloat]:
     """Integrate the branched midline and remove constant and linear modes."""
     d, bt, tt, bb, tb, tw = p
     yb, yt = tb / 2, d - tt / 2
@@ -33,7 +36,7 @@ def sectorial(p: list) -> tuple:
     edges += [(0, yb, 0, yt, start, tw)]
     edges += [(0, yt, sign * bt / 2, yt, web_end, tt) for sign in (-1, 1)]
 
-    def sample(s, edge: tuple):
+    def sample(s: MPFloat, edge: tuple) -> list:
         ax, ay, bx, by, omega, _ = edge
         dx, dy = bx - ax, by - ay
         w = omega + mp.quad(
@@ -41,9 +44,9 @@ def sectorial(p: list) -> tuple:
             [0, s],
             method="gauss-legendre",
         )
-        return mp.matrix([1, ax + s * dx, ay + s * dy, w])
+        return [1, ax + s * dx, ay + s * dy, w]
 
-    def integrate(function: Callable):
+    def integrate(function: Callable) -> MPFloat:
         return sum(
             mp.hypot(edge[2] - edge[0], edge[3] - edge[1])
             * edge[5]
