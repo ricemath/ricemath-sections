@@ -1,6 +1,6 @@
 # generator: tools/oracle/gen_i_fillet.py version 1
 # Python 3.14.4; mpmath 1.4.1; numpy 2.5.5
-# date: 2026-12-01; precision: 60 decimal digits; O/S absolute agreement <= 1e-40
+# date: 2026-12-02; precision: 60 decimal digits; O/S absolute agreement <= 1e-40
 # k: power of two >= 32 and >= 4 * numpy error / (eps * scale)
 # bound: each field k*eps*abs(reference)
 # type case d bf tf tw r area ixx iyy zpx zpy k
