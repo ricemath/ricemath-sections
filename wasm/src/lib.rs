@@ -6,7 +6,6 @@
 #![expect(
     clippy::float_cmp,
     clippy::cast_possible_truncation,
-    clippy::cast_possible_wrap,
     clippy::cast_sign_loss,
     clippy::indexing_slicing,
     clippy::missing_errors_doc,
@@ -70,6 +69,7 @@ fn text<const N: usize>(out: &mut [c_char; N], value: &str) {
 }
 
 /// Converts a core error to the C record without changing the calling-thread record.
+#[must_use]
 pub fn error_record(e: &Error) -> RmSectionsError {
     let mut r = RmSectionsError {
         status: error_status(e),
