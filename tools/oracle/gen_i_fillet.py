@@ -4,6 +4,7 @@ import argparse
 import importlib
 import math
 import platform
+from functools import partial
 from itertools import pairwise
 from pathlib import Path
 from typing import Any, TypeAlias
@@ -41,31 +42,31 @@ def boundary(p: list[Scalar]) -> list[Scalar]:
     vertices = [(web, 0), (web, low - r), (web + r, low),
                 (outer, low), (outer, top), (0, top)]
 
-    def moment(px: int, py: int) -> Scalar:
-        total = mp.mpf(0)
-        for index, (start, end) in enumerate(pairwise(vertices)):
+    def integrand(u: Scalar, px: int, py: int, start: tuple[Scalar, Scalar],
+                  end: tuple[Scalar, Scalar], arc: bool) -> Scalar:
+        if arc:
+            # Clockwise concave arc, tangent to the web and flange.
+            angle = mp.pi - u * mp.pi / 2
+            x = web + r + r * mp.cos(angle)
+            y = low - r + r * mp.sin(angle)
+            dy = -r * mp.cos(angle) * mp.pi / 2
+        else:
             ax, ay = start
             bx, by = end
-            if index == 1:
-                # Clockwise concave arc, tangent to the web and flange.
-                def integrand(u: Scalar) -> Scalar:
-                    angle = mp.pi - u * mp.pi / 2
-                    x = web + r + r * mp.cos(angle)
-                    y = low - r + r * mp.sin(angle)
-                    dy = -r * mp.cos(angle) * mp.pi / 2
-                    return x ** (px + 1) * y**py * dy / (px + 1)
-            else:
-                def integrand(u: Scalar, ax: Scalar = ax, ay: Scalar = ay,
-                              bx: Scalar = bx, by: Scalar = by) -> Scalar:
-                    return (ax + u * (bx - ax)) ** (px + 1) * (
-                        ay + u * (by - ay)
-                    ) ** py * (by - ay) / (px + 1)
-            total += mp.quad(integrand, [0, 1])
+            x, y = ax + u * (bx - ax), ay + u * (by - ay)
+            dy = by - ay
+        return x ** (px + 1) * y**py * dy / (px + 1)
+
+    moments = []
+    for px, py in [(0, 0), (0, 2), (2, 0), (0, 1), (1, 0)]:
+        total = mp.mpf(0)
+        for index, (start, end) in enumerate(pairwise(vertices)):
+            total += mp.quad(partial(integrand, px=px, py=py, start=start,
+                                     end=end, arc=index == 1), [0, 1])
         # The omitted horizontal and y-axis closing edges contribute zero.
         # x,y >= 0 here: first moments give the absolute moments of all halves.
-        return 4 * total
-
-    return [moment(0, 0), moment(0, 2), moment(2, 0), moment(0, 1), moment(1, 0)]
+        moments.append(4 * total)
+    return moments
 
 
 def rows() -> list[str]:
