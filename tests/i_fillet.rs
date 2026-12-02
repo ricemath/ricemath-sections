@@ -37,12 +37,12 @@ macro_rules! replay {
                 let sharp = IShape::symmetric(d, b, t, w).unwrap();
                 assert!(sharp.root_radius().abs() < <$ty>::MIN_POSITIVE);
                 let base = sharp.section().unwrap();
-                close(s.area, base.area + (4.0 - (core::f64::consts::PI as $ty)) * r * r);
+                close(s.area, base.area + (4.0 - <$ty as ricemath_sections::Float>::PI) * r * r);
                 for (a, old) in actual.into_iter().zip([
                     base.area, base.ixx, base.iyy, base.zpx.unwrap(), base.zpy.unwrap()
                 ]) {
-                    assert!(a >= old);
-                    if r > 0.001 { assert!(a > old); }
+                    // Tiny roots can add less than one rounding unit in f32.
+                    if r > 0.001 { assert!(a > old); } else { close(a, old); }
                 }
                 // Given doubled lengths, all dimensional powers must agree.
                 let doubled = IShape::symmetric_filleted(
@@ -61,11 +61,11 @@ macro_rules! replay {
             // Given invalid radii, then the first error names root_radius.
             for r in [0.0, -1.0, <$ty>::NAN, <$ty>::INFINITY, <$ty>::NEG_INFINITY,
                 4.0, 2.75, 5.0] {
-                assert!(matches!(IShape::symmetric_filleted(10.0 as $ty, 6.0, 1.0, 0.5, r),
+                assert!(matches!(IShape::<$ty>::symmetric_filleted(10.0, 6.0, 1.0, 0.5, r),
                     Err(Error::InvalidInput { name: "root_radius", .. })));
             }
             // Given a depth-limited root, equality is also invalid.
-            assert!(matches!(IShape::symmetric_filleted(3.0 as $ty, 20.0, 1.0, 0.5, 0.5),
+            assert!(matches!(IShape::<$ty>::symmetric_filleted(3.0, 20.0, 1.0, 0.5, 0.5),
                 Err(Error::InvalidInput { name: "root_radius", .. })));
             // Given invalid base dimensions and radius, base checks run first.
             for (p, name) in [

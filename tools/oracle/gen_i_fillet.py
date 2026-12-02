@@ -4,6 +4,7 @@ import argparse
 import importlib
 import math
 import platform
+from itertools import pairwise
 from pathlib import Path
 from typing import Any, TypeAlias
 
@@ -42,7 +43,7 @@ def boundary(p: list[Scalar]) -> list[Scalar]:
 
     def moment(px: int, py: int) -> Scalar:
         total = mp.mpf(0)
-        for index, (start, end) in enumerate(zip(vertices, vertices[1:], strict=False)):
+        for index, (start, end) in enumerate(pairwise(vertices)):
             ax, ay = start
             bx, by = end
             if index == 1:
