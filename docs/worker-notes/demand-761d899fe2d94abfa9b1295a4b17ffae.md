@@ -4,3 +4,4 @@ Generate independent mpmath reference rows and verify route P and the project ga
 Keep the zero-radius calculation unchanged and document the thin-wall limits.
 Confirmed the initial test fails for the missing constructor; added a separate positive-part fillet path and retained the original sharp-corner path.
 Added the 60-digit oracle and independent Green integration over straight edges and concave arcs; generating both typed datasets before replay.
+All 20 O/S oracle comparisons passed at 1e-40; fixed test macro casts and generator lint, and mirrored formulas and route descriptions in the spec and validation page.

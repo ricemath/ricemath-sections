@@ -249,7 +249,11 @@ impl<T: Float> IShape<T> {
     ) -> Result<Self, Error> {
         let mut shape = Self::symmetric(depth, flange_width, flange_thickness, web_thickness)?;
         check_length("root_radius", root_radius)?;
-        check_wall("root_radius", root_radius, depth - T::TWO * flange_thickness)?;
+        check_wall(
+            "root_radius",
+            root_radius,
+            depth - T::TWO * flange_thickness,
+        )?;
         check_wall("root_radius", root_radius, flange_width - web_thickness)?;
         shape.root_radius = root_radius;
         Ok(shape)
@@ -278,15 +282,19 @@ impl<T: Float> IShape<T> {
     }
 
     fn filleted_section(&self) -> Result<Section<T>, Error> {
-        let (d, b, t, w, r) = (self.depth, self.top_width, self.top_thickness,
-            self.web_thickness, self.root_radius);
+        let (d, b, t, w, r) = (
+            self.depth,
+            self.top_width,
+            self.top_thickness,
+            self.web_thickness,
+            self.root_radius,
+        );
         let four = T::from_f64(4.0);
         let h = d - T::TWO * t;
         let yf = (d - t) / T::TWO;
         let a = (T::ONE - T::PI / four) * r * r;
         let s1 = r * r * r / T::from_f64(6.0);
-        let s2 = (T::ONE / T::from_f64(3.0) - T::PI / T::from_f64(16.0))
-            * r * r * r * r;
+        let s2 = (T::ONE / T::from_f64(3.0) - T::PI / T::from_f64(16.0)) * r * r * r * r;
         let dy = d / T::TWO - t - r;
         let dx = w / T::TWO + r;
         let ixx = T::TWO * b * t * (t * t / T::from_f64(12.0) + yf * yf)
@@ -296,14 +304,20 @@ impl<T: Float> IShape<T> {
             + h * w * w * w / T::from_f64(12.0)
             + four * (a * dx * dx - T::TWO * dx * s1 + s2);
         finish(Local {
-            ox: T::ZERO, oy: T::ZERO,
+            ox: T::ZERO,
+            oy: T::ZERO,
             area: T::TWO * b * t + w * h + four * a,
-            cx: b / T::TWO, cy: d / T::TWO, ixx, iyy, ixy: T::ZERO,
-            x_min: T::ZERO, x_max: b, y_min: T::ZERO, y_max: d,
-            zpx: Some(T::TWO * b * t * yf + w * h * h / four
-                + four * (a * dy + s1)),
-            zpy: Some(t * b * b / T::TWO + h * w * w / four
-                + four * (a * dx - s1)),
+            cx: b / T::TWO,
+            cy: d / T::TWO,
+            ixx,
+            iyy,
+            ixy: T::ZERO,
+            x_min: T::ZERO,
+            x_max: b,
+            y_min: T::ZERO,
+            y_max: d,
+            zpx: Some(T::TWO * b * t * yf + w * h * h / four + four * (a * dy + s1)),
+            zpy: Some(t * b * b / T::TWO + h * w * w / four + four * (a * dx - s1)),
         })
     }
 
