@@ -9,3 +9,4 @@ Gate reached Go linting after Rust, aarch64, C and WebAssembly passed; staticche
 Gate rerun with a writable cache has passed lint, workspace/no_std tests and docs again; waiting for emulated tests before Go checks.
 No further code changes needed. Existing aarch64 SIMD tests exceed one minute under emulation; the prior gate run passed them.
 - 2026-12-02T05:54:38Z launcher: no commit for 60 s; 363 s elapsed. Files changed so far: docs/validation/i_shape.md, docs/worker-notes/demand-761d899fe2d94abfa9b1295a4b17ffae.md, spec/i_shape.yaml, src/i_shape.rs, tests/data/i_fillet.tsv, tests/i_fillet.rs, tools/oracle/gen_i_fillet.py.
+Writable-cache gate passed aarch64 emulation, C/WebAssembly, Go lint (zero issues), race tests and benchmarks; Go cross builds are running.
