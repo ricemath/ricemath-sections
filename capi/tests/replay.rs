@@ -6,8 +6,7 @@ mod tests {
     use core::time::Duration;
     use ricemath_sections::{Error, Float, Section, Shape};
     use ricemath_sections_capi::{
-        RM_SECTIONS_SHAPE_RECTANGLE, RmSectionsError, RmSectionsPart, RmSectionsSection,
-        error_record, error_status, rm_sections_last_error, section_to_c,
+        RM_SECTIONS_SHAPE_RECTANGLE, RmSectionsPart, RmSectionsSection, section_to_c,
     };
     use std::{collections::BTreeMap, time::Instant};
 
@@ -150,6 +149,7 @@ mod tests {
     );
 
     fn compare<T: Replay>(
+        item: &str,
         core: Result<Section<T>, Error>,
         status: i32,
         out: &RmSectionsSection<T>,
@@ -157,7 +157,7 @@ mod tests {
         let mut failures = Vec::new();
         let (want_status, want) = match &core {
             Ok(s) => (0, section_to_c(s)),
-            Err(e) => (error_status(e), marker()),
+            Err(e) => (expected_code(item, e), marker()),
         };
         if status != want_status {
             failures.push(format!("status {status}, expected {want_status}"));
@@ -165,25 +165,54 @@ mod tests {
         for field in differences(out, &want) {
             failures.push(format!("{field} bits differ"));
         }
-        if let Err(e) = core {
-            failures.extend(record_difference(&e));
-        }
         failures
     }
 
-    fn record_difference(e: &Error) -> Option<String> {
-        let mut record = RmSectionsError {
-            count: 0,
-            status: -1,
-            name: [0; 28],
-            reason: [0; 80],
+    fn expected_code(item: &str, e: &Error) -> i32 {
+        let (kind, name) = match e {
+            Error::InvalidInput { name, .. } => (1, *name),
+            Error::TooFewVertices { .. } => (2, ""),
+            Error::ZeroArea => (3, ""),
+            Error::OutOfRange { .. } => (4, ""),
+            _ => (7, ""),
         };
-        // SAFETY: record is a live, aligned, exclusively borrowed error record.
-        unsafe {
-            rm_sections_last_error(&raw mut record);
-        }
-        let want = error_record(e);
-        (record != want).then(|| format!("error record {record:?}, expected {want:?}"))
+        let args = match item {
+            "rectangle" | "ellipse" | "torsion_ellipse" | "torsion_rectangle" => "width height out",
+            "circle" | "semicircle" | "torsion_circle" => "diameter out",
+            "hollow_circle" | "torsion_hollow_circle" => "diameter thickness out",
+            "hollow_rectangle" => "width height thickness out",
+            "hollow_ellipse" => "width height inner_width inner_height out",
+            "triangle" => "base height apex_offset out",
+            "trapezoid" => "bottom_width top_width height out",
+            "regular_polygon" => "sides circumradius out",
+            "circular_sector" | "circular_segment" => "radius half_angle out",
+            "i_shape" => {
+                "depth top_width top_thickness bottom_width bottom_thickness web_thickness out"
+            }
+            "i_shape_symmetric" | "channel" | "tee" | "z_shape" => {
+                "depth flange_width flange_thickness web_thickness out"
+            }
+            "angle" => "leg_x leg_y thickness out",
+            "angle_equal" => "leg thickness out",
+            "polygon" | "polygon_plastic" => "xy count out",
+            "composite" => "parts count out",
+            "torsion_equilateral_triangle" => "side out",
+            "torsion_thin_wall_closed" => "enclosed_area segments count out",
+            "torsion_thin_wall_open_approx" => "segments count out",
+            "shift" => "ixx iyy ixy area dx dy out",
+            "rotate" => "ixx iyy ixy angle out",
+            "principal" => "ixx iyy ixy out",
+            _ => panic!("missing argument list for {item}"),
+        };
+        let name = match (item, name) {
+            ("polygon" | "polygon_plastic", "vertices") => "xy",
+            ("composite", _) if kind == 1 => "parts",
+            _ => name,
+        };
+        kind + args
+            .split_whitespace()
+            .position(|a| a == name)
+            .map_or(0, |p| 256 * (i32::try_from(p).unwrap() + 1))
     }
 
     // The input rule of both replays: "-" is the empty list.
@@ -322,7 +351,7 @@ mod tests {
             *items.entry(item).or_insert(0_usize) += 1;
             let (want_status, want) = match &core {
                 Ok(v) => (0, v.clone()),
-                Err(e) => (error_status(e), vec![marker; got.len()]),
+                Err(e) => (expected_code(item, e), vec![marker; got.len()]),
             };
             let mut found = Vec::new();
             if status != want_status {
@@ -331,9 +360,6 @@ mod tests {
             let bits = |v: &[T]| -> Vec<u64> { v.iter().copied().map(T::bits).collect() };
             if bits(&got) != bits(&want) {
                 found.push(format!("value bits differ: {got:?}, expected {want:?}"));
-            }
-            if let Err(e) = &core {
-                found.extend(record_difference(e));
             }
             failures.extend(
                 found
@@ -402,7 +428,7 @@ mod tests {
             errors += usize::from(core.is_err());
             rows += 1;
             *items.entry(item).or_insert(0_usize) += 1;
-            for failure in compare(core, status, &out) {
+            for failure in compare(item, core, status, &out) {
                 failures.push(format!("{file} {item} {case}: {failure}"));
             }
         }

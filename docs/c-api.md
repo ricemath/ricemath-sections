@@ -79,13 +79,14 @@ status. "section" is `rm_sections_section *out`.
 `struct rm_sections_principal` holds `i1, i2, theta`. Write the `struct` keyword for it, because a function
 has the same name. As in the crate, the three `transform` functions do not check their input values.
 
-Three more functions are not calculations:
+Four more functions are not calculations:
 
-- `int32_t rm_sections_last_error(rm_sections_error *out)`
+- `int32_t rm_sections_error_kind(int32_t code)`
+- `const char *rm_sections_error_kind_name(int32_t code)`
 - `const char *rm_sections_status_name(int32_t status)`
 - `const char *rm_sections_version(void)`
 
-The two strings are static. Do not free them.
+The returned strings are static. Do not free them.
 
 ## The section struct
 
@@ -151,22 +152,38 @@ For another number the name is `unknown`.
 
 - Output: a calculation writes `*out` only when it returns 0. With another status, `*out` does not change.
   `out` must not overlap an input array, and no other thread may use it during the call.
-- Null: a null input or output pointer gives status 5, also when `count` is 0.
+- Null: a null input or output pointer gives kind 5 with its argument position, also when `count` is 0.
 - Panic: a panic in a calculation is caught at the C boundary and gives status 6.
 
-## Error record
+## Error codes and threads
 
-`rm_sections_error` holds `uint64_t count; int32_t status; char name[28]; char reason[80];`.
-`rm_sections_last_error` copies the record of the last calculation call of the calling thread. It does not
-change the record, and the status-name and version functions do not change it. A call with status 0 clears the
-record. Invalid input fills `name` and `reason`, too few vertices fills `count`, and out of range fills `name`.
-A null pointer fills `name` with the name of the argument. Other fields are zero. The texts end with a zero
-byte; `name` is cut at 27 bytes and `reason` at 79 bytes. `rm_sections_last_error(NULL)` returns 5.
+A calculation returns 0 on success, otherwise `kind + 256 * (position + 1)`. The kind numbers
+above are unchanged. `position` is the zero-based place among **all** C arguments, including output
+pointers. Without an applicable argument, the position part is zero and the code is the kind alone.
+`out_of_range`, `too_few_vertices`, `zero_area`, panic and unknown core errors have no position.
+Null checks retain their order: `out` is checked before input arrays, even for an empty array.
 
-## Threads
+| Function group | Argument positions (starting at 0) and aliases |
+|---|---|
+| Shapes and scalar torsion | Constructor arguments in the Functions table, then `out` |
+| `polygon`, `polygon_plastic` | `xy`, `count`, `out`; core `vertices` aliases `xy` |
+| `composite` | `parts`, `count`, `out`; all item fields (shape, sides, dimensions, dx, dy, angle, weight) alias `parts` |
+| `torsion_thin_wall_closed` | `enclosed_area`, `segments`, `count`, `out` |
+| `torsion_thin_wall_open_approx` | `segments`, `count`, `out` |
+| `shift` | `ixx`, `iyy`, `ixy`, `area`, `dx`, `dy`, `out` |
+| `rotate` | `ixx`, `iyy`, `ixy`, `angle`, `out` |
+| `principal` | `ixx`, `iyy`, `ixy`, `out` |
 
-The calculations share no state, so threads can call them at the same time with separate outputs. Each thread
-has its own error record.
+The `_f32` functions have the same table. Any other unmatched name has no position.
+
+Decode a code with `rm_sections_error_kind(code)` (`code & 255`),
+`rm_sections_error_kind_name(code)` and `(code >> 8) - 1` for the position (negative means absent).
+`rm_sections_status_name` still takes a kind, rather than an encoded code.
+There is no stored error state. A code can be saved and decoded on any thread, including after
+another calculation or after the original thread ends. Calls can run concurrently with separate outputs.
+
+The code omits the bad `parts` item field, vertex `count` (supplied by the caller), result name of `out_of_range`, and reason text.
+Python exceptions retain their class, `status` (kind), `status_name` and argument `name`; `reason` and `count` are removed.
 
 ## Units
 
@@ -186,5 +203,5 @@ polygon: area=24 cx=2 cy=3 zpx=none
 composite: area=20 cy=3 ixx=70.666666666666671
 torsion rectangle: j=75.172112208208901
 principal: i1=4.08113883008419 i2=0.91886116991581024 theta=-0.16087527719832109
-bad rectangle: status=1 invalid_input name=width reason=must be finite and greater than 0
+bad rectangle: status=1 invalid_input name=width
 ```

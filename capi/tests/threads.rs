@@ -1,11 +1,11 @@
-//! The error record belongs to the calling thread: many threads give the results of one thread.
+//! Codes travel between threads; concurrent calculations give the same result bits.
 
 #[cfg(test)]
 mod tests {
 
     use ricemath_sections_capi::{
-        RmSectionsError, RmSectionsSection, rm_sections_last_error, rm_sections_polygon,
-        rm_sections_rectangle, rm_sections_regular_polygon,
+        RmSectionsSection, rm_sections_error_kind, rm_sections_error_kind_name,
+        rm_sections_polygon, rm_sections_rectangle, rm_sections_regular_polygon,
     };
     use std::{sync::Barrier, time::Instant};
 
@@ -18,8 +18,8 @@ mod tests {
         p: Vec<f64>,
     }
 
-    // Status, the 24 result bits and the record of the calling thread.
-    type Outcome = (i32, [u64; 24], RmSectionsError);
+    // Encoded status and the 24 result bits.
+    type Outcome = (i32, [u64; 24]);
 
     fn sides(value: f64) -> u32 {
         // Match `as u32`: truncate, saturate, and map NaN to zero.
@@ -105,16 +105,6 @@ mod tests {
             }
             item => panic!("unknown fixture item {item}"),
         };
-        let mut record = RmSectionsError {
-            count: 0,
-            status: -1,
-            name: [0; 28],
-            reason: [0; 80],
-        };
-        // SAFETY: record is a live, aligned, exclusively borrowed error record.
-        unsafe {
-            rm_sections_last_error(&raw mut record);
-        }
         let bits = [
             s.area,
             s.cx,
@@ -142,7 +132,33 @@ mod tests {
             s.zpy,
         ]
         .map(f64::to_bits);
-        (status, bits, record)
+        (status, bits)
+    }
+
+    #[test]
+    fn code_decodes_after_origin_thread_ends() {
+        let code = std::thread::spawn(|| {
+            let mut out = marker();
+            // SAFETY: out is aligned, writable and exclusive.
+            unsafe { rm_sections_rectangle(4.0, 0.0, &raw mut out) }
+        })
+        .join()
+        .unwrap();
+        std::thread::spawn(move || {
+            let mut out = marker();
+            assert_eq!(
+                // SAFETY: out is aligned, writable and exclusive.
+                unsafe { rm_sections_rectangle(0.0, 6.0, &raw mut out) },
+                257
+            );
+            assert_eq!(rm_sections_error_kind(code), 1);
+            // SAFETY: the query returns a static C string.
+            let name = unsafe { std::ffi::CStr::from_ptr(rm_sections_error_kind_name(code)) };
+            assert_eq!(name.to_bytes(), b"invalid_input");
+            assert_eq!((code >> 8) - 1, 1);
+        })
+        .join()
+        .unwrap();
     }
 
     #[test]

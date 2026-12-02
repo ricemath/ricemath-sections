@@ -20,14 +20,6 @@ principal:i1,i2,theta part:dx,dy,angle,weight""".strip().split():
             layout = [("shape", ct.c_uint32), ("params", scalar * 6), *layout]
         key = kind + suffix
         STRUCTS[key] = type("rm_sections_" + key, (ct.Structure,), {"_fields_": layout})
-error_fields = [
-    ("count", ct.c_uint64),
-    ("status", ct.c_int32),
-    ("name", ct.c_char * 28),
-    ("reason", ct.c_char * 80),
-]
-ERROR = type("rm_sections_error", (ct.Structure,), {"_fields_": error_fields})
-
 # Lowercase: scalar, uint32, size; uppercase: pointers to scalar or ABI structs.
 PROTOTYPES = """rectangle:ddS circle:dS hollow_circle:ddS hollow_rectangle:dddS ellipse:ddS
 hollow_ellipse:ddddS triangle:dddS trapezoid:dddS regular_polygon:udS circular_sector:ddS
@@ -73,7 +65,8 @@ def load() -> ct.CDLL:
             function.argtypes = [types[token] for token in params]
             function.restype = ct.c_int32
     for name, params, result in (
-        ("last_error", [ct.POINTER(ERROR)], ct.c_int32),
+        ("error_kind", [ct.c_int32], ct.c_int32),
+        ("error_kind_name", [ct.c_int32], ct.c_char_p),
         ("status_name", [ct.c_int32], ct.c_char_p),
         ("version", [], ct.c_char_p),
     ):

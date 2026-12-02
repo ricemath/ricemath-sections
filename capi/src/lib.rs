@@ -1,8 +1,7 @@
-//! C interface for section properties, with status codes and a calling-thread error record.
+//! C interface for section properties with stateless error codes.
 #![expect(
     clippy::float_cmp,
     clippy::cast_possible_truncation,
-    clippy::cast_possible_wrap,
     clippy::cast_sign_loss,
     clippy::indexing_slicing,
     clippy::must_use_candidate,
@@ -32,7 +31,6 @@
 
 use core::ffi::c_char;
 use ricemath_sections::*;
-use std::cell::Cell;
 /// Status: ok.
 pub const RM_SECTIONS_OK: i32 = 0;
 /// Status: invalid input.
@@ -49,28 +47,6 @@ pub const RM_SECTIONS_NULL_POINTER: i32 = 5;
 pub const RM_SECTIONS_PANIC: i32 = 6;
 /// Status: unknown error.
 pub const RM_SECTIONS_UNKNOWN_ERROR: i32 = 7;
-/// Error details for the calling thread. Start with all fields zero, then set `status`.
-/// `InvalidInput` fills `name` and `reason`; `TooFewVertices` fills `count`;
-/// `OutOfRange` fills `name`. Texts are cut at 27 or 79 bytes, then a zero byte.
-#[repr(C)]
-#[derive(Clone, Copy, Debug, PartialEq)]
-pub struct RmSectionsError {
-    /// Vertex count for `TooFewVertices`.
-    pub count: u64,
-    /// Status code.
-    pub status: i32,
-    /// Zero-terminated input or result name.
-    pub name: [c_char; 28],
-    /// Zero-terminated explanation.
-    pub reason: [c_char; 80],
-}
-const EMPTY: RmSectionsError = RmSectionsError {
-    count: 0,
-    status: 0,
-    name: [0; 28],
-    reason: [0; 80],
-};
-std::thread_local! { static LAST: Cell<RmSectionsError> = const { Cell::new(EMPTY) }; }
 /// Returns the C status of a core error, including future variants.
 pub fn error_status(e: &Error) -> i32 {
     match e {
@@ -81,35 +57,28 @@ pub fn error_status(e: &Error) -> i32 {
         _ => RM_SECTIONS_UNKNOWN_ERROR,
     }
 }
-fn text<const N: usize>(out: &mut [c_char; N], value: &str) {
-    for (dst, src) in out[..N - 1].iter_mut().zip(value.bytes()) {
-        *dst = src as c_char;
-    }
+fn core_error(e: &Error) -> (i32, &'static str) {
+    (
+        error_status(e),
+        match e {
+            Error::InvalidInput { name, .. } => name,
+            _ => "",
+        },
+    )
 }
-/// Converts a core error to the C record without changing the calling-thread record.
-pub fn error_record(e: &Error) -> RmSectionsError {
-    let mut r = RmSectionsError {
-        status: error_status(e),
-        ..EMPTY
+fn error_code(kind: i32, name: &str, args: &[&str]) -> i32 {
+    let name = if name == "vertices" && args.first() == Some(&"xy") {
+        "xy"
+    } else if kind == RM_SECTIONS_INVALID_INPUT && args.first() == Some(&"parts") {
+        "parts"
+    } else {
+        name
     };
-    match e {
-        Error::InvalidInput { name, reason } => {
-            text(&mut r.name, name);
-            text(&mut r.reason, reason);
-        }
-        Error::TooFewVertices { count } => r.count = *count as u64,
-        Error::OutOfRange { name } => text(&mut r.name, name),
-        _ => {}
-    }
-    r
-}
-fn null_error(name: &str) -> RmSectionsError {
-    let mut r = RmSectionsError {
-        status: RM_SECTIONS_NULL_POINTER,
-        ..EMPTY
-    };
-    text(&mut r.name, name);
-    r
+    let position = args
+        .iter()
+        .position(|arg| *arg == name)
+        .and_then(|p| i32::try_from(p).ok());
+    kind + position.map_or(0, |p| 256 * (p + 1))
 }
 macro_rules! section {
     ($($field:ident),*) => {
@@ -139,28 +108,15 @@ section!(
 );
 unsafe fn run<T: Float>(
     out: *mut RmSectionsSection<T>,
+    args: &[&str],
     f: impl FnOnce() -> Result<Section<T>, Error>,
 ) -> i32 {
-    let record = if out.is_null() {
-        null_error("out")
-    } else {
-        match std::panic::catch_unwind(std::panic::AssertUnwindSafe(f)) {
-            Ok(Ok(s)) => {
-                // SAFETY: caller provides a valid aligned writable section, checked non-null above.
-                unsafe {
-                    out.write(section_to_c(&s));
-                }
-                EMPTY
-            }
-            Ok(Err(e)) => error_record(&e),
-            Err(_) => RmSectionsError {
-                status: RM_SECTIONS_PANIC,
-                ..EMPTY
-            },
-        }
-    };
-    LAST.set(record);
-    record.status
+    // SAFETY: caller guarantees the output requirements; run_array checks null before writing.
+    unsafe {
+        run_array(out, args, || {
+            f().map(|s| section_to_c(&s)).map_err(|e| core_error(&e))
+        })
+    }
 }
 macro_rules! shape {
     ($f64:ident, $f32:ident, $shape:ident::$ctor:ident($($arg:ident: $kind:ident),* $(,)?)) => {
@@ -176,7 +132,7 @@ macro_rules! shape {
         #[unsafe(no_mangle)]
         pub unsafe extern "C" fn $name($($arg: shape!(@type $kind, $t),)* out: *mut RmSectionsSection<$t>) -> i32 {
             // SAFETY: the caller guarantees the output pointer requirements.
-            unsafe { run(out, || $shape:: $ctor($($arg),*)?.section()) }
+            unsafe { run(out, &[$(stringify!($arg),)* "out"], || $shape:: $ctor($($arg),*)?.section()) }
         }
     };
 }
@@ -280,15 +236,12 @@ unsafe fn array<'a, T>(
     ptr: *const T,
     count: usize,
     name: &'static str,
-) -> Result<&'a [T], RmSectionsError> {
+) -> Result<&'a [T], (i32, &'static str)> {
     if ptr.is_null() {
-        return Err(null_error(name));
+        return Err((RM_SECTIONS_NULL_POINTER, name));
     }
     if count > isize::MAX as usize / core::mem::size_of::<T>() {
-        return Err(error_record(&Error::InvalidInput {
-            name,
-            reason: "is too long",
-        }));
+        return Err((RM_SECTIONS_INVALID_INPUT, name));
     }
     // SAFETY: caller guarantees alignment, initialized elements and lifetime; null and byte length were checked.
     Ok(unsafe { core::slice::from_raw_parts(ptr, count) })
@@ -297,31 +250,29 @@ unsafe fn pairs<'a, T>(
     xy: *const T,
     count: usize,
     name: &'static str,
-) -> Result<&'a [[T; 2]], RmSectionsError> {
+) -> Result<&'a [[T; 2]], (i32, &'static str)> {
     // SAFETY: caller provides count pairs; [T; 2] has the alignment of T. array checks null and total byte length.
     unsafe { array(xy.cast::<[T; 2]>(), count, name) }
 }
-unsafe fn run_array<C>(out: *mut C, f: impl FnOnce() -> Result<C, RmSectionsError>) -> i32 {
-    let record = if out.is_null() {
-        null_error("out")
-    } else {
-        match std::panic::catch_unwind(std::panic::AssertUnwindSafe(f)) {
-            Ok(Ok(value)) => {
-                // SAFETY: caller guarantees a valid aligned output disjoint from the input arrays.
-                unsafe {
-                    out.write(value);
-                }
-                EMPTY
+unsafe fn run_array<C>(
+    out: *mut C,
+    args: &[&str],
+    f: impl FnOnce() -> Result<C, (i32, &'static str)>,
+) -> i32 {
+    if out.is_null() {
+        return error_code(RM_SECTIONS_NULL_POINTER, "out", args);
+    }
+    match std::panic::catch_unwind(std::panic::AssertUnwindSafe(f)) {
+        Ok(Ok(value)) => {
+            // SAFETY: caller guarantees a valid aligned output disjoint from the input arrays.
+            unsafe {
+                out.write(value);
             }
-            Ok(Err(record)) => record,
-            Err(_) => RmSectionsError {
-                status: RM_SECTIONS_PANIC,
-                ..EMPTY
-            },
+            RM_SECTIONS_OK
         }
-    };
-    LAST.set(record);
-    record.status
+        Ok(Err((kind, name))) => error_code(kind, name, args),
+        Err(_) => RM_SECTIONS_PANIC,
+    }
 }
 macro_rules! array_exports {
     ($t:ty, $polygon:ident, $plastic:ident, $composite:ident) => {
@@ -337,10 +288,10 @@ macro_rules! array_exports {
         ) -> i32 {
             // SAFETY: caller guarantees the arrays and output; helpers check nulls and lengths before reads.
             unsafe {
-                run_array(out, || {
+                run_array(out, &["xy", "count", "out"], || {
                     polygon::polygon(pairs(xy, count, "xy")?)
                         .map(|s| section_to_c(&s))
-                        .map_err(|e| error_record(&e))
+                        .map_err(|e| core_error(&e))
                 })
             }
         }
@@ -356,7 +307,7 @@ macro_rules! array_exports {
         ) -> i32 {
             // SAFETY: caller guarantees the arrays and output; helpers check nulls and lengths before reads.
             unsafe {
-                run_array(out, || {
+                run_array(out, &["xy", "count", "out"], || {
                     plastic::polygon_plastic(pairs(xy, count, "xy")?)
                         .map(|p| RmSectionsPlastic {
                             zpx: p.zpx,
@@ -364,7 +315,7 @@ macro_rules! array_exports {
                             x_pna: p.x_pna,
                             y_pna: p.y_pna,
                         })
-                        .map_err(|e| error_record(&e))
+                        .map_err(|e| core_error(&e))
                 })
             }
         }
@@ -380,16 +331,16 @@ macro_rules! array_exports {
         ) -> i32 {
             // SAFETY: caller guarantees the arrays and output; helpers check nulls and lengths before reads.
             unsafe {
-                run_array(out, || {
+                run_array(out, &["parts", "count", "out"], || {
                     let mut c = Composite::new();
                     for p in array(parts, count, "parts")? {
-                        let s = shape_section(p.shape, &p.params).map_err(|e| error_record(&e))?;
+                        let s = shape_section(p.shape, &p.params).map_err(|e| core_error(&e))?;
                         c.add(&s, p.dx, p.dy, p.angle, p.weight)
-                            .map_err(|e| error_record(&e))?;
+                            .map_err(|e| core_error(&e))?;
                     }
                     c.section()
                         .map(|s| section_to_c(&s))
-                        .map_err(|e| error_record(&e))
+                        .map_err(|e| core_error(&e))
                 })
             }
         }
@@ -455,7 +406,7 @@ macro_rules! torsion_scalar {
         #[unsafe(no_mangle)]
         pub unsafe extern "C" fn $name($($arg: $t,)* out: *mut $t) -> i32 {
             // SAFETY: the caller guarantees the output pointer requirements.
-            unsafe { run_array(out, || torsion::$core($($arg),*).map_err(|e| error_record(&e))) }
+            unsafe { run_array(out, &[$(stringify!($arg),)* "out"], || torsion::$core($($arg),*).map_err(|e| core_error(&e))) }
         }
     };
 }
@@ -482,12 +433,12 @@ macro_rules! torsion_segments {
         ) -> i32 {
             // SAFETY: caller guarantees the arrays and output; pairs checks null and length before reads.
             unsafe {
-                run_array(out, || {
+                run_array(out, &["enclosed_area", "segments", "count", "out"], || {
                     torsion::torsion_thin_wall_closed(
                         enclosed_area,
                         pairs(segments, count, "segments")?,
                     )
-                    .map_err(|e| error_record(&e))
+                    .map_err(|e| core_error(&e))
                 })
             }
         }
@@ -500,9 +451,9 @@ macro_rules! torsion_segments {
         pub unsafe extern "C" fn $open(segments: *const $t, count: usize, out: *mut $t) -> i32 {
             // SAFETY: caller guarantees the arrays and output; pairs checks null and length before reads.
             unsafe {
-                run_array(out, || {
+                run_array(out, &["segments", "count", "out"], || {
                     torsion::torsion_thin_wall_open_approx(pairs(segments, count, "segments")?)
-                        .map_err(|e| error_record(&e))
+                        .map_err(|e| core_error(&e))
                 })
             }
         }
@@ -535,14 +486,18 @@ macro_rules! transform_exports {
         ) -> i32 {
             // SAFETY: the caller guarantees the output pointer requirements.
             unsafe {
-                run_array(out, || {
-                    Ok(moments_to_c(transform::shift(
-                        Moments { ixx, iyy, ixy },
-                        area,
-                        dx,
-                        dy,
-                    )))
-                })
+                run_array(
+                    out,
+                    &["ixx", "iyy", "ixy", "area", "dx", "dy", "out"],
+                    || {
+                        Ok(moments_to_c(transform::shift(
+                            Moments { ixx, iyy, ixy },
+                            area,
+                            dx,
+                            dy,
+                        )))
+                    },
+                )
             }
         }
         /// Second moments from `transform::rotate`.
@@ -558,7 +513,7 @@ macro_rules! transform_exports {
         ) -> i32 {
             // SAFETY: the caller guarantees the output pointer requirements.
             unsafe {
-                run_array(out, || {
+                run_array(out, &["ixx", "iyy", "ixy", "angle", "out"], || {
                     Ok(moments_to_c(transform::rotate(
                         Moments { ixx, iyy, ixy },
                         angle,
@@ -578,7 +533,7 @@ macro_rules! transform_exports {
         ) -> i32 {
             // SAFETY: the caller guarantees the output pointer requirements.
             unsafe {
-                run_array(out, || {
+                run_array(out, &["ixx", "iyy", "ixy", "out"], || {
                     Ok(principal_to_c(transform::principal(Moments {
                         ixx,
                         iyy,
@@ -601,19 +556,15 @@ transform_exports!(
     rm_sections_rotate_f32,
     rm_sections_principal_f32
 );
-/// Copies the calling-thread error without changing it. Null returns status 5.
-/// # Safety
-/// A non-null `out` must be aligned and writable for one error record, with no concurrent access.
+/// Extracts the error kind from a calculation code.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_sections_last_error(out: *mut RmSectionsError) -> i32 {
-    if out.is_null() {
-        return RM_SECTIONS_NULL_POINTER;
-    }
-    // SAFETY: caller guarantees a writable aligned record; null was checked above.
-    unsafe {
-        out.write(LAST.get());
-    }
-    RM_SECTIONS_OK
+pub extern "C" fn rm_sections_error_kind(code: i32) -> i32 {
+    code & 255
+}
+/// Returns the static kind name of a calculation code, on any thread.
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_sections_error_kind_name(code: i32) -> *const c_char {
+    rm_sections_status_name(rm_sections_error_kind(code))
 }
 /// Returns a static zero-terminated status name, or `unknown` for an unrecognized code.
 #[unsafe(no_mangle)]
@@ -649,11 +600,17 @@ pub extern "C" fn rm_sections_version() -> *const c_char {
 mod tests {
     use super::*;
     use core::mem::{offset_of, size_of};
-    fn last() -> RmSectionsError {
-        let mut record = EMPTY;
-        // SAFETY: record is a valid writable error record.
-        assert_eq!(unsafe { rm_sections_last_error(&mut record) }, 0);
-        record
+    fn test_code(e: &Error, args: &[&str]) -> i32 {
+        let kind = error_status(e);
+        let name = if let Error::InvalidInput { name, .. } = e {
+            name
+        } else {
+            &""
+        };
+        kind + args
+            .iter()
+            .position(|a| a == name)
+            .map_or(0, |p| 256 * (i32::try_from(p).unwrap() + 1))
     }
     macro_rules! bits {
         ($a:expr, $b:expr; $($field:ident),*) => {
@@ -668,30 +625,23 @@ mod tests {
                 let mut out = section_to_c(&Rectangle::<$t>::new(1.0, 1.0).unwrap().section().unwrap());
                 // SAFETY: out is a valid writable section.
                 assert_eq!(unsafe { $func($($arg,)* &mut out) }, 0);
-                bits!(out, expected; area, cx, cy, ixx, iyy, ixy, polar, i1, i2, theta, rx, ry, r1, r2, c_left, c_right, c_bottom, c_top, zx_bottom, zx_top, zy_left, zy_right, zpx, zpy);
-                assert_eq!(last(), EMPTY);)*
+                bits!(out, expected; area, cx, cy, ixx, iyy, ixy, polar, i1, i2, theta, rx, ry, r1, r2, c_left, c_right, c_bottom, c_top, zx_bottom, zx_top, zy_left, zy_right, zpx, zpy);)*
                 let marker = section_to_c(&Rectangle::<$t>::new(1.0, 1.0).unwrap().section().unwrap());
                 let mut out = marker;
                 // SAFETY: out is a valid writable section.
-                assert_eq!(unsafe { $rectangle(0.0, 6.0, &mut out) }, 1);
+                assert_eq!(unsafe { $rectangle(0.0, 6.0, &mut out) }, 257);
                 assert_eq!(out, marker);
-                let e = Rectangle::<$t>::new(0.0, 6.0).unwrap_err();
-                assert_eq!(last(), error_record(&e));
-                assert_eq!(last().name, error_record(&Error::InvalidInput { name: "width", reason: "" }).name);
                 // SAFETY: out is a valid writable section.
-                assert_eq!(unsafe { $polygon(2, 1.0, &mut out) }, 1);
-                assert_eq!(last(), error_record(&RegularPolygon::<$t>::new(2, 1.0).unwrap_err()));
+                assert_eq!(unsafe { $rectangle(4.0, 0.0, &mut out) }, 513);
+                assert_eq!(out, marker);
+                // SAFETY: out is a valid writable section.
+                assert_eq!(unsafe { $polygon(2, 1.0, &mut out) }, 257);
                 assert_eq!(out, marker);
                 // SAFETY: null is explicitly accepted and checked before use.
-                assert_eq!(unsafe { $rectangle(0.0, 6.0, core::ptr::null_mut()) }, 5);
-                assert_eq!(last(), null_error("out"));
-                // SAFETY: null is explicitly accepted; last_error must preserve LAST.
-                assert_eq!(unsafe { rm_sections_last_error(core::ptr::null_mut()) }, 5);
-                assert_eq!(last(), null_error("out"));
+                assert_eq!(unsafe { $rectangle(0.0, 6.0, core::ptr::null_mut()) }, 773);
                 // SAFETY: out is a valid writable section.
                 assert_eq!(unsafe { $polygon(6, 1.0, &mut out) }, 0);
                 assert!(out.zpx.is_nan() && out.zpy.is_nan());
-                assert_eq!(last(), EMPTY);
             }
         };
     }
@@ -725,7 +675,7 @@ mod tests {
         rm_sections_z_shape, rm_sections_z_shape_f32 => ZShape::new(6.0, 3.0, 1.0, 0.5)
     }
     #[test]
-    fn range_and_records() {
+    fn range_codes() {
         let mut out = section_to_c(&Rectangle::new(4.0, 6.0).unwrap().section().unwrap());
         let marker = out;
         // SAFETY: out is a valid writable section.
@@ -734,27 +684,7 @@ mod tests {
             4
         );
         assert_eq!(out, marker);
-        let e = RegularPolygon::new(6, 1e-80)
-            .unwrap()
-            .section()
-            .unwrap_err();
-        assert_eq!(last(), error_record(&e));
-        assert_eq!(error_status(&Error::TooFewVertices { count: 2 }), 2);
-        assert_eq!(error_record(&Error::TooFewVertices { count: 2 }).count, 2);
-        assert_eq!(error_record(&Error::ZeroArea).status, 3);
-        let e = error_record(&Error::InvalidInput {
-            name: "abcdefghijklmnopqrstuvwxyz012345",
-            reason: "x",
-        });
-        assert_eq!(e.name[27], 0);
-        assert_eq!(e.reason[0], b'x' as c_char);
-        let mut reason = [0; 80];
-        text(
-            &mut reason,
-            "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
-        );
-        assert_eq!(reason[78], b'x' as c_char);
-        assert_eq!(reason[79], 0);
+        assert_eq!(rm_sections_error_kind(513), 1);
     }
     #[test]
     fn names_version_layouts() {
@@ -766,6 +696,11 @@ mod tests {
             // SAFETY: status_name returns a static zero-terminated string for every status.
             let actual = unsafe { std::ffi::CStr::from_ptr(rm_sections_status_name(status)) };
             assert_eq!(actual.to_bytes(), name.as_bytes());
+            for code in [status, status + 256] {
+                // SAFETY: the returned kind name is a static C string.
+                let actual = unsafe { std::ffi::CStr::from_ptr(rm_sections_error_kind_name(code)) };
+                assert_eq!(actual.to_bytes(), name.as_bytes());
+            }
         }
         assert_eq!(
             &VERSION_BYTES[..VERSION_BYTES.len() - 1],
@@ -773,11 +708,6 @@ mod tests {
         );
         assert_eq!(VERSION_BYTES[VERSION_BYTES.len() - 1], 0);
         assert_eq!(rm_sections_version(), VERSION_BYTES.as_ptr().cast());
-        assert_eq!(size_of::<RmSectionsError>(), 120);
-        assert_eq!(offset_of!(RmSectionsError, count), 0);
-        assert_eq!(offset_of!(RmSectionsError, status), 8);
-        assert_eq!(offset_of!(RmSectionsError, name), 12);
-        assert_eq!(offset_of!(RmSectionsError, reason), 40);
         type D = RmSectionsSection<f64>;
         type F = RmSectionsSection<f32>;
         assert_eq!(size_of::<D>(), 192);
@@ -832,11 +762,9 @@ mod tests {
                     assert_eq!($polygon(vertices.as_ptr().cast(), 4, &mut out), 0);
                     bits!(out, expected; area, cx, cy, ixx, iyy, ixy, polar, i1, i2, theta, rx, ry, r1, r2, c_left, c_right, c_bottom, c_top, zx_bottom, zx_top, zy_left, zy_right, zpx, zpy);
                     assert!(out.zpx.is_nan() && out.zpy.is_nan());
-                    assert_eq!(last(), EMPTY);
                     assert_eq!($plastic(vertices.as_ptr().cast(), 4, &mut plastic), 0);
                     let expected = plastic::polygon_plastic(&vertices).unwrap();
                     bits!(plastic, expected; zpx, zpy, x_pna, y_pna);
-                    assert_eq!(last(), EMPTY);
                     let outer = RmSectionsPart { params: [2.0, 1.0, 0.0, 0.0, 0.0, 0.0], dx: 4.0, ..part };
                     let hole = RmSectionsPart { shape: 1, params: [0.5, 0.0, 0.0, 0.0, 0.0, 0.0], dx: 4.75, dy: 0.25, weight: -1.0, ..part };
                     for parts in [&[part][..], &[outer, hole][..], &[RmSectionsPart { dx: 2.0, dy: -1.0, angle: 0.3, weight: 2.0, ..part }][..]] {
@@ -849,52 +777,37 @@ mod tests {
                         assert_eq!($composite(parts.as_ptr(), parts.len(), &mut out), 0);
                         let expected = section_to_c(&core.section().unwrap());
                         bits!(out, expected; area, cx, cy, ixx, iyy, ixy, polar, i1, i2, theta, rx, ry, r1, r2, c_left, c_right, c_bottom, c_top, zx_bottom, zx_top, zy_left, zy_right, zpx, zpy);
-                        assert_eq!(last(), EMPTY);
                     }
                     out = marker;
-                    for (v, n, code, name) in [
+                    for (v, n, code, _name) in [
                         (vertices, 2, 2, ""),
                         ([[0.0, 0.0], [1.0, 1.0], [2.0, 2.0], [3.0, 3.0]], 3, 3, ""),
-                        ([[<$t>::NAN, 0.0]; 4], 4, 1, "vertices"),
+                        ([[<$t>::NAN, 0.0]; 4], 4, 257, "vertices"),
                     ] {
                         assert_eq!($polygon(v.as_ptr().cast(), n, &mut out), code);
-                        assert_eq!(last().count, if n == 2 { 2 } else { 0 });
-                        let mut expected_name = [0; 28]; text(&mut expected_name, name);
-                        assert_eq!(last().name, expected_name);
                         assert_eq!(out, marker);
                         assert_eq!($plastic(v.as_ptr().cast(), n, &mut plastic), code);
                     }
                     assert_eq!($composite(&part, 0, &mut out), 3);
-                    for (bad, name) in [
-                        (RmSectionsPart { shape: 19, ..part }, "shape"),
+                    for (bad, _name) in [
+                        (RmSectionsPart { shape: 99, ..part }, "shape"),
                         (RmSectionsPart { shape: 8, params: [2.5; 6], ..part }, "sides"),
                         (RmSectionsPart { weight: 0.0, ..part }, "weight"),
                     ] {
-                        assert_eq!($composite(&bad, 1, &mut out), 1);
-                        let mut expected_name = [0; 28]; text(&mut expected_name, name);
-                        assert_eq!(last().name, expected_name);
+                        assert_eq!($composite(&bad, 1, &mut out), 257);
                         assert_eq!(out, marker);
                     }
                     for count in [0, usize::MAX] {
-                        assert_eq!($polygon(core::ptr::null(), count, &mut out), 5);
-                        assert_eq!(last(), null_error("xy"));
-                        assert_eq!($plastic(core::ptr::null(), count, &mut plastic), 5);
-                        assert_eq!(last(), null_error("xy"));
-                        assert_eq!($composite(core::ptr::null(), count, &mut out), 5);
-                        assert_eq!(last(), null_error("parts"));
+                        assert_eq!($polygon(core::ptr::null(), count, &mut out), 261);
+                        assert_eq!($plastic(core::ptr::null(), count, &mut plastic), 261);
+                        assert_eq!($composite(core::ptr::null(), count, &mut out), 261);
                     }
-                    assert_eq!($polygon(core::ptr::null(), usize::MAX, core::ptr::null_mut()), 5);
-                    assert_eq!(last(), null_error("out"));
-                    assert_eq!($plastic(core::ptr::null(), usize::MAX, core::ptr::null_mut()), 5);
-                    assert_eq!(last(), null_error("out"));
-                    assert_eq!($composite(core::ptr::null(), usize::MAX, core::ptr::null_mut()), 5);
-                    assert_eq!(last(), null_error("out"));
-                    assert_eq!($polygon(vertices.as_ptr().cast(), usize::MAX, &mut out), 1);
-                    assert_eq!(last(), error_record(&Error::InvalidInput { name: "xy", reason: "is too long" }));
-                    assert_eq!($plastic(vertices.as_ptr().cast(), usize::MAX, &mut plastic), 1);
-                    assert_eq!(last(), error_record(&Error::InvalidInput { name: "xy", reason: "is too long" }));
-                    assert_eq!($composite(&part, usize::MAX, &mut out), 1);
-                    assert_eq!(last(), error_record(&Error::InvalidInput { name: "parts", reason: "is too long" }));
+                    assert_eq!($polygon(core::ptr::null(), usize::MAX, core::ptr::null_mut()), 773);
+                    assert_eq!($plastic(core::ptr::null(), usize::MAX, core::ptr::null_mut()), 773);
+                    assert_eq!($composite(core::ptr::null(), usize::MAX, core::ptr::null_mut()), 773);
+                    assert_eq!($polygon(vertices.as_ptr().cast(), usize::MAX, &mut out), 257);
+                    assert_eq!($plastic(vertices.as_ptr().cast(), usize::MAX, &mut plastic), 257);
+                    assert_eq!($composite(&part, usize::MAX, &mut out), 257);
                     assert_eq!(out, marker);
                     plastic = plastic_marker;
                     assert_eq!($plastic(vertices.as_ptr().cast(), 2, &mut plastic), 2);
@@ -987,13 +900,10 @@ mod tests {
                     assert_eq!($principal(4.0, 1.0, 0.5, &mut axes), 0);
                     bits!(axes, princ; i1, i2, theta);
                 }
-                assert_eq!(last(), EMPTY);
                 j = marker;
-                let e = torsion::torsion_circle::<$t>(0.0).unwrap_err();
                 // SAFETY: j is a valid writable value.
-                assert_eq!(unsafe { $circle(0.0, &mut j) }, 1);
+                assert_eq!(unsafe { $circle(0.0, &mut j) }, 257);
                 assert_eq!(j.to_bits(), marker.to_bits());
-                assert_eq!(last(), error_record(&e));
                 if size_of::<$t>() == 8 {
                     let tiny: $t = 1e-80;
                     j = marker;
@@ -1002,13 +912,11 @@ mod tests {
                             // SAFETY: j is a valid writable value.
                             assert_eq!(unsafe { $rect(tiny, tiny, &mut j) }, 0);
                             assert_eq!(j.to_bits(), v.to_bits());
-                            assert_eq!(last(), EMPTY);
                         }
                         Err(e) => {
                             // SAFETY: j is a valid writable value.
-                            assert_eq!(unsafe { $rect(tiny, tiny, &mut j) }, error_status(&e));
+                            assert_eq!(unsafe { $rect(tiny, tiny, &mut j) }, test_code(&e, &["width", "height", "out"]));
                             assert_eq!(j.to_bits(), marker.to_bits());
-                            assert_eq!(last(), error_record(&e));
                         }
                     }
                 }
@@ -1018,45 +926,29 @@ mod tests {
                 // SAFETY: null is checked before a read; dummy and bad are aligned; j and axes are writable.
                 unsafe {
                     for count in [0usize, 1] {
-                        assert_eq!($closed(4.0, core::ptr::null(), count, &mut j), 5);
-                        assert_eq!(last(), null_error("segments"));
+                        assert_eq!($closed(4.0, core::ptr::null(), count, &mut j), 517);
                         assert_eq!(j.to_bits(), marker.to_bits());
-                        assert_eq!($open(core::ptr::null(), count, &mut j), 5);
-                        assert_eq!(last(), null_error("segments"));
+                        assert_eq!($open(core::ptr::null(), count, &mut j), 261);
                         assert_eq!(j.to_bits(), marker.to_bits());
                     }
                     let e = torsion::torsion_thin_wall_closed::<$t>(4.0, &[]).unwrap_err();
-                    assert_eq!($closed(4.0, &dummy, 0, &mut j), error_status(&e));
+                    assert_eq!($closed(4.0, &dummy, 0, &mut j), test_code(&e, &["enclosed_area", "segments", "count", "out"]));
                     assert_eq!(j.to_bits(), marker.to_bits());
-                    assert_eq!(last(), error_record(&e));
                     let e = torsion::torsion_thin_wall_open_approx(&bad).unwrap_err();
-                    assert_eq!($open(bad.as_ptr().cast(), 1, &mut j), error_status(&e));
+                    assert_eq!($open(bad.as_ptr().cast(), 1, &mut j), test_code(&e, &["segments", "count", "out"]));
                     assert_eq!(j.to_bits(), marker.to_bits());
-                    assert_eq!(last(), error_record(&e));
-                    assert_eq!($circle(1.0, core::ptr::null_mut()), 5);
-                    assert_eq!(last(), null_error("out"));
-                    assert_eq!($hollow(100.0, 5.0, core::ptr::null_mut()), 5);
-                    assert_eq!(last(), null_error("out"));
-                    assert_eq!($ellipse(4.0, 2.0, core::ptr::null_mut()), 5);
-                    assert_eq!(last(), null_error("out"));
-                    assert_eq!($tri(3.0, core::ptr::null_mut()), 5);
-                    assert_eq!(last(), null_error("out"));
-                    assert_eq!($rect(4.0, 6.0, core::ptr::null_mut()), 5);
-                    assert_eq!(last(), null_error("out"));
-                    assert_eq!($closed(4.0, core::ptr::null(), 1, core::ptr::null_mut()), 5);
-                    assert_eq!(last(), null_error("out"));
-                    assert_eq!($open(core::ptr::null(), 1, core::ptr::null_mut()), 5);
-                    assert_eq!(last(), null_error("out"));
-                    assert_eq!($shift(2.0 / 12.0, 8.0 / 12.0, 0.0, 2.0, 0.0, 3.0, core::ptr::null_mut()), 5);
-                    assert_eq!(last(), null_error("out"));
-                    assert_eq!($rotate(4.0, 1.0, 0.5, 0.3, core::ptr::null_mut()), 5);
-                    assert_eq!(last(), null_error("out"));
-                    assert_eq!($principal(4.0, 1.0, 0.5, core::ptr::null_mut()), 5);
-                    assert_eq!(last(), null_error("out"));
+                    assert_eq!($circle(1.0, core::ptr::null_mut()), 517);
+                    assert_eq!($hollow(100.0, 5.0, core::ptr::null_mut()), 773);
+                    assert_eq!($ellipse(4.0, 2.0, core::ptr::null_mut()), 773);
+                    assert_eq!($tri(3.0, core::ptr::null_mut()), 517);
+                    assert_eq!($rect(4.0, 6.0, core::ptr::null_mut()), 773);
+                    assert_eq!($closed(4.0, core::ptr::null(), 1, core::ptr::null_mut()), 1029);
+                    assert_eq!($open(core::ptr::null(), 1, core::ptr::null_mut()), 773);
+                    assert_eq!($shift(2.0 / 12.0, 8.0 / 12.0, 0.0, 2.0, 0.0, 3.0, core::ptr::null_mut()), 1797);
+                    assert_eq!($rotate(4.0, 1.0, 0.5, 0.3, core::ptr::null_mut()), 1285);
+                    assert_eq!($principal(4.0, 1.0, 0.5, core::ptr::null_mut()), 1029);
                     assert_eq!($principal(4.0, 1.0, 0.5, &mut axes), 0);
                 }
-                assert_eq!(last().status, 0);
-                assert_eq!(last(), EMPTY);
                 let princ = transform::principal::<$t>(Moments { ixx: 4.0, iyy: 1.0, ixy: 0.5 });
                 bits!(axes, princ; i1, i2, theta);
                 assert_eq!(size_of::<RmSectionsMoments<f64>>(), 24);
