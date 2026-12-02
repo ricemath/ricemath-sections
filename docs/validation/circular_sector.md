@@ -58,5 +58,3 @@ Property checks belong to route P and are not additional measured rows.
 | --- | --- | --- | --- | --- |
 | circular_sector | f64 | 24 | 10 | 1.623e-1 |
 | circular_sector | f32 | 24 | 12 | 1.045e-1 |
-
-Annular rows in `tests/data/annular_sector.tsv` are checked separately by `tests/annular_sector.rs` and are not included in this solid-sector measurement table.
