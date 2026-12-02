@@ -9,3 +9,4 @@ Oracle regeneration completed successfully: all 30 rows satisfy independent O/S 
 Workspace tests and generated validation-report comparison pass. No implementation changes were needed after the supplied merge; no fixtures changed. The gate continues through no_std and language bindings.
 No_std host tests, microcontroller build, aarch64 compilation and qemu tests pass. C smoke tests and examples pass. Binding checks continue without changes to gate or protected files.
 Gate stopped at unrelated Go staticcheck: its default cache under the home directory is read-only. Re-running the unchanged gate with XDG_CACHE_HOME in target/; no repository configuration changes.
+Unchanged gate retry with a writable cache passes Rust, fixture, spec and lint checks again. Waiting for downstream checks to complete.
