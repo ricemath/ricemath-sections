@@ -50,7 +50,6 @@ def integrated(p: list[MPFloat]) -> list[MPFloat]:
         for px, py in [(0, 0), (0, 1), (0, 2), (2, 0), (1, 0)]
     ]
     area, first, second_y, second_x, plastic = integrals
-    # Sample both arcs, straight edges and included stationary angles for the box.
     angles = [a * j / 32 for j in range(-32, 33)]
     angles += [v for v in [-mp.pi / 2, 0, mp.pi / 2] if abs(v) <= a]
     points = [(rho * mp.sin(phi), rho * mp.cos(phi)) for rho in [inner, radius] for phi in angles]
