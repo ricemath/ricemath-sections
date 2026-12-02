@@ -1,13 +1,15 @@
 """Generate thin-wall I-shape references, checked by sectorial integration."""
 
 import argparse
+import importlib
 import math
 import platform
 from collections.abc import Callable, Iterator
 from pathlib import Path
 
-import mpmath as mp
-import numpy as np
+# Optional oracle packages, loaded only when regenerating data.
+mp = importlib.import_module("mpmath")
+np = importlib.import_module("numpy")
 
 
 def closed(p: list[mp.mpf]) -> tuple[mp.mpf, mp.mpf]:
@@ -25,39 +27,32 @@ def sectorial(p: list[mp.mpf]) -> tuple[mp.mpf, mp.mpf]:
     # Arbitrary pole and starting coordinate, deliberately off both axes.
     px, py, start = bt / 7, -d / 3, d * bb / 11
 
-    def edge(
-        a: tuple, b: tuple, omega: mp.mpf, thickness: mp.mpf
-    ) -> tuple[Callable, mp.mpf]:
-        dx, dy = b[0] - a[0], b[1] - a[1]
-
-        def coordinate(s: mp.mpf) -> tuple[mp.mpf, mp.mpf]:
-            return a[0] + s * dx, a[1] + s * dy
-
-        def swept(s: mp.mpf) -> mp.mpf:
-            x, y = coordinate(s)
-            return (x - px) * dy - (y - py) * dx
-
-        def sample(s: mp.mpf) -> mp.matrix:
-            x, y = coordinate(s)
-            w = omega + mp.quad(swept, [0, s], method="gauss-legendre")
-            return mp.matrix([1, x, y, w])
-
-        return sample, mp.sqrt(dx * dx + dy * dy) * thickness
-
     web_end = start + mp.quad(lambda _y: -px, [yb, yt], method="gauss-legendre")
-    edges = [edge((0, yb), (sign * bb / 2, yb), start, tb) for sign in (-1, 1)]
-    edges += [edge((0, yb), (0, yt), start, tw)]
-    edges += [edge((0, yt), (sign * bt / 2, yt), web_end, tt) for sign in (-1, 1)]
+    # Each edge stores endpoints, starting sectorial coordinate and thickness.
+    edges = [(0, yb, sign * bb / 2, yb, start, tb) for sign in (-1, 1)]
+    edges += [(0, yb, 0, yt, start, tw)]
+    edges += [(0, yt, sign * bt / 2, yt, web_end, tt) for sign in (-1, 1)]
+
+    def sample(s: mp.mpf, edge: tuple) -> mp.matrix:
+        ax, ay, bx, by, omega, _ = edge
+        dx, dy = bx - ax, by - ay
+        w = omega + mp.quad(
+            lambda u: (ax + u * dx - px) * dy - (ay + u * dy - py) * dx,
+            [0, s],
+            method="gauss-legendre",
+        )
+        return mp.matrix([1, ax + s * dx, ay + s * dy, w])
 
     def integrate(function: Callable) -> mp.mpf:
         return sum(
-            weight
+            mp.hypot(edge[2] - edge[0], edge[3] - edge[1])
+            * edge[5]
             * mp.quad(
-                lambda s, sample=sample: function(sample(s)),
+                lambda s, edge=edge: function(sample(s, edge)),
                 [0, 1],
                 method="gauss-legendre",
             )
-            for sample, weight in edges
+            for edge in edges
         )
 
     gram = mp.matrix(3, 3)
@@ -68,14 +63,11 @@ def sectorial(p: list[mp.mpf]) -> tuple[mp.mpf, mp.mpf]:
             gram[i, j] = integrate(lambda v, i=i, j=j: v[i] * v[j])
     c = mp.lu_solve(gram, rhs)
 
-    def normalized(v: mp.matrix) -> mp.mpf:
-        return v[3] - sum(c[i] * v[i] for i in range(3))
-
     for i in range(3):
-        residual = integrate(lambda v, i=i: normalized(v) * v[i])
+        residual = integrate(lambda v, i=i: (v[3] - mp.fdot(c, v[:3])) * v[i])
         assert abs(residual) < mp.mpf("1e-40")
     assert abs(px + c[2]) < mp.mpf("1e-40")
-    return py - c[1], integrate(lambda v: normalized(v) ** 2)
+    return py - c[1], integrate(lambda v: (v[3] - mp.fdot(c, v[:3])) ** 2)
 
 
 def rows() -> Iterator[str]:
@@ -130,7 +122,6 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--date", required=True)
     args = parser.parse_args()
-    mp.mp.dps = 60
     header = [
         "# generator: tools/oracle/gen_i_warping.py version 1",
         f"# Python {platform.python_version()}; mpmath {mp.__version__}; numpy {np.__version__}",
@@ -140,7 +131,8 @@ def main() -> None:
         "# type case d bt tt bb tb tw y_sc Cw k",
     ]
     output = Path(__file__).resolve().parents[2] / "tests/data/i_warping.tsv"
-    output.write_text("\n".join([*header, *rows()]) + "\n", encoding="utf-8")
+    with mp.workdps(60):
+        output.write_text("\n".join([*header, *rows()]) + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":
