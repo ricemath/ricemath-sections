@@ -1,7 +1,7 @@
 # generator: tools/oracle/gen_z_warping.py 1.0; python 3.14.4; mpmath 1.4.1; numpy 2.5.5; date 2026-12-01; precision 60 digits
 # bounds: |cw-o| <= k eps |o|; |centre-o| <= k eps (bf+d); eps=2^-52 or 2^-23
 # k: smallest power of two >= 4 * largest numpy error / (eps scale), at least 32
-# route S: reversed path, different start and pole; quadrature and orthogonality; agreement with O <= 1e-40 absolute and relative; angle midline intersection has zero Cw
+# route S: reversed path, different start and pole; quadrature and orthogonality; agreement with O <= 1e-40 absolute and relative; angle Cw=0
 # type item case d bf tf tw cx cy cw k; angle inputs: leg_y leg_x t t; cw=-
 f64	z	0	8.0	3.0	0.5	0.25	2.875	4.0	60.82601045307360197368421052631578947368421052631578947	32
 f64	z	1	0.7	0.2	0.001	0.002	0.1990000000000000110814135645398437191033735871315002441	0.34999999999999997779553950749686919152736663818359375	0.0000005350850646453695938752780591759587494329024699805823412	32

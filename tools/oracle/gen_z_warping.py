@@ -105,7 +105,7 @@ def main() -> None:
         "# k: smallest power of two >= 4 * largest numpy error / (eps scale), at least 32",
         (
             "# route S: reversed path, different start and pole; quadrature and orthogonality; "
-            "agreement with O <= 1e-40 absolute and relative; angle midline intersection has zero Cw"
+            "agreement with O <= 1e-40 absolute and relative; angle Cw=0"
         ),
         "# type item case d bf tf tw cx cy cw k; angle inputs: leg_y leg_x t t; cw=-",
     ]
@@ -121,7 +121,8 @@ def main() -> None:
             p = np.array(dimensions, dtype=dtype)
             exact = [mp.mpf(float(v)) for v in p]
             o, s = segment_oracle(exact), quadrature(exact)
-            assert all(abs(a - b) <= mp.mpf("1e-40") * min(1, abs(a)) for a, b in zip(o, s, strict=True))
+            assert all(abs(a - b) <= mp.mpf("1e-40") * min(1, abs(a))
+                       for a, b in zip(o, s, strict=True))
             scales = [exact[0] + exact[1], exact[0] + exact[1], abs(o[2])]
             errors = [abs(mp.mpf(float(v)) - a) / (eps * scale)
                       for v, a, scale in zip(float_values(p), o, scales, strict=True)]
