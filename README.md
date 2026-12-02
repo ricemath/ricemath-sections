@@ -1,5 +1,26 @@
 # ricemath-sections: moment of inertia, section modulus and torsion constant of cross sections in Rust
 
+<!-- factory-progress:start -->
+## Factory progress
+
+Updated: 2026-12-02 16:27:37 UTC
+Development branch: `dev-002`
+Commits main..dev-002: 48
+Commits to the 500 close: 452
+
+| Done | Ready | Blocked | In work |
+| ---: | ---: | ---: | ---: |
+| 60 | 8 | 1 | 0 |
+
+Last 10 merged tasks:
+- None recorded.
+
+In work now:
+- None.
+
+Last cycle close: none recorded.
+<!-- factory-progress:end -->
+
 Compute section properties (area, centroid, second moment of area also called area moment of inertia, principal
 axes, radius of gyration, elastic and plastic section modulus, St. Venant torsion constant J) of beam and shaft
 cross sections, for structural and mechanical engineers and scientists, in `f32` and `f64`, with closed forms,
