@@ -40,11 +40,9 @@ fn x_minus_sin<T: Float>(x: T) -> T {
 /// `zpx` is `None` (no closed form in this crate).
 ///
 /// [`Self::annular`] removes the concentric sector of inner radius `r`.
-/// Factored radial terms avoid subtracting nearly equal powers: `D = (R-r)(R+r)`,
-/// `H = R^2 + R r + r^2`, `A = a D`, `yb = 2 sin(a) H / (3 a (R+r))`,
-/// `ixx_o = D (R^2+r^2) (2a+sin(2a))/8`, `iyy = D (R^2+r^2) g(2a)/8`,
-/// `ixx = ixx_o - A yb^2`, `zpy = 4 (R-r) H sin^2(a/2)/3`.
-/// Its lower bound before translation is `r cos(a)` for `a <= pi/2`, otherwise `R cos(a)`.
+/// Factored radial terms avoid subtracting nearly equal powers; the annular formulas
+/// are in `spec/circular_sector.yaml`. Before translation the lower bound is `r cos(a)`
+/// for `a <= pi/2`, otherwise `R cos(a)`; `cy = yb - y_min`.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct CircularSector<T> {
     radius: T,
