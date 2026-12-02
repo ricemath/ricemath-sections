@@ -3,7 +3,7 @@
 //! A sector is symmetric about the vertical line through its centre. A semicircle is that
 //! sector with half angle `pi/2`, flat side down. Source: textbook closed forms of
 //! mechanics of materials (`read: none`); the fixtures check them against mpmath (route O)
-//! and against the boundary integrals of Green's theorem (route S).
+//! and against boundary integrals (solid) or polar double integrals (annular), route S.
 
 use crate::float::Float;
 use crate::input::{Error, check_length};
@@ -29,7 +29,7 @@ fn x_minus_sin<T: Float>(x: T) -> T {
 /// A circular sector of radius `radius` and half angle `half_angle` (radians), symmetric
 /// about the vertical line through its centre, the arc opening upward.
 ///
-/// The lower-left corner of the bounding box is the origin. The centre lies on the bottom
+/// The lower-left corner of the bounding box is the origin. For a solid sector the centre lies on the bottom
 /// edge when the half angle is at most `pi/2`, and above that edge when the half angle is
 /// larger (the bottom is then below the centre, before the move to the origin). The half
 /// width is the radius when the half angle is at least `pi/2`, otherwise `R sin(half_angle)`.
@@ -189,7 +189,8 @@ impl<T: Float> CircularSector<T> {
 
 impl<T: Float> Shape<T> for CircularSector<T> {
     /// Area `a R^2`, centroidal `ixx` and `iyy` as in the spec, `zpy = 4 R^3 sin^2(a/2) / 3`,
-    /// `zpx` none. The order of operations is that of `circular_sector` in the oracle.
+    /// `zpx` none. Annular sectors use the factored radial differences documented above.
+    /// The solid order of operations is that of `circular_sector` in the oracle.
     fn section(&self) -> Result<Section<T>, Error> {
         let (r, a) = (self.radius, self.half_angle);
         let two = T::TWO;
