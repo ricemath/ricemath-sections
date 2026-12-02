@@ -37,19 +37,17 @@ def closed(p: list[MPFloat]) -> list[MPFloat]:
 def integrated(p: list[MPFloat]) -> list[MPFloat]:
     """Route S: integrate 1, y, y squared, x squared and absolute x in polar coordinates."""
     radius, inner, a = p
-    integrals = []
-    for power_x, power_y in [(0, 0), (0, 1), (0, 2), (2, 0), (1, 0)]:
-        integrals.append(
+    integrals = [
             mp.quad(
-                lambda phi, px=power_x, py=power_y: mp.quad(
+                lambda phi, px=px, py=py: mp.quad(
                     lambda rho: abs(rho * mp.sin(phi)) ** px * (rho * mp.cos(phi)) ** py * rho,
                     [inner, radius],
                     method="gauss-legendre",
                 ),
                 [-a, 0, a],
                 method="gauss-legendre",
-            )
-        )
+        for px, py in [(0, 0), (0, 1), (0, 2), (2, 0), (1, 0)]
+    ]
     area, first, second_y, second_x, plastic = integrals
     # Sample both arcs, straight edges and included stationary angles for the box.
     angles = [a * j / 32 for j in range(-32, 33)]
