@@ -41,7 +41,7 @@ def sectorial(edges):
     c, xs, ys = mp.lu_solve(gram, rhs)
     cw = integrate(lambda x, y, w: (w - c - xs*y + ys*x)**2)
     for f in basis:
-        assert abs(integrate(lambda x, y, w: (w - c - xs*y + ys*x)*f(x, y))) < mp.mpf('1e-40')
+        assert abs(integrate(lambda x, y, w: (w - c - xs*y + ys*x)*f(x, y))) < mp.mpf("1e-40")
     return xs, ys, cw
 
 
@@ -54,55 +54,55 @@ def independent(d, bf, tf, tw):
         start += mp.quad(lambda u: (a[0]+u*(b[0]-a[0]))*(b[1]-a[1])
                          - (a[1]+u*(b[1]-a[1]))*(b[0]-a[0]), [0, 1])
     xs, ys, cw = sectorial(edges)
-    assert abs(ys - d/2) < mp.mpf('1e-40')
+    assert abs(ys - d/2) < mp.mpf("1e-40")
     junction = (bf/2, d-tf/2)
     tx, ty, tcw = sectorial([(junction, tip, t, mp.mpf(0)) for tip, t in
                             [((mp.mpf(0), d-tf/2), tf), ((bf, d-tf/2), tf),
                              ((bf/2, mp.mpf(0)), tw)]])
-    assert abs(tx - bf/2) < mp.mpf('1e-40') and abs(tcw) < mp.mpf('1e-40')
+    assert abs(tx - bf/2) < mp.mpf("1e-40") and abs(tcw) < mp.mpf("1e-40")
     return xs, cw, ty
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--date', required=True, type=datetime.date.fromisoformat)
+    parser.add_argument("--date", required=True, type=datetime.date.fromisoformat)
     args = parser.parse_args()
     mp.mp.dps = 60
     cases = [
-        ('thin', (10, 4, .01, .01)), ('stocky', (10, 4, 1, .5)),
-        ('wide', (4, 20, .1, .2)), ('narrow', (20, 1, .05, .05)),
-        ('unequal_walls', (10, 4, .01, .3)), ('thick_flange', (10, 4, .8, .01)),
-        ('small', (.01, .004, .0001, .0002)), ('large', (1000, 400, 2, 3)),
-        ('fractional', (3.7, 2.1, .13, .17)), ('near_half_depth', (2, 3, .99, .2)),
-        ('near_full_web', (5, 1, .1, .99)), ('very_thin', (10, 4, .00001, .00002)),
-        ('deep', (100, 2, .1, .05)), ('flat', (1, 10, .02, .01)),
-        ('binary', (8, 4, .125, .25)),
+        ("thin", (10, 4, .01, .01)), ("stocky", (10, 4, 1, .5)),
+        ("wide", (4, 20, .1, .2)), ("narrow", (20, 1, .05, .05)),
+        ("unequal_walls", (10, 4, .01, .3)), ("thick_flange", (10, 4, .8, .01)),
+        ("small", (.01, .004, .0001, .0002)), ("large", (1000, 400, 2, 3)),
+        ("fractional", (3.7, 2.1, .13, .17)), ("near_half_depth", (2, 3, .99, .2)),
+        ("near_full_web", (5, 1, .1, .99)), ("very_thin", (10, 4, .00001, .00002)),
+        ("deep", (100, 2, .1, .05)), ("flat", (1, 10, .02, .01)),
+        ("binary", (8, 4, .125, .25)),
     ]
-    lines = [f'# generator: tools/oracle/gen_channel_warping.py v1; Python {platform.python_version()}; '
-             f'mpmath {mp.__version__}; numpy {np.__version__}; date {args.date}; precision 60 digits',
-             '# O: closed forms; S: sectorial midline quadrature, normal to 1,x,y; agreement < 1e-40',
-             '# k: power of two >= 32 and >= 4 times numpy error/(eps*scale)',
-             '# bounds: k eps scale; scale = bf+abs(x_sc), abs(Cw), d for x_sc, Cw, y_sc',
-             '# type case d bf tf tw x_sc Cw y_sc k']
+    lines = [f"# generator: tools/oracle/gen_channel_warping.py v1; Python {platform.python_version()}; "
+             f"mpmath {mp.__version__}; numpy {np.__version__}; date {args.date}; precision 60 digits",
+             "# O: closed forms; S: sectorial midline quadrature, normal to 1,x,y; agreement < 1e-40",
+             "# k: power of two >= 32 and >= 4 times numpy error/(eps*scale)",
+             "# bounds: k eps scale; scale = bf+abs(x_sc), abs(Cw), d for x_sc, Cw, y_sc",
+             "# type case d bf tf tw x_sc Cw y_sc k"]
     for dtype in (np.float64, np.float32):
         for name, dims in cases:
             rounded = [dtype(x) for x in dims]
             p = [mp.mpf(float(x)) for x in rounded]
             oracle = closed(*p)
             check = independent(*p)
-            assert all(abs(a-b) < mp.mpf('1e-40') for a, b in zip(oracle, check, strict=True)), name
+            assert all(abs(a-b) < mp.mpf("1e-40") for a, b in zip(oracle, check, strict=True)), name
             scales = [p[1]+abs(oracle[0]), abs(oracle[1]), p[0]]
             errors = [abs(mp.mpf(float(a))-b)/(mp.mpf(float(np.finfo(dtype).eps))*s)
                       for a, b, s in zip(closed(*rounded), oracle, scales, strict=True)]
             k = 32
             while k < 4*max(errors):
                 k *= 2
-            fields = [dtype.__name__.replace('float', 'f'), name]
+            fields = [dtype.__name__.replace("float", "f"), name]
             fields += [mp.nstr(x, 50) for x in (*p, *oracle)] + [str(k)]
-            lines.append('\t'.join(fields))
-    Path('tests/data').mkdir(exist_ok=True)
-    Path('tests/data/channel_warping.tsv').write_text('\n'.join(lines)+'\n', encoding='utf-8')
+            lines.append("\t".join(fields))
+    Path("tests/data").mkdir(exist_ok=True)
+    Path("tests/data/channel_warping.tsv").write_text("\n".join(lines)+"\n", encoding="utf-8")
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     main()
