@@ -8,3 +8,4 @@ The gate has passed workspace and no_std tests, specification/page/report checks
 Cross-platform builds passed; the existing AArch64 suite is still executing under QEMU with no failures reported. Waiting for the gate to finish.
 The gate passed QEMU, C and WebAssembly checks, then staticcheck failed writing its default read-only cache. Rerunning the gate with writable XDG and golangci-lint cache directories under target/; no source changes needed.
 The rerun has again passed native tests and entered QEMU; writable cache environment overrides are in place for the later Go lint steps.
+Finished: focused fillet tests, Ruff, Refurb and identical oracle regeneration passed; the complete gate passed with writable cache overrides and ended with GATE GREEN. Both post-check findings are resolved; no work remains.
