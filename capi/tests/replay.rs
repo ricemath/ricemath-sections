@@ -176,44 +176,32 @@ mod tests {
             Error::OutOfRange { .. } => (4, ""),
             _ => (7, ""),
         };
-        let args: &[&str] = match item {
-            "rectangle" | "ellipse" | "torsion_ellipse" | "torsion_rectangle" => {
-                &["width", "height", "out"]
+        let args = match item {
+            "rectangle" | "ellipse" | "torsion_ellipse" | "torsion_rectangle" => "width height out",
+            "circle" | "semicircle" | "torsion_circle" => "diameter out",
+            "hollow_circle" | "torsion_hollow_circle" => "diameter thickness out",
+            "hollow_rectangle" => "width height thickness out",
+            "hollow_ellipse" => "width height inner_width inner_height out",
+            "triangle" => "base height apex_offset out",
+            "trapezoid" => "bottom_width top_width height out",
+            "regular_polygon" => "sides circumradius out",
+            "circular_sector" | "circular_segment" => "radius half_angle out",
+            "i_shape" => {
+                "depth top_width top_thickness bottom_width bottom_thickness web_thickness out"
             }
-            "circle" | "semicircle" | "torsion_circle" => &["diameter", "out"],
-            "hollow_circle" | "torsion_hollow_circle" => &["diameter", "thickness", "out"],
-            "hollow_rectangle" => &["width", "height", "thickness", "out"],
-            "hollow_ellipse" => &["width", "height", "inner_width", "inner_height", "out"],
-            "triangle" => &["base", "height", "apex_offset", "out"],
-            "trapezoid" => &["bottom_width", "top_width", "height", "out"],
-            "regular_polygon" => &["sides", "circumradius", "out"],
-            "circular_sector" | "circular_segment" => &["radius", "half_angle", "out"],
-            "i_shape" => &[
-                "depth",
-                "top_width",
-                "top_thickness",
-                "bottom_width",
-                "bottom_thickness",
-                "web_thickness",
-                "out",
-            ],
-            "i_shape_symmetric" | "channel" | "tee" | "z_shape" => &[
-                "depth",
-                "flange_width",
-                "flange_thickness",
-                "web_thickness",
-                "out",
-            ],
-            "angle" => &["leg_x", "leg_y", "thickness", "out"],
-            "angle_equal" => &["leg", "thickness", "out"],
-            "polygon" | "polygon_plastic" => &["xy", "count", "out"],
-            "composite" => &["parts", "count", "out"],
-            "torsion_equilateral_triangle" => &["side", "out"],
-            "torsion_thin_wall_closed" => &["enclosed_area", "segments", "count", "out"],
-            "torsion_thin_wall_open_approx" => &["segments", "count", "out"],
-            "shift" => &["ixx", "iyy", "ixy", "area", "dx", "dy", "out"],
-            "rotate" => &["ixx", "iyy", "ixy", "angle", "out"],
-            "principal" => &["ixx", "iyy", "ixy", "out"],
+            "i_shape_symmetric" | "channel" | "tee" | "z_shape" => {
+                "depth flange_width flange_thickness web_thickness out"
+            }
+            "angle" => "leg_x leg_y thickness out",
+            "angle_equal" => "leg thickness out",
+            "polygon" | "polygon_plastic" => "xy count out",
+            "composite" => "parts count out",
+            "torsion_equilateral_triangle" => "side out",
+            "torsion_thin_wall_closed" => "enclosed_area segments count out",
+            "torsion_thin_wall_open_approx" => "segments count out",
+            "shift" => "ixx iyy ixy area dx dy out",
+            "rotate" => "ixx iyy ixy angle out",
+            "principal" => "ixx iyy ixy out",
             _ => panic!("missing argument list for {item}"),
         };
         let name = match (item, name) {
@@ -222,8 +210,8 @@ mod tests {
             _ => name,
         };
         kind + args
-            .iter()
-            .position(|a| *a == name)
+            .split_whitespace()
+            .position(|a| a == name)
             .map_or(0, |p| 256 * (i32::try_from(p).unwrap() + 1))
     }
 
