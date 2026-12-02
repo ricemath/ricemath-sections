@@ -24,7 +24,8 @@ def forms(p: list[Scalar], pi: Scalar) -> list[Scalar]:
     s1 = t * (ro * ro + ro * ri + ri * ri) / n(3)
     s2 = pi * t * (ro + ri) * (ro * ro + ri * ri) / n(16)
 
-    def axis(dim: Scalar, d: Scalar, other: Scalar) -> tuple[Scalar, Scalar]:
+    inertias, plastics = [], []
+    for dim, d, other in ((h, dy, dx), (b, dx, dy)):
         wall = n(4) * other * t
         offset = (dim - t) / n(2)
         inertia = (
@@ -33,11 +34,9 @@ def forms(p: list[Scalar], pi: Scalar) -> list[Scalar]:
             + n(4) * (a * d * d + n(2) * d * s1 + s2)
         )
         plastic = wall * offset + n(2) * t * d * d + n(4) * (a * d + s1)
-        return inertia, plastic
-
-    ix, zx = axis(h, dy, dx)
-    iy, zy = axis(b, dx, dy)
-    return [n(4) * t * (dx + dy) + n(4) * a, ix, iy, zx, zy]
+        inertias.append(inertia)
+        plastics.append(plastic)
+    return [n(4) * t * (dx + dy) + n(4) * a, *inertias, *plastics]
 
 
 def boundary(p: list[Scalar]) -> list[Scalar]:
