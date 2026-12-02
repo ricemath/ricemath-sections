@@ -12,7 +12,7 @@ mp = importlib.import_module("mpmath")
 np = importlib.import_module("numpy")
 
 
-def closed(p: list[mp.mpf]) -> tuple[mp.mpf, mp.mpf]:
+def closed(p: list) -> tuple:
     """Evaluate route O from the specified flange formulas."""
     d, bt, tt, bb, tb, _ = p
     h = d - tt / 2 - tb / 2
@@ -20,7 +20,7 @@ def closed(p: list[mp.mpf]) -> tuple[mp.mpf, mp.mpf]:
     return tb / 2 + h * i1 / (i1 + i2), h**2 * i1 * i2 / (i1 + i2)
 
 
-def sectorial(p: list[mp.mpf]) -> tuple[mp.mpf, mp.mpf]:
+def sectorial(p: list) -> tuple:
     """Integrate the branched midline and remove constant and linear modes."""
     d, bt, tt, bb, tb, tw = p
     yb, yt = tb / 2, d - tt / 2
@@ -33,7 +33,7 @@ def sectorial(p: list[mp.mpf]) -> tuple[mp.mpf, mp.mpf]:
     edges += [(0, yb, 0, yt, start, tw)]
     edges += [(0, yt, sign * bt / 2, yt, web_end, tt) for sign in (-1, 1)]
 
-    def sample(s: mp.mpf, edge: tuple) -> mp.matrix:
+    def sample(s, edge: tuple):
         ax, ay, bx, by, omega, _ = edge
         dx, dy = bx - ax, by - ay
         w = omega + mp.quad(
@@ -43,7 +43,7 @@ def sectorial(p: list[mp.mpf]) -> tuple[mp.mpf, mp.mpf]:
         )
         return mp.matrix([1, ax + s * dx, ay + s * dy, w])
 
-    def integrate(function: Callable) -> mp.mpf:
+    def integrate(function: Callable):
         return sum(
             mp.hypot(edge[2] - edge[0], edge[3] - edge[1])
             * edge[5]
