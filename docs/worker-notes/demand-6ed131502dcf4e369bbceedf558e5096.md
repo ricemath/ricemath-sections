@@ -3,3 +3,5 @@ Verify the independent oracle, typed fixtures, and property tests.
 Mirror the spec in the allowed validation document; keep edits scoped.
 Run focused Rust tests and the unchanged project gate.
 Merged code already contains both methods, oracle generator and typed replay tests; validation document is stale.
+Focused typed replay and property tests pass (2 tests, 30 oracle rows). Updated only the allowed validation page to mirror the spec. Oracle regeneration and Ruff verification started.
+Ruff passes for the new generator. The unchanged gate passes fixture integrity, spec coverage, rustdoc sections and formatting; remaining gate checks are running.
