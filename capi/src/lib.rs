@@ -758,7 +758,7 @@ mod tests {
                     for (v, n, code, _name) in [
                         (vertices, 2, 2, ""),
                         ([[0.0, 0.0], [1.0, 1.0], [2.0, 2.0], [3.0, 3.0]], 3, 3, ""),
-                        ([[<$t>::NAN, 0.0]; 4], 4, 1, "vertices"),
+                        ([[<$t>::NAN, 0.0]; 4], 4, 257, "vertices"),
                     ] {
                         assert_eq!($polygon(v.as_ptr().cast(), n, &mut out), code);
                         assert_eq!(out, marker);
