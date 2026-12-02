@@ -24,12 +24,14 @@ def test_pipe() -> None:
 
 @pytest.mark.parametrize("value", [0.0, -1.0, float("nan"), float("inf")])
 def test_invalid(value: float) -> None:
-    """Given bad dimensions, the first parameter and C reason survive."""
+    """Given bad dimensions, the kind and first parameter survive."""
     with pytest.raises(sections.InvalidInputError) as caught:
         sections.rectangle(value, -6.0)
     error = caught.value
+    if hasattr(error, "reason") or hasattr(error, "count"):
+        pytest.fail("Removed diagnostic attributes are present")
     if (error.status, error.name) != (1, "width") or str(error) != (
-        "invalid_input: width must be finite and greater than 0"
+        "invalid_input: width"
     ):
         pytest.fail(str(error))
 
