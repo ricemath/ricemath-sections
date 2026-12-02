@@ -2,8 +2,8 @@
 //!
 //! The bounding box is `[0, max(top_width, bottom_width)] x [0, depth]`.
 //! Both flanges and the web share its vertical centreline. Properties are sums of
-//! three rectangles about the centroid; plastic moduli use their exact equal-area
-//! lines. Source: textbook closed forms (`read: none`); see `spec/i_shape.yaml`.
+//! three rectangles and, when present, four fillets about the centroid. Plastic
+//! moduli use exact equal-area lines. Source: textbook closed forms (`read: none`); see `spec/i_shape.yaml`.
 
 use crate::float::Float;
 use crate::input::{Error, check_length, check_less, check_wall};
@@ -13,7 +13,8 @@ use crate::section::{Local, Section, Shape, finish};
 /// An I shape with two centred flanges and a web, with optional symmetric root fillets.
 ///
 /// The origin is the lower-left corner of the bounding box. Section properties
-/// sum the bottom flange, web and top flange as disjoint rectangles.
+/// sum the bottom flange, web and top flange as disjoint rectangles, plus
+/// four root fillets when constructed with [`Self::symmetric_filleted`].
 ///
 /// ```
 /// use ricemath_sections::i_shape::IShape;
@@ -480,7 +481,8 @@ impl<T: Float> IShape<T> {
 
 impl<T: Float> Shape<T> for IShape<T> {
     /// Sums the bottom flange, web and top flange about their common centroid.
-    /// Both plastic moduli use exact equal-area lines of these rectangles.
+    /// Adds four root fillets when present. Both plastic moduli use exact
+    /// equal-area axes; symmetry fixes these axes for filleted shapes.
     ///
     /// # Errors
     ///
