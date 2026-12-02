@@ -38,9 +38,17 @@ fn x_minus_sin<T: Float>(x: T) -> T {
 /// `2 R sin(a) / (3 a)` above the centre, `ixx = R^4/8 (2 a + sin(2 a)) - A yb^2`,
 /// `iyy = R^4/8 (2 a - sin(2 a))` (the series for `2 a < 1`), `zpy = 4 R^3 sin^2(a/2) / 3`.
 /// `zpx` is `None` (no closed form in this crate).
+///
+/// [`Self::annular`] removes the concentric sector of inner radius `r`.
+/// Factored radial terms avoid subtracting nearly equal powers: `D = (R-r)(R+r)`,
+/// `H = R^2 + R r + r^2`, `A = a D`, `yb = 2 sin(a) H / (3 a (R+r))`,
+/// `ixx_o = D (R^2+r^2) (2a+sin(2a))/8`, `iyy = D (R^2+r^2) g(2a)/8`,
+/// `ixx = ixx_o - A yb^2`, `zpy = 4 (R-r) H sin^2(a/2)/3`.
+/// Its lower bound before translation is `r cos(a)` for `a <= pi/2`, otherwise `R cos(a)`.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct CircularSector<T> {
     radius: T,
+    inner_radius: T,
     half_angle: T,
 }
 
@@ -74,13 +82,66 @@ impl<T: Float> CircularSector<T> {
     pub fn new(radius: T, half_angle: T) -> Result<Self, Error> {
         check_length("radius", radius)?;
         if half_angle.is_finite() && half_angle > T::ZERO && half_angle <= T::PI {
-            Ok(Self { radius, half_angle })
+            Ok(Self { radius, inner_radius: T::ZERO, half_angle })
         } else {
             Err(Error::InvalidInput {
                 name: "half_angle",
                 reason: "must be finite, greater than 0 and at most pi",
             })
         }
+    }
+
+    /// A sector of a ring with checked outer and inner radii.
+    ///
+    /// # Usage
+    /// Use for a curved plate, or a half tube when `half_angle = pi/2`.
+    /// Radii use one length unit; the half angle is in radians in `(0, pi]`.
+    /// The origin is the lower-left bounding-box corner; `zpx` is `None`.
+    ///
+    /// # Errors
+    /// Checks `radius` and `half_angle` as in [`Self::new`] first, then returns
+    /// [`Error::InvalidInput`] with name `"inner_radius"` unless it is finite,
+    /// greater than zero and less than `radius`.
+    ///
+    /// # Examples
+    /// ```
+    /// use ricemath_sections::{circular::CircularSector, Shape};
+    /// let shape = CircularSector::annular(2.0_f64, 1.0, core::f64::consts::FRAC_PI_2)?;
+    /// assert!((shape.section()?.area - 1.5 * core::f64::consts::PI).abs() < 1e-14);
+    /// # Ok::<(), ricemath_sections::Error>(())
+    /// ```
+    ///
+    /// # See also
+    /// [`Self::new`] (solid sector), [`Self::inner_radius`] (checked inner radius).
+    pub fn annular(radius: T, inner_radius: T, half_angle: T) -> Result<Self, Error> {
+        let mut sector = Self::new(radius, half_angle)?;
+        check_length("inner_radius", inner_radius)?;
+        if inner_radius >= radius {
+            return Err(Error::InvalidInput {
+                name: "inner_radius",
+                reason: "must be less than radius",
+            });
+        }
+        sector.inner_radius = inner_radius;
+        Ok(sector)
+    }
+
+    /// The inner radius; zero for a solid sector.
+    ///
+    /// # Usage
+    /// Read back the checked inner radius in the input length unit.
+    ///
+    /// # Examples
+    /// ```
+    /// use ricemath_sections::circular::CircularSector;
+    /// assert_eq!(CircularSector::annular(2.0_f64, 1.0, 1.0)?.inner_radius(), 1.0);
+    /// # Ok::<(), ricemath_sections::Error>(())
+    /// ```
+    ///
+    /// # See also
+    /// [`Self::annular`] (ring sector), [`Self::radius`] (outer radius).
+    pub fn inner_radius(&self) -> T {
+        self.inner_radius
     }
 
     /// The radius.
@@ -130,6 +191,29 @@ impl<T: Float> Shape<T> for CircularSector<T> {
         let two = T::TWO;
         let three = T::from_f64(3.0);
         let eight = T::from_f64(8.0);
+        if self.inner_radius > T::ZERO {
+            let inner = self.inner_radius;
+            let diff = r - inner;
+            let sum = r + inner;
+            let squares = r * r + inner * inner;
+            let radial = r * r + r * inner + inner * inner;
+            let area = a * diff * sum;
+            let yb = two * a.sin() * radial / (three * a * sum);
+            let fourth = diff * sum * squares / eight;
+            let ixx = fourth * (two * a + (two * a).sin()) - area * yb * yb;
+            let iyy = fourth * x_minus_sin(two * a);
+            let half_pi = T::PI / two;
+            let xw = if a >= half_pi { r } else { r * a.sin() };
+            let y_min = if a <= half_pi { inner * a.cos() } else { r * a.cos() };
+            let sh = (a / two).sin();
+            return finish(Local {
+                ox: T::ZERO, oy: T::ZERO, area, cx: xw, cy: yb - y_min,
+                ixx, iyy, ixy: T::ZERO,
+                x_min: T::ZERO, x_max: two * xw,
+                y_min: T::ZERO, y_max: r - y_min,
+                zpx: None, zpy: Some(two * two * diff * radial * sh * sh / three),
+            });
+        }
         let area = a * r * r;
         let q = two * r * r * r * a.sin() / three;
         let yb = q / area;
