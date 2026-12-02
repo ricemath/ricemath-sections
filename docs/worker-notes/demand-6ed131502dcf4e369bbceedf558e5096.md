@@ -6,3 +6,4 @@ Merged code already contains both methods, oracle generator and typed replay tes
 Focused typed replay and property tests pass (2 tests, 30 oracle rows). Updated only the allowed validation page to mirror the spec. Oracle regeneration and Ruff verification started.
 Ruff passes for the new generator. The unchanged gate passes fixture integrity, spec coverage, rustdoc sections and formatting; remaining gate checks are running.
 Oracle regeneration completed successfully: all 30 rows satisfy independent O/S agreement at 60 digits, and generated data is unchanged.
+Workspace tests and generated validation-report comparison pass. No implementation changes were needed after the supplied merge; no fixtures changed. The gate continues through no_std and language bindings.
