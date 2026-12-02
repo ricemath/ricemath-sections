@@ -2,7 +2,7 @@
  * Status: 0 ok, 1 invalid_input, 2 too_few_vertices, 3 zero_area,
  * 4 out_of_range, 5 null_pointer, 6 panic, 7 unknown_error.
  * A calculation returning status 0 writes *out; another status leaves it unchanged.
- * A null input or output pointer returns 5, even when count is zero.
+ * A null input or output pointer returns an encoded kind 5, even when count is zero.
  * Non-null pointers must be aligned and valid for the call. Outputs must be
  * writable, disjoint from input arrays, and have no concurrent access.
  * xy and segments hold count pairs (2 * count values); parts holds count structs.
@@ -10,12 +10,17 @@
  * zpx and zpy are NaN where the crate has no closed form.
  * Use one length unit: area is unit^2, moduli unit^3, moments and torsion unit^4.
  * Angles are in radians. This interface provides geometry only.
- * rm_sections_last_error copies the calling thread's last calculation record
- * without changing it; no error state is shared between threads. Success clears
- * the record. Invalid input fills name and reason, too few vertices fills count,
- * and out of range fills name. Other fields are zero. Text is zero-terminated,
- * truncated to 27 bytes for name and 79 bytes for reason.
- * Status-name and version queries do not change the error record.
+ * A code is 0 for success, otherwise kind + 256 * (position + 1).
+ * Position is zero-based among ALL C arguments, including output pointers.
+ * No applicable argument gives the kind alone; out_of_range always does so.
+ * Null pointers give kind 5 with their argument position; panic gives 6.
+ * Constructor and scalar torsion names follow their C argument order.
+ * Polygon vertices aliases xy; composite item fields alias parts.
+ * Other unmatched names have no position. Too few vertices and zero area
+ * have no position. f32 functions use the same argument positions.
+ * Decode kind with rm_sections_error_kind(code) (code & 255), kind name with
+ * rm_sections_error_kind_name(code), and position with (code >> 8) - 1.
+ * There is no stored error state; a code can be decoded on any thread.
  * Returned strings are static and must not be freed.
  */
 #ifndef RICEMATH_SECTIONS_H
@@ -56,7 +61,6 @@ extern "C" {
 #define RM_SECTIONS_SHAPE_ANGLE_EQUAL 17
 #define RM_SECTIONS_SHAPE_Z_SHAPE 18
 
-typedef struct rm_sections_error { uint64_t count; int32_t status; char name[28]; char reason[80]; } rm_sections_error;
 typedef struct rm_sections_section {
     double area, cx, cy, ixx, iyy, ixy, polar, i1, i2, theta, rx, ry, r1, r2;
     double c_left, c_right, c_bottom, c_top, zx_bottom, zx_top, zy_left, zy_right, zpx, zpy;
@@ -148,7 +152,8 @@ int32_t rm_sections_shift_f32(float ixx, float iyy, float ixy, float area, float
 int32_t rm_sections_rotate_f32(float ixx, float iyy, float ixy, float angle, rm_sections_moments_f32 *out);
 int32_t rm_sections_principal_f32(float ixx, float iyy, float ixy, struct rm_sections_principal_f32 *out);
 /* Status and version. */
-int32_t rm_sections_last_error(rm_sections_error *out);
+int32_t rm_sections_error_kind(int32_t code);
+const char *rm_sections_error_kind_name(int32_t code);
 const char *rm_sections_status_name(int32_t status);
 const char *rm_sections_version(void);
 

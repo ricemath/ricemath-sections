@@ -6,7 +6,7 @@
 
 static void check(int32_t status) {
     if (status != RM_SECTIONS_OK) {
-        printf("error: %s\n", rm_sections_status_name(status));
+        printf("error: %s\n", rm_sections_error_kind_name(status));
         exit(EXIT_FAILURE);
     }
 }
@@ -20,7 +20,9 @@ int main(void) {
     rm_sections_section s;
     rm_sections_section_f32 f;
     struct rm_sections_principal p;
-    rm_sections_error e;
+    const char *arguments[] = {"width", "height", "out"};
+    int32_t position;
+    const char *name = "";
     double j;
     int32_t status;
 
@@ -42,7 +44,10 @@ int main(void) {
     check(rm_sections_principal(4, 1, 0.5, &p));
     printf("principal: i1=%.17g i2=%.17g theta=%.17g\n", p.i1, p.i2, p.theta);
     status = rm_sections_rectangle(0, 6, &s);
-    check(rm_sections_last_error(&e));
-    printf("bad rectangle: status=%d %s name=%s reason=%s\n", (int)status, rm_sections_status_name(status), e.name, e.reason);
+    position = (status >> 8) - 1;
+    if (position >= 0 && (size_t)position < sizeof arguments / sizeof arguments[0]) {
+        name = arguments[position];
+    }
+    printf("bad rectangle: status=%d %s name=%s\n", (int)rm_sections_error_kind(status), rm_sections_error_kind_name(status), name);
     return 0;
 }

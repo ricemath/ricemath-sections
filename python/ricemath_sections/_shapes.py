@@ -71,7 +71,10 @@ def constructor(name: str, parameters: str, suffix: str) -> Callable[..., Sectio
     def shape(*args: float, **kwargs: float) -> Section:
         bound = signature.bind(*args, **kwargs)
         output = STRUCTS["section" + suffix]()
-        check(getattr(LIB, "rm_sections_" + name + suffix)(*bound.args, ct.byref(output)))
+        check(
+            getattr(LIB, "rm_sections_" + name + suffix)(*bound.args, ct.byref(output)),
+            [*parameters.split(), "out"],
+        )
         values = [getattr(output, field) for field in FIELDS]
         return Section(*(None if math.isnan(value) else value for value in values))
 
