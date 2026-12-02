@@ -3,3 +3,4 @@ Read the repository plan and provenance before changing the oracle.
 Reduce generator function count and remove its duplicate declaration, then verify focused tests and the project gate.
 Focused f32/f64 tests pass. Consolidated the boundary integrator; ruff required explicit loop parameters, now supplied with functools.partial.
 Ruff passes with one parameterized boundary integrand and four generator functions (two fewer). Regeneration and the full gate are running.
+Pyright reports zero errors and warnings. The 60-digit O/S oracle regenerated successfully with no data changes; AST count confirms four generator functions.
