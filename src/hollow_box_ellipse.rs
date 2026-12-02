@@ -1,6 +1,6 @@
 //! The hollow rectangle, the solid ellipse and the hollow ellipse.
 //!
-//! `HollowRectangle` is four rectangles summed as positive parts (design point S8). `Ellipse`
+//! `HollowRectangle` sums straight walls and optional quarter annuli as positive parts. `Ellipse`
 //! and `HollowEllipse` use the closed forms of their specs. The hollow ellipse uses the factored
 //! differences `da = a - ai` and `db = b - bi` (design point S7). Source: textbook closed forms
 //! (`read: none`).
@@ -26,7 +26,7 @@ macro_rules! dims {
     };
 }
 
-/// A hollow rectangle with one wall thickness and sharp corners.
+/// A hollow rectangle with one wall thickness and sharp or rounded corners.
 ///
 /// Bounding box `[0, width] x [0, height]`; the hole is `[t, b - t] x [t, h - t]`. The
 /// section is the sum of four rectangles, in order: the bottom wall `(0, 0, b, t)`, the top
@@ -37,6 +37,7 @@ pub struct HollowRectangle<T> {
     width: T,
     height: T,
     thickness: T,
+    outer_radius: T,
 }
 
 impl<T: Float> HollowRectangle<T> {
@@ -81,7 +82,36 @@ impl<T: Float> HollowRectangle<T> {
             width,
             height,
             thickness,
+            outer_radius: T::ZERO,
         })
+    }
+
+    /// A hollow rectangle with concentric rounded corners and uniform walls.
+    ///
+    /// # Usage
+    /// Give outer dimensions and radius in one length unit. The inner radius is
+    /// `outer_radius - thickness`; both straight wall lengths must be positive.
+    /// # Errors
+    /// The checks of [`Self::new`] run first. [`Error::InvalidInput`] names
+    /// `"outer_radius"` if it is not finite, not greater than the thickness, or
+    /// not less than half of both outer dimensions.
+    /// # Examples
+    /// ```
+    /// use ricemath_sections::hollow_box_ellipse::HollowRectangle;
+    /// let tube = HollowRectangle::rounded(8.0_f64, 6.0, 0.5, 1.0)?;
+    /// assert_eq!(tube.outer_radius(), 1.0);
+    /// # Ok::<(), ricemath_sections::Error>(())
+    /// ```
+    /// # See also
+    /// [`Self::new`] constructs sharp corners; [`Shape::section`] evaluates geometry.
+    pub fn rounded(width: T, height: T, thickness: T, outer_radius: T) -> Result<Self, Error> {
+        let mut tube = Self::new(width, height, thickness)?;
+        check_length("outer_radius", outer_radius)?;
+        check_less("outer_radius", thickness, outer_radius)?;
+        check_wall("outer_radius", outer_radius, width)?;
+        check_wall("outer_radius", outer_radius, height)?;
+        tube.outer_radius = outer_radius;
+        Ok(tube)
     }
 
     dims!(
@@ -97,6 +127,13 @@ assert_eq!(shape.width(), 4.0);
 let shape = ricemath_sections::HollowRectangle::new(4.0_f64, 3.0, 0.5).expect(\"valid dimensions\");
 assert_eq!(shape.height(), 3.0);
 ```",
+        outer_radius: "The outer corner radius, or zero for sharp corners.
+# Examples
+```
+let tube = ricemath_sections::hollow_box_ellipse::HollowRectangle::rounded(8.0_f64, 6.0, 0.5, 1.0)?;
+assert_eq!(tube.outer_radius(), 1.0);
+# Ok::<(), ricemath_sections::Error>(())
+```",
         thickness: "The wall thickness.
 # Examples
 ```
@@ -107,10 +144,40 @@ assert_eq!(shape.thickness(), 0.5);
 }
 
 impl<T: Float> Shape<T> for HollowRectangle<T> {
-    /// The four walls as positive parts about the centroid, including `zpx` and `zpy`.
+    /// Straight walls and optional quarter annuli about the centroid, including plastic moduli.
     /// [`Error::OutOfRange`] when a result is not finite or a positive result is too small.
     fn section(&self) -> Result<Section<T>, Error> {
         let (b, h, t) = (self.width, self.height, self.thickness);
+        if self.outer_radius > T::ZERO {
+            let ro = self.outer_radius;
+            let ri = ro - t;
+            let four = T::from_f64(4.0);
+            let three = T::from_f64(3.0);
+            let a = T::PI * t * (ro + ri) / four;
+            let s1 = t * (ro * ro + ro * ri + ri * ri) / three;
+            let s2 = T::PI * t * (ro + ri) * (ro * ro + ri * ri) / T::from_f64(16.0);
+            let dx = b / T::TWO - ro;
+            let dy = h / T::TWO - ro;
+            let moments = |dim: T, d: T, other: T| {
+                let wall_a = four * other * t;
+                let offset = (dim - t) / T::TWO;
+                let i = wall_a * (offset * offset + t * t / T::from_f64(12.0))
+                    + four / three * t * d * d * d
+                    + four * (a * d * d + T::TWO * d * s1 + s2);
+                let z = wall_a * offset + T::TWO * t * d * d + four * (a * d + s1);
+                (i, z)
+            };
+            let (ixx, zpx) = moments(h, dy, dx);
+            let (iyy, zpy) = moments(b, dx, dy);
+            return finish(Local {
+                ox: T::ZERO, oy: T::ZERO,
+                area: four * t * (dx + dy) + four * a,
+                cx: b / T::TWO, cy: h / T::TWO,
+                ixx, iyy, ixy: T::ZERO,
+                x_min: T::ZERO, x_max: b, y_min: T::ZERO, y_max: h,
+                zpx: Some(zpx), zpy: Some(zpy),
+            });
+        }
         let inner_h = h - T::TWO * t;
         let r = |x, y, w, h| Rect { x, y, w, h };
         let rects = [
