@@ -80,6 +80,104 @@ fn error_code(kind: i32, name: &str, args: &[&str]) -> i32 {
         .and_then(|p| i32::try_from(p).ok());
     kind + position.map_or(0, |p| 256 * (p + 1))
 }
+/// Caller-owned error details shared by the f64 and f32 interfaces.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct RmSectionsErrorDetail {
+    /// Encoded error kind and C argument position.
+    pub code: i32,
+    /// Valid numeric fields, selected by `RM_SECTIONS_DETAIL_*` bits.
+    pub set: u32,
+    /// Expected count; zero unless its bit is set.
+    pub expected: u64,
+    /// Observed count; zero unless its bit is set.
+    pub found: u64,
+    /// Item index; zero unless its bit is set.
+    pub index: u64,
+    /// Expected numeric value; zero unless its bit is set.
+    pub expected_value: f64,
+    /// Observed numeric value; zero unless its bit is set.
+    pub found_value: f64,
+    /// Core field name as zero-terminated UTF-8; empty means none.
+    pub field: [c_char; 32],
+    /// Core reason as zero-terminated UTF-8; empty means none.
+    pub reason: [c_char; 128],
+}
+/// The expected count is present.
+pub const RM_SECTIONS_DETAIL_EXPECTED: u32 = 1;
+/// The observed count is present.
+pub const RM_SECTIONS_DETAIL_FOUND: u32 = 2;
+/// The item index is present.
+pub const RM_SECTIONS_DETAIL_INDEX: u32 = 4;
+/// The expected numeric value is present.
+pub const RM_SECTIONS_DETAIL_EXPECTED_VALUE: u32 = 8;
+/// The observed numeric value is present.
+pub const RM_SECTIONS_DETAIL_FOUND_VALUE: u32 = 16;
+
+/// Compact core fault, converted to caller-owned details when needed.
+#[derive(Clone, Copy, Debug)]
+pub struct Fault {
+    code: i32,
+    field: &'static str,
+    reason: &'static str,
+    found: Option<u64>,
+}
+/// Maps a core error using the C argument list, retaining the original field name.
+pub fn fault_of(e: &Error, inputs: &[&str]) -> Fault {
+    let (kind, name) = core_error(e);
+    let mut fault = Fault {
+        code: error_code(kind, name, inputs),
+        field: "",
+        reason: "",
+        found: None,
+    };
+    match e {
+        Error::InvalidInput { name, reason } => {
+            fault.field = name;
+            fault.reason = reason;
+        }
+        Error::TooFewVertices { count } => fault.found = u64::try_from(*count).ok(),
+        Error::OutOfRange { name } => fault.field = name,
+        _ => {}
+    }
+    fault
+}
+impl Fault {
+    /// Produces zero-filled details with only the available numeric fields marked.
+    pub fn detail(&self) -> RmSectionsErrorDetail {
+        let mut detail = RmSectionsErrorDetail {
+            code: self.code,
+            set: 0,
+            expected: 0,
+            found: 0,
+            index: 0,
+            expected_value: 0.0,
+            found_value: 0.0,
+            field: [0; 32],
+            reason: [0; 128],
+        };
+        if let Some(found) = self.found {
+            detail.found = found;
+            detail.set |= RM_SECTIONS_DETAIL_FOUND;
+        }
+        copy_text(&mut detail.field, self.field);
+        copy_text(&mut detail.reason, self.reason);
+        detail
+    }
+}
+fn copy_text(destination: &mut [c_char], text: &str) {
+    destination.fill(0);
+    let capacity = destination.len().saturating_sub(1);
+    let end = text
+        .char_indices()
+        .map(|(i, c)| i + c.len_utf8())
+        .take_while(|end| *end <= capacity)
+        .last()
+        .unwrap_or(0);
+    for (slot, byte) in destination.iter_mut().zip(text.bytes().take(end)) {
+        *slot = c_char::from_ne_bytes([byte]);
+    }
+}
 macro_rules! section {
     ($($field:ident),*) => {
         /// C section in core field order. `zpx` and `zpy` are NaN for `None`;
@@ -614,18 +712,34 @@ mod tests {
         assert_eq!(offset_of!(D, field), 48);
         assert_eq!(offset_of!(D, reason), 80);
         assert!(size_of::<Fault>() < 128);
-        assert_eq!([RM_SECTIONS_DETAIL_EXPECTED, RM_SECTIONS_DETAIL_FOUND,
-            RM_SECTIONS_DETAIL_INDEX, RM_SECTIONS_DETAIL_EXPECTED_VALUE,
-            RM_SECTIONS_DETAIL_FOUND_VALUE], [1, 2, 4, 8, 16]);
+        assert_eq!(
+            [
+                RM_SECTIONS_DETAIL_EXPECTED,
+                RM_SECTIONS_DETAIL_FOUND,
+                RM_SECTIONS_DETAIL_INDEX,
+                RM_SECTIONS_DETAIL_EXPECTED_VALUE,
+                RM_SECTIONS_DETAIL_FOUND_VALUE
+            ],
+            [1, 2, 4, 8, 16]
+        );
     }
     fn check_text(actual: &[c_char], expected: &str) {
         let bytes: Vec<u8> = actual.iter().map(|c| c.to_ne_bytes()[0]).collect();
         let end = bytes.iter().position(|b| *b == 0).unwrap();
-        assert_eq!(core::str::from_utf8(bytes.get(..end).unwrap()), Ok(expected));
+        assert_eq!(
+            core::str::from_utf8(bytes.get(..end).unwrap()),
+            Ok(expected)
+        );
         assert!(bytes.iter().skip(end).all(|b| *b == 0));
     }
-    fn check_detail(e: &Error, args: &[&str], code: i32, field: &str, reason: &str,
-        found: Option<u64>) {
+    fn check_detail(
+        e: &Error,
+        args: &[&str],
+        code: i32,
+        field: &str,
+        reason: &str,
+        found: Option<u64>,
+    ) {
         let d = fault_of(e, args).detail();
         assert_eq!(d.code, code);
         let (kind, name) = core_error(e);
@@ -633,7 +747,10 @@ mod tests {
         assert_eq!(d.set, if found.is_some() { 2 } else { 0 });
         assert_eq!(d.found, found.unwrap_or(0));
         assert_eq!((d.expected, d.index), (0, 0));
-        assert_eq!((d.expected_value.to_bits(), d.found_value.to_bits()), (0, 0));
+        assert_eq!(
+            (d.expected_value.to_bits(), d.found_value.to_bits()),
+            (0, 0)
+        );
         check_text(&d.field, field);
         check_text(&d.reason, reason);
     }
@@ -642,29 +759,84 @@ mod tests {
         let rectangle = &["width", "height", "out"];
         let polygon = &["xy", "count", "out"];
         let composite = &["parts", "count", "out"];
-        check_detail(&Rectangle::<f64>::new(0.0, 6.0).unwrap_err(), rectangle,
-            257, "width", "must be finite and greater than 0", None);
+        check_detail(
+            &Rectangle::<f64>::new(0.0, 6.0).unwrap_err(),
+            rectangle,
+            257,
+            "width",
+            "must be finite and greater than 0",
+            None,
+        );
         let vertices = [[f64::NAN, 0.0], [1.0, 0.0], [0.0, 1.0]];
-        check_detail(&polygon::polygon(&vertices).unwrap_err(), polygon,
-            257, "vertices", "must be finite", None);
-        check_detail(&Error::InvalidInput { name: "dx", reason: "must be finite" },
-            composite, 257, "dx", "must be finite", None);
-        check_detail(&shape_section(99, &[0.0_f64; 6]).unwrap_err(), composite,
-            257, "shape", "is not a shape number", None);
-        check_detail(&Rectangle::<f64>::new(0.0, 6.0).unwrap_err(), composite,
-            257, "width", "must be finite and greater than 0", None);
+        check_detail(
+            &polygon::polygon(&vertices).unwrap_err(),
+            polygon,
+            257,
+            "vertices",
+            "must be finite",
+            None,
+        );
+        check_detail(
+            &Error::InvalidInput {
+                name: "dx",
+                reason: "must be finite",
+            },
+            composite,
+            257,
+            "dx",
+            "must be finite",
+            None,
+        );
+        check_detail(
+            &shape_section(99, &[0.0_f64; 6]).unwrap_err(),
+            composite,
+            257,
+            "shape",
+            "is not a shape number",
+            None,
+        );
+        check_detail(
+            &Rectangle::<f64>::new(0.0, 6.0).unwrap_err(),
+            composite,
+            257,
+            "width",
+            "must be finite and greater than 0",
+            None,
+        );
         for count in [0, 2] {
-            check_detail(&Error::TooFewVertices { count }, polygon,
-                2, "", "", Some(u64::try_from(count).unwrap()));
+            check_detail(
+                &Error::TooFewVertices { count },
+                polygon,
+                2,
+                "",
+                "",
+                Some(u64::try_from(count).unwrap()),
+            );
         }
-        check_detail(&Error::OutOfRange { name: "ixx" }, rectangle, 4, "ixx", "", None);
+        check_detail(
+            &Error::OutOfRange { name: "ixx" },
+            rectangle,
+            4,
+            "ixx",
+            "",
+            None,
+        );
         check_detail(&Error::ZeroArea, polygon, 3, "", "", None);
     }
     #[test]
     fn error_detail_text_boundaries() {
-        for text in ["a".repeat(31), "a".repeat(32), "a".repeat(40),
-            format!("{}é", "a".repeat(30))] {
-            let d = Fault { code: 1, field: "", reason: "", found: None };
+        for text in [
+            "a".repeat(31),
+            "a".repeat(32),
+            "a".repeat(40),
+            format!("{}é", "a".repeat(30)),
+        ] {
+            let d = Fault {
+                code: 1,
+                field: "",
+                reason: "",
+                found: None,
+            };
             let mut detail = d.detail();
             copy_text(&mut detail.field, &text);
             let count = if text.is_char_boundary(31) { 31 } else { 30 };
@@ -672,12 +844,24 @@ mod tests {
         }
         for length in [127, 128, 140] {
             let text = "b".repeat(length);
-            let mut detail = Fault { code: 1, field: "", reason: "", found: None }.detail();
+            let mut detail = Fault {
+                code: 1,
+                field: "",
+                reason: "",
+                found: None,
+            }
+            .detail();
             copy_text(&mut detail.reason, &text);
             check_text(&detail.reason, text.get(..127).unwrap());
         }
         let text = format!("{}é", "b".repeat(126));
-        let mut detail = Fault { code: 1, field: "", reason: "", found: None }.detail();
+        let mut detail = Fault {
+            code: 1,
+            field: "",
+            reason: "",
+            found: None,
+        }
+        .detail();
         copy_text(&mut detail.reason, &text);
         check_text(&detail.reason, text.get(..126).unwrap());
     }
