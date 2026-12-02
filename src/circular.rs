@@ -82,7 +82,11 @@ impl<T: Float> CircularSector<T> {
     pub fn new(radius: T, half_angle: T) -> Result<Self, Error> {
         check_length("radius", radius)?;
         if half_angle.is_finite() && half_angle > T::ZERO && half_angle <= T::PI {
-            Ok(Self { radius, inner_radius: T::ZERO, half_angle })
+            Ok(Self {
+                radius,
+                inner_radius: T::ZERO,
+                half_angle,
+            })
         } else {
             Err(Error::InvalidInput {
                 name: "half_angle",
@@ -204,14 +208,27 @@ impl<T: Float> Shape<T> for CircularSector<T> {
             let iyy = fourth * x_minus_sin(two * a);
             let half_pi = T::PI / two;
             let xw = if a >= half_pi { r } else { r * a.sin() };
-            let y_min = if a <= half_pi { inner * a.cos() } else { r * a.cos() };
+            let y_min = if a <= half_pi {
+                inner * a.cos()
+            } else {
+                r * a.cos()
+            };
             let sh = (a / two).sin();
             return finish(Local {
-                ox: T::ZERO, oy: T::ZERO, area, cx: xw, cy: yb - y_min,
-                ixx, iyy, ixy: T::ZERO,
-                x_min: T::ZERO, x_max: two * xw,
-                y_min: T::ZERO, y_max: r - y_min,
-                zpx: None, zpy: Some(two * two * diff * radial * sh * sh / three),
+                ox: T::ZERO,
+                oy: T::ZERO,
+                area,
+                cx: xw,
+                cy: yb - y_min,
+                ixx,
+                iyy,
+                ixy: T::ZERO,
+                x_min: T::ZERO,
+                x_max: two * xw,
+                y_min: T::ZERO,
+                y_max: r - y_min,
+                zpx: None,
+                zpy: Some(two * two * diff * radial * sh * sh / three),
             });
         }
         let area = a * r * r;
