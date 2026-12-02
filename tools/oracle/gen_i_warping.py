@@ -3,13 +3,14 @@
 import argparse
 import math
 import platform
+from collections.abc import Callable, Iterator
 from pathlib import Path
 
 import mpmath as mp
 import numpy as np
 
 
-def closed(p):
+def closed(p: list[mp.mpf]) -> tuple[mp.mpf, mp.mpf]:
     """Evaluate route O from the specified flange formulas."""
     d, bt, tt, bb, tb, _ = p
     h = d - tt / 2 - tb / 2
@@ -17,58 +18,60 @@ def closed(p):
     return tb / 2 + h * i1 / (i1 + i2), h**2 * i1 * i2 / (i1 + i2)
 
 
-def sectorial(p):
+def sectorial(p: list[mp.mpf]) -> tuple[mp.mpf, mp.mpf]:
     """Integrate the branched midline and remove constant and linear modes."""
     d, bt, tt, bb, tb, tw = p
     yb, yt = tb / 2, d - tt / 2
     # Arbitrary pole and starting coordinate, deliberately off both axes.
     px, py, start = bt / 7, -d / 3, d * bb / 11
 
-    def edge(a, b, omega, thickness):
+    def edge(a: tuple, b: tuple, omega: mp.mpf,
+             thickness: mp.mpf) -> tuple[Callable, mp.mpf]:
         dx, dy = b[0] - a[0], b[1] - a[1]
 
-        def coordinate(s):
+        def coordinate(s: mp.mpf) -> tuple[mp.mpf, mp.mpf]:
             return a[0] + s * dx, a[1] + s * dy
 
-        def swept(s):
+        def swept(s: mp.mpf) -> mp.mpf:
             x, y = coordinate(s)
             return (x - px) * dy - (y - py) * dx
 
-        def sample(s):
+        def sample(s: mp.mpf) -> mp.matrix:
             x, y = coordinate(s)
-            w = omega + mp.quad(swept, [0, s])
+            w = omega + mp.quad(swept, [0, s], method="gauss-legendre")
             return mp.matrix([1, x, y, w])
 
         return sample, mp.sqrt(dx * dx + dy * dy) * thickness
 
-    web_end = start + mp.quad(lambda y: -px, [yb, yt])
+    web_end = start + mp.quad(lambda _y: -px, [yb, yt], method="gauss-legendre")
     edges = [edge((0, yb), (sign * bb / 2, yb), start, tb) for sign in (-1, 1)]
     edges += [edge((0, yb), (0, yt), start, tw)]
     edges += [edge((0, yt), (sign * bt / 2, yt), web_end, tt) for sign in (-1, 1)]
 
-    def integrate(function):
-        return sum(weight * mp.quad(lambda s: function(sample(s)), [0, 1])
+    def integrate(function: Callable) -> mp.mpf:
+        return sum(weight * mp.quad(lambda s, sample=sample: function(sample(s)),
+                                    [0, 1], method="gauss-legendre")
                    for sample, weight in edges)
 
     gram = mp.matrix(3, 3)
     rhs = mp.matrix(3, 1)
     for i in range(3):
-        rhs[i] = integrate(lambda v: v[i] * v[3])
+        rhs[i] = integrate(lambda v, i=i: v[i] * v[3])
         for j in range(3):
-            gram[i, j] = integrate(lambda v: v[i] * v[j])
+            gram[i, j] = integrate(lambda v, i=i, j=j: v[i] * v[j])
     c = mp.lu_solve(gram, rhs)
 
-    def normalized(v):
+    def normalized(v: mp.matrix) -> mp.mpf:
         return v[3] - sum(c[i] * v[i] for i in range(3))
 
     for i in range(3):
-        residual = integrate(lambda v: normalized(v) * v[i])
+        residual = integrate(lambda v, i=i: normalized(v) * v[i])
         assert abs(residual) < mp.mpf("1e-40")
     assert abs(px + c[2]) < mp.mpf("1e-40")
     return py - c[1], integrate(lambda v: normalized(v)**2)
 
 
-def rows():
+def rows() -> Iterator[str]:
     """Cover symmetry, unequal flanges, thickness and dimensional scales."""
     cases = [
         (10, 6, 1, 6, 1, .5), (10, 6, 1, 4, .5, .5),
@@ -104,7 +107,7 @@ def rows():
             yield "\t".join(fields)
 
 
-def main():
+def main() -> None:
     """Write reproducible data with explicit versions and tolerance rules."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--date", required=True)
