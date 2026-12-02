@@ -6,7 +6,6 @@
 #![expect(
     clippy::float_cmp,
     clippy::cast_possible_truncation,
-    clippy::cast_possible_wrap,
     clippy::cast_sign_loss,
     clippy::indexing_slicing,
     clippy::missing_errors_doc,
@@ -31,12 +30,28 @@ use ricemath_sections::{
     hollow_box_ellipse, i_shape, plastic, polygon, segment, straight, torsion, transform,
 };
 use ricemath_sections_capi::{
-    RmSectionsError, error_record, rm_sections_status_name, rm_sections_version, section_to_c,
+    error_status, rm_sections_status_name, rm_sections_version, section_to_c,
 };
 use std::cell::RefCell;
 
 /// Status when the argument list does not match the function.
 pub const RM_SECTIONS_WASM_BAD_CALL: i32 = 100;
+
+/// Error details for the calling thread. Start with all fields zero, then set `status`.
+/// `InvalidInput` fills `name` and `reason`; `TooFewVertices` fills `count`;
+/// `OutOfRange` fills `name`. Texts are cut at 27 or 79 bytes, then a zero byte.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct RmSectionsError {
+    /// Vertex count for `TooFewVertices`.
+    pub count: u64,
+    /// Status code.
+    pub status: i32,
+    /// Zero-terminated input or result name.
+    pub name: [c_char; 28],
+    /// Zero-terminated explanation.
+    pub reason: [c_char; 80],
+}
 
 const MAX_VALUES: usize = 16_777_216;
 const ARITY: [usize; 19] = [2, 1, 2, 3, 2, 4, 3, 3, 2, 2, 2, 1, 6, 4, 4, 4, 3, 2, 4];
@@ -46,6 +61,31 @@ const EMPTY: RmSectionsError = RmSectionsError {
     name: [0; 28],
     reason: [0; 80],
 };
+
+fn text<const N: usize>(out: &mut [c_char; N], value: &str) {
+    for (dst, src) in out[..N - 1].iter_mut().zip(value.bytes()) {
+        *dst = c_char::from_ne_bytes([src]);
+    }
+}
+
+/// Converts a core error to the C record without changing the calling-thread record.
+#[must_use]
+pub fn error_record(e: &Error) -> RmSectionsError {
+    let mut r = RmSectionsError {
+        status: error_status(e),
+        ..EMPTY
+    };
+    match e {
+        Error::InvalidInput { name, reason } => {
+            text(&mut r.name, name);
+            text(&mut r.reason, reason);
+        }
+        Error::TooFewVertices { count } => r.count = *count as u64,
+        Error::OutOfRange { name } => text(&mut r.name, name),
+        _ => {}
+    }
+    r
+}
 
 /// Names of function numbers 0 to 31, in call order.
 pub const FUNCTION_NAMES: [&CStr; 32] = [
@@ -355,7 +395,7 @@ fn bad_call_record(text: &str) -> RmSectionsError {
         ..EMPTY
     };
     for (dst, src) in error.reason[..79].iter_mut().zip(text.bytes()) {
-        *dst = src as c_char;
+        *dst = c_char::from_ne_bytes([src]);
     }
     error
 }
@@ -470,6 +510,81 @@ pub extern "C" fn rm_sections_wasm_version() -> u32 {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn error_record_type_is_owned_by_wasm() {
+        assert!(core::any::type_name::<RmSectionsError>().starts_with("ricemath_sections_wasm::"));
+    }
+
+    #[test]
+    fn error_record_layout() {
+        use core::mem::{offset_of, size_of};
+        assert_eq!(size_of::<RmSectionsError>(), 120);
+        assert_eq!(offset_of!(RmSectionsError, count), 0);
+        assert_eq!(offset_of!(RmSectionsError, status), 8);
+        assert_eq!(offset_of!(RmSectionsError, name), 12);
+        assert_eq!(offset_of!(RmSectionsError, reason), 40);
+    }
+
+    #[test]
+    fn error_record_text_is_cut_by_bytes_and_zero_terminated() {
+        let name = "abcdefghijklmnopqrstuvwxyzéextra";
+        let reason =
+            "01234567890123456789012345678901234567890123456789012345678901234567890123456789";
+        let record = error_record(&Error::InvalidInput { name, reason });
+        let expected_name = b"abcdefghijklmnopqrstuvwxyz\xc3\0".map(|b| c_char::from_ne_bytes([b]));
+        assert_eq!(record.name, expected_name);
+        assert_eq!(
+            record.reason,
+            b"0123456789012345678901234567890123456789012345678901234567890123456789012345678\0"
+                .map(|b| c_char::from_ne_bytes([b]))
+        );
+        assert_eq!(
+            error_record(&Error::OutOfRange { name }).name,
+            expected_name
+        );
+    }
+
+    #[test]
+    fn error_record_fields() {
+        assert_eq!(
+            error_record(&Error::InvalidInput { name: "width", reason: "must be positive" }),
+            RmSectionsError {
+                count: 0,
+                status: 1,
+                name: b"width\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0".map(|b| c_char::from_ne_bytes([b])),
+                reason: b"must be positive\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0".map(|b| c_char::from_ne_bytes([b])),
+            }
+        );
+        assert_eq!(
+            error_record(&Error::TooFewVertices { count: 2 }),
+            RmSectionsError {
+                count: 2,
+                status: 2,
+                name: [0; 28],
+                reason: [0; 80],
+            }
+        );
+        assert_eq!(
+            error_record(&Error::ZeroArea),
+            RmSectionsError {
+                count: 0,
+                status: 3,
+                name: [0; 28],
+                reason: [0; 80],
+            }
+        );
+        assert_eq!(
+            error_record(&Error::OutOfRange { name: "ixx" }),
+            RmSectionsError {
+                count: 0,
+                status: 4,
+                name: b"ixx\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0"
+                    .map(|b| c_char::from_ne_bytes([b])),
+                reason: [0; 80],
+            }
+        );
+    }
 
     trait Widen: Float {
         fn widen(self) -> f64;
