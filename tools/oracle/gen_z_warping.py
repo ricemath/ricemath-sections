@@ -16,10 +16,8 @@ def segment_oracle(p: list[mp.mpf]) -> list[mp.mpf]:
     segments = [(tf * b, mp.mpf(0), w), (tw * h, w, w), (tf * b, w, mp.mpf(0))]
     area = sum(a for a, _, _ in segments)
     mean = sum(a * (u + v) / 2 for a, u, v in segments) / area
-    cw = sum(
-        a * ((u - mean) ** 2 + (u - mean) * (v - mean) + (v - mean) ** 2) / 3
-        for a, u, v in segments
-    )
+    cw = sum(a * ((u - mean) ** 2 + (u - mean) * (v - mean) + (v - mean) ** 2) / 3
+             for a, u, v in segments)
     return [b, d / 2, cw]
 
 
@@ -87,8 +85,7 @@ def float_values(p: np.ndarray) -> list:
     area, w = two * flange + web, b * (h / two)
     a, c = -w * ((flange + web) / area), w * (flange / area)
     cw = two * (flange * ((a * a + a * c + c * c) / three)) + web * (
-        (c * c + c * c + c * c) / three
-    )
+        (c * c + c * c + c * c) / three)
     return [b, d / two, cw]
 
 
@@ -108,24 +105,15 @@ def main() -> None:
         "# k: smallest power of two >= 4 * largest numpy error / (eps scale), at least 32",
         (
             "# route S: reversed path, different start and pole; quadrature and orthogonality; "
-            "agreement with O <= 1e-40 relative; angle midline intersection has zero Cw"
+            "agreement with O <= 1e-40 absolute and relative; angle midline intersection has zero Cw"
         ),
         "# type item case d bf tf tw cx cy cw k; angle inputs: leg_y leg_x t t; cw=-",
     ]
-    cases = [
-        (8, 3, 0.5, 0.25),
-        (0.7, 0.2, 0.001, 0.002),
-        (2, 4, 0.99, 3.9),
-        (100, 0.01, 0.0001, 0.00001),
-        (0.01, 100, 0.0001, 0.00001),
-        (10, 2, 1e-6, 0.1),
-        (10, 2, 0.1, 1e-6),
-        (1, 1, 0.499, 0.999),
-        (1e-4, 3e-5, 1e-6, 2e-6),
-        (1e4, 3e3, 1e2, 2e2),
-        (3, 7, 0.03, 0.02),
-        (7, 3, 0.02, 0.03),
-    ]
+    cases = [(8, 3, 0.5, 0.25), (0.7, 0.2, 0.001, 0.002), (2, 4, 0.99, 3.9),
+             (100, 0.01, 0.0001, 0.00001), (0.01, 100, 0.0001, 0.00001),
+             (10, 2, 1e-6, 0.1), (10, 2, 0.1, 1e-6), (1, 1, 0.499, 0.999),
+             (1e-4, 3e-5, 1e-6, 2e-6), (1e4, 3e3, 1e2, 2e2),
+             (3, 7, 0.03, 0.02), (7, 3, 0.02, 0.03)]
     rows = []
     for dtype in [np.float64, np.float32]:
         eps = mp.mpf(float(np.finfo(dtype).eps))
@@ -133,45 +121,23 @@ def main() -> None:
             p = np.array(dimensions, dtype=dtype)
             exact = [mp.mpf(float(v)) for v in p]
             o, s = segment_oracle(exact), quadrature(exact)
-            assert all(abs(a - b) <= mp.mpf("1e-40") * abs(a) for a, b in zip(o, s, strict=True))
+            assert all(abs(a - b) <= mp.mpf("1e-40") * min(1, abs(a)) for a, b in zip(o, s, strict=True))
             scales = [exact[0] + exact[1], exact[0] + exact[1], abs(o[2])]
-            errors = [
-                abs(mp.mpf(float(v)) - a) / (eps * scale)
-                for v, a, scale in zip(float_values(p), o, scales, strict=True)
-            ]
+            errors = [abs(mp.mpf(float(v)) - a) / (eps * scale)
+                      for v, a, scale in zip(float_values(p), o, scales, strict=True)]
             k = 32
             while k < 4 * max(errors):
                 k *= 2
             assert k * eps <= mp.mpf(2) ** -4
-            values = [
-                dtype.__name__.replace("float", "f"),
-                "z",
-                str(case),
-                *[repr(float(v)) for v in p],
-                *[mp.nstr(v, 55) for v in o],
-                str(k),
-            ]
+            values = [dtype.__name__.replace("float", "f"), "z", str(case),
+                      *[repr(float(v)) for v in p], *[mp.nstr(v, 55) for v in o], str(k)]
             rows.append("\t".join(values))
         for case, dims in enumerate([(5, 3, 0.4), (3, 3, 0.001), (2, 8, 1.9)]):
             d, bf, t = [float(dtype(v)) for v in dims]
             centre = mp.mpf(t) / 2
-            rows.append(
-                "\t".join(
-                    [
-                        dtype.__name__.replace("float", "f"),
-                        "angle",
-                        str(case),
-                        repr(d),
-                        repr(bf),
-                        repr(t),
-                        repr(t),
-                        mp.nstr(centre, 55),
-                        mp.nstr(centre, 55),
-                        "-",
-                        "32",
-                    ]
-                )
-            )
+            rows.append("\t".join([dtype.__name__.replace("float", "f"), "angle", str(case),
+                                   repr(d), repr(bf), repr(t), repr(t),
+                                   mp.nstr(centre, 55), mp.nstr(centre, 55), "-", "32"]))
     path = Path(__file__).resolve().parents[2] / "tests/data/z_warping.tsv"
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text("\n".join([*header, *rows, ""]), encoding="utf-8")
