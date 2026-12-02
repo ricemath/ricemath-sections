@@ -1,4 +1,4 @@
-//! C interface for section properties, with status codes and a calling-thread error record.
+//! C interface for section properties with stateless error codes.
 #![expect(
     clippy::float_cmp,
     clippy::cast_possible_truncation,
@@ -32,7 +32,6 @@
 
 use core::ffi::c_char;
 use ricemath_sections::*;
-use std::cell::Cell;
 /// Status: ok.
 pub const RM_SECTIONS_OK: i32 = 0;
 /// Status: invalid input.
@@ -49,28 +48,6 @@ pub const RM_SECTIONS_NULL_POINTER: i32 = 5;
 pub const RM_SECTIONS_PANIC: i32 = 6;
 /// Status: unknown error.
 pub const RM_SECTIONS_UNKNOWN_ERROR: i32 = 7;
-/// Error details for the calling thread. Start with all fields zero, then set `status`.
-/// `InvalidInput` fills `name` and `reason`; `TooFewVertices` fills `count`;
-/// `OutOfRange` fills `name`. Texts are cut at 27 or 79 bytes, then a zero byte.
-#[repr(C)]
-#[derive(Clone, Copy, Debug, PartialEq)]
-pub struct RmSectionsError {
-    /// Vertex count for `TooFewVertices`.
-    pub count: u64,
-    /// Status code.
-    pub status: i32,
-    /// Zero-terminated input or result name.
-    pub name: [c_char; 28],
-    /// Zero-terminated explanation.
-    pub reason: [c_char; 80],
-}
-const EMPTY: RmSectionsError = RmSectionsError {
-    count: 0,
-    status: 0,
-    name: [0; 28],
-    reason: [0; 80],
-};
-std::thread_local! { static LAST: Cell<RmSectionsError> = const { Cell::new(EMPTY) }; }
 /// Returns the C status of a core error, including future variants.
 pub fn error_status(e: &Error) -> i32 {
     match e {
@@ -81,35 +58,23 @@ pub fn error_status(e: &Error) -> i32 {
         _ => RM_SECTIONS_UNKNOWN_ERROR,
     }
 }
-fn text<const N: usize>(out: &mut [c_char; N], value: &str) {
-    for (dst, src) in out[..N - 1].iter_mut().zip(value.bytes()) {
-        *dst = src as c_char;
-    }
+fn core_error(e: &Error) -> (i32, &'static str) {
+    (error_status(e), match e {
+        Error::InvalidInput { name, .. } => name,
+        _ => "",
+    })
 }
-/// Converts a core error to the C record without changing the calling-thread record.
-pub fn error_record(e: &Error) -> RmSectionsError {
-    let mut r = RmSectionsError {
-        status: error_status(e),
-        ..EMPTY
+fn error_code(kind: i32, name: &str, args: &[&str]) -> i32 {
+    let name = if name == "vertices" && args.first() == Some(&"xy") {
+        "xy"
+    } else if kind == RM_SECTIONS_INVALID_INPUT && args.first() == Some(&"parts") {
+        "parts"
+    } else {
+        name
     };
-    match e {
-        Error::InvalidInput { name, reason } => {
-            text(&mut r.name, name);
-            text(&mut r.reason, reason);
-        }
-        Error::TooFewVertices { count } => r.count = *count as u64,
-        Error::OutOfRange { name } => text(&mut r.name, name),
-        _ => {}
-    }
-    r
-}
-fn null_error(name: &str) -> RmSectionsError {
-    let mut r = RmSectionsError {
-        status: RM_SECTIONS_NULL_POINTER,
-        ..EMPTY
-    };
-    text(&mut r.name, name);
-    r
+    let position = args.iter().position(|arg| *arg == name)
+        .and_then(|p| i32::try_from(p).ok());
+    kind + position.map_or(0, |p| 256 * (p + 1))
 }
 macro_rules! section {
     ($($field:ident),*) => {
@@ -139,28 +104,11 @@ section!(
 );
 unsafe fn run<T: Float>(
     out: *mut RmSectionsSection<T>,
+    args: &[&str],
     f: impl FnOnce() -> Result<Section<T>, Error>,
 ) -> i32 {
-    let record = if out.is_null() {
-        null_error("out")
-    } else {
-        match std::panic::catch_unwind(std::panic::AssertUnwindSafe(f)) {
-            Ok(Ok(s)) => {
-                // SAFETY: caller provides a valid aligned writable section, checked non-null above.
-                unsafe {
-                    out.write(section_to_c(&s));
-                }
-                EMPTY
-            }
-            Ok(Err(e)) => error_record(&e),
-            Err(_) => RmSectionsError {
-                status: RM_SECTIONS_PANIC,
-                ..EMPTY
-            },
-        }
-    };
-    LAST.set(record);
-    record.status
+    // SAFETY: caller guarantees the output requirements; run_array checks null before writing.
+    unsafe { run_array(out, args, || f().map(|s| section_to_c(&s)).map_err(|e| core_error(&e))) }
 }
 macro_rules! shape {
     ($f64:ident, $f32:ident, $shape:ident::$ctor:ident($($arg:ident: $kind:ident),* $(,)?)) => {
@@ -176,7 +124,7 @@ macro_rules! shape {
         #[unsafe(no_mangle)]
         pub unsafe extern "C" fn $name($($arg: shape!(@type $kind, $t),)* out: *mut RmSectionsSection<$t>) -> i32 {
             // SAFETY: the caller guarantees the output pointer requirements.
-            unsafe { run(out, || $shape:: $ctor($($arg),*)?.section()) }
+            unsafe { run(out, &[$(stringify!($arg),)* "out"], || $shape:: $ctor($($arg),*)?.section()) }
         }
     };
 }
@@ -280,15 +228,12 @@ unsafe fn array<'a, T>(
     ptr: *const T,
     count: usize,
     name: &'static str,
-) -> Result<&'a [T], RmSectionsError> {
+) -> Result<&'a [T], (i32, &'static str)> {
     if ptr.is_null() {
-        return Err(null_error(name));
+        return Err((RM_SECTIONS_NULL_POINTER, name));
     }
     if count > isize::MAX as usize / core::mem::size_of::<T>() {
-        return Err(error_record(&Error::InvalidInput {
-            name,
-            reason: "is too long",
-        }));
+        return Err((RM_SECTIONS_INVALID_INPUT, name));
     }
     // SAFETY: caller guarantees alignment, initialized elements and lifetime; null and byte length were checked.
     Ok(unsafe { core::slice::from_raw_parts(ptr, count) })
@@ -297,31 +242,27 @@ unsafe fn pairs<'a, T>(
     xy: *const T,
     count: usize,
     name: &'static str,
-) -> Result<&'a [[T; 2]], RmSectionsError> {
+) -> Result<&'a [[T; 2]], (i32, &'static str)> {
     // SAFETY: caller provides count pairs; [T; 2] has the alignment of T. array checks null and total byte length.
     unsafe { array(xy.cast::<[T; 2]>(), count, name) }
 }
-unsafe fn run_array<C>(out: *mut C, f: impl FnOnce() -> Result<C, RmSectionsError>) -> i32 {
-    let record = if out.is_null() {
-        null_error("out")
-    } else {
-        match std::panic::catch_unwind(std::panic::AssertUnwindSafe(f)) {
-            Ok(Ok(value)) => {
-                // SAFETY: caller guarantees a valid aligned output disjoint from the input arrays.
-                unsafe {
-                    out.write(value);
-                }
-                EMPTY
-            }
-            Ok(Err(record)) => record,
-            Err(_) => RmSectionsError {
-                status: RM_SECTIONS_PANIC,
-                ..EMPTY
-            },
+unsafe fn run_array<C>(
+    out: *mut C,
+    args: &[&str],
+    f: impl FnOnce() -> Result<C, (i32, &'static str)>,
+) -> i32 {
+    if out.is_null() {
+        return error_code(RM_SECTIONS_NULL_POINTER, "out", args);
+    }
+    match std::panic::catch_unwind(std::panic::AssertUnwindSafe(f)) {
+        Ok(Ok(value)) => {
+            // SAFETY: caller guarantees a valid aligned output disjoint from the input arrays.
+            unsafe { out.write(value); }
+            RM_SECTIONS_OK
         }
-    };
-    LAST.set(record);
-    record.status
+        Ok(Err((kind, name))) => error_code(kind, name, args),
+        Err(_) => RM_SECTIONS_PANIC,
+    }
 }
 macro_rules! array_exports {
     ($t:ty, $polygon:ident, $plastic:ident, $composite:ident) => {
@@ -337,10 +278,10 @@ macro_rules! array_exports {
         ) -> i32 {
             // SAFETY: caller guarantees the arrays and output; helpers check nulls and lengths before reads.
             unsafe {
-                run_array(out, || {
+                run_array(out, &["xy", "count", "out"], || {
                     polygon::polygon(pairs(xy, count, "xy")?)
                         .map(|s| section_to_c(&s))
-                        .map_err(|e| error_record(&e))
+                        .map_err(|e| core_error(&e))
                 })
             }
         }
@@ -356,7 +297,7 @@ macro_rules! array_exports {
         ) -> i32 {
             // SAFETY: caller guarantees the arrays and output; helpers check nulls and lengths before reads.
             unsafe {
-                run_array(out, || {
+                run_array(out, &["xy", "count", "out"], || {
                     plastic::polygon_plastic(pairs(xy, count, "xy")?)
                         .map(|p| RmSectionsPlastic {
                             zpx: p.zpx,
@@ -364,7 +305,7 @@ macro_rules! array_exports {
                             x_pna: p.x_pna,
                             y_pna: p.y_pna,
                         })
-                        .map_err(|e| error_record(&e))
+                        .map_err(|e| core_error(&e))
                 })
             }
         }
@@ -380,16 +321,16 @@ macro_rules! array_exports {
         ) -> i32 {
             // SAFETY: caller guarantees the arrays and output; helpers check nulls and lengths before reads.
             unsafe {
-                run_array(out, || {
+                run_array(out, &["parts", "count", "out"], || {
                     let mut c = Composite::new();
                     for p in array(parts, count, "parts")? {
-                        let s = shape_section(p.shape, &p.params).map_err(|e| error_record(&e))?;
+                        let s = shape_section(p.shape, &p.params).map_err(|e| core_error(&e))?;
                         c.add(&s, p.dx, p.dy, p.angle, p.weight)
-                            .map_err(|e| error_record(&e))?;
+                            .map_err(|e| core_error(&e))?;
                     }
                     c.section()
                         .map(|s| section_to_c(&s))
-                        .map_err(|e| error_record(&e))
+                        .map_err(|e| core_error(&e))
                 })
             }
         }
@@ -455,7 +396,7 @@ macro_rules! torsion_scalar {
         #[unsafe(no_mangle)]
         pub unsafe extern "C" fn $name($($arg: $t,)* out: *mut $t) -> i32 {
             // SAFETY: the caller guarantees the output pointer requirements.
-            unsafe { run_array(out, || torsion::$core($($arg),*).map_err(|e| error_record(&e))) }
+            unsafe { run_array(out, &[$(stringify!($arg),)* "out"], || torsion::$core($($arg),*).map_err(|e| core_error(&e))) }
         }
     };
 }
@@ -482,12 +423,12 @@ macro_rules! torsion_segments {
         ) -> i32 {
             // SAFETY: caller guarantees the arrays and output; pairs checks null and length before reads.
             unsafe {
-                run_array(out, || {
+                run_array(out, &["enclosed_area", "segments", "count", "out"], || {
                     torsion::torsion_thin_wall_closed(
                         enclosed_area,
                         pairs(segments, count, "segments")?,
                     )
-                    .map_err(|e| error_record(&e))
+                    .map_err(|e| core_error(&e))
                 })
             }
         }
@@ -500,9 +441,9 @@ macro_rules! torsion_segments {
         pub unsafe extern "C" fn $open(segments: *const $t, count: usize, out: *mut $t) -> i32 {
             // SAFETY: caller guarantees the arrays and output; pairs checks null and length before reads.
             unsafe {
-                run_array(out, || {
+                run_array(out, &["segments", "count", "out"], || {
                     torsion::torsion_thin_wall_open_approx(pairs(segments, count, "segments")?)
-                        .map_err(|e| error_record(&e))
+                        .map_err(|e| core_error(&e))
                 })
             }
         }
@@ -535,7 +476,7 @@ macro_rules! transform_exports {
         ) -> i32 {
             // SAFETY: the caller guarantees the output pointer requirements.
             unsafe {
-                run_array(out, || {
+                run_array(out, &["ixx", "iyy", "ixy", "area", "dx", "dy", "out"], || {
                     Ok(moments_to_c(transform::shift(
                         Moments { ixx, iyy, ixy },
                         area,
@@ -558,7 +499,7 @@ macro_rules! transform_exports {
         ) -> i32 {
             // SAFETY: the caller guarantees the output pointer requirements.
             unsafe {
-                run_array(out, || {
+                run_array(out, &["ixx", "iyy", "ixy", "angle", "out"], || {
                     Ok(moments_to_c(transform::rotate(
                         Moments { ixx, iyy, ixy },
                         angle,
@@ -578,7 +519,7 @@ macro_rules! transform_exports {
         ) -> i32 {
             // SAFETY: the caller guarantees the output pointer requirements.
             unsafe {
-                run_array(out, || {
+                run_array(out, &["ixx", "iyy", "ixy", "out"], || {
                     Ok(principal_to_c(transform::principal(Moments {
                         ixx,
                         iyy,
@@ -601,19 +542,15 @@ transform_exports!(
     rm_sections_rotate_f32,
     rm_sections_principal_f32
 );
-/// Copies the calling-thread error without changing it. Null returns status 5.
-/// # Safety
-/// A non-null `out` must be aligned and writable for one error record, with no concurrent access.
+/// Extracts the error kind from a calculation code.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_sections_last_error(out: *mut RmSectionsError) -> i32 {
-    if out.is_null() {
-        return RM_SECTIONS_NULL_POINTER;
-    }
-    // SAFETY: caller guarantees a writable aligned record; null was checked above.
-    unsafe {
-        out.write(LAST.get());
-    }
-    RM_SECTIONS_OK
+pub extern "C" fn rm_sections_error_kind(code: i32) -> i32 {
+    code & 255
+}
+/// Returns the static kind name of a calculation code, on any thread.
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_sections_error_kind_name(code: i32) -> *const c_char {
+    rm_sections_status_name(rm_sections_error_kind(code))
 }
 /// Returns a static zero-terminated status name, or `unknown` for an unrecognized code.
 #[unsafe(no_mangle)]
