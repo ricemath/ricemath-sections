@@ -175,7 +175,6 @@ Null checks retain their order: `out` is checked before input arrays, even for a
 | `principal` | `ixx`, `iyy`, `ixy`, `out` |
 
 The `_f32` functions have the same table. Any other unmatched name has no position.
-For example, rectangle width gives 257, height 513 and null `out` 773.
 
 Decode a code with `rm_sections_error_kind(code)` (`code & 255`),
 `rm_sections_error_kind_name(code)` and `(code >> 8) - 1` for the position (negative means absent).
@@ -183,9 +182,8 @@ Decode a code with `rm_sections_error_kind(code)` (`code & 255`),
 There is no stored error state. A code can be saved and decoded on any thread, including after
 another calculation or after the original thread ends. Calls can run concurrently with separate outputs.
 
-The code does not carry which field of a `parts` item is wrong, the vertex `count` (the caller gave it),
-the result name of `out_of_range`, or the reason text. Python exceptions retain their class, `status`
-(the kind), `status_name` and argument `name`; `reason` and `count` are removed.
+The code omits the bad `parts` item field, vertex `count` (supplied by the caller), result name of `out_of_range`, and reason text.
+Python exceptions retain their class, `status` (kind), `status_name` and argument `name`; `reason` and `count` are removed.
 
 ## Units
 
