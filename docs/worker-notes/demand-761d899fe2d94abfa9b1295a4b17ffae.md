@@ -8,3 +8,4 @@ All 20 O/S oracle comparisons passed at 1e-40; fixed test macro casts and genera
 The tiny-radius f32 case adds less than a rounding unit, so its monotonicity check uses the same bound; strict growth remains checked for resolved fillets. Focused replay and regression tests are running, followed by the full gate.
 Corrected the tiny-root property to permit only rounding-sized decreases while preserving increases in f64; oracle tolerances are unchanged. Full gate is in progress.
 Focused tests passed: both fillet types, all legacy I-shape and thin-wall rows, and all five validation-page checks. Updated module documentation to cover the filleted path accurately.
+The full gate passed spec checks, rustdoc coverage, formatting, clippy and language linters; workspace test compilation is still running. No new warnings or lint exceptions were added.
