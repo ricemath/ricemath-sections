@@ -3,3 +3,4 @@ I will inspect the existing generator and reuse available formula helpers to mee
 I will fix the reported membership lint, then run focused tests and the declared project gate.
 The task plan and geometry scope remain unchanged.
 Replaced the flagged iterable with a tuple and inlined the generator entry-point loop and Rust fillet helper, removing two functions without changing the formulas; focused tests and lint checks are running.
+Focused f32/f64 tests pass in 0.00 seconds; Ruff and Refurb pass, and independent 60-digit oracle regeneration produced identical data. The full gate is running.
