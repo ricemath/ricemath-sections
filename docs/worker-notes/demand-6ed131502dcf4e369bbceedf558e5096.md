@@ -10,3 +10,4 @@ Workspace tests and generated validation-report comparison pass. No implementati
 No_std host tests, microcontroller build, aarch64 compilation and qemu tests pass. C smoke tests and examples pass. Binding checks continue without changes to gate or protected files.
 Gate stopped at unrelated Go staticcheck: its default cache under the home directory is read-only. Re-running the unchanged gate with XDG_CACHE_HOME in target/; no repository configuration changes.
 Unchanged gate retry with a writable cache passes Rust, fixture, spec and lint checks again. Waiting for downstream checks to complete.
+- 2026-12-02T03:45:16Z launcher: no commit for 60 s; 270 s elapsed. Files changed so far: docs/validation/angle.md, docs/validation/i_shape.md, docs/validation/z_shape.md, docs/worker-notes/demand-6ed131502dcf4e369bbceedf558e5096.md, spec/angle.yaml, spec/z_shape.yaml, src/angle_z.rs, tests/data/z_warping.tsv, tests/z_warping.rs, tools/oracle/gen_z_warping.py.
