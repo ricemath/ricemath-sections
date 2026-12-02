@@ -37,8 +37,14 @@ def check(code: int, argument_names: Sequence[str]) -> None:
         position = (code >> 8) - 1
         name = argument_names[position] if 0 <= position < len(argument_names) else ""
         names = (
-            "ok", "invalid_input", "too_few_vertices", "zero_area", "out_of_range",
-            "null_pointer", "panic", "unknown_error",
+            "ok",
+            "invalid_input",
+            "too_few_vertices",
+            "zero_area",
+            "out_of_range",
+            "null_pointer",
+            "panic",
+            "unknown_error",
         )
         status_name = names[status] if status < len(names) else "unknown"
         error_type = {
@@ -47,4 +53,4 @@ def check(code: int, argument_names: Sequence[str]) -> None:
             3: ZeroAreaError,
             4: OutOfRangeError,
         }.get(status, SectionsError)
-        raise error_type(status, status_name, "" if status == 4 else name)
+        raise error_type(status, status_name, "" if error_type is OutOfRangeError else name)
