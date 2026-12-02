@@ -25,9 +25,7 @@ macro_rules! checks {
                         "{} {}: {x} vs {y}", $kind, f[1]);
                 };
                 let shape = CircularSector::annular(r, inner, a).unwrap();
-                assert_eq!(shape.radius(), r);
-                assert_eq!(shape.inner_radius(), inner);
-                assert_eq!(shape.half_angle(), a);
+                assert_eq!((shape.radius(), shape.inner_radius(), shape.half_angle()), (r, inner, a));
                 let s = shape.section().unwrap();
                 for (actual, expected, scale) in [
                     (s.area, area, area), (s.cx, cx, r), (s.cy, cy, r),
@@ -71,10 +69,8 @@ macro_rules! checks {
                 (0.0, 0.0, 0.0, "radius"), (1.0, 0.0, 0.0, "half_angle"),
                 (1.0, 0.0, 1.0, "inner_radius"), (1.0, -1.0, 1.0, "inner_radius"),
                 (1.0, 1.0, 1.0, "inner_radius"), (1.0, 2.0, 1.0, "inner_radius"),
-                (1.0, <$ty>::NAN, 1.0, "inner_radius"),
-                (1.0, <$ty>::INFINITY, 1.0, "inner_radius"),
-                (<$ty>::NAN, 0.5, 1.0, "radius"),
-                (1.0, 0.5, <$ty>::INFINITY, "half_angle"),
+                (1.0, <$ty>::NAN, 1.0, "inner_radius"), (1.0, <$ty>::INFINITY, 1.0, "inner_radius"),
+                (<$ty>::NAN, 0.5, 1.0, "radius"), (1.0, 0.5, <$ty>::INFINITY, "half_angle"),
                 (1.0, 0.5, 4.0, "half_angle"),
             ] {
                 assert!(matches!(CircularSector::annular(r, inner, a),
