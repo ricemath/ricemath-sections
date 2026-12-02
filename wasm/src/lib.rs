@@ -471,6 +471,61 @@ pub extern "C" fn rm_sections_wasm_version() -> u32 {
 mod tests {
     use super::*;
 
+    #[test]
+    fn error_record_type_is_owned_by_wasm() {
+        assert!(core::any::type_name::<RmSectionsError>().starts_with("ricemath_sections_wasm::"));
+    }
+
+    #[test]
+    fn error_record_layout() {
+        use core::mem::{offset_of, size_of};
+        assert_eq!(size_of::<RmSectionsError>(), 120);
+        assert_eq!(offset_of!(RmSectionsError, count), 0);
+        assert_eq!(offset_of!(RmSectionsError, status), 8);
+        assert_eq!(offset_of!(RmSectionsError, name), 12);
+        assert_eq!(offset_of!(RmSectionsError, reason), 40);
+    }
+
+    #[test]
+    fn error_record_fields() {
+        assert_eq!(
+            error_record(&Error::InvalidInput { name: "width", reason: "must be positive" }),
+            RmSectionsError {
+                count: 0,
+                status: 1,
+                name: b"width\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0".map(|b| c_char::from_ne_bytes([b])),
+                reason: b"must be positive\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0".map(|b| c_char::from_ne_bytes([b])),
+            }
+        );
+        assert_eq!(
+            error_record(&Error::TooFewVertices { count: 2 }),
+            RmSectionsError {
+                count: 2,
+                status: 2,
+                name: [0; 28],
+                reason: [0; 80],
+            }
+        );
+        assert_eq!(
+            error_record(&Error::ZeroArea),
+            RmSectionsError {
+                count: 0,
+                status: 3,
+                name: [0; 28],
+                reason: [0; 80],
+            }
+        );
+        assert_eq!(
+            error_record(&Error::OutOfRange { name: "ixx" }),
+            RmSectionsError {
+                count: 0,
+                status: 4,
+                name: b"ixx\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0".map(|b| c_char::from_ne_bytes([b])),
+                reason: [0; 80],
+            }
+        );
+    }
+
     trait Widen: Float {
         fn widen(self) -> f64;
     }
