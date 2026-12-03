@@ -37,12 +37,12 @@ import fractions
 import hashlib
 import importlib
 import math
-import os
+import pathlib
 import platform
 import sys
 import warnings
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 
 import formulas as F
 from formulas import F32, F64, FIELDS, MP
@@ -208,7 +208,7 @@ def piece_xy(pc):
 
 
 def green_pieces(pieces):
-    """[A, int x, int y, int y^2, int x^2, int x y] by Green's theorem (all with dy)."""
+    """Return [A, int x, int y, int y^2, int x^2, int x y] by Green's theorem (all with dy)."""
     out = [mpf(0)] * 6
     fs = [lambda x, y: x, lambda x, y: x * x / 2, lambda x, y: x * y, lambda x, y: x * y * y,
           lambda x, y: x ** 3 / 3, lambda x, y: x * x * y / 2]
@@ -245,8 +245,10 @@ def from_sums(sums, bbox, zpx, zpy, ox: float = 0, oy: float = 0):
 
 
 def fan_sums(ring):
-    """Polygon sums by a fan of triangles from the origin: each triangle (0, p, q) by its own
-    moment formulas."""
+    """Polygon sums by a fan of triangles from the origin.
+
+    Each triangle (0, p, q) uses its own moment formulas.
+    """
     out = [mpf(0)] * 6
     n = len(ring)
     for i in range(n):
@@ -289,8 +291,11 @@ def simpson(f, a, b):
 
 
 def strip_plastic(rings, axis, exact_solve=False):
-    """(zp, pna) of a polygon region by its width function (piecewise linear): Simpson on each
-    piece is exact. pna by bisection (route S) or by the exact quadratic in the piece."""
+    """Return (zp, pna) of a polygon region by its width function (piecewise linear).
+
+    Simpson on each piece is exact. pna by bisection (route S) or by the exact quadratic in
+    the piece.
+    """
     w, cuts = width_fn(rings, axis)
     eps = mpf(10) ** -30
 
@@ -404,8 +409,10 @@ def half_q(pieces_half, axis_c, axis):
 
 
 def ellipse_half(cx, cy, ra, rb, axis, sign=1):
-    """Pieces of the half ellipse below y = cy (axis 1) or right of x = cx (axis 0), ccw;
-    sign -1 gives it clockwise (a hole)."""
+    """Return the pieces of the half ellipse below y = cy (axis 1) or right of x = cx (axis 0).
+
+    The pieces run ccw; sign -1 gives them clockwise (a hole).
+    """
     if axis == 1:
         pcs = [arc(cx, cy, ra, rb, PI, 2 * PI), seg((cx + ra, cy), (cx - ra, cy))]
     else:
@@ -772,8 +779,11 @@ def bad_cases(good, names):
 
 
 def size_cases(which, base):
-    """Very large and very small dimensions: one case per scale factor of SIZES, as a dict by
-    file type. which: the number of leading inputs that are lengths, or their indexes."""
+    """Return very large and very small dimensions: one case per scale factor of SIZES.
+
+    A case is a dict by file type. which: the number of leading inputs that are lengths, or
+    their indexes.
+    """
     idx = set(range(which)) if isinstance(which, int) else set(which)
     return [{kind: [v * SIZES[kind][j] if i in idx else v for i, v in enumerate(base)]
              for kind in SIZES} for j in range(len(SIZES["f64"]))]
@@ -973,7 +983,7 @@ def unpack(name, p, B):
 
 
 def scales(o):
-    """The check scale of each field (see RULES)."""
+    """Return the check scale of each field (see RULES)."""
     s = {}
     for f in POSITIVE:
         if o.get(f) is not None:
@@ -997,8 +1007,10 @@ def wrap(d):
 
 
 def compare(o, y, eps_units=None):
-    """The largest error of y against o in the units of the checks (eps_units = eps of the
-    type) or relative (eps_units None)."""
+    """Return the largest error of y against o in the units of the checks.
+
+    eps_units is the eps of the type; with eps_units None the error is relative.
+    """
     unit = eps_units or 1
     sc = scales(o)
     worst = mpf(0)
@@ -1081,9 +1093,12 @@ POWER = {"area": 2, "cx": 1, "cy": 1, "ixx": 4, "iyy": 4, "ixy": 4, "polar": 4, 
 
 
 def route_s_scaled(name, p):
-    """Route S at a unit scale: the length inputs are divided by a power of 10 near their
-    largest value (the area input by its square), and the results multiplied back (exact
-    rescaling of the quadrature at 60 digits). Rows of ordinary size are not rescaled."""
+    """Run route S at a unit scale.
+
+    The length inputs are divided by a power of 10 near their largest value (the area input
+    by its square), and the results multiplied back (exact rescaling of the quadrature at 60
+    digits). Rows of ordinary size are not rescaled.
+    """
     it = ITEMS[name]
     mask = mask_of(name, p)
     lens = [abs(mpf(v)) for v, m in zip(p, mask) if m == "L" and mpmath.isfinite(v) and v != 0]
@@ -1126,7 +1141,7 @@ def neighbour_error(name, p, kind):
 
 
 def factor(e, k, name, p, kind):
-    """The smallest power of two that is at least k and at least 4 e."""
+    """Return the smallest power of two that is at least k and at least 4 e."""
     while k < 4 * e:
         k *= 2
     if k * EPS[kind] > MAX_TOLERANCE:
@@ -1198,8 +1213,10 @@ def torsion_row(name, p, kind, stats):
 
 
 def plastic_variants(v):
-    """The same polygon with other first vertices (at most 8) and in the other order: the exact
-    result is the same, the rounding of the float evaluation is not."""
+    """Return the same polygon with other first vertices (at most 8) and in the other order.
+
+    The exact result is the same, the rounding of the float evaluation is not.
+    """
     n = len(v)
     out = []
     for s in sorted({(i * n) // 8 for i in range(8)}):
@@ -1246,7 +1263,7 @@ def plastic_row(name, p, kind, stats):
 
 
 def route_x(name, p):
-    """numpy float64 polygon sums of the outline (no local origin): area, ixx, iyy, ixy."""
+    """Return the numpy float64 polygon sums of the outline (no local origin): area, ixx, iyy, ixy."""
     ring = X_OUTLINES[name]([float(x) for x in p])
     if ring is None:
         return None
@@ -1406,24 +1423,23 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--date", required=True)
     args = ap.parse_args()
-    root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-    fix = os.path.join(root, "tests", "fixtures")
-    os.makedirs(fix, exist_ok=True)
+    root = pathlib.Path(__file__).resolve().parent.parent.parent
+    fix = root / "tests" / "fixtures"
+    fix.mkdir(parents=True, exist_ok=True)
     out, summary = build(args.date)
     manifest = ["# sha256 of each fixture file and of the generator sources; rows = data rows (0 for "
                 "a source file). Written by tools/oracle/gen_fixtures.py; checked by "
                 "tools/check_fixtures.py."]
     for name, (text, rows) in sorted(out.items()):
         data = text.encode("utf-8")
-        with open(os.path.join(fix, name), "wb") as fh:
-            fh.write(data)
+        (fix / name).write_bytes(data)
         manifest.append(f"{hashlib.sha256(data).hexdigest()}  {rows}  tests/fixtures/{name}")
         print(f"{name}: {rows} rows")
-    for src in ("tools/oracle/formulas.py", "tools/oracle/gen_fixtures.py"):
-        with open(os.path.join(root, src), "rb") as fh:
-            manifest.append(f"{hashlib.sha256(fh.read()).hexdigest()}  0  {src}")
-    with open(os.path.join(fix, "MANIFEST"), "w", encoding="utf-8") as fh:
-        fh.write("\n".join(manifest) + "\n")
+    manifest.extend(
+        f"{hashlib.sha256((root / src).read_bytes()).hexdigest()}  0  {src}"
+        for src in ("tools/oracle/formulas.py", "tools/oracle/gen_fixtures.py")
+    )
+    (fix / "MANIFEST").write_text("\n".join(manifest) + "\n", encoding="utf-8")
     print(summary)
 
 
