@@ -24,7 +24,7 @@ fn empty_buffer<T: Element>(obj: &Bound<'_, PyAny>, error: PyErr) -> PyResult<Py
         return Err(PyBufferError::new_err("buffer must be C-contiguous"));
     }
     let format: String = view.getattr("format")?.extract()?;
-    let storage = py.import("array")?.getattr("array")?.call1((format, vec![0_i32]))?;
+    let storage = py.import("array")?.getattr("array")?.call1((format, vec![0_i32])).map_err(|_| error)?;
     let mut empty = memoryview.call1((storage,))?.get_item(pyo3::types::PySlice::new(py, 0, 0, 1))?;
     if view.getattr("readonly")?.extract::<bool>()? {
         empty = empty.call_method0("toreadonly")?;
