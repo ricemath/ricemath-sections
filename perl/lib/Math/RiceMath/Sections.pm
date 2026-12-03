@@ -137,53 +137,24 @@ keys C<ixx>, C<iyy> and C<ixy>.
 
 =head1 FUNCTIONS
 
-=head2 torsion_circle, torsion_circle_f32
+=head2 torsion_circle, torsion_hollow_circle, torsion_ellipse, torsion_equilateral_triangle, torsion_rectangle, torsion_thin_wall_closed, torsion_thin_wall_open_approx and their _f32 twins
 
-C<torsion_circle(diameter)>: torsion constant of a solid circle.
+Each returns a torsion constant (a number): C<torsion_circle(diameter)>,
+C<torsion_hollow_circle(diameter, thickness)>, C<torsion_ellipse(width, height)>,
+C<torsion_equilateral_triangle(side)>, C<torsion_rectangle(width, height)>,
+C<torsion_thin_wall_closed(enclosed_area, segments)> and
+C<torsion_thin_wall_open_approx(segments)>.
 
-=head2 torsion_hollow_circle, torsion_hollow_circle_f32
+=head2 shift, rotate, principal and their _f32 twins
 
-C<torsion_hollow_circle(diameter, thickness)>: torsion constant of a tube.
+C<shift(m, area, dx, dy)> moves the moments by the parallel-axis rule. C<rotate(m, angle)>
+turns the axes by the angle in radians. Both return a hash ref with C<ixx>, C<iyy> and
+C<ixy>. C<principal(m)> returns a hash ref with C<i1>, C<i2> and C<theta>.
 
-=head2 torsion_ellipse, torsion_ellipse_f32
+=head2 polygon_plastic, polygon and their _f32 twins
 
-C<torsion_ellipse(width, height)>: torsion constant of a solid ellipse.
-
-=head2 torsion_equilateral_triangle, torsion_equilateral_triangle_f32
-
-C<torsion_equilateral_triangle(side)>: torsion constant of the triangle.
-
-=head2 torsion_rectangle, torsion_rectangle_f32
-
-C<torsion_rectangle(width, height)>: torsion constant of a rectangle.
-
-=head2 torsion_thin_wall_closed, torsion_thin_wall_closed_f32
-
-C<torsion_thin_wall_closed(enclosed_area, segments)>: torsion constant of a closed thin wall.
-
-=head2 torsion_thin_wall_open_approx, torsion_thin_wall_open_approx_f32
-
-C<torsion_thin_wall_open_approx(segments)>: approximate torsion constant of an open thin wall.
-
-=head2 shift, shift_f32
-
-C<shift(m, area, dx, dy)>: the moments moved by the parallel-axis rule.
-
-=head2 rotate, rotate_f32
-
-C<rotate(m, angle)>: the moments about axes turned by the angle in radians.
-
-=head2 principal, principal_f32
-
-C<principal(m)>: a hash ref with C<i1>, C<i2> and C<theta>.
-
-=head2 polygon_plastic, polygon_plastic_f32
-
-C<polygon_plastic(vertices)>: a hash ref with C<zpx>, C<zpy>, C<x_pna>, C<y_pna>.
-
-=head2 polygon, polygon_f32
-
-C<polygon(vertices)>: a hash ref with the 24 fields of the section struct.
+C<polygon_plastic(vertices)> returns a hash ref with C<zpx>, C<zpy>, C<x_pna> and
+C<y_pna>. C<polygon(vertices)> returns a hash ref with the 24 fields of the section struct.
 
 =head1 ERRORS
 
