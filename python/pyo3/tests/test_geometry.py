@@ -160,6 +160,17 @@ def test_errors_match(suffix: str) -> None:
     check("composite" + suffix, [py.Part(99, [1.0])])
 
 
+@pytest.mark.parametrize("suffix", SUFFIXES)
+@pytest.mark.parametrize(
+    "sides",
+    [3.0, 40.0, 65535.0, 4294967295.0, -0.0, 0.0, 2.0, 2.5, -1.0, math.nan, math.inf, 4294967296.0],
+)
+def test_composite_regular_polygon_sides_match(suffix: str, sides: float) -> None:
+    """Given side-count boundaries, composite results and typed errors match ctypes."""
+    part = py.Part(py.ShapeKind.REGULAR_POLYGON, [sides, 2.0])
+    check("composite" + suffix, [part])
+
+
 def test_shape_kind_numbers_and_records() -> None:
     """Given the classes, the shape numbers and record fields equal the ctypes ones."""
     for member in ct.ShapeKind:
