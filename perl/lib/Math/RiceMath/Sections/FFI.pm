@@ -108,14 +108,7 @@ root), makes the FFI::Platypus object and defines the record classes of the resu
 structs and of the error detail struct. When no library exists, it throws
 C<Math::RiceMath::Sections::Error::LibraryNotFound> that names both places.
 
-=head1 FUNCTIONS
-
-=over 4
-
-=item library_path, ffi, function, layout, kind_name, detail_class
-
-Helpers for L<Math::RiceMath::Sections>. Do not call them from other code.
-
-=back
+The helpers C<library_path>, C<ffi>, C<function>, C<layout>, C<kind_name> and
+C<detail_class> are for L<Math::RiceMath::Sections> only.
 
 =cut

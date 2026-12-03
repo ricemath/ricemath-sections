@@ -48,37 +48,18 @@ __END__
 
 Math::RiceMath::Sections::Error - Exception classes of Math::RiceMath::Sections
 
-=head1 SYNOPSIS
-
-    my $ok = eval { torsion_circle(-1); 1 };
-    print $@->kind_name, "\n" if !$ok;
-
 =head1 DESCRIPTION
 
 A function of L<Math::RiceMath::Sections> throws an object of one subclass of this
-class when the C library returns a non-zero code. The object stringifies to its
-message. The subclasses are C<InvalidInput>, C<TooFewVertices>, C<ZeroArea>,
-C<OutOfRange>, C<NullPointer>, C<Panic> and C<UnknownError>. C<LibraryNotFound> is
-thrown when the shared library is not found.
+class when the C library returns a non-zero code: C<InvalidInput>, C<TooFewVertices>,
+C<ZeroArea>, C<OutOfRange>, C<NullPointer>, C<Panic> or C<UnknownError>. C<LibraryNotFound>
+is thrown when the shared library is not found. The object stringifies to its message.
 
 =head1 METHODS
 
-=over 4
-
-=item new, throw, message
-
-C<new(%fields)> makes an object. C<throw(%fields)> dies with it. C<message> is the
-string form.
-
-=item status, kind, kind_name, field, reason, position
-
-The C code (kind + 256 * (position + 1)), the kind number and its name, the core field
-name, the reason text, and the zero-based argument position (undef when none).
-
-=item expected, found, index, expected_value, found_value
-
-The number fields that the C detail marks in its C<set> mask. Others are undef.
-
-=back
+C<new(%fields)>, C<throw(%fields)>, C<message>, and one accessor for each of C<status>
+(kind + 256 * (position + 1)), C<kind>, C<kind_name>, C<field>, C<reason>, C<position>
+(zero-based, or undef), C<expected>, C<found>, C<index>, C<expected_value> and
+C<found_value>. The last five are set only when the C detail marks them.
 
 =cut
