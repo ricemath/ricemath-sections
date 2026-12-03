@@ -9,6 +9,7 @@ use Test2::V0;
 use Math::RiceMath::Sections ();
 
 my $root = abs_path("$Bin/../..");
+
 sub read_text {
     my ($path) = @_;
     open my $in, '<', $path;
@@ -32,6 +33,7 @@ my @actual = <$run>;
 close $run;
 my @expected = split /(?<=\n)/xms, $expected // q{};
 is( scalar @actual, scalar @expected, 'example output line count' );
+
 for my $i ( 0 .. $#expected ) {
     is( $actual[$i], $expected[$i], 'example output line ' . ( $i + 1 ) );
 }

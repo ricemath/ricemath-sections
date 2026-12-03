@@ -13,8 +13,8 @@ use FindBin    qw($Bin);
 use Test2::V0;
 use Archive::Tar ();
 
-my $make = $Config::Config{make} || 'make';
-my @dirs = File::Spec->path;
+my $make  = $Config::Config{make} || 'make';
+my @dirs  = File::Spec->path;
 my ($exe) = grep { -f $_ && -x _ } map { File::Spec->catfile( $_, $make ) } @dirs;
 skip_all('make is not installed; cannot check the distribution') if !$exe;
 $exe = abs_path($exe);
@@ -24,6 +24,10 @@ open my $manifest, '<', "$dist/MANIFEST";
 my @listed = <$manifest>;
 close $manifest;
 chomp @listed;
+
+for my $required (qw(examples/example.pl t/20-docs.t t/21-dist.t)) {
+    ok( scalar( grep { $_ eq $required } @listed ), "MANIFEST includes $required" );
+}
 for my $file (@listed) {
     my ( $volume, $dirs ) = File::Spec->splitpath("$temp/$file");
     make_path( File::Spec->catpath( $volume, $dirs, q{} ) );
@@ -33,7 +37,7 @@ for my $file (@listed) {
 sub run {
     my @command = @_;
     open my $in, '-|', @command;
-    my $output = do { local $/ = undef; <$in> };
+    my $output  = do { local $/ = undef; <$in> };
     my $success = close $in;
     ok( $success, "@command succeeds" ) or diag $output;
     return $output;
@@ -47,13 +51,16 @@ unlike( $check, qr/(?:Not[ ]in[ ]MANIFEST|No[ ]such[ ]file)/xms, 'distcheck has 
 run( $exe, 'dist' );
 my @archives = glob '*.tar.gz';
 is( scalar @archives, 1, 'one distribution tarball' );
+
 if (@archives) {
     my $tar = Archive::Tar->new;
     ok( $tar->read( $archives[0], 1 ), 'tarball can be read' );
-    my @files = $tar->list_files;
+    my @files = map { $_->full_path } grep { $_->is_file } $tar->get_files;
     s{\A [^/]+ /}{}xms for @files;
-    is( [ sort @files ], [ sort @listed, 'META.json', 'META.yml' ],
-        'tarball contains the manifest files and generated metadata' );
+    is( [ sort @files ],
+        [ sort @listed, 'META.json', 'META.yml' ],
+        'tarball contains the manifest files and generated metadata'
+    );
 }
 chdir $dist;
 done_testing;
