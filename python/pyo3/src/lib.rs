@@ -1,6 +1,9 @@
 // Copyright (c) 2026 Kevin J. Rice
 //! Python extension module (pyo3): `Section`, typed errors and the twelve basic shapes.
 
+mod batch;
+mod geometry;
+
 use errors::to_py;
 use pyo3::prelude::*;
 /// Typed exceptions and the mapping from the core error.
@@ -167,8 +170,9 @@ mod shapes {
     use super::{Narrow, Section, to_py};
     use pyo3::prelude::*;
     use ricemath_sections::{
-        Circle, CircularSector, CircularSegment, Ellipse, HollowCircle, HollowEllipse,
-        HollowRectangle, Rectangle, RegularPolygon, Semicircle, Shape, Trapezoid, Triangle,
+        Angle, Channel, Circle, CircularSector, CircularSegment, Ellipse, HollowCircle,
+        HollowEllipse, HollowRectangle, IShape, Rectangle, RegularPolygon, Semicircle, Shape, Tee,
+        Trapezoid, Triangle, ZShape,
     };
     shape!(rectangle, rectangle_f32, Rectangle, (width: f64, height: f64));
     shape!(circle, circle_f32, Circle, (diameter: f64));
@@ -205,6 +209,11 @@ fn ricemath_sections_pyo3(py: Python<'_>, m: &Bound<'_, PyModule>) -> PyResult<(
     macro_rules! add {
         ($($f:ident),*) => { $(m.add_function(wrap_pyfunction!(shapes::$f, m)?)?;)* };
     }
-    add!(rectangle, rectangle_f32, circle, circle_f32, hollow_circle, hollow_circle_f32, hollow_rectangle, hollow_rectangle_f32, ellipse, ellipse_f32, hollow_ellipse, hollow_ellipse_f32, triangle, triangle_f32, trapezoid, trapezoid_f32, regular_polygon, regular_polygon_f32, circular_sector, circular_sector_f32, circular_segment, circular_segment_f32, semicircle, semicircle_f32);
+    m.add("LengthMismatchError", py.get_type::<errors::LengthMismatchError>())?;
+    m.add("VertexLayoutError", py.get_type::<errors::VertexLayoutError>())?;
+    m.add("SECTION_FIELDS", FIELDS)?;
+    geometry::register(m)?;
+    batch::register(m)?;
+    add!(i_shape, i_shape_f32, i_shape_symmetric, i_shape_symmetric_f32, channel, channel_f32, tee, tee_f32, z_shape, z_shape_f32, angle, angle_f32, angle_equal, angle_equal_f32, rectangle,rectangle_f32, circle, circle_f32, hollow_circle, hollow_circle_f32, hollow_rectangle, hollow_rectangle_f32, ellipse, ellipse_f32, hollow_ellipse, hollow_ellipse_f32, triangle, triangle_f32, trapezoid, trapezoid_f32, regular_polygon, regular_polygon_f32, circular_sector, circular_sector_f32, circular_segment, circular_segment_f32, semicircle, semicircle_f32);
     Ok(())
 }
