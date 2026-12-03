@@ -59,7 +59,7 @@ for my $case (@case) {
     my @have   = ref $got ? map { num_to_bits( $got->{$_} ) } @fields : num_to_bits($got);
     is( \@have, [ split /,/xms, $out ], "$kind $item $name gives the bits of the Rust core" );
 }
-ok( @case >= 2, 'the results file holds cases' );
+is( scalar @case, 36, 'two Rust cases per fixture function and float width' );
 
 # transform: exact values, both widths. These functions check no input, so no error case.
 my %M    = ( a => { ixx => 1, iyy => 2, ixy => 0 }, b => { ixx => 3, iyy => 1, ixy => 0 } );
@@ -85,9 +85,18 @@ is( $err->position, 0,          'position of the C argument' );
 is( $err->status,   1 + 256,    'status is kind + 256 * (position + 1)' );
 like( $err->kind_name, qr/invalid/xms,  'kind name from the C library' );
 like( "$err",          qr/diameter/xms, 'stringifies to the message' );
-isa_ok( dies { $S->can('polygon')->( [ [ 0, 0 ], [ 1, 0 ] ] ) }, "${S}::Error::TooFewVertices" );
-isa_ok( dies { $S->can('polygon_plastic')->( [ [ 0, 0 ], [ 1, 0 ], [ 2, 0 ] ] ) },
-    "${S}::Error::ZeroArea" );
+for my $suffix ( q{}, '_f32' ) {
+    my $few = dies { $S->can( 'polygon' . $suffix )->( [ [ 0, 0 ], [ 1, 0 ] ] ) };
+    isa_ok( $few, "${S}::Error::TooFewVertices" );
+    is( [ $few->status, $few->kind, $few->position, $few->field ],
+        [ 2, 2, undef, 'vertices' ], "polygon$suffix error metadata" );
+    is( [ $few->expected, $few->found, $few->index, $few->expected_value, $few->found_value ],
+        [ 3, 2, undef, undef, undef ], "polygon$suffix exposes only marked numbers" );
+    my $zero = dies { $S->can( 'polygon_plastic' . $suffix )->( [ [ 0, 0 ], [ 1, 0 ], [ 2, 0 ] ] ) };
+    isa_ok( $zero, "${S}::Error::ZeroArea" );
+    is( [ $zero->status, $zero->kind, $zero->position ],
+        [ 3, 3, undef ], "polygon_plastic$suffix error metadata" );
+}
 
 # POD for every exported name (a _f32 twin is named with its base).
 open my $pod, '<', abs_path("$Bin/../lib/Math/RiceMath/Sections.pm");
