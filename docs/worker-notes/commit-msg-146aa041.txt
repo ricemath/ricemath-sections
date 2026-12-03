@@ -1,0 +1,5 @@
+SECTIONS-REFACTORY-1-GEN-FIXTURES: clear PTH, D205, D209, D401, D403 in gen_fixtures.py (partial)
+
+Behaviour unchanged; MANIFEST sha line of the generator updated, fixtures untouched.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
