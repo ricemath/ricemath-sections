@@ -188,3 +188,23 @@ def test_bad_buffers_raise_buffer_error(name: str) -> None:
     getattr(py, name)(*good)
     if out[0] != py.rectangle(data[0], data[0]).area or status[0] != 0:
         pytest.fail("the good call did not write")
+
+
+@pytest.mark.parametrize("suffix", SUFFIXES)
+def test_empty_buffers_still_validate_format_and_writeability(suffix: str) -> None:
+    """Given empty lanes, wrong formats and read-only outputs still raise BufferError."""
+    data = array.array("f" if suffix else "d")
+    out, status = array.array("d"), array.array("i")
+    rectangle = getattr(py, "rectangle_batch" + suffix)
+    polygon = getattr(py, "polygon_batch" + suffix)
+    for values, codes in [
+        (b"", status),
+        (memoryview(out).toreadonly(), status),
+        (out, memoryview(status).toreadonly()),
+        (array.array("f"), status),
+    ]:
+        with pytest.raises(BufferError):
+            rectangle(data, data, values, codes)
+        with pytest.raises(BufferError):
+            polygon(data, data, 0, values, codes)
+    assert not out and not status

@@ -93,7 +93,7 @@ def test_bit_for_bit(name: str, suffix: str) -> None:
 def test_invalid_inputs_match(name: str, suffix: str, bad: float) -> None:
     """Given a bad dimension, both packages raise the same class and fields."""
     args = inputs(name, 1)
-    args[-1 if name != "regular_polygon" else 1] = bad
+    args[0 if name == "triangle" else 1 if name == "regular_polygon" else -1] = bad
     expected = outcome(ct, name + suffix, args)
     actual = outcome(py, name + suffix, args)
     if not isinstance(expected, tuple) or actual != expected:
