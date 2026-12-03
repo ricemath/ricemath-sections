@@ -21,7 +21,7 @@ static int32_t bridge##S(int op, const double *a, const void *xy, size_t n, cons
  case 5: code = rm_sections_hollow_ellipse##S((T)a[0], (T)a[1], (T)a[2], (T)a[3], &s, d); break; \
  case 6: code = rm_sections_triangle##S((T)a[0], (T)a[1], (T)a[2], &s, d); break; \
  case 7: code = rm_sections_trapezoid##S((T)a[0], (T)a[1], (T)a[2], &s, d); break; \
- case 8: code = rm_sections_regular_polygon##S((uint32_t)a[0], (T)a[1], &s, d); break; \
+ case 8: code = rm_sections_regular_polygon##S((uint32_t)n, (T)a[0], &s, d); break; \
  case 9: code = rm_sections_circular_sector##S((T)a[0], (T)a[1], &s, d); break; \
  case 10: code = rm_sections_circular_segment##S((T)a[0], (T)a[1], &s, d); break; \
  case 11: code = rm_sections_semicircle##S((T)a[0], &s, d); break; \
@@ -113,15 +113,15 @@ func run[T sections.Float](op int, params []T, xy [][2]T, parts unsafe.Pointer, 
 	return values, nil
 }
 
-func sectionCall[T sections.Float](op int, p []T, xy [][2]T) (sections.Section[T], error) {
-	v, e := run(op, p, xy, nil, 0)
+func shapeCall[T sections.Float](op int, p ...T) (sections.Section[T], error) {
+	v, e := run[T](op, p, nil, nil, 0)
 	if e != nil {
 		return sections.Section[T]{}, e
 	}
 	return section(v), nil
 }
 
-func scalarCall[T sections.Float](op int, p []T, xy [][2]T) (T, error) {
+func scalarCall[T sections.Float](op int, xy [][2]T, p ...T) (T, error) {
 	v, e := run(op, p, xy, nil, 0)
 	return v[0], e
 }
@@ -167,203 +167,201 @@ func compositeCall[T sections.Float](op int, parts []part[T]) (sections.Section[
 }
 
 // Rectangle calls the Rust rectangle calculation.
-func Rectangle(width float64, height float64) (sections.Section[float64], error) {
-	return sectionCall[float64](0, []float64{width, height}, nil)
+func Rectangle(width, height float64) (sections.Section[float64], error) {
+	return shapeCall(0, width, height)
 }
 
 // RectangleF32 calls the Rust rectangle calculation in single precision.
-func RectangleF32(width float32, height float32) (sections.Section[float32], error) {
-	return sectionCall[float32](0, []float32{width, height}, nil)
+func RectangleF32(width, height float32) (sections.Section[float32], error) {
+	return shapeCall(0, width, height)
 }
 
 // Circle calls the Rust circle calculation.
-func Circle(diameter float64) (sections.Section[float64], error) {
-	return sectionCall[float64](1, []float64{diameter}, nil)
-}
+func Circle(diameter float64) (sections.Section[float64], error) { return shapeCall(1, diameter) }
 
 // CircleF32 calls the Rust circle calculation in single precision.
-func CircleF32(diameter float32) (sections.Section[float32], error) {
-	return sectionCall[float32](1, []float32{diameter}, nil)
-}
+func CircleF32(diameter float32) (sections.Section[float32], error) { return shapeCall(1, diameter) }
 
 // HollowCircle calls the Rust hollow_circle calculation.
-func HollowCircle(diameter float64, thickness float64) (sections.Section[float64], error) {
-	return sectionCall[float64](2, []float64{diameter, thickness}, nil)
+func HollowCircle(diameter, thickness float64) (sections.Section[float64], error) {
+	return shapeCall(2, diameter, thickness)
 }
 
 // HollowCircleF32 calls the Rust hollow_circle calculation in single precision.
-func HollowCircleF32(diameter float32, thickness float32) (sections.Section[float32], error) {
-	return sectionCall[float32](2, []float32{diameter, thickness}, nil)
+func HollowCircleF32(diameter, thickness float32) (sections.Section[float32], error) {
+	return shapeCall(2, diameter, thickness)
 }
 
 // HollowRectangle calls the Rust hollow_rectangle calculation.
-func HollowRectangle(width float64, height float64, thickness float64) (sections.Section[float64], error) {
-	return sectionCall[float64](3, []float64{width, height, thickness}, nil)
+func HollowRectangle(width, height, thickness float64) (sections.Section[float64], error) {
+	return shapeCall(3, width, height, thickness)
 }
 
 // HollowRectangleF32 calls the Rust hollow_rectangle calculation in single precision.
-func HollowRectangleF32(width float32, height float32, thickness float32) (sections.Section[float32], error) {
-	return sectionCall[float32](3, []float32{width, height, thickness}, nil)
+func HollowRectangleF32(width, height, thickness float32) (sections.Section[float32], error) {
+	return shapeCall(3, width, height, thickness)
 }
 
 // Ellipse calls the Rust ellipse calculation.
-func Ellipse(width float64, height float64) (sections.Section[float64], error) {
-	return sectionCall[float64](4, []float64{width, height}, nil)
+func Ellipse(width, height float64) (sections.Section[float64], error) {
+	return shapeCall(4, width, height)
 }
 
 // EllipseF32 calls the Rust ellipse calculation in single precision.
-func EllipseF32(width float32, height float32) (sections.Section[float32], error) {
-	return sectionCall[float32](4, []float32{width, height}, nil)
+func EllipseF32(width, height float32) (sections.Section[float32], error) {
+	return shapeCall(4, width, height)
 }
 
 // HollowEllipse calls the Rust hollow_ellipse calculation.
-func HollowEllipse(width float64, height float64, innerWidth float64, innerHeight float64) (sections.Section[float64], error) {
-	return sectionCall[float64](5, []float64{width, height, innerWidth, innerHeight}, nil)
+func HollowEllipse(width, height, innerWidth, innerHeight float64) (sections.Section[float64], error) {
+	return shapeCall(5, width, height, innerWidth, innerHeight)
 }
 
 // HollowEllipseF32 calls the Rust hollow_ellipse calculation in single precision.
-func HollowEllipseF32(width float32, height float32, innerWidth float32, innerHeight float32) (sections.Section[float32], error) {
-	return sectionCall[float32](5, []float32{width, height, innerWidth, innerHeight}, nil)
+func HollowEllipseF32(width, height, innerWidth, innerHeight float32) (sections.Section[float32], error) {
+	return shapeCall(5, width, height, innerWidth, innerHeight)
 }
 
 // Triangle calls the Rust triangle calculation.
-func Triangle(base float64, height float64, apexOffset float64) (sections.Section[float64], error) {
-	return sectionCall[float64](6, []float64{base, height, apexOffset}, nil)
+func Triangle(base, height, apexOffset float64) (sections.Section[float64], error) {
+	return shapeCall(6, base, height, apexOffset)
 }
 
 // TriangleF32 calls the Rust triangle calculation in single precision.
-func TriangleF32(base float32, height float32, apexOffset float32) (sections.Section[float32], error) {
-	return sectionCall[float32](6, []float32{base, height, apexOffset}, nil)
+func TriangleF32(base, height, apexOffset float32) (sections.Section[float32], error) {
+	return shapeCall(6, base, height, apexOffset)
 }
 
 // Trapezoid calls the Rust trapezoid calculation.
-func Trapezoid(bottomWidth float64, topWidth float64, height float64) (sections.Section[float64], error) {
-	return sectionCall[float64](7, []float64{bottomWidth, topWidth, height}, nil)
+func Trapezoid(bottomWidth, topWidth, height float64) (sections.Section[float64], error) {
+	return shapeCall(7, bottomWidth, topWidth, height)
 }
 
 // TrapezoidF32 calls the Rust trapezoid calculation in single precision.
-func TrapezoidF32(bottomWidth float32, topWidth float32, height float32) (sections.Section[float32], error) {
-	return sectionCall[float32](7, []float32{bottomWidth, topWidth, height}, nil)
+func TrapezoidF32(bottomWidth, topWidth, height float32) (sections.Section[float32], error) {
+	return shapeCall(7, bottomWidth, topWidth, height)
 }
 
 // RegularPolygon calls the Rust regular_polygon calculation.
 func RegularPolygon(sides uint32, circumradius float64) (sections.Section[float64], error) {
-	return sectionCall[float64](8, []float64{float64(sides), circumradius}, nil)
+	v, e := run(8, []float64{circumradius}, nil, nil, int(sides))
+	return section(v), e
 }
 
 // RegularPolygonF32 calls the Rust regular_polygon calculation in single precision.
 func RegularPolygonF32(sides uint32, circumradius float32) (sections.Section[float32], error) {
-	return sectionCall[float32](8, []float32{float32(sides), circumradius}, nil)
+	v, e := run(8, []float32{circumradius}, nil, nil, int(sides))
+	return section(v), e
 }
 
 // CircularSector calls the Rust circular_sector calculation.
-func CircularSector(radius float64, halfAngle float64) (sections.Section[float64], error) {
-	return sectionCall[float64](9, []float64{radius, halfAngle}, nil)
+func CircularSector(radius, halfAngle float64) (sections.Section[float64], error) {
+	return shapeCall(9, radius, halfAngle)
 }
 
 // CircularSectorF32 calls the Rust circular_sector calculation in single precision.
-func CircularSectorF32(radius float32, halfAngle float32) (sections.Section[float32], error) {
-	return sectionCall[float32](9, []float32{radius, halfAngle}, nil)
+func CircularSectorF32(radius, halfAngle float32) (sections.Section[float32], error) {
+	return shapeCall(9, radius, halfAngle)
 }
 
 // CircularSegment calls the Rust circular_segment calculation.
-func CircularSegment(radius float64, halfAngle float64) (sections.Section[float64], error) {
-	return sectionCall[float64](10, []float64{radius, halfAngle}, nil)
+func CircularSegment(radius, halfAngle float64) (sections.Section[float64], error) {
+	return shapeCall(10, radius, halfAngle)
 }
 
 // CircularSegmentF32 calls the Rust circular_segment calculation in single precision.
-func CircularSegmentF32(radius float32, halfAngle float32) (sections.Section[float32], error) {
-	return sectionCall[float32](10, []float32{radius, halfAngle}, nil)
+func CircularSegmentF32(radius, halfAngle float32) (sections.Section[float32], error) {
+	return shapeCall(10, radius, halfAngle)
 }
 
 // Semicircle calls the Rust semicircle calculation.
-func Semicircle(diameter float64) (sections.Section[float64], error) {
-	return sectionCall[float64](11, []float64{diameter}, nil)
-}
+func Semicircle(diameter float64) (sections.Section[float64], error) { return shapeCall(11, diameter) }
 
 // SemicircleF32 calls the Rust semicircle calculation in single precision.
 func SemicircleF32(diameter float32) (sections.Section[float32], error) {
-	return sectionCall[float32](11, []float32{diameter}, nil)
+	return shapeCall(11, diameter)
 }
 
 // IShape calls the Rust i_shape calculation.
-func IShape(depth float64, topWidth float64, topThickness float64, bottomWidth float64, bottomThickness float64, webThickness float64) (sections.Section[float64], error) {
-	return sectionCall[float64](12, []float64{depth, topWidth, topThickness, bottomWidth, bottomThickness, webThickness}, nil)
+func IShape(depth, topWidth, topThickness, bottomWidth, bottomThickness, webThickness float64) (sections.Section[float64], error) {
+	return shapeCall(12, depth, topWidth, topThickness, bottomWidth, bottomThickness, webThickness)
 }
 
 // IShapeF32 calls the Rust i_shape calculation in single precision.
-func IShapeF32(depth float32, topWidth float32, topThickness float32, bottomWidth float32, bottomThickness float32, webThickness float32) (sections.Section[float32], error) {
-	return sectionCall[float32](12, []float32{depth, topWidth, topThickness, bottomWidth, bottomThickness, webThickness}, nil)
+func IShapeF32(depth, topWidth, topThickness, bottomWidth, bottomThickness, webThickness float32) (sections.Section[float32], error) {
+	return shapeCall(12, depth, topWidth, topThickness, bottomWidth, bottomThickness, webThickness)
 }
 
 // IShapeSymmetric calls the Rust i_shape_symmetric calculation.
-func IShapeSymmetric(depth float64, flangeWidth float64, flangeThickness float64, webThickness float64) (sections.Section[float64], error) {
-	return sectionCall[float64](13, []float64{depth, flangeWidth, flangeThickness, webThickness}, nil)
+func IShapeSymmetric(depth, flangeWidth, flangeThickness, webThickness float64) (sections.Section[float64], error) {
+	return shapeCall(13, depth, flangeWidth, flangeThickness, webThickness)
 }
 
 // IShapeSymmetricF32 calls the Rust i_shape_symmetric calculation in single precision.
-func IShapeSymmetricF32(depth float32, flangeWidth float32, flangeThickness float32, webThickness float32) (sections.Section[float32], error) {
-	return sectionCall[float32](13, []float32{depth, flangeWidth, flangeThickness, webThickness}, nil)
+func IShapeSymmetricF32(depth, flangeWidth, flangeThickness, webThickness float32) (sections.Section[float32], error) {
+	return shapeCall(13, depth, flangeWidth, flangeThickness, webThickness)
 }
 
 // Channel calls the Rust channel calculation.
-func Channel(depth float64, flangeWidth float64, flangeThickness float64, webThickness float64) (sections.Section[float64], error) {
-	return sectionCall[float64](14, []float64{depth, flangeWidth, flangeThickness, webThickness}, nil)
+func Channel(depth, flangeWidth, flangeThickness, webThickness float64) (sections.Section[float64], error) {
+	return shapeCall(14, depth, flangeWidth, flangeThickness, webThickness)
 }
 
 // ChannelF32 calls the Rust channel calculation in single precision.
-func ChannelF32(depth float32, flangeWidth float32, flangeThickness float32, webThickness float32) (sections.Section[float32], error) {
-	return sectionCall[float32](14, []float32{depth, flangeWidth, flangeThickness, webThickness}, nil)
+func ChannelF32(depth, flangeWidth, flangeThickness, webThickness float32) (sections.Section[float32], error) {
+	return shapeCall(14, depth, flangeWidth, flangeThickness, webThickness)
 }
 
 // Tee calls the Rust tee calculation.
-func Tee(depth float64, flangeWidth float64, flangeThickness float64, webThickness float64) (sections.Section[float64], error) {
-	return sectionCall[float64](15, []float64{depth, flangeWidth, flangeThickness, webThickness}, nil)
+func Tee(depth, flangeWidth, flangeThickness, webThickness float64) (sections.Section[float64], error) {
+	return shapeCall(15, depth, flangeWidth, flangeThickness, webThickness)
 }
 
 // TeeF32 calls the Rust tee calculation in single precision.
-func TeeF32(depth float32, flangeWidth float32, flangeThickness float32, webThickness float32) (sections.Section[float32], error) {
-	return sectionCall[float32](15, []float32{depth, flangeWidth, flangeThickness, webThickness}, nil)
+func TeeF32(depth, flangeWidth, flangeThickness, webThickness float32) (sections.Section[float32], error) {
+	return shapeCall(15, depth, flangeWidth, flangeThickness, webThickness)
 }
 
 // Angle calls the Rust angle calculation.
-func Angle(legX float64, legY float64, thickness float64) (sections.Section[float64], error) {
-	return sectionCall[float64](16, []float64{legX, legY, thickness}, nil)
+func Angle(legX, legY, thickness float64) (sections.Section[float64], error) {
+	return shapeCall(16, legX, legY, thickness)
 }
 
 // AngleF32 calls the Rust angle calculation in single precision.
-func AngleF32(legX float32, legY float32, thickness float32) (sections.Section[float32], error) {
-	return sectionCall[float32](16, []float32{legX, legY, thickness}, nil)
+func AngleF32(legX, legY, thickness float32) (sections.Section[float32], error) {
+	return shapeCall(16, legX, legY, thickness)
 }
 
 // AngleEqual calls the Rust angle_equal calculation.
-func AngleEqual(leg float64, thickness float64) (sections.Section[float64], error) {
-	return sectionCall[float64](17, []float64{leg, thickness}, nil)
+func AngleEqual(leg, thickness float64) (sections.Section[float64], error) {
+	return shapeCall(17, leg, thickness)
 }
 
 // AngleEqualF32 calls the Rust angle_equal calculation in single precision.
-func AngleEqualF32(leg float32, thickness float32) (sections.Section[float32], error) {
-	return sectionCall[float32](17, []float32{leg, thickness}, nil)
+func AngleEqualF32(leg, thickness float32) (sections.Section[float32], error) {
+	return shapeCall(17, leg, thickness)
 }
 
 // ZShape calls the Rust z_shape calculation.
-func ZShape(depth float64, flangeWidth float64, flangeThickness float64, webThickness float64) (sections.Section[float64], error) {
-	return sectionCall[float64](18, []float64{depth, flangeWidth, flangeThickness, webThickness}, nil)
+func ZShape(depth, flangeWidth, flangeThickness, webThickness float64) (sections.Section[float64], error) {
+	return shapeCall(18, depth, flangeWidth, flangeThickness, webThickness)
 }
 
 // ZShapeF32 calls the Rust z_shape calculation in single precision.
-func ZShapeF32(depth float32, flangeWidth float32, flangeThickness float32, webThickness float32) (sections.Section[float32], error) {
-	return sectionCall[float32](18, []float32{depth, flangeWidth, flangeThickness, webThickness}, nil)
+func ZShapeF32(depth, flangeWidth, flangeThickness, webThickness float32) (sections.Section[float32], error) {
+	return shapeCall(18, depth, flangeWidth, flangeThickness, webThickness)
 }
 
 // Polygon calls the Rust polygon calculation.
 func Polygon(vertices [][2]float64) (sections.Section[float64], error) {
-	return sectionCall[float64](19, nil, vertices)
+	v, e := run[float64](19, nil, vertices, nil, 0)
+	return section(v), e
 }
 
 // PolygonF32 calls the Rust polygon calculation in single precision.
 func PolygonF32(vertices [][2]float32) (sections.Section[float32], error) {
-	return sectionCall[float32](19, nil, vertices)
+	v, e := run[float32](19, nil, vertices, nil, 0)
+	return section(v), e
 }
 
 // PolygonPlastic calls the Rust polygon_plastic calculation.
@@ -385,83 +383,75 @@ func CompositeF32(parts []PartF32) (sections.Section[float32], error) {
 }
 
 // TorsionCircle calls the Rust torsion_circle calculation.
-func TorsionCircle(diameter float64) (float64, error) {
-	return scalarCall[float64](22, []float64{diameter}, nil)
-}
+func TorsionCircle(diameter float64) (float64, error) { return scalarCall(22, nil, diameter) }
 
 // TorsionCircleF32 calls the Rust torsion_circle calculation in single precision.
-func TorsionCircleF32(diameter float32) (float32, error) {
-	return scalarCall[float32](22, []float32{diameter}, nil)
-}
+func TorsionCircleF32(diameter float32) (float32, error) { return scalarCall(22, nil, diameter) }
 
 // TorsionHollowCircle calls the Rust torsion_hollow_circle calculation.
-func TorsionHollowCircle(diameter float64, thickness float64) (float64, error) {
-	return scalarCall[float64](23, []float64{diameter, thickness}, nil)
+func TorsionHollowCircle(diameter, thickness float64) (float64, error) {
+	return scalarCall(23, nil, diameter, thickness)
 }
 
 // TorsionHollowCircleF32 calls the Rust torsion_hollow_circle calculation in single precision.
-func TorsionHollowCircleF32(diameter float32, thickness float32) (float32, error) {
-	return scalarCall[float32](23, []float32{diameter, thickness}, nil)
+func TorsionHollowCircleF32(diameter, thickness float32) (float32, error) {
+	return scalarCall(23, nil, diameter, thickness)
 }
 
 // TorsionEllipse calls the Rust torsion_ellipse calculation.
-func TorsionEllipse(width float64, height float64) (float64, error) {
-	return scalarCall[float64](24, []float64{width, height}, nil)
+func TorsionEllipse(width, height float64) (float64, error) {
+	return scalarCall(24, nil, width, height)
 }
 
 // TorsionEllipseF32 calls the Rust torsion_ellipse calculation in single precision.
-func TorsionEllipseF32(width float32, height float32) (float32, error) {
-	return scalarCall[float32](24, []float32{width, height}, nil)
+func TorsionEllipseF32(width, height float32) (float32, error) {
+	return scalarCall(24, nil, width, height)
 }
 
 // TorsionEquilateralTriangle calls the Rust torsion_equilateral_triangle calculation.
-func TorsionEquilateralTriangle(side float64) (float64, error) {
-	return scalarCall[float64](25, []float64{side}, nil)
-}
+func TorsionEquilateralTriangle(side float64) (float64, error) { return scalarCall(25, nil, side) }
 
 // TorsionEquilateralTriangleF32 calls the Rust torsion_equilateral_triangle calculation in single precision.
-func TorsionEquilateralTriangleF32(side float32) (float32, error) {
-	return scalarCall[float32](25, []float32{side}, nil)
-}
+func TorsionEquilateralTriangleF32(side float32) (float32, error) { return scalarCall(25, nil, side) }
 
 // TorsionRectangle calls the Rust torsion_rectangle calculation.
-func TorsionRectangle(width float64, height float64) (float64, error) {
-	return scalarCall[float64](26, []float64{width, height}, nil)
+func TorsionRectangle(width, height float64) (float64, error) {
+	return scalarCall(26, nil, width, height)
 }
 
 // TorsionRectangleF32 calls the Rust torsion_rectangle calculation in single precision.
-func TorsionRectangleF32(width float32, height float32) (float32, error) {
-	return scalarCall[float32](26, []float32{width, height}, nil)
+func TorsionRectangleF32(width, height float32) (float32, error) {
+	return scalarCall(26, nil, width, height)
 }
 
 // TorsionThinWallClosed calls the Rust torsion_thin_wall_closed calculation.
 func TorsionThinWallClosed(enclosedArea float64, segments [][2]float64) (float64, error) {
-	return scalarCall[float64](27, []float64{enclosedArea}, segments)
+	return scalarCall(27, segments, enclosedArea)
 }
 
 // TorsionThinWallClosedF32 calls the Rust torsion_thin_wall_closed calculation in single precision.
 func TorsionThinWallClosedF32(enclosedArea float32, segments [][2]float32) (float32, error) {
-	return scalarCall[float32](27, []float32{enclosedArea}, segments)
+	return scalarCall(27, segments, enclosedArea)
 }
 
 // TorsionThinWallOpenApprox calls the Rust torsion_thin_wall_open_approx calculation.
 func TorsionThinWallOpenApprox(segments [][2]float64) (float64, error) {
-	return scalarCall[float64](28, nil, segments)
+	return scalarCall[float64](28, segments)
 }
 
 // TorsionThinWallOpenApproxF32 calls the Rust torsion_thin_wall_open_approx calculation in single precision.
 func TorsionThinWallOpenApproxF32(segments [][2]float32) (float32, error) {
-	return scalarCall[float32](28, nil, segments)
+	return scalarCall[float32](28, segments)
 }
 
 // Shift calls the Rust shift calculation.
-func Shift(m sections.Moments[float64], area float64, dx float64, dy float64) (sections.Moments[float64], error) {
+func Shift(m sections.Moments[float64], area, dx, dy float64) (sections.Moments[float64], error) {
 	v, e := run[float64](29, []float64{m.Ixx, m.Iyy, m.Ixy, area, dx, dy}, nil, nil, 0)
 	return sections.Moments[float64]{Ixx: v[0], Iyy: v[1], Ixy: v[2]}, e
 }
 
 // ShiftF32 calls the Rust shift calculation in single precision.
-func ShiftF32(m sections.Moments[float32], area float32, dx float32, dy float32) (sections.Moments[float32], error) {
+func ShiftF32(m sections.Moments[float32], area, dx, dy float32) (sections.Moments[float32], error) {
 	v, e := run[float32](29, []float32{m.Ixx, m.Iyy, m.Ixy, area, dx, dy}, nil, nil, 0)
 	return sections.Moments[float32]{Ixx: v[0], Iyy: v[1], Ixy: v[2]}, e
 }
