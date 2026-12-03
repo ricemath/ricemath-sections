@@ -1390,15 +1390,17 @@ def dense_cases(name, cases, density):
             t = j / density
             if len(a) == len(b) and ITEMS[name]["mask"] != "C":
                 extra.append([x + (y - x) * t for x, y in zip(a, b)])
-            elif ITEMS[name]["mask"] == "V":
-                s = 0.25 * t
-                extra.append([v + s * a[i + 1] if i % 2 == 0 else v
-                              for i, v in enumerate(a[:len(a) - len(a) % 2])])
-    if ITEMS[name]["mask"] == "V" and run:
-        last = run[-1]
-        for j in range(1, density):
-            s = 0.25 * j / density
-            extra.append([v + s * last[i + 1] if i % 2 == 0 else v for i, v in enumerate(last)])
+    if ITEMS[name]["mask"] == "V":
+        # shears of each good polygon, in x by y and in y by x (area and orientation stay)
+        for c in run:
+            for j in range(1, density):
+                s = 0.25 * j / density
+                extra.append([v + s * c[i + 1] if i % 2 == 0 else v for i, v in enumerate(c)])
+                extra.append([v + s * c[i - 1] if i % 2 == 1 else v for i, v in enumerate(c)])
+    elif ITEMS[name]["mask"] not in ("C", "QS", "S"):
+        # the bad inputs of each new good case, as for today's good cases
+        for c in list(extra):
+            extra.extend(bad_cases(c, []))
     return list(cases) + extra
 
 
