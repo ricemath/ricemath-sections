@@ -1356,10 +1356,11 @@ def row_of(file, name, p, kind, stats):
     return plastic_row(name, p, kind, stats)
 
 
-def _plain(c):
-    """Return True when c is a list of finite, non-zero numbers (a candidate good case)."""
+def _plain(c, zero_ok=False):
+    """Return True when c is a list of finite numbers, non-zero unless zero_ok (a good case)."""
     return (isinstance(c, list) and len(c) > 0
-            and all(isinstance(v, (int, float)) and math.isfinite(v) and v != 0 for v in c))
+            and all(isinstance(v, (int, float)) and math.isfinite(v) and (zero_ok or v != 0)
+                    for v in c))
 
 
 def dense_cases(name, cases, density):
@@ -1372,7 +1373,7 @@ def dense_cases(name, cases, density):
     """
     run = []
     for c in cases:
-        if not _plain(c):
+        if not _plain(c, ITEMS[name]["mask"] == "V"):
             break
         run.append(c)
     extra = []
@@ -1451,6 +1452,9 @@ def build(date, density=1):
                               "the sliver case 07 is thinner in the f64 file than in the f32 file"]
             else:
                 ex = extra
+            if density != 1:
+                ex = ex + [f"density: {density} (every grid has {density} times the points; "
+                           f"today's points are a subset)"]
             text = header(date, kind, what[f], len(rows), ex) + ["\t".join(cols[f])] + rows
             out[f"{f}{suffix}.tsv"] = ("\n".join(text) + "\n", len(rows))
         summary[kind] = stats
@@ -1460,9 +1464,26 @@ def build(date, density=1):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--date", required=True)
+    ap.add_argument("--density", type=int, default=1)
+    ap.add_argument("--out", default=None)
     args = ap.parse_args()
     root = pathlib.Path(__file__).resolve().parent.parent.parent
     fix = root / "tests" / "fixtures"
+    if args.density < 1:
+        raise SystemExit("--density must be an integer of at least 1")
+    if args.density > 1:
+        if not args.out:
+            raise SystemExit("--out is required when --density is above 1")
+        dest = pathlib.Path(args.out).resolve()
+        if dest == fix.resolve():
+            raise SystemExit("--out must not be tests/fixtures/")
+        dest.mkdir(parents=True, exist_ok=True)
+        out, summary = build(args.date, args.density)
+        for name, (text, rows) in sorted(out.items()):
+            (dest / name).write_bytes(text.encode("utf-8"))
+            print(f"{name}: {rows} rows")
+        print(summary)
+        return
     fix.mkdir(parents=True, exist_ok=True)
     out, summary = build(args.date)
     manifest = ["# sha256 of each fixture file and of the generator sources; rows = data rows (0 for "
