@@ -9,7 +9,6 @@ use File::Spec ();
 use FFI::Platypus 2.00;
 use FFI::Platypus::Record ();
 use Math::RiceMath::Sections::Error ();
-
 our $VERSION = '0.1.0';
 
 my @SECTION = qw(area cx cy ixx iyy ixy polar i1 i2 theta rx ry r1 r2
@@ -49,9 +48,7 @@ for my $shape ( values %SHAPE ) {
     _record( $name . 'F32', map { ( float  => $_ ) } @{$fields} );
 }
 
-my $FFI;
-my %FUNCTION;
-
+my ( $FFI, %FUNCTION );
 sub library_path {
     my $env  = $ENV{RICEMATH_SECTIONS_LIB};
     my $ext  = $^O eq 'darwin' ? 'dylib' : 'so';
@@ -77,7 +74,6 @@ sub function {
     $FUNCTION{$key} //= ffi()->function( $cname => $types => 'int32' );
     return $FUNCTION{$key};
 }
-
 sub layout {
     my ( $shape, $f32 ) = @_;
     my ( $name, $fields ) = @{ $SHAPE{$shape} };
@@ -91,7 +87,6 @@ sub kind_name {
 }
 
 sub detail_class { return $PKG . 'Detail' }
-
 1;
 
 __END__
