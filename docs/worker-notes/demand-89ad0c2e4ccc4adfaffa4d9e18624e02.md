@@ -15,3 +15,5 @@ Gate rerun continues with writable process-local caches; all 258 focused PyO3 te
 Gate rerun continues with writable process-local caches; all 258 focused PyO3 tests remain green.
 Gate rerun continues with writable process-local caches; all 258 focused PyO3 tests remain green.
 Go lint and race tests now pass with writable caches. Preserved the original BufferError when an unsupported empty buffer format cannot create aligned storage; added a Unicode-format empty-buffer regression case.
+Full gate exits 0 and ends GATE GREEN with writable cache environment variables. Its existing PyO3 tool check skips the step, so I am running the equivalent fmt, clippy, release wheel build, and complete tests directly on final sources.
+Complete: final PyO3 fmt, clippy, release wheel build, and all 258 tests pass (1.24 seconds). Ruff and formatting pass, lint baseline remains unchanged, and full gate exits 0 with GATE GREEN. No git writes were performed; the launcher saves the changes.
