@@ -38,20 +38,45 @@ my $PKG = 'Math::RiceMath::Sections::FFI::';
         'string(128)' => 'reason',
     );
 }
-for my $def ( values %SHAPE ) {
-    my ( $name, $fields ) = @{$def};
-    for my $f32 ( 0, 1 ) {
-        my $class = $PKG . $name . ( $f32 ? 'F32' : q{} );
-        _make_record( $class, $f32 ? 'float' : 'double', $fields );
-    }
+{
+    package Math::RiceMath::Sections::FFI::Section;
+    use FFI::Platypus::Record;
+    record_layout_1( map { ( double => $_ ) } @{ $SHAPE{section}[1] } );
 }
-
-sub _make_record {
-    my ( $class, $type, $fields ) = @_;
-    require FFI::Platypus::Record;
-    my $layout = [ map { ( $type => $_ ) } @{$fields} ];
-    FFI::Platypus::Record::record_layout_1( $layout, $class );
-    return;
+{
+    package Math::RiceMath::Sections::FFI::SectionF32;
+    use FFI::Platypus::Record;
+    record_layout_1( map { ( float => $_ ) } @{ $SHAPE{section}[1] } );
+}
+{
+    package Math::RiceMath::Sections::FFI::Plastic;
+    use FFI::Platypus::Record;
+    record_layout_1( map { ( double => $_ ) } @{ $SHAPE{plastic}[1] } );
+}
+{
+    package Math::RiceMath::Sections::FFI::PlasticF32;
+    use FFI::Platypus::Record;
+    record_layout_1( map { ( float => $_ ) } @{ $SHAPE{plastic}[1] } );
+}
+{
+    package Math::RiceMath::Sections::FFI::Moments;
+    use FFI::Platypus::Record;
+    record_layout_1( map { ( double => $_ ) } @{ $SHAPE{moments}[1] } );
+}
+{
+    package Math::RiceMath::Sections::FFI::MomentsF32;
+    use FFI::Platypus::Record;
+    record_layout_1( map { ( float => $_ ) } @{ $SHAPE{moments}[1] } );
+}
+{
+    package Math::RiceMath::Sections::FFI::Principal;
+    use FFI::Platypus::Record;
+    record_layout_1( map { ( double => $_ ) } @{ $SHAPE{principal}[1] } );
+}
+{
+    package Math::RiceMath::Sections::FFI::PrincipalF32;
+    use FFI::Platypus::Record;
+    record_layout_1( map { ( float => $_ ) } @{ $SHAPE{principal}[1] } );
 }
 
 my $FFI;
