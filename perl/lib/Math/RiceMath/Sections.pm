@@ -31,15 +31,9 @@ my @TABLE = (
 );
 
 my @KIND = qw(InvalidInput TooFewVertices ZeroArea OutOfRange NullPointer Panic);
-my @NUMBER_BIT = (
-    [ expected       => 1 ],
-    [ found          => 2 ],
-    [ index          => 4 ],
-    [ expected_value => 8 ],
-    [ found_value    => 16 ],
-);
-my $BYTE  = 255;
-my $SHIFT = 8;
+my @NUMBER = qw(expected found index expected_value found_value);    # bit n of "set"
+my $BYTE   = 255;
+my $SHIFT  = 8;
 
 sub _types {
     my ( $name, $num ) = @_;
@@ -62,9 +56,9 @@ sub _throw {
     my $kind = $code & $BYTE;
     my $pos  = $code >> $SHIFT;
     my %field;
-    for my $bit (@NUMBER_BIT) {
-        my ( $key, $mask ) = @{$bit};
-        $field{$key} = $detail->$key if $detail->set & $mask;
+    for my $i ( 0 .. $#NUMBER ) {
+        my $key = $NUMBER[$i];
+        $field{$key} = $detail->$key if $detail->set & ( 1 << $i );
     }
     my ( $text, $reason ) = ( $detail->field, $detail->reason );
     s/ \0 .* //xms for $text, $reason;
