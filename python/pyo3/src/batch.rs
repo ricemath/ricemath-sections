@@ -12,9 +12,29 @@ use ricemath_sections::{Error, Float};
 /// Lane results of a batch.
 type Lanes<T> = Vec<Result<ricemath_sections::Section<T>, Error>>;
 
+/// Validate an empty buffer using aligned storage, since its original pointer may be unaligned.
+fn empty_buffer<T: Element>(obj: &Bound<'_, PyAny>, error: PyErr) -> PyResult<PyBuffer<T>> {
+    let py = obj.py();
+    let memoryview = py.import("builtins")?.getattr("memoryview")?;
+    let view = memoryview.call1((obj,))?;
+    if view.getattr("nbytes")?.extract::<usize>()? != 0 {
+        return Err(error);
+    }
+    if !view.getattr("c_contiguous")?.extract::<bool>()? {
+        return Err(PyBufferError::new_err("buffer must be C-contiguous"));
+    }
+    let format: String = view.getattr("format")?.extract()?;
+    let storage = py.import("array")?.getattr("array")?.call1((format, vec![0_i32]))?;
+    let mut empty = memoryview.call1((storage,))?.get_item(pyo3::types::PySlice::new(py, 0, 0, 1))?;
+    if view.getattr("readonly")?.extract::<bool>()? {
+        empty = empty.call_method0("toreadonly")?;
+    }
+    PyBuffer::<T>::get(&empty)
+}
+
 /// Open a C-contiguous buffer of one item format.
 fn open<T: Element>(obj: &Bound<'_, PyAny>) -> PyResult<PyBuffer<T>> {
-    let buffer = PyBuffer::<T>::get(obj)?;
+    let buffer = PyBuffer::<T>::get(obj).or_else(|error| empty_buffer(obj, error))?;
     if buffer.is_c_contiguous() {
         Ok(buffer)
     } else {

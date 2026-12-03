@@ -10,7 +10,6 @@ import ricemath_sections_pyo3 as py
 
 NAN_LANE = 5
 DEGENERATE_LANE = 7
-EXPECTED_AREA = 2.0
 SUFFIXES = ("", "_f32")
 LANES = (0, 1, 63, 64, 65, 200)
 STATUS = {py.InvalidInputError: 1, py.TooFewVerticesError: 2, py.ZeroAreaError: 3}
@@ -187,5 +186,5 @@ def test_bad_buffers_raise_buffer_error(name: str) -> None:
     if set(out) != {7.0} or list(status) != [9, 9]:
         pytest.fail("a failed call wrote to a buffer")
     getattr(py, name)(*good)
-    if out[0] != EXPECTED_AREA or status[0] != 0:
+    if out[0] != py.rectangle(data[0], data[0]).area or status[0] != 0:
         pytest.fail("the good call did not write")
