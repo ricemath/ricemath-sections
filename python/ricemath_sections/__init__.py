@@ -17,8 +17,8 @@ for _name, _parameters in _shapes.PARAMETERS.items():
 
 for _suffix in ("", "_f32"):
     for _name, _function in _geometry.make(_suffix).items():
-        globals()[_name.removesuffix(_suffix) + _suffix] = _function
-        _exports.append(_name)
+        globals()[_name + _suffix] = _function
+        _exports.append(_name + _suffix)
 for _name in ("Plastic", "Part", "Moments", "Principal", "ShapeKind"):
     globals()[_name] = getattr(_geometry, _name)
     _exports.append(_name)
