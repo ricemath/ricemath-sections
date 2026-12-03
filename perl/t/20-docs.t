@@ -23,10 +23,9 @@ my $doc = read_text("$root/docs/perl.md");
 my ($source) = $doc =~ / ^ ```perl \n (.*?) ^ ``` $ /xmsg;
 ok( defined $source, 'guide has a Perl source block' );
 is( $source, read_text("$root/perl/examples/example.pl"), 'Perl block equals example.pl' );
-my ($expected) = $doc =~ m{
-    ^ <!-- [ ]expected[ ]output[ ]of[ ]perl/examples/example[.]pl[ ]--> \n
-    ```text \n (.*?) ^ ``` $
-}xms;
+my $marker = '<!-- expected output of perl/examples/example.pl -->';
+my ( undef, $after ) = split /\Q$marker\E/xms, $doc, 2;
+my ($expected) = ( $after // q{} ) =~ / \A \n ```text \n (.*?) ^ ``` $ /xms;
 ok( defined $expected, 'guide has the marked output block' );
 open my $run, '-|', $^X, '-I', "$root/perl/lib", "$root/perl/examples/example.pl";
 my @actual = <$run>;

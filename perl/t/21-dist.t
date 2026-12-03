@@ -3,7 +3,7 @@ use 5.020;
 use strict;
 use warnings;
 use autodie    qw(open close chdir);
-use Config     ();
+use Carp       ();
 use Cwd        qw(abs_path);
 use File::Copy qw(copy);
 use File::Path qw(make_path);
@@ -13,7 +13,7 @@ use FindBin    qw($Bin);
 use Test2::V0;
 use Archive::Tar ();
 
-my $make  = $Config::Config{make} || 'make';
+my $make  = 'make';
 my @dirs  = File::Spec->path;
 my ($exe) = grep { -f $_ && -x _ } map { File::Spec->catfile( $_, $make ) } @dirs;
 skip_all('make is not installed; cannot check the distribution') if !$exe;
@@ -31,7 +31,7 @@ for my $required (qw(examples/example.pl t/20-docs.t t/21-dist.t)) {
 for my $file (@listed) {
     my ( $volume, $dirs ) = File::Spec->splitpath("$temp/$file");
     make_path( File::Spec->catpath( $volume, $dirs, q{} ) );
-    copy( "$dist/$file", "$temp/$file" ) or die "copy $file: $!";
+    copy( "$dist/$file", "$temp/$file" ) or Carp::croak("copy $file: $!");
 }
 
 sub run {

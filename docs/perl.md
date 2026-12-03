@@ -189,9 +189,11 @@ f32 call, and catches an invalid rectangle. Run the command in Setup. The output
 uses 17 significant digits for f64 and nine for f32.
 
 ```perl
+package main;
 use 5.020;
 use strict;
 use warnings;
+use Carp                     ();
 use Scalar::Util             qw(blessed);
 use Math::RiceMath::Sections qw(hollow_circle i_shape_symmetric_f32 polygon
     torsion_rectangle principal rectangle);
@@ -209,10 +211,12 @@ printf "principal: i1=%.17g i2=%.17g theta=%.17g\n", @{$axes}{qw(i1 i2 theta)};
 my $ok = eval { rectangle( 0, 6 ); 1 };
 if ( !$ok ) {
     my $error = $@;
-    die $error if !blessed($error) || !$error->isa('Math::RiceMath::Sections::Error::InvalidInput');
+    Carp::croak($error)
+        if !blessed($error) || !$error->isa('Math::RiceMath::Sections::Error::InvalidInput');
     printf "bad rectangle: kind=%s field=%s reason=%s\n",
         $error->kind_name, $error->field, $error->reason;
 }
+1;
 ```
 
 <!-- expected output of perl/examples/example.pl -->
