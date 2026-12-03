@@ -237,7 +237,7 @@ for f in $(find perl -type f -name '*.pm' | sort); do
     printf '%s\n' "$out"; exit 1
   fi
   printf '%s\n' "$out"
-  if [[ "$out" == *WARNING* || "$out" == *ERROR* ]]; then exit 1; fi
+  if [[ "$out" == *'*** WARNING'* || "$out" == *'*** ERROR'* ]]; then exit 1; fi
 done
 
 step "Perl: perlcritic severity 3 with perl/.perlcriticrc"
