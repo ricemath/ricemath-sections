@@ -212,12 +212,12 @@ mod tests {
         *s ^= *s << 17;
         *s
     }
-    fn zeros<T: Float>(n: usize) -> Vec<T> {
+    fn zeros<T: Float + Default>(n: usize) -> Vec<T> {
         let mut values = Vec::new();
         values.resize(n, T::ZERO);
         values
     }
-    fn val<T: Float>(s: &mut u64) -> T {
+    fn val<T: Float + Default + core::ops::Rem<Output = T>>(s: &mut u64) -> T {
         let r = next(s);
         let sub = T::MIN_POSITIVE / T::TWO;
         let special = [
