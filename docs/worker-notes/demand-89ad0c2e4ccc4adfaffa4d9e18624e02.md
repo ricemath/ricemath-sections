@@ -12,3 +12,5 @@ Full gate passed Rust, aarch64, C smoke (1592 checks), and WebAssembly (1332 fix
 Gate rerun uses a writable build cache. Also running the pyo3 fmt/clippy/release/wheel/test sequence explicitly because the inherited gate availability probe can skip that step.
 Explicit pyo3 fmt, clippy, and release build pass; wheel build is running. Gate rerun has passed initial checks and reached QEMU again with writable cache configured.
 Built the abi3 Python 3.11+ wheel and tested the extracted wheel: 258 tests passed in 1.88 seconds. Full gate remains running; no new code changes.
+Writable cache resolved the gate infrastructure failure: staticcheck and golangci-lint pass with zero issues. Go race tests and remaining gate steps are running.
+COMPLETE: tools/gate.sh exited 0 and ended GATE GREEN with XDG_CACHE_HOME under target. Its inherited pyo3 availability probe skipped that step, so the explicit fmt/clippy/release/abi3 wheel sequence and 258 wheel tests provide that validation. Pyright, refurb, Ruff, formatting, and diff whitespace checks pass. Changes are ready for launcher snapshots.
