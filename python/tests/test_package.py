@@ -14,7 +14,7 @@ from pathlib import Path
 import pytest
 import ricemath_sections as sections
 from ricemath_sections._errors import check
-from ricemath_sections._native import LIB, STRUCTS
+from ricemath_sections._native import ERROR_DETAIL, LIB, STRUCTS
 
 
 def test_public_interface(tmp_path: Path) -> None:
@@ -74,3 +74,29 @@ def test_code_without_argument(code: int) -> None:
         check(code, ("width",))
     if caught.value.name:
         pytest.fail(str(caught.value))
+
+
+def test_error_detail_layout() -> None:
+    """Given the shared ABI, the Python layout matches all nine C fields."""
+    if ct.sizeof(ERROR_DETAIL) != 208 or [
+        getattr(ERROR_DETAIL, name).offset for name, _ in ERROR_DETAIL._fields_
+    ] != [0, 4, 8, 16, 24, 32, 40, 48, 80]:
+        pytest.fail("Error detail ABI differs")
+
+
+@pytest.mark.parametrize("suffix", ["", "_f32"])
+@pytest.mark.parametrize(
+    ("shape", "args", "name", "reason"),
+    [("rectangle", (0.0, 6.0), "width", "must be finite and greater than 0"),
+     ("regular_polygon", (2, 1.0), "sides", "must be at least 3")],
+)
+def test_error_details(suffix: str, shape: str, args: tuple[float, ...], name: str,
+                       reason: str) -> None:
+    """Given invalid geometry, both precisions retain core diagnostic text."""
+    with pytest.raises(sections.InvalidInputError) as caught:
+        getattr(sections, shape + suffix)(*args)
+    error = caught.value
+    if (error.name, error.reason, error.count) != (name, reason, 0):
+        pytest.fail(str(error))
+    if str(error) != f"invalid_input: {name} {reason}":
+        pytest.fail(str(error))
