@@ -6,7 +6,7 @@ mod tests {
     use core::time::Duration;
     use ricemath_sections::{Error, Float, Section, Shape};
     use ricemath_sections_capi::{
-        RM_SECTIONS_SHAPE_RECTANGLE, RmSectionsPart, RmSectionsSection, section_to_c,
+        RM_SECTIONS_SHAPE_RECTANGLE, RmSectionsPart, RmSectionsSection, RmSectionsErrorDetail, fault_of, section_to_c,
     };
     use std::{collections::BTreeMap, time::Instant};
 
@@ -16,6 +16,7 @@ mod tests {
             item: &str,
             p: &[Self],
             out: &mut RmSectionsSection<Self>,
+            detail: *mut RmSectionsErrorDetail,
         ) -> (Result<Section<Self>, Error>, i32);
     }
 
@@ -41,21 +42,21 @@ mod tests {
         ($($arg:expr),*) => $c:ident;)*) => {
         impl Replay for $t {
             fn bits(self) -> u64 { u64::from(self.to_bits()) }
-            fn call(item: &str, $p: &[Self], out: &mut RmSectionsSection<Self>)
+            fn call(item: &str, $p: &[Self], out: &mut RmSectionsSection<Self>, detail: *mut RmSectionsErrorDetail)
                 -> (Result<Section<Self>, Error>, i32) {
                 match item {
                     $($item => {
                         let core = ricemath_sections::$module::$shape::$ctor($($arg),*)
                             .and_then(|s| s.section());
                         // SAFETY: out is a live, aligned, exclusively borrowed section.
-                        let status = unsafe { ricemath_sections_capi::$c($($arg,)* out) };
+                        let status = unsafe { ricemath_sections_capi::$c($($arg,)* out, detail) };
                         (core, status)
                     },)*
                     "polygon" => {
                         let xy: Vec<_> = $p.chunks_exact(2).map(|q| [q[0], q[1]]).collect();
                         let core = ricemath_sections::polygon::polygon(&xy);
                         // SAFETY: p is live and aligned, even when empty; out is disjoint.
-                        let status = unsafe { polygon_export!($t, $p, out) };
+                        let status = unsafe { polygon_export!($t, $p, out, detail) };
                         (core, status)
                     }
                     "composite" => {
@@ -66,7 +67,7 @@ mod tests {
                             dx: q[2], dy: q[3], angle: q[4], weight: q[5],
                         }).collect();
                         // SAFETY: parts is live and aligned, even when empty; out is disjoint.
-                        let status = unsafe { composite_export!($t, parts, out) };
+                        let status = unsafe { composite_export!($t, parts, out, detail) };
                         (core, status)
                     }
                     _ => panic!("unknown fixture item {item}"),
@@ -77,19 +78,19 @@ mod tests {
 }
 
     macro_rules! polygon_export {
-        (f64, $p:ident, $out:ident) => {
-            ricemath_sections_capi::rm_sections_polygon($p.as_ptr(), $p.len() / 2, $out)
+        (f64, $p:ident, $out:ident, $detail:ident) => {
+            ricemath_sections_capi::rm_sections_polygon($p.as_ptr(), $p.len() / 2, $out, $detail)
         };
-        (f32, $p:ident, $out:ident) => {
-            ricemath_sections_capi::rm_sections_polygon_f32($p.as_ptr(), $p.len() / 2, $out)
+        (f32, $p:ident, $out:ident, $detail:ident) => {
+            ricemath_sections_capi::rm_sections_polygon_f32($p.as_ptr(), $p.len() / 2, $out, $detail)
         };
     }
     macro_rules! composite_export {
-        (f64, $p:ident, $out:ident) => {
-            ricemath_sections_capi::rm_sections_composite($p.as_ptr(), $p.len(), $out)
+        (f64, $p:ident, $out:ident, $detail:ident) => {
+            ricemath_sections_capi::rm_sections_composite($p.as_ptr(), $p.len(), $out, $detail)
         };
-        (f32, $p:ident, $out:ident) => {
-            ricemath_sections_capi::rm_sections_composite_f32($p.as_ptr(), $p.len(), $out)
+        (f32, $p:ident, $out:ident, $detail:ident) => {
+            ricemath_sections_capi::rm_sections_composite_f32($p.as_ptr(), $p.len(), $out, $detail)
         };
     }
 
@@ -168,15 +169,8 @@ mod tests {
         failures
     }
 
-    fn expected_code(item: &str, e: &Error) -> i32 {
-        let (kind, name) = match e {
-            Error::InvalidInput { name, .. } => (1, *name),
-            Error::TooFewVertices { .. } => (2, ""),
-            Error::ZeroArea => (3, ""),
-            Error::OutOfRange { .. } => (4, ""),
-            _ => (7, ""),
-        };
-        let args = match item {
+    fn arguments(item: &str) -> &str {
+        match item {
             "rectangle" | "ellipse" | "torsion_ellipse" | "torsion_rectangle" => "width height out",
             "circle" | "semicircle" | "torsion_circle" => "diameter out",
             "hollow_circle" | "torsion_hollow_circle" => "diameter thickness out",
@@ -203,7 +197,18 @@ mod tests {
             "rotate" => "ixx iyy ixy angle out",
             "principal" => "ixx iyy ixy out",
             _ => panic!("missing argument list for {item}"),
+        }
+    }
+
+    fn expected_code(item: &str, e: &Error) -> i32 {
+        let (kind, name) = match e {
+            Error::InvalidInput { name, .. } => (1, *name),
+            Error::TooFewVertices { .. } => (2, ""),
+            Error::ZeroArea => (3, ""),
+            Error::OutOfRange { .. } => (4, ""),
+            _ => (7, ""),
         };
+        let args = arguments(item);
         let name = match (item, name) {
             ("polygon" | "polygon_plastic", "vertices") => "xy",
             ("composite", _) if kind == 1 => "parts",
@@ -213,6 +218,19 @@ mod tests {
             .split_whitespace()
             .position(|a| a == name)
             .map_or(0, |p| 256 * (i32::try_from(p).unwrap() + 1))
+    }
+
+    fn detail_marker() -> RmSectionsErrorDetail {
+        let mut d = fault_of(&Error::TooFewVertices { count: 99 }, &[]).detail();
+        d.field.fill(42); d.reason.fill(42);
+        d
+    }
+    fn check_diagnostics<T>(item: &str, core: &Result<T, Error>, d: RmSectionsErrorDetail) {
+        let args: Vec<_> = arguments(item).split_whitespace().collect();
+        let mut want = fault_of(&Error::ZeroArea, &[]).detail();
+        want.code = 0;
+        if let Err(e) = core { want = fault_of(e, &args).detail(); }
+        assert_eq!(d, want, "{item}");
     }
 
     // The input rule of both replays: "-" is the empty list.
@@ -231,14 +249,14 @@ mod tests {
     type Values<T> = (Result<Vec<T>, Error>, i32, Vec<T>);
 
     trait ReplayValues: Replay {
-        fn values(item: &str, p: &[Self], marker: Self) -> Values<Self>;
+        fn values(item: &str, p: &[Self], marker: Self, detail: *mut RmSectionsErrorDetail) -> Values<Self>;
     }
 
     macro_rules! value_replay {
         ($t:ident, $circle:ident, $hollow:ident, $ellipse:ident, $triangle:ident,
             $rectangle:ident, $closed:ident, $open:ident, $plastic:ident) => {
             impl ReplayValues for $t {
-                fn values(item: &str, p: &[Self], marker: Self) -> Values<Self> {
+                fn values(item: &str, p: &[Self], marker: Self, detail: *mut RmSectionsErrorDetail) -> Values<Self> {
                     use ricemath_sections::torsion;
                     use ricemath_sections_capi as c;
                     let pairs = |q: &[Self]| -> Vec<[Self; 2]> {
@@ -254,7 +272,7 @@ mod tests {
                             y_pna: marker,
                         };
                         // SAFETY: p is live and aligned, even when empty; out is disjoint.
-                        let status = unsafe { c::$plastic(p.as_ptr(), p.len() / 2, &raw mut out) };
+                        let status = unsafe { c::$plastic(p.as_ptr(), p.len() / 2, &raw mut out, detail) };
                         return (want, status, vec![out.zpx, out.zpy, out.x_pna, out.y_pna]);
                     }
                     let mut out = marker;
@@ -262,38 +280,38 @@ mod tests {
                     let (want, status) = match item {
                         "torsion_circle" => {
                             // SAFETY: o points to a live, aligned, exclusively borrowed value.
-                            let status = unsafe { c::$circle(p[0], o) };
+                            let status = unsafe { c::$circle(p[0], o, detail) };
                             (torsion::torsion_circle(p[0]), status)
                         }
                         "torsion_hollow_circle" => {
                             // SAFETY: o points to a live, aligned, exclusively borrowed value.
-                            let status = unsafe { c::$hollow(p[0], p[1], o) };
+                            let status = unsafe { c::$hollow(p[0], p[1], o, detail) };
                             (torsion::torsion_hollow_circle(p[0], p[1]), status)
                         }
                         "torsion_ellipse" => {
                             // SAFETY: o points to a live, aligned, exclusively borrowed value.
-                            let status = unsafe { c::$ellipse(p[0], p[1], o) };
+                            let status = unsafe { c::$ellipse(p[0], p[1], o, detail) };
                             (torsion::torsion_ellipse(p[0], p[1]), status)
                         }
                         "torsion_equilateral_triangle" => {
                             // SAFETY: o points to a live, aligned, exclusively borrowed value.
-                            let status = unsafe { c::$triangle(p[0], o) };
+                            let status = unsafe { c::$triangle(p[0], o, detail) };
                             (torsion::torsion_equilateral_triangle(p[0]), status)
                         }
                         "torsion_rectangle" => {
                             // SAFETY: o points to a live, aligned, exclusively borrowed value.
-                            let status = unsafe { c::$rectangle(p[0], p[1], o) };
+                            let status = unsafe { c::$rectangle(p[0], p[1], o, detail) };
                             (torsion::torsion_rectangle(p[0], p[1]), status)
                         }
                         "torsion_thin_wall_closed" => {
                             let s = &p[1..];
                             // SAFETY: s is live and aligned, even when empty; o is disjoint.
-                            let status = unsafe { c::$closed(p[0], s.as_ptr(), s.len() / 2, o) };
+                            let status = unsafe { c::$closed(p[0], s.as_ptr(), s.len() / 2, o, detail) };
                             (torsion::torsion_thin_wall_closed(p[0], &pairs(s)), status)
                         }
                         "torsion_thin_wall_open_approx" => {
                             // SAFETY: p is live and aligned, even when empty; o is disjoint.
-                            let status = unsafe { c::$open(p.as_ptr(), p.len() / 2, o) };
+                            let status = unsafe { c::$open(p.as_ptr(), p.len() / 2, o, detail) };
                             (torsion::torsion_thin_wall_open_approx(&pairs(p)), status)
                         }
                         _ => panic!("unknown fixture item {item}"),
@@ -345,7 +363,10 @@ mod tests {
             let case = fields.next().expect("case");
             let p: Vec<T> = inputs(fields.next().expect("params"));
             let marker = T::from_f64(-123.25);
-            let (core, status, got) = T::values(item, &p, marker);
+            let mut d = detail_marker();
+            let (core, status, got) = T::values(item, &p, marker, &raw mut d);
+            check_diagnostics(item, &core, d);
+            if core.is_err() { assert_eq!(T::values(item, &p, marker, core::ptr::null_mut()).1, status); }
             rows += 1;
             errors += usize::from(core.is_err());
             *items.entry(item).or_insert(0_usize) += 1;
@@ -424,7 +445,10 @@ mod tests {
             let case = fields.next().expect("case");
             let p: Vec<T> = inputs(fields.next().expect("params"));
             let mut out = marker();
-            let (core, status) = T::call(item, &p, &mut out);
+            let mut d = detail_marker();
+            let (core, status) = T::call(item, &p, &mut out, &raw mut d);
+            check_diagnostics(item, &core, d);
+            if core.is_err() { assert_eq!(T::call(item, &p, &mut out, core::ptr::null_mut()).1, status); }
             errors += usize::from(core.is_err());
             rows += 1;
             *items.entry(item).or_insert(0_usize) += 1;
