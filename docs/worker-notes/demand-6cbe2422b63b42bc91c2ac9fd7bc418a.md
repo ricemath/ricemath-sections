@@ -6,3 +6,5 @@ Perlcritic now passes all binding files. Perltidy found import alignment in FFI.
 Focused Perlcritic, perltidy, and POD checks pass. Rust reference generation and full gate are still building; waiting for runtime evidence.
 Focused prove passed: 2 files, 101 tests, 1 wallclock second. Perlcritic, perltidy, and podchecker pass; full gate passed workspace tests and continues through no_std and language bindings.
 Full gate passed no_std host tests and rustdoc. No additional code changes needed after focused checks; cross-target and binding steps remain.
+Microcontroller build, scalar SIMD tests, and aarch64 clippy/build pass. Full gate is running aarch64 tests under qemu-user.
+aarch64 qemu tests are still running; no failure reported. Focused Perl runtime and lint results remain green.
