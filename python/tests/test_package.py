@@ -50,11 +50,11 @@ def test_code_decodes_on_another_thread() -> None:
 
     def first() -> int:
         output = STRUCTS["section"]()
-        return LIB.rm_sections_rectangle(4.0, 0.0, ct.byref(output))
+        return LIB.rm_sections_rectangle(4.0, 0.0, ct.byref(output), None)
 
     def second(code: int) -> None:
         output = STRUCTS["section"]()
-        LIB.rm_sections_rectangle(0.0, 6.0, ct.byref(output))
+        LIB.rm_sections_rectangle(0.0, 6.0, ct.byref(output), None)
         with pytest.raises(sections.InvalidInputError) as caught:
             check(code, ("width", "height", "out"))
         error = caught.value

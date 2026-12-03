@@ -93,15 +93,15 @@ mod tests {
         let status = match row.item {
             "rectangle" => {
                 // SAFETY: out is a live, aligned, exclusively borrowed section.
-                unsafe { rm_sections_rectangle(p[0], p[1], out) }
+                unsafe { rm_sections_rectangle(p[0], p[1], out, core::ptr::null_mut()) }
             }
             "polygon" => {
                 // SAFETY: p is live and aligned, even when empty; out is disjoint.
-                unsafe { rm_sections_polygon(p.as_ptr(), p.len() / 2, out) }
+                unsafe { rm_sections_polygon(p.as_ptr(), p.len() / 2, out, core::ptr::null_mut()) }
             }
             "regular_polygon" => {
                 // SAFETY: out is a live, aligned, exclusively borrowed section.
-                unsafe { rm_sections_regular_polygon(sides(p[0]), p[1], out) }
+                unsafe { rm_sections_regular_polygon(sides(p[0]), p[1], out, core::ptr::null_mut()) }
             }
             item => panic!("unknown fixture item {item}"),
         };
@@ -140,7 +140,7 @@ mod tests {
         let code = std::thread::spawn(|| {
             let mut out = marker();
             // SAFETY: out is aligned, writable and exclusive.
-            unsafe { rm_sections_rectangle(4.0, 0.0, &raw mut out) }
+            unsafe { rm_sections_rectangle(4.0, 0.0, &raw mut out, core::ptr::null_mut()) }
         })
         .join()
         .unwrap();
@@ -148,7 +148,7 @@ mod tests {
             let mut out = marker();
             assert_eq!(
                 // SAFETY: out is aligned, writable and exclusive.
-                unsafe { rm_sections_rectangle(0.0, 6.0, &raw mut out) },
+                unsafe { rm_sections_rectangle(0.0, 6.0, &raw mut out, core::ptr::null_mut()) },
                 257
             );
             assert_eq!(rm_sections_error_kind(code), 1);

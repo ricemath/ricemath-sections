@@ -55,61 +55,61 @@ static void JOIN(smoke, suffix)(void) { \
     const T segments[] = {8, (T)0.01}; \
     const T open_segments[] = {2, (T)0.01, 1, (T)0.02}; \
     T j = 0; const T bad_xy[] = {NAN, 0, 4, 0, 4, 6}; \
-    SECTION(suffix, label, 1, 1, FN(rectangle, suffix)(4, 6, &s)); \
+    SECTION(suffix, label, 1, 1, FN(rectangle, suffix)(4, 6, &s, NULL)); \
     CHECK(label " rectangle exact", s.area == 24 && s.cx == 2 && s.cy == 3 && s.ixx == 72 && s.iyy == 32 && s.ixy == 0); \
-    SECTION(suffix, label, 1, 1, FN(circle, suffix)(2, &s)); \
-    SECTION(suffix, label, 1, 1, FN(hollow_circle, suffix)(1, (T)0.1, &s)); \
-    SECTION(suffix, label, 1, 1, FN(hollow_rectangle, suffix)(4, 6, 1, &s)); \
-    SECTION(suffix, label, 1, 1, FN(ellipse, suffix)(2, 4, &s)); \
-    SECTION(suffix, label, 1, 1, FN(hollow_ellipse, suffix)(4, 2, 2, 1, &s)); \
-    SECTION(suffix, label, 1, 0, FN(triangle, suffix)(6, 6, 3, &s)); \
-    SECTION(suffix, label, 1, 1, FN(trapezoid, suffix)(2, 2, 6, &s)); \
-    SECTION(suffix, label, 0, 0, FN(regular_polygon, suffix)(6, 1, &s)); \
+    SECTION(suffix, label, 1, 1, FN(circle, suffix)(2, &s, NULL)); \
+    SECTION(suffix, label, 1, 1, FN(hollow_circle, suffix)(1, (T)0.1, &s, NULL)); \
+    SECTION(suffix, label, 1, 1, FN(hollow_rectangle, suffix)(4, 6, 1, &s, NULL)); \
+    SECTION(suffix, label, 1, 1, FN(ellipse, suffix)(2, 4, &s, NULL)); \
+    SECTION(suffix, label, 1, 1, FN(hollow_ellipse, suffix)(4, 2, 2, 1, &s, NULL)); \
+    SECTION(suffix, label, 1, 0, FN(triangle, suffix)(6, 6, 3, &s, NULL)); \
+    SECTION(suffix, label, 1, 1, FN(trapezoid, suffix)(2, 2, 6, &s, NULL)); \
+    SECTION(suffix, label, 0, 0, FN(regular_polygon, suffix)(6, 1, &s, NULL)); \
     CHECK(label " regular polygon moduli", isnan(s.zpx) && isnan(s.zpy)); \
-    SECTION(suffix, label, 0, 1, FN(circular_sector, suffix)(1, (T)1.5707963267948966, &s)); \
-    SECTION(suffix, label, 0, 1, FN(circular_segment, suffix)(1, (T)1.5707963267948966, &s)); \
-    SECTION(suffix, label, 0, 1, FN(semicircle, suffix)(2, &s)); \
-    SECTION(suffix, label, 1, 1, FN(i_shape, suffix)(10, 6, 1, 4, (T)0.5, (T)0.5, &s)); \
-    SECTION(suffix, label, 1, 1, FN(i_shape_symmetric, suffix)(10, 6, 1, (T)0.5, &s)); \
-    SECTION(suffix, label, 1, 1, FN(channel, suffix)(10, 4, 1, 1, &s)); \
-    SECTION(suffix, label, 1, 1, FN(tee, suffix)(10, 4, 1, 2, &s)); \
-    SECTION(suffix, label, 1, 1, FN(angle, suffix)(4, 3, 1, &s)); \
-    SECTION(suffix, label, 1, 1, FN(angle_equal, suffix)(3, 1, &s)); \
-    SECTION(suffix, label, 1, 1, FN(z_shape, suffix)(6, 3, 1, (T)0.5, &s)); \
-    SECTION(suffix, label, 0, 0, FN(polygon, suffix)(xy, 4, &s)); \
+    SECTION(suffix, label, 0, 1, FN(circular_sector, suffix)(1, (T)1.5707963267948966, &s, NULL)); \
+    SECTION(suffix, label, 0, 1, FN(circular_segment, suffix)(1, (T)1.5707963267948966, &s, NULL)); \
+    SECTION(suffix, label, 0, 1, FN(semicircle, suffix)(2, &s, NULL)); \
+    SECTION(suffix, label, 1, 1, FN(i_shape, suffix)(10, 6, 1, 4, (T)0.5, (T)0.5, &s, NULL)); \
+    SECTION(suffix, label, 1, 1, FN(i_shape_symmetric, suffix)(10, 6, 1, (T)0.5, &s, NULL)); \
+    SECTION(suffix, label, 1, 1, FN(channel, suffix)(10, 4, 1, 1, &s, NULL)); \
+    SECTION(suffix, label, 1, 1, FN(tee, suffix)(10, 4, 1, 2, &s, NULL)); \
+    SECTION(suffix, label, 1, 1, FN(angle, suffix)(4, 3, 1, &s, NULL)); \
+    SECTION(suffix, label, 1, 1, FN(angle_equal, suffix)(3, 1, &s, NULL)); \
+    SECTION(suffix, label, 1, 1, FN(z_shape, suffix)(6, 3, 1, (T)0.5, &s, NULL)); \
+    SECTION(suffix, label, 0, 0, FN(polygon, suffix)(xy, 4, &s, NULL)); \
     CHECK(label " polygon exact", s.area == 24 && isnan(s.zpx) && isnan(s.zpy)); \
-    CHECK(label " polygon plastic", FN(polygon_plastic, suffix)(plastic_xy, 4, &p) == 0); \
+    CHECK(label " polygon plastic", FN(polygon_plastic, suffix)(plastic_xy, 4, &p, NULL) == 0); \
     CHECK(label " plastic exact", p.zpx == 8 && p.zpy == 4 && p.x_pna == 1 && p.y_pna == 2); \
-    SECTION(suffix, label, 0, 0, FN(composite, suffix)(&part, 1, &s)); \
+    SECTION(suffix, label, 0, 0, FN(composite, suffix)(&part, 1, &s, NULL)); \
     CHECK(label " composite exact", s.cx == 5); \
-    SCALAR(label, FN(torsion_circle, suffix)(1, &j)); \
-    SCALAR(label, FN(torsion_hollow_circle, suffix)(100, 5, &j)); \
-    SCALAR(label, FN(torsion_ellipse, suffix)(4, 2, &j)); \
-    SCALAR(label, FN(torsion_equilateral_triangle, suffix)(3, &j)); \
-    SCALAR(label, FN(torsion_rectangle, suffix)(4, 6, &j)); \
-    SCALAR(label, FN(torsion_thin_wall_closed, suffix)(4, segments, 1, &j)); \
-    SCALAR(label, FN(torsion_thin_wall_open_approx, suffix)(open_segments, 2, &j)); \
-    CHECK(label " shift", FN(shift, suffix)((T)(2.0/12.0), (T)(8.0/12.0), 0, 2, 0, 3, &m) == 0); \
+    SCALAR(label, FN(torsion_circle, suffix)(1, &j, NULL)); \
+    SCALAR(label, FN(torsion_hollow_circle, suffix)(100, 5, &j, NULL)); \
+    SCALAR(label, FN(torsion_ellipse, suffix)(4, 2, &j, NULL)); \
+    SCALAR(label, FN(torsion_equilateral_triangle, suffix)(3, &j, NULL)); \
+    SCALAR(label, FN(torsion_rectangle, suffix)(4, 6, &j, NULL)); \
+    SCALAR(label, FN(torsion_thin_wall_closed, suffix)(4, segments, 1, &j, NULL)); \
+    SCALAR(label, FN(torsion_thin_wall_open_approx, suffix)(open_segments, 2, &j, NULL)); \
+    CHECK(label " shift", FN(shift, suffix)((T)(2.0/12.0), (T)(8.0/12.0), 0, 2, 0, 3, &m, NULL) == 0); \
     CHECK(label " shift finite", isfinite(m.ixx) && isfinite(m.iyy) && isfinite(m.ixy)); \
-    CHECK(label " rotate", FN(rotate, suffix)(4, 1, (T)0.5, (T)0.3, &m) == 0); \
+    CHECK(label " rotate", FN(rotate, suffix)(4, 1, (T)0.5, (T)0.3, &m, NULL) == 0); \
     CHECK(label " rotate finite", isfinite(m.ixx) && isfinite(m.iyy) && isfinite(m.ixy)); \
-    CHECK(label " principal", FN(principal, suffix)(4, 1, (T)0.5, &axes) == 0); \
+    CHECK(label " principal", FN(principal, suffix)(4, 1, (T)0.5, &axes, NULL) == 0); \
     CHECK(label " principal finite", isfinite(axes.i1) && isfinite(axes.i2) && isfinite(axes.theta)); \
     memset(&s, 0x5a, sizeof s); memcpy(marker, &s, sizeof s); \
-    CHECK(label " invalid rectangle", FN(rectangle, suffix)(0, 6, &s) == 257); \
-    CHECK(label " height code", FN(rectangle, suffix)(4, 0, &s) == 513); \
+    CHECK(label " invalid rectangle", FN(rectangle, suffix)(0, 6, &s, NULL) == 257); \
+    CHECK(label " height code", FN(rectangle, suffix)(4, 0, &s, NULL) == 513); \
     CHECK(label " output preserved", unchanged(&s, marker, sizeof s)); \
-    CHECK(label " too few vertices", FN(polygon, suffix)(xy, 2, &s) == 2); \
-    CHECK(label " vertex code", FN(polygon, suffix)(bad_xy, 3, &s) == 257); \
+    CHECK(label " too few vertices", FN(polygon, suffix)(xy, 2, &s, NULL) == 2); \
+    CHECK(label " vertex code", FN(polygon, suffix)(bad_xy, 3, &s, NULL) == 257); \
     CHECK(label " polygon output preserved", unchanged(&s, marker, sizeof s)); \
     part.shape = 99; \
-    CHECK(label " invalid shape", FN(composite, suffix)(&part, 1, &s) == 257); \
+    CHECK(label " invalid shape", FN(composite, suffix)(&part, 1, &s, NULL) == 257); \
     CHECK(label " composite output preserved", unchanged(&s, marker, sizeof s)); \
-    CHECK(label " null input", FN(polygon, suffix)(NULL, 0, &s) == 261); \
+    CHECK(label " null input", FN(polygon, suffix)(NULL, 0, &s, NULL) == 261); \
     j = 7; \
-    CHECK(label " null segments", FN(torsion_thin_wall_closed, suffix)(4, NULL, 1, &j) == 517 && j == 7); \
-    CHECK(label " shift null output", FN(shift, suffix)(1, 1, 0, 1, 0, 0, NULL) == 1797); \
-    CHECK(label " null output", FN(rectangle, suffix)(4, 6, NULL) == 773); \
+    CHECK(label " null segments", FN(torsion_thin_wall_closed, suffix)(4, NULL, 1, &j, NULL) == 517 && j == 7); \
+    CHECK(label " shift null output", FN(shift, suffix)(1, 1, 0, 1, 0, 0, NULL, NULL) == 1797); \
+    CHECK(label " null output", FN(rectangle, suffix)(4, 6, NULL, NULL) == 773); \
 }
 
 PRECISION(double, , "f64")
