@@ -79,7 +79,7 @@ def test_code_without_argument(code: int) -> None:
 def test_error_detail_layout() -> None:
     """Given the shared ABI, the Python layout matches all nine C fields."""
     if ct.sizeof(ERROR_DETAIL) != 208 or [
-        getattr(ERROR_DETAIL, name).offset for name, _ in ERROR_DETAIL._fields_
+        getattr(ERROR_DETAIL, field[0]).offset for field in ERROR_DETAIL._fields_
     ] != [0, 4, 8, 16, 24, 32, 40, 48, 80]:
         pytest.fail("Error detail ABI differs")
 
