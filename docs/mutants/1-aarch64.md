@@ -4,6 +4,11 @@ All locations below are in `src/simd/aarch64.rs`, inside its test module.
 The helpers are private, so their regression tests are in that same module.
 No production code changes are needed. There are no equivalent mutants.
 
+The private `zeros` and `val` helpers now explicitly require `Default`, and
+`val` also requires `core::ops::Rem<Output = T>`. Both supported float types
+already satisfy these bounds. This makes default-return and remainder mutations
+compile on AArch64 so the regression tests, rather than type errors, reject them.
+
 The native mutation command on a non-AArch64 target still reports these 43
 mutants as MISSED: the entire module is excluded by target configuration.
 These are execution exclusions, not equivalent mutations. The table accounts
