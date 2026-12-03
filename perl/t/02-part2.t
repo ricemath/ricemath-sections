@@ -21,8 +21,8 @@ my $S         = 'Math::RiceMath::Sections';
 my $results = $ENV{RICEMATH_SECTIONS_RESULTS};
 skip_all('RICEMATH_SECTIONS_RESULTS is not set') if !$results || !-f $results;
 
-sub bits_to_num { return unpack 'd>', pack 'H16', $_[0] }
-sub num_to_bits { return unpack 'H16', pack 'd>', $_[0] }
+sub bits_to_num { my ($bits) = @_; return unpack 'd>',  pack 'H16', $bits }
+sub num_to_bits { my ($num)  = @_; return unpack 'H16', pack 'd>',  $num }
 
 sub pairs {
     my @flat = @_;
@@ -44,7 +44,7 @@ my ( %seen, @case );
 while ( my $line = <$in> ) {
     chomp $line;
     my ( $tag, $kind, $item, $name, $args, $status, $out ) = split /\t/xms, $line;
-    next if ( $tag // q{} ) ne 'R' || $status != 0;
+    next if ( $tag // q{} ) ne 'R'                      || $status != 0;
     next if $item !~ / \A (?: torsion_ | polygon ) /xms || ( $seen{"$kind $item"}++ ) >= 2;
     push @case, [ $kind, $item, $name, $args, $out ];
 }
@@ -52,9 +52,9 @@ close $in;
 
 for my $case (@case) {
     my ( $kind, $item, $name, $args, $out ) = @{$case};
-    my $sub  = $S->can( $item . ( $kind eq 'f32' ? '_f32' : q{} ) );
-    my @in   = map { bits_to_num($_) } split /,/xms, $args;
-    my $got  = $sub->( $ARGS{$item} ? $ARGS{$item}->(@in) : @in );
+    my $sub    = $S->can( $item . ( $kind eq 'f32' ? '_f32' : q{} ) );
+    my @in     = map { bits_to_num($_) } split /,/xms, $args;
+    my $got    = $sub->( $ARGS{$item} ? $ARGS{$item}->(@in) : @in );
     my @fields = ref $got ? @{ ( Math::RiceMath::Sections::FFI::layout( $SHAPE{$item} ) )[1] } : ();
     my @have   = ref $got ? map { num_to_bits( $got->{$_} ) } @fields : num_to_bits($got);
     is( \@have, [ split /,/xms, $out ], "$kind $item $name gives the bits of the Rust core" );
@@ -62,15 +62,15 @@ for my $case (@case) {
 ok( @case >= 2, 'the results file holds cases' );
 
 # transform: exact values, both widths. These functions check no input, so no error case.
-my %M = ( a => { ixx => 1, iyy => 2, ixy => 0 }, b => { ixx => 3, iyy => 1, ixy => 0 } );
-my $c = { ixx => 5, iyy => 3, ixy => 1 };
+my %M    = ( a => { ixx => 1, iyy => 2, ixy => 0 }, b => { ixx => 3, iyy => 1, ixy => 0 } );
+my $c    = { ixx => 5, iyy => 3, ixy => 1 };
 my @CASE = (
-    [ shift     => [ $M{a}, 3, 1, 2 ],             { ixx => 13, iyy => 5, ixy => 6 } ],
-    [ shift     => [ { ixx => 2, iyy => 2, ixy => 1 }, 2, 0, 1 ], { ixx => 4, iyy => 2, ixy => 1 } ],
-    [ rotate    => [ $M{b}, 0 ],                   $M{b} ],
-    [ rotate    => [ $c, 0 ],                      $c ],
-    [ principal => [ $M{b} ],                      { i1 => 3, i2 => 1, theta => 0 } ],
-    [ principal => [ { ixx => 7, iyy => 5, ixy => 0 } ], { i1 => 7, i2 => 5, theta => 0 } ],
+    [ shift  => [ $M{a}, 3, 1, 2 ],                            { ixx => 13, iyy => 5, ixy => 6 } ],
+    [ shift  => [ { ixx => 2, iyy => 2, ixy => 1 }, 2, 0, 1 ], { ixx => 4, iyy => 2, ixy => 1 } ],
+    [ rotate => [ $M{b}, 0 ],                                  $M{b} ],
+    [ rotate => [ $c, 0 ],                                     $c ],
+    [ principal => [ $M{b} ],                                  { i1 => 3, i2 => 1, theta => 0 } ],
+    [ principal => [ { ixx => 7, iyy => 5, ixy => 0 } ],       { i1 => 7, i2 => 5, theta => 0 } ],
 );
 for my $f ( q{}, '_f32' ) {
     is( $S->can( $_->[0] . $f )->( @{ $_->[1] } ), $_->[2], "$_->[0]$f exact" ) for @CASE;
