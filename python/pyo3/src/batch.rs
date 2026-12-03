@@ -6,7 +6,7 @@ use crate::errors::{batch_to_py, status};
 use pyo3::buffer::{Element, PyBuffer};
 use pyo3::exceptions::PyBufferError;
 use pyo3::prelude::*;
-use ricemath_sections::batch::{self as core, BatchError};
+use ricemath_sections::batch::{self as cb, BatchError};
 use ricemath_sections::{Error, Float};
 
 /// Lane results of a batch.
@@ -78,7 +78,7 @@ fn rectangles<T: Float + Element + Send + Into<f64>>(
     let (w, h) = (w.to_vec(py)?, h.to_vec(py)?);
     finish(py, (&out, &out_status), lanes, move || {
         let mut results = vec![Err(Error::ZeroArea); lanes];
-        core::rectangle_batch(&w, &h, &mut results).map(|()| results)
+        cb::rectangle_batch(&w, &h, &mut results).map(|()| results)
     })
 }
 
@@ -96,7 +96,7 @@ fn polygons<T: Float + Element + Send + Into<f64>>(
     let (x, y) = (x.to_vec(py)?, y.to_vec(py)?);
     finish(py, (&out, &out_status), count, move || {
         let mut results = vec![Err(Error::ZeroArea); count];
-        core::polygon_batch(&x, &y, count, &mut results).map(|()| results)
+        cb::polygon_batch(&x, &y, count, &mut results).map(|()| results)
     })
 }
 
@@ -127,7 +127,7 @@ fn polygon_batch_f32(py: Python<'_>, x: &Bound<'_, PyAny>, y: &Bound<'_, PyAny>,
 /// The lane kernel selected for this build.
 #[pyfunction]
 fn batch_kernel() -> &'static str {
-    core::batch_kernel()
+    cb::batch_kernel()
 }
 
 /// Add the batch functions to the module.

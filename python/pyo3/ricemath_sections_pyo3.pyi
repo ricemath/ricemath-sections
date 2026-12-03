@@ -1,6 +1,19 @@
 # Copyright (c) 2026 Kevin J. Rice
 
+from collections.abc import Buffer, Iterable, Sequence
+from typing import Final
+
 __version__: str
+SECTION_FIELDS: Final[tuple[str, ...]]
+
+class LengthMismatchError(ValueError):
+    argument: str
+    expected: int
+    found: int
+
+class VertexLayoutError(ValueError):
+    len: int
+    polygons: int
 
 class SectionsError(Exception):
     status: int
