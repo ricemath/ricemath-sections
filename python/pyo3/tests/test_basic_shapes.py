@@ -41,8 +41,7 @@ def bits(value: float | None) -> bytes | None:
 def inputs(name: str, seed: int) -> list[float]:
     """Return a valid input list drawn from a hash stream of the seed."""
     stream = (
-        int.from_bytes(hashlib.sha256(f"{seed}/{i}".encode()).digest()[:8], "big")
-        / 2**64
+        int.from_bytes(hashlib.sha256(f"{seed}/{i}".encode()).digest()[:8], "big") / 2**64
         for i in itertools.count()
     )
 
@@ -116,11 +115,7 @@ def test_every_function_has_a_stub_with_the_same_parameters() -> None:
     """Given the module, each function has a stub with equal parameter names."""
     funcs = (n for n in STUB if isinstance(n, ast.FunctionDef))
     stubs = {n.name: [a.arg for a in n.args.args] for n in funcs}
-    public = [
-        n
-        for n in dir(py)
-        if not n.startswith("_") and inspect.isbuiltin(getattr(py, n))
-    ]
+    public = [n for n in dir(py) if not n.startswith("_") and inspect.isbuiltin(getattr(py, n))]
     if len(public) != len(NAMES) * 2:
         pytest.fail("public function count")
     for name in public:
