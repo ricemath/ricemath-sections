@@ -1,0 +1,3 @@
+Will add Python thread coverage, a checked example, the Python document, and the README section within the assigned file scope.
+First inspect repository rules, replay helpers, and the C error-detail interface to preserve existing contracts.
+Start with failing tests, then implement the example and documentation and run focused checks followed by the project gate.
