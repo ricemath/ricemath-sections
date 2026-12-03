@@ -12,3 +12,4 @@ The retained change corrects an ill-conditioned inverse property, not faulty shi
 The original bound reproduces both exact reported errors, including the f64 regression; checking 200000 cases with the corrected bound for each reported seed next.
 Both reported seeds pass 200000-case shift checks for f32 and f64, with both exact-input regressions passing; restored the original CASES and SEEDS and starting the full gate.
 First gate reached clippy and lint checks, then its existing self-test failed copying a transient .codegraph/codegraph.lock; retrying without changing the gate or index.
+Gate retry passed the lint self-test and is running C checks; confirmed executable transform lines match the original base and property constants match the retained head.
