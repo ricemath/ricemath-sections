@@ -68,16 +68,16 @@ def polygon_points(rng: random.Random) -> list[tuple[float, float]]:
     ]
 
 
-def parts(rng: random.Random, module: object) -> list[object]:
+def parts(rng: random.Random, part: Callable[..., object]) -> list[object]:
     """Return 1 to 4 parts: a large solid first, then solids and holes."""
-    items = [module.Part(ct.ShapeKind.RECTANGLE, [20.0, 20.0])]
+    items = [part(ct.ShapeKind.RECTANGLE, [20.0, 20.0])]
     for _ in range(rng.randint(0, 3)):
         shape = rng.choice(list(SHAPES))
         size = [rng.uniform(1, 5) for _ in range(SHAPES[shape])]
         if shape == ct.ShapeKind.HOLLOW_CIRCLE:
             size[1] = size[0] / 4
         items.append(
-            module.Part(
+            part(
                 int(shape),
                 size,
                 rng.uniform(-3, 3),
@@ -105,11 +105,11 @@ def test_composite_matches_with_either_part_class(suffix: str) -> None:
     rng = GeometrySamples(11)
     for _ in range(20):
         seed = rng.random()
-        expected = outcome(getattr(ct, "composite" + suffix), parts(GeometrySamples(seed), ct))
+        expected = outcome(getattr(ct, "composite" + suffix), parts(GeometrySamples(seed), ct.Part))
         for module in (py, ct):
             actual = outcome(
                 getattr(py, "composite" + suffix),
-                parts(GeometrySamples(seed), module),
+                parts(GeometrySamples(seed), module.Part),
             )
             if actual != expected:
                 pytest.fail(f"composite{suffix} {seed}: {actual} != {expected}")
