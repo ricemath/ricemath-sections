@@ -30,14 +30,7 @@ my @TABLE = (
     [ 'polygon',                       'section',   'vertices' ],
 );
 
-my %KIND_CLASS = map { ( $_->[0] => 'Math::RiceMath::Sections::Error::' . $_->[1] ) } (
-    [ 1, 'InvalidInput' ],
-    [ 2, 'TooFewVertices' ],
-    [ 3, 'ZeroArea' ],
-    [ 4, 'OutOfRange' ],
-    [ 5, 'NullPointer' ],
-    [ 6, 'Panic' ],
-);
+my @KIND = qw(InvalidInput TooFewVertices ZeroArea OutOfRange NullPointer Panic);
 my @NUMBER_BIT = (
     [ expected       => 1 ],
     [ found          => 2 ],
@@ -45,7 +38,7 @@ my @NUMBER_BIT = (
     [ expected_value => 8 ],
     [ found_value    => 16 ],
 );
-my $BYTE = 255;
+my $BYTE  = 255;
 my $SHIFT = 8;
 
 sub _types {
@@ -57,17 +50,11 @@ sub _types {
 
 sub _values {
     my ( $spec, $name, $value, $keep ) = @_;
-    if ( $name eq 'm' ) {
-        return map { $value->{$_} } qw(ixx iyy ixy);
-    }
-    if ( $name eq 'vertices' || $name eq 'segments' ) {
-        my @flat = map { @{$_} } @{$value};
-        my $buf = pack( ( $spec->{f32} ? 'f*' : 'd*' ), @flat ) . ( "\0" x 8 );
-        push @{$keep}, $buf;
-        my ($ptr) = scalar_to_buffer($buf);
-        return ( $ptr, scalar @{$value} );
-    }
-    return $value;
+    return map { $value->{$_} } qw(ixx iyy ixy) if $name eq 'm';
+    return $value if $name ne 'vertices' && $name ne 'segments';
+    my $buf = pack( ( $spec->{f32} ? 'f*' : 'd*' ), map { @{$_} } @{$value} ) . ( "\0" x 8 );
+    push @{$keep}, $buf;
+    return ( ( scalar_to_buffer($buf) )[0], scalar @{$value} );
 }
 
 sub _throw {
@@ -81,7 +68,7 @@ sub _throw {
     }
     my ( $text, $reason ) = ( $detail->field, $detail->reason );
     s/ \0 .* //xms for $text, $reason;
-    my $class = $KIND_CLASS{$kind} // 'Math::RiceMath::Sections::Error::UnknownError';
+    my $class = 'Math::RiceMath::Sections::Error::' . ( $KIND[ $kind - 1 ] // 'UnknownError' );
     return $class->throw(
         %field,
         status    => $code,
@@ -95,19 +82,16 @@ sub _throw {
 
 sub _call {
     my ( $spec, @in ) = @_;
-    my $name = $spec->{name};
-    Carp::croak("$name needs " . @{ $spec->{args} } . ' arguments') if @in != @{ $spec->{args} };
-    my ( @flat, @keep, @types );
-    for my $i ( 0 .. $#in ) {
-        push @flat, _values( $spec, $spec->{args}[$i], $in[$i], \@keep );
-    }
+    Carp::croak( "$spec->{name} needs " . @{ $spec->{args} } . ' arguments' ) if @in != @{ $spec->{args} };
+    my ( @flat, @keep );
+    push @flat, _values( $spec, $spec->{args}[$_], $in[$_], \@keep ) for 0 .. $#in;
     my $num = $spec->{f32} ? 'float' : 'double';
-    @types = map { _types( $_, $num ) } @{ $spec->{args} };
+    my @types = map { _types( $_, $num ) } @{ $spec->{args} };
     my ( $class, $fields ) = Math::RiceMath::Sections::FFI::layout( $spec->{shape}, $spec->{f32} );
     my $scalar = $spec->{shape} eq 'scalar';
     my $out    = $scalar ? "\0" x 8 : $class->new;
     my $detail = Math::RiceMath::Sections::FFI::detail_class()->new;
-    my $fn = Math::RiceMath::Sections::FFI::function(
+    my $fn     = Math::RiceMath::Sections::FFI::function(
         $spec->{cname},
         [ @types, ( $scalar ? 'opaque' : "record($class)*" ), 'record(' . ref($detail) . ')*' ]
     );
@@ -121,17 +105,9 @@ for my $row (@TABLE) {
     my ( $name, $shape, @args ) = @{$row};
     for my $f32 ( 0, 1 ) {
         my $pub  = $name . ( $f32 ? '_f32' : q{} );
-        my $spec = {
-            name  => $pub,
-            cname => "rm_sections_$pub",
-            shape => $shape,
-            args  => \@args,
-            f32   => $f32,
-        };
-        {
-            no strict 'refs';    ## no critic (ProhibitNoStrict) -- subs are made from one table
-            *{$pub} = sub { return _call( $spec, @_ ) };
-        }
+        my $spec = { name => $pub, cname => "rm_sections_$pub", shape => $shape, args => \@args, f32 => $f32 };
+        no strict 'refs';    ## no critic (ProhibitNoStrict) -- subs are made from one table
+        *{$pub} = sub { return _call( $spec, @_ ) };
         push @EXPORT_OK, $pub;
     }
 }
@@ -152,66 +128,62 @@ Math::RiceMath::Sections - Geometric properties of plane cross sections
 
 =head1 DESCRIPTION
 
-This distribution provides a Perl binding to the RiceMath Sections C library
-using FFI::Platypus. Each function has an C<_f32> twin that uses the C<float> form of
-the C function. A result struct is a hash ref. The library computes geometry only. It
-provides no units, material data, shape database, or design code checks.
-
-A C<vertices> argument is an array ref of C<[x, y]> pairs. A C<segments> argument is an
-array ref of C<[length, thickness]> pairs. An C<m> argument is a hash ref with the keys
-C<ixx>, C<iyy> and C<ixy>.
+A Perl binding to the RiceMath Sections C library using FFI::Platypus. Each function has
+an C<_f32> twin that uses the C<float> form. A result struct is a hash ref. The library
+computes geometry only: no units, material data, shape database or design code checks.
+A C<vertices> argument is an array ref of C<[x, y]> pairs, a C<segments> argument is an
+array ref of C<[length, thickness]> pairs, and an C<m> argument is a hash ref with the
+keys C<ixx>, C<iyy> and C<ixy>.
 
 =head1 FUNCTIONS
 
 =head2 torsion_circle, torsion_circle_f32
 
-C<torsion_circle(diameter)> returns the torsion constant of a solid circle.
+C<torsion_circle(diameter)>: torsion constant of a solid circle.
 
 =head2 torsion_hollow_circle, torsion_hollow_circle_f32
 
-C<torsion_hollow_circle(diameter, thickness)> returns the torsion constant of a tube.
+C<torsion_hollow_circle(diameter, thickness)>: torsion constant of a tube.
 
 =head2 torsion_ellipse, torsion_ellipse_f32
 
-C<torsion_ellipse(width, height)> returns the torsion constant of a solid ellipse.
+C<torsion_ellipse(width, height)>: torsion constant of a solid ellipse.
 
 =head2 torsion_equilateral_triangle, torsion_equilateral_triangle_f32
 
-C<torsion_equilateral_triangle(side)> returns the torsion constant of the triangle.
+C<torsion_equilateral_triangle(side)>: torsion constant of the triangle.
 
 =head2 torsion_rectangle, torsion_rectangle_f32
 
-C<torsion_rectangle(width, height)> returns the torsion constant of a rectangle.
+C<torsion_rectangle(width, height)>: torsion constant of a rectangle.
 
 =head2 torsion_thin_wall_closed, torsion_thin_wall_closed_f32
 
-C<torsion_thin_wall_closed(enclosed_area, segments)> returns the torsion constant of a
-closed thin wall.
+C<torsion_thin_wall_closed(enclosed_area, segments)>: torsion constant of a closed thin wall.
 
 =head2 torsion_thin_wall_open_approx, torsion_thin_wall_open_approx_f32
 
-C<torsion_thin_wall_open_approx(segments)> returns the approximate torsion constant of
-an open thin wall.
+C<torsion_thin_wall_open_approx(segments)>: approximate torsion constant of an open thin wall.
 
 =head2 shift, shift_f32
 
-C<shift(m, area, dx, dy)> returns the moments moved by the parallel-axis rule.
+C<shift(m, area, dx, dy)>: the moments moved by the parallel-axis rule.
 
 =head2 rotate, rotate_f32
 
-C<rotate(m, angle)> returns the moments about axes turned by the angle in radians.
+C<rotate(m, angle)>: the moments about axes turned by the angle in radians.
 
 =head2 principal, principal_f32
 
-C<principal(m)> returns a hash ref with C<i1>, C<i2> and C<theta>.
+C<principal(m)>: a hash ref with C<i1>, C<i2> and C<theta>.
 
 =head2 polygon_plastic, polygon_plastic_f32
 
-C<polygon_plastic(vertices)> returns a hash ref with C<zpx>, C<zpy>, C<x_pna>, C<y_pna>.
+C<polygon_plastic(vertices)>: a hash ref with C<zpx>, C<zpy>, C<x_pna>, C<y_pna>.
 
 =head2 polygon, polygon_f32
 
-C<polygon(vertices)> returns a hash ref with the 24 fields of the section struct.
+C<polygon(vertices)>: a hash ref with the 24 fields of the section struct.
 
 =head1 ERRORS
 
@@ -224,8 +196,6 @@ C<Math::RiceMath::Sections::Error::LibraryNotFound>.
 
 =head1 LICENSE
 
-MIT OR Apache-2.0
-
-Copyright Kevin J. Rice.
+MIT OR Apache-2.0. Copyright Kevin J. Rice.
 
 =cut
