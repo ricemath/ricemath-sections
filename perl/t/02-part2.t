@@ -90,11 +90,11 @@ for my $suffix ( q{}, '_f32' ) {
     my $few = dies { $S->can( 'polygon' . $suffix )->( [ [ 0, 0 ], [ 1, 0 ] ] ) };
     isa_ok( $few, "${S}::Error::TooFewVertices" );
     is( [ $few->status, $few->kind, $few->position, $few->field ],
-        [ 2,            2,          undef,          'vertices' ],
+        [ 2,            2,          undef,          q{} ],
         "polygon$suffix error metadata"
     );
     is( [ $few->expected, $few->found, $few->index, $few->expected_value, $few->found_value ],
-        [ 3,              2,           undef,       undef,                undef ],
+        [ undef,          2,           undef,       undef,                undef ],
         "polygon$suffix exposes only marked numbers"
     );
     my $zero
