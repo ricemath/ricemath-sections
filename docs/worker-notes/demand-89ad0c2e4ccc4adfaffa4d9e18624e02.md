@@ -12,3 +12,4 @@ All batch cases now pass. The complete suite exposed four pre-existing basic-sha
 The complete PyO3 suite passes: 258 tests in 1.92 seconds. Ruff and format checks pass. Waiting for the full gate, currently in aarch64 emulation checks.
 Full gate stopped at Go staticcheck because its default cache is outside writable roots. I will rerun the unchanged gate with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE set to writable target directories for this process only.
 Gate rerun continues with writable process-local caches; all 258 focused PyO3 tests remain green.
+Gate rerun continues with writable process-local caches; all 258 focused PyO3 tests remain green.
