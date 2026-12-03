@@ -88,11 +88,13 @@ fn shape_number(obj: &Bound<'_, PyAny>) -> PyResult<i64> {
 }
 
 /// The side count of a regular polygon from a float parameter.
-#[expect(clippy::cast_possible_truncation, clippy::cast_sign_loss, reason = "the range is checked first")]
 fn sides<T: Float>(value: T) -> Result<u32, Error> {
     let s = value.to_f64();
     if s.is_finite() && (0.0..=4_294_967_295.0).contains(&s) && s.fract().abs() <= 0.0 {
-        Ok(s as u32)
+        // Validated integral values have an exact decimal representation; normalize negative zero.
+        s.abs().to_string().parse().map_err(|_| Error::InvalidInput {
+            name: "sides", reason: "must be a whole number",
+        })
     } else {
         Err(Error::InvalidInput { name: "sides", reason: "must be a whole number" })
     }
