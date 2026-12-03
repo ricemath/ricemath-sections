@@ -19,18 +19,12 @@ pub(crate) mod errors {
 
     /// Map a core error to the exception class with its `RM_SECTIONS_*` status and fields.
     pub(crate) fn to_py(e: &Error) -> PyErr {
-        let (name, reason, count) = match e {
-            Error::InvalidInput { name, reason } => (*name, *reason, 0),
-            Error::TooFewVertices { count } => ("", "", *count),
-            Error::OutOfRange { name } => (*name, "", 0),
-            _ => ("", "", 0),
-        };
-        let (number, label, make): (i32, &str, fn(String) -> PyErr) = match e {
-            Error::InvalidInput { .. } => (1, "invalid_input", InvalidInputError::new_err),
-            Error::TooFewVertices { .. } => (2, "too_few_vertices", TooFewVerticesError::new_err),
-            Error::ZeroArea => (3, "zero_area", ZeroAreaError::new_err),
-            Error::OutOfRange { .. } => (4, "out_of_range", OutOfRangeError::new_err),
-            _ => (7, "unknown_error", SectionsError::new_err),
+        let (name, reason, count, number, label, make): (&str, &str, usize, i32, &str, fn(String) -> PyErr) = match e {
+            Error::InvalidInput { name, reason } => (name, reason, 0, 1, "invalid_input", InvalidInputError::new_err),
+            Error::TooFewVertices { count } => ("", "", *count, 2, "too_few_vertices", TooFewVerticesError::new_err),
+            Error::ZeroArea => ("", "", 0, 3, "zero_area", ZeroAreaError::new_err),
+            Error::OutOfRange { name } => (name, "", 0, 4, "out_of_range", OutOfRangeError::new_err),
+            _ => ("", "", 0, 7, "unknown_error", SectionsError::new_err),
         };
         let err = make(format!("{label}: {name} {reason}").trim().to_owned());
         let set = Python::attach(|py| -> PyResult<()> {
@@ -88,7 +82,9 @@ impl Narrow for f64 {
 
 impl Narrow for u32 {
     type Out = u32;
-    fn narrow(self) -> u32 { self }
+    fn narrow(self) -> u32 {
+        self
+    }
 }
 
 /// Define the f64 function and its f32 twin.

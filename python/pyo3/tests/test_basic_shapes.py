@@ -13,7 +13,6 @@ from pathlib import Path
 
 import pytest
 import ricemath_sections as ct
-
 import ricemath_sections_pyo3 as py
 
 NAMES = {
