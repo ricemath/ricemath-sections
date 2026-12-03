@@ -19,3 +19,4 @@ Workspace tests, every fixture replay, 106 rustdoc tests including the cancellat
 No_std tests, warnings-as-errors rustdoc, microcontroller build, scalar batch tests, and aarch64 checks passed; aarch64 tests are running under QEMU.
 Aarch64 QEMU tests passed, C smoke passed 1592 checks, and WebAssembly replay matched 1332 fixture rows bit-for-bit; gate continues through language bindings.
 Gate stopped at staticcheck because its default cache is read-only in this sandbox; rerunning the unchanged gate with XDG_CACHE_HOME pointing to a writable temporary cache.
+Running the unchanged full gate with a writable XDG cache; prior failures were a transient index-lock copy and a sandbox cache path, while all numerical tests passed.
