@@ -14,3 +14,4 @@ Both reported seeds pass 200000-case shift checks for f32 and f64, with both exa
 First gate reached clippy and lint checks, then its existing self-test failed copying a transient .codegraph/codegraph.lock; retrying without changing the gate or index.
 Gate retry passed the lint self-test and is running C checks; confirmed executable transform lines match the original base and property constants match the retained head.
 All fixture replays and 18 normal property tests passed; gate found the validation page must mirror the updated shift spec, so synchronized that page and rerunning the gate.
+Full gate retry in progress after synchronizing the validation page; no executable numerical code, fixtures, or generator files changed.
