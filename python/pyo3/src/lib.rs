@@ -3,11 +3,6 @@
 
 use errors::to_py;
 use pyo3::prelude::*;
-use ricemath_sections::{
-    Circle, CircularSector, CircularSegment, Ellipse, HollowCircle, HollowEllipse, HollowRectangle,
-    Rectangle, RegularPolygon, Semicircle, Shape, Trapezoid, Triangle,
-};
-
 /// Typed exceptions and the mapping from the core error.
 #[rustfmt::skip]
 pub(crate) mod errors {
@@ -118,7 +113,12 @@ macro_rules! shape {
 
 #[rustfmt::skip]
 mod shapes {
-    use super::*;
+    use super::{Narrow, Section, to_py};
+    use pyo3::prelude::*;
+    use ricemath_sections::{
+        Circle, CircularSector, CircularSegment, Ellipse, HollowCircle, HollowEllipse,
+        HollowRectangle, Rectangle, RegularPolygon, Semicircle, Shape, Trapezoid, Triangle,
+    };
     shape!(rectangle, rectangle_f32, Rectangle, (width: f64, height: f64));
     shape!(circle, circle_f32, Circle, (diameter: f64));
     shape!(hollow_circle, hollow_circle_f32, HollowCircle, (diameter: f64, thickness: f64));
@@ -132,7 +132,6 @@ mod shapes {
     shape!(circular_segment, circular_segment_f32, CircularSegment, (radius: f64, half_angle: f64));
     shape!(semicircle, semicircle_f32, Semicircle, (diameter: f64));
 }
-use shapes::*;
 
 /// The module `ricemath_sections_pyo3`.
 #[pymodule]
@@ -146,7 +145,7 @@ fn ricemath_sections_pyo3(py: Python<'_>, m: &Bound<'_, PyModule>) -> PyResult<(
     m.add("OutOfRangeError", py.get_type::<errors::OutOfRangeError>())?;
     m.add_class::<Section>()?;
     macro_rules! add {
-        ($($f:ident),*) => { $(m.add_function(wrap_pyfunction!($f, m)?)?;)* };
+        ($($f:ident),*) => { $(m.add_function(wrap_pyfunction!(shapes::$f, m)?)?;)* };
     }
     add!(rectangle, rectangle_f32, circle, circle_f32, hollow_circle, hollow_circle_f32);
     add!(hollow_rectangle, hollow_rectangle_f32, ellipse, ellipse_f32, hollow_ellipse, hollow_ellipse_f32, triangle, triangle_f32);
