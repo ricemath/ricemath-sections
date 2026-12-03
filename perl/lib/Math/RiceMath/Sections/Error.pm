@@ -23,9 +23,11 @@ for my $kind (@KINDS) {
     @{ __PACKAGE__ . "::${kind}::ISA" } = (__PACKAGE__);
 }
 
+sub new { my ( $class, %arg ) = @_; return bless {%arg}, $class }
+
 sub throw {
     my ( $class, %arg ) = @_;
-    return Carp::croak( bless {%arg}, $class );
+    return Carp::croak( $class->new(%arg) );
 }
 
 sub message {
@@ -43,16 +45,11 @@ Math::RiceMath::Sections::Error - Exception classes of Math::RiceMath::Sections
 
 =head1 DESCRIPTION
 
-A function of L<Math::RiceMath::Sections> throws an object of one subclass of this
-class when the C library returns a non-zero code: C<InvalidInput>, C<TooFewVertices>,
-C<ZeroArea>, C<OutOfRange>, C<NullPointer>, C<Panic> or C<UnknownError>. C<LibraryNotFound>
-is thrown when the shared library is not found. The object stringifies to its message.
-
-=head1 METHODS
-
-C<throw(%fields)>, C<message>, and one accessor for each of C<status>
-(kind + 256 * (position + 1)), C<kind>, C<kind_name>, C<field>, C<reason>, C<position>
-(zero-based, or undef), C<expected>, C<found>, C<index>, C<expected_value> and
-C<found_value>. The last five are set only when the C detail marks them.
+L<Math::RiceMath::Sections> throws C<InvalidInput>, C<TooFewVertices>, C<ZeroArea>,
+C<OutOfRange>, C<NullPointer>, C<Panic>, C<UnknownError> or C<LibraryNotFound>.
+Objects stringify to C<message>. C<new(%fields)> constructs; C<throw(%fields)> throws.
+Accessors: C<status> (kind + 256 * (position + 1)), C<kind>, C<kind_name>, C<field>,
+C<reason>, C<position> (zero-based or undef), C<expected>, C<found>, C<index>,
+C<expected_value>, C<found_value>. Number fields exist only when marked by C<set>.
 
 =cut
