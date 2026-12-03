@@ -1376,6 +1376,14 @@ def dense_cases(name, cases, density):
         if not _plain(c, ITEMS[name]["mask"] == "V"):
             break
         run.append(c)
+    if ITEMS[name]["mask"] == "V":
+        # leave out slivers: a shear of them has no real tolerance check in a float32 file
+        def fat(c):
+            xs, ys = c[0::2], c[1::2]
+            area = abs(sum(xs[i] * ys[i - 1] - xs[i - 1] * ys[i] for i in range(len(xs)))) / 2
+            ext = max(max(xs) - min(xs), max(ys) - min(ys))
+            return area > 1e-2 * ext * ext
+        run = [c for c in run if fat(c)]
     extra = []
     for a, b in zip(run, run[1:]):
         for j in range(1, density):
