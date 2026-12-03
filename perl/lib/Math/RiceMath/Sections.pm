@@ -178,85 +178,40 @@ by radians. Both return C<ixx>, C<iyy>, C<ixy>. C<principal(m)> returns C<i1>, C
 C<polygon_plastic(vertices)> returns a hash ref with C<zpx>, C<zpy>, C<x_pna> and
 C<y_pna>. C<polygon(vertices)> returns a hash ref with the 24 fields of the section struct.
 
-=head2 rectangle and its _f32 twin
+=head2 rectangle, circle, hollow_circle, hollow_rectangle and their _f32 twins
 
-C<rectangle(width, height)> returns a section hash ref.
+Each returns a section hash ref: C<rectangle(width, height)>,
+C<circle(diameter)>,
+C<hollow_circle(diameter, thickness)>,
+C<hollow_rectangle(width, height, thickness)>.
 
-=head2 circle and its _f32 twin
+=head2 ellipse, hollow_ellipse, triangle, trapezoid and their _f32 twins
 
-C<circle(diameter)> returns a section hash ref.
+Each returns a section hash ref: C<ellipse(width, height)>,
+C<hollow_ellipse(width, height, inner_width, inner_height)>,
+C<triangle(base, height, apex_offset)>,
+C<trapezoid(bottom_width, top_width, height)>.
 
-=head2 hollow_circle and its _f32 twin
+=head2 regular_polygon, circular_sector, circular_segment, semicircle and their _f32 twins
 
-C<hollow_circle(diameter, thickness)> returns a section hash ref.
+Each returns a section hash ref: C<regular_polygon(sides, circumradius)>,
+C<circular_sector(radius, half_angle)>,
+C<circular_segment(radius, half_angle)>,
+C<semicircle(diameter)>.
 
-=head2 hollow_rectangle and its _f32 twin
+=head2 i_shape, i_shape_symmetric, channel, tee and their _f32 twins
 
-C<hollow_rectangle(width, height, thickness)> returns a section hash ref.
+Each returns a section hash ref: C<i_shape(depth, top_width, top_thickness, bottom_width, bottom_thickness, web_thickness)>,
+C<i_shape_symmetric(depth, flange_width, flange_thickness, web_thickness)>,
+C<channel(depth, flange_width, flange_thickness, web_thickness)>,
+C<tee(depth, flange_width, flange_thickness, web_thickness)>.
 
-=head2 ellipse and its _f32 twin
+=head2 angle, angle_equal, z_shape, composite and their _f32 twins
 
-C<ellipse(width, height)> returns a section hash ref.
-
-=head2 hollow_ellipse and its _f32 twin
-
-C<hollow_ellipse(width, height, inner_width, inner_height)> returns a section hash ref.
-
-=head2 triangle and its _f32 twin
-
-C<triangle(base, height, apex_offset)> returns a section hash ref.
-
-=head2 trapezoid and its _f32 twin
-
-C<trapezoid(bottom_width, top_width, height)> returns a section hash ref.
-
-=head2 regular_polygon and its _f32 twin
-
-C<regular_polygon(sides, circumradius)> returns a section hash ref.
-
-=head2 circular_sector and its _f32 twin
-
-C<circular_sector(radius, half_angle)> returns a section hash ref.
-
-=head2 circular_segment and its _f32 twin
-
-C<circular_segment(radius, half_angle)> returns a section hash ref.
-
-=head2 semicircle and its _f32 twin
-
-C<semicircle(diameter)> returns a section hash ref.
-
-=head2 i_shape and its _f32 twin
-
-C<i_shape(depth, top_width, top_thickness, bottom_width, bottom_thickness, web_thickness)> returns a section hash ref.
-
-=head2 i_shape_symmetric and its _f32 twin
-
-C<i_shape_symmetric(depth, flange_width, flange_thickness, web_thickness)> returns a section hash ref.
-
-=head2 channel and its _f32 twin
-
-C<channel(depth, flange_width, flange_thickness, web_thickness)> returns a section hash ref.
-
-=head2 tee and its _f32 twin
-
-C<tee(depth, flange_width, flange_thickness, web_thickness)> returns a section hash ref.
-
-=head2 angle and its _f32 twin
-
-C<angle(leg_x, leg_y, thickness)> returns a section hash ref.
-
-=head2 angle_equal and its _f32 twin
-
-C<angle_equal(leg, thickness)> returns a section hash ref.
-
-=head2 z_shape and its _f32 twin
-
-C<z_shape(depth, flange_width, flange_thickness, web_thickness)> returns a section hash ref.
-
-=head2 composite and its _f32 twin
-
-C<composite(parts)> returns a section hash ref.
+Each returns a section hash ref: C<angle(leg_x, leg_y, thickness)>,
+C<angle_equal(leg, thickness)>,
+C<z_shape(depth, flange_width, flange_thickness, web_thickness)>,
+C<composite(parts)>.
 
 For C<regular_polygon>, C<sides> is an unsigned 32-bit integer. For C<composite>,
 C<parts> is an array ref of hash refs with C<shape> (the C header's shape number),
