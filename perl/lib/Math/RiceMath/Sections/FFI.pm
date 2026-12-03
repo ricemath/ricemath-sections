@@ -32,15 +32,12 @@ sub _record {
 
 _record(
     'Detail',
-    sint32        => 'code',
-    uint32        => 'set',
-    uint64        => 'expected',
-    uint64        => 'found',
-    uint64        => 'index',
-    double        => 'expected_value',
-    double        => 'found_value',
+    sint32 => 'code',
+    uint32 => 'set',
+    ( map { ( uint64 => $_ ) } qw(expected found index) ),
+    ( map { ( double => $_ ) } qw(expected_value found_value) ),
     'string(32)'  => 'field',
-    'string(128)' => 'reason',
+    'string(128)' => 'reason'
 );
 for my $shape ( values %SHAPE ) {
     my ( $name, $fields ) = @{$shape};
@@ -103,13 +100,8 @@ Math::RiceMath::Sections::FFI - Internal FFI::Platypus plumbing for Math::RiceMa
 
 =head1 DESCRIPTION
 
-Internal. Finds the C library (the file in C<RICEMATH_SECTIONS_LIB>, else
-C<target/release/libricemath_sections_capi.so>, C<.dylib> on macOS, under the repository
-root), makes the FFI::Platypus object and defines the record classes of the result
-structs and of the error detail struct. When no library exists, it throws
-C<Math::RiceMath::Sections::Error::LibraryNotFound> that names both places.
-
-The helpers C<library_path>, C<ffi>, C<function>, C<layout>, C<kind_name> and
-C<detail_class> are for L<Math::RiceMath::Sections> only.
+Internal library discovery, FFI function cache and C record layouts for
+L<Math::RiceMath::Sections>. Uses C<RICEMATH_SECTIONS_LIB>, then the repository's
+C<target/release/libricemath_sections_capi.so> (C<.dylib> on macOS).
 
 =cut

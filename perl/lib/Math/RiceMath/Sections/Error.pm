@@ -5,9 +5,7 @@ use strict;
 use warnings;
 use Carp ();
 
-use overload
-    q{""}    => \&message,
-    fallback => 1;
+use overload q{""} => \&message, fallback => 1;
 
 our $VERSION = '0.1.0';
 
@@ -25,14 +23,9 @@ for my $kind (@KINDS) {
     @{ __PACKAGE__ . "::${kind}::ISA" } = (__PACKAGE__);
 }
 
-sub new {
-    my ( $class, %arg ) = @_;
-    return bless {%arg}, $class;
-}
-
 sub throw {
     my ( $class, %arg ) = @_;
-    return Carp::croak( $class->new(%arg) );
+    return Carp::croak( bless {%arg}, $class );
 }
 
 sub message {
@@ -57,7 +50,7 @@ is thrown when the shared library is not found. The object stringifies to its me
 
 =head1 METHODS
 
-C<new(%fields)>, C<throw(%fields)>, C<message>, and one accessor for each of C<status>
+C<throw(%fields)>, C<message>, and one accessor for each of C<status>
 (kind + 256 * (position + 1)), C<kind>, C<kind_name>, C<field>, C<reason>, C<position>
 (zero-based, or undef), C<expected>, C<found>, C<index>, C<expected_value> and
 C<found_value>. The last five are set only when the C detail marks them.
