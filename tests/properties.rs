@@ -260,17 +260,16 @@ fn check_shift_round_trip<T: Float>(c: &Case, m: Moments<T>, area: T, dx: T, dy:
     let r = shift(m, area, dx, dy);
     // Negative area subtracts the parallel-axis terms at the same offsets.
     let back = shift(r, -area, dx, dy);
-    c.close("shift round trip ixx", back.ixx, m.ixx, m.ixx);
-    c.close("shift round trip iyy", back.iyy, m.iyy, m.iyy);
-    c.close("shift round trip ixy", back.ixy, m.ixy, m.ixx + m.iyy);
+    // spec/shift.yaml defines addition: "ixx + A dy^2; iyy + A dx^2;
+    // ixy + A dx dy". Subtracting the same terms cannot recover bits lost
+    // in that addition. Scale the inverse check by the shifted moments,
+    // where rounding occurs, rather than the smaller centroidal moments.
+    c.close("shift round trip ixx", back.ixx, m.ixx, r.ixx);
+    c.close("shift round trip iyy", back.iyy, m.iyy, r.iyy);
+    c.close("shift round trip ixy", back.ixy, m.ixy, r.ixx + r.iyy);
     c.close("parallel ixx", r.ixx, m.ixx + area * dy * dy, r.ixx);
     c.close("parallel iyy", r.iyy, m.iyy + area * dx * dx, r.iyy);
-    c.close(
-        "parallel ixy",
-        r.ixy,
-        m.ixy + area * dx * dy,
-        r.ixx + r.iyy,
-    );
+    c.close("parallel ixy", r.ixy, m.ixy + area * dx * dy, r.ixx + r.iyy);
 }
 
 // Given the reported Triangle inputs, when shifted out and back, then the
