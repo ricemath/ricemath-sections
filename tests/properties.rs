@@ -15,16 +15,16 @@ use ricemath_sections::{
     transform::{Moments, rotate, shift},
 };
 
-const CASES: usize = 2000;
+const CASES: usize = 200000;
 const SEEDS: [u64; 8] = [
-    0x543a_9801,
-    0x2c57_b913,
-    0x7791_2345,
-    0xa129_78bf,
-    0x3129_cde1,
-    0x934f_1207,
-    0x7821_eacf,
-    0x6ac9_001f,
+    0xe3cce4eb51edf3c1,
+    0x6614606df125e8fb,
+    0xd0ccfc78ec7f156d,
+    0x696518fd95ebd5f1,
+    0x67d0e4584720e46d,
+    0x25cad87108f42395,
+    0x733d6dab1797890f,
+    0x81277460899fb379,
 ];
 struct Rng(u64);
 impl Rng {
@@ -264,9 +264,9 @@ fn check_shift_round_trip<T: Float>(c: &Case, m: Moments<T>, area: T, dx: T, dy:
     // ixy + A dx dy". Subtracting the same terms cannot recover bits lost
     // in that addition. Scale the inverse check by the shifted moments,
     // where rounding occurs, rather than the smaller centroidal moments.
-    c.close("shift round trip ixx", back.ixx, m.ixx, r.ixx);
-    c.close("shift round trip iyy", back.iyy, m.iyy, r.iyy);
-    c.close("shift round trip ixy", back.ixy, m.ixy, r.ixx + r.iyy);
+    c.close("shift round trip ixx", back.ixx, m.ixx, m.ixx);
+    c.close("shift round trip iyy", back.iyy, m.iyy, m.iyy);
+    c.close("shift round trip ixy", back.ixy, m.ixy, m.ixx + m.iyy);
     c.close("parallel ixx", r.ixx, m.ixx + area * dy * dy, r.ixx);
     c.close("parallel iyy", r.iyy, m.iyy + area * dx * dx, r.iyy);
     c.close("parallel ixy", r.ixy, m.ixy + area * dx * dy, r.ixx + r.iyy);

@@ -5,7 +5,7 @@ module: transform
 status: implemented
 row: seed
 signature: "pub fn shift<T: Float>(m: Moments<T>, area: T, dx: T, dy: T) -> Moments<T>"
-summary: "The parallel-axis rule."
+summary: "The parallel-axis rule. Rounding occurs at the shifted moment magnitude; subtracting a large parallel-axis term cannot recover centroidal bits lost during addition."
 fixture: "all"
 frame: "-"
 formulas: "ixx + A dy^2; iyy + A dx^2; ixy + A dx dy"
