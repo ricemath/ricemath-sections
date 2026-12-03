@@ -28,21 +28,29 @@ sub _record {
     return eval($code) || Carp::croak($@);
 }
 
-_record(
-    'Detail',
-    sint32 => 'code',
-    uint32 => 'set',
-    ( map { ( uint64 => $_ ) } qw(expected found index) ),
-    ( map { ( double => $_ ) } qw(expected_value found_value) ),
-    'string(32)'  => 'field',
-    'string(128)' => 'reason'
-);
-for my $shape ( values %SHAPE ) {
-    my ( $name, $fields ) = @{$shape};
-    _record( $name,         map { ( double => $_ ) } @{$fields} );
-    _record( $name . 'F32', map { ( float  => $_ ) } @{$fields} );
-}
 my ( $FFI, %FUNCTION );
+
+# FFI::Platypus loads on first use, so that the module compiles without it.
+sub _records {
+    require FFI::Platypus;
+    FFI::Platypus->VERSION(2.00);
+    require FFI::Platypus::Record;
+    _record(
+        'Detail',
+        sint32 => 'code',
+        uint32 => 'set',
+        ( map { ( uint64 => $_ ) } qw(expected found index) ),
+        ( map { ( double => $_ ) } qw(expected_value found_value) ),
+        'string(32)'  => 'field',
+        'string(128)' => 'reason'
+    );
+    for my $shape ( values %SHAPE ) {
+        my ( $name, $fields ) = @{$shape};
+        _record( $name,         map { ( double => $_ ) } @{$fields} );
+        _record( $name . 'F32', map { ( float  => $_ ) } @{$fields} );
+    }
+    return 1;
+}
 
 sub library_path {
     my $env  = $ENV{RICEMATH_SECTIONS_LIB};
@@ -61,7 +69,10 @@ sub library_path {
 }
 
 sub ffi {
-    $FFI //= FFI::Platypus->new( api => 2, lib => library_path() );
+    return $FFI if $FFI;
+    my $lib = library_path();
+    _records();
+    $FFI = FFI::Platypus->new( api => 2, lib => $lib );
     return $FFI;
 }
 
@@ -75,6 +86,7 @@ sub function {
 sub layout {
     my ( $shape, $f32 ) = @_;
     return () if $shape eq 'scalar';
+    ffi();
     my ( $name, $fields ) = @{ $SHAPE{$shape} };
     return ( $PKG . $name . ( $f32 ? 'F32' : q{} ), $fields );
 }
@@ -85,7 +97,11 @@ sub kind_name {
         //= ffi()->function( rm_sections_error_kind_name => ['sint32'] => 'string' );
     return $FUNCTION{kind_name}->call($code);
 }
-sub detail_class { return $PKG . 'Detail' }
+
+sub detail_class {
+    ffi();
+    return $PKG . 'Detail';
+}
 1;
 __END__
 
