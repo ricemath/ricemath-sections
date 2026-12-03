@@ -16,15 +16,18 @@ import ricemath_sections as ct
 import ricemath_sections_pyo3 as py
 
 NAMES = {
-    **{
-        "rectangle": 2,
-        "circle": 1,
-        "hollow_circle": 2,
-        "hollow_rectangle": 3,
-        "ellipse": 2,
-    },
-    **{"hollow_ellipse": 4, "triangle": 3, "trapezoid": 3, "circular_sector": 2},
-    **{"circular_segment": 2, "semicircle": 1, "regular_polygon": 2},
+    "rectangle": 2,
+    "circle": 1,
+    "hollow_circle": 2,
+    "hollow_rectangle": 3,
+    "ellipse": 2,
+    "hollow_ellipse": 4,
+    "triangle": 3,
+    "trapezoid": 3,
+    "circular_sector": 2,
+    "circular_segment": 2,
+    "semicircle": 1,
+    "regular_polygon": 2,
 }
 FIELDS = [f.name for f in dataclasses.fields(ct.Section)]
 SUFFIXES = ("", "_f32")
