@@ -158,28 +158,52 @@ def i_shape_f32(
     web_thickness: float,
 ) -> Section: ...
 def i_shape_symmetric(
-    depth: float, flange_width: float, flange_thickness: float, web_thickness: float,
+    depth: float,
+    flange_width: float,
+    flange_thickness: float,
+    web_thickness: float,
 ) -> Section: ...
 def i_shape_symmetric_f32(
-    depth: float, flange_width: float, flange_thickness: float, web_thickness: float,
+    depth: float,
+    flange_width: float,
+    flange_thickness: float,
+    web_thickness: float,
 ) -> Section: ...
 def channel(
-    depth: float, flange_width: float, flange_thickness: float, web_thickness: float,
+    depth: float,
+    flange_width: float,
+    flange_thickness: float,
+    web_thickness: float,
 ) -> Section: ...
 def channel_f32(
-    depth: float, flange_width: float, flange_thickness: float, web_thickness: float,
+    depth: float,
+    flange_width: float,
+    flange_thickness: float,
+    web_thickness: float,
 ) -> Section: ...
 def tee(
-    depth: float, flange_width: float, flange_thickness: float, web_thickness: float,
+    depth: float,
+    flange_width: float,
+    flange_thickness: float,
+    web_thickness: float,
 ) -> Section: ...
 def tee_f32(
-    depth: float, flange_width: float, flange_thickness: float, web_thickness: float,
+    depth: float,
+    flange_width: float,
+    flange_thickness: float,
+    web_thickness: float,
 ) -> Section: ...
 def z_shape(
-    depth: float, flange_width: float, flange_thickness: float, web_thickness: float,
+    depth: float,
+    flange_width: float,
+    flange_thickness: float,
+    web_thickness: float,
 ) -> Section: ...
 def z_shape_f32(
-    depth: float, flange_width: float, flange_thickness: float, web_thickness: float,
+    depth: float,
+    flange_width: float,
+    flange_thickness: float,
+    web_thickness: float,
 ) -> Section: ...
 def angle(leg_x: float, leg_y: float, thickness: float) -> Section: ...
 def angle_f32(leg_x: float, leg_y: float, thickness: float) -> Section: ...
@@ -252,10 +276,12 @@ def torsion_equilateral_triangle_f32(side: float) -> float: ...
 def torsion_rectangle(width: float, height: float) -> float: ...
 def torsion_rectangle_f32(width: float, height: float) -> float: ...
 def torsion_thin_wall_closed(
-    enclosed_area: float, segments: Sequence[tuple[float, float]],
+    enclosed_area: float,
+    segments: Sequence[tuple[float, float]],
 ) -> float: ...
 def torsion_thin_wall_closed_f32(
-    enclosed_area: float, segments: Sequence[tuple[float, float]],
+    enclosed_area: float,
+    segments: Sequence[tuple[float, float]],
 ) -> float: ...
 def torsion_thin_wall_open_approx(segments: Sequence[tuple[float, float]]) -> float: ...
 def torsion_thin_wall_open_approx_f32(segments: Sequence[tuple[float, float]]) -> float: ...

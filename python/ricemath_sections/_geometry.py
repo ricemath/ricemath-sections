@@ -11,7 +11,27 @@ from ._errors import check
 from ._native import ERROR_DETAIL, LIB, STRUCTS
 from ._shapes import Section, to_section
 
-SHAPES = ["RECTANGLE", "CIRCLE", "HOLLOW_CIRCLE", "HOLLOW_RECTANGLE", "ELLIPSE", "HOLLOW_ELLIPSE", "TRIANGLE", "TRAPEZOID", "REGULAR_POLYGON", "CIRCULAR_SECTOR", "CIRCULAR_SEGMENT", "SEMICIRCLE", "I_SHAPE", "I_SHAPE_SYMMETRIC", "CHANNEL", "TEE", "ANGLE", "ANGLE_EQUAL", "Z_SHAPE"]
+SHAPES = [
+    "RECTANGLE",
+    "CIRCLE",
+    "HOLLOW_CIRCLE",
+    "HOLLOW_RECTANGLE",
+    "ELLIPSE",
+    "HOLLOW_ELLIPSE",
+    "TRIANGLE",
+    "TRAPEZOID",
+    "REGULAR_POLYGON",
+    "CIRCULAR_SECTOR",
+    "CIRCULAR_SEGMENT",
+    "SEMICIRCLE",
+    "I_SHAPE",
+    "I_SHAPE_SYMMETRIC",
+    "CHANNEL",
+    "TEE",
+    "ANGLE",
+    "ANGLE_EQUAL",
+    "Z_SHAPE",
+]
 ShapeKind = enum.IntEnum("ShapeKind", {name: number for number, name in enumerate(SHAPES)})
 ShapeKind.__module__ = "ricemath_sections"
 MAX_PARAMS = 6
@@ -75,16 +95,23 @@ def call(name: str, suffix: str, names: Sequence[str], args: Sequence[object], o
     check(function(*args, ct.byref(out), ct.byref(detail)), [*names, "out"], detail)
 
 
-def make(suffix: str) -> dict[str, Callable[..., object]]:
-    """Build the public functions of one precision."""
-    scalar = ct.c_float if suffix else ct.c_double
-
-    def array(values: Sequence[float]) -> ct.Array[ct.c_double]:
-        # A valid pointer is needed even for count 0, so the core reports the error.
-        return (scalar * max(len(values), 1))(*values)
+def packer(
+    scalar: type,
+) -> Callable[[Sequence[tuple[float, float]]], tuple[ct.Array[ct.c_double], int]]:
+    """Return a function that copies pairs into a flat C array and gives the pair count."""
 
     def flat(pairs: Sequence[tuple[float, float]]) -> tuple[ct.Array[ct.c_double], int]:
-        return array([value for pair in pairs for value in pair]), len(pairs)
+        values = [value for pair in pairs for value in pair]
+        # A valid pointer is needed even for count 0, so the core reports the error.
+        return (scalar * max(len(values), 1))(*values), len(pairs)
+
+    return flat
+
+
+def geometry(suffix: str) -> dict[str, Callable[..., object]]:
+    """Build polygon and composite functions of one precision."""
+    scalar = ct.c_float if suffix else ct.c_double
+    flat = packer(scalar)
 
     def polygon(vertices: Sequence[tuple[float, float]]) -> Section:
         output = STRUCTS["section" + suffix]()
@@ -107,13 +134,26 @@ def make(suffix: str) -> dict[str, Callable[..., object]]:
             padded = [*part.params, *[0.0] * (MAX_PARAMS - len(part.params))]
             items.append(
                 STRUCTS["part" + suffix](
-                    int(part.shape), (scalar * MAX_PARAMS)(*padded), part.dx, part.dy, part.angle, part.weight,
+                    int(part.shape),
+                    (scalar * MAX_PARAMS)(*padded),
+                    part.dx,
+                    part.dy,
+                    part.angle,
+                    part.weight,
                 ),
             )
         output = STRUCTS["section" + suffix]()
         data = (STRUCTS["part" + suffix] * max(len(items), 1))(*items)
         call("composite", suffix, ("parts", "count"), (data, len(items)), output)
         return to_section(output)
+
+    return {function.__name__: function for function in (polygon, polygon_plastic, composite)}
+
+
+def torsion(suffix: str) -> dict[str, Callable[..., object]]:
+    """Build the torsion functions of one precision."""
+    scalar = ct.c_float if suffix else ct.c_double
+    flat = packer(scalar)
 
     def scalar_function(name: str, names: str) -> Callable[..., float]:
         def torsion(*args: float) -> float:
@@ -122,13 +162,24 @@ def make(suffix: str) -> dict[str, Callable[..., object]]:
             return output.value
 
         torsion.__signature__ = Signature(
-            [Parameter(p, Parameter.POSITIONAL_OR_KEYWORD, annotation=float) for p in names.split()],
+            [
+                Parameter(p, Parameter.POSITIONAL_OR_KEYWORD, annotation=float)
+                for p in names.split()
+            ],
         )
         return torsion
 
-    def torsion_thin_wall_closed(enclosed_area: float, segments: Sequence[tuple[float, float]]) -> float:
+    def torsion_thin_wall_closed(
+        enclosed_area: float, segments: Sequence[tuple[float, float]]
+    ) -> float:
         output, (data, count) = scalar(), flat(segments)
-        call("torsion_thin_wall_closed", suffix, ("enclosed_area", "segments", "count"), (enclosed_area, data, count), output)
+        call(
+            "torsion_thin_wall_closed",
+            suffix,
+            ("enclosed_area", "segments", "count"),
+            (enclosed_area, data, count),
+            output,
+        )
         return output.value
 
     def torsion_thin_wall_open_approx(segments: Sequence[tuple[float, float]]) -> float:
@@ -144,7 +195,13 @@ def make(suffix: str) -> dict[str, Callable[..., object]]:
 
     def rotate(moments: Moments, angle: float) -> Moments:
         output = STRUCTS["moments" + suffix]()
-        call("rotate", suffix, ("ixx", "iyy", "ixy", "angle"), (*vars(moments).values(), angle), output)
+        call(
+            "rotate",
+            suffix,
+            ("ixx", "iyy", "ixy", "angle"),
+            (*vars(moments).values(), angle),
+            output,
+        )
         return Moments(output.ixx, output.iyy, output.ixy)
 
     def principal(moments: Moments) -> Principal:

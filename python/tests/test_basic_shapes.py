@@ -12,7 +12,20 @@ import pytest
 import ricemath_sections as sections
 
 # The 12 basic shapes of part 1; test_geometry.py replays the other shapes.
-BASIC = ["rectangle", "circle", "hollow_circle", "hollow_rectangle", "ellipse", "hollow_ellipse", "triangle", "trapezoid", "regular_polygon", "circular_sector", "circular_segment", "semicircle"]
+BASIC = [
+    "rectangle",
+    "circle",
+    "hollow_circle",
+    "hollow_rectangle",
+    "ellipse",
+    "hollow_ellipse",
+    "triangle",
+    "trapezoid",
+    "regular_polygon",
+    "circular_sector",
+    "circular_segment",
+    "semicircle",
+]
 
 
 def test_pipe() -> None:

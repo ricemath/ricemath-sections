@@ -16,7 +16,25 @@ HOLE = [
     sections.Part(sections.ShapeKind.RECTANGLE, (4.0, 6.0)),
     sections.Part(sections.ShapeKind.RECTANGLE, (2.0, 2.0), dx=1.0, dy=2.0, weight=-1.0),
 ]
-NEW = ["i_shape", "i_shape_symmetric", "channel", "tee", "angle", "angle_equal", "z_shape", "polygon", "polygon_plastic", "composite", "torsion_circle", "torsion_hollow_circle", "torsion_ellipse", "torsion_equilateral_triangle", "torsion_rectangle", "torsion_thin_wall_closed", "torsion_thin_wall_open_approx"]
+NEW = [
+    "i_shape",
+    "i_shape_symmetric",
+    "channel",
+    "tee",
+    "angle",
+    "angle_equal",
+    "z_shape",
+    "polygon",
+    "polygon_plastic",
+    "composite",
+    "torsion_circle",
+    "torsion_hollow_circle",
+    "torsion_ellipse",
+    "torsion_equilateral_triangle",
+    "torsion_rectangle",
+    "torsion_thin_wall_closed",
+    "torsion_thin_wall_open_approx",
+]
 MIN_CASES = 2
 PART_WIDTH = 11
 
