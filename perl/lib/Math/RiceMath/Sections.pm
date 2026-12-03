@@ -27,7 +27,6 @@ my @TABLE = (
     [ 'polygon_plastic',               'plastic',   'vertices' ],
     [ 'polygon',                       'section',   'vertices' ],
 );
-
 my @KIND   = qw(InvalidInput TooFewVertices ZeroArea OutOfRange NullPointer Panic);
 my @NUMBER = qw(expected found index expected_value found_value);                   # bit n of "set"
 my $BYTE   = 255;
@@ -95,16 +94,11 @@ sub _call {
 for my $row (@TABLE) {
     my ( $name, $shape, @args ) = @{$row};
     for my $f32 ( 0, 1 ) {
-        my $pub  = $name . ( $f32 ? '_f32' : q{} );
-        my $spec = {
-            name  => $pub,
-            cname => "rm_sections_$pub",
-            shape => $shape,
-            args  => \@args,
-            f32   => $f32
-        };
+        my $pub = $name . ( $f32 ? '_f32' : q{} );
+        my %spec;
+        @spec{qw(name cname shape args f32)} = ( $pub, "rm_sections_$pub", $shape, \@args, $f32 );
         no strict 'refs';    ## no critic (ProhibitNoStrict) -- subs are made from one table
-        *{$pub} = sub { return _call( $spec, @_ ) };
+        *{$pub} = sub { return _call( \%spec, @_ ) };
         push @EXPORT_OK, $pub;
     }
 }

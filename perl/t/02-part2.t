@@ -7,7 +7,6 @@ use Cwd     qw(abs_path);
 use FindBin qw($Bin);
 use Test2::V0;
 use Math::RiceMath::Sections ();
-
 my @EXPORT_OK = @Math::RiceMath::Sections::EXPORT_OK;
 my $S         = 'Math::RiceMath::Sections';
 
@@ -15,7 +14,6 @@ my $S         = 'Math::RiceMath::Sections';
 # Transform cases use exact integer results; no expected fixture bits are hand-written.
 my $results = $ENV{RICEMATH_SECTIONS_RESULTS};
 skip_all('RICEMATH_SECTIONS_RESULTS is not set') if !$results || !-f $results;
-
 sub bits_to_num { my ($bits) = @_; return unpack 'd>',  pack 'H16', $bits }
 sub num_to_bits { my ($num)  = @_; return unpack 'H16', pack 'd>',  $num }
 
@@ -25,7 +23,6 @@ sub pairs {
     push @out, [ splice @flat, 0, 2 ] while @flat;
     return \@out;
 }
-
 my %ARGS = (
     torsion_thin_wall_closed      => sub { return ( $_[0], pairs( @_[ 1 .. $#_ ] ) ) },
     torsion_thin_wall_open_approx => sub { return pairs(@_) },
