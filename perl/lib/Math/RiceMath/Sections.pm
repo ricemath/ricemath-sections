@@ -4,7 +4,6 @@ use strict;
 use warnings;
 use Carp ();
 use Exporter 'import';
-use FFI::Platypus::Buffer           qw(scalar_to_buffer);
 use Math::RiceMath::Sections::Error ();
 use Math::RiceMath::Sections::FFI   ();
 our $VERSION   = '0.1.0';
@@ -32,6 +31,12 @@ my @NUMBER = qw(expected found index expected_value found_value);               
 my $BYTE   = 255;
 my $SHIFT  = 8;
 
+sub _address {
+    require FFI::Platypus::Buffer;
+    my ($address) = FFI::Platypus::Buffer::scalar_to_buffer( $_[0] );
+    return $address;
+}
+
 sub _types {
     my ( $name, $num ) = @_;
     return ( 'opaque', 'size_t' ) if $name eq 'vertices' || $name eq 'segments';
@@ -45,7 +50,7 @@ sub _values {
     return $value                               if $name ne 'vertices' && $name ne 'segments';
     my $buf = pack( ( $spec->{f32} ? 'f*' : 'd*' ), map { @{$_} } @{$value} ) . ( "\0" x 8 );
     push @{$keep}, $buf;
-    return ( ( scalar_to_buffer($buf) )[0], scalar @{$value} );
+    return ( _address($buf), scalar @{$value} );
 }
 
 sub _throw {
@@ -85,7 +90,7 @@ sub _call {
     my $detail = Math::RiceMath::Sections::FFI::detail_class()->new;
     my $fn     = Math::RiceMath::Sections::FFI::function( $spec->{cname},
         [ @types, ( $scalar ? 'opaque' : "record($class)*" ), 'record(' . ref($detail) . ')*' ] );
-    my $code = $fn->call( @flat, $scalar ? ( scalar_to_buffer($out) )[0] : $out, $detail );
+    my $code = $fn->call( @flat, $scalar ? _address($out) : $out, $detail );
     _throw( $code, $detail )                        if $code != 0;
     return unpack( $spec->{f32} ? 'f' : 'd', $out ) if $scalar;
     return { map { ( $_ => $out->$_ ) } @{$fields} };
