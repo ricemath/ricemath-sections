@@ -28,9 +28,11 @@ def test_invalid(value: float) -> None:
     with pytest.raises(sections.InvalidInputError) as caught:
         sections.rectangle(value, -6.0)
     error = caught.value
-    if hasattr(error, "reason") or hasattr(error, "count"):
-        pytest.fail("Removed diagnostic attributes are present")
-    if (error.status, error.name) != (1, "width") or str(error) != ("invalid_input: width"):
+    if (error.reason, error.count) != ("must be finite and greater than 0", 0):
+        pytest.fail("Invalid dimension diagnostics differ")
+    if (error.status, error.name) != (1, "width") or str(error) != (
+        "invalid_input: width must be finite and greater than 0"
+    ):
         pytest.fail(str(error))
 
 
