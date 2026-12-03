@@ -20,9 +20,7 @@ int main(void) {
     rm_sections_section s;
     rm_sections_section_f32 f;
     struct rm_sections_principal p;
-    const char *arguments[] = {"width", "height", "out"};
-    int32_t position;
-    const char *name = "";
+    rm_sections_error_detail d;
     double j;
     int32_t status;
 
@@ -43,11 +41,7 @@ int main(void) {
     printf("torsion rectangle: j=%.17g\n", j);
     check(rm_sections_principal(4, 1, 0.5, &p, NULL));
     printf("principal: i1=%.17g i2=%.17g theta=%.17g\n", p.i1, p.i2, p.theta);
-    status = rm_sections_rectangle(0, 6, &s, NULL);
-    position = (status >> 8) - 1;
-    if (position >= 0 && (size_t)position < sizeof arguments / sizeof arguments[0]) {
-        name = arguments[position];
-    }
-    printf("bad rectangle: status=%d %s name=%s\n", (int)rm_sections_error_kind(status), rm_sections_error_kind_name(status), name);
+    status = rm_sections_rectangle(0, 6, &s, &d);
+    printf("bad rectangle: status=%d %s name=%s reason=%s\n", (int)rm_sections_error_kind(status), rm_sections_error_kind_name(status), d.field, d.reason);
     return 0;
 }

@@ -95,6 +95,12 @@ static void JOIN(smoke, suffix)(void) { \
     CHECK(label " rotate finite", isfinite(m.ixx) && isfinite(m.iyy) && isfinite(m.ixy)); \
     CHECK(label " principal", FN(principal, suffix)(4, 1, (T)0.5, &axes, NULL) == 0); \
     CHECK(label " principal finite", isfinite(axes.i1) && isfinite(axes.i2) && isfinite(axes.theta)); \
+    { rm_sections_error_detail d, zero = {0}; \
+      memset(&d, 0x5a, sizeof d); \
+      CHECK(label " detail error", FN(rectangle, suffix)(0, 6, &s, &d) == 257); \
+      CHECK(label " detail text", strcmp(d.field, "width") == 0 && strcmp(d.reason, "must be finite and greater than 0") == 0); \
+      CHECK(label " detail success", FN(rectangle, suffix)(4, 6, &s, &d) == 0); \
+      CHECK(label " detail cleared", memcmp(&d, &zero, sizeof d) == 0); } \
     memset(&s, 0x5a, sizeof s); memcpy(marker, &s, sizeof s); \
     CHECK(label " invalid rectangle", FN(rectangle, suffix)(0, 6, &s, NULL) == 257); \
     CHECK(label " height code", FN(rectangle, suffix)(4, 0, &s, NULL) == 513); \

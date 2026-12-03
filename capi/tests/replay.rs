@@ -6,7 +6,8 @@ mod tests {
     use core::time::Duration;
     use ricemath_sections::{Error, Float, Section, Shape};
     use ricemath_sections_capi::{
-        RM_SECTIONS_SHAPE_RECTANGLE, RmSectionsPart, RmSectionsSection, RmSectionsErrorDetail, fault_of, section_to_c,
+        RM_SECTIONS_SHAPE_RECTANGLE, RmSectionsErrorDetail, RmSectionsPart, RmSectionsSection,
+        fault_of, section_to_c,
     };
     use std::{collections::BTreeMap, time::Instant};
 
@@ -82,7 +83,12 @@ mod tests {
             ricemath_sections_capi::rm_sections_polygon($p.as_ptr(), $p.len() / 2, $out, $detail)
         };
         (f32, $p:ident, $out:ident, $detail:ident) => {
-            ricemath_sections_capi::rm_sections_polygon_f32($p.as_ptr(), $p.len() / 2, $out, $detail)
+            ricemath_sections_capi::rm_sections_polygon_f32(
+                $p.as_ptr(),
+                $p.len() / 2,
+                $out,
+                $detail,
+            )
         };
     }
     macro_rules! composite_export {
@@ -222,14 +228,17 @@ mod tests {
 
     fn detail_marker() -> RmSectionsErrorDetail {
         let mut d = fault_of(&Error::TooFewVertices { count: 99 }, &[]).detail();
-        d.field.fill(42); d.reason.fill(42);
+        d.field.fill(42);
+        d.reason.fill(42);
         d
     }
     fn check_diagnostics<T>(item: &str, core: &Result<T, Error>, d: RmSectionsErrorDetail) {
         let args: Vec<_> = arguments(item).split_whitespace().collect();
         let mut want = fault_of(&Error::ZeroArea, &[]).detail();
         want.code = 0;
-        if let Err(e) = core { want = fault_of(e, &args).detail(); }
+        if let Err(e) = core {
+            want = fault_of(e, &args).detail();
+        }
         assert_eq!(d, want, "{item}");
     }
 
@@ -249,14 +258,24 @@ mod tests {
     type Values<T> = (Result<Vec<T>, Error>, i32, Vec<T>);
 
     trait ReplayValues: Replay {
-        fn values(item: &str, p: &[Self], marker: Self, detail: *mut RmSectionsErrorDetail) -> Values<Self>;
+        fn values(
+            item: &str,
+            p: &[Self],
+            marker: Self,
+            detail: *mut RmSectionsErrorDetail,
+        ) -> Values<Self>;
     }
 
     macro_rules! value_replay {
         ($t:ident, $circle:ident, $hollow:ident, $ellipse:ident, $triangle:ident,
             $rectangle:ident, $closed:ident, $open:ident, $plastic:ident) => {
             impl ReplayValues for $t {
-                fn values(item: &str, p: &[Self], marker: Self, detail: *mut RmSectionsErrorDetail) -> Values<Self> {
+                fn values(
+                    item: &str,
+                    p: &[Self],
+                    marker: Self,
+                    detail: *mut RmSectionsErrorDetail,
+                ) -> Values<Self> {
                     use ricemath_sections::torsion;
                     use ricemath_sections_capi as c;
                     let pairs = |q: &[Self]| -> Vec<[Self; 2]> {
@@ -272,7 +291,8 @@ mod tests {
                             y_pna: marker,
                         };
                         // SAFETY: p is live and aligned, even when empty; out is disjoint.
-                        let status = unsafe { c::$plastic(p.as_ptr(), p.len() / 2, &raw mut out, detail) };
+                        let status =
+                            unsafe { c::$plastic(p.as_ptr(), p.len() / 2, &raw mut out, detail) };
                         return (want, status, vec![out.zpx, out.zpy, out.x_pna, out.y_pna]);
                     }
                     let mut out = marker;
@@ -306,7 +326,8 @@ mod tests {
                         "torsion_thin_wall_closed" => {
                             let s = &p[1..];
                             // SAFETY: s is live and aligned, even when empty; o is disjoint.
-                            let status = unsafe { c::$closed(p[0], s.as_ptr(), s.len() / 2, o, detail) };
+                            let status =
+                                unsafe { c::$closed(p[0], s.as_ptr(), s.len() / 2, o, detail) };
                             (torsion::torsion_thin_wall_closed(p[0], &pairs(s)), status)
                         }
                         "torsion_thin_wall_open_approx" => {
@@ -366,7 +387,9 @@ mod tests {
             let mut d = detail_marker();
             let (core, status, got) = T::values(item, &p, marker, &raw mut d);
             check_diagnostics(item, &core, d);
-            if core.is_err() { assert_eq!(T::values(item, &p, marker, core::ptr::null_mut()).1, status); }
+            if core.is_err() {
+                assert_eq!(T::values(item, &p, marker, core::ptr::null_mut()).1, status);
+            }
             rows += 1;
             errors += usize::from(core.is_err());
             *items.entry(item).or_insert(0_usize) += 1;
@@ -448,7 +471,9 @@ mod tests {
             let mut d = detail_marker();
             let (core, status) = T::call(item, &p, &mut out, &raw mut d);
             check_diagnostics(item, &core, d);
-            if core.is_err() { assert_eq!(T::call(item, &p, &mut out, core::ptr::null_mut()).1, status); }
+            if core.is_err() {
+                assert_eq!(T::call(item, &p, &mut out, core::ptr::null_mut()).1, status);
+            }
             errors += usize::from(core.is_err());
             rows += 1;
             *items.entry(item).or_insert(0_usize) += 1;
