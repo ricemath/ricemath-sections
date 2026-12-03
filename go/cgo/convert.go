@@ -41,6 +41,6 @@ func statusError(code C.int32_t, d *C.rm_sections_error_detail) error {
 	case C.RM_SECTIONS_OUT_OF_RANGE:
 		return &sections.OutOfRangeError{Name: C.GoString(&d.field[0])}
 	default:
-		return fmt.Errorf("c sections status %d (%s)", int32(code), C.GoString(C.rm_sections_status_name(code)))
+		return fmt.Errorf("c sections status %d (%s)", int32(code), C.GoString(C.rm_sections_error_kind_name(code)))
 	}
 }

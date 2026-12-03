@@ -23,6 +23,7 @@ func shape[T sections.Float, S sections.Shape[T]](s S, err error) (sections.Sect
 
 func functions[T sections.Float]() map[string][3]any {
 	return map[string][3]any{
+		"shift": {sections.Shift[T], Shift, ShiftF32}, "rotate": {sections.Rotate[T], Rotate, RotateF32}, "principal": {sections.PrincipalOf[T], PrincipalOf, PrincipalOfF32},
 		"rectangle":                     {sections.NewRectangle[T], Rectangle, RectangleF32},
 		"circle":                        {sections.NewCircle[T], Circle, CircleF32},
 		"hollow_circle":                 {sections.NewHollowCircle[T], HollowCircle, HollowCircleF32},
@@ -72,6 +73,7 @@ func pureComposite[T sections.Float](parts []part[T]) (sections.Section[T], erro
 func invoke(item string, function any, p []float64) (any, error) {
 	f := reflect.ValueOf(function)
 	args := make([]reflect.Value, f.Type().NumIn())
+	offset := 0
 	for i := range args {
 		typ := f.Type().In(i)
 		switch {
@@ -101,14 +103,21 @@ func invoke(item string, function any, p []float64) (any, error) {
 				}
 			}
 			args[i] = v
+		case typ.Kind() == reflect.Struct:
+			v := reflect.New(typ).Elem()
+			for j := 0; j < 3; j++ {
+				v.Field(j).SetFloat(p[j])
+			}
+			args[i] = v
+			offset = 2
 		case typ.Kind() == reflect.Uint32:
 			args[i] = reflect.ValueOf(uint32(p[i]))
 		default:
-			args[i] = reflect.ValueOf(p[i]).Convert(typ)
+			args[i] = reflect.ValueOf(p[i+offset]).Convert(typ)
 		}
 	}
 	result := f.Call(args)
-	if !result[1].IsNil() {
+	if len(result) > 1 && !result[1].IsNil() {
 		return result[0].Interface(), result[1].Interface().(error)
 	}
 	return result[0].Interface(), nil
@@ -304,6 +313,29 @@ func checkPresence(t *testing.T, name, base string, a, b any) {
 		for _, field := range []string{"HasZpx", "HasZpy"} {
 			if reflect.ValueOf(a).FieldByName(field).Bool() != reflect.ValueOf(b).FieldByName(field).Bool() {
 				t.Errorf("%s: %s differs", name, field)
+			}
+		}
+	}
+}
+
+func TestTransforms(t *testing.T) {
+	transforms[float64](t, 1, 0x1p-52)
+	transforms[float32](t, 2, 0x1p-23)
+}
+
+func transforms[T sections.Float](t *testing.T, precision int, eps float64) {
+	for _, item := range []string{"shift", "rotate", "principal"} {
+		f := functions[T]()[item]
+		p := []float64{4, 2, 0.25, 0.5, 2, -3}
+		a, ea := invoke(item, f[0], p)
+		b, eb := invoke(item, f[precision], p)
+		if ea != nil || eb != nil {
+			t.Fatalf("%s: %v / %v", item, ea, eb)
+		}
+		x, y := numbers(a), numbers(b)
+		for i := range x {
+			if math.Abs(x[i]-y[i]) > 16*eps*math.Max(1, math.Abs(x[i])) {
+				t.Errorf("%s: %v / %v", item, a, b)
 			}
 		}
 	}

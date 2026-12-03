@@ -294,14 +294,14 @@ func ZShapeF32(d, w, tf, tw float32) (s.Section[float32], error) { return sec(18
 
 // Polygon calls Rust polygon.
 func Polygon(v [][2]float64) (s.Section[float64], error) {
-	v, e := run[float64](19, nil, v, nil, 0)
-	return section(v), e
+	out, e := run[float64](19, nil, v, nil, 0)
+	return section(out), e
 }
 
 // PolygonF32 calls Rust polygon with float32 inputs.
 func PolygonF32(v [][2]float32) (s.Section[float32], error) {
-	v, e := run[float32](19, nil, v, nil, 0)
-	return section(v), e
+	out, e := run[float32](19, nil, v, nil, 0)
+	return section(out), e
 }
 
 // PolygonPlastic calls Rust polygon_plastic.
