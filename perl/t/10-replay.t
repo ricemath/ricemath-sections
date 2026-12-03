@@ -33,7 +33,7 @@ for my $kind (qw(f64 f32)) {
 
 # Given the complete API, when inspected, then every public function has a replay mapping.
 is( [ sort @Math::RiceMath::Sections::EXPORT_OK ],
-    [ sort Replay::public_functions() ], 'all 32 functions and their f32 twins mapped' );
+    [ sort( Replay::public_functions() ) ], 'all 32 functions and their f32 twins mapped' );
 
 # Given an unset variable, when this test runs, then it fails naming that variable.
 {
