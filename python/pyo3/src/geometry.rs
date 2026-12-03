@@ -55,13 +55,28 @@ impl Part {
 }
 
 /// The shape numbers of the C interface.
-#[pyclass(eq, eq_int, module = "ricemath_sections_pyo3", rename_all = "SCREAMING_SNAKE_CASE")]
+#[pyclass(eq, eq_int, module = "ricemath_sections_pyo3")]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum ShapeKind {
-    Rectangle = 0, Circle = 1, HollowCircle = 2, HollowRectangle = 3, Ellipse = 4,
-    HollowEllipse = 5, Triangle = 6, Trapezoid = 7, RegularPolygon = 8, CircularSector = 9,
-    CircularSegment = 10, Semicircle = 11, IShape = 12, IShapeSymmetric = 13, Channel = 14,
-    Tee = 15, Angle = 16, AngleEqual = 17, ZShape = 18,
+    #[pyo3(name = "RECTANGLE")] Rectangle = 0,
+    #[pyo3(name = "CIRCLE")] Circle = 1,
+    #[pyo3(name = "HOLLOW_CIRCLE")] HollowCircle = 2,
+    #[pyo3(name = "HOLLOW_RECTANGLE")] HollowRectangle = 3,
+    #[pyo3(name = "ELLIPSE")] Ellipse = 4,
+    #[pyo3(name = "HOLLOW_ELLIPSE")] HollowEllipse = 5,
+    #[pyo3(name = "TRIANGLE")] Triangle = 6,
+    #[pyo3(name = "TRAPEZOID")] Trapezoid = 7,
+    #[pyo3(name = "REGULAR_POLYGON")] RegularPolygon = 8,
+    #[pyo3(name = "CIRCULAR_SECTOR")] CircularSector = 9,
+    #[pyo3(name = "CIRCULAR_SEGMENT")] CircularSegment = 10,
+    #[pyo3(name = "SEMICIRCLE")] Semicircle = 11,
+    #[pyo3(name = "I_SHAPE")] IShape = 12,
+    #[pyo3(name = "I_SHAPE_SYMMETRIC")] IShapeSymmetric = 13,
+    #[pyo3(name = "CHANNEL")] Channel = 14,
+    #[pyo3(name = "TEE")] Tee = 15,
+    #[pyo3(name = "ANGLE")] Angle = 16,
+    #[pyo3(name = "ANGLE_EQUAL")] AngleEqual = 17,
+    #[pyo3(name = "Z_SHAPE")] ZShape = 18,
 }
 
 /// A shape number from an int or an int-like enum member.
@@ -168,13 +183,13 @@ fn items(parts: &Bound<'_, PyAny>) -> PyResult<Vec<PartArgs>> {
 /// Composite section in f64.
 #[pyfunction]
 pub(crate) fn composite(parts: &Bound<'_, PyAny>) -> PyResult<Section> {
-    composite_of(&items(parts)?, |x| x).map(Section::from_core).map_err(|e| to_py(&e))
+    composite_of::<f64>(&items(parts)?, |x| x).map(Section::from_core).map_err(|e| to_py(&e))
 }
 
 /// Composite section in f32.
 #[pyfunction]
 pub(crate) fn composite_f32(parts: &Bound<'_, PyAny>) -> PyResult<Section> {
-    composite_of(&items(parts)?, Narrow::narrow).map(Section::from_core).map_err(|e| to_py(&e))
+    composite_of::<f32>(&items(parts)?, <f64 as Narrow>::narrow).map(Section::from_core).map_err(|e| to_py(&e))
 }
 
 /// Round coordinate pairs like C floats.
