@@ -216,6 +216,12 @@ A pure Go port of every item is in `go/` (package `sections`, standard library o
 - JavaScript and WebAssembly: `wasm/` and `wasm/js/` give the section functions to Node and browsers; not published. See [docs/wasm.md](docs/wasm.md).
 - Go: `go/` is a partial port: rectangle, circle, hollow circle, and the shift, rotate and principal rules.
 
+## Python
+
+The `ricemath_sections` package in `python/` binds the C library with ctypes using only the Python
+standard library. Every function is available in f64 and f32, replayed bit for bit against the fixtures.
+The package is not published. See [the Python API and checked example](docs/python.md).
+
 ## Sources, citations and licence
 
 "Read: none" means that no source text was read; the crate records no page or equation locator.
