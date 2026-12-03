@@ -78,7 +78,8 @@ def test_code_without_argument(code: int) -> None:
 
 def test_error_detail_layout() -> None:
     """Given the shared ABI, the Python layout matches all nine C fields."""
-    if ct.sizeof(ERROR_DETAIL) != 208 or [
+    expected_size = 208
+    if ct.sizeof(ERROR_DETAIL) != expected_size or [
         getattr(ERROR_DETAIL, field[0]).offset for field in ERROR_DETAIL._fields_
     ] != [0, 4, 8, 16, 24, 32, 40, 48, 80]:
         pytest.fail("Error detail ABI differs")
@@ -93,7 +94,11 @@ def test_error_detail_layout() -> None:
     ],
 )
 def test_error_details(
-    suffix: str, shape: str, args: tuple[float, ...], name: str, reason: str
+    suffix: str,
+    shape: str,
+    args: tuple[float, ...],
+    name: str,
+    reason: str,
 ) -> None:
     """Given invalid geometry, both precisions retain core diagnostic text."""
     with pytest.raises(sections.InvalidInputError) as caught:

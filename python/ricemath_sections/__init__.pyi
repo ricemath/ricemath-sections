@@ -10,7 +10,12 @@ class SectionsError(Exception):
     reason: str
     count: int
     def __init__(
-        self, status: int, status_name: str, name: str, reason: str = "", count: int = 0
+        self,
+        status: int,
+        status_name: str,
+        name: str,
+        reason: str = "",
+        count: int = 0,
     ) -> None: ...
 
 class InvalidInputError(SectionsError, ValueError): ...
