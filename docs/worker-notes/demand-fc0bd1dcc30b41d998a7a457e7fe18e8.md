@@ -16,3 +16,4 @@ Gate retry passed the lint self-test and is running C checks; confirmed executab
 All fixture replays and 18 normal property tests passed; gate found the validation page must mirror the updated shift spec, so synchronized that page and rerunning the gate.
 Full gate retry in progress after synchronizing the validation page; no executable numerical code, fixtures, or generator files changed.
 Workspace tests, every fixture replay, 106 rustdoc tests including the cancellation example, and validation report comparison passed; gate continues with no_std and platform checks.
+No_std tests, warnings-as-errors rustdoc, microcontroller build, scalar batch tests, and aarch64 checks passed; aarch64 tests are running under QEMU.
