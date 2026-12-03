@@ -8,3 +8,4 @@ Targeted checks exposed two additional pre-existing test-helper typing errors an
 Pyright now reports zero errors; refurb and Ruff checks pass after simplifying the helper. Repeated pyo3 tests pass (258). Gate passed host Rust tests and docs, and reached aarch64 SIMD checks.
 Expanded refurb to both touched tests; it found one more singleton-list comprehension in geometry. Replaced that list with a tuple and rerun focused validation.
 Final focused checks pass: Pyright zero errors, refurb both tests clean, Ruff all rules clean, 18 Python files formatted, 258 pyo3 tests in 1.52 seconds. Waiting for the unchanged gate aarch64 QEMU tests.
+Full gate passed Rust, aarch64, C smoke (1592 checks), and WebAssembly (1332 fixture rows), then failed because staticcheck tried a read-only user cache. Rerun the same gate with XDG_CACHE_HOME under target; no source change needed.
