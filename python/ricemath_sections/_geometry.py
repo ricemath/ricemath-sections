@@ -156,21 +156,22 @@ def torsion(suffix: str) -> dict[str, Callable[..., object]]:
     flat = packer(scalar)
 
     def scalar_function(name: str, names: str) -> Callable[..., float]:
-        def torsion(*args: float) -> float:
+        def evaluate(*args: float) -> float:
             output = scalar()
             call(name, suffix, names.split(), args, output)
             return output.value
 
-        torsion.__signature__ = Signature(
+        evaluate.__signature__ = Signature(
             [
                 Parameter(p, Parameter.POSITIONAL_OR_KEYWORD, annotation=float)
                 for p in names.split()
             ],
         )
-        return torsion
+        return evaluate
 
     def torsion_thin_wall_closed(
-        enclosed_area: float, segments: Sequence[tuple[float, float]]
+        enclosed_area: float,
+        segments: Sequence[tuple[float, float]],
     ) -> float:
         output, (data, count) = scalar(), flat(segments)
         call(
@@ -186,6 +187,13 @@ def torsion(suffix: str) -> dict[str, Callable[..., object]]:
         output, (data, count) = scalar(), flat(segments)
         call("torsion_thin_wall_open_approx", suffix, ("segments", "count"), (data, count), output)
         return output.value
+
+    functions = {f.__name__: f for f in (torsion_thin_wall_closed, torsion_thin_wall_open_approx)}
+    return functions | {name: scalar_function(name, names) for name, names in TORSION.items()}
+
+
+def transforms(suffix: str) -> dict[str, Callable[..., object]]:
+    """Build the moment transforms of one precision."""
 
     def shift(moments: Moments, area: float, dx: float, dy: float) -> Moments:
         output = STRUCTS["moments" + suffix]()
@@ -209,21 +217,12 @@ def torsion(suffix: str) -> dict[str, Callable[..., object]]:
         call("principal", suffix, ("ixx", "iyy", "ixy"), tuple(vars(moments).values()), output)
         return Principal(output.i1, output.i2, output.theta)
 
-    functions = {
-        function.__name__: function
-        for function in (
-            polygon,
-            polygon_plastic,
-            composite,
-            torsion_thin_wall_closed,
-            torsion_thin_wall_open_approx,
-            shift,
-            rotate,
-            principal,
-        )
-    }
-    for name, names in TORSION.items():
-        functions[name] = scalar_function(name, names)
+    return {function.__name__: function for function in (shift, rotate, principal)}
+
+
+def make(suffix: str) -> dict[str, Callable[..., object]]:
+    """Build the public functions of one precision."""
+    functions = geometry(suffix) | torsion(suffix) | transforms(suffix)
     for name, function in functions.items():
         function.__name__ = function.__qualname__ = name + suffix
     return functions
