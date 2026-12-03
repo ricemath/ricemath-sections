@@ -9,3 +9,4 @@ Git diff against checkout base confirms only the six authorized files changed, i
 The first gate run reached Go lint and stopped because staticcheck's default cache is read-only. Rerunning the unchanged gate with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE directed into target/python/cache; no source fix is needed.
 The cache-directed rerun has passed lint and both Rust test configurations again. No implementation changes remain; waiting for the remaining cross-language checks and final GATE GREEN.
 - 2026-12-03T05:02:51Z launcher: no commit for 60 s; 390 s elapsed. Files changed so far: README.md, docs/python.md, docs/worker-notes/demand-fe29ce1f85c74ba6a9f8bd7bb22bcf6b.md, python/examples/example.py, python/tests/test_example.py, python/tests/test_threads.py.
+The cache-directed gate has now passed C, WebAssembly, Go staticcheck/golangci-lint and Go race tests. Go cross-build checks remain before the final Python gate steps; the code and docs are complete.
