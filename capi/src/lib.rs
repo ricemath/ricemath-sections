@@ -865,6 +865,50 @@ mod tests {
         copy_text(&mut detail.reason, &text);
         check_text(&detail.reason, text.get(..126).unwrap());
     }
+    macro_rules! detail_calls {
+        ($test:ident, $t:ty, $rectangle:ident, $polygon:ident, $composite:ident, $shift:ident) => {
+            #[test]
+            fn $test() {
+                let marker = section_to_c(&Rectangle::<$t>::new(1.0, 1.0).unwrap().section().unwrap());
+                let mut out = marker;
+                let mut d = fault_of(&Error::TooFewVertices { count: 99 }, &[]).detail();
+                let xy: [$t; 4] = [0.0; 4];
+                let part = RmSectionsPart { shape: 0, params: [1.0; 6], dx: <$t>::NAN,
+                    dy: 0.0, angle: 0.0, weight: 1.0 };
+                for (case, code, field, reason, found) in [
+                    (0, 257, "width", "must be finite and greater than 0", None),
+                    (1, 2, "", "", Some(2)),
+                    (2, 261, "xy", "the pointer is null", None),
+                    (3, 257, "dx", "must be finite", None),
+                    (4, 1797, "out", "the pointer is null", None),
+                ] {
+                    for with_detail in [true, false] {
+                        d.field.fill(42); d.reason.fill(42);
+                        let detail = if with_detail { &raw mut d } else { core::ptr::null_mut() };
+                        // SAFETY: inputs and output are live, disjoint and aligned; nulls are checked.
+                        let got = unsafe { match case {
+                            0 => $rectangle(0.0, 6.0, &raw mut out, detail),
+                            1 => $polygon(xy.as_ptr(), 2, &raw mut out, detail),
+                            2 => $polygon(core::ptr::null(), 2, &raw mut out, detail),
+                            3 => $composite(&raw const part, 1, &raw mut out, detail),
+                            _ => $shift(1.0, 1.0, 0.0, 1.0, 0.0, 0.0, core::ptr::null_mut(), detail),
+                        } };
+                        assert_eq!(got, code); assert_eq!(out, marker);
+                        if with_detail {
+                            assert_eq!(d.code, code); assert_eq!(d.set, if found.is_some() { 2 } else { 0 });
+                            assert_eq!(d.found, found.unwrap_or(0));
+                            check_text(&d.field, field); check_text(&d.reason, reason);
+                        }
+                    }
+                }
+                // SAFETY: output and detail are live, aligned and disjoint.
+                assert_eq!(unsafe { $rectangle(4.0, 6.0, &raw mut out, &raw mut d) }, 0);
+                assert_eq!(d, Fault { code: 0, field: "", reason: "", found: None }.detail());
+            }
+        };
+    }
+    detail_calls!(details_f64, f64, rm_sections_rectangle, rm_sections_polygon, rm_sections_composite, rm_sections_shift);
+    detail_calls!(details_f32, f32, rm_sections_rectangle_f32, rm_sections_polygon_f32, rm_sections_composite_f32, rm_sections_shift_f32);
     fn test_code(e: &Error, args: &[&str]) -> i32 {
         let kind = error_status(e);
         let name = if let Error::InvalidInput { name, .. } = e {
