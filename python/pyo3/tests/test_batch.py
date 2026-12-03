@@ -157,7 +157,7 @@ def test_layout_faults_raise_before_writing() -> None:
     for args, expected in cases:
         if run(*args) != expected:
             pytest.fail(f"{args[0]}: {run(*args)} != {expected}")
-    if any(out) is False or any(status):
+    if not any(out) or any(status):
         pytest.fail("a failed call wrote to a buffer")
     if set(out) != {1.0}:
         pytest.fail("out changed")
