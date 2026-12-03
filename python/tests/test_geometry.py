@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 # Copyright (c) 2026 Kevin J. Rice
 """Given the bound geometry functions, results equal the Rust core and the C example."""
 
@@ -161,5 +160,6 @@ def test_errors(suffix: str) -> None:
 def test_shape_kind_numbers() -> None:
     """Given the header, the 19 shape numbers run from 0 in order."""
     names = [kind.name for kind in sections.ShapeKind]
-    if len(names) != 19 or sections.ShapeKind.Z_SHAPE != 18 or names[12] != "I_SHAPE":
+    kinds, last = 19, 18
+    if len(names) != kinds or sections.ShapeKind.Z_SHAPE != last or names[12] != "I_SHAPE":
         pytest.fail(str(names))
