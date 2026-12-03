@@ -14,3 +14,6 @@ Gate retry uses writable checkout-local caches; Python lint correction independe
 Gate retry has passed host checks again and is finishing qemu tests before Go checks with writable caches.
 Gate retry reached Go build/vet with checkout-local caches; no failure so far. Retained Perl suite remains verified at 101 passing checks.
 Writable caches resolved Go staticcheck failure; staticcheck and golangci-lint report 0 issues. Gate is running Go race tests and benchmarks.
+Go race tests and benchmarks pass. Gate is compiling the existing cross-platform Go matrix; waiting for final Python and Perl checks.
+Go cross-build matrix still running without errors. All task-specific Perl runtime, lint, and POD checks already pass.
+Complete: tools/gate.sh exited 0 and ended GATE GREEN with checkout-local build caches. Perl: 101 checks pass; Perlcritic/perltidy/POD clean. Python: 30 tests pass; optional pyo3 checks skipped by gate because tooling is unavailable.
