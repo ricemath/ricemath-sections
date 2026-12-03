@@ -65,10 +65,13 @@ pub(crate) mod errors {
         }
     }
 
+    /// Constructor of a typed exception from its message.
+    type ErrorFactory = fn(String) -> PyErr;
+
     /// Map a core error to the exception class with its `RM_SECTIONS_*` status and fields.
     pub(crate) fn to_py(e: &Error) -> PyErr {
         let number = status(e);
-        let (name, reason, count, label, make): (&str, &str, usize, &str, fn(String) -> PyErr) = match e {
+        let (name, reason, count, label, make): (&str, &str, usize, &str, ErrorFactory) = match e {
             Error::InvalidInput { name, reason } => (name, reason, 0, "invalid_input", InvalidInputError::new_err),
             Error::TooFewVertices { count } => ("", "", *count, "too_few_vertices", TooFewVerticesError::new_err),
             Error::ZeroArea => ("", "", 0, "zero_area", ZeroAreaError::new_err),

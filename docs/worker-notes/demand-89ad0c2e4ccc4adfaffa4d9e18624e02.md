@@ -3,3 +3,4 @@ I will inspect repository rules and the current implementation before editing.
 I will run focused checks and the declared project gate, preserving API acceptance criteria.
 Reproduced the exact review failure: geometry.rs adds two cast lint expectations absent from the baseline. I will remove the cast and expectations while retaining validated side-count behavior.
 The baseline check now passes. Focused clippy and Ruff exposed additional retained implementation issues; I am fixing binding argument ownership, generic bounds, stub formatting, and deterministic test input linting before runtime tests.
+Clippy now passes without adding suppressions. Added regular-polygon side-count boundary coverage in both precisions; corrected retained Ruff issues and started offline release builds for focused runtime tests.

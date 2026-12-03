@@ -32,6 +32,10 @@ TORSION = {
 }
 
 
+class GeometrySamples(random.Random):
+    """Seeded samples for reproducible geometry checks, never for security."""
+
+
 def outcome(function: Callable[..., object], *args: object) -> str:
     """Return the exact text of a result, or the class and fields of the error."""
     try:
@@ -88,7 +92,7 @@ def parts(rng: random.Random, module: object) -> list[object]:
 @pytest.mark.parametrize("suffix", SUFFIXES)
 def test_polygon_and_plastic_match(suffix: str) -> None:
     """Given 20 polygons, polygon and polygon_plastic equal the ctypes results."""
-    rng = random.Random(7)
+    rng = GeometrySamples(7)
     for _ in range(20):
         points = polygon_points(rng)
         check("polygon" + suffix, points)
@@ -98,12 +102,15 @@ def test_polygon_and_plastic_match(suffix: str) -> None:
 @pytest.mark.parametrize("suffix", SUFFIXES)
 def test_composite_matches_with_either_part_class(suffix: str) -> None:
     """Given 20 composites with holes, both part classes give the ctypes result."""
-    rng = random.Random(11)
+    rng = GeometrySamples(11)
     for _ in range(20):
         seed = rng.random()
-        expected = outcome(getattr(ct, "composite" + suffix), parts(random.Random(seed), ct))
+        expected = outcome(getattr(ct, "composite" + suffix), parts(GeometrySamples(seed), ct))
         for module in (py, ct):
-            actual = outcome(getattr(py, "composite" + suffix), parts(random.Random(seed), module))
+            actual = outcome(
+                getattr(py, "composite" + suffix),
+                parts(GeometrySamples(seed), module),
+            )
             if actual != expected:
                 pytest.fail(f"composite{suffix} {seed}: {actual} != {expected}")
 
@@ -111,7 +118,7 @@ def test_composite_matches_with_either_part_class(suffix: str) -> None:
 @pytest.mark.parametrize("suffix", SUFFIXES)
 def test_torsion_matches(suffix: str) -> None:
     """Given 20 inputs each, every torsion function equals the ctypes function."""
-    rng = random.Random(13)
+    rng = GeometrySamples(13)
     for _ in range(20):
         for name, count in TORSION.items():
             args = sorted(rng.uniform(1, 10) for _ in range(count))[::-1]
@@ -124,7 +131,7 @@ def test_torsion_matches(suffix: str) -> None:
 @pytest.mark.parametrize("suffix", SUFFIXES)
 def test_transforms_match(suffix: str) -> None:
     """Given 20 moment sets, shift, rotate and principal equal the ctypes results."""
-    rng = random.Random(17)
+    rng = GeometrySamples(17)
     for _ in range(20):
         a, b, c = (rng.uniform(1, 100) for _ in range(3))
         values = (a + b, a + c, rng.uniform(-a, a))

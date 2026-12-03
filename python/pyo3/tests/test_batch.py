@@ -8,9 +8,16 @@ import random
 import pytest
 import ricemath_sections_pyo3 as py
 
+NAN_LANE = 5
+DEGENERATE_LANE = 7
+EXPECTED_AREA = 2.0
 SUFFIXES = ("", "_f32")
 LANES = (0, 1, 63, 64, 65, 200)
 STATUS = {py.InvalidInputError: 1, py.TooFewVerticesError: 2, py.ZeroAreaError: 3}
+
+
+class BatchSamples(random.Random):
+    """Seeded samples for reproducible geometry checks, never for security."""
 
 
 def lane_values(section: object) -> list[float]:
@@ -53,7 +60,7 @@ def rectangle_inputs(rng: random.Random, lanes: int) -> tuple[list[float], list[
 def test_rectangle_batch_equals_scalar(lanes: int, suffix: str, wrap: type) -> None:
     """Given rectangles in array or memoryview buffers, each lane equals `rectangle`."""
     kind = "f" if suffix else "d"
-    width, height = rectangle_inputs(random.Random(lanes), lanes)
+    width, height = rectangle_inputs(BatchSamples(lanes), lanes)
     out, status, values, codes = buffers(lanes, wrap)
     w, h = array.array(kind, width), array.array(kind, height)
     getattr(py, "rectangle_batch" + suffix)(wrap(w), wrap(h), out, status)
@@ -70,15 +77,21 @@ def test_rectangle_batch_equals_scalar(lanes: int, suffix: str, wrap: type) -> N
 @pytest.mark.parametrize("lanes", LANES)
 def test_polygon_batch_equals_scalar(lanes: int, vertices: int, suffix: str, wrap: type) -> None:
     """Given polygons in vertex-major buffers, each lane equals `polygon`."""
-    rng, kind = random.Random(lanes * 100 + vertices), "f" if suffix else "d"
-    xs, ys = array.array(kind, [0.0] * (lanes * vertices)), array.array(kind, [0.0] * (lanes * vertices))
+    rng, kind = BatchSamples(lanes * 100 + vertices), "f" if suffix else "d"
+    xs, ys = (
+        array.array(kind, [0.0] * (lanes * vertices)),
+        array.array(kind, [0.0] * (lanes * vertices)),
+    )
     for k in range(lanes):
         for i in range(vertices):
             angle, radius = 2 * math.pi * (i + rng.uniform(0, 0.8)) / vertices, rng.uniform(1, 9)
-            xs[i * lanes + k], ys[i * lanes + k] = radius * math.cos(angle), radius * math.sin(angle)
-        if k % 11 == 5:
+            xs[i * lanes + k], ys[i * lanes + k] = (
+                radius * math.cos(angle),
+                radius * math.sin(angle),
+            )
+        if k % 11 == NAN_LANE:
             xs[k] = math.nan
-        if k % 13 == 7:
+        if k % 13 == DEGENERATE_LANE:
             for i in range(vertices):
                 xs[i * lanes + k], ys[i * lanes + k] = float(i), float(i)
     out, status, values, codes = buffers(lanes, wrap)
@@ -94,7 +107,13 @@ def test_polygon_batch_equals_scalar(lanes: int, vertices: int, suffix: str, wra
 def test_two_vertex_lanes_give_too_few_vertices() -> None:
     """Given 2 vertices per lane, each lane has status 2 and NaN fields."""
     out, status, values, codes = buffers(2, lambda a: a)
-    py.polygon_batch(array.array("d", [0.0, 0.0, 1.0, 1.0]), array.array("d", [0.0, 0.0, 0.0, 0.0]), 2, out, status)
+    py.polygon_batch(
+        array.array("d", [0.0, 0.0, 1.0, 1.0]),
+        array.array("d", [0.0, 0.0, 0.0, 0.0]),
+        2,
+        out,
+        status,
+    )
     if list(codes) != [2, 2] or not all(math.isnan(v) for v in values):
         pytest.fail("two vertices")
 
@@ -107,7 +126,10 @@ def test_batch_kernel_names_a_kernel() -> None:
 
 def fields(error: BaseException) -> tuple[object, ...]:
     """Return the class name and the documented fields of a batch error."""
-    names = {"LengthMismatchError": ("argument", "expected", "found"), "VertexLayoutError": ("len", "polygons")}
+    names = {
+        "LengthMismatchError": ("argument", "expected", "found"),
+        "VertexLayoutError": ("len", "polygons"),
+    }
     return (type(error).__name__, *(getattr(error, n) for n in names[type(error).__name__]))
 
 
@@ -165,5 +187,5 @@ def test_bad_buffers_raise_buffer_error(name: str) -> None:
     if set(out) != {7.0} or list(status) != [9, 9]:
         pytest.fail("a failed call wrote to a buffer")
     getattr(py, name)(*good)
-    if out[0] != 2.0 or status[0] != 0:
+    if out[0] != EXPECTED_AREA or status[0] != 0:
         pytest.fail("the good call did not write")
