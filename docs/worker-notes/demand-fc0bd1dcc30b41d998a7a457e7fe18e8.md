@@ -15,3 +15,4 @@ First gate reached clippy and lint checks, then its existing self-test failed co
 Gate retry passed the lint self-test and is running C checks; confirmed executable transform lines match the original base and property constants match the retained head.
 All fixture replays and 18 normal property tests passed; gate found the validation page must mirror the updated shift spec, so synchronized that page and rerunning the gate.
 Full gate retry in progress after synchronizing the validation page; no executable numerical code, fixtures, or generator files changed.
+Workspace tests, every fixture replay, 106 rustdoc tests including the cancellation example, and validation report comparison passed; gate continues with no_std and platform checks.
