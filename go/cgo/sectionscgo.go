@@ -166,229 +166,229 @@ func compositeCall[T s.Float](op int, parts []part[T]) (s.Section[T], error) {
 	return section(v), nil
 }
 
-func Rectangle(width, height float64) (s.Section[float64], error) { return sec(0, width, height) }
+// Rectangle calls Rust rectangle.
+func Rectangle(w, h float64) (s.Section[float64], error) { return sec(0, w, h) }
 
-func RectangleF32(width, height float32) (s.Section[float32], error) { return sec(0, width, height) }
+// RectangleF32 calls Rust rectangle with float32 inputs.
+func RectangleF32(w, h float32) (s.Section[float32], error) { return sec(0, w, h) }
 
-func Circle(diameter float64) (s.Section[float64], error) { return sec(1, diameter) }
+// Circle calls Rust circle.
+func Circle(d float64) (s.Section[float64], error) { return sec(1, d) }
 
-func CircleF32(diameter float32) (s.Section[float32], error) { return sec(1, diameter) }
+// CircleF32 calls Rust circle with float32 inputs.
+func CircleF32(d float32) (s.Section[float32], error) { return sec(1, d) }
 
-func HollowCircle(diameter, thickness float64) (s.Section[float64], error) {
-	return sec(2, diameter, thickness)
-}
+// HollowCircle calls Rust hollow_circle.
+func HollowCircle(d, t float64) (s.Section[float64], error) { return sec(2, d, t) }
 
-func HollowCircleF32(diameter, thickness float32) (s.Section[float32], error) {
-	return sec(2, diameter, thickness)
-}
+// HollowCircleF32 calls Rust hollow_circle with float32 inputs.
+func HollowCircleF32(d, t float32) (s.Section[float32], error) { return sec(2, d, t) }
 
-func HollowRectangle(width, height, thickness float64) (s.Section[float64], error) {
-	return sec(3, width, height, thickness)
-}
+// HollowRectangle calls Rust hollow_rectangle.
+func HollowRectangle(w, h, t float64) (s.Section[float64], error) { return sec(3, w, h, t) }
 
-func HollowRectangleF32(width, height, thickness float32) (s.Section[float32], error) {
-	return sec(3, width, height, thickness)
-}
+// HollowRectangleF32 calls Rust hollow_rectangle with float32 inputs.
+func HollowRectangleF32(w, h, t float32) (s.Section[float32], error) { return sec(3, w, h, t) }
 
-func Ellipse(width, height float64) (s.Section[float64], error) { return sec(4, width, height) }
+// Ellipse calls Rust ellipse.
+func Ellipse(w, h float64) (s.Section[float64], error) { return sec(4, w, h) }
 
-func EllipseF32(width, height float32) (s.Section[float32], error) { return sec(4, width, height) }
+// EllipseF32 calls Rust ellipse with float32 inputs.
+func EllipseF32(w, h float32) (s.Section[float32], error) { return sec(4, w, h) }
 
-func HollowEllipse(width, height, innerWidth, innerHeight float64) (s.Section[float64], error) {
-	return sec(5, width, height, innerWidth, innerHeight)
-}
+// HollowEllipse calls Rust hollow_ellipse.
+func HollowEllipse(w, h, wi, hi float64) (s.Section[float64], error) { return sec(5, w, h, wi, hi) }
 
-func HollowEllipseF32(width, height, innerWidth, innerHeight float32) (s.Section[float32], error) {
-	return sec(5, width, height, innerWidth, innerHeight)
-}
+// HollowEllipseF32 calls Rust hollow_ellipse with float32 inputs.
+func HollowEllipseF32(w, h, wi, hi float32) (s.Section[float32], error) { return sec(5, w, h, wi, hi) }
 
-func Triangle(base, height, apexOffset float64) (s.Section[float64], error) {
-	return sec(6, base, height, apexOffset)
-}
+// Triangle calls Rust triangle.
+func Triangle(b, h, a float64) (s.Section[float64], error) { return sec(6, b, h, a) }
 
-func TriangleF32(base, height, apexOffset float32) (s.Section[float32], error) {
-	return sec(6, base, height, apexOffset)
-}
+// TriangleF32 calls Rust triangle with float32 inputs.
+func TriangleF32(b, h, a float32) (s.Section[float32], error) { return sec(6, b, h, a) }
 
-func Trapezoid(bottomWidth, topWidth, height float64) (s.Section[float64], error) {
-	return sec(7, bottomWidth, topWidth, height)
-}
+// Trapezoid calls Rust trapezoid.
+func Trapezoid(wb, wt, h float64) (s.Section[float64], error) { return sec(7, wb, wt, h) }
 
-func TrapezoidF32(bottomWidth, topWidth, height float32) (s.Section[float32], error) {
-	return sec(7, bottomWidth, topWidth, height)
-}
+// TrapezoidF32 calls Rust trapezoid with float32 inputs.
+func TrapezoidF32(wb, wt, h float32) (s.Section[float32], error) { return sec(7, wb, wt, h) }
 
-func RegularPolygon(sides uint32, circumradius float64) (s.Section[float64], error) {
-	v, e := run(8, []float64{circumradius}, nil, nil, int(sides))
+// RegularPolygon calls Rust regular_polygon.
+func RegularPolygon(n uint32, r float64) (s.Section[float64], error) {
+	v, e := run(8, []float64{r}, nil, nil, int(n))
 	return section(v), e
 }
 
-func RegularPolygonF32(sides uint32, circumradius float32) (s.Section[float32], error) {
-	v, e := run(8, []float32{circumradius}, nil, nil, int(sides))
+// RegularPolygonF32 calls Rust regular_polygon with float32 inputs.
+func RegularPolygonF32(n uint32, r float32) (s.Section[float32], error) {
+	v, e := run(8, []float32{r}, nil, nil, int(n))
 	return section(v), e
 }
 
-func CircularSector(radius, halfAngle float64) (s.Section[float64], error) {
-	return sec(9, radius, halfAngle)
+// CircularSector calls Rust circular_sector.
+func CircularSector(r, a float64) (s.Section[float64], error) { return sec(9, r, a) }
+
+// CircularSectorF32 calls Rust circular_sector with float32 inputs.
+func CircularSectorF32(r, a float32) (s.Section[float32], error) { return sec(9, r, a) }
+
+// CircularSegment calls Rust circular_segment.
+func CircularSegment(r, a float64) (s.Section[float64], error) { return sec(10, r, a) }
+
+// CircularSegmentF32 calls Rust circular_segment with float32 inputs.
+func CircularSegmentF32(r, a float32) (s.Section[float32], error) { return sec(10, r, a) }
+
+// Semicircle calls Rust semicircle.
+func Semicircle(d float64) (s.Section[float64], error) { return sec(11, d) }
+
+// SemicircleF32 calls Rust semicircle with float32 inputs.
+func SemicircleF32(d float32) (s.Section[float32], error) { return sec(11, d) }
+
+// IShape calls Rust i_shape.
+func IShape(d, wt, tt, wb, tb, tw float64) (s.Section[float64], error) {
+	return sec(12, d, wt, tt, wb, tb, tw)
 }
 
-func CircularSectorF32(radius, halfAngle float32) (s.Section[float32], error) {
-	return sec(9, radius, halfAngle)
+// IShapeF32 calls Rust i_shape with float32 inputs.
+func IShapeF32(d, wt, tt, wb, tb, tw float32) (s.Section[float32], error) {
+	return sec(12, d, wt, tt, wb, tb, tw)
 }
 
-func CircularSegment(radius, halfAngle float64) (s.Section[float64], error) {
-	return sec(10, radius, halfAngle)
+// IShapeSymmetric calls Rust i_shape_symmetric.
+func IShapeSymmetric(d, w, tf, tw float64) (s.Section[float64], error) { return sec(13, d, w, tf, tw) }
+
+// IShapeSymmetricF32 calls Rust i_shape_symmetric with float32 inputs.
+func IShapeSymmetricF32(d, w, tf, tw float32) (s.Section[float32], error) {
+	return sec(13, d, w, tf, tw)
 }
 
-func CircularSegmentF32(radius, halfAngle float32) (s.Section[float32], error) {
-	return sec(10, radius, halfAngle)
-}
+// Channel calls Rust channel.
+func Channel(d, w, tf, tw float64) (s.Section[float64], error) { return sec(14, d, w, tf, tw) }
 
-func Semicircle(diameter float64) (s.Section[float64], error) { return sec(11, diameter) }
+// ChannelF32 calls Rust channel with float32 inputs.
+func ChannelF32(d, w, tf, tw float32) (s.Section[float32], error) { return sec(14, d, w, tf, tw) }
 
-func SemicircleF32(diameter float32) (s.Section[float32], error) { return sec(11, diameter) }
+// Tee calls Rust tee.
+func Tee(d, w, tf, tw float64) (s.Section[float64], error) { return sec(15, d, w, tf, tw) }
 
-func IShape(depth, topWidth, topThickness, bottomWidth, bottomThickness, webThickness float64) (s.Section[float64], error) {
-	return sec(12, depth, topWidth, topThickness, bottomWidth, bottomThickness, webThickness)
-}
+// TeeF32 calls Rust tee with float32 inputs.
+func TeeF32(d, w, tf, tw float32) (s.Section[float32], error) { return sec(15, d, w, tf, tw) }
 
-func IShapeF32(depth, topWidth, topThickness, bottomWidth, bottomThickness, webThickness float32) (s.Section[float32], error) {
-	return sec(12, depth, topWidth, topThickness, bottomWidth, bottomThickness, webThickness)
-}
+// Angle calls Rust angle.
+func Angle(x, y, t float64) (s.Section[float64], error) { return sec(16, x, y, t) }
 
-func IShapeSymmetric(depth, flangeWidth, flangeThickness, webThickness float64) (s.Section[float64], error) {
-	return sec(13, depth, flangeWidth, flangeThickness, webThickness)
-}
+// AngleF32 calls Rust angle with float32 inputs.
+func AngleF32(x, y, t float32) (s.Section[float32], error) { return sec(16, x, y, t) }
 
-func IShapeSymmetricF32(depth, flangeWidth, flangeThickness, webThickness float32) (s.Section[float32], error) {
-	return sec(13, depth, flangeWidth, flangeThickness, webThickness)
-}
+// AngleEqual calls Rust angle_equal.
+func AngleEqual(l, t float64) (s.Section[float64], error) { return sec(17, l, t) }
 
-func Channel(depth, flangeWidth, flangeThickness, webThickness float64) (s.Section[float64], error) {
-	return sec(14, depth, flangeWidth, flangeThickness, webThickness)
-}
+// AngleEqualF32 calls Rust angle_equal with float32 inputs.
+func AngleEqualF32(l, t float32) (s.Section[float32], error) { return sec(17, l, t) }
 
-func ChannelF32(depth, flangeWidth, flangeThickness, webThickness float32) (s.Section[float32], error) {
-	return sec(14, depth, flangeWidth, flangeThickness, webThickness)
-}
+// ZShape calls Rust z_shape.
+func ZShape(d, w, tf, tw float64) (s.Section[float64], error) { return sec(18, d, w, tf, tw) }
 
-func Tee(depth, flangeWidth, flangeThickness, webThickness float64) (s.Section[float64], error) {
-	return sec(15, depth, flangeWidth, flangeThickness, webThickness)
-}
+// ZShapeF32 calls Rust z_shape with float32 inputs.
+func ZShapeF32(d, w, tf, tw float32) (s.Section[float32], error) { return sec(18, d, w, tf, tw) }
 
-func TeeF32(depth, flangeWidth, flangeThickness, webThickness float32) (s.Section[float32], error) {
-	return sec(15, depth, flangeWidth, flangeThickness, webThickness)
-}
-
-func Angle(legX, legY, thickness float64) (s.Section[float64], error) {
-	return sec(16, legX, legY, thickness)
-}
-
-func AngleF32(legX, legY, thickness float32) (s.Section[float32], error) {
-	return sec(16, legX, legY, thickness)
-}
-
-func AngleEqual(leg, thickness float64) (s.Section[float64], error) { return sec(17, leg, thickness) }
-
-func AngleEqualF32(leg, thickness float32) (s.Section[float32], error) {
-	return sec(17, leg, thickness)
-}
-
-func ZShape(depth, flangeWidth, flangeThickness, webThickness float64) (s.Section[float64], error) {
-	return sec(18, depth, flangeWidth, flangeThickness, webThickness)
-}
-
-func ZShapeF32(depth, flangeWidth, flangeThickness, webThickness float32) (s.Section[float32], error) {
-	return sec(18, depth, flangeWidth, flangeThickness, webThickness)
-}
-
-func Polygon(vertices [][2]float64) (s.Section[float64], error) {
-	v, e := run[float64](19, nil, vertices, nil, 0)
+// Polygon calls Rust polygon.
+func Polygon(v [][2]float64) (s.Section[float64], error) {
+	v, e := run[float64](19, nil, v, nil, 0)
 	return section(v), e
 }
 
-func PolygonF32(vertices [][2]float32) (s.Section[float32], error) {
-	v, e := run[float32](19, nil, vertices, nil, 0)
+// PolygonF32 calls Rust polygon with float32 inputs.
+func PolygonF32(v [][2]float32) (s.Section[float32], error) {
+	v, e := run[float32](19, nil, v, nil, 0)
 	return section(v), e
 }
 
-func PolygonPlastic(vertices [][2]float64) (s.Plastic[float64], error) {
-	return plasticCall(20, vertices)
-}
+// PolygonPlastic calls Rust polygon_plastic.
+func PolygonPlastic(v [][2]float64) (s.Plastic[float64], error) { return plasticCall(20, v) }
 
-func PolygonPlasticF32(vertices [][2]float32) (s.Plastic[float32], error) {
-	return plasticCall(20, vertices)
-}
+// PolygonPlasticF32 calls Rust polygon_plastic with float32 inputs.
+func PolygonPlasticF32(v [][2]float32) (s.Plastic[float32], error) { return plasticCall(20, v) }
 
+// Composite calls Rust composite.
 func Composite(parts []Part) (s.Section[float64], error) { return compositeCall(21, parts) }
 
+// CompositeF32 calls Rust composite with float32 inputs.
 func CompositeF32(parts []PartF32) (s.Section[float32], error) { return compositeCall(21, parts) }
 
-func TorsionCircle(diameter float64) (float64, error) { return val(22, nil, diameter) }
+// TorsionCircle calls Rust torsion_circle.
+func TorsionCircle(d float64) (float64, error) { return val(22, nil, d) }
 
-func TorsionCircleF32(diameter float32) (float32, error) { return val(22, nil, diameter) }
+// TorsionCircleF32 calls Rust torsion_circle with float32 inputs.
+func TorsionCircleF32(d float32) (float32, error) { return val(22, nil, d) }
 
-func TorsionHollowCircle(diameter, thickness float64) (float64, error) {
-	return val(23, nil, diameter, thickness)
-}
+// TorsionHollowCircle calls Rust torsion_hollow_circle.
+func TorsionHollowCircle(d, t float64) (float64, error) { return val(23, nil, d, t) }
 
-func TorsionHollowCircleF32(diameter, thickness float32) (float32, error) {
-	return val(23, nil, diameter, thickness)
-}
+// TorsionHollowCircleF32 calls Rust torsion_hollow_circle with float32 inputs.
+func TorsionHollowCircleF32(d, t float32) (float32, error) { return val(23, nil, d, t) }
 
-func TorsionEllipse(width, height float64) (float64, error) { return val(24, nil, width, height) }
+// TorsionEllipse calls Rust torsion_ellipse.
+func TorsionEllipse(w, h float64) (float64, error) { return val(24, nil, w, h) }
 
-func TorsionEllipseF32(width, height float32) (float32, error) { return val(24, nil, width, height) }
+// TorsionEllipseF32 calls Rust torsion_ellipse with float32 inputs.
+func TorsionEllipseF32(w, h float32) (float32, error) { return val(24, nil, w, h) }
 
-func TorsionEquilateralTriangle(side float64) (float64, error) { return val(25, nil, side) }
+// TorsionEquilateralTriangle calls Rust torsion_equilateral_triangle.
+func TorsionEquilateralTriangle(a float64) (float64, error) { return val(25, nil, a) }
 
-func TorsionEquilateralTriangleF32(side float32) (float32, error) { return val(25, nil, side) }
+// TorsionEquilateralTriangleF32 calls Rust torsion_equilateral_triangle with float32 inputs.
+func TorsionEquilateralTriangleF32(a float32) (float32, error) { return val(25, nil, a) }
 
-func TorsionRectangle(width, height float64) (float64, error) { return val(26, nil, width, height) }
+// TorsionRectangle calls Rust torsion_rectangle.
+func TorsionRectangle(w, h float64) (float64, error) { return val(26, nil, w, h) }
 
-func TorsionRectangleF32(width, height float32) (float32, error) { return val(26, nil, width, height) }
+// TorsionRectangleF32 calls Rust torsion_rectangle with float32 inputs.
+func TorsionRectangleF32(w, h float32) (float32, error) { return val(26, nil, w, h) }
 
-func TorsionThinWallClosed(enclosedArea float64, segments [][2]float64) (float64, error) {
-	return val(27, segments, enclosedArea)
-}
+// TorsionThinWallClosed calls Rust torsion_thin_wall_closed.
+func TorsionThinWallClosed(a float64, v [][2]float64) (float64, error) { return val(27, v, a) }
 
-func TorsionThinWallClosedF32(enclosedArea float32, segments [][2]float32) (float32, error) {
-	return val(27, segments, enclosedArea)
-}
+// TorsionThinWallClosedF32 calls Rust torsion_thin_wall_closed with float32 inputs.
+func TorsionThinWallClosedF32(a float32, v [][2]float32) (float32, error) { return val(27, v, a) }
 
-func TorsionThinWallOpenApprox(segments [][2]float64) (float64, error) {
-	return val[float64](28, segments)
-}
+// TorsionThinWallOpenApprox calls Rust torsion_thin_wall_open_approx.
+func TorsionThinWallOpenApprox(v [][2]float64) (float64, error) { return val[float64](28, v) }
 
-func TorsionThinWallOpenApproxF32(segments [][2]float32) (float32, error) {
-	return val[float32](28, segments)
-}
+// TorsionThinWallOpenApproxF32 calls Rust torsion_thin_wall_open_approx with float32 inputs.
+func TorsionThinWallOpenApproxF32(v [][2]float32) (float32, error) { return val[float32](28, v) }
 
+// Shift calls Rust shift.
 func Shift(m s.Moments[float64], area, dx, dy float64) (s.Moments[float64], error) {
 	v, e := run[float64](29, []float64{m.Ixx, m.Iyy, m.Ixy, area, dx, dy}, nil, nil, 0)
 	return s.Moments[float64]{Ixx: v[0], Iyy: v[1], Ixy: v[2]}, e
 }
 
+// ShiftF32 calls Rust shift with float32 inputs.
 func ShiftF32(m s.Moments[float32], area, dx, dy float32) (s.Moments[float32], error) {
 	v, e := run[float32](29, []float32{m.Ixx, m.Iyy, m.Ixy, area, dx, dy}, nil, nil, 0)
 	return s.Moments[float32]{Ixx: v[0], Iyy: v[1], Ixy: v[2]}, e
 }
 
+// Rotate calls Rust rotate.
 func Rotate(m s.Moments[float64], angle float64) (s.Moments[float64], error) {
 	v, e := run[float64](30, []float64{m.Ixx, m.Iyy, m.Ixy, angle}, nil, nil, 0)
 	return s.Moments[float64]{Ixx: v[0], Iyy: v[1], Ixy: v[2]}, e
 }
 
+// RotateF32 calls Rust rotate with float32 inputs.
 func RotateF32(m s.Moments[float32], angle float32) (s.Moments[float32], error) {
 	v, e := run[float32](30, []float32{m.Ixx, m.Iyy, m.Ixy, angle}, nil, nil, 0)
 	return s.Moments[float32]{Ixx: v[0], Iyy: v[1], Ixy: v[2]}, e
 }
 
+// PrincipalOf calls Rust principal.
 func PrincipalOf(m s.Moments[float64]) (s.Principal[float64], error) {
 	v, e := run[float64](31, []float64{m.Ixx, m.Iyy, m.Ixy}, nil, nil, 0)
 	return s.Principal[float64]{I1: v[0], I2: v[1], Theta: v[2]}, e
 }
 
+// PrincipalOfF32 calls Rust principal with float32 inputs.
 func PrincipalOfF32(m s.Moments[float32]) (s.Principal[float32], error) {
 	v, e := run[float32](31, []float32{m.Ixx, m.Iyy, m.Ixy}, nil, nil, 0)
 	return s.Principal[float32]{I1: v[0], I2: v[1], Theta: v[2]}, e

@@ -21,102 +21,52 @@ func shape[T sections.Float, S sections.Shape[T]](s S, err error) (sections.Sect
 	return s.Section()
 }
 
-func pure[T sections.Float](item string, p []T) (any, error) {
-	if item == "composite" {
-		c := sections.NewComposite[T]()
-		for i := 0; i+6 <= len(p); i += 6 {
-			s, e := shape(sections.NewRectangle(p[i], p[i+1]))
-			if e != nil {
-				return s, e
-			}
-			if e = c.Add(s, p[i+2], p[i+3], p[i+4], p[i+5]); e != nil {
-				return s, e
-			}
-		}
-		return c.Section()
+func functions[T sections.Float]() map[string][3]any {
+	return map[string][3]any{
+		"rectangle":                     {sections.NewRectangle[T], Rectangle, RectangleF32},
+		"circle":                        {sections.NewCircle[T], Circle, CircleF32},
+		"hollow_circle":                 {sections.NewHollowCircle[T], HollowCircle, HollowCircleF32},
+		"hollow_rectangle":              {sections.NewHollowRectangle[T], HollowRectangle, HollowRectangleF32},
+		"ellipse":                       {sections.NewEllipse[T], Ellipse, EllipseF32},
+		"hollow_ellipse":                {sections.NewHollowEllipse[T], HollowEllipse, HollowEllipseF32},
+		"triangle":                      {sections.NewTriangle[T], Triangle, TriangleF32},
+		"trapezoid":                     {sections.NewTrapezoid[T], Trapezoid, TrapezoidF32},
+		"regular_polygon":               {sections.NewRegularPolygon[T], RegularPolygon, RegularPolygonF32},
+		"circular_sector":               {sections.NewCircularSector[T], CircularSector, CircularSectorF32},
+		"circular_segment":              {sections.NewCircularSegment[T], CircularSegment, CircularSegmentF32},
+		"semicircle":                    {sections.NewSemicircle[T], Semicircle, SemicircleF32},
+		"i_shape":                       {sections.NewIShape[T], IShape, IShapeF32},
+		"i_shape_symmetric":             {sections.NewIShapeSymmetric[T], IShapeSymmetric, IShapeSymmetricF32},
+		"channel":                       {sections.NewChannel[T], Channel, ChannelF32},
+		"tee":                           {sections.NewTee[T], Tee, TeeF32},
+		"angle":                         {sections.NewAngle[T], Angle, AngleF32},
+		"angle_equal":                   {sections.NewAngleEqual[T], AngleEqual, AngleEqualF32},
+		"z_shape":                       {sections.NewZShape[T], ZShape, ZShapeF32},
+		"polygon":                       {sections.Polygon[T], Polygon, PolygonF32},
+		"polygon_plastic":               {sections.PolygonPlastic[T], PolygonPlastic, PolygonPlasticF32},
+		"composite":                     {pureComposite[T], Composite, CompositeF32},
+		"torsion_circle":                {sections.TorsionCircle[T], TorsionCircle, TorsionCircleF32},
+		"torsion_hollow_circle":         {sections.TorsionHollowCircle[T], TorsionHollowCircle, TorsionHollowCircleF32},
+		"torsion_ellipse":               {sections.TorsionEllipse[T], TorsionEllipse, TorsionEllipseF32},
+		"torsion_equilateral_triangle":  {sections.TorsionEquilateralTriangle[T], TorsionEquilateralTriangle, TorsionEquilateralTriangleF32},
+		"torsion_rectangle":             {sections.TorsionRectangle[T], TorsionRectangle, TorsionRectangleF32},
+		"torsion_thin_wall_closed":      {sections.TorsionThinWallClosed[T], TorsionThinWallClosed, TorsionThinWallClosedF32},
+		"torsion_thin_wall_open_approx": {sections.TorsionThinWallOpenApprox[T], TorsionThinWallOpenApprox, TorsionThinWallOpenApproxF32},
 	}
-	functions := map[string]any{
-		"rectangle":                     sections.NewRectangle[T],
-		"circle":                        sections.NewCircle[T],
-		"hollow_circle":                 sections.NewHollowCircle[T],
-		"hollow_rectangle":              sections.NewHollowRectangle[T],
-		"ellipse":                       sections.NewEllipse[T],
-		"hollow_ellipse":                sections.NewHollowEllipse[T],
-		"triangle":                      sections.NewTriangle[T],
-		"trapezoid":                     sections.NewTrapezoid[T],
-		"regular_polygon":               sections.NewRegularPolygon[T],
-		"circular_sector":               sections.NewCircularSector[T],
-		"circular_segment":              sections.NewCircularSegment[T],
-		"semicircle":                    sections.NewSemicircle[T],
-		"i_shape":                       sections.NewIShape[T],
-		"i_shape_symmetric":             sections.NewIShapeSymmetric[T],
-		"channel":                       sections.NewChannel[T],
-		"tee":                           sections.NewTee[T],
-		"angle":                         sections.NewAngle[T],
-		"angle_equal":                   sections.NewAngleEqual[T],
-		"z_shape":                       sections.NewZShape[T],
-		"polygon":                       sections.Polygon[T],
-		"polygon_plastic":               sections.PolygonPlastic[T],
-		"torsion_circle":                sections.TorsionCircle[T],
-		"torsion_hollow_circle":         sections.TorsionHollowCircle[T],
-		"torsion_ellipse":               sections.TorsionEllipse[T],
-		"torsion_equilateral_triangle":  sections.TorsionEquilateralTriangle[T],
-		"torsion_rectangle":             sections.TorsionRectangle[T],
-		"torsion_thin_wall_closed":      sections.TorsionThinWallClosed[T],
-		"torsion_thin_wall_open_approx": sections.TorsionThinWallOpenApprox[T],
-	}
-	q := make([]float64, len(p))
-	for i, x := range p {
-		q[i] = float64(x)
-	}
-	v, e := invoke(item, functions[item], q)
-	if e != nil {
-		return v, e
-	}
-	if s, ok := v.(sections.Shape[T]); ok {
-		return s.Section()
-	}
-	return v, nil
 }
 
-// native uses the public wrappers so agreement also checks argument forwarding.
-func native(item string, p []float64, single bool) (any, error) {
-	suffix := ""
-	if single {
-		suffix = "F32"
+func pureComposite[T sections.Float](parts []part[T]) (sections.Section[T], error) {
+	c := sections.NewComposite[T]()
+	for _, p := range parts {
+		s, e := shape(sections.NewRectangle(p.Params[0], p.Params[1]))
+		if e != nil {
+			return s, e
+		}
+		if e = c.Add(s, p.Dx, p.Dy, p.Angle, p.Weight); e != nil {
+			return s, e
+		}
 	}
-	functions := map[string]any{
-		"rectangle": Rectangle, "rectangleF32": RectangleF32,
-		"circle": Circle, "circleF32": CircleF32,
-		"hollow_circle": HollowCircle, "hollow_circleF32": HollowCircleF32,
-		"hollow_rectangle": HollowRectangle, "hollow_rectangleF32": HollowRectangleF32,
-		"ellipse": Ellipse, "ellipseF32": EllipseF32,
-		"hollow_ellipse": HollowEllipse, "hollow_ellipseF32": HollowEllipseF32,
-		"triangle": Triangle, "triangleF32": TriangleF32,
-		"trapezoid": Trapezoid, "trapezoidF32": TrapezoidF32,
-		"regular_polygon": RegularPolygon, "regular_polygonF32": RegularPolygonF32,
-		"circular_sector": CircularSector, "circular_sectorF32": CircularSectorF32,
-		"circular_segment": CircularSegment, "circular_segmentF32": CircularSegmentF32,
-		"semicircle": Semicircle, "semicircleF32": SemicircleF32,
-		"i_shape": IShape, "i_shapeF32": IShapeF32,
-		"i_shape_symmetric": IShapeSymmetric, "i_shape_symmetricF32": IShapeSymmetricF32,
-		"channel": Channel, "channelF32": ChannelF32,
-		"tee": Tee, "teeF32": TeeF32,
-		"angle": Angle, "angleF32": AngleF32,
-		"angle_equal": AngleEqual, "angle_equalF32": AngleEqualF32,
-		"z_shape": ZShape, "z_shapeF32": ZShapeF32,
-		"polygon": Polygon, "polygonF32": PolygonF32,
-		"polygon_plastic": PolygonPlastic, "polygon_plasticF32": PolygonPlasticF32,
-		"composite": Composite, "compositeF32": CompositeF32,
-		"torsion_circle": TorsionCircle, "torsion_circleF32": TorsionCircleF32,
-		"torsion_hollow_circle": TorsionHollowCircle, "torsion_hollow_circleF32": TorsionHollowCircleF32,
-		"torsion_ellipse": TorsionEllipse, "torsion_ellipseF32": TorsionEllipseF32,
-		"torsion_equilateral_triangle": TorsionEquilateralTriangle, "torsion_equilateral_triangleF32": TorsionEquilateralTriangleF32,
-		"torsion_rectangle": TorsionRectangle, "torsion_rectangleF32": TorsionRectangleF32,
-		"torsion_thin_wall_closed": TorsionThinWallClosed, "torsion_thin_wall_closedF32": TorsionThinWallClosedF32,
-		"torsion_thin_wall_open_approx": TorsionThinWallOpenApprox, "torsion_thin_wall_open_approxF32": TorsionThinWallOpenApproxF32,
-	}
-	return invoke(item, functions[item+suffix], p)
+	return c.Section()
 }
 
 func invoke(item string, function any, p []float64) (any, error) {
@@ -187,60 +137,51 @@ func numbers(v any) (out []float64) {
 }
 
 func TestAgreement(t *testing.T) {
-	for _, single := range []bool{false, true} {
-		suffix := ""
-		eps := 0x1p-52
-		if single {
-			suffix = "_f32"
-			eps = 0x1p-23
+	agreement[float64](t, "", 0x1p-52, 1)
+	agreement[float32](t, "_f32", 0x1p-23, 2)
+}
+
+func agreement[T sections.Float](t *testing.T, suffix string, eps float64, precision int) {
+	calls := functions[T]()
+	for _, base := range []string{"sections", "torsion", "plastic"} {
+		tab, e := fixture.Read("../../tests/fixtures/" + base + suffix + ".tsv")
+		if e != nil {
+			t.Fatal(e)
 		}
-		for _, base := range []string{"sections", "torsion", "plastic"} {
-			tab, e := fixture.Read("../../tests/fixtures/" + base + suffix + ".tsv")
-			if e != nil {
-				t.Fatal(e)
+		counts := map[string][2]int{}
+		for _, row := range tab.Rows {
+			p := []float64{}
+			if row[2] != "-" {
+				p, e = fixture.Floats(row[2])
+				if e != nil {
+					t.Fatal(e)
+				}
 			}
-			counts := map[string][2]int{}
-			for _, row := range tab.Rows {
-				p := []float64{}
-				if row[2] != "-" {
-					p, e = fixture.Floats(row[2])
-					if e != nil {
-						t.Fatal(e)
-					}
-				}
-				var a any
-				var ea error
-				if single {
-					q := make([]float32, len(p))
-					for i, x := range p {
-						q[i] = float32(x)
-					}
-					a, ea = pure(row[0], q)
-				} else {
-					a, ea = pure(row[0], p)
-				}
-				b, eb := native(row[0], p, single)
-				if row[4] != "-" {
-					if ea == nil || eb == nil || errorKind(ea) != row[4] || errorKind(eb) != row[4] {
-						t.Errorf("%s: errors %v / %v, want %s", row[1], ea, eb, row[4])
-					}
-					continue
-				}
-				if ea != nil || eb != nil {
-					t.Errorf("%s: %v / %v", row[1], ea, eb)
-					continue
-				}
-				equal := compare(t, row, a, b, eps, base)
-				c := counts[row[0]]
-				c[1]++
-				if equal {
-					c[0]++
-				}
-				counts[row[0]] = c
+			a, ea := invoke(row[0], calls[row[0]][0], p)
+			if sh, ok := a.(sections.Shape[T]); ok && ea == nil {
+				a, ea = sh.Section()
 			}
-			for item, c := range counts {
-				t.Logf("%s%s: equal bits %d/%d value rows", item, suffix, c[0], c[1])
+			b, eb := invoke(row[0], calls[row[0]][precision], p)
+			if row[4] != "-" {
+				if ea == nil || eb == nil || errorKind(ea) != row[4] || errorKind(eb) != row[4] || !reflect.DeepEqual(ea, eb) {
+					t.Errorf("%s: errors %v / %v, want %s", row[1], ea, eb, row[4])
+				}
+				continue
 			}
+			if ea != nil || eb != nil {
+				t.Errorf("%s: %v / %v", row[1], ea, eb)
+				continue
+			}
+			equal := compare(t, row, a, b, eps, base)
+			c := counts[row[0]]
+			c[1]++
+			if equal {
+				c[0]++
+			}
+			counts[row[0]] = c
+		}
+		for item, c := range counts {
+			t.Logf("%s%s: equal bits %d/%d value rows", item, suffix, c[0], c[1])
 		}
 	}
 }
