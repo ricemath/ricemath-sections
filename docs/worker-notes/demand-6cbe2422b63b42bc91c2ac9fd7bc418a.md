@@ -9,3 +9,4 @@ Full gate passed no_std host tests and rustdoc. No additional code changes neede
 Microcontroller build, scalar SIMD tests, and aarch64 clippy/build pass. Full gate is running aarch64 tests under qemu-user.
 aarch64 qemu tests are still running; no failure reported. Focused Perl runtime and lint results remain green.
 Cross-target, C smoke (1592 checks), and WebAssembly replay (1332 rows) pass. Applied packet-authorized gate correction: Python Ruff now honours configured ignores without --select ALL.
+Gate stopped at Go staticcheck because its default cache is outside writable checkout. Re-running unchanged checks with XDG, Go, and golangci caches under target/gate-cache.
