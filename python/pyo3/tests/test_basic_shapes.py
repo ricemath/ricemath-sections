@@ -57,9 +57,7 @@ def inputs(name: str, seed: int) -> list[float]:
 def outcome(module: object, function: str, args: list[float]) -> object:
     try:
         return getattr(module, function)(*args)
-    except ct.SectionsError as error:
-        return (type(error).__name__, error.status, error.status_name, error.name, error.reason)
-    except py.SectionsError as error:
+    except (ct.SectionsError, py.SectionsError) as error:
         return (type(error).__name__, error.status, error.status_name, error.name, error.reason)
 
 
@@ -85,20 +83,15 @@ def test_invalid_inputs_match(name: str, suffix: str, bad: float) -> None:
     assert isinstance(expected, tuple)
     assert actual == expected
 
+
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def stub_parameters() -> dict[str, list[str]]:
-    tree = ast.parse((ROOT / "ricemath_sections_pyo3.pyi").read_text())
-    return {
-        node.name: [a.arg for a in node.args.args]
-        for node in tree.body
-        if isinstance(node, ast.FunctionDef)
-    }
+STUB = ast.parse((ROOT / "ricemath_sections_pyo3.pyi").read_text()).body
 
 
 def test_every_function_has_a_stub_with_the_same_parameters() -> None:
-    stubs = stub_parameters()
+    stubs = {n.name: [a.arg for a in n.args.args] for n in STUB if isinstance(n, ast.FunctionDef)}
     public = [n for n in dir(py) if not n.startswith("_") and inspect.isbuiltin(getattr(py, n))]
     assert len(public) == 24
     for name in public:
@@ -107,8 +100,7 @@ def test_every_function_has_a_stub_with_the_same_parameters() -> None:
 
 
 def test_classes_have_stubs() -> None:
-    tree = ast.parse((ROOT / "ricemath_sections_pyo3.pyi").read_text())
-    stubbed = {n.name for n in tree.body if isinstance(n, ast.ClassDef)}
+    stubbed = {n.name for n in STUB if isinstance(n, ast.ClassDef)}
     classes = {n for n in dir(py) if isinstance(getattr(py, n), type)}
     assert classes <= stubbed
 
