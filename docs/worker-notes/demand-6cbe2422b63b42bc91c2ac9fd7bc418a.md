@@ -8,3 +8,4 @@ Focused prove passed: 2 files, 101 tests, 1 wallclock second. Perlcritic, perlti
 Full gate passed no_std host tests and rustdoc. No additional code changes needed after focused checks; cross-target and binding steps remain.
 Microcontroller build, scalar SIMD tests, and aarch64 clippy/build pass. Full gate is running aarch64 tests under qemu-user.
 aarch64 qemu tests are still running; no failure reported. Focused Perl runtime and lint results remain green.
+Cross-target, C smoke (1592 checks), and WebAssembly replay (1332 rows) pass. Applied packet-authorized gate correction: Python Ruff now honours configured ignores without --select ALL.
