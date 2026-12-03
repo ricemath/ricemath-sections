@@ -9,42 +9,18 @@ use ricemath_sections::{
 };
 
 /// Typed exceptions and the mapping from the core error.
+#[rustfmt::skip]
 pub(crate) mod errors {
     use pyo3::create_exception;
     use pyo3::exceptions::PyException;
     use pyo3::prelude::*;
     use ricemath_sections::Error;
 
-    create_exception!(
-        ricemath_sections_pyo3,
-        SectionsError,
-        PyException,
-        "A failed calculation."
-    );
-    create_exception!(
-        ricemath_sections_pyo3,
-        InvalidInputError,
-        SectionsError,
-        "Bad input."
-    );
-    create_exception!(
-        ricemath_sections_pyo3,
-        TooFewVerticesError,
-        SectionsError,
-        "Few points."
-    );
-    create_exception!(
-        ricemath_sections_pyo3,
-        ZeroAreaError,
-        SectionsError,
-        "Zero area."
-    );
-    create_exception!(
-        ricemath_sections_pyo3,
-        OutOfRangeError,
-        SectionsError,
-        "Out of range."
-    );
+    create_exception!(ricemath_sections_pyo3, SectionsError, PyException, "A failed calculation.");
+    create_exception!(ricemath_sections_pyo3, InvalidInputError, SectionsError, "Bad input.");
+    create_exception!(ricemath_sections_pyo3, TooFewVerticesError, SectionsError, "Few points.");
+    create_exception!(ricemath_sections_pyo3, ZeroAreaError, SectionsError, "Zero area.");
+    create_exception!(ricemath_sections_pyo3, OutOfRangeError, SectionsError, "Out of range.");
 
     /// The `RM_SECTIONS_*` status number and name of a core error.
     fn status(e: &Error) -> (i32, &'static str) {
