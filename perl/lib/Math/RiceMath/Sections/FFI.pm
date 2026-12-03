@@ -5,8 +5,6 @@ use warnings;
 use Carp           ();
 use File::Basename ();
 use File::Spec     ();
-use FFI::Platypus 2.00;
-use FFI::Platypus::Record           ();
 use Math::RiceMath::Sections::Error ();
 our $VERSION = '0.1.0';
 my @SECTION = qw(area cx cy ixx iyy ixy polar i1 i2 theta rx ry r1 r2
