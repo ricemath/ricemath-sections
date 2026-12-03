@@ -1356,14 +1356,52 @@ def row_of(file, name, p, kind, stats):
     return plastic_row(name, p, kind, stats)
 
 
-def build(date):
+def _plain(c):
+    """Return True when c is a list of finite, non-zero numbers (a candidate good case)."""
+    return (isinstance(c, list) and len(c) > 0
+            and all(isinstance(v, (int, float)) and math.isfinite(v) and v != 0 for v in c))
+
+
+def dense_cases(name, cases, density):
+    """Return the cases of an item with density - 1 new points between today's points.
+
+    Today's cases stay first and unchanged. New cases lie on the straight line between two
+    neighbours of the leading run of good cases (equal length); where the lengths differ
+    (polygons), they are shears of a case. The leading run stops at the first size case or bad
+    case, so no new case is a size case or an out-of-range input.
+    """
+    run = []
+    for c in cases:
+        if not _plain(c):
+            break
+        run.append(c)
+    extra = []
+    for a, b in zip(run, run[1:]):
+        for j in range(1, density):
+            t = j / density
+            if len(a) == len(b) and ITEMS[name]["mask"] != "C":
+                extra.append([x + (y - x) * t for x, y in zip(a, b)])
+            elif ITEMS[name]["mask"] == "V":
+                s = 0.25 * t
+                extra.append([v + s * a[i + 1] if i % 2 == 0 else v
+                              for i, v in enumerate(a[:len(a) - len(a) % 2])])
+    if ITEMS[name]["mask"] == "V" and run:
+        last = run[-1]
+        for j in range(1, density):
+            s = 0.25 * j / density
+            extra.append([v + s * last[i + 1] if i % 2 == 0 else v for i, v in enumerate(last)])
+    return list(cases) + extra
+
+
+def build(date, density=1):
     out = {}
     summary = {}
     for kind in ("f64", "f32"):
         stats = {"s_rows": 0, "x_rows": 0, "x_max": 0.0, "near": 0, "naive": {}}
         files = {"sections": [], "torsion": [], "plastic": []}
         for name, it in ITEMS.items():
-            for n, p0 in enumerate(it["cases"]):
+            cases = it["cases"] if density == 1 else dense_cases(name, it["cases"], density)
+            for n, p0 in enumerate(cases):
                 if isinstance(p0, dict):
                     p0 = p0[kind]
                 p = [rnd(v, kind) for v in p0]
