@@ -135,6 +135,7 @@ sub replay {
                 :                           _parameter_names($item);
             for my $i ( 0 .. $#names ) { $position = $i if $names[$i] eq $field }
         }
+        $position = 0 if $status == 1 && $item eq 'composite';
         my $code = $status + ( defined $position ? 256 * ( $position + 1 ) : 0 );
         Carp::croak('encoded status differs') if $error->status != $code;
         return 1;
