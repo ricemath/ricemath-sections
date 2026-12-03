@@ -35,7 +35,8 @@ def test_wheel_tag_and_content() -> None:
 
 def test_wheel_version_equals_cargo() -> None:
     """Given the wheel, then its version equals the version in Cargo.toml."""
-    match = re.search(r'^version = "([^"]+)"', (ROOT / "python/pyo3/Cargo.toml").read_text(), re.M)
+    cargo = (ROOT / "python/pyo3/Cargo.toml").read_text()
+    match = re.search(r'^version = "([^"]+)"', cargo, re.MULTILINE)
     if match is None:
         pytest.fail("no version in Cargo.toml")
     wheel = the_wheel()

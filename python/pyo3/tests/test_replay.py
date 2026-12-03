@@ -133,7 +133,8 @@ def compare_results(result: object, expected: str) -> None:
             nan = math.isnan(from_bits(reference))
             require(field in {"zpx", "zpy"} and nan, f"{field}: None requires a NaN record")
         else:
-            require(to_bits(value) == reference, f"{field}: expected {reference}, got {to_bits(value)}")
+            actual = to_bits(value)
+            require(actual == reference, f"{field}: expected {reference}, got {actual}")
 
 
 def replay_record(record: Record) -> None:
@@ -152,7 +153,8 @@ def replay_record(record: Record) -> None:
 
 def report(failures: list[str]) -> None:
     """Fail with the first ten differences."""
-    require(not failures, f"{len(failures)} replay differences:\n" + "\n".join(failures[:REPORT_LIMIT]))
+    shown = "\n".join(failures[:REPORT_LIMIT])
+    require(not failures, f"{len(failures)} replay differences:\n{shown}")
 
 
 def test_fixture_rows_pyo3() -> None:
@@ -174,7 +176,10 @@ def check_lane(record: Record, values: list[float], status: int) -> None:
     bits = record.results.split(",")
     require(len(bits) == LANE_VALUES, f"line has {len(bits)} values")
     for field, value, reference in zip(py.SECTION_FIELDS, values, bits, strict=True):
-        same = math.isnan(value) if math.isnan(from_bits(reference)) else to_bits(value) == reference
+        if math.isnan(from_bits(reference)):
+            same = math.isnan(value)
+        else:
+            same = to_bits(value) == reference
         require(same, f"{field}: expected {reference}, got {to_bits(value)}")
 
 
