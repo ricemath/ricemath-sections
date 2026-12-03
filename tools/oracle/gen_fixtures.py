@@ -37,7 +37,6 @@ import fractions
 import hashlib
 import importlib
 import math
-import os
 import pathlib
 import platform
 import sys
