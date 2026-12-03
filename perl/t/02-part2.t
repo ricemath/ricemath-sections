@@ -37,13 +37,7 @@ my %ARGS = (
     polygon_plastic               => sub { return pairs(@_) },
     polygon                       => sub { return pairs(@_) },
 );
-my %FIELDS = (
-    polygon_plastic => [qw(zpx zpy x_pna y_pna)],
-    polygon         => [
-        qw(area cx cy ixx iyy ixy polar i1 i2 theta rx ry r1 r2
-            c_left c_right c_bottom c_top zx_bottom zx_top zy_left zy_right zpx zpy)
-    ],
-);
+my %SHAPE = ( polygon_plastic => 'plastic', polygon => 'section' );
 
 open my $in, '<', $results;
 my ( %seen, @case );
@@ -61,7 +55,8 @@ for my $case (@case) {
     my $sub  = $S->can( $item . ( $kind eq 'f32' ? '_f32' : q{} ) );
     my @in   = map { bits_to_num($_) } split /,/xms, $args;
     my $got  = $sub->( $ARGS{$item} ? $ARGS{$item}->(@in) : @in );
-    my @have = ref $got ? map { num_to_bits( $got->{$_} ) } @{ $FIELDS{$item} } : num_to_bits($got);
+    my @fields = ref $got ? @{ ( Math::RiceMath::Sections::FFI::layout( $SHAPE{$item} ) )[1] } : ();
+    my @have   = ref $got ? map { num_to_bits( $got->{$_} ) } @fields : num_to_bits($got);
     is( \@have, [ split /,/xms, $out ], "$kind $item $name gives the bits of the Rust core" );
 }
 ok( @case >= 2, 'the results file holds cases' );

@@ -165,8 +165,4 @@ C<kind>, C<kind_name>, C<field>, C<reason>, C<position> and the number fields th
 detail marks. When the library is missing, the first call throws
 C<Math::RiceMath::Sections::Error::LibraryNotFound>.
 
-=head1 LICENSE
-
-MIT OR Apache-2.0. Copyright Kevin J. Rice.
-
 =cut
