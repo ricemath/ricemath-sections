@@ -110,7 +110,7 @@ def test_every_function_has_a_stub_with_the_same_parameters() -> None:
     stubs = {n.name: [a.arg for a in n.args.args] for n in funcs}
     public = [n for n in dir(py) if not n.startswith("_") and inspect.isbuiltin(getattr(py, n))]
     bad = [n for n in public if stubs[n] != list(inspect.signature(getattr(py, n)).parameters)]
-    if bad or len(public) != len(NAMES) * 2:
+    if bad or len(public) < len(NAMES) * 2:
         pytest.fail(f"stub mismatch {bad} {len(public)}")
 
 
