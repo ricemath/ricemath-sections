@@ -1,6 +1,6 @@
 # shift
 
-The parallel-axis rule.
+The parallel-axis rule. Rounding occurs at the shifted moment magnitude; subtracting a large parallel-axis term cannot recover centroidal bits lost during addition.
 
 ```text
 pub fn shift<T: Float>(m: Moments<T>, area: T, dx: T, dy: T) -> Moments<T>
@@ -39,7 +39,7 @@ that no page, section or equation locator is claimed.
 
 - O = high-precision oracle. every value row of tests/fixtures/sections.tsv and the _f32 file: the principal moments and angle of each shape test come from this function through crate::section::finish Test: `tests/basic.rs`.
 - S = second independent mpmath calculation; the generator compares S with O to 1e-40. the route S values of the fixtures (independent polygon sums and boundary quadrature) agree with route O to 1e-40 Test: `tests/basic.rs`.
-- P = properties of the result. unit tests in src/transform.rs: invariants under rotation (ixx + iyy, i1, i2), rotation by theta gives ixy = 0, the parallel-axis rule Test: `src/transform.rs`.
+- P = properties of the result. unit tests in src/transform.rs: invariants under rotation (ixx + iyy, i1, i2), rotation by theta gives ixy = 0, the parallel-axis rule; the shift rustdoc example demonstrates loss of centroidal bits during a large shift Test: `src/transform.rs`.
 
 ## Measured
 
