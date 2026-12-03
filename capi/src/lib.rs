@@ -946,6 +946,16 @@ mod tests {
     }
     detail_calls!(details_f64, f64, rm_sections_rectangle, rm_sections_polygon, rm_sections_composite, rm_sections_shift);
     detail_calls!(details_f32, f32, rm_sections_rectangle_f32, rm_sections_polygon_f32, rm_sections_composite_f32, rm_sections_shift_f32);
+    #[test]
+    fn panic_detail() {
+        let mut out = section_to_c(&Rectangle::new(1.0, 1.0).unwrap().section().unwrap());
+        let mut d = fault_of(&Error::ZeroArea, &[]).detail();
+        // SAFETY: output is aligned and exclusively writable.
+        let result = unsafe { run(&raw mut out, &["out"], || panic!("test panic")) };
+        assert_eq!(finish(result, &raw mut d), 6);
+        check_text(&d.field, "");
+        check_text(&d.reason, "the library had an internal error");
+    }
     fn test_code(e: &Error, args: &[&str]) -> i32 {
         let kind = error_status(e);
         let name = if let Error::InvalidInput { name, .. } = e {
@@ -1217,10 +1227,10 @@ mod tests {
                     assert_eq!($ellipse(4.0, 2.0, &mut j, core::ptr::null_mut()), 0);
                     assert_eq!(j.to_bits(), expected.to_bits());
                     let expected = torsion::torsion_equilateral_triangle::<$t>(3.0).unwrap();
-                    assert_eq!($tri(3.0, &mut j), 0);
+                    assert_eq!($tri(3.0, &mut j, core::ptr::null_mut()), 0);
                     assert_eq!(j.to_bits(), expected.to_bits());
                     let expected = torsion::torsion_rectangle::<$t>(4.0, 6.0).unwrap();
-                    assert_eq!($rect(4.0, 6.0, &mut j), 0);
+                    assert_eq!($rect(4.0, 6.0, &mut j, core::ptr::null_mut()), 0);
                     assert_eq!(j.to_bits(), expected.to_bits());
                     let expected = torsion::torsion_thin_wall_closed(4.0, &one).unwrap();
                     assert_eq!($closed(4.0, one.as_ptr().cast(), 1, &mut j, core::ptr::null_mut()), 0);
@@ -1256,12 +1266,12 @@ mod tests {
                     match torsion::torsion_rectangle::<$t>(tiny, tiny) {
                         Ok(v) => {
                             // SAFETY: j is a valid writable value.
-                            assert_eq!(unsafe { $rect(tiny, tiny, &mut j) }, 0);
+                            assert_eq!(unsafe { $rect(tiny, tiny, &mut j, core::ptr::null_mut()) }, 0);
                             assert_eq!(j.to_bits(), v.to_bits());
                         }
                         Err(e) => {
                             // SAFETY: j is a valid writable value.
-                            assert_eq!(unsafe { $rect(tiny, tiny, &mut j) }, test_code(&e, &["width", "height", "out"]));
+                            assert_eq!(unsafe { $rect(tiny, tiny, &mut j, core::ptr::null_mut()) }, test_code(&e, &["width", "height", "out"]));
                             assert_eq!(j.to_bits(), marker.to_bits());
                         }
                     }
@@ -1286,8 +1296,8 @@ mod tests {
                     assert_eq!($circle(1.0, core::ptr::null_mut(), core::ptr::null_mut()), 517);
                     assert_eq!($hollow(100.0, 5.0, core::ptr::null_mut(), core::ptr::null_mut()), 773);
                     assert_eq!($ellipse(4.0, 2.0, core::ptr::null_mut(), core::ptr::null_mut()), 773);
-                    assert_eq!($tri(3.0, core::ptr::null_mut()), 517);
-                    assert_eq!($rect(4.0, 6.0, core::ptr::null_mut()), 773);
+                    assert_eq!($tri(3.0, core::ptr::null_mut(), core::ptr::null_mut()), 517);
+                    assert_eq!($rect(4.0, 6.0, core::ptr::null_mut(), core::ptr::null_mut()), 773);
                     assert_eq!($closed(4.0, core::ptr::null(), 1, core::ptr::null_mut(), core::ptr::null_mut()), 1029);
                     assert_eq!($open(core::ptr::null(), 1, core::ptr::null_mut(), core::ptr::null_mut()), 773);
                     assert_eq!($shift(2.0 / 12.0, 8.0 / 12.0, 0.0, 2.0, 0.0, 3.0, core::ptr::null_mut(), core::ptr::null_mut()), 1797);
