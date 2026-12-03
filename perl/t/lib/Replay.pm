@@ -28,7 +28,8 @@ my %FUNCTION = (
 $FUNCTION{regular_polygon}[2] = [0];
 
 sub fixture_functions {
-    return sort grep { !/\A(?:shift|rotate|principal)\z/xms } keys %FUNCTION;
+    my @names = sort grep { !/\A(?:shift|rotate|principal)\z/xms } keys %FUNCTION;
+    return @names;
 }
 
 sub public_functions {
@@ -49,8 +50,10 @@ sub read_records {
     Carp::croak('RICEMATH_SECTIONS_RESULTS must name the Rust fixture results file')
         if !defined $path || !length $path;
     open my $in, '<', $path;
+    my @lines = <$in>;
+    close $in;
     my ( @rows, $end );
-    while ( my $line = <$in> ) {
+    for my $line (@lines) {
         chomp $line;
         Carp::croak('record after END') if defined $end;
         if ( $line =~ /\AEND[ ]([0-9]+)\z/xms ) { $end = 0 + $1; next }
@@ -61,7 +64,6 @@ sub read_records {
         Carp::croak('unknown status')    if $row[4] !~ /\A[0-4]\z/xms;
         push @rows, \@row;
     }
-    close $in;
     Carp::croak('missing END count') if !defined $end;
     return ( \@rows, $end );
 }
@@ -79,7 +81,9 @@ sub arguments {
     my @args = $text eq '-' ? () : map { from_bits($_) } split /,/xms, $text;
     $args[$_] = int $args[$_] for @{ $FUNCTION{$item}[2] };
     return ( pairs(@args) )
-        if $item =~ /\A(?:polygon|polygon_plastic|torsion_thin_wall_open_approx)\z/xms;
+        if $item eq 'polygon'
+        || $item eq 'polygon_plastic'
+        || $item eq 'torsion_thin_wall_open_approx';
     return ( shift(@args), pairs(@args) ) if $item eq 'torsion_thin_wall_closed';
     if ( $item eq 'composite' ) {
         Carp::croak('incomplete composite part') if @args % 11;
@@ -172,6 +176,18 @@ sub _parameter_names {
         torsion_thin_wall_closed      => 'enclosed_area segments',
         torsion_thin_wall_open_approx => 'segments',
     );
-    return split / /xms, $names{$item};
+    return split /\s+/xms, $names{$item};
 }
 1;
+__END__
+
+=head1 NAME
+
+Replay - Native fixture decoding and public Perl API comparison
+
+=head1 DESCRIPTION
+
+Reads C<RICEMATH_SECTIONS_RESULTS> and checks result bits, status codes and
+core detail names through L<Math::RiceMath::Sections>.
+
+=cut

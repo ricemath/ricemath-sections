@@ -42,7 +42,7 @@ is( [ sort @Math::RiceMath::Sections::EXPORT_OK ],
 
 # Given an unset variable, when this test runs, then it fails naming that variable.
 {
-    local $ENV{RICEMATH_SECTIONS_RESULTS};
+    local $ENV{RICEMATH_SECTIONS_RESULTS} = undef;
     delete $ENV{RICEMATH_SECTIONS_RESULTS};
     like(
         dies { Replay::read_records() },
