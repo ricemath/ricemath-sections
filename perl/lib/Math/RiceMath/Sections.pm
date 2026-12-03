@@ -32,8 +32,9 @@ my $BYTE   = 255;
 my $SHIFT  = 8;
 
 sub _address {
+    my ($buffer) = @_;
     require FFI::Platypus::Buffer;
-    my ($address) = FFI::Platypus::Buffer::scalar_to_buffer( $_[0] );
+    my ($address) = FFI::Platypus::Buffer::scalar_to_buffer($buffer);
     return $address;
 }
 
