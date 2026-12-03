@@ -4,8 +4,8 @@
 use errors::to_py;
 use pyo3::prelude::*;
 use ricemath_sections::{
-    Circle, CircularSector, CircularSegment, Ellipse, HollowCircle, HollowEllipse,
-    HollowRectangle, Rectangle, RegularPolygon, Semicircle, Shape, Trapezoid, Triangle,
+    Circle, CircularSector, CircularSegment, Ellipse, HollowCircle, HollowEllipse, HollowRectangle,
+    Rectangle, RegularPolygon, Semicircle, Shape, Trapezoid, Triangle,
 };
 
 /// Typed exceptions and the mapping from the core error.
@@ -15,11 +15,36 @@ pub(crate) mod errors {
     use pyo3::prelude::*;
     use ricemath_sections::Error;
 
-    create_exception!(ricemath_sections_pyo3, SectionsError, PyException, "A failed calculation.");
-    create_exception!(ricemath_sections_pyo3, InvalidInputError, SectionsError, "Bad input.");
-    create_exception!(ricemath_sections_pyo3, TooFewVerticesError, SectionsError, "Few points.");
-    create_exception!(ricemath_sections_pyo3, ZeroAreaError, SectionsError, "Zero area.");
-    create_exception!(ricemath_sections_pyo3, OutOfRangeError, SectionsError, "Out of range.");
+    create_exception!(
+        ricemath_sections_pyo3,
+        SectionsError,
+        PyException,
+        "A failed calculation."
+    );
+    create_exception!(
+        ricemath_sections_pyo3,
+        InvalidInputError,
+        SectionsError,
+        "Bad input."
+    );
+    create_exception!(
+        ricemath_sections_pyo3,
+        TooFewVerticesError,
+        SectionsError,
+        "Few points."
+    );
+    create_exception!(
+        ricemath_sections_pyo3,
+        ZeroAreaError,
+        SectionsError,
+        "Zero area."
+    );
+    create_exception!(
+        ricemath_sections_pyo3,
+        OutOfRangeError,
+        SectionsError,
+        "Out of range."
+    );
 
     /// The `RM_SECTIONS_*` status number and name of a core error.
     fn status(e: &Error) -> (i32, &'static str) {
@@ -83,9 +108,35 @@ section!(
     c_bottom, c_top, zx_bottom, zx_top, zy_left, zy_right; zpx, zpy
 );
 
-/// Define the f64 function and its f32 twin (inputs rounded with `as f32`).
+/// Round an input like a C `float` (integers pass unchanged).
+trait Narrow {
+    /// The f32-side type of the input.
+    type Out;
+    /// Convert the input.
+    fn narrow(self) -> Self::Out;
+}
+
+impl Narrow for f64 {
+    type Out = f32;
+    #[expect(
+        clippy::cast_possible_truncation,
+        reason = "inputs round to f32 like a C float"
+    )]
+    fn narrow(self) -> f32 {
+        self as f32
+    }
+}
+
+impl Narrow for u32 {
+    type Out = u32;
+    fn narrow(self) -> u32 {
+        self
+    }
+}
+
+/// Define the f64 function and its f32 twin.
 macro_rules! shape {
-    ($name:ident, $name32:ident, $shape:ident, ($($arg:ident: $ty:ty),*), ($($a32:expr),*)) => {
+    ($name:ident, $name32:ident, $shape:ident, ($($arg:ident: $ty:ty),*)) => {
         #[doc = concat!("Section properties of `", stringify!($shape), "` in f64.")]
         #[pyfunction]
         pub(crate) fn $name($($arg: $ty),*) -> PyResult<Section> {
@@ -94,29 +145,34 @@ macro_rules! shape {
         }
         #[doc = concat!("Section properties of `", stringify!($shape), "` in f32.")]
         #[pyfunction]
-        #[expect(clippy::cast_possible_truncation, reason = "inputs round to f32 like a C float")]
         pub(crate) fn $name32($($arg: $ty),*) -> PyResult<Section> {
-            let shape = $shape::<f32>::new($($a32),*).map_err(|e| to_py(&e))?;
+            let shape = $shape::<f32>::new($(Narrow::narrow($arg)),*).map_err(|e| to_py(&e))?;
             shape.section().map(Section::from_core).map_err(|e| to_py(&e))
         }
     };
 }
 
-shape!(rectangle, rectangle_f32, Rectangle, (width: f64, height: f64), (width as f32, height as f32));
-shape!(circle, circle_f32, Circle, (diameter: f64), (diameter as f32));
-shape!(hollow_circle, hollow_circle_f32, HollowCircle, (diameter: f64, thickness: f64), (diameter as f32, thickness as f32));
-shape!(hollow_rectangle, hollow_rectangle_f32, HollowRectangle, (width: f64, height: f64, thickness: f64), (width as f32, height as f32, thickness as f32));
-shape!(ellipse, ellipse_f32, Ellipse, (width: f64, height: f64), (width as f32, height as f32));
-shape!(hollow_ellipse, hollow_ellipse_f32, HollowEllipse, (width: f64, height: f64, inner_width: f64, inner_height: f64), (width as f32, height as f32, inner_width as f32, inner_height as f32));
-shape!(triangle, triangle_f32, Triangle, (base: f64, height: f64, apex_offset: f64), (base as f32, height as f32, apex_offset as f32));
-shape!(trapezoid, trapezoid_f32, Trapezoid, (bottom_width: f64, top_width: f64, height: f64), (bottom_width as f32, top_width as f32, height as f32));
-shape!(regular_polygon, regular_polygon_f32, RegularPolygon, (sides: u32, circumradius: f64), (sides, circumradius as f32));
-shape!(circular_sector, circular_sector_f32, CircularSector, (radius: f64, half_angle: f64), (radius as f32, half_angle as f32));
-shape!(circular_segment, circular_segment_f32, CircularSegment, (radius: f64, half_angle: f64), (radius as f32, half_angle as f32));
-shape!(semicircle, semicircle_f32, Semicircle, (diameter: f64), (diameter as f32));
+#[rustfmt::skip]
+mod shapes {
+    use super::*;
+    shape!(rectangle, rectangle_f32, Rectangle, (width: f64, height: f64));
+    shape!(circle, circle_f32, Circle, (diameter: f64));
+    shape!(hollow_circle, hollow_circle_f32, HollowCircle, (diameter: f64, thickness: f64));
+    shape!(hollow_rectangle, hollow_rectangle_f32, HollowRectangle, (width: f64, height: f64, thickness: f64));
+    shape!(ellipse, ellipse_f32, Ellipse, (width: f64, height: f64));
+    shape!(hollow_ellipse, hollow_ellipse_f32, HollowEllipse, (width: f64, height: f64, inner_width: f64, inner_height: f64));
+    shape!(triangle, triangle_f32, Triangle, (base: f64, height: f64, apex_offset: f64));
+    shape!(trapezoid, trapezoid_f32, Trapezoid, (bottom_width: f64, top_width: f64, height: f64));
+    shape!(regular_polygon, regular_polygon_f32, RegularPolygon, (sides: u32, circumradius: f64));
+    shape!(circular_sector, circular_sector_f32, CircularSector, (radius: f64, half_angle: f64));
+    shape!(circular_segment, circular_segment_f32, CircularSegment, (radius: f64, half_angle: f64));
+    shape!(semicircle, semicircle_f32, Semicircle, (diameter: f64));
+}
+use shapes::*;
 
 /// The module `ricemath_sections_pyo3`.
 #[pymodule]
+#[rustfmt::skip]
 fn ricemath_sections_pyo3(py: Python<'_>, m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add("__version__", ricemath_sections::VERSION)?;
     m.add("SectionsError", py.get_type::<errors::SectionsError>())?;
