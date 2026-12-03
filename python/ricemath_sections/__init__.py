@@ -1,7 +1,7 @@
 # Copyright (c) 2026 Kevin J. Rice
 """Plane section geometry through the standard-library ctypes C binding."""
 
-from . import _errors, _native, _shapes
+from . import _errors, _geometry, _native, _shapes
 
 __version__: str = _native.LIB.rm_sections_version().decode()
 _exports = """Section SectionsError InvalidInputError TooFewVerticesError ZeroAreaError
@@ -14,5 +14,13 @@ for _name, _parameters in _shapes.PARAMETERS.items():
     for _suffix in ("", "_f32"):
         globals()[_name + _suffix] = _shapes.constructor(_name, _parameters, _suffix)
         _exports.append(_name + _suffix)
+
+for _suffix in ("", "_f32"):
+    for _name, _function in _geometry.make(_suffix).items():
+        globals()[_name + _suffix] = _function
+        _exports.append(_name + _suffix)
+for _name in ("Plastic", "Part", "Moments", "Principal", "ShapeKind"):
+    globals()[_name] = getattr(_geometry, _name)
+    _exports.append(_name)
 
 __all__ = list(_exports)

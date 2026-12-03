@@ -11,6 +11,22 @@ from pathlib import Path
 import pytest
 import ricemath_sections as sections
 
+# The 12 basic shapes of part 1; test_geometry.py replays the other shapes.
+BASIC = [
+    "rectangle",
+    "circle",
+    "hollow_circle",
+    "hollow_rectangle",
+    "ellipse",
+    "hollow_ellipse",
+    "triangle",
+    "trapezoid",
+    "regular_polygon",
+    "circular_sector",
+    "circular_segment",
+    "semicircle",
+]
+
 
 def test_pipe() -> None:
     """Given the documented pipe, its formatted fields match the C example."""
@@ -45,7 +61,7 @@ def test_native_bits() -> None:
     for line in path.read_text().splitlines()[:-1]:
         _, kind, name, case, params, status, expected, _ = line.split("\t")
         function = getattr(sections, name + ("_f32" if kind == "f32" else ""), None)
-        if function is None or status != "0":
+        if function is None or status != "0" or name not in BASIC:
             continue
         args = [struct.unpack(">d", bytes.fromhex(value))[0] for value in params.split(",")]
         if name == "regular_polygon":
