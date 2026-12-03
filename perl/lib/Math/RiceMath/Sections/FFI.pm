@@ -6,77 +6,47 @@ use warnings;
 use File::Basename ();
 use File::Spec ();
 use FFI::Platypus 2.00;
+use FFI::Platypus::Record ();
 use Math::RiceMath::Sections::Error ();
 
 our $VERSION = '0.1.0';
 
-my $SECTION_FIELDS = [
-    qw(area cx cy ixx iyy ixy polar i1 i2 theta rx ry r1 r2
-        c_left c_right c_bottom c_top zx_bottom zx_top zy_left zy_right zpx zpy)
-];
+my @SECTION = qw(area cx cy ixx iyy ixy polar i1 i2 theta rx ry r1 r2
+    c_left c_right c_bottom c_top zx_bottom zx_top zy_left zy_right zpx zpy);
 my %SHAPE = (
-    section   => [ 'Section',   $SECTION_FIELDS ],
+    section   => [ 'Section',   \@SECTION ],
     plastic   => [ 'Plastic',   [qw(zpx zpy x_pna y_pna)] ],
     moments   => [ 'Moments',   [qw(ixx iyy ixy)] ],
     principal => [ 'Principal', [qw(i1 i2 theta)] ],
 );
 my $PKG = 'Math::RiceMath::Sections::FFI::';
 
-## no critic (ProhibitMultiplePackages) -- one record package per C struct
-{
-    package Math::RiceMath::Sections::FFI::Detail;
-    use FFI::Platypus::Record;
-    record_layout_1(
-        int32      => 'code',
-        uint32     => 'set',
-        uint64     => 'expected',
-        uint64     => 'found',
-        uint64     => 'index',
-        double     => 'expected_value',
-        double     => 'found_value',
-        'string(32)'  => 'field',
-        'string(128)' => 'reason',
-    );
+# One record class per C struct: the detail struct, and each result struct in two widths.
+sub _record {
+    my ( $name, @layout ) = @_;
+    my $class = $PKG . $name;
+    my $code = "package $class; FFI::Platypus::Record::record_layout_1(\@layout); 1";
+    ## no critic (ProhibitStringyEval)
+    eval $code or die $@;    ## no critic (RequireCarping)
+    return;
 }
-{
-    package Math::RiceMath::Sections::FFI::Section;
-    use FFI::Platypus::Record;
-    record_layout_1( map { ( double => $_ ) } @{ $SHAPE{section}[1] } );
-}
-{
-    package Math::RiceMath::Sections::FFI::SectionF32;
-    use FFI::Platypus::Record;
-    record_layout_1( map { ( float => $_ ) } @{ $SHAPE{section}[1] } );
-}
-{
-    package Math::RiceMath::Sections::FFI::Plastic;
-    use FFI::Platypus::Record;
-    record_layout_1( map { ( double => $_ ) } @{ $SHAPE{plastic}[1] } );
-}
-{
-    package Math::RiceMath::Sections::FFI::PlasticF32;
-    use FFI::Platypus::Record;
-    record_layout_1( map { ( float => $_ ) } @{ $SHAPE{plastic}[1] } );
-}
-{
-    package Math::RiceMath::Sections::FFI::Moments;
-    use FFI::Platypus::Record;
-    record_layout_1( map { ( double => $_ ) } @{ $SHAPE{moments}[1] } );
-}
-{
-    package Math::RiceMath::Sections::FFI::MomentsF32;
-    use FFI::Platypus::Record;
-    record_layout_1( map { ( float => $_ ) } @{ $SHAPE{moments}[1] } );
-}
-{
-    package Math::RiceMath::Sections::FFI::Principal;
-    use FFI::Platypus::Record;
-    record_layout_1( map { ( double => $_ ) } @{ $SHAPE{principal}[1] } );
-}
-{
-    package Math::RiceMath::Sections::FFI::PrincipalF32;
-    use FFI::Platypus::Record;
-    record_layout_1( map { ( float => $_ ) } @{ $SHAPE{principal}[1] } );
+
+_record(
+    'Detail',
+    int32         => 'code',
+    uint32        => 'set',
+    uint64        => 'expected',
+    uint64        => 'found',
+    uint64        => 'index',
+    double        => 'expected_value',
+    double        => 'found_value',
+    'string(32)'  => 'field',
+    'string(128)' => 'reason',
+);
+for my $shape ( values %SHAPE ) {
+    my ( $name, $fields ) = @{$shape};
+    _record( $name,         map { ( double => $_ ) } @{$fields} );
+    _record( $name . 'F32', map { ( float  => $_ ) } @{$fields} );
 }
 
 my $FFI;
@@ -92,15 +62,12 @@ sub library_path {
     return $file if -f $file;
     Math::RiceMath::Sections::Error::LibraryNotFound->throw(
         kind_name => 'library_not_found',
-        reason    => 'library not found; tried RICEMATH_SECTIONS_LIB='
-            . ( $env // '(unset)' )
-            . " and $file",
+        reason    => 'library not found; tried RICEMATH_SECTIONS_LIB=' . ( $env // '(unset)' ) . " and $file",
     );
 }
 
 sub ffi {
-    return $FFI if $FFI;
-    $FFI = FFI::Platypus->new( api => 2, lib => library_path() );
+    $FFI //= FFI::Platypus->new( api => 2, lib => library_path() );
     return $FFI;
 }
 
@@ -135,10 +102,10 @@ Math::RiceMath::Sections::FFI - Internal FFI::Platypus plumbing for Math::RiceMa
 
 =head1 DESCRIPTION
 
-Internal. Finds the C library, makes the FFI::Platypus object and defines the record
-classes of the result structs and of the error detail struct. The library is the file
-in C<RICEMATH_SECTIONS_LIB>, else C<target/release/libricemath_sections_capi.so>
-(C<.dylib> on macOS) under the repository root. When neither exists, it throws
+Internal. Finds the C library (the file in C<RICEMATH_SECTIONS_LIB>, else
+C<target/release/libricemath_sections_capi.so>, C<.dylib> on macOS, under the repository
+root), makes the FFI::Platypus object and defines the record classes of the result
+structs and of the error detail struct. When no library exists, it throws
 C<Math::RiceMath::Sections::Error::LibraryNotFound> that names both places.
 
 =head1 FUNCTIONS
