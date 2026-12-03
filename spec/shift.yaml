@@ -5,7 +5,7 @@ module: transform
 status: implemented
 row: seed
 signature: "pub fn shift<T: Float>(m: Moments<T>, area: T, dx: T, dy: T) -> Moments<T>"
-summary: "The parallel-axis rule."
+summary: "The parallel-axis rule. Rounding occurs at the shifted moment magnitude; subtracting a large parallel-axis term cannot recover centroidal bits lost during addition."
 fixture: "all"
 frame: "-"
 formulas: "ixx + A dy^2; iyy + A dx^2; ixy + A dx dy"
@@ -22,6 +22,6 @@ validation:
     what: "the route S values of the fixtures (independent polygon sums and boundary quadrature) agree with route O to 1e-40"
     test: tests/basic.rs
   - route: P
-    what: "unit tests in src/transform.rs: invariants under rotation (ixx + iyy, i1, i2), rotation by theta gives ixy = 0, the parallel-axis rule"
+    what: "unit tests in src/transform.rs: invariants under rotation (ixx + iyy, i1, i2), rotation by theta gives ixy = 0, the parallel-axis rule; the shift rustdoc example demonstrates loss of centroidal bits during a large shift"
     test: src/transform.rs
 types: [f32, f64]

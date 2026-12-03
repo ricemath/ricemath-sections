@@ -42,6 +42,11 @@ pub struct Principal<T> {
 /// Inputs should be finite; no ranges are checked. The result is in length^4.
 /// Do not apply this addition to moments already shifted from the centroid.
 ///
+/// Rounding occurs at the magnitude of the shifted moments. If a parallel-axis
+/// term is much larger than its centroidal moment, the addition can lose bits
+/// of that moment. Subtracting the term with a negative `area` cannot recover
+/// those bits; assess round-trip error against the shifted moment's magnitude.
+///
 /// # Examples
 ///
 /// ```
@@ -49,6 +54,12 @@ pub struct Principal<T> {
 /// // A 2 x 1 rectangle (ixx = 1/6) moved so that its centroid is 3 above the new axis.
 /// let m = shift(Moments { ixx: 2.0 / 12.0, iyy: 8.0 / 12.0, ixy: 0.0 }, 2.0, 0.0, 3.0_f64);
 /// assert!((m.ixx - (1.0 / 6.0 + 18.0)).abs() < 1e-14);
+///
+/// // A large parallel-axis term can round away a small centroidal moment.
+/// let small = Moments { ixx: 1.0, iyy: 1.0, ixy: 0.0 };
+/// let moved = shift(small, 1.0, 0.0, 134_217_728.0_f64);
+/// let back = shift(moved, -1.0, 0.0, 134_217_728.0_f64);
+/// assert_eq!(back.ixx, 0.0);
 /// ```
 ///
 /// # See also

@@ -252,23 +252,68 @@ fn shift_round_trip<T: Float>() {
             let dx = T::from_f64(rng.uniform(-0.1, 0.1)) * s.rx;
             let dy = T::from_f64(rng.uniform(-0.1, 0.1)) * s.ry;
             let m = moments(s);
-            let r = shift(m, s.area, dx, dy);
-            // Negative area subtracts the parallel-axis terms at the same offsets.
-            let back = shift(r, -s.area, dx, dy);
-            c.close("shift round trip ixx", back.ixx, m.ixx, m.ixx);
-            c.close("shift round trip iyy", back.iyy, m.iyy, m.iyy);
-            c.close("shift round trip ixy", back.ixy, m.ixy, s.polar);
-            c.close("parallel ixx", r.ixx, m.ixx + s.area * dy * dy, r.ixx);
-            c.close("parallel iyy", r.iyy, m.iyy + s.area * dx * dx, r.iyy);
-            c.close(
-                "parallel ixy",
-                r.ixy,
-                m.ixy + s.area * dx * dy,
-                r.ixx + r.iyy,
-            );
+            check_shift_round_trip(c, m, s.area, dx, dy);
         }
     });
 }
+fn check_shift_round_trip<T: Float>(c: &Case, m: Moments<T>, area: T, dx: T, dy: T) {
+    let r = shift(m, area, dx, dy);
+    // Negative area subtracts the parallel-axis terms at the same offsets.
+    let back = shift(r, -area, dx, dy);
+    // spec/shift.yaml: "Rounding occurs at the shifted moment magnitude;
+    // subtracting a large parallel-axis term cannot recover centroidal bits
+    // lost during addition." Scale the inverse check by the shifted moments,
+    // where rounding occurs, rather than the smaller centroidal moments.
+    c.close("shift round trip ixx", back.ixx, m.ixx, r.ixx);
+    c.close("shift round trip iyy", back.iyy, m.iyy, r.iyy);
+    c.close("shift round trip ixy", back.ixy, m.ixy, r.ixx + r.iyy);
+    c.close("parallel ixx", r.ixx, m.ixx + area * dy * dy, r.ixx);
+    c.close("parallel iyy", r.iyy, m.iyy + area * dx * dx, r.iyy);
+    c.close("parallel ixy", r.ixy, m.ixy + area * dx * dy, r.ixx + r.iyy);
+}
+
+// Given the reported Triangle inputs, when shifted out and back, then the
+// round-trip law accounts for rounding at the shifted moment's magnitude.
+#[test]
+fn shift_round_trip_cancellation_f32() {
+    let c = Case {
+        seed: 0xc148_9c8c_0ba4_a249,
+        index: 87030,
+        shape: "Triangle",
+    };
+    check_shift_round_trip(
+        &c,
+        Moments {
+            ixx: f32::from_bits(0x39b0_1293),
+            iyy: f32::from_bits(0x4100_07e0),
+            ixy: f32::from_bits(0xbd37_0cc3),
+        },
+        f32::from_bits(0x3f05_c286),
+        f32::from_bits(0x3aea_55b7),
+        f32::from_bits(0x3ec5_752a),
+    );
+}
+
+#[test]
+fn shift_round_trip_cancellation_f64() {
+    let c = Case {
+        seed: 0x6965_18fd_95eb_d5f1,
+        index: 15875,
+        shape: "Triangle",
+    };
+    check_shift_round_trip(
+        &c,
+        Moments {
+            ixx: f64::from_bits(0x3f35_0163_4fad_049c),
+            iyy: f64::from_bits(0x401b_f22b_356d_25ef),
+            ixy: f64::from_bits(0x3fa4_8d18_17ab_b8ff),
+        },
+        f64::from_bits(0x3fe0_54d4_e567_7846),
+        f64::from_bits(0xbf5b_6547_ddad_6bbd),
+        f64::from_bits(0xbfd6_ad78_cff8_36e7),
+    );
+}
+
 // polygon_matches_closed_form: boundary integrals describe the same area;
 // winding, start vertex and origin do not change centroidal geometry.
 fn polygon_matches_closed_form<T: Float>() {
