@@ -1,0 +1,146 @@
+// Copyright (c) 2026 Kevin J. Rice
+//! Python extension module (pyo3): `Section`, typed errors and the twelve basic shapes.
+
+use errors::to_py;
+use pyo3::prelude::*;
+/// Typed exceptions and the mapping from the core error.
+#[rustfmt::skip]
+pub(crate) mod errors {
+    use pyo3::create_exception;
+    use pyo3::exceptions::PyException;
+    use pyo3::prelude::*;
+    use ricemath_sections::Error;
+
+    create_exception!(ricemath_sections_pyo3, SectionsError, PyException, "A failed calculation.");
+    create_exception!(ricemath_sections_pyo3, InvalidInputError, SectionsError, "Bad input.");
+    create_exception!(ricemath_sections_pyo3, TooFewVerticesError, SectionsError, "Few points.");
+    create_exception!(ricemath_sections_pyo3, ZeroAreaError, SectionsError, "Zero area.");
+    create_exception!(ricemath_sections_pyo3, OutOfRangeError, SectionsError, "Out of range.");
+
+    /// Map a core error to the exception class with its `RM_SECTIONS_*` status and fields.
+    pub(crate) fn to_py(e: &Error) -> PyErr {
+        let (name, reason, count, number, label, make): (&str, &str, usize, i32, &str, fn(String) -> PyErr) = match e {
+            Error::InvalidInput { name, reason } => (name, reason, 0, 1, "invalid_input", InvalidInputError::new_err),
+            Error::TooFewVertices { count } => ("", "", *count, 2, "too_few_vertices", TooFewVerticesError::new_err),
+            Error::ZeroArea => ("", "", 0, 3, "zero_area", ZeroAreaError::new_err),
+            Error::OutOfRange { name } => (name, "", 0, 4, "out_of_range", OutOfRangeError::new_err),
+            _ => ("", "", 0, 7, "unknown_error", SectionsError::new_err),
+        };
+        let err = make(format!("{label}: {name} {reason}").trim().to_owned());
+        let set = Python::attach(|py| -> PyResult<()> {
+            let v = err.value(py);
+            v.setattr("status", number)?;
+            v.setattr("status_name", label)?;
+            v.setattr("name", name)?;
+            v.setattr("reason", reason)?;
+            v.setattr("count", count)
+        });
+        set.map_or_else(|other| other, |()| err)
+    }
+}
+
+/// Define `Section` and the exact widening from a core section.
+macro_rules! section {
+    ($($f:ident),*; $($o:ident),*) => {
+        /// Geometric properties; a missing closed-form plastic modulus is `None`.
+        #[pyclass(frozen, eq, get_all, module = "ricemath_sections_pyo3")]
+        #[derive(Clone, Debug, PartialEq)]
+        pub(crate) struct Section { $($f: f64,)* $($o: Option<f64>,)* }
+
+        impl Section {
+            /// Widen a core section exactly.
+            fn from_core<T: Into<f64>>(s: ricemath_sections::Section<T>) -> Self {
+                Self { $($f: s.$f.into(),)* $($o: s.$o.map(Into::into),)* }
+            }
+        }
+    };
+}
+
+section!(
+    area, cx, cy, ixx, iyy, ixy, polar, i1, i2, theta, rx, ry, r1, r2, c_left, c_right,
+    c_bottom, c_top, zx_bottom, zx_top, zy_left, zy_right; zpx, zpy
+);
+
+/// Round an input like a C `float` (integers pass unchanged).
+trait Narrow {
+    /// The f32-side type of the input.
+    type Out;
+    /// Convert the input.
+    fn narrow(self) -> Self::Out;
+}
+
+impl Narrow for f64 {
+    type Out = f32;
+    #[expect(
+        clippy::cast_possible_truncation,
+        reason = "inputs round to f32 like a C float"
+    )]
+    fn narrow(self) -> f32 {
+        self as f32
+    }
+}
+
+impl Narrow for u32 {
+    type Out = u32;
+    fn narrow(self) -> u32 {
+        self
+    }
+}
+
+/// Define the f64 function and its f32 twin.
+macro_rules! shape {
+    ($name:ident, $name32:ident, $shape:ident, ($($arg:ident: $ty:ty),*)) => {
+        #[doc = concat!("Section properties of `", stringify!($shape), "` in f64.")]
+        #[pyfunction]
+        pub(crate) fn $name($($arg: $ty),*) -> PyResult<Section> {
+            let shape = $shape::<f64>::new($($arg),*).map_err(|e| to_py(&e))?;
+            shape.section().map(Section::from_core).map_err(|e| to_py(&e))
+        }
+        #[doc = concat!("Section properties of `", stringify!($shape), "` in f32.")]
+        #[pyfunction]
+        pub(crate) fn $name32($($arg: $ty),*) -> PyResult<Section> {
+            let shape = $shape::<f32>::new($(Narrow::narrow($arg)),*).map_err(|e| to_py(&e))?;
+            shape.section().map(Section::from_core).map_err(|e| to_py(&e))
+        }
+    };
+}
+
+#[rustfmt::skip]
+mod shapes {
+    use super::{Narrow, Section, to_py};
+    use pyo3::prelude::*;
+    use ricemath_sections::{
+        Circle, CircularSector, CircularSegment, Ellipse, HollowCircle, HollowEllipse,
+        HollowRectangle, Rectangle, RegularPolygon, Semicircle, Shape, Trapezoid, Triangle,
+    };
+    shape!(rectangle, rectangle_f32, Rectangle, (width: f64, height: f64));
+    shape!(circle, circle_f32, Circle, (diameter: f64));
+    shape!(hollow_circle, hollow_circle_f32, HollowCircle, (diameter: f64, thickness: f64));
+    shape!(hollow_rectangle, hollow_rectangle_f32, HollowRectangle, (width: f64, height: f64, thickness: f64));
+    shape!(ellipse, ellipse_f32, Ellipse, (width: f64, height: f64));
+    shape!(hollow_ellipse, hollow_ellipse_f32, HollowEllipse, (width: f64, height: f64, inner_width: f64, inner_height: f64));
+    shape!(triangle, triangle_f32, Triangle, (base: f64, height: f64, apex_offset: f64));
+    shape!(trapezoid, trapezoid_f32, Trapezoid, (bottom_width: f64, top_width: f64, height: f64));
+    shape!(regular_polygon, regular_polygon_f32, RegularPolygon, (sides: u32, circumradius: f64));
+    shape!(circular_sector, circular_sector_f32, CircularSector, (radius: f64, half_angle: f64));
+    shape!(circular_segment, circular_segment_f32, CircularSegment, (radius: f64, half_angle: f64));
+    shape!(semicircle, semicircle_f32, Semicircle, (diameter: f64));
+}
+
+/// The module `ricemath_sections_pyo3`.
+#[pymodule]
+#[rustfmt::skip]
+fn ricemath_sections_pyo3(py: Python<'_>, m: &Bound<'_, PyModule>) -> PyResult<()> {
+    m.add("__version__", ricemath_sections::VERSION)?;
+    m.add("SectionsError", py.get_type::<errors::SectionsError>())?;
+    m.add("InvalidInputError", py.get_type::<errors::InvalidInputError>())?;
+    m.add("TooFewVerticesError", py.get_type::<errors::TooFewVerticesError>())?;
+    m.add("ZeroAreaError", py.get_type::<errors::ZeroAreaError>())?;
+    m.add("OutOfRangeError", py.get_type::<errors::OutOfRangeError>())?;
+    m.add_class::<Section>()?;
+    macro_rules! add {
+        ($($f:ident),*) => { $(m.add_function(wrap_pyfunction!(shapes::$f, m)?)?;)* };
+    }
+    add!(rectangle, rectangle_f32, circle, circle_f32, hollow_circle, hollow_circle_f32, hollow_rectangle, hollow_rectangle_f32, ellipse, ellipse_f32, hollow_ellipse, hollow_ellipse_f32, triangle, triangle_f32, trapezoid, trapezoid_f32, regular_polygon, regular_polygon_f32, circular_sector, circular_sector_f32, circular_segment, circular_segment_f32, semicircle, semicircle_f32);
+    Ok(())
+}

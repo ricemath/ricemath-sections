@@ -6,6 +6,7 @@ export const STATUS = Object.freeze({
 
 /** Error details copied from the module's error record. */
 export class SectionsError extends Error {
+  /** @override */
   name = "SectionsError";
   /** @param {number} status @param {string} code @param {string} input
    * @param {string} reason @param {number} count */
@@ -20,6 +21,7 @@ export class SectionsError extends Error {
   }
 }
 
+/** @type {readonly [string, string, number][]} */
 const shapes = [
   ["rectangle", "rectangle", 2], ["circle", "circle", 1],
   ["hollowCircle", "hollow_circle", 2], ["hollowRectangle", "hollow_rectangle", 3],
@@ -36,11 +38,37 @@ const sectionFields = [
   "rx", "ry", "r1", "r2", "c_left", "c_right", "c_bottom", "c_top",
   "zx_bottom", "zx_top", "zy_left", "zy_right", "zpx", "zpy",
 ];
+/** @typedef {{ixx: number, iyy: number, ixy: number}} MomentsArg */
+/** @typedef {{shape: string, params: number[], dx: number, dy: number, angle: number, weight: number}} PartArg */
+/** @typedef {[number, number][]} Vertices */
+/**
+ * @typedef {object} RawExports Exports of the module that this file calls.
+ * @property {WebAssembly.Memory} memory
+ * @property {() => number} rm_sections_wasm_version
+ * @property {() => number} rm_sections_wasm_function_count
+ * @property {(index: number) => number} rm_sections_wasm_function_name
+ * @property {(status: number) => number} rm_sections_wasm_status_name
+ * @property {(count: number) => number} rm_sections_wasm_args
+ * @property {() => number} rm_sections_wasm_error_ptr
+ * @property {() => number} rm_sections_wasm_result_len
+ * @property {() => number} rm_sections_wasm_result_ptr
+ * @property {(number: number) => number} rm_sections_wasm_call
+ * @property {(number: number) => number} rm_sections_wasm_call_f32
+ */
+
+/**
+ * @param {readonly string[]} fields
+ * @param {ArrayLike<number | null>} values
+ * @returns {Record<string, number | null>}
+ */
 const objectOf = (fields, values) => Object.fromEntries(fields.map((key, i) => [key, values[i]]));
+/** @param {ArrayLike<number>} values */
 const sectionOf = (values) => Object.freeze(objectOf(sectionFields, Array.from(values,
-  (value, i) => i >= 22 && Number.isNaN(value) ? null : value,
+  (/** @type {number} */ value, /** @type {number} */ i) => i >= 22 && Number.isNaN(value) ? null : value,
 )));
+/** @param {ArrayLike<number>} values */
 const momentsOf = (values) => objectOf(["ixx", "iyy", "ixy"], values);
+/** @param {MomentsArg} m */
 const momentArgs = (m) => [m.ixx, m.iyy, m.ixy];
 
 /** Instantiate bytes or a compiled module without imports.
@@ -50,8 +78,9 @@ const momentArgs = (m) => [m.ixx, m.iyy, m.ixy];
 export async function load(source) {
   const made = await WebAssembly.instantiate(source, {});
   const instance = made instanceof WebAssembly.Instance ? made : made.instance;
-  const exports = instance.exports;
+  const exports = /** @type {RawExports} */ (/** @type {unknown} */ (instance.exports));
   const decoder = new TextDecoder();
+  /** @param {number} address @param {number} [length] */
   const text = (address, length) => {
     const bytes = new Uint8Array(exports.memory.buffer, address, length);
     const end = bytes.indexOf(0);
@@ -60,12 +89,15 @@ export async function load(source) {
   const version = text(exports.rm_sections_wasm_version());
   const functionNames = Object.freeze(Array.from(
     { length: exports.rm_sections_wasm_function_count() },
-    (_, i) => text(exports.rm_sections_wasm_function_name(i)),
+    (_, /** @type {number} */ i) => text(exports.rm_sections_wasm_function_name(i)),
   ));
+  /** @param {string} reason @returns {never} */
   const badCall = (reason) => {
     throw new SectionsError(STATUS.BAD_CALL, text(exports.rm_sections_wasm_status_name(STATUS.BAD_CALL)), "", reason);
   };
+  /** @param {(number: number) => number} invoke */
   const functions = (invoke) => {
+    /** @param {string} name @param {ArrayLike<number>} args */
     const call = (name, args) => {
       const number = functionNames.indexOf(name);
       if (number < 0) badCall("unknown function");
@@ -86,36 +118,45 @@ export async function load(source) {
       const pointer = exports.rm_sections_wasm_result_ptr();
       return new Float64Array(new Float64Array(exports.memory.buffer, pointer, length));
     };
+    /** @type {Record<string, any>} */
     const api = { call };
     for (const [member, name, count] of shapes) {
-      api[member] = (...args) => {
+      api[member] = (/** @type {number[]} */ ...args) => {
         if (args.length !== count) badCall("wrong argument count");
         return sectionOf(call(name, args));
       };
     }
     Object.assign(api, {
-      polygon: (vertices) => sectionOf(call("polygon", vertices.flat())),
-      composite: (parts) => sectionOf(call("composite", parts.flatMap((part) => {
+      polygon: (/** @type {Vertices} */ vertices) => sectionOf(call("polygon", vertices.flat())),
+      composite: (/** @type {PartArg[]} */ parts) => sectionOf(call("composite", parts.flatMap((part) => {
         const shape = shapes.find(([member, name]) => member === part.shape || name === part.shape);
         if (!shape) badCall("bad shape");
         if (part.params.length > 6) badCall("too many shape parameters");
         return [functionNames.indexOf(shape[1]), ...Array.from({ length: 6 },
-          (_, i) => part.params[i] ?? 0), part.dx, part.dy, part.angle, part.weight];
+          (_, /** @type {number} */ i) => part.params[i] ?? 0), part.dx, part.dy, part.angle, part.weight];
       }))),
-      torsionCircle: (diameter) => call("torsion_circle", [diameter])[0],
-      torsionHollowCircle: (diameter, thickness) => call("torsion_hollow_circle", [diameter, thickness])[0],
-      torsionEllipse: (width, height) => call("torsion_ellipse", [width, height])[0],
-      torsionEquilateralTriangle: (side) => call("torsion_equilateral_triangle", [side])[0],
-      torsionRectangle: (width, height) => call("torsion_rectangle", [width, height])[0],
-      torsionThinWallClosed: (area, segments) => call("torsion_thin_wall_closed", [area, ...segments.flat()])[0],
-      torsionThinWallOpenApprox: (segments) => call("torsion_thin_wall_open_approx", segments.flat())[0],
-      polygonPlastic: (vertices) => objectOf(["zpx", "zpy", "xPna", "yPna"], call("polygon_plastic", vertices.flat())),
-      shift: (m, area, dx, dy) => momentsOf(call("shift", [...momentArgs(m), area, dx, dy])),
-      rotate: (m, angle) => momentsOf(call("rotate", [...momentArgs(m), angle])),
-      principal: (m) => objectOf(["i1", "i2", "theta"], call("principal", momentArgs(m))),
+      torsionCircle: (/** @type {number} */ diameter) => call("torsion_circle", [diameter])[0],
+      torsionHollowCircle: (/** @type {number} */ diameter, /** @type {number} */ thickness) =>
+        call("torsion_hollow_circle", [diameter, thickness])[0],
+      torsionEllipse: (/** @type {number} */ width, /** @type {number} */ height) =>
+        call("torsion_ellipse", [width, height])[0],
+      torsionEquilateralTriangle: (/** @type {number} */ side) => call("torsion_equilateral_triangle", [side])[0],
+      torsionRectangle: (/** @type {number} */ width, /** @type {number} */ height) =>
+        call("torsion_rectangle", [width, height])[0],
+      torsionThinWallClosed: (/** @type {number} */ area, /** @type {Vertices} */ segments) =>
+        call("torsion_thin_wall_closed", [area, ...segments.flat()])[0],
+      torsionThinWallOpenApprox: (/** @type {Vertices} */ segments) =>
+        call("torsion_thin_wall_open_approx", segments.flat())[0],
+      polygonPlastic: (/** @type {Vertices} */ vertices) =>
+        objectOf(["zpx", "zpy", "xPna", "yPna"], call("polygon_plastic", vertices.flat())),
+      shift: (/** @type {MomentsArg} */ m, /** @type {number} */ area, /** @type {number} */ dx, /** @type {number} */ dy) =>
+        momentsOf(call("shift", [...momentArgs(m), area, dx, dy])),
+      rotate: (/** @type {MomentsArg} */ m, /** @type {number} */ angle) =>
+        momentsOf(call("rotate", [...momentArgs(m), angle])),
+      principal: (/** @type {MomentsArg} */ m) => objectOf(["i1", "i2", "theta"], call("principal", momentArgs(m))),
     });
-    return api;
+    return /** @type {import('./sections.js').Functions} */ (api);
   };
-  return { version, exports, functionNames,
+  return { version, exports: instance.exports, functionNames,
     f64: functions(exports.rm_sections_wasm_call), f32: functions(exports.rm_sections_wasm_call_f32) };
 }
