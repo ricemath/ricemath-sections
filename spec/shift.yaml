@@ -22,6 +22,6 @@ validation:
     what: "the route S values of the fixtures (independent polygon sums and boundary quadrature) agree with route O to 1e-40"
     test: tests/basic.rs
   - route: P
-    what: "unit tests in src/transform.rs: invariants under rotation (ixx + iyy, i1, i2), rotation by theta gives ixy = 0, the parallel-axis rule"
+    what: "unit tests in src/transform.rs: invariants under rotation (ixx + iyy, i1, i2), rotation by theta gives ixy = 0, the parallel-axis rule; the shift rustdoc example demonstrates loss of centroidal bits during a large shift"
     test: src/transform.rs
 types: [f32, f64]
