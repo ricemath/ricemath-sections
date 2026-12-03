@@ -9,3 +9,4 @@ Geometry tests pass (33). Batch failures isolate to PyBuffer rejecting empty arr
 Implemented safe empty-buffer handling without unsafe code or new dependencies. Removed an oversized proposed side-count test because core regular polygons iterate over sides; bounded regression inputs keep tests fast. Rebuilding and rerunning the full PyO3 suite.
 Ruff, formatting, and clippy pass after the empty-buffer fix. Full repository Rust tests have passed so far; the full gate continues through documentation, platform checks, and language bindings.
 All batch cases now pass. The complete suite exposed four pre-existing basic-shape test errors: zero and negative triangle apex offsets are valid. Updated that test to reject bad base dimensions and added empty output format/read-only regression checks.
+The complete PyO3 suite passes: 258 tests in 1.92 seconds. Ruff and format checks pass. Waiting for the full gate, currently in aarch64 emulation checks.
