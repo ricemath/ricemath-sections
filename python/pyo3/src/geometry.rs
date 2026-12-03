@@ -195,33 +195,33 @@ pub(crate) fn composite_f32(parts: &Bound<'_, PyAny>) -> PyResult<Section> {
 }
 
 /// Round coordinate pairs like C floats.
-fn narrow_pairs(pairs: &[[f64; 2]]) -> Vec<[f32; 2]> {
-    pairs.iter().map(|&[x, y]| [x.narrow(), y.narrow()]).collect()
+fn narrow_pairs(pairs: Vec<[f64; 2]>) -> Vec<[f32; 2]> {
+    pairs.into_iter().map(|[x, y]| [x.narrow(), y.narrow()]).collect()
 }
 
 /// Polygon section in f64.
 #[pyfunction]
 pub(crate) fn polygon(vertices: Vec<[f64; 2]>) -> PyResult<Section> {
-    rs::polygon(&vertices).map(Section::from_core).map_err(|e| to_py(&e))
+    rs::polygon(&vertices.into_boxed_slice()).map(Section::from_core).map_err(|e| to_py(&e))
 }
 
 /// Polygon section in f32.
 #[pyfunction]
 pub(crate) fn polygon_f32(vertices: Vec<[f64; 2]>) -> PyResult<Section> {
-    rs::polygon(&narrow_pairs(&vertices)).map(Section::from_core).map_err(|e| to_py(&e))
+    rs::polygon(&narrow_pairs(vertices)).map(Section::from_core).map_err(|e| to_py(&e))
 }
 
 /// Polygon plastic moduli in f64.
 #[pyfunction]
 pub(crate) fn polygon_plastic(vertices: Vec<[f64; 2]>) -> PyResult<Plastic> {
-    let p = rs::polygon_plastic(&vertices).map_err(|e| to_py(&e))?;
+    let p = rs::polygon_plastic(&vertices.into_boxed_slice()).map_err(|e| to_py(&e))?;
     Ok(Plastic { zpx: p.zpx, zpy: p.zpy, x_pna: p.x_pna, y_pna: p.y_pna })
 }
 
 /// Polygon plastic moduli in f32.
 #[pyfunction]
 pub(crate) fn polygon_plastic_f32(vertices: Vec<[f64; 2]>) -> PyResult<Plastic> {
-    let p = rs::polygon_plastic(&narrow_pairs(&vertices)).map_err(|e| to_py(&e))?;
+    let p = rs::polygon_plastic(&narrow_pairs(vertices)).map_err(|e| to_py(&e))?;
     Ok(Plastic { zpx: p.zpx.into(), zpy: p.zpy.into(), x_pna: p.x_pna.into(), y_pna: p.y_pna.into() })
 }
 
@@ -250,13 +250,13 @@ torsion!(torsion_rectangle, torsion_rectangle_f32, (width, height));
 /// Closed thin-wall torsion constant in f64.
 #[pyfunction]
 pub(crate) fn torsion_thin_wall_closed(enclosed_area: f64, segments: Vec<[f64; 2]>) -> PyResult<f64> {
-    rs::torsion_thin_wall_closed(enclosed_area, &segments).map_err(|e| to_py(&e))
+    rs::torsion_thin_wall_closed(enclosed_area, &segments.into_boxed_slice()).map_err(|e| to_py(&e))
 }
 
 /// Closed thin-wall torsion constant in f32.
 #[pyfunction]
 pub(crate) fn torsion_thin_wall_closed_f32(enclosed_area: f64, segments: Vec<[f64; 2]>) -> PyResult<f64> {
-    rs::torsion_thin_wall_closed(enclosed_area.narrow(), &narrow_pairs(&segments))
+    rs::torsion_thin_wall_closed(enclosed_area.narrow(), &narrow_pairs(segments))
         .map(f64::from)
         .map_err(|e| to_py(&e))
 }
@@ -264,13 +264,13 @@ pub(crate) fn torsion_thin_wall_closed_f32(enclosed_area: f64, segments: Vec<[f6
 /// Open thin-wall torsion constant in f64.
 #[pyfunction]
 pub(crate) fn torsion_thin_wall_open_approx(segments: Vec<[f64; 2]>) -> PyResult<f64> {
-    rs::torsion_thin_wall_open_approx(&segments).map_err(|e| to_py(&e))
+    rs::torsion_thin_wall_open_approx(&segments.into_boxed_slice()).map_err(|e| to_py(&e))
 }
 
 /// Open thin-wall torsion constant in f32.
 #[pyfunction]
 pub(crate) fn torsion_thin_wall_open_approx_f32(segments: Vec<[f64; 2]>) -> PyResult<f64> {
-    rs::torsion_thin_wall_open_approx(&narrow_pairs(&segments)).map(f64::from).map_err(|e| to_py(&e))
+    rs::torsion_thin_wall_open_approx(&narrow_pairs(segments)).map(f64::from).map_err(|e| to_py(&e))
 }
 
 /// Read moments from any object with `ixx`, `iyy` and `ixy`.

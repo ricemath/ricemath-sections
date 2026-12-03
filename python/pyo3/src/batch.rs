@@ -42,14 +42,14 @@ fn same(argument: &'static str, expected: usize, found: usize) -> PyResult<()> {
 }
 
 /// Check `out` and `out_status` against the lane count, run, and write every lane.
-fn finish<T: Send>(
+fn finish<T>(
     py: Python<'_>,
     (out, out_status): (&PyBuffer<f64>, &PyBuffer<i32>),
     lanes: usize,
     run: impl FnOnce() -> Result<Lanes<T>, BatchError> + Send,
 ) -> PyResult<()>
 where
-    T: Into<f64>,
+    T: Send + Into<f64>,
 {
     let results = py.detach(run).map_err(|e| batch_to_py(&e))?;
     let mut values = vec![f64::NAN; lanes * 24];
