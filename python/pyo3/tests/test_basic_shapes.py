@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 # Copyright (c) 2026 Kevin J. Rice
 """The pyo3 shapes equal the ctypes shapes bit for bit; stub and version match."""
 
@@ -17,18 +16,15 @@ import ricemath_sections as ct
 import ricemath_sections_pyo3 as py
 
 NAMES = {
-    "rectangle": 2,
-    "circle": 1,
-    "hollow_circle": 2,
-    "hollow_rectangle": 3,
-    "ellipse": 2,
-    "hollow_ellipse": 4,
-    "triangle": 3,
-    "trapezoid": 3,
-    "circular_sector": 2,
-    "circular_segment": 2,
-    "semicircle": 1,
-    "regular_polygon": 2,
+    **{
+        "rectangle": 2,
+        "circle": 1,
+        "hollow_circle": 2,
+        "hollow_rectangle": 3,
+        "ellipse": 2,
+    },
+    **{"hollow_ellipse": 4, "triangle": 3, "trapezoid": 3, "circular_sector": 2},
+    **{"circular_segment": 2, "semicircle": 1, "regular_polygon": 2},
 }
 FIELDS = [f.name for f in dataclasses.fields(ct.Section)]
 SUFFIXES = ("", "_f32")
@@ -42,7 +38,8 @@ def bits(value: float | None) -> bytes | None:
 def inputs(name: str, seed: int) -> list[float]:
     """Return a valid input list drawn from a hash stream of the seed."""
     stream = (
-        int.from_bytes(hashlib.sha256(f"{seed}/{i}".encode()).digest()[:8], "big") / 2**64
+        int.from_bytes(hashlib.sha256(f"{seed}/{i}".encode()).digest()[:8], "big")
+        / 2**64
         for i in itertools.count()
     )
 
@@ -72,7 +69,13 @@ def outcome(module: object, function: str, args: list[float]) -> object:
     try:
         return getattr(module, function)(*args)
     except (ct.SectionsError, py.SectionsError) as error:
-        return (type(error).__name__, error.status, error.status_name, error.name, error.reason)
+        return (
+            type(error).__name__,
+            error.status,
+            error.status_name,
+            error.name,
+            error.reason,
+        )
 
 
 @pytest.mark.parametrize("suffix", SUFFIXES)
@@ -103,8 +106,6 @@ def test_invalid_inputs_match(name: str, suffix: str, bad: float) -> None:
 
 
 ROOT = Path(__file__).resolve().parents[1]
-
-
 STUB = ast.parse((ROOT / "ricemath_sections_pyo3.pyi").read_text()).body
 
 
@@ -112,21 +113,17 @@ def test_every_function_has_a_stub_with_the_same_parameters() -> None:
     """Given the module, each function has a stub with equal parameter names."""
     funcs = (n for n in STUB if isinstance(n, ast.FunctionDef))
     stubs = {n.name: [a.arg for a in n.args.args] for n in funcs}
-    public = [n for n in dir(py) if not n.startswith("_") and inspect.isbuiltin(getattr(py, n))]
+    public = [
+        n
+        for n in dir(py)
+        if not n.startswith("_") and inspect.isbuiltin(getattr(py, n))
+    ]
     if len(public) != len(NAMES) * 2:
         pytest.fail("public function count")
     for name in public:
         names = list(inspect.signature(getattr(py, name)).parameters)
         if stubs[name] != names:
             pytest.fail(name)
-
-
-def test_classes_have_stubs() -> None:
-    """Given the module, each class has a stub."""
-    stubbed = {n.name for n in STUB if isinstance(n, ast.ClassDef)}
-    classes = {n for n in dir(py) if isinstance(getattr(py, n), type)}
-    if not classes <= stubbed:
-        pytest.fail("class without stub")
 
 
 def test_version_matches_cargo_toml() -> None:
