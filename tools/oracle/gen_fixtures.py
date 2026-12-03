@@ -1435,8 +1435,10 @@ def main():
         (fix / name).write_bytes(data)
         manifest.append(f"{hashlib.sha256(data).hexdigest()}  {rows}  tests/fixtures/{name}")
         print(f"{name}: {rows} rows")
-    for src in ("tools/oracle/formulas.py", "tools/oracle/gen_fixtures.py"):
-        manifest.append(f"{hashlib.sha256((root / src).read_bytes()).hexdigest()}  0  {src}")
+    manifest.extend(
+        f"{hashlib.sha256((root / src).read_bytes()).hexdigest()}  0  {src}"
+        for src in ("tools/oracle/formulas.py", "tools/oracle/gen_fixtures.py")
+    )
     (fix / "MANIFEST").write_text("\n".join(manifest) + "\n", encoding="utf-8")
     print(summary)
 
