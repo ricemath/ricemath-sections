@@ -13,3 +13,4 @@ Gate stopped at Go staticcheck because its default cache is outside writable che
 Gate retry uses writable checkout-local caches; Python lint correction independently passes Ruff and shell syntax checks. No dependency installation or external file changes.
 Gate retry has passed host checks again and is finishing qemu tests before Go checks with writable caches.
 Gate retry reached Go build/vet with checkout-local caches; no failure so far. Retained Perl suite remains verified at 101 passing checks.
+Writable caches resolved Go staticcheck failure; staticcheck and golangci-lint report 0 issues. Gate is running Go race tests and benchmarks.
