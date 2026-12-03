@@ -208,11 +208,11 @@ unsafe fn run<T: Float>(
     out: *mut RmSectionsSection<T>,
     args: &[&str],
     f: impl FnOnce() -> Result<Section<T>, Error>,
-) -> i32 {
+) -> Result<(), Fault> {
     // SAFETY: caller guarantees the output requirements; run_array checks null before writing.
     unsafe {
         run_array(out, args, || {
-            f().map(|s| section_to_c(&s)).map_err(|e| core_error(&e))
+            f().map(|s| section_to_c(&s)).map_err(|e| fault_of(&e, args))
         })
     }
 }
@@ -227,10 +227,13 @@ macro_rules! shape {
         #[doc = concat!("Section properties from `", stringify!($shape), "::", stringify!($ctor), "`.")]
         /// # Safety
         /// A non-null `out` must be aligned and writable for one section, with no concurrent access.
+        /// `detail` is null or aligned and valid for one write, disjoint from all other arguments.
+        /// Use one detail struct per call in progress.
         #[unsafe(no_mangle)]
-        pub unsafe extern "C" fn $name($($arg: shape!(@type $kind, $t),)* out: *mut RmSectionsSection<$t>) -> i32 {
+        pub unsafe extern "C" fn $name($($arg: shape!(@type $kind, $t),)* out: *mut RmSectionsSection<$t>, detail: *mut RmSectionsErrorDetail) -> i32 {
             // SAFETY: the caller guarantees the output pointer requirements.
-            unsafe { run(out, &[$(stringify!($arg),)* "out"], || $shape:: $ctor($($arg),*)?.section()) }
+            let result = unsafe { run(out, &[$(stringify!($arg),)* "out"], || $shape:: $ctor($($arg),*)?.section()) };
+            finish(result, detail)
         }
     };
 }
@@ -334,12 +337,12 @@ unsafe fn array<'a, T>(
     ptr: *const T,
     count: usize,
     name: &'static str,
-) -> Result<&'a [T], (i32, &'static str)> {
+) -> Result<&'a [T], Fault> {
     if ptr.is_null() {
-        return Err((RM_SECTIONS_NULL_POINTER, name));
+        return Err(Fault { code: RM_SECTIONS_NULL_POINTER, field: name, reason: "the pointer is null", found: None });
     }
     if count > isize::MAX as usize / core::mem::size_of::<T>() {
-        return Err((RM_SECTIONS_INVALID_INPUT, name));
+        return Err(Fault { code: RM_SECTIONS_INVALID_INPUT, field: name, reason: "", found: None });
     }
     // SAFETY: caller guarantees alignment, initialized elements and lifetime; null and byte length were checked.
     Ok(unsafe { core::slice::from_raw_parts(ptr, count) })
@@ -348,29 +351,43 @@ unsafe fn pairs<'a, T>(
     xy: *const T,
     count: usize,
     name: &'static str,
-) -> Result<&'a [[T; 2]], (i32, &'static str)> {
+) -> Result<&'a [[T; 2]], Fault> {
     // SAFETY: caller provides count pairs; [T; 2] has the alignment of T. array checks null and total byte length.
     unsafe { array(xy.cast::<[T; 2]>(), count, name) }
 }
 unsafe fn run_array<C>(
     out: *mut C,
     args: &[&str],
-    f: impl FnOnce() -> Result<C, (i32, &'static str)>,
-) -> i32 {
+    f: impl FnOnce() -> Result<C, Fault>,
+) -> Result<(), Fault> {
     if out.is_null() {
-        return error_code(RM_SECTIONS_NULL_POINTER, "out", args);
+        return Err(Fault { code: error_code(RM_SECTIONS_NULL_POINTER, "out", args),
+            field: "out", reason: "the pointer is null", found: None });
     }
     match std::panic::catch_unwind(std::panic::AssertUnwindSafe(f)) {
         Ok(Ok(value)) => {
             // SAFETY: caller guarantees a valid aligned output disjoint from the input arrays.
-            unsafe {
-                out.write(value);
-            }
-            RM_SECTIONS_OK
+            unsafe { out.write(value); }
+            Ok(())
         }
-        Ok(Err((kind, name))) => error_code(kind, name, args),
-        Err(_) => RM_SECTIONS_PANIC,
+        Ok(Err(mut fault)) => {
+            if matches!(fault.code, RM_SECTIONS_INVALID_INPUT | RM_SECTIONS_NULL_POINTER) {
+                fault.code = error_code(fault.code, fault.field, args);
+            }
+            Err(fault)
+        }
+        Err(_) => Err(Fault { code: RM_SECTIONS_PANIC, field: "",
+            reason: "the library had an internal error", found: None }),
     }
+}
+// The export's caller guarantees a null or aligned, writable, disjoint detail pointer.
+fn finish(result: Result<(), Fault>, detail: *mut RmSectionsErrorDetail) -> i32 {
+    let fault = result.err().unwrap_or(Fault { code: 0, field: "", reason: "", found: None });
+    if !detail.is_null() {
+        // SAFETY: the C caller guarantees one exclusive, aligned write when non-null.
+        unsafe { detail.write(fault.detail()); }
+    }
+    fault.code
 }
 macro_rules! array_exports {
     ($t:ty, $polygon:ident, $plastic:ident, $composite:ident) => {
@@ -378,33 +395,36 @@ macro_rules! array_exports {
         /// # Safety
         /// Non-null `xy` points to that many aligned initialized values, readable for the call.
         /// Non-null `out` is aligned and writable for one section and does not overlap `xy`.
+        /// `detail` is null or aligned and valid for one write, disjoint from all other arguments.
+        /// Use one detail struct per call in progress.
         #[unsafe(no_mangle)]
         pub unsafe extern "C" fn $polygon(
             xy: *const $t,
             count: usize,
-            out: *mut RmSectionsSection<$t>,
-        ) -> i32 {
+            out: *mut RmSectionsSection<$t>, detail: *mut RmSectionsErrorDetail) -> i32 {
             // SAFETY: caller guarantees the arrays and output; helpers check nulls and lengths before reads.
-            unsafe {
+            let result = unsafe {
                 run_array(out, &["xy", "count", "out"], || {
                     polygon::polygon(pairs(xy, count, "xy")?)
                         .map(|s| section_to_c(&s))
-                        .map_err(|e| core_error(&e))
+                        .map_err(|e| fault_of(&e, &["xy", "count", "out"]))
                 })
-            }
+            };
+            finish(result, detail)
         }
         /// Plastic properties from `count` coordinate pairs (`2 * count` values).
         /// # Safety
         /// Non-null `xy` points to that many aligned initialized values, readable for the call.
         /// Non-null `out` is aligned and writable for one plastic result and does not overlap `xy`.
+        /// `detail` is null or aligned and valid for one write, disjoint from all other arguments.
+        /// Use one detail struct per call in progress.
         #[unsafe(no_mangle)]
         pub unsafe extern "C" fn $plastic(
             xy: *const $t,
             count: usize,
-            out: *mut RmSectionsPlastic<$t>,
-        ) -> i32 {
+            out: *mut RmSectionsPlastic<$t>, detail: *mut RmSectionsErrorDetail) -> i32 {
             // SAFETY: caller guarantees the arrays and output; helpers check nulls and lengths before reads.
-            unsafe {
+            let result = unsafe {
                 run_array(out, &["xy", "count", "out"], || {
                     plastic::polygon_plastic(pairs(xy, count, "xy")?)
                         .map(|p| RmSectionsPlastic {
@@ -413,34 +433,37 @@ macro_rules! array_exports {
                             x_pna: p.x_pna,
                             y_pna: p.y_pna,
                         })
-                        .map_err(|e| core_error(&e))
+                        .map_err(|e| fault_of(&e, &["xy", "count", "out"]))
                 })
-            }
+            };
+            finish(result, detail)
         }
         /// Composite properties from `count` part records, accumulated in order.
         /// # Safety
         /// Non-null `parts` points to `count` aligned initialized part records, readable for the call.
         /// Non-null `out` is aligned and writable for one section and does not overlap `parts`.
+        /// `detail` is null or aligned and valid for one write, disjoint from all other arguments.
+        /// Use one detail struct per call in progress.
         #[unsafe(no_mangle)]
         pub unsafe extern "C" fn $composite(
             parts: *const RmSectionsPart<$t>,
             count: usize,
-            out: *mut RmSectionsSection<$t>,
-        ) -> i32 {
+            out: *mut RmSectionsSection<$t>, detail: *mut RmSectionsErrorDetail) -> i32 {
             // SAFETY: caller guarantees the arrays and output; helpers check nulls and lengths before reads.
-            unsafe {
+            let result = unsafe {
                 run_array(out, &["parts", "count", "out"], || {
                     let mut c = Composite::new();
                     for p in array(parts, count, "parts")? {
-                        let s = shape_section(p.shape, &p.params).map_err(|e| core_error(&e))?;
+                        let s = shape_section(p.shape, &p.params).map_err(|e| fault_of(&e, &["parts", "count", "out"]))?;
                         c.add(&s, p.dx, p.dy, p.angle, p.weight)
-                            .map_err(|e| core_error(&e))?;
+                            .map_err(|e| fault_of(&e, &["parts", "count", "out"]))?;
                     }
                     c.section()
                         .map(|s| section_to_c(&s))
-                        .map_err(|e| core_error(&e))
+                        .map_err(|e| fault_of(&e, &["parts", "count", "out"]))
                 })
-            }
+            };
+            finish(result, detail)
         }
     };
 }
@@ -501,10 +524,13 @@ macro_rules! torsion_scalar {
         #[doc = concat!("Torsion constant from `torsion::", stringify!($core), "`.")]
         /// # Safety
         /// A non-null `out` must be aligned and writable for one value, with no concurrent access.
+        /// `detail` is null or aligned and valid for one write, disjoint from all other arguments.
+        /// Use one detail struct per call in progress.
         #[unsafe(no_mangle)]
-        pub unsafe extern "C" fn $name($($arg: $t,)* out: *mut $t) -> i32 {
+        pub unsafe extern "C" fn $name($($arg: $t,)* out: *mut $t, detail: *mut RmSectionsErrorDetail) -> i32 {
             // SAFETY: the caller guarantees the output pointer requirements.
-            unsafe { run_array(out, &[$(stringify!($arg),)* "out"], || torsion::$core($($arg),*).map_err(|e| core_error(&e))) }
+            let result = unsafe { run_array(out, &[$(stringify!($arg),)* "out"], || torsion::$core($($arg),*).map_err(|e| fault_of(&e, &[$(stringify!($arg),)* "out"]))) };
+            finish(result, detail)
         }
     };
 }
@@ -522,38 +548,43 @@ macro_rules! torsion_segments {
         /// # Safety
         /// Non-null `segments` points to that many aligned initialized values, readable for the call.
         /// A non-null `out` is aligned and writable for one value and does not overlap `segments`.
+        /// `detail` is null or aligned and valid for one write, disjoint from all other arguments.
+        /// Use one detail struct per call in progress.
         #[unsafe(no_mangle)]
         pub unsafe extern "C" fn $closed(
             enclosed_area: $t,
             segments: *const $t,
             count: usize,
-            out: *mut $t,
-        ) -> i32 {
+            out: *mut $t, detail: *mut RmSectionsErrorDetail) -> i32 {
             // SAFETY: caller guarantees the arrays and output; pairs checks null and length before reads.
-            unsafe {
+            let result = unsafe {
                 run_array(out, &["enclosed_area", "segments", "count", "out"], || {
                     torsion::torsion_thin_wall_closed(
                         enclosed_area,
                         pairs(segments, count, "segments")?,
                     )
-                    .map_err(|e| core_error(&e))
+                    .map_err(|e| fault_of(&e, &["enclosed_area", "segments", "count", "out"]))
                 })
-            }
+            };
+            finish(result, detail)
         }
         /// Torsion constant from `torsion::torsion_thin_wall_open_approx`.
         /// `segments` holds `count` pairs `length, thickness` (`2 * count` values).
         /// # Safety
         /// Non-null `segments` points to that many aligned initialized values, readable for the call.
         /// A non-null `out` is aligned and writable for one value and does not overlap `segments`.
+        /// `detail` is null or aligned and valid for one write, disjoint from all other arguments.
+        /// Use one detail struct per call in progress.
         #[unsafe(no_mangle)]
-        pub unsafe extern "C" fn $open(segments: *const $t, count: usize, out: *mut $t) -> i32 {
+        pub unsafe extern "C" fn $open(segments: *const $t, count: usize, out: *mut $t, detail: *mut RmSectionsErrorDetail) -> i32 {
             // SAFETY: caller guarantees the arrays and output; pairs checks null and length before reads.
-            unsafe {
+            let result = unsafe {
                 run_array(out, &["segments", "count", "out"], || {
                     torsion::torsion_thin_wall_open_approx(pairs(segments, count, "segments")?)
-                        .map_err(|e| core_error(&e))
+                        .map_err(|e| fault_of(&e, &["segments", "count", "out"]))
                 })
-            }
+            };
+            finish(result, detail)
         }
     };
 }
@@ -572,6 +603,8 @@ macro_rules! transform_exports {
         /// Second moments from `transform::shift`.
         /// # Safety
         /// A non-null `out` must be aligned and writable for one moments record, with no concurrent access.
+        /// `detail` is null or aligned and valid for one write, disjoint from all other arguments.
+        /// Use one detail struct per call in progress.
         #[unsafe(no_mangle)]
         pub unsafe extern "C" fn $shift(
             ixx: $t,
@@ -580,10 +613,9 @@ macro_rules! transform_exports {
             area: $t,
             dx: $t,
             dy: $t,
-            out: *mut RmSectionsMoments<$t>,
-        ) -> i32 {
+            out: *mut RmSectionsMoments<$t>, detail: *mut RmSectionsErrorDetail) -> i32 {
             // SAFETY: the caller guarantees the output pointer requirements.
-            unsafe {
+            let result = unsafe {
                 run_array(
                     out,
                     &["ixx", "iyy", "ixy", "area", "dx", "dy", "out"],
@@ -596,41 +628,45 @@ macro_rules! transform_exports {
                         )))
                     },
                 )
-            }
+            };
+            finish(result, detail)
         }
         /// Second moments from `transform::rotate`.
         /// # Safety
         /// A non-null `out` must be aligned and writable for one moments record, with no concurrent access.
+        /// `detail` is null or aligned and valid for one write, disjoint from all other arguments.
+        /// Use one detail struct per call in progress.
         #[unsafe(no_mangle)]
         pub unsafe extern "C" fn $rotate(
             ixx: $t,
             iyy: $t,
             ixy: $t,
             angle: $t,
-            out: *mut RmSectionsMoments<$t>,
-        ) -> i32 {
+            out: *mut RmSectionsMoments<$t>, detail: *mut RmSectionsErrorDetail) -> i32 {
             // SAFETY: the caller guarantees the output pointer requirements.
-            unsafe {
+            let result = unsafe {
                 run_array(out, &["ixx", "iyy", "ixy", "angle", "out"], || {
                     Ok(moments_to_c(transform::rotate(
                         Moments { ixx, iyy, ixy },
                         angle,
                     )))
                 })
-            }
+            };
+            finish(result, detail)
         }
         /// Principal moments from `transform::principal`.
         /// # Safety
         /// A non-null `out` must be aligned and writable for one principal record, with no concurrent access.
+        /// `detail` is null or aligned and valid for one write, disjoint from all other arguments.
+        /// Use one detail struct per call in progress.
         #[unsafe(no_mangle)]
         pub unsafe extern "C" fn $principal(
             ixx: $t,
             iyy: $t,
             ixy: $t,
-            out: *mut RmSectionsPrincipal<$t>,
-        ) -> i32 {
+            out: *mut RmSectionsPrincipal<$t>, detail: *mut RmSectionsErrorDetail) -> i32 {
             // SAFETY: the caller guarantees the output pointer requirements.
-            unsafe {
+            let result = unsafe {
                 run_array(out, &["ixx", "iyy", "ixy", "out"], || {
                     Ok(principal_to_c(transform::principal(Moments {
                         ixx,
@@ -638,7 +674,8 @@ macro_rules! transform_exports {
                         ixy,
                     })))
                 })
-            }
+            };
+            finish(result, detail)
         }
     };
 }

@@ -8,7 +8,7 @@ from dataclasses import dataclass
 from inspect import Parameter, Signature
 
 from ._errors import check
-from ._native import FIELDS, LIB, STRUCTS
+from ._native import ERROR_DETAIL, FIELDS, LIB, STRUCTS
 
 
 @dataclass(frozen=True)
@@ -71,9 +71,11 @@ def constructor(name: str, parameters: str, suffix: str) -> Callable[..., Sectio
     def shape(*args: float, **kwargs: float) -> Section:
         bound = signature.bind(*args, **kwargs)
         output = STRUCTS["section" + suffix]()
+        detail = ERROR_DETAIL()
         check(
-            getattr(LIB, "rm_sections_" + name + suffix)(*bound.args, ct.byref(output)),
+            getattr(LIB, "rm_sections_" + name + suffix)(*bound.args, ct.byref(output), ct.byref(detail)),
             [*parameters.split(), "out"],
+            detail,
         )
         values = [getattr(output, field) for field in FIELDS]
         return Section(*(None if math.isnan(value) else value for value in values))
