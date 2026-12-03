@@ -17,3 +17,4 @@ All fixture replays and 18 normal property tests passed; gate found the validati
 Full gate retry in progress after synchronizing the validation page; no executable numerical code, fixtures, or generator files changed.
 Workspace tests, every fixture replay, 106 rustdoc tests including the cancellation example, and validation report comparison passed; gate continues with no_std and platform checks.
 No_std tests, warnings-as-errors rustdoc, microcontroller build, scalar batch tests, and aarch64 checks passed; aarch64 tests are running under QEMU.
+Aarch64 QEMU tests passed, C smoke passed 1592 checks, and WebAssembly replay matched 1332 fixture rows bit-for-bit; gate continues through language bindings.
