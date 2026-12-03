@@ -1,5 +1,4 @@
 package Math::RiceMath::Sections::FFI;
-
 use 5.020;
 use strict;
 use warnings;
@@ -91,7 +90,6 @@ sub kind_name {
 
 sub detail_class { return $PKG . 'Detail' }
 1;
-
 __END__
 
 =head1 NAME
