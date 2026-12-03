@@ -30,64 +30,7 @@ func pairs[T sections.Float](p []T) [][2]T {
 }
 
 func pure[T sections.Float](item string, p []T) (any, error) {
-	switch item {
-	case "rectangle":
-		return shape(sections.NewRectangle(p[0], p[1]))
-	case "circle":
-		return shape(sections.NewCircle(p[0]))
-	case "hollow_circle":
-		return shape(sections.NewHollowCircle(p[0], p[1]))
-	case "hollow_rectangle":
-		return shape(sections.NewHollowRectangle(p[0], p[1], p[2]))
-	case "ellipse":
-		return shape(sections.NewEllipse(p[0], p[1]))
-	case "hollow_ellipse":
-		return shape(sections.NewHollowEllipse(p[0], p[1], p[2], p[3]))
-	case "triangle":
-		return shape(sections.NewTriangle(p[0], p[1], p[2]))
-	case "trapezoid":
-		return shape(sections.NewTrapezoid(p[0], p[1], p[2]))
-	case "regular_polygon":
-		return shape(sections.NewRegularPolygon(uint32(p[0]), p[1]))
-	case "circular_sector":
-		return shape(sections.NewCircularSector(p[0], p[1]))
-	case "circular_segment":
-		return shape(sections.NewCircularSegment(p[0], p[1]))
-	case "semicircle":
-		return shape(sections.NewSemicircle(p[0]))
-	case "i_shape":
-		return shape(sections.NewIShape(p[0], p[1], p[2], p[3], p[4], p[5]))
-	case "i_shape_symmetric":
-		return shape(sections.NewIShapeSymmetric(p[0], p[1], p[2], p[3]))
-	case "channel":
-		return shape(sections.NewChannel(p[0], p[1], p[2], p[3]))
-	case "tee":
-		return shape(sections.NewTee(p[0], p[1], p[2], p[3]))
-	case "angle":
-		return shape(sections.NewAngle(p[0], p[1], p[2]))
-	case "angle_equal":
-		return shape(sections.NewAngleEqual(p[0], p[1]))
-	case "z_shape":
-		return shape(sections.NewZShape(p[0], p[1], p[2], p[3]))
-	case "torsion_circle":
-		return sections.TorsionCircle(p[0])
-	case "torsion_hollow_circle":
-		return sections.TorsionHollowCircle(p[0], p[1])
-	case "torsion_ellipse":
-		return sections.TorsionEllipse(p[0], p[1])
-	case "torsion_equilateral_triangle":
-		return sections.TorsionEquilateralTriangle(p[0])
-	case "torsion_rectangle":
-		return sections.TorsionRectangle(p[0], p[1])
-	case "torsion_thin_wall_closed":
-		return sections.TorsionThinWallClosed(p[0], pairs(p[1:]))
-	case "torsion_thin_wall_open_approx":
-		return sections.TorsionThinWallOpenApprox(pairs(p))
-	case "polygon":
-		return sections.Polygon(pairs(p))
-	case "polygon_plastic":
-		return sections.PolygonPlastic(pairs(p))
-	case "composite":
+	if item == "composite" {
 		c := sections.NewComposite[T]()
 		for i := 0; i+6 <= len(p); i += 6 {
 			s, e := shape(sections.NewRectangle(p[i], p[i+1]))
@@ -100,7 +43,48 @@ func pure[T sections.Float](item string, p []T) (any, error) {
 		}
 		return c.Section()
 	}
-	panic(item)
+	functions := map[string]any{
+		"rectangle":                     sections.NewRectangle[T],
+		"circle":                        sections.NewCircle[T],
+		"hollow_circle":                 sections.NewHollowCircle[T],
+		"hollow_rectangle":              sections.NewHollowRectangle[T],
+		"ellipse":                       sections.NewEllipse[T],
+		"hollow_ellipse":                sections.NewHollowEllipse[T],
+		"triangle":                      sections.NewTriangle[T],
+		"trapezoid":                     sections.NewTrapezoid[T],
+		"regular_polygon":               sections.NewRegularPolygon[T],
+		"circular_sector":               sections.NewCircularSector[T],
+		"circular_segment":              sections.NewCircularSegment[T],
+		"semicircle":                    sections.NewSemicircle[T],
+		"i_shape":                       sections.NewIShape[T],
+		"i_shape_symmetric":             sections.NewIShapeSymmetric[T],
+		"channel":                       sections.NewChannel[T],
+		"tee":                           sections.NewTee[T],
+		"angle":                         sections.NewAngle[T],
+		"angle_equal":                   sections.NewAngleEqual[T],
+		"z_shape":                       sections.NewZShape[T],
+		"polygon":                       sections.Polygon[T],
+		"polygon_plastic":               sections.PolygonPlastic[T],
+		"torsion_circle":                sections.TorsionCircle[T],
+		"torsion_hollow_circle":         sections.TorsionHollowCircle[T],
+		"torsion_ellipse":               sections.TorsionEllipse[T],
+		"torsion_equilateral_triangle":  sections.TorsionEquilateralTriangle[T],
+		"torsion_rectangle":             sections.TorsionRectangle[T],
+		"torsion_thin_wall_closed":      sections.TorsionThinWallClosed[T],
+		"torsion_thin_wall_open_approx": sections.TorsionThinWallOpenApprox[T],
+	}
+	q := make([]float64, len(p))
+	for i, x := range p {
+		q[i] = float64(x)
+	}
+	v, e := invoke(item, functions[item], q)
+	if e != nil {
+		return v, e
+	}
+	if s, ok := v.(sections.Shape[T]); ok {
+		return s.Section()
+	}
+	return v, nil
 }
 
 // native uses the public wrappers so agreement also checks argument forwarding.
@@ -140,7 +124,11 @@ func native(item string, p []float64, single bool) (any, error) {
 		"torsion_thin_wall_closed": TorsionThinWallClosed, "torsion_thin_wall_closedF32": TorsionThinWallClosedF32,
 		"torsion_thin_wall_open_approx": TorsionThinWallOpenApprox, "torsion_thin_wall_open_approxF32": TorsionThinWallOpenApproxF32,
 	}
-	f := reflect.ValueOf(functions[item+suffix])
+	return invoke(item, functions[item+suffix], p)
+}
+
+func invoke(item string, function any, p []float64) (any, error) {
+	f := reflect.ValueOf(function)
 	args := make([]reflect.Value, f.Type().NumIn())
 	for i := range args {
 		typ := f.Type().In(i)
@@ -284,16 +272,13 @@ func compare(t *testing.T, row []string, a, b any, eps float64, base string) boo
 		if math.Float64bits(x[i]) != math.Float64bits(y[i]) {
 			same = false
 		}
-		if row[5+i] == "-" {
-			continue
-		}
 		if base == "sections" && i >= 22 {
 			name := []string{"HasZpx", "HasZpy"}[i-22]
 			if reflect.ValueOf(a).FieldByName(name).Bool() != reflect.ValueOf(b).FieldByName(name).Bool() {
 				t.Errorf("%s: %s differs", row[1], name)
 			}
 		}
-		if row[5+i] == "*" {
+		if row[5+i] == "-" || row[5+i] == "*" {
 			continue
 		}
 		scale, diff := math.Abs(oracle[i]), math.Abs(x[i]-y[i])
