@@ -22,3 +22,4 @@ Gate stopped at staticcheck because its default cache is read-only in this sandb
 Running the unchanged full gate with a writable XDG cache; prior failures were a transient index-lock copy and a sandbox cache path, while all numerical tests passed.
 The cache-adjusted gate passed all numerical and platform checks again and reached Go staticcheck; awaiting the binding checks without changing product code.
 Go staticcheck and golangci-lint reported zero issues; race tests and single-iteration benchmarks passed, and cross builds are running.
+COMPLETE: unchanged tools/gate.sh exited 0 with GATE GREEN using XDG_CACHE_HOME=/tmp/sections-fuzz-gate-cache; both reported seeds passed 200000-case checks, exact regressions pass, original constants restored, and executable transform code remains bit-identical.
