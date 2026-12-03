@@ -102,7 +102,7 @@ for my $suffix ( q{}, '_f32' ) {
 open my $pod, '<', abs_path("$Bin/../lib/Math/RiceMath/Sections.pm");
 my $text = do { local $/ = undef; <$pod> };
 close $pod;
-is( scalar @EXPORT_OK, 24, 'twelve functions and their f32 twins are exported' );
+is( scalar @EXPORT_OK, 64, '32 functions and their f32 twins are exported' );
 for my $name (@EXPORT_OK) {
     ( my $base = $name ) =~ s/ _f32 \z //xms;
     like( $text, qr/^=head2 [^\n]*\b\Q$base\E\b/xms, "POD for $name" );
