@@ -114,18 +114,11 @@ __END__
 
 Math::RiceMath::Sections - Geometric properties of plane cross sections
 
-=head1 SYNOPSIS
-
-    use Math::RiceMath::Sections qw(torsion_circle polygon);
-    my $j       = torsion_circle(2.0);
-    my $section = polygon( [ [ 0, 0 ], [ 1, 0 ], [ 1, 1 ], [ 0, 1 ] ] );
-
 =head1 DESCRIPTION
 
 A Perl binding to the RiceMath Sections C library using FFI::Platypus. Each function has
 an C<_f32> twin that uses the C<float> form. A result struct is a hash ref. The library
-computes geometry only: no units, material data, shape database or design code checks.
-A C<vertices> argument is an array ref of C<[x, y]> pairs, a C<segments> argument is an
+computes geometry only. A C<vertices> argument is an array ref of C<[x, y]> pairs, a C<segments> argument is an
 array ref of C<[length, thickness]> pairs, and an C<m> argument is a hash ref with the
 keys C<ixx>, C<iyy> and C<ixy>.
 

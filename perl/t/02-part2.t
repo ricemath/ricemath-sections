@@ -63,16 +63,17 @@ ok( @case >= 2, 'the results file holds cases' );
 
 # transform: exact values, both widths. These functions check no input, so no error case.
 my %M = ( a => { ixx => 1, iyy => 2, ixy => 0 }, b => { ixx => 3, iyy => 1, ixy => 0 } );
+my $c = { ixx => 5, iyy => 3, ixy => 1 };
+my @CASE = (
+    [ shift     => [ $M{a}, 3, 1, 2 ],             { ixx => 13, iyy => 5, ixy => 6 } ],
+    [ shift     => [ { ixx => 2, iyy => 2, ixy => 1 }, 2, 0, 1 ], { ixx => 4, iyy => 2, ixy => 1 } ],
+    [ rotate    => [ $M{b}, 0 ],                   $M{b} ],
+    [ rotate    => [ $c, 0 ],                      $c ],
+    [ principal => [ $M{b} ],                      { i1 => 3, i2 => 1, theta => 0 } ],
+    [ principal => [ { ixx => 7, iyy => 5, ixy => 0 } ], { i1 => 7, i2 => 5, theta => 0 } ],
+);
 for my $f ( q{}, '_f32' ) {
-    is( $S->can("shift$f")->( $M{a}, 3, 1, 2 ), { ixx => 13, iyy => 5, ixy => 6 }, "shift$f" );
-    is( $S->can("shift$f")->( { ixx => 2, iyy => 2, ixy => 1 }, 2, 0, 1 ),
-        { ixx => 4, iyy => 2, ixy => 1 }, "shift$f, second input" );
-    is( $S->can("rotate$f")->( $M{b}, 0 ), $M{b}, "rotate$f by zero" );
-    is( $S->can("rotate$f")->( { ixx => 5, iyy => 3, ixy => 1 }, 0 ),
-        { ixx => 5, iyy => 3, ixy => 1 }, "rotate$f by zero, second input" );
-    is( $S->can("principal$f")->( $M{b} ), { i1 => 3, i2 => 1, theta => 0 }, "principal$f" );
-    is( $S->can("principal$f")->( { ixx => 7, iyy => 5, ixy => 0 } ),
-        { i1 => 7, i2 => 5, theta => 0 }, "principal$f, second input" );
+    is( $S->can( $_->[0] . $f )->( @{ $_->[1] } ), $_->[2], "$_->[0]$f exact" ) for @CASE;
 }
 
 # Errors: the fields of the C detail.
