@@ -970,23 +970,23 @@ mod tests {
                 $(let expected = section_to_c(&$shape::<$t>::$ctor($($arg),*).unwrap().section().unwrap());
                 let mut out = section_to_c(&Rectangle::<$t>::new(1.0, 1.0).unwrap().section().unwrap());
                 // SAFETY: out is a valid writable section.
-                assert_eq!(unsafe { $func($($arg,)* &mut out) }, 0);
+                assert_eq!(unsafe { $func($($arg,)* &mut out, core::ptr::null_mut()) }, 0);
                 bits!(out, expected; area, cx, cy, ixx, iyy, ixy, polar, i1, i2, theta, rx, ry, r1, r2, c_left, c_right, c_bottom, c_top, zx_bottom, zx_top, zy_left, zy_right, zpx, zpy);)*
                 let marker = section_to_c(&Rectangle::<$t>::new(1.0, 1.0).unwrap().section().unwrap());
                 let mut out = marker;
                 // SAFETY: out is a valid writable section.
-                assert_eq!(unsafe { $rectangle(0.0, 6.0, &mut out) }, 257);
+                assert_eq!(unsafe { $rectangle(0.0, 6.0, &mut out, core::ptr::null_mut()) }, 257);
                 assert_eq!(out, marker);
                 // SAFETY: out is a valid writable section.
-                assert_eq!(unsafe { $rectangle(4.0, 0.0, &mut out) }, 513);
+                assert_eq!(unsafe { $rectangle(4.0, 0.0, &mut out, core::ptr::null_mut()) }, 513);
                 assert_eq!(out, marker);
                 // SAFETY: out is a valid writable section.
-                assert_eq!(unsafe { $polygon(2, 1.0, &mut out) }, 257);
+                assert_eq!(unsafe { $polygon(2, 1.0, &mut out, core::ptr::null_mut()) }, 257);
                 assert_eq!(out, marker);
                 // SAFETY: null is explicitly accepted and checked before use.
-                assert_eq!(unsafe { $rectangle(0.0, 6.0, core::ptr::null_mut()) }, 773);
+                assert_eq!(unsafe { $rectangle(0.0, 6.0, core::ptr::null_mut(), core::ptr::null_mut()) }, 773);
                 // SAFETY: out is a valid writable section.
-                assert_eq!(unsafe { $polygon(6, 1.0, &mut out) }, 0);
+                assert_eq!(unsafe { $polygon(6, 1.0, &mut out, core::ptr::null_mut()) }, 0);
                 assert!(out.zpx.is_nan() && out.zpy.is_nan());
             }
         };
@@ -1026,7 +1026,7 @@ mod tests {
         let marker = out;
         // SAFETY: out is a valid writable section.
         assert_eq!(
-            unsafe { rm_sections_regular_polygon(6, 1e-80, &mut out) },
+            unsafe { rm_sections_regular_polygon(6, 1e-80, &mut out, core::ptr::null_mut()) },
             4
         );
         assert_eq!(out, marker);
@@ -1105,10 +1105,10 @@ mod tests {
                 let part = RmSectionsPart { shape: 0, params: [4.0, 6.0, 0.0, 0.0, 0.0, 0.0], dx: 0.0, dy: 0.0, angle: 0.0, weight: 1.0 };
                 // SAFETY: arrays and outputs are valid, aligned and disjoint; rejected counts and nulls are checked before reads.
                 unsafe {
-                    assert_eq!($polygon(vertices.as_ptr().cast(), 4, &mut out), 0);
+                    assert_eq!($polygon(vertices.as_ptr().cast(), 4, &mut out, core::ptr::null_mut()), 0);
                     bits!(out, expected; area, cx, cy, ixx, iyy, ixy, polar, i1, i2, theta, rx, ry, r1, r2, c_left, c_right, c_bottom, c_top, zx_bottom, zx_top, zy_left, zy_right, zpx, zpy);
                     assert!(out.zpx.is_nan() && out.zpy.is_nan());
-                    assert_eq!($plastic(vertices.as_ptr().cast(), 4, &mut plastic), 0);
+                    assert_eq!($plastic(vertices.as_ptr().cast(), 4, &mut plastic, core::ptr::null_mut()), 0);
                     let expected = plastic::polygon_plastic(&vertices).unwrap();
                     bits!(plastic, expected; zpx, zpy, x_pna, y_pna);
                     let outer = RmSectionsPart { params: [2.0, 1.0, 0.0, 0.0, 0.0, 0.0], dx: 4.0, ..part };
@@ -1120,7 +1120,7 @@ mod tests {
                                 else { Circle::new(p.params[0]).unwrap().section().unwrap() };
                             core.add(&s, p.dx, p.dy, p.angle, p.weight).unwrap();
                         }
-                        assert_eq!($composite(parts.as_ptr(), parts.len(), &mut out), 0);
+                        assert_eq!($composite(parts.as_ptr(), parts.len(), &mut out, core::ptr::null_mut()), 0);
                         let expected = section_to_c(&core.section().unwrap());
                         bits!(out, expected; area, cx, cy, ixx, iyy, ixy, polar, i1, i2, theta, rx, ry, r1, r2, c_left, c_right, c_bottom, c_top, zx_bottom, zx_top, zy_left, zy_right, zpx, zpy);
                     }
@@ -1130,33 +1130,33 @@ mod tests {
                         ([[0.0, 0.0], [1.0, 1.0], [2.0, 2.0], [3.0, 3.0]], 3, 3, ""),
                         ([[<$t>::NAN, 0.0]; 4], 4, 257, "vertices"),
                     ] {
-                        assert_eq!($polygon(v.as_ptr().cast(), n, &mut out), code);
+                        assert_eq!($polygon(v.as_ptr().cast(), n, &mut out, core::ptr::null_mut()), code);
                         assert_eq!(out, marker);
-                        assert_eq!($plastic(v.as_ptr().cast(), n, &mut plastic), code);
+                        assert_eq!($plastic(v.as_ptr().cast(), n, &mut plastic, core::ptr::null_mut()), code);
                     }
-                    assert_eq!($composite(&part, 0, &mut out), 3);
+                    assert_eq!($composite(&part, 0, &mut out, core::ptr::null_mut()), 3);
                     for (bad, _name) in [
                         (RmSectionsPart { shape: 99, ..part }, "shape"),
                         (RmSectionsPart { shape: 8, params: [2.5; 6], ..part }, "sides"),
                         (RmSectionsPart { weight: 0.0, ..part }, "weight"),
                     ] {
-                        assert_eq!($composite(&bad, 1, &mut out), 257);
+                        assert_eq!($composite(&bad, 1, &mut out, core::ptr::null_mut()), 257);
                         assert_eq!(out, marker);
                     }
                     for count in [0, usize::MAX] {
-                        assert_eq!($polygon(core::ptr::null(), count, &mut out), 261);
-                        assert_eq!($plastic(core::ptr::null(), count, &mut plastic), 261);
-                        assert_eq!($composite(core::ptr::null(), count, &mut out), 261);
+                        assert_eq!($polygon(core::ptr::null(), count, &mut out, core::ptr::null_mut()), 261);
+                        assert_eq!($plastic(core::ptr::null(), count, &mut plastic, core::ptr::null_mut()), 261);
+                        assert_eq!($composite(core::ptr::null(), count, &mut out, core::ptr::null_mut()), 261);
                     }
-                    assert_eq!($polygon(core::ptr::null(), usize::MAX, core::ptr::null_mut()), 773);
-                    assert_eq!($plastic(core::ptr::null(), usize::MAX, core::ptr::null_mut()), 773);
-                    assert_eq!($composite(core::ptr::null(), usize::MAX, core::ptr::null_mut()), 773);
-                    assert_eq!($polygon(vertices.as_ptr().cast(), usize::MAX, &mut out), 257);
-                    assert_eq!($plastic(vertices.as_ptr().cast(), usize::MAX, &mut plastic), 257);
-                    assert_eq!($composite(&part, usize::MAX, &mut out), 257);
+                    assert_eq!($polygon(core::ptr::null(), usize::MAX, core::ptr::null_mut(), core::ptr::null_mut()), 773);
+                    assert_eq!($plastic(core::ptr::null(), usize::MAX, core::ptr::null_mut(), core::ptr::null_mut()), 773);
+                    assert_eq!($composite(core::ptr::null(), usize::MAX, core::ptr::null_mut(), core::ptr::null_mut()), 773);
+                    assert_eq!($polygon(vertices.as_ptr().cast(), usize::MAX, &mut out, core::ptr::null_mut()), 257);
+                    assert_eq!($plastic(vertices.as_ptr().cast(), usize::MAX, &mut plastic, core::ptr::null_mut()), 257);
+                    assert_eq!($composite(&part, usize::MAX, &mut out, core::ptr::null_mut()), 257);
                     assert_eq!(out, marker);
                     plastic = plastic_marker;
-                    assert_eq!($plastic(vertices.as_ptr().cast(), 2, &mut plastic), 2);
+                    assert_eq!($plastic(vertices.as_ptr().cast(), 2, &mut plastic, core::ptr::null_mut()), 2);
                     assert_eq!(plastic, plastic_marker);
                 }
                 assert_eq!(size_of::<RmSectionsPlastic<$t>>(), 4 * size_of::<$t>());
@@ -1208,13 +1208,13 @@ mod tests {
                 // SAFETY: outputs are valid and writable, and disjoint from the segment arrays.
                 unsafe {
                     let expected = torsion::torsion_circle::<$t>(1.0).unwrap();
-                    assert_eq!($circle(1.0, &mut j), 0);
+                    assert_eq!($circle(1.0, &mut j, core::ptr::null_mut()), 0);
                     assert_eq!(j.to_bits(), expected.to_bits());
                     let expected = torsion::torsion_hollow_circle::<$t>(100.0, 5.0).unwrap();
-                    assert_eq!($hollow(100.0, 5.0, &mut j), 0);
+                    assert_eq!($hollow(100.0, 5.0, &mut j, core::ptr::null_mut()), 0);
                     assert_eq!(j.to_bits(), expected.to_bits());
                     let expected = torsion::torsion_ellipse::<$t>(4.0, 2.0).unwrap();
-                    assert_eq!($ellipse(4.0, 2.0, &mut j), 0);
+                    assert_eq!($ellipse(4.0, 2.0, &mut j, core::ptr::null_mut()), 0);
                     assert_eq!(j.to_bits(), expected.to_bits());
                     let expected = torsion::torsion_equilateral_triangle::<$t>(3.0).unwrap();
                     assert_eq!($tri(3.0, &mut j), 0);
@@ -1223,13 +1223,13 @@ mod tests {
                     assert_eq!($rect(4.0, 6.0, &mut j), 0);
                     assert_eq!(j.to_bits(), expected.to_bits());
                     let expected = torsion::torsion_thin_wall_closed(4.0, &one).unwrap();
-                    assert_eq!($closed(4.0, one.as_ptr().cast(), 1, &mut j), 0);
+                    assert_eq!($closed(4.0, one.as_ptr().cast(), 1, &mut j, core::ptr::null_mut()), 0);
                     assert_eq!(j.to_bits(), expected.to_bits());
                     let expected = torsion::torsion_thin_wall_closed(6.0, &four).unwrap();
-                    assert_eq!($closed(6.0, four.as_ptr().cast(), 4, &mut j), 0);
+                    assert_eq!($closed(6.0, four.as_ptr().cast(), 4, &mut j, core::ptr::null_mut()), 0);
                     assert_eq!(j.to_bits(), expected.to_bits());
                     let expected = torsion::torsion_thin_wall_open_approx(&open_segs).unwrap();
-                    assert_eq!($open(open_segs.as_ptr().cast(), 2, &mut j), 0);
+                    assert_eq!($open(open_segs.as_ptr().cast(), 2, &mut j, core::ptr::null_mut()), 0);
                     assert_eq!(j.to_bits(), expected.to_bits());
                     let shifted = transform::shift::<$t>(
                         Moments { ixx: 2.0 / 12.0, iyy: 8.0 / 12.0, ixy: 0.0 },
@@ -1237,18 +1237,18 @@ mod tests {
                         0.0,
                         3.0,
                     );
-                    assert_eq!($shift(2.0 / 12.0, 8.0 / 12.0, 0.0, 2.0, 0.0, 3.0, &mut moments), 0);
+                    assert_eq!($shift(2.0 / 12.0, 8.0 / 12.0, 0.0, 2.0, 0.0, 3.0, &mut moments, core::ptr::null_mut()), 0);
                     bits!(moments, shifted; ixx, iyy, ixy);
                     let turned = transform::rotate::<$t>(Moments { ixx: 4.0, iyy: 1.0, ixy: 0.5 }, 0.3);
-                    assert_eq!($rotate(4.0, 1.0, 0.5, 0.3, &mut moments), 0);
+                    assert_eq!($rotate(4.0, 1.0, 0.5, 0.3, &mut moments, core::ptr::null_mut()), 0);
                     bits!(moments, turned; ixx, iyy, ixy);
                     let princ = transform::principal::<$t>(Moments { ixx: 4.0, iyy: 1.0, ixy: 0.5 });
-                    assert_eq!($principal(4.0, 1.0, 0.5, &mut axes), 0);
+                    assert_eq!($principal(4.0, 1.0, 0.5, &mut axes, core::ptr::null_mut()), 0);
                     bits!(axes, princ; i1, i2, theta);
                 }
                 j = marker;
                 // SAFETY: j is a valid writable value.
-                assert_eq!(unsafe { $circle(0.0, &mut j) }, 257);
+                assert_eq!(unsafe { $circle(0.0, &mut j, core::ptr::null_mut()) }, 257);
                 assert_eq!(j.to_bits(), marker.to_bits());
                 if size_of::<$t>() == 8 {
                     let tiny: $t = 1e-80;
@@ -1272,28 +1272,28 @@ mod tests {
                 // SAFETY: null is checked before a read; dummy and bad are aligned; j and axes are writable.
                 unsafe {
                     for count in [0usize, 1] {
-                        assert_eq!($closed(4.0, core::ptr::null(), count, &mut j), 517);
+                        assert_eq!($closed(4.0, core::ptr::null(), count, &mut j, core::ptr::null_mut()), 517);
                         assert_eq!(j.to_bits(), marker.to_bits());
-                        assert_eq!($open(core::ptr::null(), count, &mut j), 261);
+                        assert_eq!($open(core::ptr::null(), count, &mut j, core::ptr::null_mut()), 261);
                         assert_eq!(j.to_bits(), marker.to_bits());
                     }
                     let e = torsion::torsion_thin_wall_closed::<$t>(4.0, &[]).unwrap_err();
-                    assert_eq!($closed(4.0, &dummy, 0, &mut j), test_code(&e, &["enclosed_area", "segments", "count", "out"]));
+                    assert_eq!($closed(4.0, &dummy, 0, &mut j, core::ptr::null_mut()), test_code(&e, &["enclosed_area", "segments", "count", "out"]));
                     assert_eq!(j.to_bits(), marker.to_bits());
                     let e = torsion::torsion_thin_wall_open_approx(&bad).unwrap_err();
-                    assert_eq!($open(bad.as_ptr().cast(), 1, &mut j), test_code(&e, &["segments", "count", "out"]));
+                    assert_eq!($open(bad.as_ptr().cast(), 1, &mut j, core::ptr::null_mut()), test_code(&e, &["segments", "count", "out"]));
                     assert_eq!(j.to_bits(), marker.to_bits());
-                    assert_eq!($circle(1.0, core::ptr::null_mut()), 517);
-                    assert_eq!($hollow(100.0, 5.0, core::ptr::null_mut()), 773);
-                    assert_eq!($ellipse(4.0, 2.0, core::ptr::null_mut()), 773);
+                    assert_eq!($circle(1.0, core::ptr::null_mut(), core::ptr::null_mut()), 517);
+                    assert_eq!($hollow(100.0, 5.0, core::ptr::null_mut(), core::ptr::null_mut()), 773);
+                    assert_eq!($ellipse(4.0, 2.0, core::ptr::null_mut(), core::ptr::null_mut()), 773);
                     assert_eq!($tri(3.0, core::ptr::null_mut()), 517);
                     assert_eq!($rect(4.0, 6.0, core::ptr::null_mut()), 773);
-                    assert_eq!($closed(4.0, core::ptr::null(), 1, core::ptr::null_mut()), 1029);
-                    assert_eq!($open(core::ptr::null(), 1, core::ptr::null_mut()), 773);
-                    assert_eq!($shift(2.0 / 12.0, 8.0 / 12.0, 0.0, 2.0, 0.0, 3.0, core::ptr::null_mut()), 1797);
-                    assert_eq!($rotate(4.0, 1.0, 0.5, 0.3, core::ptr::null_mut()), 1285);
-                    assert_eq!($principal(4.0, 1.0, 0.5, core::ptr::null_mut()), 1029);
-                    assert_eq!($principal(4.0, 1.0, 0.5, &mut axes), 0);
+                    assert_eq!($closed(4.0, core::ptr::null(), 1, core::ptr::null_mut(), core::ptr::null_mut()), 1029);
+                    assert_eq!($open(core::ptr::null(), 1, core::ptr::null_mut(), core::ptr::null_mut()), 773);
+                    assert_eq!($shift(2.0 / 12.0, 8.0 / 12.0, 0.0, 2.0, 0.0, 3.0, core::ptr::null_mut(), core::ptr::null_mut()), 1797);
+                    assert_eq!($rotate(4.0, 1.0, 0.5, 0.3, core::ptr::null_mut(), core::ptr::null_mut()), 1285);
+                    assert_eq!($principal(4.0, 1.0, 0.5, core::ptr::null_mut(), core::ptr::null_mut()), 1029);
+                    assert_eq!($principal(4.0, 1.0, 0.5, &mut axes, core::ptr::null_mut()), 0);
                 }
                 let princ = transform::principal::<$t>(Moments { ixx: 4.0, iyy: 1.0, ixy: 0.5 });
                 bits!(axes, princ; i1, i2, theta);
