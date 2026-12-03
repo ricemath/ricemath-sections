@@ -13,3 +13,5 @@ The complete PyO3 suite passes: 258 tests in 1.92 seconds. Ruff and format check
 Full gate stopped at Go staticcheck because its default cache is outside writable roots. I will rerun the unchanged gate with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE set to writable target directories for this process only.
 Gate rerun continues with writable process-local caches; all 258 focused PyO3 tests remain green.
 Gate rerun continues with writable process-local caches; all 258 focused PyO3 tests remain green.
+Gate rerun continues with writable process-local caches; all 258 focused PyO3 tests remain green.
+Go lint and race tests now pass with writable caches. Preserved the original BufferError when an unsupported empty buffer format cannot create aligned storage; added a Unicode-format empty-buffer regression case.

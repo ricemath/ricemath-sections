@@ -202,6 +202,7 @@ def test_empty_buffers_still_validate_format_and_writeability(suffix: str) -> No
         (memoryview(out).toreadonly(), status),
         (out, memoryview(status).toreadonly()),
         (array.array("f"), status),
+        (array.array("u"), status),
     ]:
         with pytest.raises(BufferError):
             rectangle(data, data, values, codes)
