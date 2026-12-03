@@ -15,16 +15,16 @@ use ricemath_sections::{
     transform::{Moments, rotate, shift},
 };
 
-const CASES: usize = 2000;
+const CASES: usize = 200000;
 const SEEDS: [u64; 8] = [
-    0x543a_9801,
-    0x2c57_b913,
-    0x7791_2345,
-    0xa129_78bf,
-    0x3129_cde1,
-    0x934f_1207,
-    0x7821_eacf,
-    0x6ac9_001f,
+    0xe3cce4eb51edf3c1,
+    0x6614606df125e8fb,
+    0xd0ccfc78ec7f156d,
+    0xc1489c8c0ba4a249,
+    0x67d0e4584720e46d,
+    0x25cad87108f42395,
+    0x733d6dab1797890f,
+    0x81277460899fb379,
 ];
 struct Rng(u64);
 impl Rng {
@@ -252,6 +252,11 @@ fn shift_round_trip<T: Float>() {
             let dx = T::from_f64(rng.uniform(-0.1, 0.1)) * s.rx;
             let dy = T::from_f64(rng.uniform(-0.1, 0.1)) * s.ry;
             let m = moments(s);
+            if name == "Triangle" && ((c.seed == 0xc1489c8c0ba4a249 && c.index == 87030) || (c.seed == 0x696518fd95ebd5f1 && c.index == 15875)) {
+                for (label, v) in [("ixx", m.ixx), ("iyy", m.iyy), ("ixy", m.ixy), ("area", s.area), ("dx", dx), ("dy", dy), ("rx", s.rx), ("ry", s.ry)] {
+                    eprintln!("{label}: {v} f64={:#018x} f32={:#010x}", v.to_f64().to_bits(), (v.to_f64() as f32).to_bits());
+                }
+            }
             let r = shift(m, s.area, dx, dy);
             // Negative area subtracts the parallel-axis terms at the same offsets.
             let back = shift(r, -s.area, dx, dy);
