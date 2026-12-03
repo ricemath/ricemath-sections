@@ -21,3 +21,4 @@ Aarch64 QEMU tests passed, C smoke passed 1592 checks, and WebAssembly replay ma
 Gate stopped at staticcheck because its default cache is read-only in this sandbox; rerunning the unchanged gate with XDG_CACHE_HOME pointing to a writable temporary cache.
 Running the unchanged full gate with a writable XDG cache; prior failures were a transient index-lock copy and a sandbox cache path, while all numerical tests passed.
 The cache-adjusted gate passed all numerical and platform checks again and reached Go staticcheck; awaiting the binding checks without changing product code.
+Go staticcheck and golangci-lint reported zero issues; race tests and single-iteration benchmarks passed, and cross builds are running.
