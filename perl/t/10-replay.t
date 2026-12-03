@@ -44,15 +44,18 @@ is( [ sort @Math::RiceMath::Sections::EXPORT_OK ],
 {
     my @row = @{ $rows->[0] };
     $row[4] = 1;
-    like( dies { Replay::replay( \@row ) }, qr/expected error/xms, 'detects status mismatch' );
+    like( dies { Replay::replay( \@row ) }, qr/expected\s+error/xms, 'detects status mismatch' );
     @row = @{ $rows->[0] };
     substr( $row[5], -1, 1 ) = substr( $row[5], -1, 1 ) eq '0' ? '1' : '0';
-    like( dies { Replay::replay( \@row ) }, qr/result bits differ/xms, 'detects bit mismatch' );
+    like( dies { Replay::replay( \@row ) }, qr/result\s+bits\s+differ/xms, 'detects bit mismatch' );
     my ($error) = grep { $_->[4] == 1 } @{$rows};
     @row = @{$error};
     $row[6] = 'incorrect_field';
-    like( dies { Replay::replay( \@row ) }, qr/detail field differs/xms,
-        'detects detail mismatch' );
+    like(
+        dies { Replay::replay( \@row ) },
+        qr/detail\s+field\s+differs/xms,
+        'detects detail mismatch'
+    );
 }
 
 # Given an unset variable, when this test runs, then it fails naming that variable.
