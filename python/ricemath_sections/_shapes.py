@@ -55,7 +55,20 @@ PARAMETERS = {
     "circular_sector": "radius half_angle",
     "circular_segment": "radius half_angle",
     "semicircle": "diameter",
+    "i_shape": "depth top_width top_thickness bottom_width bottom_thickness web_thickness",
+    "i_shape_symmetric": "depth flange_width flange_thickness web_thickness",
+    "channel": "depth flange_width flange_thickness web_thickness",
+    "tee": "depth flange_width flange_thickness web_thickness",
+    "z_shape": "depth flange_width flange_thickness web_thickness",
+    "angle": "leg_x leg_y thickness",
+    "angle_equal": "leg thickness",
 }
+
+
+def to_section(output: ct.Structure) -> Section:
+    """Convert a C section struct, mapping NaN plastic moduli to None."""
+    values = [getattr(output, field) for field in FIELDS]
+    return Section(*(None if math.isnan(value) else value for value in values))
 
 
 def constructor(name: str, parameters: str, suffix: str) -> Callable[..., Section]:
@@ -81,8 +94,7 @@ def constructor(name: str, parameters: str, suffix: str) -> Callable[..., Sectio
             [*parameters.split(), "out"],
             detail,
         )
-        values = [getattr(output, field) for field in FIELDS]
-        return Section(*(None if math.isnan(value) else value for value in values))
+        return to_section(output)
 
     shape.__name__ = name + suffix
     shape.__doc__ = f"Return {name} geometry; invalid inputs raise InvalidInputError."
