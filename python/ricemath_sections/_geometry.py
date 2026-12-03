@@ -11,9 +11,7 @@ from ._errors import check
 from ._native import ERROR_DETAIL, LIB, STRUCTS
 from ._shapes import Section, to_section
 
-SHAPES = """RECTANGLE CIRCLE HOLLOW_CIRCLE HOLLOW_RECTANGLE ELLIPSE HOLLOW_ELLIPSE TRIANGLE TRAPEZOID
-REGULAR_POLYGON CIRCULAR_SECTOR CIRCULAR_SEGMENT SEMICIRCLE I_SHAPE I_SHAPE_SYMMETRIC CHANNEL TEE
-ANGLE ANGLE_EQUAL Z_SHAPE""".split()
+SHAPES = ["RECTANGLE", "CIRCLE", "HOLLOW_CIRCLE", "HOLLOW_RECTANGLE", "ELLIPSE", "HOLLOW_ELLIPSE", "TRIANGLE", "TRAPEZOID", "REGULAR_POLYGON", "CIRCULAR_SECTOR", "CIRCULAR_SEGMENT", "SEMICIRCLE", "I_SHAPE", "I_SHAPE_SYMMETRIC", "CHANNEL", "TEE", "ANGLE", "ANGLE_EQUAL", "Z_SHAPE"]
 ShapeKind = enum.IntEnum("ShapeKind", {name: number for number, name in enumerate(SHAPES)})
 ShapeKind.__module__ = "ricemath_sections"
 MAX_PARAMS = 6
@@ -109,8 +107,8 @@ def make(suffix: str) -> dict[str, Callable[..., object]]:
             padded = [*part.params, *[0.0] * (MAX_PARAMS - len(part.params))]
             items.append(
                 STRUCTS["part" + suffix](
-                    int(part.shape), (scalar * MAX_PARAMS)(*padded), part.dx, part.dy, part.angle, part.weight
-                )
+                    int(part.shape), (scalar * MAX_PARAMS)(*padded), part.dx, part.dy, part.angle, part.weight,
+                ),
             )
         output = STRUCTS["section" + suffix]()
         data = (STRUCTS["part" + suffix] * max(len(items), 1))(*items)
@@ -124,7 +122,7 @@ def make(suffix: str) -> dict[str, Callable[..., object]]:
             return output.value
 
         torsion.__signature__ = Signature(
-            [Parameter(p, Parameter.POSITIONAL_OR_KEYWORD, annotation=float) for p in names.split()]
+            [Parameter(p, Parameter.POSITIONAL_OR_KEYWORD, annotation=float) for p in names.split()],
         )
         return torsion
 
