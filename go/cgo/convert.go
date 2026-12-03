@@ -27,7 +27,6 @@ func section[T sections.Float](v [24]T) sections.Section[T] {
 	return s
 }
 
-// Each call owns its detail record; there is no stored error or thread affinity.
 func statusError(code C.int32_t, d *C.rm_sections_error_detail) error {
 	switch C.rm_sections_error_kind(code) {
 	case C.RM_SECTIONS_OK:

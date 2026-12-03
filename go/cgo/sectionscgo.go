@@ -71,7 +71,6 @@ import (
 	s "github.com/ricemath/ricemath-sections-rust/go"
 )
 
-// part is the C shape number, constructor arguments, and placement of one composite part.
 type (
 	part[T s.Float] struct {
 		Shape                 uint32
@@ -84,7 +83,6 @@ type (
 	PartF32 = part[float32]
 )
 
-// run keeps all borrowed buffers alive for the synchronous C call. C retains no pointer.
 func run[T s.Float](op int, params []T, xy [][2]T, parts unsafe.Pointer, count int) ([24]T, error) {
 	var a [6]C.double
 	for i, v := range params {
@@ -132,7 +130,6 @@ func plasticCall[T s.Float](op int, xy [][2]T) (s.Plastic[T], error) {
 }
 
 func compositeCall[T s.Float](op int, parts []part[T]) (s.Section[T], error) {
-	// Explicit C records avoid assuming that Go and C use the same padding.
 	a := make([]C.rm_sections_part, len(parts))
 	b := make([]C.rm_sections_part_f32, len(parts))
 	for i, p := range parts {
