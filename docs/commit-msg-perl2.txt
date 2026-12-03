@@ -1,3 +1,6 @@
-SECTIONS-PERL-2-FFI-ERRORS-TORSION-TRANSFORM-PLASTIC: FFI loader, error classes, 12 functions with f32 twins
+SECTIONS-PERL-2-FFI-ERRORS-TORSION-TRANSFORM-PLASTIC: cut perl part 2 to the line budget
+
+Error classes and record packages are made in loops, the POD is grouped, and the
+tests use one table for the transform cases.
 
 Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
