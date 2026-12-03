@@ -11,10 +11,25 @@ pub(crate) mod errors {
     use ricemath_sections::Error;
 
     create_exception!(ricemath_sections_pyo3, SectionsError, PyException, "A failed calculation.");
-    create_exception!(ricemath_sections_pyo3, InvalidInputError, SectionsError, "An input is invalid.");
-    create_exception!(ricemath_sections_pyo3, TooFewVerticesError, SectionsError, "Fewer than three vertices.");
+    create_exception!(
+        ricemath_sections_pyo3,
+        InvalidInputError,
+        SectionsError,
+        "An input is invalid."
+    );
+    create_exception!(
+        ricemath_sections_pyo3,
+        TooFewVerticesError,
+        SectionsError,
+        "Fewer than three vertices."
+    );
     create_exception!(ricemath_sections_pyo3, ZeroAreaError, SectionsError, "The area is zero.");
-    create_exception!(ricemath_sections_pyo3, OutOfRangeError, SectionsError, "A result is out of range.");
+    create_exception!(
+        ricemath_sections_pyo3,
+        OutOfRangeError,
+        SectionsError,
+        "A result is out of range."
+    );
 
     /// The `RM_SECTIONS_*` status number and name of a core error.
     fn status(e: &Error) -> (i32, &'static str) {
@@ -28,7 +43,15 @@ pub(crate) mod errors {
     }
 
     /// Set the attributes of one exception instance.
-    fn fill(py: Python<'_>, err: &PyErr, number: i32, label: &str, name: &str, reason: &str, count: usize) -> PyResult<()> {
+    fn fill(
+        py: Python<'_>,
+        err: &PyErr,
+        number: i32,
+        label: &str,
+        name: &str,
+        reason: &str,
+        count: usize,
+    ) -> PyResult<()> {
         let value = err.value(py);
         value.setattr("status", number)?;
         value.setattr("status_name", label)?;
