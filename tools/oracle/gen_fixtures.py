@@ -780,8 +780,11 @@ def bad_cases(good, names):
 
 
 def size_cases(which, base):
-    """Very large and very small dimensions: one case per scale factor of SIZES, as a dict by
-    file type. which: the number of leading inputs that are lengths, or their indexes."""
+    """Return very large and very small dimensions: one case per scale factor of SIZES.
+
+    A case is a dict by file type. which: the number of leading inputs that are lengths, or
+    their indexes.
+    """
     idx = set(range(which)) if isinstance(which, int) else set(which)
     return [{kind: [v * SIZES[kind][j] if i in idx else v for i, v in enumerate(base)]
              for kind in SIZES} for j in range(len(SIZES["f64"]))]
@@ -981,7 +984,7 @@ def unpack(name, p, B):
 
 
 def scales(o):
-    """The check scale of each field (see RULES)."""
+    """Return the check scale of each field (see RULES)."""
     s = {}
     for f in POSITIVE:
         if o.get(f) is not None:
@@ -1005,8 +1008,10 @@ def wrap(d):
 
 
 def compare(o, y, eps_units=None):
-    """The largest error of y against o in the units of the checks (eps_units = eps of the
-    type) or relative (eps_units None)."""
+    """Return the largest error of y against o in the units of the checks.
+
+    eps_units is the eps of the type; with eps_units None the error is relative.
+    """
     unit = eps_units or 1
     sc = scales(o)
     worst = mpf(0)
@@ -1089,9 +1094,12 @@ POWER = {"area": 2, "cx": 1, "cy": 1, "ixx": 4, "iyy": 4, "ixy": 4, "polar": 4, 
 
 
 def route_s_scaled(name, p):
-    """Route S at a unit scale: the length inputs are divided by a power of 10 near their
-    largest value (the area input by its square), and the results multiplied back (exact
-    rescaling of the quadrature at 60 digits). Rows of ordinary size are not rescaled."""
+    """Run route S at a unit scale.
+
+    The length inputs are divided by a power of 10 near their largest value (the area input
+    by its square), and the results multiplied back (exact rescaling of the quadrature at 60
+    digits). Rows of ordinary size are not rescaled.
+    """
     it = ITEMS[name]
     mask = mask_of(name, p)
     lens = [abs(mpf(v)) for v, m in zip(p, mask) if m == "L" and mpmath.isfinite(v) and v != 0]
@@ -1134,7 +1142,7 @@ def neighbour_error(name, p, kind):
 
 
 def factor(e, k, name, p, kind):
-    """The smallest power of two that is at least k and at least 4 e."""
+    """Return the smallest power of two that is at least k and at least 4 e."""
     while k < 4 * e:
         k *= 2
     if k * EPS[kind] > MAX_TOLERANCE:
@@ -1206,8 +1214,10 @@ def torsion_row(name, p, kind, stats):
 
 
 def plastic_variants(v):
-    """The same polygon with other first vertices (at most 8) and in the other order: the exact
-    result is the same, the rounding of the float evaluation is not."""
+    """Return the same polygon with other first vertices (at most 8) and in the other order.
+
+    The exact result is the same, the rounding of the float evaluation is not.
+    """
     n = len(v)
     out = []
     for s in sorted({(i * n) // 8 for i in range(8)}):
@@ -1254,7 +1264,7 @@ def plastic_row(name, p, kind, stats):
 
 
 def route_x(name, p):
-    """numpy float64 polygon sums of the outline (no local origin): area, ixx, iyy, ixy."""
+    """Return the numpy float64 polygon sums of the outline (no local origin): area, ixx, iyy, ixy."""
     ring = X_OUTLINES[name]([float(x) for x in p])
     if ring is None:
         return None
@@ -1414,24 +1424,21 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--date", required=True)
     args = ap.parse_args()
-    root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-    fix = os.path.join(root, "tests", "fixtures")
-    os.makedirs(fix, exist_ok=True)
+    root = pathlib.Path(__file__).resolve().parent.parent.parent
+    fix = root / "tests" / "fixtures"
+    fix.mkdir(parents=True, exist_ok=True)
     out, summary = build(args.date)
     manifest = ["# sha256 of each fixture file and of the generator sources; rows = data rows (0 for "
                 "a source file). Written by tools/oracle/gen_fixtures.py; checked by "
                 "tools/check_fixtures.py."]
     for name, (text, rows) in sorted(out.items()):
         data = text.encode("utf-8")
-        with open(os.path.join(fix, name), "wb") as fh:
-            fh.write(data)
+        (fix / name).write_bytes(data)
         manifest.append(f"{hashlib.sha256(data).hexdigest()}  {rows}  tests/fixtures/{name}")
         print(f"{name}: {rows} rows")
     for src in ("tools/oracle/formulas.py", "tools/oracle/gen_fixtures.py"):
-        with open(os.path.join(root, src), "rb") as fh:
-            manifest.append(f"{hashlib.sha256(fh.read()).hexdigest()}  0  {src}")
-    with open(os.path.join(fix, "MANIFEST"), "w", encoding="utf-8") as fh:
-        fh.write("\n".join(manifest) + "\n")
+        manifest.append(f"{hashlib.sha256((root / src).read_bytes()).hexdigest()}  0  {src}")
+    (fix / "MANIFEST").write_text("\n".join(manifest) + "\n", encoding="utf-8")
     print(summary)
 
 
