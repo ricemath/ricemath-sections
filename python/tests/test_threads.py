@@ -14,6 +14,8 @@ from ricemath_sections._errors import check
 from ricemath_sections._native import LIB, STRUCTS
 from test_replay import FUNCTIONS, Record, from_bits, read_records, require
 
+MAX_SECONDS = 20
+
 
 def snapshot(result: object) -> tuple[object, ...]:
     """Keep every float's bits, including signed zero and any NaN payload."""
@@ -60,7 +62,7 @@ def test_threads_equal_serial_bits() -> None:
             list(pool.map(transform, list(range(6)) * 4)) == transforms * 4,
             "concurrent transforms differ",
         )
-    require(time.monotonic() - started < 20, "thread replay exceeded 20 seconds")
+    require(time.monotonic() - started < MAX_SECONDS, "thread replay exceeded 20 seconds")
 
 
 def test_error_code_decoded_on_another_thread() -> None:
@@ -77,9 +79,9 @@ def test_error_code_decoded_on_another_thread() -> None:
         barrier.wait(timeout=5)
         with pytest.raises(sections.InvalidInputError) as other:
             sections.circle(0.0)
-        assert other.value.name == "diameter"
+        require(other.value.name == "diameter", "second call must fail on diameter")
         code = first.result(timeout=5)
-        assert LIB.rm_sections_error_kind(code) == 1
+        require(LIB.rm_sections_error_kind(code) == 1, "saved code must be invalid_input")
         with pytest.raises(sections.InvalidInputError) as caught:
             check(code, ("width", "height", "out"))
         error = caught.value
@@ -88,4 +90,4 @@ def test_error_code_decoded_on_another_thread() -> None:
     with ThreadPoolExecutor(max_workers=2) as pool:
         first = pool.submit(fail_rectangle)
         result = pool.submit(decode_rectangle, first).result(timeout=10)
-    assert result == (sections.InvalidInputError, 1, "width")
+    require(result == (sections.InvalidInputError, 1, "width"), "saved error was replaced")
