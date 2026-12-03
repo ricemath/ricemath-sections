@@ -1435,6 +1435,23 @@ def _values(file, row):
             fmt(o["x"][2]), fmt(o["y"][2]), str(k)]
 
 
+def _file_notes(f, density):
+    """Return the header lines that only one file, or only a dense run, has."""
+    ex = []
+    if f == "torsion":
+        ex.append("torsion check: |y - j| <= k eps j")
+    elif f == "plastic":
+        ex.append("plastic checks: zpx, zpy: |y - o| <= k eps |o|; x_pna: |y - o| <= k "
+                  "eps x_scale; y_pna: |y - o| <= k eps y_scale (scale = |o| + extent + "
+                  "area / width at the axis); k also >= 4 * the error of the float "
+                  "evaluation of formulas.polygon_plastic (edge integrals, bisection); "
+                  "the sliver case 07 is thinner in the f64 file than in the f32 file")
+    if density != 1:
+        ex.append(f"density: {density} (every grid has {density} times the points; "
+                  f"today's points are a subset)")
+    return ex
+
+
 def build(date, density=1):
     out = {}
     summary = {}
