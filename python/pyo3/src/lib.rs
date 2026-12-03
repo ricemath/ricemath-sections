@@ -32,24 +32,6 @@ pub(crate) mod errors {
         }
     }
 
-    /// Set the attributes of one exception instance.
-    fn fill(
-        py: Python<'_>,
-        err: &PyErr,
-        number: i32,
-        label: &str,
-        name: &str,
-        reason: &str,
-        count: usize,
-    ) -> PyResult<()> {
-        let value = err.value(py);
-        value.setattr("status", number)?;
-        value.setattr("status_name", label)?;
-        value.setattr("name", name)?;
-        value.setattr("reason", reason)?;
-        value.setattr("count", count)
-    }
-
     /// Map a core error to the exception class with its attributes.
     pub(crate) fn to_py(e: &Error) -> PyErr {
         let (number, label) = status(e);
@@ -67,10 +49,15 @@ pub(crate) mod errors {
             Error::OutOfRange { .. } => OutOfRangeError::new_err(message),
             _ => SectionsError::new_err(message),
         };
-        match Python::attach(|py| fill(py, &err, number, label, name, reason, count)) {
-            Ok(()) => err,
-            Err(other) => other,
-        }
+        let set = Python::attach(|py| -> PyResult<()> {
+            let v = err.value(py);
+            v.setattr("status", number)?;
+            v.setattr("status_name", label)?;
+            v.setattr("name", name)?;
+            v.setattr("reason", reason)?;
+            v.setattr("count", count)
+        });
+        set.map_or_else(|other| other, |()| err)
     }
 }
 
