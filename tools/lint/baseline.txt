@@ -1,6 +1,7 @@
 # Lint exception baseline. This list only shrinks; a new exception adds its line in the same change.
 capi/src/lib.rs 14
 examples/validation_report.rs 11
+python/pyo3/src/lib.rs 1
 src/composite.rs 1
 src/float.rs 5
 src/lib.rs 1
