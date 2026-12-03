@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 # Copyright (c) 2026 Kevin J. Rice
 """The pyo3 shapes equal the ctypes shapes bit for bit; stub and version match."""
 
@@ -84,7 +85,8 @@ def test_bit_for_bit(name: str, suffix: str) -> None:
         actual = getattr(py, name + suffix)(*args)
         for field in FIELDS:
             same = bits(getattr(actual, field)) == bits(getattr(expected, field))
-            assert same, (name, args, field)
+            if not same:
+                pytest.fail(f"{name} {args} {field}")
 
 
 @pytest.mark.parametrize("suffix", SUFFIXES)
@@ -96,8 +98,8 @@ def test_invalid_inputs_match(name: str, suffix: str, bad: float) -> None:
     args[-1 if name != "regular_polygon" else 1] = bad
     expected = outcome(ct, name + suffix, args)
     actual = outcome(py, name + suffix, args)
-    assert isinstance(expected, tuple)
-    assert actual == expected
+    if not isinstance(expected, tuple) or actual != expected:
+        pytest.fail(f"{name}{suffix} {bad}: {actual} != {expected}")
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -111,20 +113,24 @@ def test_every_function_has_a_stub_with_the_same_parameters() -> None:
     funcs = (n for n in STUB if isinstance(n, ast.FunctionDef))
     stubs = {n.name: [a.arg for a in n.args.args] for n in funcs}
     public = [n for n in dir(py) if not n.startswith("_") and inspect.isbuiltin(getattr(py, n))]
-    assert len(public) == 24
+    if len(public) != len(NAMES) * 2:
+        pytest.fail("public function count")
     for name in public:
         names = list(inspect.signature(getattr(py, name)).parameters)
-        assert stubs[name] == names, name
+        if stubs[name] != names:
+            pytest.fail(name)
 
 
 def test_classes_have_stubs() -> None:
     """Given the module, each class has a stub."""
     stubbed = {n.name for n in STUB if isinstance(n, ast.ClassDef)}
     classes = {n for n in dir(py) if isinstance(getattr(py, n), type)}
-    assert classes <= stubbed
+    if not classes <= stubbed:
+        pytest.fail("class without stub")
 
 
 def test_version_matches_cargo_toml() -> None:
     """Given Cargo.toml, the module version equals its package version."""
     cargo = tomllib.loads((ROOT / "Cargo.toml").read_text())
-    assert py.__version__ == cargo["package"]["version"]
+    if py.__version__ != cargo["package"]["version"]:
+        pytest.fail("version differs from Cargo.toml")
