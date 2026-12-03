@@ -32,7 +32,7 @@ sub _record {
 
 _record(
     'Detail',
-    sint32         => 'code',
+    sint32        => 'code',
     uint32        => 'set',
     uint64        => 'expected',
     uint64        => 'found',
