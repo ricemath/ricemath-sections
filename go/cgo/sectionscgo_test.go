@@ -247,13 +247,7 @@ func TestAgreement(t *testing.T) {
 
 func compare(t *testing.T, row []string, a, b any, eps float64, base string) bool {
 	t.Helper()
-	if base == "sections" {
-		for _, name := range []string{"HasZpx", "HasZpy"} {
-			if reflect.ValueOf(a).FieldByName(name).Bool() != reflect.ValueOf(b).FieldByName(name).Bool() {
-				t.Errorf("%s: %s differs", row[1], name)
-			}
-		}
-	}
+	checkPresence(t, row[1], base, a, b)
 	x, y := numbers(a), numbers(b)
 	same := true
 	k, _, e := fixture.Float(row[len(row)-1])
@@ -334,9 +328,9 @@ func benchmarkPolygon() [][2]float64 {
 	return v
 }
 
-func BenchmarkIShapeGo(b *testing.B) {
+func benchmark(b *testing.B, call func() (sections.Section[float64], error)) {
 	for b.Loop() {
-		s, e := shape(sections.NewIShapeSymmetric(10.0, 5.0, 0.5, 0.25))
+		s, e := call()
 		if e != nil {
 			b.Fatal(e)
 		}
@@ -344,34 +338,32 @@ func BenchmarkIShapeGo(b *testing.B) {
 	}
 }
 
+func BenchmarkIShapeGo(b *testing.B) {
+	benchmark(b, func() (sections.Section[float64], error) {
+		return shape(sections.NewIShapeSymmetric(10.0, 5.0, 0.5, 0.25))
+	})
+}
+
 func BenchmarkIShapeCgo(b *testing.B) {
-	for b.Loop() {
-		s, e := IShapeSymmetric(10, 5, 0.5, 0.25)
-		if e != nil {
-			b.Fatal(e)
-		}
-		benchmarkSection = s
-	}
+	benchmark(b, func() (sections.Section[float64], error) { return IShapeSymmetric(10, 5, 0.5, 0.25) })
 }
 
 func BenchmarkPolygonGo(b *testing.B) {
 	v := benchmarkPolygon()
-	for b.Loop() {
-		s, e := sections.Polygon(v)
-		if e != nil {
-			b.Fatal(e)
-		}
-		benchmarkSection = s
-	}
+	benchmark(b, func() (sections.Section[float64], error) { return sections.Polygon(v) })
 }
 
 func BenchmarkPolygonCgo(b *testing.B) {
 	v := benchmarkPolygon()
-	for b.Loop() {
-		s, e := Polygon(v)
-		if e != nil {
-			b.Fatal(e)
+	benchmark(b, func() (sections.Section[float64], error) { return Polygon(v) })
+}
+
+func checkPresence(t *testing.T, name, base string, a, b any) {
+	if base == "sections" {
+		for _, field := range []string{"HasZpx", "HasZpy"} {
+			if reflect.ValueOf(a).FieldByName(field).Bool() != reflect.ValueOf(b).FieldByName(field).Bool() {
+				t.Errorf("%s: %s differs", name, field)
+			}
 		}
-		benchmarkSection = s
 	}
 }
