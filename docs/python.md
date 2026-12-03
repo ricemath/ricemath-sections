@@ -1,0 +1,157 @@
+# Python
+
+## Status
+
+Parts 1 to 4 of the ctypes binding are done: package, functions, fixture replay, thread tests,
+and this checked example. The package is not published. There is no wheel; a compiled pyo3
+package comes in later rows. Results describe geometry only, with no material data or design
+code checks. Use one length unit throughout; areas are in L², moduli in L³, moments and torsion
+constants in L⁴, and angles in radians.
+
+## Why ctypes
+
+`python/ricemath_sections` is pure Python over the C library, using only the Python standard
+library. Users who have the shared library need no compiler. The owner chose both this ctypes
+binding and a separate pyo3 package. This binding calls the Rust core through C and adds no
+geometry formulas.
+
+## Setup
+
+Build the shared library from the repository root (this build requires Rust):
+
+```sh
+cargo build --release -p ricemath-sections-capi
+PYTHONPATH=python python3 python/examples/example.py
+```
+
+Set `PYTHONPATH=python` to make the package importable from the repository root. By default it
+loads the platform's shared library from `target/release/`: `libricemath_sections_capi.so` on
+Linux, `libricemath_sections_capi.dylib` on macOS, or `ricemath_sections_capi.dll` on Windows.
+Set `RICEMATH_SECTIONS_LIB=<path>` to select another shared library; the package must still be
+on Python's import path. For example, on Linux:
+
+```sh
+PYTHONPATH=python RICEMATH_SECTIONS_LIB=/path/to/libricemath_sections_capi.so python3 python/examples/example.py
+```
+
+## API
+
+Import with `import ricemath_sections as sections`. Unsuffixed functions compute in f64;
+`_f32` functions round inputs to f32 and compute in f32. Both return Python floats, with f32
+results promoted exactly to Python's double precision. The table lists every public computing
+function and its C counterpart. C functions additionally receive output and detail pointers;
+Python manages these for each call. See [the C API](c-api.md) for argument ordering and constraints.
+
+| Python f64 | Python f32 | C f64 / C f32 | Result |
+|---|---|---|---|
+| `rectangle` | `rectangle_f32` | `rm_sections_rectangle` / `rm_sections_rectangle_f32` | `Section` |
+| `circle` | `circle_f32` | `rm_sections_circle` / `rm_sections_circle_f32` | `Section` |
+| `hollow_circle` | `hollow_circle_f32` | `rm_sections_hollow_circle` / `rm_sections_hollow_circle_f32` | `Section` |
+| `hollow_rectangle` | `hollow_rectangle_f32` | `rm_sections_hollow_rectangle` / `rm_sections_hollow_rectangle_f32` | `Section` |
+| `ellipse` | `ellipse_f32` | `rm_sections_ellipse` / `rm_sections_ellipse_f32` | `Section` |
+| `hollow_ellipse` | `hollow_ellipse_f32` | `rm_sections_hollow_ellipse` / `rm_sections_hollow_ellipse_f32` | `Section` |
+| `triangle` | `triangle_f32` | `rm_sections_triangle` / `rm_sections_triangle_f32` | `Section` |
+| `trapezoid` | `trapezoid_f32` | `rm_sections_trapezoid` / `rm_sections_trapezoid_f32` | `Section` |
+| `regular_polygon` | `regular_polygon_f32` | `rm_sections_regular_polygon` / `rm_sections_regular_polygon_f32` | `Section` |
+| `circular_sector` | `circular_sector_f32` | `rm_sections_circular_sector` / `rm_sections_circular_sector_f32` | `Section` |
+| `circular_segment` | `circular_segment_f32` | `rm_sections_circular_segment` / `rm_sections_circular_segment_f32` | `Section` |
+| `semicircle` | `semicircle_f32` | `rm_sections_semicircle` / `rm_sections_semicircle_f32` | `Section` |
+| `i_shape` | `i_shape_f32` | `rm_sections_i_shape` / `rm_sections_i_shape_f32` | `Section` |
+| `i_shape_symmetric` | `i_shape_symmetric_f32` | `rm_sections_i_shape_symmetric` / `rm_sections_i_shape_symmetric_f32` | `Section` |
+| `channel` | `channel_f32` | `rm_sections_channel` / `rm_sections_channel_f32` | `Section` |
+| `tee` | `tee_f32` | `rm_sections_tee` / `rm_sections_tee_f32` | `Section` |
+| `angle` | `angle_f32` | `rm_sections_angle` / `rm_sections_angle_f32` | `Section` |
+| `angle_equal` | `angle_equal_f32` | `rm_sections_angle_equal` / `rm_sections_angle_equal_f32` | `Section` |
+| `z_shape` | `z_shape_f32` | `rm_sections_z_shape` / `rm_sections_z_shape_f32` | `Section` |
+| `polygon` | `polygon_f32` | `rm_sections_polygon` / `rm_sections_polygon_f32` | `Section` |
+| `polygon_plastic` | `polygon_plastic_f32` | `rm_sections_polygon_plastic` / `rm_sections_polygon_plastic_f32` | `Plastic` |
+| `composite` | `composite_f32` | `rm_sections_composite` / `rm_sections_composite_f32` | `Section` |
+| `torsion_circle` | `torsion_circle_f32` | `rm_sections_torsion_circle` / `rm_sections_torsion_circle_f32` | `float` |
+| `torsion_hollow_circle` | `torsion_hollow_circle_f32` | `rm_sections_torsion_hollow_circle` / `rm_sections_torsion_hollow_circle_f32` | `float` |
+| `torsion_ellipse` | `torsion_ellipse_f32` | `rm_sections_torsion_ellipse` / `rm_sections_torsion_ellipse_f32` | `float` |
+| `torsion_equilateral_triangle` | `torsion_equilateral_triangle_f32` | `rm_sections_torsion_equilateral_triangle` / `rm_sections_torsion_equilateral_triangle_f32` | `float` |
+| `torsion_rectangle` | `torsion_rectangle_f32` | `rm_sections_torsion_rectangle` / `rm_sections_torsion_rectangle_f32` | `float` |
+| `torsion_thin_wall_closed` | `torsion_thin_wall_closed_f32` | `rm_sections_torsion_thin_wall_closed` / `rm_sections_torsion_thin_wall_closed_f32` | `float` |
+| `torsion_thin_wall_open_approx` | `torsion_thin_wall_open_approx_f32` | `rm_sections_torsion_thin_wall_open_approx` / `rm_sections_torsion_thin_wall_open_approx_f32` | `float` |
+| `shift` | `shift_f32` | `rm_sections_shift` / `rm_sections_shift_f32` | `Moments` |
+| `rotate` | `rotate_f32` | `rm_sections_rotate` / `rm_sections_rotate_f32` | `Moments` |
+| `principal` | `principal_f32` | `rm_sections_principal` / `rm_sections_principal_f32` | `Principal` |
+
+| Public type | Fields and behavior |
+|---|---|
+| `Section` | Immutable result: `area`; centroid `cx`, `cy`; centroidal `ixx`, `iyy`, `ixy`; `polar`; principal `i1`, `i2`, `theta`; radii `rx`, `ry`, `r1`, `r2`; extreme fibre distances `c_left`, `c_right`, `c_bottom`, `c_top`; elastic moduli `zx_bottom`, `zx_top`, `zy_left`, `zy_right`; plastic moduli `zpx`, `zpy`. |
+| `Plastic` | Immutable `zpx`, `zpy`, `x_pna`, `y_pna`, from `polygon_plastic`. |
+| `Part` | Immutable `shape`, `params`, `dx=0.0`, `dy=0.0`, `angle=0.0`, `weight=1.0`. `params` holds up to six shape arguments in function order. Turn about the part's origin, then translate. A negative weight makes a hole. |
+| `ShapeKind` | Integer enum for `Part.shape`: `RECTANGLE`, `CIRCLE`, `HOLLOW_CIRCLE`, `HOLLOW_RECTANGLE`, `ELLIPSE`, `HOLLOW_ELLIPSE`, `TRIANGLE`, `TRAPEZOID`, `REGULAR_POLYGON`, `CIRCULAR_SECTOR`, `CIRCULAR_SEGMENT`, `SEMICIRCLE`, `I_SHAPE`, `I_SHAPE_SYMMETRIC`, `CHANNEL`, `TEE`, `ANGLE`, `ANGLE_EQUAL`, `Z_SHAPE` (values 0 through 18). |
+| `Moments` | Immutable `ixx`, `iyy`, `ixy`. `shift(moments, area, dx, dy)` and `rotate(moments, angle)` return `Moments`; `principal(moments)` returns `Principal`. |
+| `Principal` | Immutable `i1`, `i2`, `theta`, with `i2 <= i1`. |
+
+`Section.zpx` and `Section.zpy` are `None` wherever the core has no closed form, including
+polygon and composite sections. They are never NaN sentinels in Python. `polygon_plastic`
+computes polygon plastic moduli separately. Polygon functions accept a sequence of `(x, y)`
+pairs in either boundary order; the closing edge is implied. Thin-wall functions accept
+`(length, thickness)` pairs, and `composite` accepts a sequence of `Part` values. `rotate`
+turns the axes; to turn the area in fixed axes use the negative angle. The transforms do not
+validate inputs, as in the core.
+
+| Public exception | Meaning |
+|---|---|
+| `SectionsError` | Base for C calculation errors. |
+| `InvalidInputError` | An input violates a geometry constraint; also a `ValueError`. |
+| `TooFewVerticesError` | A polygon has fewer than three vertices; also a `ValueError`. |
+| `ZeroAreaError` | A polygon has zero area or a composite has nonpositive weighted area; also a `ValueError`. |
+| `OutOfRangeError` | A result is outside the floating point range; also an `ArithmeticError`. |
+| `LibraryNotFoundError` | An `OSError` raised when the shared library cannot be loaded; its message gives the attempted path. |
+
+Every `SectionsError` subclass carries `status` (the decoded kind), `status_name`, `name`
+(the core field), `reason` and `count` (the observed count when present, otherwise 0).
+Missing name or reason text is an empty string. `LibraryNotFoundError` uses the standard
+`OSError` interface. Ordinary Python argument errors can also raise `TypeError` or `ValueError`.
+The package's `__version__` is the C library version.
+
+## Threads
+
+The C library has no state. A failure returns `kind + 256 * (position + 1)` when it identifies
+an argument position, or the kind alone otherwise. Decode the kind with
+`rm_sections_error_kind(code)` (`code & 255`) and the position with `(code >> 8) - 1`; a
+negative position means absent. A code can be decoded on any thread after other calls.
+
+Each Python call allocates its own output and `rm_sections_error_detail` struct. Exceptions
+retain diagnostics from their own call; no call uses stored error data. ctypes releases the
+Python lock during the C call through `CDLL`, so native calculations can run concurrently.
+Callers must avoid mutating input sequences while a call copies them.
+
+`python/tests/test_threads.py` runs all fixture arguments four times with eight workers and
+compares every result bit and each error's class, status and name with a serial run. It also
+covers all three transforms in both precisions, and decodes a saved error code on a second
+thread after that thread has made a different failing call. The thread replay must finish
+in under 20 seconds.
+
+## Equal bits
+
+`python/tests/test_replay.py` reads the Rust fixture replay's `R` lines from
+`RICEMATH_SECTIONS_RESULTS`. It checks all 1332 rows (666 per precision), covering 29 fixture
+items, with every available result field compared bit for bit against the Rust core. Missing
+plastic moduli must become `None`; error rows must have the expected class, status and core
+field name. This proves agreement with the core for these inputs; the oracle and property
+checks of the core establish numerical accuracy. The three transforms have no fixture rows;
+the Python geometry tests check their identities, and the thread tests compare their bits.
+
+## Example
+
+Run `PYTHONPATH=python python3 python/examples/example.py` after building the shared library.
+The program computes a pipe, an f32 I section, a polygon, a rectangle with a rectangular hole,
+a torsion constant and principal moments, then catches an invalid width. It uses 17 significant
+digits for f64 and nine for f32. `python/tests/test_example.py` runs it in a subprocess and
+checks the output against this block and the [C example's block](c-api.md#example).
+
+<!-- expected output of python/examples/example.py -->
+```text
+pipe: area=1492.2565104551518 ixx=1688115.1774523905 zx_top=33762.303549047814 zpx=45166.666666666664
+i_shape f32: area=16 ixx=265.333313 zpx=62
+polygon: area=24 cx=2 cy=3 zpx=none
+composite: area=20 cy=3 ixx=70.666666666666671
+torsion rectangle: j=75.172112208208901
+principal: i1=4.08113883008419 i2=0.91886116991581024 theta=-0.16087527719832109
+bad rectangle: status=1 invalid_input name=width reason=must be finite and greater than 0
+```
