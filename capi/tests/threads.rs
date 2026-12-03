@@ -4,8 +4,9 @@
 mod tests {
 
     use ricemath_sections_capi::{
-        RmSectionsSection, RmSectionsErrorDetail, fault_of, rm_sections_error_kind, rm_sections_error_kind_name,
-        rm_sections_polygon, rm_sections_rectangle, rm_sections_regular_polygon,
+        RmSectionsErrorDetail, RmSectionsSection, fault_of, rm_sections_error_kind,
+        rm_sections_error_kind_name, rm_sections_polygon, rm_sections_rectangle,
+        rm_sections_regular_polygon,
     };
     use std::{sync::Barrier, time::Instant};
 

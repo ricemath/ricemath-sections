@@ -212,7 +212,8 @@ unsafe fn run<T: Float>(
     // SAFETY: caller guarantees the output requirements; run_array checks null before writing.
     unsafe {
         run_array(out, args, || {
-            f().map(|s| section_to_c(&s)).map_err(|e| fault_of(&e, args))
+            f().map(|s| section_to_c(&s))
+                .map_err(|e| fault_of(&e, args))
         })
     }
 }
@@ -333,16 +334,22 @@ pub struct RmSectionsPart<T> {
     pub weight: T,
 }
 // Caller supplies a valid aligned array whenever its pointer and length pass these checks.
-unsafe fn array<'a, T>(
-    ptr: *const T,
-    count: usize,
-    name: &'static str,
-) -> Result<&'a [T], Fault> {
+unsafe fn array<'a, T>(ptr: *const T, count: usize, name: &'static str) -> Result<&'a [T], Fault> {
     if ptr.is_null() {
-        return Err(Fault { code: RM_SECTIONS_NULL_POINTER, field: name, reason: "the pointer is null", found: None });
+        return Err(Fault {
+            code: RM_SECTIONS_NULL_POINTER,
+            field: name,
+            reason: "the pointer is null",
+            found: None,
+        });
     }
     if count > isize::MAX as usize / core::mem::size_of::<T>() {
-        return Err(Fault { code: RM_SECTIONS_INVALID_INPUT, field: name, reason: "", found: None });
+        return Err(Fault {
+            code: RM_SECTIONS_INVALID_INPUT,
+            field: name,
+            reason: "",
+            found: None,
+        });
     }
     // SAFETY: caller guarantees alignment, initialized elements and lifetime; null and byte length were checked.
     Ok(unsafe { core::slice::from_raw_parts(ptr, count) })
@@ -361,31 +368,51 @@ unsafe fn run_array<C>(
     f: impl FnOnce() -> Result<C, Fault>,
 ) -> Result<(), Fault> {
     if out.is_null() {
-        return Err(Fault { code: error_code(RM_SECTIONS_NULL_POINTER, "out", args),
-            field: "out", reason: "the pointer is null", found: None });
+        return Err(Fault {
+            code: error_code(RM_SECTIONS_NULL_POINTER, "out", args),
+            field: "out",
+            reason: "the pointer is null",
+            found: None,
+        });
     }
     match std::panic::catch_unwind(std::panic::AssertUnwindSafe(f)) {
         Ok(Ok(value)) => {
             // SAFETY: caller guarantees a valid aligned output disjoint from the input arrays.
-            unsafe { out.write(value); }
+            unsafe {
+                out.write(value);
+            }
             Ok(())
         }
         Ok(Err(mut fault)) => {
-            if matches!(fault.code, RM_SECTIONS_INVALID_INPUT | RM_SECTIONS_NULL_POINTER) {
+            if matches!(
+                fault.code,
+                RM_SECTIONS_INVALID_INPUT | RM_SECTIONS_NULL_POINTER
+            ) {
                 fault.code = error_code(fault.code, fault.field, args);
             }
             Err(fault)
         }
-        Err(_) => Err(Fault { code: RM_SECTIONS_PANIC, field: "",
-            reason: "the library had an internal error", found: None }),
+        Err(_) => Err(Fault {
+            code: RM_SECTIONS_PANIC,
+            field: "",
+            reason: "the library had an internal error",
+            found: None,
+        }),
     }
 }
 // The export's caller guarantees a null or aligned, writable, disjoint detail pointer.
 fn finish(result: Result<(), Fault>, detail: *mut RmSectionsErrorDetail) -> i32 {
-    let fault = result.err().unwrap_or(Fault { code: 0, field: "", reason: "", found: None });
+    let fault = result.err().unwrap_or(Fault {
+        code: 0,
+        field: "",
+        reason: "",
+        found: None,
+    });
     if !detail.is_null() {
         // SAFETY: the C caller guarantees one exclusive, aligned write when non-null.
-        unsafe { detail.write(fault.detail()); }
+        unsafe {
+            detail.write(fault.detail());
+        }
     }
     fault.code
 }
@@ -401,7 +428,9 @@ macro_rules! array_exports {
         pub unsafe extern "C" fn $polygon(
             xy: *const $t,
             count: usize,
-            out: *mut RmSectionsSection<$t>, detail: *mut RmSectionsErrorDetail) -> i32 {
+            out: *mut RmSectionsSection<$t>,
+            detail: *mut RmSectionsErrorDetail,
+        ) -> i32 {
             // SAFETY: caller guarantees the arrays and output; helpers check nulls and lengths before reads.
             let result = unsafe {
                 run_array(out, &["xy", "count", "out"], || {
@@ -422,7 +451,9 @@ macro_rules! array_exports {
         pub unsafe extern "C" fn $plastic(
             xy: *const $t,
             count: usize,
-            out: *mut RmSectionsPlastic<$t>, detail: *mut RmSectionsErrorDetail) -> i32 {
+            out: *mut RmSectionsPlastic<$t>,
+            detail: *mut RmSectionsErrorDetail,
+        ) -> i32 {
             // SAFETY: caller guarantees the arrays and output; helpers check nulls and lengths before reads.
             let result = unsafe {
                 run_array(out, &["xy", "count", "out"], || {
@@ -448,13 +479,16 @@ macro_rules! array_exports {
         pub unsafe extern "C" fn $composite(
             parts: *const RmSectionsPart<$t>,
             count: usize,
-            out: *mut RmSectionsSection<$t>, detail: *mut RmSectionsErrorDetail) -> i32 {
+            out: *mut RmSectionsSection<$t>,
+            detail: *mut RmSectionsErrorDetail,
+        ) -> i32 {
             // SAFETY: caller guarantees the arrays and output; helpers check nulls and lengths before reads.
             let result = unsafe {
                 run_array(out, &["parts", "count", "out"], || {
                     let mut c = Composite::new();
                     for p in array(parts, count, "parts")? {
-                        let s = shape_section(p.shape, &p.params).map_err(|e| fault_of(&e, &["parts", "count", "out"]))?;
+                        let s = shape_section(p.shape, &p.params)
+                            .map_err(|e| fault_of(&e, &["parts", "count", "out"]))?;
                         c.add(&s, p.dx, p.dy, p.angle, p.weight)
                             .map_err(|e| fault_of(&e, &["parts", "count", "out"]))?;
                     }
@@ -555,7 +589,9 @@ macro_rules! torsion_segments {
             enclosed_area: $t,
             segments: *const $t,
             count: usize,
-            out: *mut $t, detail: *mut RmSectionsErrorDetail) -> i32 {
+            out: *mut $t,
+            detail: *mut RmSectionsErrorDetail,
+        ) -> i32 {
             // SAFETY: caller guarantees the arrays and output; pairs checks null and length before reads.
             let result = unsafe {
                 run_array(out, &["enclosed_area", "segments", "count", "out"], || {
@@ -576,7 +612,12 @@ macro_rules! torsion_segments {
         /// `detail` is null or aligned and valid for one write, disjoint from all other arguments.
         /// Use one detail struct per call in progress.
         #[unsafe(no_mangle)]
-        pub unsafe extern "C" fn $open(segments: *const $t, count: usize, out: *mut $t, detail: *mut RmSectionsErrorDetail) -> i32 {
+        pub unsafe extern "C" fn $open(
+            segments: *const $t,
+            count: usize,
+            out: *mut $t,
+            detail: *mut RmSectionsErrorDetail,
+        ) -> i32 {
             // SAFETY: caller guarantees the arrays and output; pairs checks null and length before reads.
             let result = unsafe {
                 run_array(out, &["segments", "count", "out"], || {
@@ -613,7 +654,9 @@ macro_rules! transform_exports {
             area: $t,
             dx: $t,
             dy: $t,
-            out: *mut RmSectionsMoments<$t>, detail: *mut RmSectionsErrorDetail) -> i32 {
+            out: *mut RmSectionsMoments<$t>,
+            detail: *mut RmSectionsErrorDetail,
+        ) -> i32 {
             // SAFETY: the caller guarantees the output pointer requirements.
             let result = unsafe {
                 run_array(
@@ -642,7 +685,9 @@ macro_rules! transform_exports {
             iyy: $t,
             ixy: $t,
             angle: $t,
-            out: *mut RmSectionsMoments<$t>, detail: *mut RmSectionsErrorDetail) -> i32 {
+            out: *mut RmSectionsMoments<$t>,
+            detail: *mut RmSectionsErrorDetail,
+        ) -> i32 {
             // SAFETY: the caller guarantees the output pointer requirements.
             let result = unsafe {
                 run_array(out, &["ixx", "iyy", "ixy", "angle", "out"], || {
@@ -664,7 +709,9 @@ macro_rules! transform_exports {
             ixx: $t,
             iyy: $t,
             ixy: $t,
-            out: *mut RmSectionsPrincipal<$t>, detail: *mut RmSectionsErrorDetail) -> i32 {
+            out: *mut RmSectionsPrincipal<$t>,
+            detail: *mut RmSectionsErrorDetail,
+        ) -> i32 {
             // SAFETY: the caller guarantees the output pointer requirements.
             let result = unsafe {
                 run_array(out, &["ixx", "iyy", "ixy", "out"], || {
@@ -906,12 +953,19 @@ mod tests {
         ($test:ident, $t:ty, $rectangle:ident, $polygon:ident, $composite:ident, $shift:ident) => {
             #[test]
             fn $test() {
-                let marker = section_to_c(&Rectangle::<$t>::new(1.0, 1.0).unwrap().section().unwrap());
+                let marker =
+                    section_to_c(&Rectangle::<$t>::new(1.0, 1.0).unwrap().section().unwrap());
                 let mut out = marker;
                 let mut d = fault_of(&Error::TooFewVertices { count: 99 }, &[]).detail();
                 let xy: [$t; 4] = [0.0; 4];
-                let part = RmSectionsPart { shape: 0, params: [1.0; 6], dx: <$t>::NAN,
-                    dy: 0.0, angle: 0.0, weight: 1.0 };
+                let part = RmSectionsPart {
+                    shape: 0,
+                    params: [1.0; 6],
+                    dx: <$t>::NAN,
+                    dy: 0.0,
+                    angle: 0.0,
+                    weight: 1.0,
+                };
                 for (case, code, field, reason, found) in [
                     (0, 257, "width", "must be finite and greater than 0", None),
                     (1, 2, "", "", Some(2)),
@@ -920,32 +974,74 @@ mod tests {
                     (4, 1797, "out", "the pointer is null", None),
                 ] {
                     for with_detail in [true, false] {
-                        d.field.fill(42); d.reason.fill(42);
-                        let detail = if with_detail { &raw mut d } else { core::ptr::null_mut() };
+                        d.field.fill(42);
+                        d.reason.fill(42);
+                        let detail = if with_detail {
+                            &raw mut d
+                        } else {
+                            core::ptr::null_mut()
+                        };
                         // SAFETY: inputs and output are live, disjoint and aligned; nulls are checked.
-                        let got = unsafe { match case {
-                            0 => $rectangle(0.0, 6.0, &raw mut out, detail),
-                            1 => $polygon(xy.as_ptr(), 2, &raw mut out, detail),
-                            2 => $polygon(core::ptr::null(), 2, &raw mut out, detail),
-                            3 => $composite(&raw const part, 1, &raw mut out, detail),
-                            _ => $shift(1.0, 1.0, 0.0, 1.0, 0.0, 0.0, core::ptr::null_mut(), detail),
-                        } };
-                        assert_eq!(got, code); assert_eq!(out, marker);
+                        let got = unsafe {
+                            match case {
+                                0 => $rectangle(0.0, 6.0, &raw mut out, detail),
+                                1 => $polygon(xy.as_ptr(), 2, &raw mut out, detail),
+                                2 => $polygon(core::ptr::null(), 2, &raw mut out, detail),
+                                3 => $composite(&raw const part, 1, &raw mut out, detail),
+                                _ => $shift(
+                                    1.0,
+                                    1.0,
+                                    0.0,
+                                    1.0,
+                                    0.0,
+                                    0.0,
+                                    core::ptr::null_mut(),
+                                    detail,
+                                ),
+                            }
+                        };
+                        assert_eq!(got, code);
+                        assert_eq!(out, marker);
                         if with_detail {
-                            assert_eq!(d.code, code); assert_eq!(d.set, if found.is_some() { 2 } else { 0 });
+                            assert_eq!(d.code, code);
+                            assert_eq!(d.set, if found.is_some() { 2 } else { 0 });
                             assert_eq!(d.found, found.unwrap_or(0));
-                            check_text(&d.field, field); check_text(&d.reason, reason);
+                            check_text(&d.field, field);
+                            check_text(&d.reason, reason);
                         }
                     }
                 }
                 // SAFETY: output and detail are live, aligned and disjoint.
                 assert_eq!(unsafe { $rectangle(4.0, 6.0, &raw mut out, &raw mut d) }, 0);
-                assert_eq!(d, Fault { code: 0, field: "", reason: "", found: None }.detail());
+                assert_eq!(
+                    d,
+                    Fault {
+                        code: 0,
+                        field: "",
+                        reason: "",
+                        found: None
+                    }
+                    .detail()
+                );
             }
         };
     }
-    detail_calls!(details_f64, f64, rm_sections_rectangle, rm_sections_polygon, rm_sections_composite, rm_sections_shift);
-    detail_calls!(details_f32, f32, rm_sections_rectangle_f32, rm_sections_polygon_f32, rm_sections_composite_f32, rm_sections_shift_f32);
+    detail_calls!(
+        details_f64,
+        f64,
+        rm_sections_rectangle,
+        rm_sections_polygon,
+        rm_sections_composite,
+        rm_sections_shift
+    );
+    detail_calls!(
+        details_f32,
+        f32,
+        rm_sections_rectangle_f32,
+        rm_sections_polygon_f32,
+        rm_sections_composite_f32,
+        rm_sections_shift_f32
+    );
     #[test]
     fn panic_detail() {
         let mut out = section_to_c(&Rectangle::new(1.0, 1.0).unwrap().section().unwrap());
