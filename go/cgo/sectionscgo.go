@@ -6,118 +6,62 @@ package sectionscgo
 #cgo CFLAGS: -I${SRCDIR}/../../capi/include
 #cgo LDFLAGS: ${SRCDIR}/../../target/release/libricemath_sections_capi.a -ldl -lpthread -lm
 #include "ricemath_sections.h"
-static int32_t bridge(int op, const double *a, const void *xy, size_t n, const void *parts, double *out, rm_sections_error_detail *d) {
- rm_sections_section s = {0}; rm_sections_plastic p = {0}; rm_sections_moments m = {0}; struct rm_sections_principal q = {0}; double j = 0; int32_t code;
- switch(op) {
- case 0: code = rm_sections_rectangle((double)a[0], (double)a[1], &s, d); break;
- case 1: code = rm_sections_circle((double)a[0], &s, d); break;
- case 2: code = rm_sections_hollow_circle((double)a[0], (double)a[1], &s, d); break;
- case 3: code = rm_sections_hollow_rectangle((double)a[0], (double)a[1], (double)a[2], &s, d); break;
- case 4: code = rm_sections_ellipse((double)a[0], (double)a[1], &s, d); break;
- case 5: code = rm_sections_hollow_ellipse((double)a[0], (double)a[1], (double)a[2], (double)a[3], &s, d); break;
- case 6: code = rm_sections_triangle((double)a[0], (double)a[1], (double)a[2], &s, d); break;
- case 7: code = rm_sections_trapezoid((double)a[0], (double)a[1], (double)a[2], &s, d); break;
- case 8: code = rm_sections_regular_polygon((uint32_t)a[0], (double)a[1], &s, d); break;
- case 9: code = rm_sections_circular_sector((double)a[0], (double)a[1], &s, d); break;
- case 10: code = rm_sections_circular_segment((double)a[0], (double)a[1], &s, d); break;
- case 11: code = rm_sections_semicircle((double)a[0], &s, d); break;
- case 12: code = rm_sections_i_shape((double)a[0], (double)a[1], (double)a[2], (double)a[3], (double)a[4], (double)a[5], &s, d); break;
- case 13: code = rm_sections_i_shape_symmetric((double)a[0], (double)a[1], (double)a[2], (double)a[3], &s, d); break;
- case 14: code = rm_sections_channel((double)a[0], (double)a[1], (double)a[2], (double)a[3], &s, d); break;
- case 15: code = rm_sections_tee((double)a[0], (double)a[1], (double)a[2], (double)a[3], &s, d); break;
- case 16: code = rm_sections_angle((double)a[0], (double)a[1], (double)a[2], &s, d); break;
- case 17: code = rm_sections_angle_equal((double)a[0], (double)a[1], &s, d); break;
- case 18: code = rm_sections_z_shape((double)a[0], (double)a[1], (double)a[2], (double)a[3], &s, d); break;
- case 19: code = rm_sections_polygon((const double *)xy, n, &s, d); break;
- case 20: code = rm_sections_polygon_plastic((const double *)xy, n, &p, d); break;
- case 21: code = rm_sections_composite((const rm_sections_part *)parts, n, &s, d); break;
- case 22: code = rm_sections_torsion_circle((double)a[0], &j, d); break;
- case 23: code = rm_sections_torsion_hollow_circle((double)a[0], (double)a[1], &j, d); break;
- case 24: code = rm_sections_torsion_ellipse((double)a[0], (double)a[1], &j, d); break;
- case 25: code = rm_sections_torsion_equilateral_triangle((double)a[0], &j, d); break;
- case 26: code = rm_sections_torsion_rectangle((double)a[0], (double)a[1], &j, d); break;
- case 27: code = rm_sections_torsion_thin_wall_closed((double)a[0], (const double *)xy, n, &j, d); break;
- case 28: code = rm_sections_torsion_thin_wall_open_approx((const double *)xy, n, &j, d); break;
- case 29: code = rm_sections_shift((double)a[0], (double)a[1], (double)a[2], (double)a[3], (double)a[4], (double)a[5], &m, d); break;
- case 30: code = rm_sections_rotate((double)a[0], (double)a[1], (double)a[2], (double)a[3], &m, d); break;
- case 31: code = rm_sections_principal((double)a[0], (double)a[1], (double)a[2], &q, d); break;
- default: return RM_SECTIONS_UNKNOWN_ERROR;
- }
- if (code) return code;
- double values[24] = {s.area, s.cx, s.cy, s.ixx, s.iyy, s.ixy, s.polar, s.i1, s.i2, s.theta, s.rx, s.ry, s.r1, s.r2, s.c_left, s.c_right, s.c_bottom, s.c_top, s.zx_bottom, s.zx_top, s.zy_left, s.zy_right, s.zpx, s.zpy};
- for (int i=0; i<24; ++i) out[i]=values[i];
- switch(op) {
- case 20: out[0]=p.zpx; out[1]=p.zpy; out[2]=p.x_pna; out[3]=p.y_pna; break;
- case 22: out[0]=j; break;
- case 23: out[0]=j; break;
- case 24: out[0]=j; break;
- case 25: out[0]=j; break;
- case 26: out[0]=j; break;
- case 27: out[0]=j; break;
- case 28: out[0]=j; break;
- case 29: out[0]=m.ixx; out[1]=m.iyy; out[2]=m.ixy; break;
- case 30: out[0]=m.ixx; out[1]=m.iyy; out[2]=m.ixy; break;
- case 31: out[0]=q.i1; out[1]=q.i2; out[2]=q.theta; break;
- default: break;
- }
- return 0;
+// Empty buffers use a local sentinel: C rejects NULL even for zero count.
+#define BRIDGE(T,S) \
+static int32_t bridge##S(int op, const double *a, const void *xy, size_t n, const void *parts, double *out, rm_sections_error_detail *d) { \
+ rm_sections_section##S s = {0}; rm_sections_plastic##S p = {0}; rm_sections_moments##S m = {0}; struct rm_sections_principal##S q = {0}; T j = 0; int32_t code; \
+ T empty_xy = 0; rm_sections_part##S empty_part = {0}; \
+ if (n == 0) { xy = &empty_xy; parts = &empty_part; } \
+ switch(op) { \
+ case 0: code = rm_sections_rectangle##S((T)a[0], (T)a[1], &s, d); break; \
+ case 1: code = rm_sections_circle##S((T)a[0], &s, d); break; \
+ case 2: code = rm_sections_hollow_circle##S((T)a[0], (T)a[1], &s, d); break; \
+ case 3: code = rm_sections_hollow_rectangle##S((T)a[0], (T)a[1], (T)a[2], &s, d); break; \
+ case 4: code = rm_sections_ellipse##S((T)a[0], (T)a[1], &s, d); break; \
+ case 5: code = rm_sections_hollow_ellipse##S((T)a[0], (T)a[1], (T)a[2], (T)a[3], &s, d); break; \
+ case 6: code = rm_sections_triangle##S((T)a[0], (T)a[1], (T)a[2], &s, d); break; \
+ case 7: code = rm_sections_trapezoid##S((T)a[0], (T)a[1], (T)a[2], &s, d); break; \
+ case 8: code = rm_sections_regular_polygon##S((uint32_t)a[0], (T)a[1], &s, d); break; \
+ case 9: code = rm_sections_circular_sector##S((T)a[0], (T)a[1], &s, d); break; \
+ case 10: code = rm_sections_circular_segment##S((T)a[0], (T)a[1], &s, d); break; \
+ case 11: code = rm_sections_semicircle##S((T)a[0], &s, d); break; \
+ case 12: code = rm_sections_i_shape##S((T)a[0], (T)a[1], (T)a[2], (T)a[3], (T)a[4], (T)a[5], &s, d); break; \
+ case 13: code = rm_sections_i_shape_symmetric##S((T)a[0], (T)a[1], (T)a[2], (T)a[3], &s, d); break; \
+ case 14: code = rm_sections_channel##S((T)a[0], (T)a[1], (T)a[2], (T)a[3], &s, d); break; \
+ case 15: code = rm_sections_tee##S((T)a[0], (T)a[1], (T)a[2], (T)a[3], &s, d); break; \
+ case 16: code = rm_sections_angle##S((T)a[0], (T)a[1], (T)a[2], &s, d); break; \
+ case 17: code = rm_sections_angle_equal##S((T)a[0], (T)a[1], &s, d); break; \
+ case 18: code = rm_sections_z_shape##S((T)a[0], (T)a[1], (T)a[2], (T)a[3], &s, d); break; \
+ case 19: code = rm_sections_polygon##S((const T *)xy, n, &s, d); break; \
+ case 20: code = rm_sections_polygon_plastic##S((const T *)xy, n, &p, d); break; \
+ case 21: code = rm_sections_composite##S((const rm_sections_part##S *)parts, n, &s, d); break; \
+ case 22: code = rm_sections_torsion_circle##S((T)a[0], &j, d); break; \
+ case 23: code = rm_sections_torsion_hollow_circle##S((T)a[0], (T)a[1], &j, d); break; \
+ case 24: code = rm_sections_torsion_ellipse##S((T)a[0], (T)a[1], &j, d); break; \
+ case 25: code = rm_sections_torsion_equilateral_triangle##S((T)a[0], &j, d); break; \
+ case 26: code = rm_sections_torsion_rectangle##S((T)a[0], (T)a[1], &j, d); break; \
+ case 27: code = rm_sections_torsion_thin_wall_closed##S((T)a[0], (const T *)xy, n, &j, d); break; \
+ case 28: code = rm_sections_torsion_thin_wall_open_approx##S((const T *)xy, n, &j, d); break; \
+ case 29: code = rm_sections_shift##S((T)a[0], (T)a[1], (T)a[2], (T)a[3], (T)a[4], (T)a[5], &m, d); break; \
+ case 30: code = rm_sections_rotate##S((T)a[0], (T)a[1], (T)a[2], (T)a[3], &m, d); break; \
+ case 31: code = rm_sections_principal##S((T)a[0], (T)a[1], (T)a[2], &q, d); break; \
+ default: return RM_SECTIONS_UNKNOWN_ERROR; \
+ } \
+ if (code) return code; \
+ double values[24] = {s.area, s.cx, s.cy, s.ixx, s.iyy, s.ixy, s.polar, s.i1, s.i2, s.theta, s.rx, s.ry, s.r1, s.r2, s.c_left, s.c_right, s.c_bottom, s.c_top, s.zx_bottom, s.zx_top, s.zy_left, s.zy_right, s.zpx, s.zpy}; \
+ for (int i=0; i<24; ++i) out[i]=values[i]; \
+ if (op >= 22 && op <= 28) out[0]=j; \
+ switch(op) { \
+ case 20: out[0]=p.zpx; out[1]=p.zpy; out[2]=p.x_pna; out[3]=p.y_pna; break; \
+ case 29: out[0]=m.ixx; out[1]=m.iyy; out[2]=m.ixy; break; \
+ case 30: out[0]=m.ixx; out[1]=m.iyy; out[2]=m.ixy; break; \
+ case 31: out[0]=q.i1; out[1]=q.i2; out[2]=q.theta; break; \
+ default: break; \
+ } \
+ return 0; \
 }
-static int32_t bridge_f32(int op, const double *a, const void *xy, size_t n, const void *parts, double *out, rm_sections_error_detail *d) {
- rm_sections_section_f32 s = {0}; rm_sections_plastic_f32 p = {0}; rm_sections_moments_f32 m = {0}; struct rm_sections_principal_f32 q = {0}; float j = 0; int32_t code;
- switch(op) {
- case 0: code = rm_sections_rectangle_f32((float)a[0], (float)a[1], &s, d); break;
- case 1: code = rm_sections_circle_f32((float)a[0], &s, d); break;
- case 2: code = rm_sections_hollow_circle_f32((float)a[0], (float)a[1], &s, d); break;
- case 3: code = rm_sections_hollow_rectangle_f32((float)a[0], (float)a[1], (float)a[2], &s, d); break;
- case 4: code = rm_sections_ellipse_f32((float)a[0], (float)a[1], &s, d); break;
- case 5: code = rm_sections_hollow_ellipse_f32((float)a[0], (float)a[1], (float)a[2], (float)a[3], &s, d); break;
- case 6: code = rm_sections_triangle_f32((float)a[0], (float)a[1], (float)a[2], &s, d); break;
- case 7: code = rm_sections_trapezoid_f32((float)a[0], (float)a[1], (float)a[2], &s, d); break;
- case 8: code = rm_sections_regular_polygon_f32((uint32_t)a[0], (float)a[1], &s, d); break;
- case 9: code = rm_sections_circular_sector_f32((float)a[0], (float)a[1], &s, d); break;
- case 10: code = rm_sections_circular_segment_f32((float)a[0], (float)a[1], &s, d); break;
- case 11: code = rm_sections_semicircle_f32((float)a[0], &s, d); break;
- case 12: code = rm_sections_i_shape_f32((float)a[0], (float)a[1], (float)a[2], (float)a[3], (float)a[4], (float)a[5], &s, d); break;
- case 13: code = rm_sections_i_shape_symmetric_f32((float)a[0], (float)a[1], (float)a[2], (float)a[3], &s, d); break;
- case 14: code = rm_sections_channel_f32((float)a[0], (float)a[1], (float)a[2], (float)a[3], &s, d); break;
- case 15: code = rm_sections_tee_f32((float)a[0], (float)a[1], (float)a[2], (float)a[3], &s, d); break;
- case 16: code = rm_sections_angle_f32((float)a[0], (float)a[1], (float)a[2], &s, d); break;
- case 17: code = rm_sections_angle_equal_f32((float)a[0], (float)a[1], &s, d); break;
- case 18: code = rm_sections_z_shape_f32((float)a[0], (float)a[1], (float)a[2], (float)a[3], &s, d); break;
- case 19: code = rm_sections_polygon_f32((const float *)xy, n, &s, d); break;
- case 20: code = rm_sections_polygon_plastic_f32((const float *)xy, n, &p, d); break;
- case 21: code = rm_sections_composite_f32((const rm_sections_part_f32 *)parts, n, &s, d); break;
- case 22: code = rm_sections_torsion_circle_f32((float)a[0], &j, d); break;
- case 23: code = rm_sections_torsion_hollow_circle_f32((float)a[0], (float)a[1], &j, d); break;
- case 24: code = rm_sections_torsion_ellipse_f32((float)a[0], (float)a[1], &j, d); break;
- case 25: code = rm_sections_torsion_equilateral_triangle_f32((float)a[0], &j, d); break;
- case 26: code = rm_sections_torsion_rectangle_f32((float)a[0], (float)a[1], &j, d); break;
- case 27: code = rm_sections_torsion_thin_wall_closed_f32((float)a[0], (const float *)xy, n, &j, d); break;
- case 28: code = rm_sections_torsion_thin_wall_open_approx_f32((const float *)xy, n, &j, d); break;
- case 29: code = rm_sections_shift_f32((float)a[0], (float)a[1], (float)a[2], (float)a[3], (float)a[4], (float)a[5], &m, d); break;
- case 30: code = rm_sections_rotate_f32((float)a[0], (float)a[1], (float)a[2], (float)a[3], &m, d); break;
- case 31: code = rm_sections_principal_f32((float)a[0], (float)a[1], (float)a[2], &q, d); break;
- default: return RM_SECTIONS_UNKNOWN_ERROR;
- }
- if (code) return code;
- double values[24] = {s.area, s.cx, s.cy, s.ixx, s.iyy, s.ixy, s.polar, s.i1, s.i2, s.theta, s.rx, s.ry, s.r1, s.r2, s.c_left, s.c_right, s.c_bottom, s.c_top, s.zx_bottom, s.zx_top, s.zy_left, s.zy_right, s.zpx, s.zpy};
- for (int i=0; i<24; ++i) out[i]=values[i];
- switch(op) {
- case 20: out[0]=p.zpx; out[1]=p.zpy; out[2]=p.x_pna; out[3]=p.y_pna; break;
- case 22: out[0]=j; break;
- case 23: out[0]=j; break;
- case 24: out[0]=j; break;
- case 25: out[0]=j; break;
- case 26: out[0]=j; break;
- case 27: out[0]=j; break;
- case 28: out[0]=j; break;
- case 29: out[0]=m.ixx; out[1]=m.iyy; out[2]=m.ixy; break;
- case 30: out[0]=m.ixx; out[1]=m.iyy; out[2]=m.ixy; break;
- case 31: out[0]=q.i1; out[1]=q.i2; out[2]=q.theta; break;
- default: break;
- }
- return 0;
-}
+BRIDGE(double,)
+BRIDGE(float,_f32)
 */
 import "C"
 
