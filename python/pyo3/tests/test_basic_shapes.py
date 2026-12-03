@@ -1,0 +1,82 @@
+# Copyright (c) 2026 Kevin J. Rice
+"""The pyo3 shapes equal the ctypes shapes bit for bit."""
+
+import dataclasses
+import math
+import random
+import struct
+
+import pytest
+import ricemath_sections as ct
+import ricemath_sections_pyo3 as py
+
+NAMES = {
+    "rectangle": 2,
+    "circle": 1,
+    "hollow_circle": 2,
+    "hollow_rectangle": 3,
+    "ellipse": 2,
+    "hollow_ellipse": 4,
+    "triangle": 3,
+    "trapezoid": 3,
+    "circular_sector": 2,
+    "circular_segment": 2,
+    "semicircle": 1,
+    "regular_polygon": 2,
+}
+FIELDS = [f.name for f in dataclasses.fields(ct.Section)]
+SUFFIXES = ("", "_f32")
+
+
+def bits(value: float | None) -> bytes | None:
+    return None if value is None else struct.pack("<d", value)
+
+
+def inputs(name: str, seed: int) -> list[float]:
+    rng = random.Random(seed)
+    if name == "regular_polygon":
+        return [rng.randint(3, 12), 10 ** rng.uniform(-3, 3)]
+    if name in ("circular_sector", "circular_segment"):
+        return [10 ** rng.uniform(-3, 3), rng.uniform(0.05, 1.5)]
+    count = NAMES[name]
+    large = [10 ** rng.uniform(-3, 3) for _ in range(count)]
+    if name == "hollow_circle":
+        large[1] = large[0] * rng.uniform(0.01, 0.4)
+    elif name == "hollow_rectangle":
+        large[2] = min(large[:2]) * rng.uniform(0.01, 0.4)
+    elif name == "hollow_ellipse":
+        large[2] = large[0] * rng.uniform(0.1, 0.9)
+        large[3] = large[1] * rng.uniform(0.1, 0.9)
+    return large
+
+
+def outcome(module: object, function: str, args: list[float]) -> object:
+    try:
+        return getattr(module, function)(*args)
+    except ct.SectionsError as error:
+        return (type(error).__name__, error.status, error.status_name, error.name, error.reason)
+    except py.SectionsError as error:
+        return (type(error).__name__, error.status, error.status_name, error.name, error.reason)
+
+
+@pytest.mark.parametrize("suffix", SUFFIXES)
+@pytest.mark.parametrize("name", sorted(NAMES))
+def test_bit_for_bit(name: str, suffix: str) -> None:
+    for seed in range(40):
+        args = inputs(name, seed)
+        expected = getattr(ct, name + suffix)(*args)
+        actual = getattr(py, name + suffix)(*args)
+        for field in FIELDS:
+            assert bits(getattr(actual, field)) == bits(getattr(expected, field)), (name, args, field)
+
+
+@pytest.mark.parametrize("suffix", SUFFIXES)
+@pytest.mark.parametrize("name", sorted(NAMES))
+@pytest.mark.parametrize("bad", [0.0, -1.0, math.nan, math.inf])
+def test_invalid_inputs_match(name: str, suffix: str, bad: float) -> None:
+    args = inputs(name, 1)
+    args[-1 if name != "regular_polygon" else 1] = bad
+    expected = outcome(ct, name + suffix, args)
+    actual = outcome(py, name + suffix, args)
+    assert isinstance(expected, tuple)
+    assert actual == expected
