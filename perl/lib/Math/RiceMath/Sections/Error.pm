@@ -1,12 +1,9 @@
 package Math::RiceMath::Sections::Error;
-
 use 5.020;
 use strict;
 use warnings;
 use Carp ();
-
 use overload q{""} => \&message, fallback => 1;
-
 our $VERSION = '0.1.0';
 
 my @FIELDS = qw(status kind kind_name field reason position
@@ -34,9 +31,7 @@ sub message {
     my ($self) = @_;
     return join ': ', grep { defined && length } @{$self}{qw(kind_name field reason)};
 }
-
 1;
-
 __END__
 
 =head1 NAME

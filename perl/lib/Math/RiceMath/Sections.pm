@@ -1,5 +1,4 @@
 package Math::RiceMath::Sections;
-
 use 5.020;
 use strict;
 use warnings;
@@ -8,7 +7,6 @@ use Exporter 'import';
 use FFI::Platypus::Buffer           qw(scalar_to_buffer);
 use Math::RiceMath::Sections::Error ();
 use Math::RiceMath::Sections::FFI   ();
-
 our $VERSION   = '0.1.0';
 our @EXPORT_OK = ();
 
@@ -110,9 +108,7 @@ for my $row (@TABLE) {
         push @EXPORT_OK, $pub;
     }
 }
-
 1;
-
 __END__
 
 =head1 NAME
@@ -121,11 +117,10 @@ Math::RiceMath::Sections - Geometric properties of plane cross sections
 
 =head1 DESCRIPTION
 
-A Perl binding to the RiceMath Sections C library using FFI::Platypus. Each function has
-an C<_f32> twin that uses the C<float> form. A result struct is a hash ref. The library
-computes geometry only. A C<vertices> argument is an array ref of C<[x, y]> pairs, a C<segments> argument is an
-array ref of C<[length, thickness]> pairs, and an C<m> argument is a hash ref with the
-keys C<ixx>, C<iyy> and C<ixy>.
+FFI::Platypus binding to the RiceMath Sections C library. Each function has an
+C<_f32> twin using C<float>. Results are numbers or hash refs. C<vertices> and
+C<segments> are array refs of C<[x, y]> and C<[length, thickness]> pairs respectively;
+C<m> is a hash ref with C<ixx>, C<iyy>, C<ixy>. Computes geometry only.
 
 =head1 FUNCTIONS
 
@@ -139,9 +134,8 @@ C<torsion_thin_wall_open_approx(segments)>.
 
 =head2 shift, rotate, principal and their _f32 twins
 
-C<shift(m, area, dx, dy)> moves the moments by the parallel-axis rule. C<rotate(m, angle)>
-turns the axes by the angle in radians. Both return a hash ref with C<ixx>, C<iyy> and
-C<ixy>. C<principal(m)> returns a hash ref with C<i1>, C<i2> and C<theta>.
+C<shift(m, area, dx, dy)> applies the parallel-axis rule; C<rotate(m, angle)> turns axes
+by radians. Both return C<ixx>, C<iyy>, C<ixy>. C<principal(m)> returns C<i1>, C<i2>, C<theta>.
 
 =head2 polygon_plastic, polygon and their _f32 twins
 
@@ -150,11 +144,7 @@ C<y_pna>. C<polygon(vertices)> returns a hash ref with the 24 fields of the sect
 
 =head1 ERRORS
 
-A non-zero code of the C library makes a function throw an object of a subclass of
-L<Math::RiceMath::Sections::Error>: C<InvalidInput>, C<TooFewVertices>, C<ZeroArea>,
-C<OutOfRange>, C<NullPointer>, C<Panic> or C<UnknownError>. The object holds C<status>,
-C<kind>, C<kind_name>, C<field>, C<reason>, C<position> and the number fields that the C
-detail marks. When the library is missing, the first call throws
-C<Math::RiceMath::Sections::Error::LibraryNotFound>.
+A non-zero C status throws L<Math::RiceMath::Sections::Error> with the C detail fields.
+Missing libraries throw C<Math::RiceMath::Sections::Error::LibraryNotFound>.
 
 =cut

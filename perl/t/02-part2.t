@@ -1,5 +1,4 @@
 package main;
-
 use 5.020;
 use strict;
 use warnings;
@@ -7,17 +6,13 @@ use autodie qw(open close);
 use Cwd     qw(abs_path);
 use FindBin qw($Bin);
 use Test2::V0;
-
 use Math::RiceMath::Sections ();
 
 my @EXPORT_OK = @Math::RiceMath::Sections::EXPORT_OK;
 my $S         = 'Math::RiceMath::Sections';
 
-# The expected bits are not typed here. The gate runs the Rust core over the generated
-# fixtures (the fixture_results example) and writes one line per case with the input and the
-# output bits; this test replays the first two successful cases of each function.
-# The transform functions are not in the fixtures: their inputs are small whole numbers,
-# so every result is exact and is the same as the Rust result.
+# Replay two cases per function from the Rust fixture_results example run by the gate.
+# Transform cases use exact integer results; no expected fixture bits are hand-written.
 my $results = $ENV{RICEMATH_SECTIONS_RESULTS};
 skip_all('RICEMATH_SECTIONS_RESULTS is not set') if !$results || !-f $results;
 
@@ -79,10 +74,10 @@ for my $f ( q{}, '_f32' ) {
 # Errors: the fields of the C detail.
 my $err = dies { $S->can('torsion_circle')->(0) };
 isa_ok( $err, "${S}::Error::InvalidInput" );
-is( $err->kind,     1,          'kind of the C detail' );
-is( $err->field,    'diameter', 'field of the C detail' );
-is( $err->position, 0,          'position of the C argument' );
-is( $err->status,   1 + 256,    'status is kind + 256 * (position + 1)' );
+is( [ $err->kind, $err->field, $err->position, $err->status ],
+    [ 1,          'diameter',  0,              257 ],
+    'torsion C detail kind, field, position and status'
+);
 like( $err->kind_name, qr/invalid/xms,  'kind name from the C library' );
 like( "$err",          qr/diameter/xms, 'stringifies to the message' );
 
@@ -117,5 +112,4 @@ for my $name (@EXPORT_OK) {
 }
 
 done_testing;
-
 1;
