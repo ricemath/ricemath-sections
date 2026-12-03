@@ -26,9 +26,8 @@ sub _record {
     my ( $name, @layout ) = @_;
     my $class = $PKG . $name;
     my $code = "package $class; FFI::Platypus::Record::record_layout_1(\@layout); 1";
-    ## no critic (ProhibitStringyEval)
-    eval $code or die $@;    ## no critic (RequireCarping)
-    return;
+    ## no critic (ProhibitStringyEval) -- record_layout_1 acts on the calling package
+    return eval $code || Carp::croak($@);
 }
 
 _record(
