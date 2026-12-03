@@ -4,3 +4,4 @@ Fix only necessary binding, lint, and explicitly allowed gate issues; run focuse
 Reproduced missing default Perl dependency path; retained FFI already loads lazily. Fixed _address argument unpacking flagged by review; full gate running.
 Perlcritic now passes all binding files. Perltidy found import alignment in FFI.pm; corrected it. Buffer helper now receives references to caller-owned storage.
 Focused Perlcritic, perltidy, and POD checks pass. Rust reference generation and full gate are still building; waiting for runtime evidence.
+Focused prove passed: 2 files, 101 tests, 1 wallclock second. Perlcritic, perltidy, and podchecker pass; full gate passed workspace tests and continues through no_std and language bindings.
