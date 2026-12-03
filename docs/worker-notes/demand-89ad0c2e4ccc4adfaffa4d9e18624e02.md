@@ -10,3 +10,4 @@ Expanded refurb to both touched tests; it found one more singleton-list comprehe
 Final focused checks pass: Pyright zero errors, refurb both tests clean, Ruff all rules clean, 18 Python files formatted, 258 pyo3 tests in 1.52 seconds. Waiting for the unchanged gate aarch64 QEMU tests.
 Full gate passed Rust, aarch64, C smoke (1592 checks), and WebAssembly (1332 fixture rows), then failed because staticcheck tried a read-only user cache. Rerun the same gate with XDG_CACHE_HOME under target; no source change needed.
 Gate rerun uses a writable build cache. Also running the pyo3 fmt/clippy/release/wheel/test sequence explicitly because the inherited gate availability probe can skip that step.
+Explicit pyo3 fmt, clippy, and release build pass; wheel build is running. Gate rerun has passed initial checks and reached QEMU again with writable cache configured.
