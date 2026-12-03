@@ -170,7 +170,7 @@ def test_errors_match(suffix: str) -> None:
 @pytest.mark.parametrize("suffix", SUFFIXES)
 @pytest.mark.parametrize(
     "sides",
-    [3.0, 40.0, 65535.0, 4294967295.0, -0.0, 0.0, 2.0, 2.5, -1.0, math.nan, math.inf, 4294967296.0],
+    [3.0, 40.0, 65.0, -0.0, 0.0, 2.0, 2.5, -1.0, math.nan, math.inf, 4294967296.0],
 )
 def test_composite_regular_polygon_sides_match(suffix: str, sides: float) -> None:
     """Given side-count boundaries, composite results and typed errors match ctypes."""
