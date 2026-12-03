@@ -2,9 +2,9 @@ package Math::RiceMath::Sections::FFI;
 use 5.020;
 use strict;
 use warnings;
-use Carp           ();
-use File::Basename ();
-use File::Spec     ();
+use Carp                            ();
+use File::Basename                  ();
+use File::Spec                      ();
 use Math::RiceMath::Sections::Error ();
 our $VERSION = '0.1.0';
 my @SECTION = qw(area cx cy ixx iyy ixy polar i1 i2 theta rx ry r1 r2
