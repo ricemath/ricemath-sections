@@ -197,13 +197,13 @@ def test_empty_buffers_still_validate_format_and_writeability(suffix: str) -> No
     out, status = array.array("d"), array.array("i")
     rectangle = getattr(py, "rectangle_batch" + suffix)
     polygon = getattr(py, "polygon_batch" + suffix)
-    for values, codes in [
+    for values, codes in (
         (b"", status),
         (memoryview(out).toreadonly(), status),
         (out, memoryview(status).toreadonly()),
         (array.array("f"), status),
         (array.array("u"), status),
-    ]:
+    ):
         with pytest.raises(BufferError):
             rectangle(data, data, values, codes)
         with pytest.raises(BufferError):

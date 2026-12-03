@@ -2,3 +2,4 @@ Continue the retained pyo3 implementation without changing the task plan.
 Resolve the reported ShapeKind typing and tuple-membership lint findings.
 Check the retained Rust lint finding and run focused checks followed by tools/gate.sh.
 Keep changes on disk for launcher snapshots; do not write git metadata.
+Corrected Part constructor stub to accept ShapeKind as runtime already does; replaced the fixed buffer-case list with a tuple. The available CodeGraph index has no relevant symbols, so used direct source reads.
