@@ -21,14 +21,6 @@ func shape[T sections.Float, S sections.Shape[T]](s S, err error) (sections.Sect
 	return s.Section()
 }
 
-func pairs[T sections.Float](p []T) [][2]T {
-	v := make([][2]T, len(p)/2)
-	for i := range v {
-		v[i] = [2]T{p[2*i], p[2*i+1]}
-	}
-	return v
-}
-
 func pure[T sections.Float](item string, p []T) (any, error) {
 	if item == "composite" {
 		c := sections.NewComposite[T]()
@@ -132,8 +124,8 @@ func invoke(item string, function any, p []float64) (any, error) {
 	args := make([]reflect.Value, f.Type().NumIn())
 	for i := range args {
 		typ := f.Type().In(i)
-		switch typ.Kind() {
-		case reflect.Slice:
+		switch {
+		case typ.Kind() == reflect.Slice:
 			start := 0
 			if item == "torsion_thin_wall_closed" {
 				start = 1
@@ -159,7 +151,7 @@ func invoke(item string, function any, p []float64) (any, error) {
 				}
 			}
 			args[i] = v
-		case reflect.Uint32:
+		case typ.Kind() == reflect.Uint32:
 			args[i] = reflect.ValueOf(uint32(p[i]))
 		default:
 			args[i] = reflect.ValueOf(p[i]).Convert(typ)
@@ -255,6 +247,13 @@ func TestAgreement(t *testing.T) {
 
 func compare(t *testing.T, row []string, a, b any, eps float64, base string) bool {
 	t.Helper()
+	if base == "sections" {
+		for _, name := range []string{"HasZpx", "HasZpy"} {
+			if reflect.ValueOf(a).FieldByName(name).Bool() != reflect.ValueOf(b).FieldByName(name).Bool() {
+				t.Errorf("%s: %s differs", row[1], name)
+			}
+		}
+	}
 	x, y := numbers(a), numbers(b)
 	same := true
 	k, _, e := fixture.Float(row[len(row)-1])
@@ -271,12 +270,6 @@ func compare(t *testing.T, row []string, a, b any, eps float64, base string) boo
 	for i := range x {
 		if math.Float64bits(x[i]) != math.Float64bits(y[i]) {
 			same = false
-		}
-		if base == "sections" && i >= 22 {
-			name := []string{"HasZpx", "HasZpy"}[i-22]
-			if reflect.ValueOf(a).FieldByName(name).Bool() != reflect.ValueOf(b).FieldByName(name).Bool() {
-				t.Errorf("%s: %s differs", row[1], name)
-			}
 		}
 		if row[5+i] == "-" || row[5+i] == "*" {
 			continue
