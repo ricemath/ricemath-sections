@@ -266,6 +266,124 @@ mod tests {
             .zip(b)
             .all(|(x, y)| x.iter().zip(y).all(|(&p, &q)| eq(p, q)))
     }
+    // Given one low bit, when advanced, then the six distinct terms of the
+    // shift/XOR expansion are set in both the returned word and stored state.
+    #[test]
+    fn mutants_2_next_updates_state_and_returns_it() {
+        let mut state = 1;
+        let expected = 1 | (1 << 6) | (1 << 13) | (1 << 17) | (1 << 23) | (1 << 30);
+        assert_eq!(next(&mut state), expected);
+        assert_eq!(state, expected);
+        let mut zero = 0;
+        assert_eq!(next(&mut zero), 0);
+        assert_eq!(zero, 0);
+    }
+
+    macro_rules! generator_contract {
+        ($t:ty, $sub:expr, $quarter_max:expr, $name:ident) => {
+            // Given seeds whose next words select each special entry or scale,
+            // when sampled, then exact binary values and signed zeros survive.
+            #[test]
+            fn $name() {
+                // Seeds are inverse images under the invertible shift/XOR map;
+                // the selected words are multiples of seven in buckets 0..8.
+                let specials: [(u64, u64, $t); 9] = [
+                    (0, 0, 0.0),
+                    (0xa6e5_776b_1a7a_874d, 0x103, -0.0),
+                    (0x4dda_ee56_30f5_2e9b, 0x206, $sub),
+                    (0xd00e_4170_6f0a_5a36, 0x302, -$sub),
+                    (0xd6f7_b4fb_ab64_6917, 0x405, <$t>::MAX),
+                    (0x4b23_1bdd_f49b_1dba, 0x501, -<$t>::MAX),
+                    (0xa01c_82e0_de14_b46c, 0x604, $quarter_max),
+                    (0x3dc8_2dc6_81eb_c0c1, 0x700, 1.0),
+                    (0xe0ad_01a0_9c46_e60f, 0x803, -1.0),
+                ];
+                for (mut seed, word, expected) in specials {
+                    assert_eq!(val::<$t>(&mut seed).to_bits(), expected.to_bits());
+                    assert_eq!(seed, word);
+                }
+                // Upper-word fractions are exact dyadics: 0, 1/4, 1/2,
+                // 3/4, 5/16, 5/8, 13/16, across all four scale buckets.
+                let scaled: [(u64, u64, $t); 7] = [
+                    (0xbe6d_f32f_185a_864d, 1, -0.5),
+                    (0x7cf1_e387_0c18_2040, 0x4000_0000_0000_0000, -256.0),
+                    (0x479e_34a1_046a_e6cc, 0x8000_0000_0000_0001, 0.0),
+                    (0x8502_2409_1028_40c1, 0xc000_0000_0000_0000, 262_144.0),
+                    (0xe3cd_9b66_cf1e_2850, 0x5000_0000_0000_0000, -192.0),
+                    (0xc78b_364d_9a3c_70a1, 0xa000_0000_0000_0000, 0.015_625),
+                    (0x1a3e_5ce8_d32e_48d1, 0xd000_0000_0000_0000, 327_680.0),
+                ];
+                for (mut seed, word, expected) in scaled {
+                    assert_eq!(val::<$t>(&mut seed).to_bits(), expected.to_bits());
+                    assert_eq!(seed, word);
+                }
+            }
+        };
+    }
+    generator_contract!(
+        f64,
+        f64::from_bits(0x0008_0000_0000_0000),
+        f64::from_bits(0x7fcf_ffff_ffff_ffff),
+        mutants_2_generator_f64
+    );
+    generator_contract!(
+        f32,
+        f32::from_bits(0x0040_0000),
+        f32::from_bits(0x7e7f_ffff),
+        mutants_2_generator_f32
+    );
+
+    // Given NaNs, finite neighbours, infinities and signed zeros, when compared,
+    // then only paired NaNs or identical bits are accepted, in either order.
+    #[test]
+    fn mutants_2_eq_requires_paired_nans_or_equal_bits() {
+        let nan = f64::from_bits(0x7ff8_0000_0000_0001);
+        for (a, b) in [
+            (nan, -f64::NAN),
+            (0.0, 0.0),
+            (-0.0, -0.0),
+            (f64::INFINITY, f64::INFINITY),
+            (f64::NEG_INFINITY, f64::NEG_INFINITY),
+        ] {
+            assert!(eq(a, b));
+            assert!(eq(b, a));
+        }
+        for (a, b) in [
+            (nan, 1.0),
+            (0.0, -0.0),
+            (1.0, f64::from_bits(1.0_f64.to_bits() + 1)),
+            (f64::INFINITY, f64::NEG_INFINITY),
+        ] {
+            assert!(!eq(a, b));
+            assert!(!eq(b, a));
+        }
+        assert!(eq(f32::NAN, -f32::NAN));
+        assert!(!eq(f32::NAN, 1.0_f32));
+        assert!(!eq(1.0_f32, f32::NAN));
+        assert!(!eq(0.0_f32, -0.0_f32));
+        assert!(!eq(1.0_f32, f32::from_bits(1.0_f32.to_bits() + 1)));
+    }
+
+    // Given two rows of ten terms, when any single term changes, then same
+    // rejects the rows, while accepting unchanged terms and paired NaNs.
+    #[test]
+    fn mutants_2_same_checks_every_term() {
+        let original = [[0.0_f64; 10]; 2];
+        assert!(same(&original, &original));
+        for row in 0..2 {
+            for column in 0..10 {
+                let mut changed = original;
+                if let Some(value) = changed.get_mut(row).and_then(|r| r.get_mut(column)) {
+                    *value = 1.0;
+                }
+                assert!(!same(&original, &changed));
+                assert!(!same(&changed, &original));
+            }
+        }
+        assert!(!same(&[[0.0_f32; 10]], &[[-0.0_f32; 10]]));
+        assert!(same(&[[f32::NAN; 10]], &[[-f32::NAN; 10]]));
+    }
+
     macro_rules! compare {
         ($t:ty, $edge:ident, $scale:ident, $rect:ident, $name:ident) => {
             #[test]
