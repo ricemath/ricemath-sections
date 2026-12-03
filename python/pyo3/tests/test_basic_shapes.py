@@ -3,10 +3,9 @@
 
 import ast
 import dataclasses
-import hashlib
 import inspect
-import itertools
 import math
+import random
 import struct
 import tomllib
 from pathlib import Path
@@ -40,14 +39,10 @@ def bits(value: float | None) -> bytes | None:
 
 def inputs(name: str, seed: int) -> list[float]:
     """Return a valid input list drawn from a hash stream of the seed."""
-    stream = (
-        int.from_bytes(hashlib.sha256(f"{seed}/{i}".encode()).digest()[:8], "big")
-        / 2**64
-        for i in itertools.count()
-    )
+    rng = random.Random(seed)
 
     def draw(low: float, high: float) -> float:
-        return low + (high - low) * next(stream)
+        return rng.uniform(low, high)
 
     def dim() -> float:
         return 10 ** draw(-3, 3)
