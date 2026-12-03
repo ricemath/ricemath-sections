@@ -3,15 +3,26 @@
 
 from collections.abc import Sequence
 
+from ._native import ERROR_DETAIL
+
 
 class SectionsError(Exception):
     """A failed native calculation with its status and diagnostic fields."""
 
-    def __init__(self, status: int, status_name: str, name: str) -> None:
+    def __init__(
+        self,
+        status: int,
+        status_name: str,
+        name: str,
+        reason: str = "",
+        count: int = 0,
+    ) -> None:
         self.status: int = status
         self.status_name: str = status_name
         self.name: str = name
-        super().__init__(status_name + (": " + name if name else ""))
+        self.reason: str = reason
+        self.count: int = count
+        super().__init__(f"{status_name}: {name} {reason}".strip())
 
 
 class InvalidInputError(SectionsError, ValueError):
@@ -30,7 +41,7 @@ class OutOfRangeError(SectionsError, ArithmeticError):
     """A result exceeds the floating point range."""
 
 
-def check(code: int, argument_names: Sequence[str]) -> None:
+def check(code: int, argument_names: Sequence[str], detail: ERROR_DETAIL | None = None) -> None:
     """Decode only the supplied code and C argument names, then raise."""
     if code:
         status = code & 255
@@ -53,4 +64,13 @@ def check(code: int, argument_names: Sequence[str]) -> None:
             3: ZeroAreaError,
             4: OutOfRangeError,
         }.get(status, SectionsError)
-        raise error_type(status, status_name, "" if error_type is OutOfRangeError else name)
+        if detail is None:
+            raise error_type(status, status_name, "" if error_type is OutOfRangeError else name)
+        name = detail.field.decode() or name
+        raise error_type(
+            status,
+            status_name,
+            name,
+            detail.reason.decode(),
+            detail.found if detail.set & 2 else 0,
+        )

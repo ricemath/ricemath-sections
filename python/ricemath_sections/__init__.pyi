@@ -7,13 +7,55 @@ class SectionsError(Exception):
     status: int
     status_name: str
     name: str
-    def __init__(self, status: int, status_name: str, name: str) -> None: ...
+    reason: str
+    count: int
+    def __init__(
+        self,
+        status: int,
+        status_name: str,
+        name: str,
+        reason: str = "",
+        count: int = 0,
+    ) -> None: ...
 
 class InvalidInputError(SectionsError, ValueError): ...
 class TooFewVerticesError(SectionsError, ValueError): ...
 class ZeroAreaError(SectionsError, ValueError): ...
 class OutOfRangeError(SectionsError, ArithmeticError): ...
 
+__all__ = [
+    "InvalidInputError",
+    "LibraryNotFoundError",
+    "OutOfRangeError",
+    "Section",
+    "SectionsError",
+    "TooFewVerticesError",
+    "ZeroAreaError",
+    "circle",
+    "circle_f32",
+    "circular_sector",
+    "circular_sector_f32",
+    "circular_segment",
+    "circular_segment_f32",
+    "ellipse",
+    "ellipse_f32",
+    "hollow_circle",
+    "hollow_circle_f32",
+    "hollow_ellipse",
+    "hollow_ellipse_f32",
+    "hollow_rectangle",
+    "hollow_rectangle_f32",
+    "rectangle",
+    "rectangle_f32",
+    "regular_polygon",
+    "regular_polygon_f32",
+    "semicircle",
+    "semicircle_f32",
+    "trapezoid",
+    "trapezoid_f32",
+    "triangle",
+    "triangle_f32",
+]
 __version__: str
 
 def rectangle(width: float, height: float) -> Section: ...
