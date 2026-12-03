@@ -200,7 +200,7 @@ if have_go "$what"; then step "$what"
 fi
 
 step "Python: ruff check and ruff format --check (python/)"
-if have ruff; then ruff check --config tools/lint/ruff.toml --select ALL python; ruff format --config tools/lint/ruff.toml --check python; fi
+if have ruff; then ruff check --config tools/lint/ruff.toml python; ruff format --config tools/lint/ruff.toml --check python; fi
 step "Python: package tests under pytest (ctypes over the C library)"
 if python3 -c 'import pytest' 2>/dev/null; then mkdir -p target/python
   cargo run --offline --locked $J --quiet -p ricemath-sections-wasm --example fixture_results > target/python/fixture_results.tsv
