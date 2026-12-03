@@ -1,10 +1,12 @@
+package main;
+
 use 5.020;
 use strict;
 use warnings;
-use autodie qw(open close);
-use Cwd qw(abs_path);
+use autodie    qw(open close);
+use Cwd        qw(abs_path);
 use File::Find qw(find);
-use FindBin qw($Bin);
+use FindBin    qw($Bin);
 use Test2::V0;
 
 use Math::RiceMath::Sections ();
@@ -12,8 +14,7 @@ use Math::RiceMath::Sections ();
 my $dist = abs_path("$Bin/..");
 my @files;
 find(
-    {
-        no_chdir => 1,
+    {   no_chdir => 1,
         wanted   => sub {
             return if !-f $File::Find::name;
             push @files, substr $File::Find::name, length($dist) + 1;
@@ -45,3 +46,5 @@ is( Math::RiceMath::Sections->VERSION, $version, 'Perl and Cargo versions agree'
 ok( Math::RiceMath::Sections->can('VERSION'), 'module loads' );
 
 done_testing;
+
+1;
