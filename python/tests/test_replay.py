@@ -10,6 +10,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 
+import pytest
 import ricemath_sections as sections
 
 PART_WIDTH = 11
@@ -52,11 +53,6 @@ def require(condition: object, message: str) -> None:
         raise AssertionError(message)
 
 
-def scalars(args: list[float]) -> tuple[object, ...]:
-    """Keep scalar arguments in record order."""
-    return tuple(args)
-
-
 def regular_polygon(args: list[float]) -> tuple[object, ...]:
     """Decode the unsigned side count before the circumradius."""
     return int(args[0]), args[1]
@@ -79,39 +75,39 @@ def parts(args: list[float]) -> tuple[object, ...]:
         [
             sections.Part(int(row[0]), row[1:7], *row[7:11])
             for start in range(0, len(args), PART_WIDTH)
-            for row in [args[start : start + PART_WIDTH]]
+            for row in (args[start : start + PART_WIDTH],)
         ],
     )
 
 
 # One entry per fixture item: public function and flat-argument decoder.
 FUNCTIONS: dict[str, tuple[Callable[..., object], Callable[[list[float]], tuple[object, ...]]]] = {
-    "rectangle": (sections.rectangle, scalars),
-    "circle": (sections.circle, scalars),
-    "hollow_circle": (sections.hollow_circle, scalars),
-    "hollow_rectangle": (sections.hollow_rectangle, scalars),
-    "ellipse": (sections.ellipse, scalars),
-    "hollow_ellipse": (sections.hollow_ellipse, scalars),
-    "triangle": (sections.triangle, scalars),
-    "trapezoid": (sections.trapezoid, scalars),
+    "rectangle": (sections.rectangle, tuple),
+    "circle": (sections.circle, tuple),
+    "hollow_circle": (sections.hollow_circle, tuple),
+    "hollow_rectangle": (sections.hollow_rectangle, tuple),
+    "ellipse": (sections.ellipse, tuple),
+    "hollow_ellipse": (sections.hollow_ellipse, tuple),
+    "triangle": (sections.triangle, tuple),
+    "trapezoid": (sections.trapezoid, tuple),
     "regular_polygon": (sections.regular_polygon, regular_polygon),
-    "circular_sector": (sections.circular_sector, scalars),
-    "circular_segment": (sections.circular_segment, scalars),
-    "semicircle": (sections.semicircle, scalars),
-    "i_shape": (sections.i_shape, scalars),
-    "i_shape_symmetric": (sections.i_shape_symmetric, scalars),
-    "channel": (sections.channel, scalars),
-    "tee": (sections.tee, scalars),
-    "angle": (sections.angle, scalars),
-    "angle_equal": (sections.angle_equal, scalars),
-    "z_shape": (sections.z_shape, scalars),
+    "circular_sector": (sections.circular_sector, tuple),
+    "circular_segment": (sections.circular_segment, tuple),
+    "semicircle": (sections.semicircle, tuple),
+    "i_shape": (sections.i_shape, tuple),
+    "i_shape_symmetric": (sections.i_shape_symmetric, tuple),
+    "channel": (sections.channel, tuple),
+    "tee": (sections.tee, tuple),
+    "angle": (sections.angle, tuple),
+    "angle_equal": (sections.angle_equal, tuple),
+    "z_shape": (sections.z_shape, tuple),
     "polygon": (sections.polygon, pairs),
     "composite": (sections.composite, parts),
-    "torsion_circle": (sections.torsion_circle, scalars),
-    "torsion_hollow_circle": (sections.torsion_hollow_circle, scalars),
-    "torsion_ellipse": (sections.torsion_ellipse, scalars),
-    "torsion_equilateral_triangle": (sections.torsion_equilateral_triangle, scalars),
-    "torsion_rectangle": (sections.torsion_rectangle, scalars),
+    "torsion_circle": (sections.torsion_circle, tuple),
+    "torsion_hollow_circle": (sections.torsion_hollow_circle, tuple),
+    "torsion_ellipse": (sections.torsion_ellipse, tuple),
+    "torsion_equilateral_triangle": (sections.torsion_equilateral_triangle, tuple),
+    "torsion_rectangle": (sections.torsion_rectangle, tuple),
     "torsion_thin_wall_closed": (sections.torsion_thin_wall_closed, closed_segments),
     "torsion_thin_wall_open_approx": (sections.torsion_thin_wall_open_approx, pairs),
     "polygon_plastic": (sections.polygon_plastic, pairs),
@@ -140,7 +136,8 @@ def from_bits(bits: str) -> float:
 def read_records() -> tuple[list[Record], int]:
     """Require the gate's results path and validate the R/END record framing."""
     path = os.environ.get("RICEMATH_SECTIONS_RESULTS")
-    require(path, "RICEMATH_SECTIONS_RESULTS must be set to the Rust fixture results file")
+    if not path:
+        pytest.fail("RICEMATH_SECTIONS_RESULTS must be set to the Rust fixture results file")
     records = []
     end = None
     for line in Path(path).read_text().splitlines():
@@ -154,7 +151,8 @@ def read_records() -> tuple[list[Record], int]:
         require(kind in {"f64", "f32"}, f"unknown precision: {kind}")
         require(status in {"0", "1", "2", "3", "4"}, f"unknown status: {status}")
         records.append(Record(kind, item, case, args, int(status), results, name))
-    require(end is not None, "missing END count")
+    if end is None:
+        pytest.fail("missing END count")
     return records, end
 
 
