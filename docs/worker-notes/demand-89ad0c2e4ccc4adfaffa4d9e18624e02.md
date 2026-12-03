@@ -5,3 +5,4 @@ Keep changes on disk for launcher snapshots; do not write git metadata.
 Corrected Part constructor stub to accept ShapeKind as runtime already does; replaced the fixed buffer-case list with a tuple. The available CodeGraph index has no relevant symbols, so used direct source reads.
 Focused pyo3 tests passed: 258 tests in 1.19 seconds. Rust lint baseline and all Python Ruff/format checks passed. Full gate and targeted Pyright/refurb checks are running.
 Targeted checks exposed two additional pre-existing test-helper typing errors and one boolean-style lint; passed the Part constructor directly and simplified the boolean condition. Full gate has passed initial Rust lint and is running repository tests.
+Pyright now reports zero errors; refurb and Ruff checks pass after simplifying the helper. Repeated pyo3 tests pass (258). Gate passed host Rust tests and docs, and reached aarch64 SIMD checks.

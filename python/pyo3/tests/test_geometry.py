@@ -106,10 +106,10 @@ def test_composite_matches_with_either_part_class(suffix: str) -> None:
     for _ in range(20):
         seed = rng.random()
         expected = outcome(getattr(ct, "composite" + suffix), parts(GeometrySamples(seed), ct.Part))
-        for module in (py, ct):
+        for part in (py.Part, ct.Part):
             actual = outcome(
                 getattr(py, "composite" + suffix),
-                parts(GeometrySamples(seed), module.Part),
+                parts(GeometrySamples(seed), part),
             )
             if actual != expected:
                 pytest.fail(f"composite{suffix} {seed}: {actual} != {expected}")
