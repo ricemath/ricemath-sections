@@ -172,7 +172,7 @@ class Part:
     weight: float
     def __init__(
         self,
-        shape: int,
+        shape: int | ShapeKind,
         params: Sequence[float],
         dx: float = 0.0,
         dy: float = 0.0,
