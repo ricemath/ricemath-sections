@@ -15,5 +15,7 @@ nice -n 10 python3 -I tools/oracle/gen_fixtures.py --date YYYY-MM-DD
 python3 -I tools/check_fixtures.py
 ```
 
+The option `--density K` (integer, default 1) writes K times denser grids, with today's points kept, and `--out DIR` names the folder for them; `--out` is required when K is above 1 and may not be `tests/fixtures/`. With K = 1 the output is the same as without the option, and a dense file states its density in its header; the dense run writes no MANIFEST.
+
 A change of `formulas.py` or `gen_fixtures.py` changes its sha256 in `MANIFEST`, so the gate fails until the
 generator is run again. Rows do not run it and do not edit this directory.
