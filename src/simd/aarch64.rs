@@ -212,12 +212,12 @@ mod tests {
         *s ^= *s << 17;
         *s
     }
-    fn zeros<T: Float>(n: usize) -> Vec<T> {
+    fn zeros<T: Float + Default>(n: usize) -> Vec<T> {
         let mut values = Vec::new();
         values.resize(n, T::ZERO);
         values
     }
-    fn val<T: Float>(s: &mut u64) -> T {
+    fn val<T: Float + Default + core::ops::Rem<Output = T>>(s: &mut u64) -> T {
         let r = next(s);
         let sub = T::MIN_POSITIVE / T::TWO;
         let special = [
@@ -252,6 +252,139 @@ mod tests {
             .zip(b)
             .all(|(x, y)| x.iter().zip(y).all(|(&p, &q)| eq(p, q)))
     }
+
+    #[test]
+    fn next_returns_and_updates_exact_state() {
+        // Carry-free bit-set arithmetic gives these images of the input bits.
+        for (initial, expected) in [
+            (0, 0),
+            (1, 0x4082_2041),
+            (0x8000_0000_0000_0000, 0x8100_0000_0000_0000),
+            (0x9e37_79b9_7f4a_7c15, 0xdc1b_77ae_0bf3_4dad),
+        ] {
+            let mut state = initial;
+            assert_eq!(next(&mut state), expected);
+            assert_eq!(state, expected);
+        }
+    }
+
+    macro_rules! helper_contracts {
+        ($t:ty, $zeros:ident, $val:ident, $eq:ident, $same:ident) => {
+            #[test]
+            fn $zeros() {
+                for n in [0, 1, 2, 4, 9] {
+                    let values = zeros::<$t>(n);
+                    assert_eq!(values.len(), n);
+                    for value in values {
+                        assert_eq!(value.to_bits(), 0);
+                    }
+                }
+            }
+
+            #[test]
+            fn $val() {
+                // Seeds are preimages under the invertible XOR shifts. Their images
+                // are multiples of seven with successive special-value indices.
+                let sub = <$t>::from_bits(<$t>::MIN_POSITIVE.to_bits() >> 1);
+                for (seed, image, expected) in [
+                    (0, 0, 0.0),
+                    (0xa6e5_776b_1a7a_874d, 0x103, -0.0),
+                    (0x4dda_ee56_30f5_2e9b, 0x206, sub),
+                    (0xd00e_4170_6f0a_5a36, 0x302, -sub),
+                    (0xd6f7_b4fb_ab64_6917, 0x405, <$t>::MAX),
+                    (0x4b23_1bdd_f49b_1dba, 0x501, -<$t>::MAX),
+                    (0xa01c_82e0_de14_b46c, 0x604, <$t>::MAX * 0.25),
+                    (0x3dc8_2dc6_81eb_c0c1, 0x700, 1.0),
+                    (0xe0ad_01a0_9c46_e60f, 0x803, -1.0),
+                    (0xc314_5da9_dbe3_14ef, 0x906, <$t>::INFINITY),
+                    (0x9646_37bb_e936_3b74, 0xa02, <$t>::NEG_INFINITY),
+                ] {
+                    let mut state = seed;
+                    let actual = val::<$t>(&mut state);
+                    assert_eq!(state, image);
+                    assert_eq!(actual.to_bits(), expected.to_bits(), "seed={seed:x}");
+                }
+                let mut state = 0xc934_8d6c_9a26_e50f;
+                assert!(val::<$t>(&mut state).is_nan());
+                assert_eq!(state, 0xb05);
+
+                // Exact dyadic values cover every scale and both signs, including
+                // the midpoint and the largest possible upper 32-bit integer.
+                for (seed, expected) in [
+                    (0x7ffb_ffdb_f6cd_9224, -0.5),
+                    (0x3e78_f1c3_860c_1020, -0.375),
+                    (0x030a_1c5c_fad5_b264, -256.0),
+                    (0x8608_3855_eafd_f2a5, 0.0),
+                    (0xfaf9_dbd2_e6e5_d2e5, 262_144.0),
+                    (0xaaa5_5525_4912_3870, 524_287.999_755_859_4),
+                ] {
+                    let actual = val::<$t>(&mut { seed });
+                    assert_eq!(actual.to_bits(), <$t>::from_f64(expected).to_bits());
+                }
+            }
+
+            #[test]
+            fn $eq() {
+                let nan = <$t>::NAN;
+                let payload = <$t>::from_bits(nan.to_bits() | 1);
+                for (a, b) in [
+                    (0.0, 0.0),
+                    (-0.0, -0.0),
+                    (-1.0, -1.0),
+                    (<$t>::INFINITY, <$t>::INFINITY),
+                    (<$t>::NEG_INFINITY, <$t>::NEG_INFINITY),
+                    (nan, nan),
+                    (nan, payload),
+                    (nan, -payload),
+                ] {
+                    assert!(eq::<$t>(a, b));
+                }
+                for (a, b) in [
+                    (0.0, -0.0),
+                    (-0.0, 0.0),
+                    (1.0, -1.0),
+                    (nan, 1.0),
+                    (1.0, nan),
+                    (<$t>::INFINITY, <$t>::NEG_INFINITY),
+                ] {
+                    assert!(!eq::<$t>(a, b));
+                }
+            }
+
+            #[test]
+            fn $same() {
+                assert!(same::<$t>(&[], &[]));
+                let a = [[0.0; 10]; 2];
+                assert!(same::<$t>(&a, &a));
+                for row in 0..2 {
+                    for column in 0..10 {
+                        let mut b = a;
+                        if let Some(value) = b.get_mut(row).and_then(|r| r.get_mut(column)) {
+                            *value = -0.0;
+                        }
+                        assert!(!same::<$t>(&a, &b), "row={row} column={column}");
+                    }
+                }
+                let a = [[<$t>::NAN; 10]; 2];
+                let b = [[-<$t>::NAN; 10]; 2];
+                assert!(same::<$t>(&a, &b));
+            }
+        };
+    }
+    helper_contracts!(
+        f64,
+        zeros_have_requested_length_and_positive_zero_f64,
+        val_covers_specials_and_scales_f64,
+        eq_accepts_only_matching_bits_or_two_nans_f64,
+        same_checks_every_lane_field_f64
+    );
+    helper_contracts!(
+        f32,
+        zeros_have_requested_length_and_positive_zero_f32,
+        val_covers_specials_and_scales_f32,
+        eq_accepts_only_matching_bits_or_two_nans_f32,
+        same_checks_every_lane_field_f32
+    );
     macro_rules! compare {
         ($t:ty, $edge:ident, $scale:ident, $rect:ident, $name:ident) => {
             #[test]
