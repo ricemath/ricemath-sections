@@ -207,4 +207,48 @@ if python3 -c 'import pytest' 2>/dev/null; then mkdir -p target/python
   PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_SECTIONS_LIB="$PWD/target/release/libricemath_sections_capi.so" RICEMATH_SECTIONS_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
 else echo "SKIPPED: pytest is not installed; Python package tests"; fi
 
+PATH="$PATH:$HOME/perl5/bin"
+export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
+PERL_FILES=$(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) | sort)
+
+step "Perl: perl -c and podchecker (perl/)"
+for f in $PERL_FILES; do perl -Iperl/lib -c "$f"; done
+for f in $(find perl -type f -name '*.pm' | sort); do
+  if ! out=$(podchecker -warnings -warnings "$f" 2>&1); then
+    printf '%s\n' "$out"; exit 1
+  fi
+  printf '%s\n' "$out"
+  if [[ "$out" == *WARNING* || "$out" == *ERROR* ]]; then exit 1; fi
+done
+
+step "Perl: perlcritic severity 3 with perl/.perlcriticrc"
+# Enforce documented exceptions even when perlcritic is not installed.
+perl -ne '
+  if (/\#\#\s*no\s+critic\b/ &&
+      !/\#\# no critic \([A-Za-z]\w*(?:::\w+)*\) -- \S/) {
+    die "$ARGV:$.: lint exception requires a named policy and -- reason\n";
+  }
+  close ARGV if eof;
+' $PERL_FILES
+if have perlcritic; then perlcritic --profile perl/.perlcriticrc $PERL_FILES; fi
+
+step "Perl: perltidy -st shows no change"
+if have perltidy; then
+  for f in $PERL_FILES; do
+    perltidy --profile=perl/.perltidyrc -st "$f" | diff -u "$f" -
+  done
+fi
+
+step "Perl: tests under prove"
+if ! perl -MFFI::Platypus=2.00 -e1 2>/dev/null; then
+  echo "SKIPPED: FFI::Platypus 2.00 is not installed; Perl tests"
+elif ! perl -MTest2::V0 -e1 2>/dev/null; then
+  echo "SKIPPED: Test2::V0 is not installed; Perl tests"
+else
+  cargo build --offline --locked $J --release -p ricemath-sections-capi
+  mkdir -p target/perl
+  cargo run --offline --locked $J --quiet -p ricemath-sections-wasm --example fixture_results > target/perl/fixture_results.tsv
+  RICEMATH_SECTIONS_LIB="$PWD/target/release/libricemath_sections_capi.so" RICEMATH_SECTIONS_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
+fi
+
 printf '\nGATE GREEN\n'
