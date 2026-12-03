@@ -33,12 +33,12 @@ LD_LIBRARY_PATH=target/release ./a.out
 ## Names
 
 The f64 function is `rm_sections_<function>`. The f32 function has the ending `_f32`. The arguments are in the
-order of the Rust function, then `out`. The f32 function takes `float` values and the `_f32` structs.
+order of the Rust function, then `out`, then `rm_sections_error_detail *detail`. The f32 function takes `float` values and the `_f32` structs.
 
 ## Functions
 
 The 32 functions, by module. The table gives the f64 form. Each has an f32 form. Each returns an `int32_t`
-status. "section" is `rm_sections_section *out`.
+status. "section" is `rm_sections_section *out`. Every row ends with `rm_sections_error_detail *detail`.
 
 | Module | Function (`rm_sections_` +) | C arguments |
 |---|---|---|
@@ -183,13 +183,22 @@ There is no stored error state. A code can be saved and decoded on any thread, i
 another calculation or after the original thread ends. Calls can run concurrently with separate outputs.
 
 The code omits the bad `parts` item field, vertex `count` (supplied by the caller), result name of `out_of_range`, and reason text.
-Python exceptions retain their class, `status` (kind), `status_name` and argument `name`; `reason` and `count` are removed.
+Python exceptions retain their class, `status` (kind), `status_name`, core field `name`, `reason`,
+and `count` (the observed count when present, otherwise 0).
 
 ## Error details
 
 The caller owns `rm_sections_error_detail`; f64 and f32 use the same 208-byte layout
-on 32-bit and 64-bit targets. Part 2 adds an optional pointer to it as the last
-argument of each function that can fail; the current function signatures are unchanged.
+on 32-bit and 64-bit targets. Every computing function takes `rm_sections_error_detail *detail`
+as its last argument. NULL is allowed and changes neither the return code nor output rules.
+The four query functions listed above do not take it.
+
+A non-null `detail` must be aligned and valid for one write, with no overlap with another argument.
+Use one struct per call in progress. The library never reads it and stores no error state.
+After null checks, conversions and the core call, success writes `out`; then the library writes
+all of `detail` once, all zero on success or the fault on failure, and returns the code.
+`field` is the core name (`vertices`, a part field, or an `out_of_range` result), while the code
+identifies the C argument. Text is zero-terminated, with every remaining byte zero.
 
 | Field | C type | Byte offset |
 |---|---|---|
@@ -230,5 +239,5 @@ polygon: area=24 cx=2 cy=3 zpx=none
 composite: area=20 cy=3 ixx=70.666666666666671
 torsion rectangle: j=75.172112208208901
 principal: i1=4.08113883008419 i2=0.91886116991581024 theta=-0.16087527719832109
-bad rectangle: status=1 invalid_input name=width
+bad rectangle: status=1 invalid_input name=width reason=must be finite and greater than 0
 ```

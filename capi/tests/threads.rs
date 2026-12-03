@@ -4,8 +4,9 @@
 mod tests {
 
     use ricemath_sections_capi::{
-        RmSectionsSection, rm_sections_error_kind, rm_sections_error_kind_name,
-        rm_sections_polygon, rm_sections_rectangle, rm_sections_regular_polygon,
+        RmSectionsErrorDetail, RmSectionsSection, fault_of, rm_sections_error_kind,
+        rm_sections_error_kind_name, rm_sections_polygon, rm_sections_rectangle,
+        rm_sections_regular_polygon,
     };
     use std::{sync::Barrier, time::Instant};
 
@@ -19,7 +20,7 @@ mod tests {
     }
 
     // Encoded status and the 24 result bits.
-    type Outcome = (i32, [u64; 24]);
+    type Outcome = (i32, [u64; 24], RmSectionsErrorDetail);
 
     fn sides(value: f64) -> u32 {
         // Match `as u32`: truncate, saturate, and map NaN to zero.
@@ -90,18 +91,19 @@ mod tests {
         let p = &row.p;
         let mut s = marker();
         let out = &raw mut s;
+        let mut d = fault_of(&ricemath_sections::Error::TooFewVertices { count: 99 }, &[]).detail();
         let status = match row.item {
             "rectangle" => {
                 // SAFETY: out is a live, aligned, exclusively borrowed section.
-                unsafe { rm_sections_rectangle(p[0], p[1], out) }
+                unsafe { rm_sections_rectangle(p[0], p[1], out, &raw mut d) }
             }
             "polygon" => {
                 // SAFETY: p is live and aligned, even when empty; out is disjoint.
-                unsafe { rm_sections_polygon(p.as_ptr(), p.len() / 2, out) }
+                unsafe { rm_sections_polygon(p.as_ptr(), p.len() / 2, out, &raw mut d) }
             }
             "regular_polygon" => {
                 // SAFETY: out is a live, aligned, exclusively borrowed section.
-                unsafe { rm_sections_regular_polygon(sides(p[0]), p[1], out) }
+                unsafe { rm_sections_regular_polygon(sides(p[0]), p[1], out, &raw mut d) }
             }
             item => panic!("unknown fixture item {item}"),
         };
@@ -132,7 +134,7 @@ mod tests {
             s.zpy,
         ]
         .map(f64::to_bits);
-        (status, bits)
+        (status, bits, d)
     }
 
     #[test]
@@ -140,7 +142,7 @@ mod tests {
         let code = std::thread::spawn(|| {
             let mut out = marker();
             // SAFETY: out is aligned, writable and exclusive.
-            unsafe { rm_sections_rectangle(4.0, 0.0, &raw mut out) }
+            unsafe { rm_sections_rectangle(4.0, 0.0, &raw mut out, core::ptr::null_mut()) }
         })
         .join()
         .unwrap();
@@ -148,7 +150,7 @@ mod tests {
             let mut out = marker();
             assert_eq!(
                 // SAFETY: out is aligned, writable and exclusive.
-                unsafe { rm_sections_rectangle(0.0, 6.0, &raw mut out) },
+                unsafe { rm_sections_rectangle(0.0, 6.0, &raw mut out, core::ptr::null_mut()) },
                 257
             );
             assert_eq!(rm_sections_error_kind(code), 1);

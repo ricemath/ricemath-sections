@@ -10,6 +10,25 @@ FIELDS = """area cx cy ixx iyy ixy polar i1 i2 theta rx ry r1 r2
 c_left c_right c_bottom c_top zx_bottom zx_top zy_left zy_right zpx zpy""".strip().split()
 
 
+class ErrorDetail(ct.Structure):
+    """Caller-owned diagnostics, shared by both floating point precisions."""
+
+    _fields_ = [
+        ("code", ct.c_int32),
+        ("set", ct.c_uint32),
+        ("expected", ct.c_uint64),
+        ("found", ct.c_uint64),
+        ("index", ct.c_uint64),
+        ("expected_value", ct.c_double),
+        ("found_value", ct.c_double),
+        ("field", ct.c_char * 32),
+        ("reason", ct.c_char * 128),
+    ]
+
+
+ERROR_DETAIL = ErrorDetail
+
+
 STRUCTS: dict[str, type[ct.Structure]] = {}
 for suffix, scalar in (("", ct.c_double), ("_f32", ct.c_float)):
     for row in """section: plastic:zpx,zpy,x_pna,y_pna moments:ixx,iyy,ixy
@@ -62,7 +81,7 @@ def load() -> ct.CDLL:
         for row in PROTOTYPES:
             name, params = row.split(":")
             function = getattr(library, "rm_sections_" + name + suffix)
-            function.argtypes = [types[token] for token in params]
+            function.argtypes = [types[token] for token in params] + [ct.POINTER(ERROR_DETAIL)]
             function.restype = ct.c_int32
     for name, params, result in (
         ("error_kind", [ct.c_int32], ct.c_int32),

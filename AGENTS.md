@@ -93,3 +93,11 @@
 | `tools/oracle/` | The formulas (mpmath and numpy) and the fixture generator |
 | `spec/` | One spec per public item |
 | `docs/` | Generated reports and the release checklist (made by rows) |
+
+## C library error details
+Computing functions take caller-owned `detail` last; null is allowed.
+`rm_sections_error_kind`, `rm_sections_error_kind_name`, `rm_sections_status_name`, and `rm_sections_version` omit it.
+`Fault` retains diagnostics; `finish` writes the whole struct once, zero on success.
+Order: null checks, conversions, core call, successful outputs, detail write, return.
+The field is the core name; the code identifies the C argument.
+No error state is stored. Use one aligned, writable, disjoint detail struct per call in progress.
