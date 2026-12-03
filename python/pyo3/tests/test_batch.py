@@ -207,4 +207,5 @@ def test_empty_buffers_still_validate_format_and_writeability(suffix: str) -> No
             rectangle(data, data, values, codes)
         with pytest.raises(BufferError):
             polygon(data, data, 0, values, codes)
-    assert not out and not status
+    if out or status:
+        pytest.fail("empty outputs changed")
