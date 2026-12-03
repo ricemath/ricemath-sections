@@ -292,6 +292,7 @@ mod tests {
                         };
                         // SAFETY: p is live and aligned, even when empty; out is disjoint.
                         let status =
+                            // SAFETY: p and out are live and disjoint; detail is valid or null.
                             unsafe { c::$plastic(p.as_ptr(), p.len() / 2, &raw mut out, detail) };
                         return (want, status, vec![out.zpx, out.zpy, out.x_pna, out.y_pna]);
                     }
@@ -327,6 +328,7 @@ mod tests {
                             let s = &p[1..];
                             // SAFETY: s is live and aligned, even when empty; o is disjoint.
                             let status =
+                                // SAFETY: s and o are live and disjoint; detail is valid or null.
                                 unsafe { c::$closed(p[0], s.as_ptr(), s.len() / 2, o, detail) };
                             (torsion::torsion_thin_wall_closed(p[0], &pairs(s)), status)
                         }

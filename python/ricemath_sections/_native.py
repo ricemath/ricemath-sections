@@ -10,7 +10,7 @@ FIELDS = """area cx cy ixx iyy ixy polar i1 i2 theta rx ry r1 r2
 c_left c_right c_bottom c_top zx_bottom zx_top zy_left zy_right zpx zpy""".strip().split()
 
 
-class ERROR_DETAIL(ct.Structure):
+class ErrorDetail(ct.Structure):
     """Caller-owned diagnostics, shared by both floating point precisions."""
 
     _fields_ = [
@@ -24,6 +24,9 @@ class ERROR_DETAIL(ct.Structure):
         ("field", ct.c_char * 32),
         ("reason", ct.c_char * 128),
     ]
+
+
+ERROR_DETAIL = ErrorDetail
 
 
 STRUCTS: dict[str, type[ct.Structure]] = {}

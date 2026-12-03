@@ -10,7 +10,12 @@ class SectionsError(Exception):
     """A failed native calculation with its status and diagnostic fields."""
 
     def __init__(
-        self, status: int, status_name: str, name: str, reason: str = "", count: int = 0
+        self,
+        status: int,
+        status_name: str,
+        name: str,
+        reason: str = "",
+        count: int = 0,
     ) -> None:
         self.status: int = status
         self.status_name: str = status_name
@@ -63,5 +68,9 @@ def check(code: int, argument_names: Sequence[str], detail: ERROR_DETAIL | None 
             raise error_type(status, status_name, "" if error_type is OutOfRangeError else name)
         name = detail.field.decode() or name
         raise error_type(
-            status, status_name, name, detail.reason.decode(), detail.found if detail.set & 2 else 0
+            status,
+            status_name,
+            name,
+            detail.reason.decode(),
+            detail.found if detail.set & 2 else 0,
         )
