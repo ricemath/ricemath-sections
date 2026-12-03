@@ -3,11 +3,11 @@ package Math::RiceMath::Sections::FFI;
 use 5.020;
 use strict;
 use warnings;
-use Carp ();
+use Carp           ();
 use File::Basename ();
-use File::Spec ();
+use File::Spec     ();
 use FFI::Platypus 2.00;
-use FFI::Platypus::Record ();
+use FFI::Platypus::Record           ();
 use Math::RiceMath::Sections::Error ();
 our $VERSION = '0.1.0';
 
@@ -25,14 +25,14 @@ my $PKG = 'Math::RiceMath::Sections::FFI::';
 sub _record {
     my ( $name, @layout ) = @_;
     my $class = $PKG . $name;
-    my $code = "package $class; FFI::Platypus::Record::record_layout_1(\@layout); 1";
+    my $code  = "package $class; FFI::Platypus::Record::record_layout_1(\@layout); 1";
     ## no critic (ProhibitStringyEval) -- record_layout_1 acts on the calling package
     return eval($code) || Carp::croak($@);
 }
 
 _record(
     'Detail',
-    int32         => 'code',
+    sint32         => 'code',
     uint32        => 'set',
     uint64        => 'expected',
     uint64        => 'found',
@@ -49,17 +49,20 @@ for my $shape ( values %SHAPE ) {
 }
 
 my ( $FFI, %FUNCTION );
+
 sub library_path {
     my $env  = $ENV{RICEMATH_SECTIONS_LIB};
     my $ext  = $^O eq 'darwin' ? 'dylib' : 'so';
     my $here = File::Basename::dirname( File::Spec->rel2abs(__FILE__) );
     my $root = File::Spec->catdir( $here, ( File::Spec->updir ) x 5 );
     my $file = File::Spec->catfile( $root, 'target', 'release', "libricemath_sections_capi.$ext" );
-    return $env if defined $env && length $env && -f $env;
+    return $env  if defined $env && length $env && -f $env;
     return $file if -f $file;
-    Math::RiceMath::Sections::Error::LibraryNotFound->throw(
+    return Math::RiceMath::Sections::Error::LibraryNotFound->throw(
         kind_name => 'library_not_found',
-        reason    => 'library not found; tried RICEMATH_SECTIONS_LIB=' . ( $env // '(unset)' ) . " and $file",
+        reason    => 'library not found; tried RICEMATH_SECTIONS_LIB='
+            . ( $env // '(unset)' )
+            . " and $file",
     );
 }
 
@@ -71,18 +74,21 @@ sub ffi {
 sub function {
     my ( $cname, $types ) = @_;
     my $key = join q{ }, $cname, @{$types};
-    $FUNCTION{$key} //= ffi()->function( $cname => $types => 'int32' );
+    $FUNCTION{$key} //= ffi()->function( $cname => $types => 'sint32' );
     return $FUNCTION{$key};
 }
+
 sub layout {
     my ( $shape, $f32 ) = @_;
+    return () if $shape eq 'scalar';
     my ( $name, $fields ) = @{ $SHAPE{$shape} };
     return ( $PKG . $name . ( $f32 ? 'F32' : q{} ), $fields );
 }
 
 sub kind_name {
     my ($code) = @_;
-    $FUNCTION{kind_name} //= ffi()->function( rm_sections_error_kind_name => ['int32'] => 'string' );
+    $FUNCTION{kind_name}
+        //= ffi()->function( rm_sections_error_kind_name => ['sint32'] => 'string' );
     return $FUNCTION{kind_name}->call($code);
 }
 

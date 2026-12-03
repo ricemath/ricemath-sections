@@ -5,9 +5,9 @@ use strict;
 use warnings;
 use Carp ();
 use Exporter 'import';
-use FFI::Platypus::Buffer qw(scalar_to_buffer);
+use FFI::Platypus::Buffer           qw(scalar_to_buffer);
 use Math::RiceMath::Sections::Error ();
-use Math::RiceMath::Sections::FFI ();
+use Math::RiceMath::Sections::FFI   ();
 
 our $VERSION   = '0.1.0';
 our @EXPORT_OK = ();
@@ -20,7 +20,7 @@ my @TABLE = (
     [ 'torsion_hollow_circle',         'scalar',    'diameter', 'thickness' ],
     [ 'torsion_ellipse',               'scalar',    'width',    'height' ],
     [ 'torsion_equilateral_triangle',  'scalar',    'side' ],
-    [ 'torsion_rectangle',             'scalar',    'width',    'height' ],
+    [ 'torsion_rectangle',             'scalar',    'width',         'height' ],
     [ 'torsion_thin_wall_closed',      'scalar',    'enclosed_area', 'segments' ],
     [ 'torsion_thin_wall_open_approx', 'scalar',    'segments' ],
     [ 'shift',                         'moments',   'm', 'area', 'dx', 'dy' ],
@@ -30,22 +30,22 @@ my @TABLE = (
     [ 'polygon',                       'section',   'vertices' ],
 );
 
-my @KIND = qw(InvalidInput TooFewVertices ZeroArea OutOfRange NullPointer Panic);
-my @NUMBER = qw(expected found index expected_value found_value);    # bit n of "set"
+my @KIND   = qw(InvalidInput TooFewVertices ZeroArea OutOfRange NullPointer Panic);
+my @NUMBER = qw(expected found index expected_value found_value);                   # bit n of "set"
 my $BYTE   = 255;
 my $SHIFT  = 8;
 
 sub _types {
     my ( $name, $num ) = @_;
     return ( 'opaque', 'size_t' ) if $name eq 'vertices' || $name eq 'segments';
-    return ( $num ) x 3 if $name eq 'm';
+    return ($num) x 3             if $name eq 'm';
     return ($num);
 }
 
 sub _values {
     my ( $spec, $name, $value, $keep ) = @_;
     return map { $value->{$_} } qw(ixx iyy ixy) if $name eq 'm';
-    return $value if $name ne 'vertices' && $name ne 'segments';
+    return $value                               if $name ne 'vertices' && $name ne 'segments';
     my $buf = pack( ( $spec->{f32} ? 'f*' : 'd*' ), map { @{$_} } @{$value} ) . ( "\0" x 8 );
     push @{$keep}, $buf;
     return ( ( scalar_to_buffer($buf) )[0], scalar @{$value} );
@@ -76,21 +76,20 @@ sub _throw {
 
 sub _call {
     my ( $spec, @in ) = @_;
-    Carp::croak( "$spec->{name} needs " . @{ $spec->{args} } . ' arguments' ) if @in != @{ $spec->{args} };
+    Carp::croak( "$spec->{name} needs " . @{ $spec->{args} } . ' arguments' )
+        if @in != @{ $spec->{args} };
     my ( @flat, @keep );
     push @flat, _values( $spec, $spec->{args}[$_], $in[$_], \@keep ) for 0 .. $#in;
-    my $num = $spec->{f32} ? 'float' : 'double';
+    my $num   = $spec->{f32} ? 'float' : 'double';
     my @types = map { _types( $_, $num ) } @{ $spec->{args} };
     my ( $class, $fields ) = Math::RiceMath::Sections::FFI::layout( $spec->{shape}, $spec->{f32} );
     my $scalar = $spec->{shape} eq 'scalar';
     my $out    = $scalar ? "\0" x 8 : $class->new;
     my $detail = Math::RiceMath::Sections::FFI::detail_class()->new;
-    my $fn     = Math::RiceMath::Sections::FFI::function(
-        $spec->{cname},
-        [ @types, ( $scalar ? 'opaque' : "record($class)*" ), 'record(' . ref($detail) . ')*' ]
-    );
+    my $fn     = Math::RiceMath::Sections::FFI::function( $spec->{cname},
+        [ @types, ( $scalar ? 'opaque' : "record($class)*" ), 'record(' . ref($detail) . ')*' ] );
     my $code = $fn->call( @flat, $scalar ? ( scalar_to_buffer($out) )[0] : $out, $detail );
-    _throw( $code, $detail ) if $code != 0;
+    _throw( $code, $detail )                        if $code != 0;
     return unpack( $spec->{f32} ? 'f' : 'd', $out ) if $scalar;
     return { map { ( $_ => $out->$_ ) } @{$fields} };
 }
@@ -99,7 +98,13 @@ for my $row (@TABLE) {
     my ( $name, $shape, @args ) = @{$row};
     for my $f32 ( 0, 1 ) {
         my $pub  = $name . ( $f32 ? '_f32' : q{} );
-        my $spec = { name => $pub, cname => "rm_sections_$pub", shape => $shape, args => \@args, f32 => $f32 };
+        my $spec = {
+            name  => $pub,
+            cname => "rm_sections_$pub",
+            shape => $shape,
+            args  => \@args,
+            f32   => $f32
+        };
         no strict 'refs';    ## no critic (ProhibitNoStrict) -- subs are made from one table
         *{$pub} = sub { return _call( $spec, @_ ) };
         push @EXPORT_OK, $pub;
