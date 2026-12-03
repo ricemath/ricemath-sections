@@ -84,9 +84,26 @@ nice -n 10 cargo mutants -p ricemath-sections -f src/simd/aarch64.rs \
   -C=--target=aarch64-unknown-linux-gnu \
   --cargo-test-arg=--lib --cargo-test-arg=simd::aarch64::tests \
   --cargo-test-arg=-- --cargo-test-arg=--skip \
-  --cargo-test-arg=neon_matches_scalar -o target/mutants-aarch64-focused
+  --cargo-test-arg=neon_matches_scalar -o target/mutants-aarch64-final
 ```
 
 Only the pre-existing randomized comparison tests are filtered out of this
 focused mutation run; the gate runs those separately. Two workers respect the
 repository CPU limit.
+
+Validation results:
+
+- cargo-mutants 27.1.0: 43 tested, 43 caught, zero missed, timeout, or unviable.
+- All nine new tests pass under QEMU in 0.39 seconds total in the focused run.
+- The gate executes the full AArch64 unit and batch suites, including the new tests.
+- `tools/gate.sh` exits zero with the last line `GATE GREEN`.
+
+The gate's default staticcheck cache was read-only, so the successful run used
+these environment overrides without changing any gate checks:
+
+```sh
+XDG_CACHE_HOME="$PWD/target/gate-cache" \
+STATICCHECK_CACHE="$PWD/target/gate-cache/staticcheck" \
+GOLANGCI_LINT_CACHE="$PWD/target/gate-cache/golangci-lint" \
+nice -n 10 tools/gate.sh
+```
