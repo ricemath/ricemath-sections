@@ -5,7 +5,6 @@ use warnings;
 use Carp ();
 use overload q{""} => \&message, fallback => 1;
 our $VERSION = '0.1.0';
-
 my @FIELDS = qw(status kind kind_name field reason position
     expected found index expected_value found_value);
 my @KINDS = qw(InvalidInput TooFewVertices ZeroArea OutOfRange NullPointer Panic
@@ -19,13 +18,8 @@ for my $kind (@KINDS) {
     no strict 'refs';    ## no critic (ProhibitNoStrict) -- one class per C error kind
     @{ __PACKAGE__ . "::${kind}::ISA" } = (__PACKAGE__);
 }
-
-sub new { my ( $class, %arg ) = @_; return bless {%arg}, $class }
-
-sub throw {
-    my ( $class, %arg ) = @_;
-    return Carp::croak( $class->new(%arg) );
-}
+sub new   { my ( $class, %arg ) = @_; return bless {%arg}, $class }
+sub throw { my ( $class, %arg ) = @_; return Carp::croak( $class->new(%arg) ) }
 
 sub message {
     my ($self) = @_;

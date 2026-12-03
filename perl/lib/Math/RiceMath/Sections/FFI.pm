@@ -9,7 +9,6 @@ use FFI::Platypus 2.00;
 use FFI::Platypus::Record           ();
 use Math::RiceMath::Sections::Error ();
 our $VERSION = '0.1.0';
-
 my @SECTION = qw(area cx cy ixx iyy ixy polar i1 i2 theta rx ry r1 r2
     c_left c_right c_bottom c_top zx_bottom zx_top zy_left zy_right zpx zpy);
 my %SHAPE = (
@@ -43,7 +42,6 @@ for my $shape ( values %SHAPE ) {
     _record( $name,         map { ( double => $_ ) } @{$fields} );
     _record( $name . 'F32', map { ( float  => $_ ) } @{$fields} );
 }
-
 my ( $FFI, %FUNCTION );
 
 sub library_path {
@@ -87,7 +85,6 @@ sub kind_name {
         //= ffi()->function( rm_sections_error_kind_name => ['sint32'] => 'string' );
     return $FUNCTION{kind_name}->call($code);
 }
-
 sub detail_class { return $PKG . 'Detail' }
 1;
 __END__
