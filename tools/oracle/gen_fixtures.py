@@ -38,11 +38,12 @@ import hashlib
 import importlib
 import math
 import os
+import pathlib
 import platform
 import sys
 import warnings
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 
 import formulas as F
 from formulas import F32, F64, FIELDS, MP
@@ -208,7 +209,7 @@ def piece_xy(pc):
 
 
 def green_pieces(pieces):
-    """[A, int x, int y, int y^2, int x^2, int x y] by Green's theorem (all with dy)."""
+    """Return [A, int x, int y, int y^2, int x^2, int x y] by Green's theorem (all with dy)."""
     out = [mpf(0)] * 6
     fs = [lambda x, y: x, lambda x, y: x * x / 2, lambda x, y: x * y, lambda x, y: x * y * y,
           lambda x, y: x ** 3 / 3, lambda x, y: x * x * y / 2]
@@ -245,8 +246,10 @@ def from_sums(sums, bbox, zpx, zpy, ox: float = 0, oy: float = 0):
 
 
 def fan_sums(ring):
-    """Polygon sums by a fan of triangles from the origin: each triangle (0, p, q) by its own
-    moment formulas."""
+    """Polygon sums by a fan of triangles from the origin.
+
+    Each triangle (0, p, q) uses its own moment formulas.
+    """
     out = [mpf(0)] * 6
     n = len(ring)
     for i in range(n):
@@ -289,8 +292,11 @@ def simpson(f, a, b):
 
 
 def strip_plastic(rings, axis, exact_solve=False):
-    """(zp, pna) of a polygon region by its width function (piecewise linear): Simpson on each
-    piece is exact. pna by bisection (route S) or by the exact quadratic in the piece."""
+    """Return (zp, pna) of a polygon region by its width function (piecewise linear).
+
+    Simpson on each piece is exact. pna by bisection (route S) or by the exact quadratic in
+    the piece.
+    """
     w, cuts = width_fn(rings, axis)
     eps = mpf(10) ** -30
 
@@ -404,8 +410,10 @@ def half_q(pieces_half, axis_c, axis):
 
 
 def ellipse_half(cx, cy, ra, rb, axis, sign=1):
-    """Pieces of the half ellipse below y = cy (axis 1) or right of x = cx (axis 0), ccw;
-    sign -1 gives it clockwise (a hole)."""
+    """Return the pieces of the half ellipse below y = cy (axis 1) or right of x = cx (axis 0).
+
+    The pieces run ccw; sign -1 gives them clockwise (a hole).
+    """
     if axis == 1:
         pcs = [arc(cx, cy, ra, rb, PI, 2 * PI), seg((cx + ra, cy), (cx - ra, cy))]
     else:
