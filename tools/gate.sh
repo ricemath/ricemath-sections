@@ -207,4 +207,23 @@ if python3 -c 'import pytest' 2>/dev/null; then mkdir -p target/python
   PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_SECTIONS_LIB="$PWD/target/release/libricemath_sections_capi.so" RICEMATH_SECTIONS_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
 else echo "SKIPPED: pytest is not installed; Python package tests"; fi
 
+what="Python: pyo3 package (python/pyo3): fmt, clippy, build, wheel, tests"
+if have "$what" python3 maturin; then step "$what"
+  PY_INC=$(python3 -c 'import sysconfig; print(sysconfig.get_paths()["include"])')
+  if [ ! -f "$PY_INC/Python.h" ]; then echo "SKIPPED: Python.h is not installed; pyo3 package"
+  else
+    export CARGO_TARGET_DIR="$PWD/target/pyo3"
+    cargo fmt --manifest-path python/pyo3/Cargo.toml --check
+    cargo clippy --offline --locked $J --manifest-path python/pyo3/Cargo.toml --all-targets -- -D warnings
+    cargo build --offline --locked $J --release --manifest-path python/pyo3/Cargo.toml
+    rm -rf target/pyo3/wheels target/pyo3/site
+    maturin build --offline --locked --release -m python/pyo3/Cargo.toml -i python3 -o target/pyo3/wheels
+    python3 -I -m zipfile -e target/pyo3/wheels/*.whl target/pyo3/site
+    if python3 -c 'import pytest' 2>/dev/null; then
+      PYTHONPATH="$PWD/target/pyo3/site:$PWD/python" PYTHONDONTWRITEBYTECODE=1 RICEMATH_SECTIONS_LIB="$PWD/target/release/libricemath_sections_capi.so" RICEMATH_SECTIONS_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/pyo3/tests
+    else echo "SKIPPED: pytest is not installed; pyo3 package tests"; fi
+    unset CARGO_TARGET_DIR
+  fi
+fi
+
 printf '\nGATE GREEN\n'
