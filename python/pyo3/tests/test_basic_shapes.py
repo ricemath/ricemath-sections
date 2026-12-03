@@ -5,8 +5,6 @@ import ast
 import dataclasses
 import inspect
 import math
-import random
-import struct
 import tomllib
 from pathlib import Path
 
@@ -32,17 +30,18 @@ FIELDS = [f.name for f in dataclasses.fields(ct.Section)]
 SUFFIXES = ("", "_f32")
 
 
-def bits(value: float | None) -> bytes | None:
-    """Return the IEEE bytes of a float, or None."""
-    return None if value is None else struct.pack("<d", value)
+def values(section: object) -> str:
+    """Return the exact text (round-trip repr) of every field."""
+    return repr([getattr(section, f) for f in FIELDS])
 
 
 def inputs(name: str, seed: int) -> list[float]:
     """Return a valid input list drawn from a hash stream of the seed."""
-    rng = random.Random(seed)
+    state = [seed + 1]
 
     def draw(low: float, high: float) -> float:
-        return rng.uniform(low, high)
+        state[0] = (state[0] * 6364136223846793005 + 1442695040888963407) % 2**64
+        return low + (high - low) * (state[0] >> 11) / 2**53
 
     def dim() -> float:
         return 10 ** draw(-3, 3)
@@ -84,10 +83,8 @@ def test_bit_for_bit(name: str, suffix: str) -> None:
         args = inputs(name, seed)
         expected = getattr(ct, name + suffix)(*args)
         actual = getattr(py, name + suffix)(*args)
-        for field in FIELDS:
-            same = bits(getattr(actual, field)) == bits(getattr(expected, field))
-            if not same:
-                pytest.fail(f"{name} {args} {field}")
+        if values(actual) != values(expected):
+            pytest.fail(f"{name} {args}")
 
 
 @pytest.mark.parametrize("suffix", SUFFIXES)
@@ -111,16 +108,8 @@ def test_every_function_has_a_stub_with_the_same_parameters() -> None:
     """Given the module, each function has a stub with equal parameter names."""
     funcs = (n for n in STUB if isinstance(n, ast.FunctionDef))
     stubs = {n.name: [a.arg for a in n.args.args] for n in funcs}
-    public = [
-        n
-        for n in dir(py)
-        if not n.startswith("_") and inspect.isbuiltin(getattr(py, n))
-    ]
-    bad = [
-        n
-        for n in public
-        if stubs[n] != list(inspect.signature(getattr(py, n)).parameters)
-    ]
+    public = [n for n in dir(py) if not n.startswith("_") and inspect.isbuiltin(getattr(py, n))]
+    bad = [n for n in public if stubs[n] != list(inspect.signature(getattr(py, n)).parameters)]
     if bad or len(public) != len(NAMES) * 2:
         pytest.fail(f"stub mismatch {bad} {len(public)}")
 
