@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 # Copyright (c) 2026 Kevin J. Rice
 """Replay every native fixture record through the public Python package."""
 
@@ -45,7 +46,7 @@ SECTION_FIELDS = [
 PLASTIC_FIELDS = ["zpx", "zpy", "x_pna", "y_pna"]
 
 
-def require(condition: bool, message: str) -> None:
+def require(condition: object, message: str) -> None:
     """Raise a replay difference with its contextual message."""
     if not condition:
         raise AssertionError(message)
@@ -224,12 +225,14 @@ def test_every_item_covered() -> None:
     records, end = read_records()
     require(len(records) == end == ROW_COUNT, f"R count {len(records)}, END {end}; expected 1332")
     require(
-        Counter(record.kind for record in records) == {"f64": 666, "f32": 666}, "comparison failed"
+        Counter(record.kind for record in records) == {"f64": 666, "f32": 666},
+        "comparison failed",
     )
     for kind in ("f64", "f32"):
         seen = {record.item for record in records if record.kind == kind}
         require(
-            seen == FUNCTIONS.keys(), f"{kind} item coverage differs: {seen ^ FUNCTIONS.keys()}"
+            seen == FUNCTIONS.keys(),
+            f"{kind} item coverage differs: {seen ^ FUNCTIONS.keys()}",
         )
         for item in seen:
             function, _ = FUNCTIONS[item]
