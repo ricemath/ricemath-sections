@@ -34,7 +34,7 @@ my $SHIFT  = 8;
 sub _address {
     my ($buffer) = @_;
     require FFI::Platypus::Buffer;
-    my ($address) = FFI::Platypus::Buffer::scalar_to_buffer($buffer);
+    my ($address) = FFI::Platypus::Buffer::scalar_to_buffer( ${$buffer} );
     return $address;
 }
 
@@ -51,7 +51,7 @@ sub _values {
     return $value                               if $name ne 'vertices' && $name ne 'segments';
     my $buf = pack( ( $spec->{f32} ? 'f*' : 'd*' ), map { @{$_} } @{$value} ) . ( "\0" x 8 );
     push @{$keep}, $buf;
-    return ( _address($buf), scalar @{$value} );
+    return ( _address( \$keep->[-1] ), scalar @{$value} );
 }
 
 sub _throw {
@@ -91,7 +91,7 @@ sub _call {
     my $detail = Math::RiceMath::Sections::FFI::detail_class()->new;
     my $fn     = Math::RiceMath::Sections::FFI::function( $spec->{cname},
         [ @types, ( $scalar ? 'opaque' : "record($class)*" ), 'record(' . ref($detail) . ')*' ] );
-    my $code = $fn->call( @flat, $scalar ? _address($out) : $out, $detail );
+    my $code = $fn->call( @flat, $scalar ? _address( \$out ) : $out, $detail );
     _throw( $code, $detail )                        if $code != 0;
     return unpack( $spec->{f32} ? 'f' : 'd', $out ) if $scalar;
     return { map { ( $_ => $out->$_ ) } @{$fields} };
