@@ -1,0 +1,5 @@
+SECTIONS-FIXTURES-1-GENERATOR-DENSITY-OPTION: add --density K and --out to the fixture generator
+
+Default output is unchanged; MANIFEST holds the new generator sha256 only.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
