@@ -73,7 +73,9 @@ def constructor(name: str, parameters: str, suffix: str) -> Callable[..., Sectio
         output = STRUCTS["section" + suffix]()
         detail = ERROR_DETAIL()
         check(
-            getattr(LIB, "rm_sections_" + name + suffix)(*bound.args, ct.byref(output), ct.byref(detail)),
+            getattr(LIB, "rm_sections_" + name + suffix)(
+                *bound.args, ct.byref(output), ct.byref(detail)
+            ),
             [*parameters.split(), "out"],
             detail,
         )

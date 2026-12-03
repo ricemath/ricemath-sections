@@ -87,11 +87,14 @@ def test_error_detail_layout() -> None:
 @pytest.mark.parametrize("suffix", ["", "_f32"])
 @pytest.mark.parametrize(
     ("shape", "args", "name", "reason"),
-    [("rectangle", (0.0, 6.0), "width", "must be finite and greater than 0"),
-     ("regular_polygon", (2, 1.0), "sides", "must be at least 3")],
+    [
+        ("rectangle", (0.0, 6.0), "width", "must be finite and greater than 0"),
+        ("regular_polygon", (2, 1.0), "sides", "must be at least 3"),
+    ],
 )
-def test_error_details(suffix: str, shape: str, args: tuple[float, ...], name: str,
-                       reason: str) -> None:
+def test_error_details(
+    suffix: str, shape: str, args: tuple[float, ...], name: str, reason: str
+) -> None:
     """Given invalid geometry, both precisions retain core diagnostic text."""
     with pytest.raises(sections.InvalidInputError) as caught:
         getattr(sections, shape + suffix)(*args)

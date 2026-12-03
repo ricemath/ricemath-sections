@@ -9,7 +9,9 @@ from ._native import ERROR_DETAIL
 class SectionsError(Exception):
     """A failed native calculation with its status and diagnostic fields."""
 
-    def __init__(self, status: int, status_name: str, name: str, reason: str = "", count: int = 0) -> None:
+    def __init__(
+        self, status: int, status_name: str, name: str, reason: str = "", count: int = 0
+    ) -> None:
         self.status: int = status
         self.status_name: str = status_name
         self.name: str = name
@@ -60,5 +62,6 @@ def check(code: int, argument_names: Sequence[str], detail: ERROR_DETAIL | None 
         if detail is None:
             raise error_type(status, status_name, "" if error_type is OutOfRangeError else name)
         name = detail.field.decode() or name
-        raise error_type(status, status_name, name, detail.reason.decode(),
-                         detail.found if detail.set & 2 else 0)
+        raise error_type(
+            status, status_name, name, detail.reason.decode(), detail.found if detail.set & 2 else 0
+        )
