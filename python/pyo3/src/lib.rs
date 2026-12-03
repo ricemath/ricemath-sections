@@ -22,34 +22,22 @@ pub(crate) mod errors {
     create_exception!(ricemath_sections_pyo3, ZeroAreaError, SectionsError, "Zero area.");
     create_exception!(ricemath_sections_pyo3, OutOfRangeError, SectionsError, "Out of range.");
 
-    /// The `RM_SECTIONS_*` status number and name of a core error.
-    fn status(e: &Error) -> (i32, &'static str) {
-        match e {
-            Error::InvalidInput { .. } => (1, "invalid_input"),
-            Error::TooFewVertices { .. } => (2, "too_few_vertices"),
-            Error::ZeroArea => (3, "zero_area"),
-            Error::OutOfRange { .. } => (4, "out_of_range"),
-            _ => (7, "unknown_error"),
-        }
-    }
-
-    /// Map a core error to the exception class with its attributes.
+    /// Map a core error to the exception class with its `RM_SECTIONS_*` status and fields.
     pub(crate) fn to_py(e: &Error) -> PyErr {
-        let (number, label) = status(e);
         let (name, reason, count) = match e {
             Error::InvalidInput { name, reason } => (*name, *reason, 0),
             Error::TooFewVertices { count } => ("", "", *count),
             Error::OutOfRange { name } => (*name, "", 0),
             _ => ("", "", 0),
         };
-        let message = format!("{label}: {name} {reason}").trim().to_owned();
-        let err = match e {
-            Error::InvalidInput { .. } => InvalidInputError::new_err(message),
-            Error::TooFewVertices { .. } => TooFewVerticesError::new_err(message),
-            Error::ZeroArea => ZeroAreaError::new_err(message),
-            Error::OutOfRange { .. } => OutOfRangeError::new_err(message),
-            _ => SectionsError::new_err(message),
+        let (number, label, make): (i32, &str, fn(String) -> PyErr) = match e {
+            Error::InvalidInput { .. } => (1, "invalid_input", InvalidInputError::new_err),
+            Error::TooFewVertices { .. } => (2, "too_few_vertices", TooFewVerticesError::new_err),
+            Error::ZeroArea => (3, "zero_area", ZeroAreaError::new_err),
+            Error::OutOfRange { .. } => (4, "out_of_range", OutOfRangeError::new_err),
+            _ => (7, "unknown_error", SectionsError::new_err),
         };
+        let err = make(format!("{label}: {name} {reason}").trim().to_owned());
         let set = Python::attach(|py| -> PyResult<()> {
             let v = err.value(py);
             v.setattr("status", number)?;
@@ -161,8 +149,8 @@ fn ricemath_sections_pyo3(py: Python<'_>, m: &Bound<'_, PyModule>) -> PyResult<(
         ($($f:ident),*) => { $(m.add_function(wrap_pyfunction!($f, m)?)?;)* };
     }
     add!(rectangle, rectangle_f32, circle, circle_f32, hollow_circle, hollow_circle_f32);
-    add!(hollow_rectangle, hollow_rectangle_f32, ellipse, ellipse_f32, hollow_ellipse, hollow_ellipse_f32);
-    add!(triangle, triangle_f32, trapezoid, trapezoid_f32, regular_polygon, regular_polygon_f32);
+    add!(hollow_rectangle, hollow_rectangle_f32, ellipse, ellipse_f32, hollow_ellipse, hollow_ellipse_f32, triangle, triangle_f32);
+    add!(trapezoid, trapezoid_f32, regular_polygon, regular_polygon_f32);
     add!(circular_sector, circular_sector_f32, circular_segment, circular_segment_f32, semicircle, semicircle_f32);
     Ok(())
 }
