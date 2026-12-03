@@ -17,7 +17,8 @@ DATA_ROWS = 4
 def test_quick_benchmark_output() -> None:
     """Given --quick, then it ends in under 10 s with the header, 4 positive rows, Machine line."""
     start = time.monotonic()
-    done = subprocess.run(        [sys.executable, "python/pyo3/bench/overhead.py", "--quick"],
+    done = subprocess.run(
+        [sys.executable, "python/pyo3/bench/overhead.py", "--quick"],
         cwd=ROOT,
         capture_output=True,
         text=True,

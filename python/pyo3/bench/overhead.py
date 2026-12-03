@@ -56,7 +56,7 @@ def rows(number: int, batch_number: int) -> list[tuple[str, float, float]]:
             f"polygon_batch ({LANES} lanes) vs loop",
             nanoseconds(loop, batch_number) / LANES,
             nanoseconds(batch, batch_number) / LANES,
-        )
+        ),
     )
     return result
 
@@ -67,15 +67,17 @@ def main() -> int:
     parser.add_argument("--quick", action="store_true", help="fewer calls per repeat")
     arguments = parser.parse_args()
     number, batch_number = (200, 1) if arguments.quick else (20_000, 20)
-    print("| function | ctypes ns/call | pyo3 ns/call | ratio |")
-    print("|---|---|---|---|")
-    for name, slow, fast in rows(number, batch_number):
-        print(f"| {name} | {slow:.0f} | {fast:.1f} | {slow / fast:.1f} |")
-    print("(last row: first column is a Python loop of pyo3 `polygon`, second is `polygon_batch`)")
-    print(
+    lines = ["| function | ctypes ns/call | pyo3 ns/call | ratio |", "|---|---|---|---|"]
+    lines += [
+        f"| {name} | {slow:.0f} | {fast:.1f} | {slow / fast:.1f} |"
+        for name, slow, fast in rows(number, batch_number)
+    ]
+    lines.append("(last row: first column is a Python loop of pyo3 `polygon`, second is the batch)")
+    lines.append(
         f"Machine: {platform.machine()}, Python {platform.python_version()}, "
-        f"batch kernel {pyo3_package.batch_kernel()}"
+        f"batch kernel {pyo3_package.batch_kernel()}",
     )
+    sys.stdout.write("\n".join(lines) + "\n")
     return 0
 
 
