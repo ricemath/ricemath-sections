@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 
-SCRIPT = Path(__file__).resolve().parents[1] / "bench" / "overhead.py"
+ROOT = Path(__file__).resolve().parents[3]
 HEADER = "| function | ctypes ns/call | pyo3 ns/call | ratio |"
 TIME_LIMIT = 10.0
 DATA_ROWS = 4
@@ -17,7 +17,8 @@ DATA_ROWS = 4
 def test_quick_benchmark_output() -> None:
     """Given --quick, then it ends in under 10 s with the header, 4 positive rows, Machine line."""
     start = time.monotonic()
-    done = subprocess.run(        [sys.executable, str(SCRIPT), "--quick"],
+    done = subprocess.run(        [sys.executable, "python/pyo3/bench/overhead.py", "--quick"],
+        cwd=ROOT,
         capture_output=True,
         text=True,
         check=False,
