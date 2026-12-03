@@ -12,7 +12,7 @@
 | 6 | Angle, Z shape, composite | done |
 | 7 | Polygon, polygon plastic, torsion | done |
 | 8 | Document, checked examples, README | done |
-| 9 | cgo package over the Rust C library | planned |
+| 9 | cgo package over the Rust C library | done |
 
 ## Use
 
@@ -152,3 +152,61 @@ invalid input: true
 name=width reason=must be finite and greater than 0
 invalid input width: must be finite and greater than 0
 ```
+
+## cgo package
+
+The optional package is `github.com/ricemath/ricemath-sections-rust/go/cgo`
+(package name `sectionscgo`). Build the Rust static library from the repository root first:
+
+```sh
+cargo build --release -p ricemath-sections-capi -j 2
+cd go
+CGO_ENABLED=1 go test -race ./cgo
+```
+
+It needs cgo, a C compiler, and `target/release/libricemath_sections_capi.a` for the
+host platform. Import it as:
+
+```go
+import sectionscgo "github.com/ricemath/ricemath-sections-rust/go/cgo"
+```
+
+Functions such as `Rectangle(w, h)` return `sections.Section[float64]` and an error;
+`RectangleF32` takes float32 inputs and returns `sections.Section[float32]`.
+All C core calculations have wrappers, including polygon plastic moduli, the seven
+torsion functions, and `Shift`, `Rotate`, `PrincipalOf` (which also return errors).
+`Composite` accepts `[]Part`; `CompositeF32` accepts `[]PartF32`. Their `Shape` numbers
+and six constructor `Params` follow [the C API](c-api.md); `Dx`, `Dy`, `Angle`, and
+`Weight` specify placement. Empty buffers reach the bridge as nil with count zero;
+local C sentinels let the core return the same geometry errors as pure Go.
+Errors use the pure Go error types and sentinels. The bridge reads caller-owned C
+details in the calculation call; no stored error or OS-thread locking is needed.
+Absent plastic moduli have false `HasZpx` / `HasZpy` flags.
+
+The cgo results retain the bits of the Rust calculations, including its libm math.
+Pure Go agrees within the fixture tolerances. `TestAgreement` replays every row of
+all six fixture files, compares full error records, and compares all present value
+fields within twice the route O tolerance (`2 * k * eps * scale`). Its equal-bit
+counts below mean every numeric field in a successful row has equal bits, including
+signed zero and the angle even where the fixture permits any principal angle:
+
+| Precision | Equal-bit value rows | Share |
+|---|---:|---:|
+| float64 | 269 / 320 | 84.06% |
+| float32 | 264 / 268 | 98.51% |
+| Total | 533 / 588 | 90.65% |
+
+One run of `go test -run '^$' -bench . -benchtime 200ms ./cgo` on an Intel Core
+i7-11850H gave these results. The polygon has 64 vertices; timings depend on the host
+and system load. The gate also runs all four benchmarks once with `-benchtime 1x`.
+
+| Benchmark | ns/op |
+|---|---:|
+| BenchmarkIShapeGo | 1982 |
+| BenchmarkIShapeCgo | 2605 |
+| BenchmarkPolygonGo | 4546 |
+| BenchmarkPolygonCgo | 5220 |
+
+Choose pure Go by default for portability and simple builds; it was faster in this
+run. Choose cgo when Rust's exact result bits are needed. With `CGO_ENABLED=0`, only
+the cgo package comment is built; calculations remain available in pure Go.
