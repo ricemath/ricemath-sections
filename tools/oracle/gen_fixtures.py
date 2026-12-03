@@ -36,6 +36,7 @@ import argparse
 import fractions
 import hashlib
 import importlib
+import itertools
 import math
 import pathlib
 import platform
@@ -1363,6 +1364,42 @@ def _plain(c, zero_ok=False):
                     for v in c))
 
 
+def _fat(c):
+    """Return True when polygon c is no sliver (a shear of a sliver has no real float32 check)."""
+    xs, ys = c[0::2], c[1::2]
+    area = abs(sum(xs[i] * ys[i - 1] - xs[i - 1] * ys[i] for i in range(len(xs)))) / 2
+    ext = max(max(xs) - min(xs), max(ys) - min(ys))
+    return area > 1e-2 * ext * ext
+
+
+def _leading_run(cases, mask):
+    """Return the leading good cases (fat ones only, for polygons)."""
+    run = []
+    for c in cases:
+        if not _plain(c, mask == "V"):
+            break
+        run.append(c)
+    return [c for c in run if _fat(c)] if mask == "V" else run
+
+
+def _between(run, density):
+    """Return density - 1 points on the line between each two neighbours of equal length."""
+    return [[x + (y - x) * (j / density) for x, y in zip(a, b)]
+            for a, b in itertools.pairwise(run) if len(a) == len(b)
+            for j in range(1, density)]
+
+
+def _shears(run, density):
+    """Return shears of each polygon, in x by y and in y by x (area and orientation stay)."""
+    out = []
+    for c in run:
+        for j in range(1, density):
+            s = 0.25 * j / density
+            out.append([v + s * c[i + 1] if i % 2 == 0 else v for i, v in enumerate(c)])
+            out.append([v + s * c[i - 1] if i % 2 == 1 else v for i, v in enumerate(c)])
+    return out
+
+
 def dense_cases(name, cases, density):
     """Return the cases of an item with density - 1 new points between today's points.
 
@@ -1371,37 +1408,31 @@ def dense_cases(name, cases, density):
     (polygons), they are shears of a case. The leading run stops at the first size case or bad
     case, so no new case is a size case or an out-of-range input.
     """
-    run = []
-    for c in cases:
-        if not _plain(c, ITEMS[name]["mask"] == "V"):
-            break
-        run.append(c)
-    if ITEMS[name]["mask"] == "V":
-        # leave out slivers: a shear of them has no real tolerance check in a float32 file
-        def fat(c):
-            xs, ys = c[0::2], c[1::2]
-            area = abs(sum(xs[i] * ys[i - 1] - xs[i - 1] * ys[i] for i in range(len(xs)))) / 2
-            ext = max(max(xs) - min(xs), max(ys) - min(ys))
-            return area > 1e-2 * ext * ext
-        run = [c for c in run if fat(c)]
-    extra = []
-    for a, b in zip(run, run[1:]):
-        for j in range(1, density):
-            t = j / density
-            if len(a) == len(b) and ITEMS[name]["mask"] != "C":
-                extra.append([x + (y - x) * t for x, y in zip(a, b)])
-    if ITEMS[name]["mask"] == "V":
-        # shears of each good polygon, in x by y and in y by x (area and orientation stay)
-        for c in run:
-            for j in range(1, density):
-                s = 0.25 * j / density
-                extra.append([v + s * c[i + 1] if i % 2 == 0 else v for i, v in enumerate(c)])
-                extra.append([v + s * c[i - 1] if i % 2 == 1 else v for i, v in enumerate(c)])
-    elif ITEMS[name]["mask"] not in ("C", "QS", "S"):
+    mask = ITEMS[name]["mask"]
+    run = _leading_run(cases, mask)
+    extra = [] if mask == "C" else _between(run, density)
+    if mask == "V":
+        extra.extend(_shears(run, density))
+    elif mask not in ("C", "QS", "S"):
         # the bad inputs of each new good case, as for today's good cases
         for c in list(extra):
             extra.extend(bad_cases(c, []))
     return list(cases) + extra
+
+
+def _values(file, row):
+    """Return the value columns of a row."""
+    _, o, k = row
+    if file == "sections":
+        if o is None:
+            return ["-"] * (len(FIELDS) + 1)
+        return [("*" if (f == "theta" and o[f] is None) else fmt(o[f])) for f in FIELDS] + [str(k)]
+    if file == "torsion":
+        return ["-", "-"] if o is None else [fmt(o), str(k)]
+    if o is None:
+        return ["-"] * 7
+    return [fmt(o["y"][0]), fmt(o["x"][0]), fmt(o["x"][1]), fmt(o["y"][1]),
+            fmt(o["x"][2]), fmt(o["y"][2]), str(k)]
 
 
 def build(date, density=1):
@@ -1424,17 +1455,8 @@ def build(date, density=1):
                 except NearLimit:
                     stats["near"] += 1
                     continue
-                err, o, k = row
-                if it["file"] == "sections":
-                    vals = ["-"] * len(FIELDS) + ["-"] if o is None else (
-                        [("*" if (f == "theta" and o[f] is None) else fmt(o[f])) for f in FIELDS]
-                        + [str(k)])
-                elif it["file"] == "torsion":
-                    vals = ["-", "-"] if o is None else [fmt(o), str(k)]
-                else:
-                    vals = ["-"] * 7 if o is None else [
-                        fmt(o["y"][0]), fmt(o["x"][0]), fmt(o["x"][1]), fmt(o["y"][1]),
-                        fmt(o["x"][2]), fmt(o["y"][2]), str(k)]
+                err = row[0]
+                vals = _values(it["file"], row)
                 files[it["file"]].append("\t".join([name, case, ptxt, mtxt, err] + vals))
         suffix = "" if kind == "f64" else "_f32"
         cols = {"sections": SEC_COLUMNS, "torsion": TOR_COLUMNS, "plastic": PLA_COLUMNS}
@@ -1452,19 +1474,7 @@ def build(date, density=1):
                  f"naive forms, largest error in units of the row tolerance (above 1 = refused): "
                  f"{naive}"]
         for f, rows in files.items():
-            if f == "torsion":
-                ex = extra + ["torsion check: |y - j| <= k eps j"]
-            elif f == "plastic":
-                ex = extra + ["plastic checks: zpx, zpy: |y - o| <= k eps |o|; x_pna: |y - o| <= k "
-                              "eps x_scale; y_pna: |y - o| <= k eps y_scale (scale = |o| + extent + "
-                              "area / width at the axis); k also >= 4 * the error of the float "
-                              "evaluation of formulas.polygon_plastic (edge integrals, bisection); "
-                              "the sliver case 07 is thinner in the f64 file than in the f32 file"]
-            else:
-                ex = extra
-            if density != 1:
-                ex = ex + [f"density: {density} (every grid has {density} times the points; "
-                           f"today's points are a subset)"]
+            ex = extra + _file_notes(f, density)
             text = header(date, kind, what[f], len(rows), ex) + ["\t".join(cols[f])] + rows
             out[f"{f}{suffix}.tsv"] = ("\n".join(text) + "\n", len(rows))
         summary[kind] = stats
@@ -1496,9 +1506,9 @@ def main():
         return
     fix.mkdir(parents=True, exist_ok=True)
     out, summary = build(args.date)
-    manifest = ["# sha256 of each fixture file and of the generator sources; rows = data rows (0 for "
-                "a source file). Written by tools/oracle/gen_fixtures.py; checked by "
-                "tools/check_fixtures.py."]
+    manifest = [("# sha256 of each fixture file and of the generator sources; rows = data rows (0 for "
+                 "a source file). Written by tools/oracle/gen_fixtures.py; checked by "
+                 "tools/check_fixtures.py.")]
     for name, (text, rows) in sorted(out.items()):
         data = text.encode("utf-8")
         (fix / name).write_bytes(data)
