@@ -6,3 +6,5 @@ Corrected Part constructor stub to accept ShapeKind as runtime already does; rep
 Focused pyo3 tests passed: 258 tests in 1.19 seconds. Rust lint baseline and all Python Ruff/format checks passed. Full gate and targeted Pyright/refurb checks are running.
 Targeted checks exposed two additional pre-existing test-helper typing errors and one boolean-style lint; passed the Part constructor directly and simplified the boolean condition. Full gate has passed initial Rust lint and is running repository tests.
 Pyright now reports zero errors; refurb and Ruff checks pass after simplifying the helper. Repeated pyo3 tests pass (258). Gate passed host Rust tests and docs, and reached aarch64 SIMD checks.
+Expanded refurb to both touched tests; it found one more singleton-list comprehension in geometry. Replaced that list with a tuple and rerun focused validation.
+Final focused checks pass: Pyright zero errors, refurb both tests clean, Ruff all rules clean, 18 Python files formatted, 258 pyo3 tests in 1.52 seconds. Waiting for the unchanged gate aarch64 QEMU tests.

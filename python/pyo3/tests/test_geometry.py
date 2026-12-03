@@ -64,7 +64,7 @@ def polygon_points(rng: random.Random) -> list[tuple[float, float]]:
     return [
         (r * math.cos(a), r * math.sin(a))
         for i in range(count)
-        for r, a in [(rng.uniform(1, 10), 2 * math.pi * (i + rng.uniform(0, 0.8)) / count)]
+        for r, a in ((rng.uniform(1, 10), 2 * math.pi * (i + rng.uniform(0, 0.8)) / count),)
     ]
 
 
