@@ -20,7 +20,7 @@ const SEEDS: [u64; 8] = [
     0xe3cce4eb51edf3c1,
     0x6614606df125e8fb,
     0xd0ccfc78ec7f156d,
-    0xc1489c8c0ba4a249,
+    0x696518fd95ebd5f1,
     0x67d0e4584720e46d,
     0x25cad87108f42395,
     0x733d6dab1797890f,
