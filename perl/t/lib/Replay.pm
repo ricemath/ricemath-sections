@@ -109,6 +109,17 @@ sub arguments {
     return @args;
 }
 
+sub _error_code {
+    my ( $item, $kind, $field ) = @_;
+    return $kind       if $kind != 1;
+    return $kind + 256 if $item eq 'composite';
+    my @names = $item =~ /\Apolygon/xms ? ('vertices') : _parameter_names($item);
+    for my $i ( 0 .. $#names ) {
+        return $kind + 256 * ( $i + 1 ) if $names[$i] eq $field;
+    }
+    return $kind;
+}
+
 sub replay {
     my ($row) = @_;
     my ( $kind, $item, $case, $text, $status, $out, $field ) = @{$row};
@@ -127,16 +138,7 @@ sub replay {
         my $expected = $field eq '-' ? q{} : $field;
         Carp::croak('detail field differs')     if $error->field ne $expected;
         Carp::croak('error record has results') if $out ne '-';
-        my $position;
-        if ( $status == 1 ) {
-            my @names
-                = $item eq 'composite'    ? ('parts')
-                : $item =~ /\Apolygon/xms ? ('vertices')
-                :                           _parameter_names($item);
-            for my $i ( 0 .. $#names ) { $position = $i if $names[$i] eq $field }
-        }
-        $position = 0 if $status == 1 && $item eq 'composite';
-        my $code = $status + ( defined $position ? 256 * ( $position + 1 ) : 0 );
+        my $code = _error_code( $item, $status, $field );
         Carp::croak('encoded status differs') if $error->status != $code;
         return 1;
     }

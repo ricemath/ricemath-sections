@@ -40,13 +40,18 @@ is( [ sort @Math::RiceMath::Sections::EXPORT_OK ],
     'all 32 functions and their f32 twins mapped'
 );
 
+my ($single) = grep { $_->[0] eq 'f32' && $_->[4] == 0 } @{$rows};
+my $value = Replay::from_bits( ( split /,/xms, $single->[5] )[0] );
+is( Replay::to_bits( Replay::round_f32($value) ),
+    Replay::to_bits($value), 'f32 bit helper preserves widened native result' );
+
 # Given altered references, when replayed, then status, bits and detail differences fail.
 {
     my @row = @{ $rows->[0] };
     $row[4] = 1;
     like( dies { Replay::replay( \@row ) }, qr/expected\s+error/xms, 'detects status mismatch' );
     @row = @{ $rows->[0] };
-    substr( $row[5], -1, 1 ) = substr( $row[5], -1, 1 ) eq '0' ? '1' : '0';
+    substr( $row[5], -1, 1, substr( $row[5], -1, 1 ) eq '0' ? '1' : '0' );
     like( dies { Replay::replay( \@row ) }, qr/result\s+bits\s+differ/xms, 'detects bit mismatch' );
     my ($error) = grep { $_->[4] == 1 } @{$rows};
     @row = @{$error};
