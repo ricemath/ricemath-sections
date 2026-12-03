@@ -13,27 +13,31 @@ our @EXPORT_OK = ();
 # ref of [x, y] pairs, "segments" an array ref of [length, thickness] pairs and "m" a hash
 # ref with ixx, iyy and ixy. Every other argument is a number.
 my @TABLE = (
-    [ 'rectangle', 'section', 'width', 'height' ],
-    [ 'circle', 'section', 'diameter' ],
-    [ 'hollow_circle', 'section', 'diameter', 'thickness' ],
-    [ 'hollow_rectangle', 'section', 'width', 'height', 'thickness' ],
-    [ 'ellipse', 'section', 'width', 'height' ],
-    [ 'hollow_ellipse', 'section', 'width', 'height', 'inner_width', 'inner_height' ],
-    [ 'triangle', 'section', 'base', 'height', 'apex_offset' ],
-    [ 'trapezoid', 'section', 'bottom_width', 'top_width', 'height' ],
-    [ 'regular_polygon', 'section', 'sides', 'circumradius' ],
-    [ 'circular_sector', 'section', 'radius', 'half_angle' ],
-    [ 'circular_segment', 'section', 'radius', 'half_angle' ],
-    [ 'semicircle', 'section', 'diameter' ],
-    [ 'i_shape', 'section', 'depth', 'top_width', 'top_thickness', 'bottom_width', 'bottom_thickness', 'web_thickness' ],
-    [ 'i_shape_symmetric', 'section', 'depth', 'flange_width', 'flange_thickness', 'web_thickness' ],
-    [ 'channel', 'section', 'depth', 'flange_width', 'flange_thickness', 'web_thickness' ],
-    [ 'tee', 'section', 'depth', 'flange_width', 'flange_thickness', 'web_thickness' ],
-    [ 'angle', 'section', 'leg_x', 'leg_y', 'thickness' ],
-    [ 'angle_equal', 'section', 'leg', 'thickness' ],
-    [ 'z_shape', 'section', 'depth', 'flange_width', 'flange_thickness', 'web_thickness' ],
-    [ 'composite', 'section', 'parts' ],
-    [ 'torsion_circle',                'scalar',    'diameter' ],
+    [ 'rectangle',        'section', 'width', 'height' ],
+    [ 'circle',           'section', 'diameter' ],
+    [ 'hollow_circle',    'section', 'diameter',     'thickness' ],
+    [ 'hollow_rectangle', 'section', 'width',        'height', 'thickness' ],
+    [ 'ellipse',          'section', 'width',        'height' ],
+    [ 'hollow_ellipse',   'section', 'width',        'height',    'inner_width', 'inner_height' ],
+    [ 'triangle',         'section', 'base',         'height',    'apex_offset' ],
+    [ 'trapezoid',        'section', 'bottom_width', 'top_width', 'height' ],
+    [ 'regular_polygon',  'section', 'sides',        'circumradius' ],
+    [ 'circular_sector',  'section', 'radius',       'half_angle' ],
+    [ 'circular_segment', 'section', 'radius',       'half_angle' ],
+    [ 'semicircle',       'section', 'diameter' ],
+    [   'i_shape',       'section',      'depth',            'top_width',
+        'top_thickness', 'bottom_width', 'bottom_thickness', 'web_thickness'
+    ],
+    [   'i_shape_symmetric', 'section', 'depth', 'flange_width', 'flange_thickness',
+        'web_thickness'
+    ],
+    [ 'channel',        'section', 'depth', 'flange_width', 'flange_thickness', 'web_thickness' ],
+    [ 'tee',            'section', 'depth', 'flange_width', 'flange_thickness', 'web_thickness' ],
+    [ 'angle',          'section', 'leg_x', 'leg_y',        'thickness' ],
+    [ 'angle_equal',    'section', 'leg',   'thickness' ],
+    [ 'z_shape',        'section', 'depth', 'flange_width', 'flange_thickness', 'web_thickness' ],
+    [ 'composite',      'section', 'parts' ],
+    [ 'torsion_circle', 'scalar',  'diameter' ],
     [ 'torsion_hollow_circle',         'scalar',    'diameter', 'thickness' ],
     [ 'torsion_ellipse',               'scalar',    'width',    'height' ],
     [ 'torsion_equilateral_triangle',  'scalar',    'side' ],
@@ -61,7 +65,7 @@ sub _address {
 sub _types {
     my ( $name, $num ) = @_;
     return ( 'opaque', 'size_t' ) if $name eq 'vertices' || $name eq 'segments' || $name eq 'parts';
-    return ('uint32') if $name eq 'sides';
+    return ('uint32')             if $name eq 'sides';
     return ($num) x 3             if $name eq 'm';
     return ($num);
 }
@@ -70,9 +74,11 @@ sub _values {
     my ( $spec, $name, $value, $keep ) = @_;
     return map { $value->{$_} } qw(ixx iyy ixy) if $name eq 'm';
     if ( $name eq 'parts' ) {
-        my $num = $spec->{f32} ? 'float' : 'double';
+        my $num   = $spec->{f32} ? 'float' : 'double';
         my $align = Math::RiceMath::Sections::FFI::ffi()->alignof($num);
-        my $format = 'L' . ( 'x' x ( ( $align - 4 % $align ) % $align ) )
+        my $format
+            = 'L'
+            . ( 'x' x ( ( $align - 4 % $align ) % $align ) )
             . ( $spec->{f32} ? 'f10' : 'd10' );
         my $buf = q{};
         for my $part ( @{$value} ) {
