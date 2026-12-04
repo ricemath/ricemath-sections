@@ -43,7 +43,7 @@ __declspec(dllexport) int WINAPI MdCallBack12(int function, int count, XLOPER12 
     if (function == xlCoerce && count == 2 && args != NULL && result != NULL) {
         *result = *args[0]; return xlretSuccess;
     }
-    if (function != xlfRegister || count != 11 || args == NULL || result == NULL) { return 32; }
+    if (function != xlfRegister || count != 10 || args == NULL || result == NULL) { return 32; }
     if (fail_registration != 0) { return 32; }
     int matched = 0;
     for (size_t i = 0; i < 4; ++i) {
@@ -54,7 +54,7 @@ __declspec(dllexport) int WINAPI MdCallBack12(int function, int count, XLOPER12 
         check(equal(args[0], "test.xll")); check(equal(args[1], symbols[i]));
         check(equal(args[2], types[i])); check(equal(args[6], "ricemath sections"));
         check(args[5]->xltype == xltypeNum && args[5]->val.num == 1.0);
-        check(args[10]->xltype == xltypeStr && args[10]->val.str[0] > 0);
+        check(args[9]->xltype == xltypeStr && args[9]->val.str[0] > 0);
     }
     check(matched); result->xltype = xltypeNum; result->val.num = 1.0; return xlretSuccess;
 }
