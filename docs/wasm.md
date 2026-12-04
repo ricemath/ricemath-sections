@@ -252,10 +252,10 @@ The gate runs it and compares the output with this block.
 <!-- expected output of wasm/js/example.mjs -->
 
 ```text
-hollowCircle f64: area=1492.2565104551518 ixx=1688115.1774523905 zx_top=33762.303549047814 zpx=45166.669669669664
+hollowCircle f64: area=1492.2565104551518 ixx=1688115.1774523905 zx_top=33762.303549047814 zpx=45166.666666666664
 iShapeSymmetric f32: area=16.0000000 ixx=265.333313 zpx=62.0000000
 polygon: area=24 cx=2 cy=3 zpx=null
-composite: area=20 cy=3 ixx=70.66966966966967
+composite: area=20 cy=3 ixx=70.66666666666667
 torsionRectangle: 75.1721122082089
 principal: i1=4.08113883008419 i2=0.9188611699158102 theta=-0.1608752771983211
 error: status=1 code=invalid_input input=width reason=must be finite and greater than 0
