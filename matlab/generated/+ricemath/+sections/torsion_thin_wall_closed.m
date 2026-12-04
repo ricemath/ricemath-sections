@@ -1,4 +1,4 @@
-function out = torsion_thin_wall_closed(enclosed_area, segments)
+function [out, err] = torsion_thin_wall_closed(enclosed_area, segments)
 % TORSION_THIN_WALL_CLOSED Result of the C function rm_sections_torsion_thin_wall_closed.
 %
 %   out = ricemath.sections.torsion_thin_wall_closed(enclosed_area, segments)
@@ -11,9 +11,13 @@ function out = torsion_thin_wall_closed(enclosed_area, segments)
 % Any single input selects single precision. Output fields are scalars.
 % Output: out, the result, scalar.
 % Errors: ricemath:sections:<kind name>, for example ricemath:sections:invalid_input,
-% with the error detail text of the C library.
+% [out, err] returns [] and error details on a C error; err is [] on success.
 %
 % Copyright (c) 2026 Kevin J. Rice
 
-  out = ricemath_sections_call('torsion_thin_wall_closed', enclosed_area, segments);
+  if nargout < 2
+    out = ricemath_sections_call('torsion_thin_wall_closed', enclosed_area, segments);
+  else
+    [out, err] = ricemath_sections_call('torsion_thin_wall_closed', enclosed_area, segments);
+  end
 end

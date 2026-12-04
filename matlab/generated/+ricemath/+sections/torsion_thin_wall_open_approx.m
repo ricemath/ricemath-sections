@@ -1,4 +1,4 @@
-function out = torsion_thin_wall_open_approx(segments)
+function [out, err] = torsion_thin_wall_open_approx(segments)
 % TORSION_THIN_WALL_OPEN_APPROX Result of the C function rm_sections_torsion_thin_wall_open_approx.
 %
 %   out = ricemath.sections.torsion_thin_wall_open_approx(segments)
@@ -10,9 +10,13 @@ function out = torsion_thin_wall_open_approx(segments)
 % Any single input selects single precision. Output fields are scalars.
 % Output: out, the result, scalar.
 % Errors: ricemath:sections:<kind name>, for example ricemath:sections:invalid_input,
-% with the error detail text of the C library.
+% [out, err] returns [] and error details on a C error; err is [] on success.
 %
 % Copyright (c) 2026 Kevin J. Rice
 
-  out = ricemath_sections_call('torsion_thin_wall_open_approx', segments);
+  if nargout < 2
+    out = ricemath_sections_call('torsion_thin_wall_open_approx', segments);
+  else
+    [out, err] = ricemath_sections_call('torsion_thin_wall_open_approx', segments);
+  end
 end
