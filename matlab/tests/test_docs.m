@@ -35,6 +35,10 @@ end
 %! marker = find(strcmp(strtrim(lines), '<!-- expected output of matlab/examples/example.m -->'));
 %! assert(numel(marker), 1);
 %! expected = strsplit(fenced_after(lines, marker, 'text'), "\n");
+%! old_path = path();
+%! cleanup = onCleanup(@() path(old_path));
+%! entries = strsplit(old_path, pathsep());
+%! path(strjoin(cellfun(@canonicalize_file_name, entries, 'UniformOutput', false), pathsep()));
 %! output = evalc('run(fullfile(''matlab'', ''examples'', ''example.m''))');
 %! actual = strsplit(strtrim(output), "\n");
 %! assert(numel(actual), numel(expected), 'output line count differs');
