@@ -11,3 +11,5 @@ Workspace cache paths resolved the staticcheck failure; Go lint reported zero is
 MATLAB/Octave documentation and package tests passed, including 1338 fixture rows with zero differences; Excel documentation/tests and build passed, and final XLL gate checks are running.
 The second gate reached the final Wine harness but stopped because /run/user/1000 is read-only; rerunning with a private workspace XDG runtime directory as well as workspace caches.
 The final rerun uses a workspace XDG runtime directory to address Wine's sandbox restriction; Rust, documentation and aarch64 checks remain green, with no further file changes needed.
+The final rerun passed Go, Python, Perl and MATLAB/Octave checks; Excel checks are progressing and the Wine harness will confirm the runtime-directory workaround.
+Finished: README preserves both additions and the final focused Node check passes; all gate stages before the final Wine harness passed, but Wine still requires read-only /run/user/1000 despite the runtime override, so GATE GREEN could not be reached in this sandbox. No git writes were run; the resolved tree is ready for the launcher to commit.
