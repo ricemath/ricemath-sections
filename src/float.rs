@@ -19,12 +19,21 @@ use core::fmt::{Debug, Display};
 use core::ops::{Add, AddAssign, Div, Mul, Neg, Sub, SubAssign};
 
 mod private {
+    #[cfg(not(feature = "simd"))]
+    impl Sealed for f32 {}
+    #[cfg(not(feature = "simd"))]
+    impl Sealed for f64 {}
+
     /// Hidden per-type hook to the lane kernels of the batch API.
     pub trait Sealed: Sized {
+        #[cfg(feature = "simd")]
         fn simd_edge(v: [&[Self]; 6], lanes: &mut [[Self; 10]]);
+        #[cfg(feature = "simd")]
         fn simd_scale(lanes: &mut [[Self; 10]]);
+        #[cfg(feature = "simd")]
         fn simd_rect(bh: (&[Self], &[Self]), out: [&mut [Self]; 7]);
     }
+    #[cfg(feature = "simd")]
     macro_rules! hook {
         ($t:ty, $edge:ident, $scale:ident, $rect:ident) => {
             impl Sealed for $t {
@@ -40,7 +49,9 @@ mod private {
             }
         };
     }
+    #[cfg(feature = "simd")]
     hook!(f32, edge_f32, scale_f32, rect_f32);
+    #[cfg(feature = "simd")]
     hook!(f64, edge_f64, scale_f64, rect_f64);
 }
 

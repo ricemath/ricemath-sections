@@ -134,14 +134,19 @@ fn layout_errors() {
 #[test]
 fn kernel_name() {
     let expected = "scalar";
-    #[cfg(all(feature = "std", target_arch = "x86_64"))]
+    #[cfg(all(feature = "simd", feature = "std", target_arch = "x86_64"))]
     let expected = if std::is_x86_feature_detected!("avx2") && std::is_x86_feature_detected!("fma")
     {
         "x86-64-v3 avx2"
     } else {
         expected
     };
-    #[cfg(all(feature = "std", target_arch = "aarch64", target_feature = "neon"))]
+    #[cfg(all(
+        feature = "simd",
+        feature = "std",
+        target_arch = "aarch64",
+        target_feature = "neon"
+    ))]
     let expected = if cfg!(target_feature = "neon") {
         "aarch64 neon"
     } else {
@@ -154,4 +159,10 @@ fn kernel_name() {
             expected
         };
     assert_eq!(batch_kernel(), expected);
+}
+
+#[cfg(not(feature = "simd"))]
+#[test]
+fn default_kernel_is_scalar() {
+    assert_eq!(batch_kernel(), "scalar");
 }

@@ -49,13 +49,15 @@
 //! assert!((s.zx_top - s.ixx / 50.0).abs() < 1e-9);
 //! # Ok::<(), ricemath_sections::Error>(())
 //! ```
-#![deny(unsafe_code)]
+#![cfg_attr(not(feature = "simd"), forbid(unsafe_code))]
+#![cfg_attr(feature = "simd", deny(unsafe_code))]
 #![cfg_attr(not(feature = "std"), no_std)]
 
 mod float;
 mod input;
 mod rects;
 mod section;
+#[cfg(feature = "simd")]
 #[cfg_attr(
     any(target_arch = "x86_64", target_arch = "aarch64"),
     expect(

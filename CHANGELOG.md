@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- SIMD batch kernels now require the opt-in `simd` feature; the default scalar build forbids unsafe code.
+
 - C library `capi/` (static and shared library, header `capi/include/ricemath_sections.h`, every function in f64 and f32, not published).
 - WebAssembly module `wasm/` and JavaScript wrapper `wasm/js/` (`@ricemath/sections`, private, not published); every fixture row replays under Node with the bits of the native build.
 
