@@ -35,7 +35,8 @@ end
 %! marker = find(strcmp(strtrim(lines), '<!-- expected output of matlab/examples/example.m -->'));
 %! assert(numel(marker), 1);
 %! expected = strsplit(fenced_after(lines, marker, 'text'), "\n");
-%! actual = strsplit(strtrim(evalc('run(fullfile(''matlab'', ''examples'', ''example.m''))')), "\n");
+%! output = evalc('run(fullfile(''matlab'', ''examples'', ''example.m''))');
+%! actual = strsplit(strtrim(output), "\n");
 %! assert(numel(actual), numel(expected), 'output line count differs');
 %! for k = 1:numel(expected)
 %!   assert(actual{k}, expected{k}, sprintf('docs/matlab.md output line %d differs', k));
