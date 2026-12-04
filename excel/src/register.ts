@@ -26,7 +26,7 @@ const registrations = {
 
 void Office.onReady(async (): Promise<void> => {
   const response = await fetch(new URL("ricemath_sections_wasm.wasm", import.meta.url));
-  if (!response.ok) throw new Error(`Cannot load sections module: ${response.status}`);
+  if (!response.ok) throw new Error(`Cannot load sections module: ${String(response.status)}`);
   setEngine(await load(await response.arrayBuffer()));
   const codes = {
     "#NUM!": CustomFunctions.ErrorCode.invalidNumber,

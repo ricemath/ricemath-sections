@@ -3,3 +3,5 @@ Write Node failure tests first, then implement and run focused checks plus the d
 Preserve existing functions, wrapper, fixtures and gate; no dependencies or Git writes.
 - 2026-12-04T14:49:39Z launcher: no commit for 60 s; 121 s elapsed. Files changed so far: docs/worker-notes/demand-6ab87ccae33046c2a48e5afcb656d8fd.md, excel/tests/addin.test.ts.
 The four new tests fail on the base as expected (missing metadata, tool and registration). Implementing the dependency-free generator and validator next.
+Focused metadata and manifest tests pass in 0.55 seconds; strict TypeScript passes. Fixing one lint error and adding a real-wasm registration check before the full gate.
+Starting the declared gate with installed JavaScript tools on PATH; build and real-wasm registration are included.
