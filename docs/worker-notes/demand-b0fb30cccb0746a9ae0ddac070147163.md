@@ -3,3 +3,4 @@ Preserve the existing task scope and example/document checks.
 Reproduce the failure, fix its cause, and run tools/gate.sh.
 Initial documentation checks pass except the example run: staged wasm is absent in this fresh checkout. Started the gate to build prerequisites and reproduce the retained failure.
 Confirmed README differs from the dependency head by only the required Excel bullet. Documentation structure, metadata IDs, source equality, and changed-line diagnostics pass; gate is running prerequisites.
+The existing tool-absence test also passes. Native Rust and documentation tests pass in the gate so far; waiting for the wasm and Excel steps before changing output or code.
