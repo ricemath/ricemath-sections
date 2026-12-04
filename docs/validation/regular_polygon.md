@@ -54,5 +54,5 @@ Property checks belong to route P and are not additional measured rows.
 
 | item | type | rows | error rows | largest error / tolerance |
 | --- | --- | --- | --- | --- |
-| regular_polygon | f64 | 21 | 8 | 9.375e-2 |
-| regular_polygon | f32 | 21 | 10 | 4.901e-2 |
+| regular_polygon | f64 | 22 | 8 | 9.375e-2 |
+| regular_polygon | f32 | 22 | 10 | 4.901e-2 |

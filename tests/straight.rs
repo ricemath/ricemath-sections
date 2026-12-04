@@ -27,14 +27,31 @@ fn trapezoid<T: Float>() -> common::Report {
     common::replay_sections::<T, _>("trapezoid", |p| Trapezoid::new(p[0], p[1], p[2])?.section())
 }
 
+fn regular_polygon_from_fixture<T: Float>(
+    p: &[T],
+) -> Result<ricemath_sections::Section<T>, ricemath_sections::Error> {
+    let sides = p[0].to_f64();
+    if !sides.is_finite() || sides.fract() != 0.0 || !(3.0..=f64::from(u32::MAX)).contains(&sides) {
+        return Err(ricemath_sections::Error::InvalidInput {
+            name: "sides",
+            reason: "must be an integer in the u32 range and at least 3",
+        });
+    }
+    RegularPolygon::new(sides as u32, p[1])?.section()
+}
+
 fn regular_polygon<T: Float>() -> common::Report {
-    common::replay_sections::<T, _>("regular_polygon", |p| {
-        RegularPolygon::new(p[0].to_f64() as u32, p[1])?.section()
-    })
+    common::replay_sections::<T, _>("regular_polygon", regular_polygon_from_fixture)
 }
 
 fn counts(report: &common::Report) -> (usize, usize) {
     (report.rows, report.error_rows)
+}
+
+fn covers_baseline(report: &common::Report, values: usize, errors: usize) {
+    // Densification adds rows; retain baseline coverage without fixing the grid size.
+    assert!(report.rows - report.error_rows >= values);
+    assert!(report.error_rows >= errors);
 }
 
 #[test]
@@ -47,19 +64,19 @@ fn triangle_replays_the_f32_fixtures() {
 }
 #[test]
 fn trapezoid_replays_the_f64_fixtures() {
-    assert_eq!(counts(&trapezoid::<f64>()), (26, 14));
+    covers_baseline(&trapezoid::<f64>(), 12, 14);
 }
 #[test]
 fn trapezoid_replays_the_f32_fixtures() {
-    assert_eq!(counts(&trapezoid::<f32>()), (26, 16));
+    covers_baseline(&trapezoid::<f32>(), 10, 16);
 }
 #[test]
 fn regular_polygon_replays_the_f64_fixtures() {
-    assert_eq!(counts(&regular_polygon::<f64>()), (21, 8));
+    covers_baseline(&regular_polygon::<f64>(), 13, 8);
 }
 #[test]
 fn regular_polygon_replays_the_f32_fixtures() {
-    assert_eq!(counts(&regular_polygon::<f32>()), (21, 10));
+    covers_baseline(&regular_polygon::<f32>(), 11, 10);
 }
 
 /// `|y - o|` is at most 16 eps of `scale` (the spec's route P tolerance).
@@ -160,4 +177,42 @@ fn a_four_sided_polygon_matches_the_square_and_moments_are_equal() {
         let s = RegularPolygon::new(n, 1.0_f32).unwrap().section().unwrap();
         assert_eq!(s.ixx, s.iyy);
     }
+}
+
+#[test]
+fn polygon_fixture_counts_are_checked_before_integer_conversion() {
+    for sides in [3.1, f64::NAN, f64::INFINITY, 4_294_967_296.0] {
+        // Reject fixture values outside the constructor's u32 domain before casting.
+        let p = [sides, 1.0];
+        assert!(regular_polygon_from_fixture(&p).is_err());
+    }
+    assert!(regular_polygon_from_fixture(&[8.0, 0.6]).is_ok());
+}
+
+fn regression_inputs_are_present<T: Float>() {
+    for (item, inputs) in [
+        (
+            "trapezoid",
+            vec![
+                vec![1.9, 1.1, 1.0],
+                vec![2.8, 0.100_899_999_999_999_99, 1.9],
+            ],
+        ),
+        ("regular_polygon", vec![vec![8.0, 0.6]]),
+    ] {
+        let rows = common::rows_of::<T>("sections", &common::FIELDS, item);
+        for input in inputs {
+            let rounded: Vec<f64> = input.into_iter().map(|v| T::from_f64(v).to_f64()).collect();
+            assert!(
+                rows.iter()
+                    .any(|row| row.error.is_none() && row.params == rounded)
+            );
+        }
+    }
+}
+
+#[test]
+fn interior_density_regressions_remain_in_the_normal_replay() {
+    regression_inputs_are_present::<f64>();
+    regression_inputs_are_present::<f32>();
 }

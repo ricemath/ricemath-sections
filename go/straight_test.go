@@ -26,10 +26,10 @@ func regularPolygonOf[T Float](p []T) (Section[T], error) {
 func TestReplayStraightShapes(t *testing.T) {
 	replayShape(t, "triangle", triangleOf[float64], 27, 12)
 	replayShape(t, "triangle", triangleOf[float32], 27, 14)
-	replayShape(t, "trapezoid", trapezoidOf[float64], 26, 14)
-	replayShape(t, "trapezoid", trapezoidOf[float32], 26, 16)
-	replayShape(t, "regular_polygon", regularPolygonOf[float64], 21, 8)
-	replayShape(t, "regular_polygon", regularPolygonOf[float32], 21, 10)
+	replayShape(t, "trapezoid", trapezoidOf[float64], 28, 14)
+	replayShape(t, "trapezoid", trapezoidOf[float32], 28, 16)
+	replayShape(t, "regular_polygon", regularPolygonOf[float64], 22, 8)
+	replayShape(t, "regular_polygon", regularPolygonOf[float32], 22, 10)
 }
 
 func triangleMatchesItsMirror[T Float](t *testing.T, b, h, a T) {

@@ -190,8 +190,8 @@ The native stream has eight tab-separated fields per row:
 `R`, float type (`f64` or `f32`), item, case, arguments, status, results, error
 input name. Argument and result lists contain comma-separated, 16-digit
 hexadecimal `f64::to_bits` values. An empty list, an error result, or an absent
-input name is `-`. The final line is `END 1332`. Each type has 666 rows:
-541 section rows, 110 torsion rows and 15 plastic rows. Composite rectangle
+input name is `-`. The final line is `END 1338`. Each type has 669 rows:
+544 section rows, 110 torsion rows and 15 plastic rows. Composite rectangle
 parts expand from six fixture parameters to the eleven ABI parameters.
 
 The named-wrapper checks use these flat argument lists for both float types:
@@ -208,7 +208,7 @@ A successful run prints:
 
 ```text
 types check: 3 exports, 10 declarations, 71 members match
-wasm replay: 1332 fixture rows with equal bits (f64 666, f32 666), 17 wrapper checks
+wasm replay: 1338 fixture rows with equal bits (f64 669, f32 669), 17 wrapper checks
 ```
 
 The gate prints `SKIPPED: node is not installed; WebAssembly checks` when Node

@@ -130,7 +130,7 @@ in under 20 seconds.
 ## Equal bits
 
 `python/tests/test_replay.py` reads the Rust fixture replay's `R` lines from
-`RICEMATH_SECTIONS_RESULTS`. It checks all 1332 rows (666 per precision), covering 29 fixture
+`RICEMATH_SECTIONS_RESULTS`. It checks all 1338 rows (669 per precision), covering 29 fixture
 items, with every available result field compared bit for bit against the Rust core. Missing
 plastic moduli must become `None`; error rows must have the expected class, status and core
 field name. This proves agreement with the core for these inputs; the oracle and property

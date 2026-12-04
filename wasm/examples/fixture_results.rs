@@ -92,7 +92,7 @@ fn replay<T: Float>(
             count += 1;
         }
     }
-    assert_eq!(count, 666, "{kind} fixture count");
+    assert_eq!(count, 669, "{kind} fixture count");
     Ok((count, failed))
 }
 
