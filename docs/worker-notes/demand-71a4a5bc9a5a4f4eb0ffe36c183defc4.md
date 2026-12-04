@@ -3,3 +3,4 @@ Inspect the existing generator and gateway, then write shape tests before source
 Validate bit parity, argument errors, generator checks, and the declared project gate.
 Existing slice implementation and shape tests are present; composite is the only skipped export. Checking inherited scope findings before changes.
 Fixed the shape test entry point and added vector-shape, precision, and area-unit regressions first. Owner clarification is pending for composite scope.
+Focused Octave suite passes: 30 tests in 0.275 seconds. Generator check and all three miss_hit tools pass; full gate is running.
