@@ -13,3 +13,4 @@ Gate passed ARM/QEMU, 1592 C checks, and 1338 wasm rows, then stopped because st
 - 2026-12-04T16:06:42Z launcher: no commit for 60 s; 365 s elapsed. Files changed so far: docs/worker-notes/demand-62bb6338bcfa4aa69be4bbcf7d31a652.md, excel-xll/src/xll.c, excel-xll/tests/harness.c, excel/generated/functions.json, excel/manifest.xml, excel/src/functions.html, excel/src/register.ts, excel/tests/addin.test.ts, excel/tools/addin.mjs, matlab/generated/+ricemath/+sections/angle.m, matlab/generated/+ricemath/+sections/angle_equal.m, matlab/generated/+ricemath/+sections/channel.m.
 Rerun with writable cache passed early checks and is repeating cross-platform validation; source delta remains limited to XLL includes.
 Rerun reached Go staticcheck with writable cache; repeated Rust, ARM, C, and wasm checks passed.
+Writable cache resolved Go lint: zero issues. Go race tests and benchmark checks passed; cross builds running.
