@@ -1,0 +1,5 @@
+I will resolve the README merge conflict while preserving both branches' documentation intent.
+I will read the repository plan and permitted provenance before examining the conflict.
+I will limit changes to README.md and this required worker record.
+I will run the relevant documentation checks and repository gate, leaving commits to the launcher.
+Resolved the sole README conflict by retaining both MATLAB/Octave and Excel documentation links; the focused Node assertions passed, and the full offline gate is running.
