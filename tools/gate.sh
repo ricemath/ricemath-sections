@@ -278,7 +278,8 @@ BAD_PRAGMA=$(grep -rnE 'mh:ignore_style|pragma Justify' matlab --include='*.m' 2
   grep -vE 'mh:ignore_style.* -- [^ ]|pragma Justify\([a-z_]+, "[^"]+", "[^"]+"\)' || true)
 if [ -n "$BAD_PRAGMA" ]; then echo "lint exception without a reason:"; echo "$BAD_PRAGMA"; exit 1; fi
 for mh_tool in mh_style mh_lint mh_metric; do
-  if have "$mh_tool"; then "$mh_tool" --ci matlab; fi
+  if ! have "$mh_tool"; then continue; fi
+  if [ "$mh_tool" = mh_metric ]; then "$mh_tool" --ci matlab; else "$mh_tool" matlab; fi
 done
 
 step "MATLAB: MEX gateway C lint"
