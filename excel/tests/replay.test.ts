@@ -10,10 +10,26 @@ type CustomFunction = (...args: never[]) => number | (number | string)[][];
 const bindings: Record<string, CustomFunction> = functions;
 // These 20 wrapper members are deferred by the owner to later Excel work.
 const later = [
-  "rectangle", "circle", "hollowCircle", "hollowRectangle", "ellipse", "hollowEllipse",
-  "triangle", "trapezoid", "regularPolygon", "circularSector", "circularSegment",
-  "semicircle", "iShape", "iShapeSymmetric", "channel", "tee", "angle", "angleEqual",
-  "zShape", "composite",
+  "rectangle",
+  "circle",
+  "hollowCircle",
+  "hollowRectangle",
+  "ellipse",
+  "hollowEllipse",
+  "triangle",
+  "trapezoid",
+  "regularPolygon",
+  "circularSector",
+  "circularSegment",
+  "semicircle",
+  "iShape",
+  "iShapeSymmetric",
+  "channel",
+  "tee",
+  "angle",
+  "angleEqual",
+  "zShape",
+  "composite",
 ];
 const snake = (member: string): string =>
   member.replace(/[A-Z]/g, (c: string): string => `_${c.toLowerCase()}`);
@@ -79,7 +95,12 @@ function checkCoverage(members: string[], bound: Record<string, CustomFunction>)
   const unbound: string[] = [];
   for (const member of members.filter((key: string): boolean => key !== "call")) {
     if (later.includes(member)) unbound.push(member);
-    else assert.equal(typeof bound[snake(member)], "function", `missing custom function for ${member}`);
+    else
+      assert.equal(
+        typeof bound[snake(member)],
+        "function",
+        `missing custom function for ${member}`,
+      );
   }
   assert.deepEqual(unbound.sort(), [...later].sort(), "later wrapper members changed");
 }
@@ -92,9 +113,22 @@ await test("Given the wrapper, when coverage is checked, then only the 20 named 
   checkCoverage(members, bindings);
   const missing = { ...bindings };
   delete missing.torsion_rectangle;
-  assert.throws(() => checkCoverage(members, missing), /missing custom function for torsionRectangle/);
-  assert.throws(() => checkCoverage([...members, "newMember"], bindings), /missing custom function for newMember/);
-  assert.throws(() => checkCoverage(members.filter((m): boolean => m !== "rectangle"), bindings), /later wrapper members changed/);
+  assert.throws(
+    () => checkCoverage(members, missing),
+    /missing custom function for torsionRectangle/,
+  );
+  assert.throws(
+    () => checkCoverage([...members, "newMember"], bindings),
+    /missing custom function for newMember/,
+  );
+  assert.throws(
+    () =>
+      checkCoverage(
+        members.filter((m): boolean => m !== "rectangle"),
+        bindings,
+      ),
+    /later wrapper members changed/,
+  );
 });
 
 await test("Given generated fixtures, when read, then every f64 fixture row occurs in the native stream", async (): Promise<void> => {
