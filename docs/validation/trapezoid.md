@@ -54,5 +54,5 @@ Property checks belong to route P and are not additional measured rows.
 
 | item | type | rows | error rows | largest error / tolerance |
 | --- | --- | --- | --- | --- |
-| trapezoid | f64 | 26 | 14 | 4.742e-2 |
-| trapezoid | f32 | 26 | 16 | 5.064e-2 |
+| trapezoid | f64 | 28 | 14 | 1.182e-1 |
+| trapezoid | f32 | 28 | 16 | 6.038e-2 |
