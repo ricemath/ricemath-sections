@@ -10,6 +10,14 @@ const tseslint = require("typescript-eslint");
 const typescript = require("typescript");
 const root = fileURLToPath(new URL(".", import.meta.url));
 
+const config = typescript.readConfigFile(resolve(root, "tsconfig.json"), typescript.sys.readFile);
+const parsed = typescript.parseJsonConfigFileContent(
+  { ...config.config, include: ["src/**/*.ts", "tests/**/*.ts", "../wasm/js/sections.d.ts"] },
+  typescript.sys,
+  root,
+  { types: ["node"], typeRoots: [resolve(prefix, "node_modules/@types")] },
+);
+
 export default tseslint.config(
   ...tseslint.configs.strictTypeChecked,
   ...tseslint.configs.stylisticTypeChecked,
@@ -18,29 +26,7 @@ export default tseslint.config(
     languageOptions: {
       parserOptions: {
         tsconfigRootDir: root,
-        programs: [
-          typescript.createProgram({
-            rootNames: ["src/engine.ts", "src/functions.ts", "tests/dispatch.test.ts"].map((name) =>
-              resolve(root, name),
-            ),
-            options: {
-              ...typescript.getParsedCommandLineOfConfigFile(
-                resolve(root, "tsconfig.json"),
-                {},
-                {
-                  ...typescript.sys,
-                  onUnRecoverableConfigFileDiagnostic: (error) => {
-                    throw new Error(
-                      typescript.flattenDiagnosticMessageText(error.messageText, "\n"),
-                    );
-                  },
-                },
-              ).options,
-              types: ["node"],
-              typeRoots: [resolve(prefix, "node_modules/@types")],
-            },
-          }),
-        ],
+        programs: [typescript.createProgram(parsed.fileNames, parsed.options)],
       },
     },
     rules: {
