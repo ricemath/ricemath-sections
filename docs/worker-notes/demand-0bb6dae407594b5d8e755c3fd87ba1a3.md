@@ -11,3 +11,4 @@ Workspace Rust tests and doctests passed, and the validation report matches; the
 The no_std tests, warning-free documentation and microcontroller build passed; the full gate is now checking SIMD configurations.
 Full gate continues: == SIMD: batch tests with the scalar kernel forced | == SIMD: aarch64 NEON kernels pass clippy and build without std (aarch64-unknown-linux-gnu)
 Full gate continues: == SIMD: aarch64 batch tests under qemu-user
+Full gate continues: Full gate still compiling the current configuration.
