@@ -220,12 +220,9 @@ A pure Go port of every item is in `go/` (package `sections`, standard library o
 - JavaScript and WebAssembly: `wasm/` and `wasm/js/` give the section functions to Node and browsers; not published. See [docs/wasm.md](docs/wasm.md).
 - Go: `go/` is a partial port: rectangle, circle, hollow circle, and the shift, rotate and principal rules.
 - Perl: `perl/` binds the C library with FFI::Platypus; not on CPAN. See [docs/perl.md](docs/perl.md).
-<<<<<<< HEAD
-- [Excel XLL](docs/excel-xll.md)
-=======
 - MATLAB/Octave: `matlab/` calls the C library through one MEX gateway; not published. See [docs/matlab.md](docs/matlab.md).
 - [Excel add-in](docs/excel.md)
->>>>>>> a74f14324350fe6437fbb23d247eb7a7443f8b9e
+- [Excel XLL](docs/excel-xll.md)
 
 ## Python
 
