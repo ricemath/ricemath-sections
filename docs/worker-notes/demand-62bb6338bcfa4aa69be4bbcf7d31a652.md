@@ -8,3 +8,4 @@ Focused XLL clang-tidy now exits 0. Full gate passed fixture/spec checks, lint b
 Workspace tests and 106 Rust doctests passed. Validation report matches; no_std tests running. Only the two reviewed source includes changed, plus the required worker notes.
 no_std tests, 106 no_std doctests, documentation build and microcontroller build passed; SIMD validation running.
 SIMD tests passed so far; gate continues. No further source changes needed after focused lint success.
+Host SIMD and forced-scalar checks passed; AArch64 NEON builds passed, QEMU tests running before binding and XLL checks.
