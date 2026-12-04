@@ -146,6 +146,19 @@ static void check_added(HMODULE module)
     range.val.array.lparray = cells;
     check(matches(fn(&range), 7, expected, 0));
 }
+static void check_large_slice(HMODULE module)
+{
+    double pairs[600];
+    XLOPER12 cells[600] = {0};
+    for (size_t i = 0; i < 600; ++i) { pairs[i] = i % 2 == 0 ? 1.0 : 0.1; cells[i].xltype = xltypeNum; cells[i].val.num = pairs[i]; }
+    XLOPER12 range = {.xltype = xltypeMulti};
+    range.val.array.lparray = cells; range.val.array.rows = 300; range.val.array.columns = 2;
+    FARPROC proc = GetProcAddress(module, "xll_torsion_thin_wall_open_approx");
+    if (proc == NULL) { check(0); return; }
+    double expected = 0;
+    check(rm_sections_torsion_thin_wall_open_approx(pairs, 300, &expected, NULL) == 0);
+    check(matches(((Slice)(void (*)(void))proc)(&range), 0, &expected, 1));
+}
 int main(int argc, char **argv)
 {
     if (argc < 3) { return 1; }
@@ -167,6 +180,7 @@ int main(int argc, char **argv)
         if (i < 4) { check_udf(module, i); }
     }
     check_added(module);
+    check_large_slice(module);
     failures += replay(module, argv[2]);
     XLOPER12 action = {.val.num = 1.0, .xltype = xltypeNum};
     check(equal(info(&action), "ricemath sections"));
