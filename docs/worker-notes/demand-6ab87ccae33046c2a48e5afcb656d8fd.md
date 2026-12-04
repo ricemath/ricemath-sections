@@ -9,3 +9,4 @@ Manifest validation and build failure cases pass; corrected strict lint issues i
 All Excel files pass formatting, metadata and manifest checks; added explicit missing-resource and write-free check coverage. Gate continues through no_std validation.
 The gate has passed default, no_std and SIMD tests plus doctests; continuing cross-target and binding checks. Only the named Excel files and the required worker notes changed from the dependency head.
 Correction: the dependency head predates preexisting XLL, AGENTS.md and gate changes. This task has not edited those files; its edits are the six named Excel artifacts and required notes.
+Cross-target aarch64 tests are progressing under qemu with no failures. Excel implementation remains 387 lines excluding generated metadata; waiting for the gate to reach wasm and Excel replay.
