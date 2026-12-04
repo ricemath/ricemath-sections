@@ -19,7 +19,6 @@ function run(root: string, ...args: string[]): ReturnType<typeof spawnSync> {
     encoding: "utf8",
   });
 }
-
 await test("Given JSDoc, when metadata is checked, then twelve functions match", (): void => {
   const result = run(new URL("../../", import.meta.url).pathname, "functions-json", "--check");
   assert.equal(result.status, 0, String(result.stderr));
@@ -35,7 +34,6 @@ await test("Given JSDoc, when metadata is checked, then twelve functions match",
     "matrix",
   );
 });
-
 await test("Given changed or missing documentation, when checked, then the function is named", (): void => {
   sandbox((root): void => {
     const path = join(root, "excel/src/functions.ts");
@@ -53,7 +51,6 @@ await test("Given changed or missing documentation, when checked, then the funct
     assert.match(String(run(root, "functions-json").stderr), /TORSION_CIRCLE/);
   });
 });
-
 await test("Given a manifest, when validated, then namespace, resources and XML are checked", (): void => {
   sandbox((root): void => {
     assert.equal(run(root, "check-manifest").status, 0);
@@ -72,7 +69,6 @@ await test("Given a manifest, when validated, then namespace, resources and XML 
     }
   });
 });
-
 await test("Given metadata, when registering, then the map has exactly its IDs", (): void => {
   const data = JSON.parse(
     readFileSync(new URL("../generated/functions.json", import.meta.url), "utf8"),
@@ -83,7 +79,6 @@ await test("Given metadata, when registering, then the map has exactly its IDs",
   const ids = [...source.matchAll(/^  ([A-Z_]+): functions\./gm)].map((m) => m[1]);
   assert.deepEqual(ids.sort(), data.functions.map((f) => f.id).sort());
 });
-
 await test(
   "Given wasm and Office, when ready, then every function is associated after loading",
   { skip: !process.env.RICEMATH_SECTIONS_WASM },

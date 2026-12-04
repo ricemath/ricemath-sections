@@ -2,7 +2,6 @@ import * as fs from "node:fs";
 import { resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { execFileSync } from "node:child_process";
-
 const excel = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const repo = resolve(excel, "..");
 const read = (path) => fs.readFileSync(resolve(excel, path), "utf8");

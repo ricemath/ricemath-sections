@@ -6,3 +6,4 @@ The four new tests fail on the base as expected (missing metadata, tool and regi
 Focused metadata and manifest tests pass in 0.55 seconds; strict TypeScript passes. Fixing one lint error and adding a real-wasm registration check before the full gate.
 Starting the declared gate with installed JavaScript tools on PATH; build and real-wasm registration are included.
 Manifest validation and build failure cases pass; corrected strict lint issues in the Office mock. The gate has passed shared lint checks and is running Rust tests.
+All Excel files pass formatting, metadata and manifest checks; added explicit missing-resource and write-free check coverage. Gate continues through no_std validation.
