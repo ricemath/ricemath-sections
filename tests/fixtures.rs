@@ -71,8 +71,8 @@ fn check(file: &str, columns: &[&str], want: &[&str], rows: usize, k_min: f64) {
 
 #[test]
 fn both_section_files_hold_the_items_of_the_plan() {
-    check("sections.tsv", &common::FIELDS, &SECTIONS, 541, 32.0);
-    check("sections_f32.tsv", &common::FIELDS, &SECTIONS, 541, 32.0);
+    check("sections.tsv", &common::FIELDS, &SECTIONS, 544, 32.0);
+    check("sections_f32.tsv", &common::FIELDS, &SECTIONS, 544, 32.0);
 }
 
 #[test]
