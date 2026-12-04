@@ -6,3 +6,4 @@ Malformed-comment and XML-control-character regressions failed first and now pas
 The add-in build, strict TypeScript check and ESLint validation have been started while the full gate compiles the workspace. No dependencies or fixture changes are needed.
 Strict TypeScript, ESLint, prettier and the standalone add-in build pass. The standalone build correctly reports the not-yet-built wasm module; the full gate has the wasm target installed and will build/replay it.
 - 2026-12-04T15:30:10Z launcher: no commit for 60 s; 244 s elapsed. Files changed so far: docs/worker-notes/demand-7d869edfb3544a6fae423e8afef34e59.md, excel/tests/addin.test.ts, excel/tools/addin.mjs.
+The workspace tests and validation report passed. The full gate has advanced to no_std tests; the add-in checks are already green independently.
