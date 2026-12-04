@@ -16,3 +16,5 @@ Rerun reached Go staticcheck with writable cache; repeated Rust, ARM, C, and was
 Writable cache resolved Go lint: zero issues. Go race tests and benchmark checks passed; cross builds running.
 Go cross builds, 30 Python tests, and 299 Perl tests passed. MATLAB lint passed; Octave tests running before Excel/XLL.
 XLL cross build, clang-tidy and cppcheck passed. Wine stopped on read-only /run/user runtime; rerun using target/runtime, without gate changes.
+All gate checks through XLL static analysis pass. Wine ignores runtime overrides and uses read-only /run/user/1001/wine; checking isolated mount workaround without changing system paths.
+Isolated Wine harness passed: 152 f64 rows, 517 unregistered, 1338 total, zero differences; 12 registrations/exact results, zero failures. Whole-gate isolation blocked cargo metadata, so isolate only Wine through a transient shell function.
