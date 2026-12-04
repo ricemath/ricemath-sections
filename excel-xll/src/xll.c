@@ -3,6 +3,7 @@
 #include <stddef.h>
 #include <stdint.h>
 #include <string.h>
+#include <stdlib.h>
 #include "xll_abi.h"
 #include "ricemath_sections.h"
 
@@ -21,7 +22,7 @@ static XLOPER12 *scalar(int32_t status, double value)
     return &result;
 }
 /* Coerce slices to row-major numeric arrays and release Excel's temporary. */
-static int array_values(XLOPER12 *input, double *values, size_t capacity, size_t columns, size_t *count)
+static int array_values(XLOPER12 *input, double **values, size_t columns, size_t *count)
 {
     XLOPER12 converted = {0};
     XLOPER12 type = {.val.w = xltypeMulti, .xltype = xltypeInt};
@@ -31,16 +32,18 @@ static int array_values(XLOPER12 *input, double *values, size_t capacity, size_t
     size_t length = 0;
     if (ok != 0) {
         length = (size_t)converted.val.array.rows * columns;
-        ok = length <= capacity && (length == 0 || converted.val.array.lparray != NULL);
+        ok = length == 0 || converted.val.array.lparray != NULL;
+        if (ok != 0) { *values = malloc((length == 0 ? 1 : length) * sizeof **values); ok = *values != NULL; }
     }
     for (size_t i = 0; ok != 0 && i < length; ++i) {
         const XLOPER12 *cell = &converted.val.array.lparray[i];
-        if (cell->xltype == xltypeNum) { values[i] = cell->val.num; }
-        else if (cell->xltype == xltypeInt) { values[i] = (double)cell->val.w; }
+        if (cell->xltype == xltypeNum) { (*values)[i] = cell->val.num; }
+        else if (cell->xltype == xltypeInt) { (*values)[i] = (double)cell->val.w; }
         else { ok = 0; }
     }
     XLOPER12 *free_args[] = {&converted};
     (void)Excel12v(xlFree, NULL, 1, free_args);
+    if (ok == 0) { free(*values); *values = NULL; }
     *count = length; return ok;
 }
 static XLOPER12 *vector(int32_t status, const double *values, size_t count)
@@ -89,15 +92,15 @@ static XLOPER12 *vector(int32_t status, const double *values, size_t count)
 #define CALL_HOLLOW_CIRCLE(fn) double out = 0; int32_t status = fn(diameter, thickness, &out, NULL); return scalar(status, out)
 #define CALL_ELLIPSE(fn) double out = 0; int32_t status = fn(width, height, &out, NULL); return scalar(status, out)
 #define CALL_TRIANGLE(fn) double out = 0; int32_t status = fn(side, &out, NULL); return scalar(status, out)
-#define INPUT(cols) double values[512] = {0}; size_t count = 0; if (array_values(input, values, 512, cols, &count) == 0) { return scalar(RM_SECTIONS_UNKNOWN_ERROR, 0); }
-#define CALL_CLOSED(fn) INPUT(2) double out = 0; int32_t status = fn(area, values, count / 2, &out, NULL); return scalar(status, out)
-#define CALL_OPEN(fn) INPUT(2) double out = 0; int32_t status = fn(values, count / 2, &out, NULL); return scalar(status, out)
-#define MOMENTS_INPUT INPUT(3) if (count != 3) { return scalar(RM_SECTIONS_UNKNOWN_ERROR, 0); }
-#define CALL_SHIFT(fn) MOMENTS_INPUT rm_sections_moments out = {0}; int32_t status = fn(values[0], values[1], values[2], area, dx, dy, &out, NULL); double data[3]; memcpy(data, &out, sizeof data); return vector(status, data, 3)
-#define CALL_ROTATE(fn) MOMENTS_INPUT rm_sections_moments out = {0}; int32_t status = fn(values[0], values[1], values[2], angle, &out, NULL); double data[3]; memcpy(data, &out, sizeof data); return vector(status, data, 3)
-#define CALL_PRINCIPAL(fn) MOMENTS_INPUT struct rm_sections_principal out = {0}; int32_t status = fn(values[0], values[1], values[2], &out, NULL); double data[3]; memcpy(data, &out, sizeof data); return vector(status, data, 3)
-#define CALL_PLASTIC(fn) INPUT(2) rm_sections_plastic out = {0}; int32_t status = fn(values, count / 2, &out, NULL); double data[4]; memcpy(data, &out, sizeof data); return vector(status, data, 4)
-#define CALL_POLYGON(fn) INPUT(2) rm_sections_section out = {0}; int32_t status = fn(values, count / 2, &out, NULL); double data[24]; memcpy(data, &out, sizeof data); return vector(status, data, 24)
+#define INPUT(cols) double *values = NULL; size_t count = 0; if (array_values(input, &values, cols, &count) == 0) { return scalar(RM_SECTIONS_UNKNOWN_ERROR, 0); }
+#define CALL_CLOSED(fn) INPUT(2) double out = 0; int32_t status = fn(area, values, count / 2, &out, NULL); free(values); return scalar(status, out)
+#define CALL_OPEN(fn) INPUT(2) double out = 0; int32_t status = fn(values, count / 2, &out, NULL); free(values); return scalar(status, out)
+#define MOMENTS_INPUT INPUT(3) if (count != 3) { free(values); return scalar(RM_SECTIONS_UNKNOWN_ERROR, 0); }
+#define CALL_SHIFT(fn) MOMENTS_INPUT rm_sections_moments out = {0}; int32_t status = fn(values[0], values[1], values[2], area, dx, dy, &out, NULL); double data[3]; memcpy(data, &out, sizeof data); free(values); return vector(status, data, 3)
+#define CALL_ROTATE(fn) MOMENTS_INPUT rm_sections_moments out = {0}; int32_t status = fn(values[0], values[1], values[2], angle, &out, NULL); double data[3]; memcpy(data, &out, sizeof data); free(values); return vector(status, data, 3)
+#define CALL_PRINCIPAL(fn) MOMENTS_INPUT struct rm_sections_principal out = {0}; int32_t status = fn(values[0], values[1], values[2], &out, NULL); double data[3]; memcpy(data, &out, sizeof data); free(values); return vector(status, data, 3)
+#define CALL_PLASTIC(fn) INPUT(2) rm_sections_plastic out = {0}; int32_t status = fn(values, count / 2, &out, NULL); double data[4]; memcpy(data, &out, sizeof data); free(values); return vector(status, data, 4)
+#define CALL_POLYGON(fn) INPUT(2) rm_sections_section out = {0}; int32_t status = fn(values, count / 2, &out, NULL); double data[24]; memcpy(data, &out, sizeof data); free(values); return vector(status, data, 24)
 #define UDF(name, id, shape, help) \
     __declspec(dllexport) XLOPER12 *WINAPI xll_##name(PARAM_##shape); \
     __declspec(dllexport) XLOPER12 *WINAPI xll_##name(PARAM_##shape) { CALL_##shape(rm_sections_##name); }
