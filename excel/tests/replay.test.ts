@@ -100,6 +100,7 @@ await test("Given generated fixtures, when read, then every f64 fixture row occu
       assert.equal(data.length, expected);
       if (suffix === "")
         for (const fields of data) {
+          assert.ok(fields[0] && fields[1]);
           assert.ok(keys.has(`${fields[0]}\t${fields[1]}`));
           count++;
         }
@@ -122,5 +123,46 @@ await test("Given the eight new bindings, when inspected, then each custom funct
     "polygon",
   ]) {
     assert.equal(typeof bindings[name], "function", `missing custom function for ${name}`);
+  }
+});
+
+await test("Given transform inputs and malformed ranges, when called, then bits and mapped errors are preserved", async (): Promise<void> => {
+  const path = process.env.RICEMATH_SECTIONS_WASM;
+  assert.ok(path);
+  const wasm = await load(await readFile(path));
+  setEngine(wasm);
+  for (const values of [
+    [72, 32, 0],
+    [1, 4, -0],
+    [5, 2, 1.5],
+    [1e-300, 1e300, -0],
+  ]) {
+    const [ixx = 0, iyy = 0, ixy = 0] = values;
+    const m = { ixx, iyy, ixy };
+    const cases: [string, number[], object][] = [
+      ["shift", [...values, 24, 2, 3], wasm.f64.shift(m, 24, 2, 3)],
+      ["rotate", [...values, 0], wasm.f64.rotate(m, 0)],
+      ["rotate", [...values, 0.3], wasm.f64.rotate(m, 0.3)],
+      ["principal", values, wasm.f64.principal(m)],
+    ];
+    for (const [name, args, expected] of cases) {
+      const result = invoke(name, args);
+      assert.ok(Array.isArray(result));
+      assert.deepEqual(
+        result.flat().map((v): string => bits(Number(v))),
+        Object.values(expected).map((v: number): string => bits(v)),
+      );
+    }
+  }
+  for (const name of ["polygon", "polygon_plastic", "torsion_thin_wall_open_approx"]) {
+    const fn = bindings[name];
+    assert.ok(fn);
+    for (const range of [[[1]], [[1, 2, 3]]])
+      assert.throws(() => fn(...([range] as never[])), /#VALUE!/);
+  }
+  for (const name of ["shift", "rotate", "principal"]) {
+    const fn = bindings[name];
+    assert.ok(fn);
+    assert.throws(() => fn(...([[[1, 2]], 1, 2, 3] as never[])), /#VALUE!/);
   }
 });
