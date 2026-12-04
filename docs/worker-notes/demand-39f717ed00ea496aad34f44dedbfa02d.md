@@ -5,3 +5,4 @@ I will run the relevant documentation checks and repository gate, leaving commit
 Resolved the sole README conflict by retaining both MATLAB/Octave and Excel documentation links; the focused Node assertions passed, and the full offline gate is running.
 The gate passed fixture/spec checks, formatting, clippy, lint checks and workspace Rust tests so far; no resolution changes were needed, and remaining build modes and bindings are next.
 The no_std builds, rustdoc checks, SIMD tests and aarch64 checks passed so far; the README still retains both links without conflict markers, and the gate continues.
+The first gate run stopped at staticcheck because its default cache path is read-only; rerunning with cache directories inside target/ avoids changing source or protected paths.
