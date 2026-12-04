@@ -62,9 +62,9 @@ int main(int argc, char **argv)
     if (MultiByteToWideChar(CP_UTF8, 0, argv[1], -1, path, 1024) == 0) { return 1; }
     HMODULE module = LoadLibraryW(path);
     if (module == NULL) { (void)printf("LoadLibrary failed: %lu\n", GetLastError()); return 1; }
-    const Lifecycle open_xll = (Lifecycle)GetProcAddress(module, "xlAutoOpen");
-    const Lifecycle close_xll = (Lifecycle)GetProcAddress(module, "xlAutoClose");
-    const Info info = (Info)GetProcAddress(module, "xlAddInManagerInfo12");
+    const Lifecycle open_xll = (Lifecycle)(void (*)(void))GetProcAddress(module, "xlAutoOpen");
+    const Lifecycle close_xll = (Lifecycle)(void (*)(void))GetProcAddress(module, "xlAutoClose");
+    const Info info = (Info)(void (*)(void))GetProcAddress(module, "xlAddInManagerInfo12");
     if (open_xll == NULL || close_xll == NULL || info == NULL) { return 1; }
     fail_registration = 1; check(open_xll() == 0); fail_registration = 0;
     check(open_xll() == 1); check(frees == 2);
@@ -80,11 +80,11 @@ int main(int argc, char **argv)
         if (i == 2) { status = rm_sections_torsion_ellipse(4.0, 0.5, &expected, NULL); }
         if (i == 3) { status = rm_sections_torsion_equilateral_triangle(4.0, &expected, NULL); }
         check(status == 0);
-        if (i == 0 || i == 3) { value = ((Unary)proc)(4.0); }
-        else { value = ((Binary)proc)(4.0, 0.5); }
+        if (i == 0 || i == 3) { value = ((Unary)(void (*)(void))proc)(4.0); }
+        else { value = ((Binary)(void (*)(void))proc)(4.0, 0.5); }
         check(value != NULL && value->xltype == xltypeNum && memcmp(&value->val.num, &expected, sizeof expected) == 0);
-        if (i == 0 || i == 3) { value = ((Unary)proc)(-1.0); }
-        else { value = ((Binary)proc)(4.0, -1.0); }
+        if (i == 0 || i == 3) { value = ((Unary)(void (*)(void))proc)(-1.0); }
+        else { value = ((Binary)(void (*)(void))proc)(4.0, -1.0); }
         check(value != NULL && value->xltype == xltypeErr && value->val.err == xlerrNum);
     }
     XLOPER12 action = {.val.num = 1.0, .xltype = xltypeNum};

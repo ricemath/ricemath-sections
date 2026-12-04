@@ -54,7 +54,7 @@ __declspec(dllexport) int WINAPI xlAutoClose(void);
 __declspec(dllexport) XLOPER12 *WINAPI xlAddInManagerInfo12(XLOPER12 *action);
 __declspec(dllexport) int WINAPI xlAutoOpen(void)
 {
-    callback = (XllCallback)GetProcAddress(GetModuleHandleW(NULL), "MdCallBack12");
+    callback = (XllCallback)(void (*)(void))GetProcAddress(GetModuleHandleW(NULL), "MdCallBack12");
     if (callback == NULL) { return 0; }
     XLOPER12 module = {0};
     if (callback(xlGetName, 0, NULL, &module) != xlretSuccess) { return 0; }
