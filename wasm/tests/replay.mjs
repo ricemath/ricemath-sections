@@ -62,9 +62,9 @@ for await (const line of createInterface({ input: process.stdin, crlfDelay: Infi
 }
 const n = counts.f64 + counts.f32;
 assert.equal(n, end, 'END count');
-assert.equal(n, 1332, 'fixture count');
-assert.equal(counts.f64, 666);
-assert.equal(counts.f32, 666);
+assert.equal(n, 1338, 'fixture count');
+assert.equal(counts.f64, 669);
+assert.equal(counts.f32, 669);
 for (const kind of ['f64', 'f32']) {
   for (const item of m.functionNames.slice(0, 29)) assert.ok(seen.has(`${kind}:${item}`), `missing ${kind} ${item}`);
 }

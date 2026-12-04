@@ -130,7 +130,7 @@ in under 20 seconds.
 ## Equal bits
 
 `python/tests/test_replay.py` reads the Rust fixture replay's `R` lines from
-`RICEMATH_SECTIONS_RESULTS`. It checks all 1332 rows (666 per precision), covering 29 fixture
+`RICEMATH_SECTIONS_RESULTS`. It checks all 1338 rows (669 per precision), covering 29 fixture
 items, with every available result field compared bit for bit against the Rust core. Missing
 plastic moduli must become `None`; error rows must have the expected class, status and core
 field name. This proves agreement with the core for these inputs; the oracle and property
@@ -147,10 +147,10 @@ checks the output against this block and the [C example's block](c-api.md#exampl
 
 <!-- expected output of python/examples/example.py -->
 ```text
-pipe: area=1492.2565104551518 ixx=1688115.1774523905 zx_top=33762.303549047814 zpx=45166.666666666664
+pipe: area=1492.2565104551518 ixx=1688115.1774523905 zx_top=33762.303549047814 zpx=45166.669669669664
 i_shape f32: area=16 ixx=265.333313 zpx=62
 polygon: area=24 cx=2 cy=3 zpx=none
-composite: area=20 cy=3 ixx=70.666666666666671
+composite: area=20 cy=3 ixx=70.669669669669671
 torsion rectangle: j=75.172112208208901
 principal: i1=4.08113883008419 i2=0.91886116991581024 theta=-0.16087527719832109
 bad rectangle: status=1 invalid_input name=width reason=must be finite and greater than 0
