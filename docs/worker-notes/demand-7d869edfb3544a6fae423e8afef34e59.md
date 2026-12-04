@@ -3,3 +3,4 @@ Read the repository plan and provenance first; preserve the existing architectur
 Write the Node regression tests first, then verify focused tests and the full project gate.
 Existing implementation and focused tests pass; added malformed-XML regressions before hardening manifest validation. The full gate is running; the earlier attempt reported XLL include-cleaner findings covered by the owner exception.
 Malformed-comment and XML-control-character regressions failed first and now pass; focused Node tests finish in seconds and all Excel files remain prettier clean. Waiting for the full gate before any authorized lint-only corrections.
+The add-in build, strict TypeScript check and ESLint validation have been started while the full gate compiles the workspace. No dependencies or fixture changes are needed.
