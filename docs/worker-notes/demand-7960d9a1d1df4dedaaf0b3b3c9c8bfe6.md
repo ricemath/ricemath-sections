@@ -12,3 +12,4 @@ ARM tests passed under QEMU, C smoke tests passed 1592 checks, and WebAssembly r
 The gate stopped at Staticcheck because its default cache is on a read-only filesystem. Rerunning unchanged gate with XDG_CACHE_HOME under target so the tool can write its cache within the checkout.
 The gate retry uses a writable tool cache; waiting for its results. The source fix remains unchanged and the focused MinGW check already passes.
 The retry passed Rust and SIMD checks again with the writable cache; collecting remaining binding results before testing altered and missing document cases.
+Staticcheck and golangci-lint passed with zero issues using the workspace cache, resolving the environment failure. Go race tests and the remaining binding checks are running.
