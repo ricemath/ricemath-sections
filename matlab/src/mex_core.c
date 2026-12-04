@@ -26,8 +26,8 @@ typedef struct rm_entry {
     int nargs;
     unsigned mask; /* bit i set: argument i is an unsigned count */
     int nout;
-    const char **fields; /* NULL: the result is a plain array */
     int slice_index; /* -1: scalar broadcasting; otherwise interleaved pairs */
+    const char **fields; /* NULL: the result is a plain array */
     rm_call64 f64;
     rm_call32 f32;
 } rm_entry;
@@ -78,6 +78,24 @@ static int rm_same_shape(const mxArray *a, const mxArray *b)
     return 1;
 }
 
+static const mxArray *rm_check_slice(const rm_entry *e, const mxArray *const *args)
+{
+    const mxArray *slice = args[e->slice_index];
+    const size_t n = mxGetNumberOfElements(slice);
+    if (mxGetNumberOfDimensions(slice) != 2 ||
+        (n != 0 && mxGetM(slice) != 1 && mxGetN(slice) != 1) || n % 2 != 0) {
+        mexErrMsgIdAndTxt(RM_ID_INVALID, "%s: slice must be a vector of pairs", e->name);
+        return NULL;
+    }
+    for (int i = 0; i < e->nargs; i++) {
+        if (i != e->slice_index && mxGetNumberOfElements(args[i]) != 1) {
+            mexErrMsgIdAndTxt(RM_ID_INVALID, "%s: other arguments must be scalars", e->name);
+            return NULL;
+        }
+    }
+    return slice;
+}
+
 static const mxArray *rm_check_args(const rm_entry *e, int single, const mxArray *const *args)
 {
     const mxClassID want = single != 0 ? mxSINGLE_CLASS : mxDOUBLE_CLASS;
@@ -91,20 +109,7 @@ static const mxArray *rm_check_args(const rm_entry *e, int single, const mxArray
         }
     }
     if (e->slice_index >= 0) {
-        const mxArray *slice = args[e->slice_index];
-        const size_t n = mxGetNumberOfElements(slice);
-        if (mxGetNumberOfDimensions(slice) != 2 ||
-            (n != 0 && mxGetM(slice) != 1 && mxGetN(slice) != 1) || n % 2 != 0) {
-            mexErrMsgIdAndTxt(RM_ID_INVALID, "%s: slice must be a vector of pairs", e->name);
-            return NULL;
-        }
-        for (int i = 0; i < e->nargs; i++) {
-            if (i != e->slice_index && mxGetNumberOfElements(args[i]) != 1) {
-                mexErrMsgIdAndTxt(RM_ID_INVALID, "%s: other arguments must be scalars", e->name);
-                return NULL;
-            }
-        }
-        return slice;
+        return rm_check_slice(e, args);
     }
     for (int i = 0; i < e->nargs; i++) {
         if (mxGetNumberOfElements(args[i]) == 1) {
@@ -209,7 +214,7 @@ static void rm_run32(const rm_entry *e, const mxArray *const *args, mxArray *con
 static void rm_call(const rm_entry *e, int single, const mxArray *const *args, mxArray **plhs)
 {
     const mxArray *shape = rm_check_args(e, single, args);
-    mxArray *outs[RM_MAX_OUT];
+    mxArray *outs[RM_MAX_OUT] = {NULL};
     if (shape == NULL) {
         return;
     }

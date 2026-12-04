@@ -119,7 +119,7 @@ def c_table(bound: dict[str, tuple[Inputs, str]], fields: dict[str, list[str]]) 
         nout = 1 if kind == "scalar" else len(fields[kind])
         flds = "NULL" if kind == "scalar" else f"rm_fields_{kind}"
         slice_index = next((i for i, (t, _) in enumerate(inputs) if t == "const double *"), -1)
-        out += f'    {{"{name}", {len(inputs)}, {mask}, {nout}, {flds}, {slice_index},\n'
+        out += f'    {{"{name}", {len(inputs)}, {mask}, {nout}, {slice_index}, {flds},\n'
         out += f"     rm_call_{name}, rm_call_{name}_f32}},\n"
     return out + "};\n"
 
