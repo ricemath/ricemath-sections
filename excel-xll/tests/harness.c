@@ -68,6 +68,7 @@ typedef XLOPER12 *(WINAPI *Unary)(double);
 typedef XLOPER12 *(WINAPI *Binary)(double, double);
 typedef XLOPER12 *(WINAPI *Info)(XLOPER12 *);
 #include "replay.c" // NOLINT(bugprone-suspicious-include): The fixed gate compiles only this translation unit.
+#include "docs.c" // NOLINT(bugprone-suspicious-include): The fixed gate compiles only this translation unit.
 static void check_udf(HMODULE module, size_t i)
 {
     check(seen[i] == 1);
@@ -183,6 +184,7 @@ int main(int argc, char **argv)
     }
     check_added(module);
     check_large_slice(module);
+    failures += check_docs(module);
     failures += replay(module, argv[2]);
     XLOPER12 action = {.val.num = 1.0, .xltype = xltypeNum};
     check(equal(info(&action), "ricemath sections"));
