@@ -24,3 +24,4 @@ Existing dispatch tests pass with exported J (-j 2), including the tool-absence 
 Final gate run continues with writable caches and exported CPU limit; implementation remains unchanged.
 Final gate run continues with writable caches and exported CPU limit; implementation remains unchanged.
 Final gate run continues with writable caches and exported CPU limit; implementation remains unchanged.
+Final validation: all 16 Excel tests pass; strict TypeScript, ESLint, Prettier, metadata check, manifest check and add-in build pass. All eight build artifacts exist. The unchanged full gate stops on preexisting XLL misc-include-cleaner failures at excel-xll/src/xll.c:56 and excel-xll/tests/harness.c:29 (missing direct <stddef.h> includes); these paths are protected. Recorded the owner decision in NEEDS_OWNER.json; no protected source or gate file was edited.
