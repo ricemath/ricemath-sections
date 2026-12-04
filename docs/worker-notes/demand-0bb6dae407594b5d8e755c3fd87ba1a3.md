@@ -18,3 +18,4 @@ Gate rerun: == gate prerequisite regression tests | == workflow actions are pinn
 Gate rerun: Full gate still running the current checks.
 Gate rerun: Full gate still running the current checks.
 Gate rerun: == C library: release build | == C library: C99 smoke test | == C library: header is valid C11 | == C library: example of docs/c-api.md, static and shared library, output as in the document | == WebAssembly: module builds types check and fixture replay under Node, same bits as the native build (f64 and f32) | == WebAssembly: example of docs/wasm.md, output as in the document | == Go: build, vet, standard library only (go/) | == Go: gofumpt -l and goimports -l print nothing | == Go: staticcheck and golangci-lint | == Go: tests with the race detector, benchmarks once
+Gate rerun: == Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x
