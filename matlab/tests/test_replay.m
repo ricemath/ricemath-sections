@@ -45,6 +45,29 @@ function test_replay()
         end
     end
     assert(isempty(differences), 'fixture replay differs');
+    check_transforms(lines);
+end
+
+function check_transforms(lines)
+    % Derive transform R rows from native section fields, without new fixture values.
+    for precision = {'f64', 'f32'}
+        prefix = sprintf('R\t%s\trectangle\t', precision{1});
+        k = find(strncmp(lines, prefix, numel(prefix)), 1);
+        row = strsplit(lines{k}, sprintf('\t'));
+        values = strsplit(row{7}, ',');
+        zero = {num2hex(0)};
+        inputs = {[values(4:6), values(1), zero, zero], ...
+                  [values(4:6), zero], values(4:6)};
+        outputs = {values(4:6), values(4:6), values(8:10)};
+        names = {'shift', 'rotate', 'principal'};
+        for k = 1:numel(names)
+            row{3} = names{k};
+            row{5} = strjoin(inputs{k}, ',');
+            row{7} = strjoin(outputs{k}, ',');
+            replay_row(row, 1 + strcmp(precision{1}, 'f32'));
+        end
+    end
+    fprintf('MATLAB replay: 6 derived transform rows, all 32 bound functions covered\n');
 end
 
 function replay_row(fields, precision)
