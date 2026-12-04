@@ -22,3 +22,4 @@ Gate rerun: == Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, 
 Gate rerun: == Python: ruff check and ruff format --check (python/) | == Python: package tests under pytest (ctypes over the C library)
 Gate rerun: == Python: pyo3 package (python/pyo3): fmt, clippy, build, wheel, tests
 Gate rerun: Full gate still running the current checks.
+Gate rerun: == Perl: perl -c and podchecker (perl/) | == Perl: perlcritic severity 3 with perl/.perlcriticrc | == Perl: perltidy -st shows no change | == Perl: tests under prove | == MATLAB: generated files match the C header | == MATLAB: miss_hit mh_style, mh_lint, mh_metric --ci (matlab/) | == MATLAB: MEX gateway C lint | == MATLAB: mkoctfile --mex build and Octave tests
