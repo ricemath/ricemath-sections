@@ -14,11 +14,29 @@ step() { printf '\n== %s\n' "$*"; }
 
 fail() { printf 'gate: ERROR: %s\n' "$*" >&2; exit 1; }
 require_tool() { command -v "$1" >/dev/null 2>&1 || fail "required tool $1 is not installed"; }
+target_listed() {
+  [[ $'\n'"$1"$'\n' == *$'\n'"$2"$'\n'* ]]
+}
+# The active toolchain is the one the host builds use. A required target may be
+# installed only on another toolchain (the windows staticlib is built with that one).
 require_target() {
-  local installed
+  local installed line name
   installed=$(rustup target list --installed) || fail "cannot list installed Rust targets"
-  [[ $'\n'$installed$'\n' == *$'\n'"$1"$'\n'* ]] ||
-    fail "required Rust target $1 is not installed (rustup target add $1)"
+  if target_listed "$installed" "$1"; then
+    return 0
+  fi
+  while IFS= read -r line; do
+    name=${line%% *}
+    [ -n "$name" ] || continue
+    installed=$(rustup "+$name" target list --installed 2>/dev/null) || continue
+    if target_listed "$installed" "$1"; then
+      if [ "$1" = x86_64-pc-windows-gnu ]; then
+        WINDOWS_TOOLCHAIN=$name
+      fi
+      return 0
+    fi
+  done < <(rustup toolchain list 2>/dev/null || true)
+  fail "required Rust target $1 is not installed (rustup target add $1)"
 }
 
 for tool in aarch64-linux-gnu-gcc c++ cargo cc clang-tidy cppcheck g++ gcc go \
@@ -318,11 +336,15 @@ XLL_CC=x86_64-w64-mingw32-gcc
 XLL_TARGET=x86_64-pc-windows-gnu
 XLL_FLAGS="-std=c11 -O2 -Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer -Icapi/include -Iexcel-xll/src"
 step "XLL: capi static library (windows-gnu)"
-cargo build --offline --locked $J --release --target "$XLL_TARGET" -p ricemath-sections-capi
+XLL_CARGO=(cargo)
+if [ -n "${WINDOWS_TOOLCHAIN:-}" ]; then
+  XLL_CARGO=(cargo "+$WINDOWS_TOOLCHAIN")
+fi
+"${XLL_CARGO[@]}" build --offline --locked $J --release --target "$XLL_TARGET" -p ricemath-sections-capi
 step "XLL: cross build with -Werror"
 mkdir -p target/xll
 XLL_LIB="target/$XLL_TARGET/release/libricemath_sections_capi.a"
-NATIVE=$(cargo rustc --offline --locked $J --release --target "$XLL_TARGET" -p ricemath-sections-capi --crate-type staticlib -- --print native-static-libs 2>&1 | sed -n 's/^.*native-static-libs: //p' | tail -n 1)
+NATIVE=$("${XLL_CARGO[@]}" rustc --offline --locked $J --release --target "$XLL_TARGET" -p ricemath-sections-capi --crate-type staticlib -- --print native-static-libs 2>&1 | sed -n 's/^.*native-static-libs: //p' | tail -n 1)
 NATIVE=${NATIVE:--lkernel32 -ladvapi32 -lntdll -luserenv -lws2_32 -lbcrypt}
 $XLL_CC $XLL_FLAGS -static-libgcc -shared excel-xll/src/xll.c "$XLL_LIB" $NATIVE -o target/xll/ricemath_sections.xll
 $XLL_CC $XLL_FLAGS -static-libgcc excel-xll/tests/harness.c "$XLL_LIB" $NATIVE -o target/xll/harness.exe
