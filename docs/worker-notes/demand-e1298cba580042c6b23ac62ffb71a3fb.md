@@ -10,3 +10,4 @@ All 28 shape tests pass in 0.15 seconds; gcc, clang-tidy, cppcheck, and MISS_HIT
 Full gate rerun continues with writable caches; Rust tests passed so far. Scope review confirms changes stay in the named MATLAB/generator paths plus these required worker notes, below 400 nongenerated added lines.
 Writable temporary caches resolved staticcheck; Go lint reports zero issues. Gate is running Go race tests and benchmarks before the remaining language checks; no further implementation changes needed.
 Gate monitoring continues after successful Go race tests and benchmarks; waiting for cross-build and remaining binding checks to finish.
+Completed: full tools/gate.sh exits 0 with last line GATE GREEN using writable temporary caches; Octave passes test_part1 8/8 and test_shapes 28/28. Generator --check passes and --list-skipped is empty; no publication or git writes performed.
