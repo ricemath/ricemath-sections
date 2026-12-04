@@ -89,6 +89,59 @@ static void check_udf(HMODULE module, size_t i)
     else { value = ((Binary)(void (*)(void))proc)(4.0, -1.0); }
     check(value != NULL && value->xltype == xltypeErr && value->val.err == xlerrNum);
 }
+static void check_added(HMODULE module)
+{
+    const double pairs[] = {4, 0.2, 3, 0.2};
+    const double vertices[] = {0, 0, 4, 0, 4, 6, 0, 6};
+    const double moments[] = {72, 32, 4, 24, 2, 3};
+    double expected[24] = {0};
+    rm_sections_moments shifted = {0}, rotated = {0};
+    struct rm_sections_principal principal = {0};
+    rm_sections_plastic plastic = {0};
+    rm_sections_section polygon = {0};
+    check(rm_sections_torsion_rectangle(4, 0.5, expected, NULL) == 0);
+    const double rectangle[] = {4, 0.5};
+    check(matches(invoke(module, 4, rectangle, 2), 0, expected, 1));
+    const double closed[] = {12, 4, 0.2, 3, 0.2};
+    check(rm_sections_torsion_thin_wall_closed(12, pairs, 2, expected, NULL) == 0);
+    check(matches(invoke(module, 5, closed, 5), 0, expected, 1));
+    check(rm_sections_torsion_thin_wall_open_approx(pairs, 2, expected, NULL) == 0);
+    check(matches(invoke(module, 6, pairs, 4), 0, expected, 1));
+    check(rm_sections_shift(72, 32, 4, 24, 2, 3, &shifted, NULL) == 0);
+    (void)memcpy(expected, &shifted, sizeof shifted);
+    check(matches(invoke(module, 7, moments, 6), 0, expected, 3));
+    check(rm_sections_rotate(72, 32, 4, 24, &rotated, NULL) == 0);
+    (void)memcpy(expected, &rotated, sizeof rotated);
+    check(matches(invoke(module, 8, moments, 4), 0, expected, 3));
+    check(rm_sections_principal(72, 32, 4, &principal, NULL) == 0);
+    (void)memcpy(expected, &principal, sizeof principal);
+    check(matches(invoke(module, 9, moments, 3), 0, expected, 3));
+    check(rm_sections_polygon_plastic(vertices, 4, &plastic, NULL) == 0);
+    (void)memcpy(expected, &plastic, sizeof plastic);
+    check(matches(invoke(module, 10, vertices, 8), 0, expected, 4));
+    check(rm_sections_polygon(vertices, 4, &polygon, NULL) == 0);
+    (void)memcpy(expected, &polygon, sizeof polygon);
+    check(matches(invoke(module, 11, vertices, 8), 0, expected, 24));
+    const double invalid[] = {-1, -1, NAN, -1, NAN, NAN};
+    for (size_t i = 4; i < 12; ++i) {
+        size_t count = i == 4 ? 2u : (i == 5 ? 5u : (i == 7 ? 6u : (i == 8 ? 4u : (i == 9 ? 3u : 2u))));
+        check(matches(invoke(module, i, invalid, count), 1, expected, 0));
+    }
+    FARPROC proc = GetProcAddress(module, "xll_polygon");
+    if (proc == NULL) { check(0); return; }
+    Slice fn = (Slice)(void (*)(void))proc;
+    XLOPER12 cell = {.xltype = xltypeBool};
+    XLOPER12 range = {.xltype = xltypeMulti};
+    range.val.array.lparray = &cell; range.val.array.rows = 1; range.val.array.columns = 1;
+    check(matches(fn(NULL), 7, expected, 0));
+    check(matches(fn(&range), 7, expected, 0));
+    range.val.array.columns = 2; range.val.array.rows = 0;
+    check(matches(fn(&range), 2, expected, 0));
+    range.val.array.rows = 1; range.val.array.columns = 2;
+    XLOPER12 cells[2] = {{.xltype = xltypeBool}, {.xltype = xltypeNum}};
+    range.val.array.lparray = cells;
+    check(matches(fn(&range), 7, expected, 0));
+}
 int main(int argc, char **argv)
 {
     if (argc < 3) { return 1; }
@@ -105,12 +158,13 @@ int main(int argc, char **argv)
     check(open_xll() == 1); check(frees == 2);
     for (size_t i = 0; i < sizeof symbols / sizeof symbols[0]; ++i) { if (i < 4) { check_udf(module, i); }
         else { check(seen[i] == 1); if (seen[i] != 1 || GetProcAddress(module, symbols[i]) == NULL) { (void)printf("Missing C export UDF row: rm_sections_%s\n", symbols[i] + 4); check(0); } } }
+    check_added(module);
     failures += replay(module, argv[2]);
     XLOPER12 action = {.val.num = 1.0, .xltype = xltypeNum};
     check(equal(info(&action), "ricemath sections"));
     action.val.num = 2.0; check(info(&action)->val.err == xlerrValue);
     check(info(NULL)->val.err == xlerrValue); check(close_xll() == 1);
     check(FreeLibrary(module) != 0);
-    (void)printf("XLL: 12 registrations, 4 scalar checks; failures=%u\n", failures);
+    (void)printf("XLL: 12 registrations, 12 exact results plus invalid input checks; failures=%u\n", failures);
     return failures != 0 ? 1 : 0;
 }
