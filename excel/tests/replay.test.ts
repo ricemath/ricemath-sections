@@ -8,7 +8,8 @@ import { bits, fixtureRows, numbers, results } from "./lib/fixtures.ts";
 
 type CustomFunction = (...args: never[]) => number | (number | string)[][];
 const bindings: Record<string, CustomFunction> = functions;
-const snake = (member: string): string => member.replace(/[A-Z]/g, (c: string): string => `_${c.toLowerCase()}`);
+const snake = (member: string): string =>
+  member.replace(/[A-Z]/g, (c: string): string => `_${c.toLowerCase()}`);
 
 function invoke(item: string, args: number[]): number | (number | string)[][] {
   const fn = bindings[item];
@@ -26,7 +27,9 @@ function invoke(item: string, args: number[]): number | (number | string)[][] {
 
 function pairs(values: number[]): number[][] {
   assert.equal(values.length % 2, 0);
-  return Array.from({ length: values.length / 2 }, (_, i: number): number[] => values.slice(2 * i, 2 * i + 2));
+  return Array.from({ length: values.length / 2 }, (_, i: number): number[] =>
+    values.slice(2 * i, 2 * i + 2),
+  );
 }
 
 await test("Given native results, when replayed through Excel, then every bound f64 row has equal bits or the mapped error", async (): Promise<void> => {
@@ -44,7 +47,11 @@ await test("Given native results, when replayed through Excel, then every bound 
     }
     const label = `${row.item} ${row.caseName}`;
     if (row.status !== 0) {
-      assert.throws(() => invoke(row.item, row.args), row.status === 1 ? /#NUM!/ : /#VALUE!/, label);
+      assert.throws(
+        () => invoke(row.item, row.args),
+        row.status === 1 ? /#NUM!/ : /#VALUE!/,
+        label,
+      );
     } else {
       const value = invoke(row.item, row.args);
       const actual = typeof value === "number" ? [value] : value.flat();
@@ -56,7 +63,9 @@ await test("Given native results, when replayed through Excel, then every bound 
     }
     replayed++;
   }
-  console.log(`Excel replay: ${String(replayed)} f64 rows; unbound: ${JSON.stringify(Object.fromEntries(unbound))}`);
+  console.log(
+    `Excel replay: ${String(replayed)} f64 rows; unbound: ${JSON.stringify(Object.fromEntries(unbound))}`,
+  );
 });
 
 await test("Given a wrapper member without a custom function, when coverage is checked, then it fails and names the member", async (): Promise<void> => {
@@ -64,7 +73,11 @@ await test("Given a wrapper member without a custom function, when coverage is c
   assert.ok(path, "RICEMATH_SECTIONS_WASM must be set");
   const wasm = await load(await readFile(path));
   for (const member of Object.keys(wasm.f64).filter((key: string): boolean => key !== "call")) {
-    assert.equal(typeof bindings[snake(member)], "function", `missing custom function for ${member}`);
+    assert.equal(
+      typeof bindings[snake(member)],
+      "function",
+      `missing custom function for ${member}`,
+    );
   }
 });
 
@@ -73,14 +86,23 @@ await test("Given generated fixtures, when read, then every f64 fixture row occu
   const keys = new Set(rows.map((row): string => `${row.item}\t${row.caseName}`));
   assert.equal(keys.size, rows.length);
   let count = 0;
-  for (const [file, expected] of [["sections", 544], ["torsion", 110], ["plastic", 15]] as const) {
+  for (const [file, expected] of [
+    ["sections", 544],
+    ["torsion", 110],
+    ["plastic", 15],
+  ] as const) {
     for (const suffix of ["", "_f32"]) {
-      const data = (await fixtureRows(new URL(`../../tests/fixtures/${file}${suffix}.tsv`, import.meta.url).pathname)).slice(1);
+      const data = (
+        await fixtureRows(
+          new URL(`../../tests/fixtures/${file}${suffix}.tsv`, import.meta.url).pathname,
+        )
+      ).slice(1);
       assert.equal(data.length, expected);
-      if (suffix === "") for (const fields of data) {
-        assert.ok(keys.has(`${fields[0]}\t${fields[1]}`));
-        count++;
-      }
+      if (suffix === "")
+        for (const fields of data) {
+          assert.ok(keys.has(`${fields[0]}\t${fields[1]}`));
+          count++;
+        }
     }
   }
   assert.equal(rows.length, count);
@@ -89,7 +111,16 @@ await test("Given generated fixtures, when read, then every f64 fixture row occu
 });
 
 await test("Given the eight new bindings, when inspected, then each custom function exists", (): void => {
-  for (const name of ["torsion_rectangle", "torsion_thin_wall_closed", "torsion_thin_wall_open_approx", "shift", "rotate", "principal", "polygon_plastic", "polygon"]) {
+  for (const name of [
+    "torsion_rectangle",
+    "torsion_thin_wall_closed",
+    "torsion_thin_wall_open_approx",
+    "shift",
+    "rotate",
+    "principal",
+    "polygon_plastic",
+    "polygon",
+  ]) {
     assert.equal(typeof bindings[name], "function", `missing custom function for ${name}`);
   }
 });
