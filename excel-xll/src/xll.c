@@ -3,6 +3,7 @@
 #include <libloaderapi.h>
 #include <stddef.h>
 #include <stdint.h>
+#include <string.h>
 #include "xll_abi.h"
 #include "ricemath_sections.h"
 
@@ -49,8 +50,9 @@ static const struct { const char *symbol, *type, *name, *args, *help; } entries[
 };
 static void string_value(XLOPER12 *value, XCHAR *buffer, const char *text)
 {
-    size_t len = 0;
-    while (len < 254 && text[len] != '\0') { buffer[len + 1] = (unsigned char)text[len]; ++len; }
+    size_t len = strlen(text);
+    if (len > 254) { len = 254; }
+    for (size_t i = 0; i < len; ++i) { buffer[i + 1] = (unsigned char)text[i]; }
     buffer[0] = (XCHAR)len; value->xltype = xltypeStr; value->val.str = buffer;
 }
 __declspec(dllexport) int WINAPI xlAutoOpen(void);

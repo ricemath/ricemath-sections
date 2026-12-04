@@ -70,7 +70,7 @@ static void check_udf(HMODULE module, size_t i)
     if (proc == NULL) { check(0); return; }
     double expected = 0.0;
     int32_t status = 0;
-    XLOPER12 *value = NULL;
+    const XLOPER12 *value = NULL;
     if (i == 0) { status = rm_sections_torsion_circle(4.0, &expected, NULL); }
     if (i == 1) { status = rm_sections_torsion_hollow_circle(4.0, 0.5, &expected, NULL); }
     if (i == 2) { status = rm_sections_torsion_ellipse(4.0, 0.5, &expected, NULL); }
