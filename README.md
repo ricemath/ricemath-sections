@@ -189,8 +189,8 @@ of the batch module.
 
 ## Accuracy and validation
 
-[docs/validation-report.json](docs/validation-report.json) covers 29 reference sets, with 666 `f64` rows and
-666 `f32` rows in total; 346 of the `f64` rows and 398 of the `f32` rows must return an error.
+[docs/validation-report.json](docs/validation-report.json) covers 29 reference sets, with 669 `f64` rows and
+669 `f32` rows in total; 346 of the `f64` rows and 398 of the `f32` rows must return an error.
 `max_ratio` is the largest route O error as a fraction of the row tolerance (1 is the limit); the largest is
 0.1788 for `f64` and 0.2115 for `f32`. Route O is the closed form at 60 digits (mpmath), route S is a second
 calculation without the closed form, and route P checks properties (parallel axis, turned axes, cut parts).

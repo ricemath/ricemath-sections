@@ -190,7 +190,7 @@ The native stream has eight tab-separated fields per row:
 `R`, float type (`f64` or `f32`), item, case, arguments, status, results, error
 input name. Argument and result lists contain comma-separated, 16-digit
 hexadecimal `f64::to_bits` values. An empty list, an error result, or an absent
-input name is `-`. The final line is `END 1332`. Each type has 666 rows:
+input name is `-`. The final line is `END 1338`. Each type has 669 rows:
 544 section rows, 110 torsion rows and 15 plastic rows. Composite rectangle
 parts expand from six fixture parameters to the eleven ABI parameters.
 
@@ -208,7 +208,7 @@ A successful run prints:
 
 ```text
 types check: 3 exports, 10 declarations, 71 members match
-wasm replay: 1332 fixture rows with equal bits (f64 666, f32 666), 17 wrapper checks
+wasm replay: 1338 fixture rows with equal bits (f64 669, f32 669), 17 wrapper checks
 ```
 
 The gate prints `SKIPPED: node is not installed; WebAssembly checks` when Node
@@ -252,10 +252,10 @@ The gate runs it and compares the output with this block.
 <!-- expected output of wasm/js/example.mjs -->
 
 ```text
-hollowCircle f64: area=1492.2565104551518 ixx=1688115.1774523905 zx_top=33762.303549047814 zpx=45166.666666666664
+hollowCircle f64: area=1492.2565104551518 ixx=1688115.1774523905 zx_top=33762.303549047814 zpx=45166.669669669664
 iShapeSymmetric f32: area=16.0000000 ixx=265.333313 zpx=62.0000000
 polygon: area=24 cx=2 cy=3 zpx=null
-composite: area=20 cy=3 ixx=70.66666666666667
+composite: area=20 cy=3 ixx=70.66966966966967
 torsionRectangle: 75.1721122082089
 principal: i1=4.08113883008419 i2=0.9188611699158102 theta=-0.1608752771983211
 error: status=1 code=invalid_input input=width reason=must be finite and greater than 0

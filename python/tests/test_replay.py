@@ -16,7 +16,7 @@ import ricemath_sections as sections
 PART_WIDTH = 11
 BIT_WIDTH = 16
 COLUMN_COUNT = 8
-ROW_COUNT = 1332
+ROW_COUNT = 1338
 
 SECTION_FIELDS = [
     "area",
@@ -219,11 +219,11 @@ def test_fixture_rows_replay() -> None:
 
 
 def test_every_item_covered() -> None:
-    """Given the file, when counted, then all items and both precisions cover 1332 rows."""
+    """Given the file, when counted, then all items and both precisions cover 1338 rows."""
     records, end = read_records()
-    require(len(records) == end == ROW_COUNT, f"R count {len(records)}, END {end}; expected 1332")
+    require(len(records) == end == ROW_COUNT, f"R count {len(records)}, END {end}; expected 1338")
     require(
-        Counter(record.kind for record in records) == {"f64": 666, "f32": 666},
+        Counter(record.kind for record in records) == {"f64": 669, "f32": 669},
         "comparison failed",
     )
     for kind in ("f64", "f32"):
