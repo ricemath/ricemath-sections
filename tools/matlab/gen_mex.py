@@ -16,7 +16,7 @@ WRAPPERS = "+ricemath/+sections"
 COPYRIGHT = "Copyright (c) 2026 Kevin J. Rice"
 FUNC = re.compile(r"^int32_t rm_sections_(\w+)\((.*)\);$", re.MULTILINE)
 STRUCT = re.compile(r"(?:typedef )?struct rm_sections_(\w+) \{([^}]*)\}")
-OUT_KINDS = ("section", "moments", "principal")
+OUT_KINDS = ("section", "moments", "principal", "plastic")
 ANGLES = ("angle", "half_angle")
 FOURTH = ("ixx", "iyy", "ixy")
 
@@ -40,13 +40,15 @@ def classify(args: str) -> tuple[Inputs, str | None]:
     """Split a C argument list into scalar inputs and the result kind (None: not bound)."""
     raw = [a.strip() for a in args.split(",")]
     inputs = [(p.rsplit(" ", 1)[0].strip(), p.rsplit(" ", 1)[1]) for p in raw[:-2]]
+    inputs = [(t + " *", n[1:]) if n.startswith("*") else (t, n) for t, n in inputs]
+    inputs = [(t, n) for t, n in inputs if t != "size_t"]
     kind = None
     for key in OUT_KINDS:
         if f"rm_sections_{key} *" in raw[-2]:
             kind = key
     if raw[-2].startswith("double *"):
         kind = "scalar"
-    simple = all(t in ("double", "uint32_t") and "*" not in n for t, n in inputs)
+    simple = all(t in ("double", "uint32_t", "const double *") for t, _ in inputs)
     return inputs, (kind if simple else None)
 
 
@@ -82,10 +84,16 @@ def adapter(name: str, suffix: str, entry: tuple[Inputs, str], fields: dict[str,
     inputs, kind = entry
     ctype = "float" if suffix else "double"
     args = ", ".join(
+        "slice, count" if t == "const double *" else
         f"(uint32_t)in[{i}]" if t == "uint32_t" else f"in[{i}]" for i, (t, _) in enumerate(inputs)
     )
-    head = f"static int32_t rm_call_{name}{suffix}(const {ctype} *in, {ctype} *res,\n"
+    head = f"static int32_t rm_call_{name}{suffix}(const {ctype} *in, const {ctype} *slice,\n"
+    head += f"    size_t count, {ctype} *res,\n"
     head += "    rm_sections_error_detail *detail)\n{\n"
+    if not any(t == "const double *" for t, _ in inputs):
+        head += "    (void)slice;\n    (void)count;\n"
+    elif len(inputs) == 1:
+        head += "    (void)in;\n"
     if kind == "scalar":
         return head + f"    return rm_sections_{name}{suffix}({args}, res, detail);\n}}\n"
     tag = "struct " if kind == "principal" else ""
@@ -110,7 +118,8 @@ def c_table(bound: dict[str, tuple[Inputs, str]], fields: dict[str, list[str]]) 
         mask = sum(1 << i for i, (t, _) in enumerate(inputs) if t == "uint32_t")
         nout = 1 if kind == "scalar" else len(fields[kind])
         flds = "NULL" if kind == "scalar" else f"rm_fields_{kind}"
-        out += f'    {{"{name}", {len(inputs)}, {mask}, {nout}, {flds},\n'
+        slice_index = next((i for i, (t, _) in enumerate(inputs) if t == "const double *"), -1)
+        out += f'    {{"{name}", {len(inputs)}, {mask}, {nout}, {flds}, {slice_index},\n'
         out += f"     rm_call_{name}, rm_call_{name}_f32}},\n"
     return out + "};\n"
 
@@ -118,6 +127,7 @@ def c_table(bound: dict[str, tuple[Inputs, str]], fields: dict[str, list[str]]) 
 def wrapper(name: str, entry: tuple[Inputs, str], fields: dict[str, list[str]]) -> str:
     """Return the MATLAB wrapper file of one function."""
     inputs, kind = entry
+    sliced = any(t == "const double *" for t, _ in inputs)
     args = ", ".join(a for _, a in inputs)
     call = "".join(f", {a}" for _, a in inputs)
     lines = [
@@ -129,11 +139,19 @@ def wrapper(name: str, entry: tuple[Inputs, str], fields: dict[str, list[str]]) 
         "% Inputs (real arrays; scalars broadcast, the array shape is kept; single gives single):",
     ]
     lines += [f"%   {a}  {unit_of(a)}" for _, a in inputs]
+    if sliced:
+        lines[5] = "% Inputs: real vectors of interleaved pairs; other arguments are scalars."
+        lines += ["% Slice pairs: xy = [x1 y1 x2 y2 ...], segments = [length1 thickness1 ...].",
+                  "% Row and column vectors are accepted, including empty vectors.",
+                  "% Any single input selects single precision. Output fields are scalars."]
     if kind == "scalar":
         lines.append("% Output: out, the result, same shape as the inputs.")
     else:
         lines.append("% Output: struct out with the fields of the C result, each the input shape:")
         lines.append("%   " + ", ".join(fields[kind]))
+    if sliced:
+        lines = [line.replace("same shape as the inputs", "scalar").replace(
+            "each the input shape", "each a scalar") for line in lines]
     lines += [
         "% Errors: ricemath:sections:<kind name>, for example ricemath:sections:invalid_input,",
         "% with the error detail text of the C library.",

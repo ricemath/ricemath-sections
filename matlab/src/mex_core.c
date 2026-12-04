@@ -16,8 +16,10 @@
 #define RM_MAX_OUT 24
 #define RM_ID_INVALID "ricemath:sections:invalid_input"
 
-typedef int32_t (*rm_call64)(const double *in, double *res, rm_sections_error_detail *detail);
-typedef int32_t (*rm_call32)(const float *in, float *res, rm_sections_error_detail *detail);
+typedef int32_t (*rm_call64)(const double *in, const double *slice, size_t count,
+                            double *res, rm_sections_error_detail *detail);
+typedef int32_t (*rm_call32)(const float *in, const float *slice, size_t count,
+                            float *res, rm_sections_error_detail *detail);
 
 typedef struct rm_entry {
     const char *name;
@@ -25,6 +27,7 @@ typedef struct rm_entry {
     unsigned mask; /* bit i set: argument i is an unsigned count */
     int nout;
     const char **fields; /* NULL: the result is a plain array */
+    int slice_index; /* -1: scalar broadcasting; otherwise interleaved pairs */
     rm_call64 f64;
     rm_call32 f32;
 } rm_entry;
@@ -87,6 +90,22 @@ static const mxArray *rm_check_args(const rm_entry *e, int single, const mxArray
             return NULL;
         }
     }
+    if (e->slice_index >= 0) {
+        const mxArray *slice = args[e->slice_index];
+        const mwSize n = mxGetNumberOfElements(slice);
+        if (mxGetNumberOfDimensions(slice) != 2 ||
+            (n != 0 && mxGetM(slice) != 1 && mxGetN(slice) != 1) || n % 2 != 0) {
+            mexErrMsgIdAndTxt(RM_ID_INVALID, "%s: slice must be a vector of pairs", e->name);
+            return NULL;
+        }
+        for (int i = 0; i < e->nargs; i++) {
+            if (i != e->slice_index && mxGetNumberOfElements(args[i]) != 1) {
+                mexErrMsgIdAndTxt(RM_ID_INVALID, "%s: other arguments must be scalars", e->name);
+                return NULL;
+            }
+        }
+        return slice;
+    }
     for (int i = 0; i < e->nargs; i++) {
         if (mxGetNumberOfElements(args[i]) == 1) {
             continue;
@@ -128,12 +147,20 @@ static void rm_run64(const rm_entry *e, const mxArray *const *args, mxArray *con
         double res[RM_MAX_OUT] = {0.0};
         rm_sections_error_detail detail;
         (void)memset(&detail, 0, sizeof detail);
+        double empty = 0.0;
+        const double *slice = &empty;
+        size_t count = 0;
         for (int i = 0; i < e->nargs; i++) {
             const double *data = mxGetData(args[i]);
-            in[i] = data[rm_index(args[i], k)];
+            if (i == e->slice_index) {
+                count = (size_t)(mxGetNumberOfElements(args[i]) / 2);
+                if (count != 0) { slice = data; }
+            } else {
+                in[i] = data[rm_index(args[i], k)];
+            }
         }
         rm_check_counts(e, in);
-        const int32_t status = e->f64(in, res, &detail);
+        const int32_t status = e->f64(in, slice, count, res, &detail);
         if (status != 0) {
             rm_throw(status, &detail);
             return;
@@ -153,13 +180,21 @@ static void rm_run32(const rm_entry *e, const mxArray *const *args, mxArray *con
         float res[RM_MAX_OUT] = {0.0f};
         rm_sections_error_detail detail;
         (void)memset(&detail, 0, sizeof detail);
+        float empty = 0.0f;
+        const float *slice = &empty;
+        size_t count = 0;
         for (int i = 0; i < e->nargs; i++) {
             const float *data = mxGetData(args[i]);
-            in[i] = data[rm_index(args[i], k)];
+            if (i == e->slice_index) {
+                count = (size_t)(mxGetNumberOfElements(args[i]) / 2);
+                if (count != 0) { slice = data; }
+            } else {
+                in[i] = data[rm_index(args[i], k)];
+            }
             check[i] = (double)in[i];
         }
         rm_check_counts(e, check);
-        const int32_t status = e->f32(in, res, &detail);
+        const int32_t status = e->f32(in, slice, count, res, &detail);
         if (status != 0) {
             rm_throw(status, &detail);
             return;
@@ -178,9 +213,11 @@ static void rm_call(const rm_entry *e, int single, const mxArray *const *args, m
     if (shape == NULL) {
         return;
     }
-    const mwSize n = mxGetNumberOfElements(shape);
+    const mwSize n = e->slice_index >= 0 ? (mwSize)1 : mxGetNumberOfElements(shape);
     for (int j = 0; j < e->nout; j++) {
-        outs[j] = mxCreateNumericArray(mxGetNumberOfDimensions(shape), mxGetDimensions(shape),
+        const mwSize scalar_dims[] = {1, 1};
+        outs[j] = mxCreateNumericArray(mxGetNumberOfDimensions(shape),
+                                       e->slice_index >= 0 ? scalar_dims : mxGetDimensions(shape),
                                        single != 0 ? mxSINGLE_CLASS : mxDOUBLE_CLASS, mxREAL);
     }
     if (single != 0) {
