@@ -489,7 +489,7 @@ mod tests {
             items.len()
         );
         assert!(failures.is_empty(), "{}", failures.join("\n"));
-        assert_eq!(rows, 541, "{file}: row count");
+        assert_eq!(rows, 544, "{file}: row count");
         assert_eq!(items.len(), 21, "{file}: item coverage");
         assert_eq!(
             errors, expected_errors,
