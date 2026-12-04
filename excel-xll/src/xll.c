@@ -1,8 +1,11 @@
 #include <minwindef.h>
 #include <libloaderapi.h>
+/* MinGW's size_t provider varies with the clang include-cleaner version. */
+#include <corecrt.h> // IWYU pragma: keep
 #include <stddef.h>
 #include <stdint.h>
 #include <string.h>
+#include <stdlib.h>
 #include "xll_abi.h"
 #include "ricemath_sections.h"
 
@@ -20,30 +23,89 @@ static XLOPER12 *scalar(int32_t status, double value)
     else { result.val.err = kind >= RM_SECTIONS_INVALID_INPUT && kind <= RM_SECTIONS_OUT_OF_RANGE ? xlerrNum : xlerrValue; }
     return &result;
 }
-/* Each shape supplies its C signature, arguments and registration text. */
+/* Coerce slices to row-major numeric arrays and release Excel's temporary. */
+static int array_values(XLOPER12 *input, double **values, size_t columns, size_t *count)
+{
+    XLOPER12 converted = {0};
+    XLOPER12 type = {.val.w = xltypeMulti, .xltype = xltypeInt};
+    XLOPER12 *args[] = {input, &type};
+    if (input == NULL || callback == NULL || Excel12v(xlCoerce, &converted, 2, args) != xlretSuccess) { return 0; }
+    int ok = converted.xltype == xltypeMulti && converted.val.array.rows >= 0 && converted.val.array.columns == (int32_t)columns;
+    size_t length = 0;
+    if (ok != 0) {
+        length = (size_t)converted.val.array.rows * columns;
+        ok = length == 0 || converted.val.array.lparray != NULL;
+        if (ok != 0) { *values = malloc((length == 0 ? 1 : length) * sizeof **values); ok = *values != NULL; }
+    }
+    for (size_t i = 0; ok != 0 && i < length; ++i) {
+        const XLOPER12 *cell = &converted.val.array.lparray[i];
+        if (cell->xltype == xltypeNum) { (*values)[i] = cell->val.num; }
+        else if (cell->xltype == xltypeInt) { (*values)[i] = (double)cell->val.w; }
+        else { ok = 0; }
+    }
+    XLOPER12 *free_args[] = {&converted};
+    (void)Excel12v(xlFree, NULL, 1, free_args);
+    if (ok == 0) { free(*values); *values = NULL; }
+    *count = length; return ok;
+}
+static XLOPER12 *vector(int32_t status, const double *values, size_t count)
+{
+    static _Thread_local XLOPER12 cells[24];
+    if (status != 0) { return scalar(status, 0.0); }
+    for (size_t i = 0; i < count; ++i) { cells[i].xltype = xltypeNum; cells[i].val.num = values[i]; }
+    result.xltype = xltypeMulti; result.val.array.lparray = cells;
+    result.val.array.rows = 1; result.val.array.columns = (int32_t)count; return &result;
+}
+/* Each shape supplies its checked C call and Excel signature. */
 #define PARAM_CIRCLE double diameter
 #define PARAM_HOLLOW_CIRCLE double diameter, double thickness
 #define PARAM_ELLIPSE double width, double height
 #define PARAM_TRIANGLE double side
-#define CALL_CIRCLE diameter
-#define CALL_HOLLOW_CIRCLE diameter, thickness
-#define CALL_ELLIPSE width, height
-#define CALL_TRIANGLE side
+#define PARAM_CLOSED double area, XLOPER12 *input
+#define PARAM_OPEN XLOPER12 *input
+#define PARAM_SHIFT XLOPER12 *input, double area, double dx, double dy
+#define PARAM_ROTATE XLOPER12 *input, double angle
+#define PARAM_PRINCIPAL XLOPER12 *input
+#define PARAM_PLASTIC XLOPER12 *input
+#define PARAM_POLYGON XLOPER12 *input
 #define TYPE_CIRCLE "QB$"
 #define TYPE_HOLLOW_CIRCLE "QBB$"
 #define TYPE_ELLIPSE "QBB$"
 #define TYPE_TRIANGLE "QB$"
+#define TYPE_CLOSED "QBQ$"
+#define TYPE_OPEN "QQ$"
+#define TYPE_SHIFT "QQBBB$"
+#define TYPE_ROTATE "QQB$"
+#define TYPE_PRINCIPAL "QQ$"
+#define TYPE_PLASTIC "QQ$"
+#define TYPE_POLYGON "QQ$"
 #define ARG_CIRCLE "diameter"
 #define ARG_HOLLOW_CIRCLE "diameter,thickness"
 #define ARG_ELLIPSE "width,height"
 #define ARG_TRIANGLE "side"
+#define ARG_CLOSED "enclosed_area,segments"
+#define ARG_OPEN "segments"
+#define ARG_SHIFT "m,area,dx,dy"
+#define ARG_ROTATE "m,angle"
+#define ARG_PRINCIPAL "m"
+#define ARG_PLASTIC "vertices"
+#define ARG_POLYGON "vertices"
+#define CALL_CIRCLE(fn) double out = 0; int32_t status = fn(diameter, &out, NULL); return scalar(status, out)
+#define CALL_HOLLOW_CIRCLE(fn) double out = 0; int32_t status = fn(diameter, thickness, &out, NULL); return scalar(status, out)
+#define CALL_ELLIPSE(fn) double out = 0; int32_t status = fn(width, height, &out, NULL); return scalar(status, out)
+#define CALL_TRIANGLE(fn) double out = 0; int32_t status = fn(side, &out, NULL); return scalar(status, out)
+#define INPUT(cols) double *values = NULL; size_t count = 0; if (array_values(input, &values, cols, &count) == 0) { return scalar(RM_SECTIONS_UNKNOWN_ERROR, 0); }
+#define CALL_CLOSED(fn) INPUT(2) double out = 0; int32_t status = fn(area, values, count / 2, &out, NULL); free(values); return scalar(status, out)
+#define CALL_OPEN(fn) INPUT(2) double out = 0; int32_t status = fn(values, count / 2, &out, NULL); free(values); return scalar(status, out)
+#define MOMENTS_INPUT INPUT(3) if (count != 3) { free(values); return scalar(RM_SECTIONS_UNKNOWN_ERROR, 0); }
+#define CALL_SHIFT(fn) MOMENTS_INPUT rm_sections_moments out = {0}; int32_t status = fn(values[0], values[1], values[2], area, dx, dy, &out, NULL); double data[3]; memcpy(data, &out, sizeof data); free(values); return vector(status, data, 3)
+#define CALL_ROTATE(fn) MOMENTS_INPUT rm_sections_moments out = {0}; int32_t status = fn(values[0], values[1], values[2], angle, &out, NULL); double data[3]; memcpy(data, &out, sizeof data); free(values); return vector(status, data, 3)
+#define CALL_PRINCIPAL(fn) MOMENTS_INPUT struct rm_sections_principal out = {0}; int32_t status = fn(values[0], values[1], values[2], &out, NULL); double data[3]; memcpy(data, &out, sizeof data); free(values); return vector(status, data, 3)
+#define CALL_PLASTIC(fn) INPUT(2) rm_sections_plastic out = {0}; int32_t status = fn(values, count / 2, &out, NULL); double data[4]; memcpy(data, &out, sizeof data); free(values); return vector(status, data, 4)
+#define CALL_POLYGON(fn) INPUT(2) rm_sections_section out = {0}; int32_t status = fn(values, count / 2, &out, NULL); double data[24]; memcpy(data, &out, sizeof data); free(values); return vector(status, data, 24)
 #define UDF(name, id, shape, help) \
     __declspec(dllexport) XLOPER12 *WINAPI xll_##name(PARAM_##shape); \
-    __declspec(dllexport) XLOPER12 *WINAPI xll_##name(PARAM_##shape) { \
-        double value = 0.0; \
-        const int32_t status = rm_sections_##name(CALL_##shape, &value, NULL); \
-        return scalar(status, value); \
-    }
+    __declspec(dllexport) XLOPER12 *WINAPI xll_##name(PARAM_##shape) { CALL_##shape(rm_sections_##name); }
 #include "udf_list.h"
 #undef UDF
 static const struct { const char *symbol, *type, *name, *args, *help; } entries[] = {
