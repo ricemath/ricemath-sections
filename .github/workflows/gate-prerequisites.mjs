@@ -153,3 +153,54 @@ test('Given the push and PR workflow, when inspected, then it runs the pinned ga
   assert.match(workflow, /run: node --test \.github\/workflows\/gate-prerequisites\.mjs/);
   assert.match(workflow, /run: nice -n 10 tools\/gate\.sh/);
 });
+
+test('Given explicitly empty citation owner fields, when the release step runs, then it passes', (t) => {
+  const citation = readFileSync(new URL('../../CITATION.cff', import.meta.url), 'utf8') +
+    '\norcid: ""\ndoi: ""\ndate-released: ""\n';
+  const result = checkReleaseFiles(t, { citation });
+  assert.equal(result.status, 0, result.stderr);
+});
+
+for (const [key, value] of [
+  ['cff-version', '1.1.0'], ['title', '""'], ['license', '"MIT"'],
+  ['orcid', '"filled"'], ['date-released', '"filled"'], ['doi', 'null'],
+]) {
+  test(`Given invalid citation ${key}, when the release step runs, then it fails`, (t) => {
+    let citation = readFileSync(new URL('../../CITATION.cff', import.meta.url), 'utf8');
+    const field = new RegExp(`^${key}:.*$`, 'm');
+    citation = field.test(citation) ? citation.replace(field, `${key}: ${value}`)
+      : citation + `\n${key}: ${value}\n`;
+    const result = checkReleaseFiles(t, { citation });
+    assert.equal(result.error, undefined);
+    assert.notEqual(result.status, 0);
+    assert.ok(result.stderr.includes(key), result.stderr);
+  });
+}
+
+for (const [label, change] of [
+  ['title mismatch', (data) => { data.title = 'different'; }],
+  ['license mismatch', (data) => { data.license = 'MIT'; }],
+  ['filled publication_date', (data) => { data.publication_date = 'filled'; }],
+  ['missing doi', (data) => { delete data.doi; }],
+  ['null doi', (data) => { data.doi = null; }],
+  ['filled creator orcid', (data) => { data.creators[0].orcid = 'filled'; }],
+  ['filled second creator orcid', (data) => { data.creators.push({ name: 'Rice, Kevin J.', orcid: 'filled' }); }],
+  ['missing creator orcid', (data) => { delete data.creators[0].orcid; }],
+  ['empty creators', (data) => { data.creators = []; }],
+]) {
+  test(`Given Zenodo ${label}, when the release step runs, then it fails`, (t) => {
+    const data = JSON.parse(readFileSync(new URL('../../.zenodo.json', import.meta.url), 'utf8'));
+    change(data);
+    const result = checkReleaseFiles(t, { zenodo: JSON.stringify(data) });
+    assert.equal(result.error, undefined);
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /gate: ERROR:/);
+  });
+}
+
+test('Given malformed Zenodo JSON, when the release step runs, then it fails', (t) => {
+  const result = checkReleaseFiles(t, { zenodo: '{' });
+  assert.equal(result.error, undefined);
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /JSONDecodeError/);
+});
