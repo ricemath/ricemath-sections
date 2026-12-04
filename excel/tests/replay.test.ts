@@ -87,3 +87,9 @@ await test("Given generated fixtures, when read, then every f64 fixture row occu
   assert.deepEqual(numbers("-"), []);
   assert.equal(bits(numbers("8000000000000000")[0] ?? NaN), "8000000000000000");
 });
+
+await test("Given the eight new bindings, when inspected, then each custom function exists", (): void => {
+  for (const name of ["torsion_rectangle", "torsion_thin_wall_closed", "torsion_thin_wall_open_approx", "shift", "rotate", "principal", "polygon_plastic", "polygon"]) {
+    assert.equal(typeof bindings[name], "function", `missing custom function for ${name}`);
+  }
+});
