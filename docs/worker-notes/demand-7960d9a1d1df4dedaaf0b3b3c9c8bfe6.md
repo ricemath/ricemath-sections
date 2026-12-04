@@ -13,3 +13,5 @@ The gate stopped at Staticcheck because its default cache is on a read-only file
 The gate retry uses a writable tool cache; waiting for its results. The source fix remains unchanged and the focused MinGW check already passes.
 The retry passed Rust and SIMD checks again with the writable cache; collecting remaining binding results before testing altered and missing document cases.
 Staticcheck and golangci-lint passed with zero issues using the workspace cache, resolving the environment failure. Go race tests and the remaining binding checks are running.
+Go tests, benchmarks and cross builds passed; Python ctypes tests passed all 30 cases. Perl checks are underway; no further failure in the retry.
+The retry passed all remaining binding checks plus XLL strict build, clang-tidy and cppcheck. Wine then failed creating its server directory under read-only /run/user; testing with XDG_RUNTIME_DIR in target/xll/runtime before the final gate retry.
