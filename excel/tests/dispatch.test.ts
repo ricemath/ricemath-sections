@@ -83,8 +83,10 @@ await test("Given Excel gate steps, when tools are absent, then skips are explic
   assert.ok(steps.startsWith("JS_TOOLS="));
   const files = ["package.json", "tsconfig.json", "eslint.config.mjs"];
   for (const dir of ["src", "tests"]) {
-    for (const file of await readdir(new URL(`../${dir}/`, import.meta.url)))
-      files.push(`${dir}/${file}`);
+    for (const entry of await readdir(new URL(`../${dir}/`, import.meta.url), {
+      withFileTypes: true,
+    }))
+      if (entry.isFile()) files.push(`${dir}/${entry.name}`);
   }
   const before = await Promise.all(
     files.map(async (file: string): Promise<string> =>
