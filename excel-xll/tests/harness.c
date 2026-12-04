@@ -12,14 +12,14 @@
 #include "xll_abi.h"
 #include "ricemath_sections.h"
 
-static unsigned seen[4];
+static unsigned seen[12];
 static unsigned failures;
 static unsigned frees;
 static int fail_registration;
 static int fail_name;
-static const char *const names[] = {"TORSION_CIRCLE", "TORSION_HOLLOW_CIRCLE", "TORSION_ELLIPSE", "TORSION_EQUILATERAL_TRIANGLE"};
-static const char *const types[] = {"QB$", "QBB$", "QBB$", "QB$"};
-static const char *const symbols[] = {"xll_torsion_circle", "xll_torsion_hollow_circle", "xll_torsion_ellipse", "xll_torsion_equilateral_triangle"};
+static const char *const names[] = {"TORSION_CIRCLE", "TORSION_HOLLOW_CIRCLE", "TORSION_ELLIPSE", "TORSION_EQUILATERAL_TRIANGLE", "TORSION_RECTANGLE", "TORSION_THIN_WALL_CLOSED", "TORSION_THIN_WALL_OPEN_APPROX", "SHIFT", "ROTATE", "PRINCIPAL", "POLYGON_PLASTIC", "POLYGON"};
+static const char *const types[] = {"QB$", "QBB$", "QBB$", "QB$", "QBB$", "QBQ$", "QQ$", "QQBBB$", "QQB$", "QQ$", "QQ$", "QQ$"};
+static const char *const symbols[] = {"xll_torsion_circle", "xll_torsion_hollow_circle", "xll_torsion_ellipse", "xll_torsion_equilateral_triangle", "xll_torsion_rectangle", "xll_torsion_thin_wall_closed", "xll_torsion_thin_wall_open_approx", "xll_shift", "xll_rotate", "xll_principal", "xll_polygon_plastic", "xll_polygon"};
 static void check(int ok)
 {
     if (ok == 0) { ++failures; }
@@ -48,7 +48,7 @@ __declspec(dllexport) int WINAPI MdCallBack12(int function, int count, XLOPER12 
     if (function != xlfRegister || count != 10 || args == NULL || result == NULL) { return 32; }
     if (fail_registration != 0) { return 32; }
     int matched = 0;
-    for (size_t i = 0; i < 4; ++i) {
+    for (size_t i = 0; i < sizeof symbols / sizeof symbols[0]; ++i) {
         char name[80];
         (void)snprintf(name, sizeof name, "SECTIONS.%s", names[i]);
         if (equal(args[3], name) == 0) { continue; }
@@ -64,6 +64,7 @@ typedef int (WINAPI *Lifecycle)(void);
 typedef XLOPER12 *(WINAPI *Unary)(double);
 typedef XLOPER12 *(WINAPI *Binary)(double, double);
 typedef XLOPER12 *(WINAPI *Info)(XLOPER12 *);
+#include "replay.c"
 static void check_udf(HMODULE module, size_t i)
 {
     check(seen[i] == 1);
@@ -90,7 +91,7 @@ static void check_udf(HMODULE module, size_t i)
 }
 int main(int argc, char **argv)
 {
-    if (argc < 2) { return 1; }
+    if (argc < 3) { return 1; }
     wchar_t path[1024];
     if (MultiByteToWideChar(CP_UTF8, 0, argv[1], -1, path, 1024) == 0) { return 1; }
     HMODULE module = LoadLibraryW(path);
@@ -102,12 +103,14 @@ int main(int argc, char **argv)
     fail_name = 1; check(open_xll() == 0); fail_name = 0;
     fail_registration = 1; check(open_xll() == 0); fail_registration = 0;
     check(open_xll() == 1); check(frees == 2);
-    for (size_t i = 0; i < 4; ++i) { check_udf(module, i); }
+    for (size_t i = 0; i < sizeof symbols / sizeof symbols[0]; ++i) { if (i < 4) { check_udf(module, i); }
+        else { check(seen[i] == 1); if (seen[i] != 1 || GetProcAddress(module, symbols[i]) == NULL) { (void)printf("Missing C export UDF row: rm_sections_%s\n", symbols[i] + 4); check(0); } } }
+    failures += replay(module, argv[2]);
     XLOPER12 action = {.val.num = 1.0, .xltype = xltypeNum};
     check(equal(info(&action), "ricemath sections"));
     action.val.num = 2.0; check(info(&action)->val.err == xlerrValue);
     check(info(NULL)->val.err == xlerrValue); check(close_xll() == 1);
     check(FreeLibrary(module) != 0);
-    (void)printf("XLL: 4 registrations, 4 exact results, 4 invalid inputs; failures=%u\n", failures);
+    (void)printf("XLL: 12 registrations, 4 scalar checks; failures=%u\n", failures);
     return failures != 0 ? 1 : 0;
 }
