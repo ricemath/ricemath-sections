@@ -1,3 +1,4 @@
 Continue retained XLL implementation; preserve UDF and replay acceptance criteria.
 Inspect include-cleaner review failures and apply the smallest source correction.
 Run declared gate and report replay counts and any remaining blockers.
+Initial inspection: all 12 UDF rows and replay checks are retained; reproducing include-cleaner failures before editing.
