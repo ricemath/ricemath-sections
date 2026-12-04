@@ -137,12 +137,18 @@ pub fn polygon_batch<T: Float>(
         let next = rows.clone().skip(1).chain(rows.clone().take(1));
         for ((xs, ys), (nx, ny)) in rows.zip(next) {
             let g = |v| gather(v, start, &checks);
+            #[cfg(not(feature = "simd"))]
+            polygon_edge(&ox, &oy, &g(xs), &g(ys), &g(nx), &g(ny), &mut acc);
+            #[cfg(feature = "simd")]
             if crate::simd::enabled() {
                 T::simd_edge([&ox, &oy, &g(xs), &g(ys), &g(nx), &g(ny)], &mut acc.lanes);
             } else {
                 polygon_edge(&ox, &oy, &g(xs), &g(ys), &g(nx), &g(ny), &mut acc);
             }
         }
+        #[cfg(not(feature = "simd"))]
+        polygon_scale(&mut acc);
+        #[cfg(feature = "simd")]
         if crate::simd::enabled() {
             T::simd_scale(&mut acc.lanes);
         } else {
@@ -207,6 +213,9 @@ pub fn rectangle_batch<T: Float>(
         let (b, h) = (gather(ws, 0, &checks), gather(hs, 0, &checks));
         let mut terms = [[T::ZERO; BATCH_CHUNK]; 7];
         let [a, x, y, xx, yy, px, py] = &mut terms;
+        #[cfg(not(feature = "simd"))]
+        rectangle_terms((&b, &h), a, x, y, xx, yy, px, py);
+        #[cfg(feature = "simd")]
         if crate::simd::enabled() {
             T::simd_rect((&b, &h), [a, x, y, xx, yy, px, py]);
         } else {
@@ -226,6 +235,7 @@ pub fn rectangle_batch<T: Float>(
 ///
 /// # Usage
 /// Use to record or log which kernel the batch functions run. It takes no input.
+/// Without the opt-in `simd` feature, the kernel is always `"scalar"`.
 /// The names are `"scalar"`, `"x86-64-v3 avx2"` and `"aarch64 neon"`.
 /// Common mistake: branching on the name for the results; use it as information only.
 ///
@@ -239,5 +249,12 @@ pub fn rectangle_batch<T: Float>(
 /// [`polygon_batch`] (polygon lanes), [`rectangle_batch`] (rectangle lanes).
 #[must_use]
 pub fn batch_kernel() -> &'static str {
-    crate::simd::kernel_name()
+    #[cfg(feature = "simd")]
+    {
+        crate::simd::kernel_name()
+    }
+    #[cfg(not(feature = "simd"))]
+    {
+        "scalar"
+    }
 }
