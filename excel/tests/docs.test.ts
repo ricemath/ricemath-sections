@@ -62,24 +62,32 @@ await test("Given one changed output line, when compared, then the guide line is
   const lines = block.text.trimEnd().split("\n");
   for (let i = 0; i < lines.length; i++) {
     const changed = [...lines];
-    changed[i] += " changed";
+    changed[i] = `${changed[i] ?? ""} changed`;
     const altered = document.replace(block.text, changed.join("\n") + "\n");
-    assert.throws((): void => compareOutput(altered, block.text), {
-      message: new RegExp(`docs/excel\\.md line ${String(block.line + i)}\\b`),
-    });
+    assert.throws(
+      (): void => {
+        compareOutput(altered, block.text);
+      },
+      {
+        message: new RegExp(`docs/excel\\.md line ${String(block.line + i)}\\b`),
+      },
+    );
   }
-  assert.throws((): void => compareOutput(document, ""), /docs\/excel\.md line/);
-  assert.throws(
-    (): void => compareOutput(document, block.text + "extra\n"),
-    /docs\/excel\.md line/,
-  );
+  assert.throws((): void => {
+    compareOutput(document, "");
+  }, /docs\/excel\.md line/);
+  assert.throws((): void => {
+    compareOutput(document, block.text + "extra\n");
+  }, /docs\/excel\.md line/);
 });
 
 await test("Given the example source, when documented, then the TypeScript block is exact", async (): Promise<void> => {
   const document = await readFile(guide, "utf8");
   const blocks = [...document.matchAll(/^```ts\n([\s\S]*?)\n```/gm)];
   assert.equal(blocks.length, 1, "one complete TypeScript example");
-  assert.equal(blocks[0]?.[1] + "\n", await readFile(example, "utf8"));
+  const source = blocks[0]?.[1];
+  assert.ok(source, "TypeScript source is present");
+  assert.equal(source + "\n", await readFile(example, "utf8"));
 });
 
 await test("Given function metadata, when reading the guide, then every ID and required section exists", async (): Promise<void> => {
