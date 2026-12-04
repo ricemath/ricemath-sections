@@ -7,3 +7,4 @@ Focused metadata and manifest tests pass in 0.55 seconds; strict TypeScript pass
 Starting the declared gate with installed JavaScript tools on PATH; build and real-wasm registration are included.
 Manifest validation and build failure cases pass; corrected strict lint issues in the Office mock. The gate has passed shared lint checks and is running Rust tests.
 All Excel files pass formatting, metadata and manifest checks; added explicit missing-resource and write-free check coverage. Gate continues through no_std validation.
+The gate has passed default, no_std and SIMD tests plus doctests; continuing cross-target and binding checks. Only the named Excel files and the required worker notes changed from the dependency head.
