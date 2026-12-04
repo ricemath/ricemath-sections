@@ -84,3 +84,31 @@ end
 %!     assert(isempty(err));
 %!     assert(r.area, cast(6, cls{1}));
 %! end
+
+%!test
+%! % Given single precision errors, both forms preserve each fixture error kind.
+%! funcs = {@() ricemath.sections.rectangle(single(0), 2), ...
+%!          @() ricemath.sections.polygon(single([])), ...
+%!          @() ricemath.sections.polygon(single([0 0 1 0 2 0])), ...
+%!          @() ricemath.sections.rectangle(realmax('single'), realmax('single'))};
+%! for k = 1:numel(funcs)
+%!     [r, err] = funcs{k}();
+%!     assert(isempty(r));
+%!     assert(err.status, k);
+%!     try
+%!         funcs{k}();
+%!         error('test:missing_error', 'expected a core error');
+%!     catch thrown
+%!         assert(thrown.identifier, ['ricemath:sections:' err.kind_name]);
+%!         assert(thrown.message, err.message);
+%!     end
+%! end
+
+%!test
+%! % Given a vector that fails after one result, no partial result escapes.
+%! [r, err] = ricemath.sections.rectangle([2 0], 3);
+%! assert(isempty(r));
+%! assert(err.argument, 0);
+%! assert(~isfield(err, 'found'));
+%! [r, err] = ricemath.sections.rectangle(2, 3);
+%! assert(isempty(err) && r.area == 6);
