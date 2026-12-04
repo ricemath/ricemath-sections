@@ -15,9 +15,5 @@ function [out, err] = polygon_plastic(xy)
 %
 % Copyright (c) 2026 Kevin J. Rice
 
-  if nargout < 2
-    out = ricemath_sections_call('polygon_plastic', xy);
-  else
-    [out, err] = ricemath_sections_call('polygon_plastic', xy);
-  end
+  [out, err] = ricemath_sections_call('polygon_plastic', nargout, xy);
 end

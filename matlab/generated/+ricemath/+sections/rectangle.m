@@ -13,9 +13,5 @@ function [out, err] = rectangle(width, height)
 %
 % Copyright (c) 2026 Kevin J. Rice
 
-  if nargout < 2
-    out = ricemath_sections_call('rectangle', width, height);
-  else
-    [out, err] = ricemath_sections_call('rectangle', width, height);
-  end
+  [out, err] = ricemath_sections_call('rectangle', nargout, width, height);
 end

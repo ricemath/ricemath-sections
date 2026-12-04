@@ -15,9 +15,5 @@ function [out, err] = z_shape(depth, flange_width, flange_thickness, web_thickne
 %
 % Copyright (c) 2026 Kevin J. Rice
 
-  if nargout < 2
-    out = ricemath_sections_call('z_shape', depth, flange_width, flange_thickness, web_thickness);
-  else
-    [out, err] = ricemath_sections_call('z_shape', depth, flange_width, flange_thickness, web_thickness);
-  end
+  [out, err] = ricemath_sections_call('z_shape', nargout, depth, flange_width, flange_thickness, web_thickness);
 end

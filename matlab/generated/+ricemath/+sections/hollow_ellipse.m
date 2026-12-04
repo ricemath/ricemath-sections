@@ -15,9 +15,5 @@ function [out, err] = hollow_ellipse(width, height, inner_width, inner_height)
 %
 % Copyright (c) 2026 Kevin J. Rice
 
-  if nargout < 2
-    out = ricemath_sections_call('hollow_ellipse', width, height, inner_width, inner_height);
-  else
-    [out, err] = ricemath_sections_call('hollow_ellipse', width, height, inner_width, inner_height);
-  end
+  [out, err] = ricemath_sections_call('hollow_ellipse', nargout, width, height, inner_width, inner_height);
 end

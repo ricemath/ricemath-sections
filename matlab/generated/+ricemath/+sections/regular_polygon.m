@@ -13,9 +13,5 @@ function [out, err] = regular_polygon(sides, circumradius)
 %
 % Copyright (c) 2026 Kevin J. Rice
 
-  if nargout < 2
-    out = ricemath_sections_call('regular_polygon', sides, circumradius);
-  else
-    [out, err] = ricemath_sections_call('regular_polygon', sides, circumradius);
-  end
+  [out, err] = ricemath_sections_call('regular_polygon', nargout, sides, circumradius);
 end

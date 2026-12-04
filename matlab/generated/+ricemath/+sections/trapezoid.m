@@ -14,9 +14,5 @@ function [out, err] = trapezoid(bottom_width, top_width, height)
 %
 % Copyright (c) 2026 Kevin J. Rice
 
-  if nargout < 2
-    out = ricemath_sections_call('trapezoid', bottom_width, top_width, height);
-  else
-    [out, err] = ricemath_sections_call('trapezoid', bottom_width, top_width, height);
-  end
+  [out, err] = ricemath_sections_call('trapezoid', nargout, bottom_width, top_width, height);
 end

@@ -12,9 +12,5 @@ function [out, err] = torsion_rectangle(width, height)
 %
 % Copyright (c) 2026 Kevin J. Rice
 
-  if nargout < 2
-    out = ricemath_sections_call('torsion_rectangle', width, height);
-  else
-    [out, err] = ricemath_sections_call('torsion_rectangle', width, height);
-  end
+  [out, err] = ricemath_sections_call('torsion_rectangle', nargout, width, height);
 end

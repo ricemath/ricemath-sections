@@ -17,9 +17,5 @@ function [out, err] = i_shape(depth, top_width, top_thickness, bottom_width, bot
 %
 % Copyright (c) 2026 Kevin J. Rice
 
-  if nargout < 2
-    out = ricemath_sections_call('i_shape', depth, top_width, top_thickness, bottom_width, bottom_thickness, web_thickness);
-  else
-    [out, err] = ricemath_sections_call('i_shape', depth, top_width, top_thickness, bottom_width, bottom_thickness, web_thickness);
-  end
+  [out, err] = ricemath_sections_call('i_shape', nargout, depth, top_width, top_thickness, bottom_width, bottom_thickness, web_thickness);
 end

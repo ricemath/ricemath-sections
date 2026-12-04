@@ -1,12 +1,12 @@
-function [out, err] = ricemath_sections_call(name, varargin)
+function [out, err] = ricemath_sections_call(name, outputs, varargin)
     % RICEMATH_SECTIONS_CALL Call one function of the C library through the MEX gateway.
     %
-    %   out = ricemath_sections_call(name, arg1, ..., argN)
+    %   [out, err] = ricemath_sections_call(name, outputs, arg1, ..., argN)
     %
     % name is the Rust name of the function, for example 'rectangle'. If any argument is
     % single, all arguments become single and the _f32 export runs. Other numeric and logical
-    % arguments become double. The gateway checks the rest and throws
-    % ricemath:sections:<kind name> for a C status. This is a plain function on the path:
+    % arguments become double. outputs is the public wrapper output count; one output throws
+    % ricemath:sections:<kind name> for a C status; two outputs return err instead.
     % Octave does not find private functions of a namespace folder.
     %
     % Copyright (c) 2026 Kevin J. Rice
@@ -42,7 +42,7 @@ function [out, err] = ricemath_sections_call(name, varargin)
                 err = rmfield(err, key{1});
             end
         end
-        if nargout < 2
+        if outputs < 2
             error(['ricemath:sections:' err.kind_name], '%s', err.message);
         end
     end

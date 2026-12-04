@@ -15,9 +15,5 @@ function [out, err] = i_shape_symmetric(depth, flange_width, flange_thickness, w
 %
 % Copyright (c) 2026 Kevin J. Rice
 
-  if nargout < 2
-    out = ricemath_sections_call('i_shape_symmetric', depth, flange_width, flange_thickness, web_thickness);
-  else
-    [out, err] = ricemath_sections_call('i_shape_symmetric', depth, flange_width, flange_thickness, web_thickness);
-  end
+  [out, err] = ricemath_sections_call('i_shape_symmetric', nargout, depth, flange_width, flange_thickness, web_thickness);
 end

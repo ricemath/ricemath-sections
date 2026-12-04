@@ -13,9 +13,5 @@ function [out, err] = circular_segment(radius, half_angle)
 %
 % Copyright (c) 2026 Kevin J. Rice
 
-  if nargout < 2
-    out = ricemath_sections_call('circular_segment', radius, half_angle);
-  else
-    [out, err] = ricemath_sections_call('circular_segment', radius, half_angle);
-  end
+  [out, err] = ricemath_sections_call('circular_segment', nargout, radius, half_angle);
 end

@@ -15,9 +15,5 @@ function [out, err] = torsion_thin_wall_closed(enclosed_area, segments)
 %
 % Copyright (c) 2026 Kevin J. Rice
 
-  if nargout < 2
-    out = ricemath_sections_call('torsion_thin_wall_closed', enclosed_area, segments);
-  else
-    [out, err] = ricemath_sections_call('torsion_thin_wall_closed', enclosed_area, segments);
-  end
+  [out, err] = ricemath_sections_call('torsion_thin_wall_closed', nargout, enclosed_area, segments);
 end

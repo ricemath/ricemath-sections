@@ -12,9 +12,5 @@ function [out, err] = torsion_ellipse(width, height)
 %
 % Copyright (c) 2026 Kevin J. Rice
 
-  if nargout < 2
-    out = ricemath_sections_call('torsion_ellipse', width, height);
-  else
-    [out, err] = ricemath_sections_call('torsion_ellipse', width, height);
-  end
+  [out, err] = ricemath_sections_call('torsion_ellipse', nargout, width, height);
 end

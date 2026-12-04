@@ -184,11 +184,7 @@ def wrapper(name: str, entry: tuple[Inputs, str], fields: dict[str, list[str]]) 
         "%",
         f"% {COPYRIGHT}",
         "",
-        "  if nargout < 2",
-        f"    out = ricemath_sections_call('{name}'{call});",
-        "  else",
-        f"    [out, err] = ricemath_sections_call('{name}'{call});",
-        "  end",
+        f"  [out, err] = ricemath_sections_call('{name}', nargout{call});",
         "end",
         "",
     ]
@@ -204,7 +200,7 @@ VERSION_M = f"""function out = version()
 %
 % {COPYRIGHT}
 
-  out = ricemath_sections_call('version');
+  out = ricemath_sections_call('version', nargout);
 end
 """
 

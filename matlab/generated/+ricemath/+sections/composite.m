@@ -17,9 +17,5 @@ function [out, err] = composite(parts)
 %
 % Copyright (c) 2026 Kevin J. Rice
 
-  if nargout < 2
-    out = ricemath_sections_call('composite', parts);
-  else
-    [out, err] = ricemath_sections_call('composite', parts);
-  end
+  [out, err] = ricemath_sections_call('composite', nargout, parts);
 end

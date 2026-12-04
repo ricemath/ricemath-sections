@@ -13,9 +13,5 @@ function [out, err] = hollow_circle(diameter, thickness)
 %
 % Copyright (c) 2026 Kevin J. Rice
 
-  if nargout < 2
-    out = ricemath_sections_call('hollow_circle', diameter, thickness);
-  else
-    [out, err] = ricemath_sections_call('hollow_circle', diameter, thickness);
-  end
+  [out, err] = ricemath_sections_call('hollow_circle', nargout, diameter, thickness);
 end

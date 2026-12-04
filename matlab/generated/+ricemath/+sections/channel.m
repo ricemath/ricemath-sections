@@ -15,9 +15,5 @@ function [out, err] = channel(depth, flange_width, flange_thickness, web_thickne
 %
 % Copyright (c) 2026 Kevin J. Rice
 
-  if nargout < 2
-    out = ricemath_sections_call('channel', depth, flange_width, flange_thickness, web_thickness);
-  else
-    [out, err] = ricemath_sections_call('channel', depth, flange_width, flange_thickness, web_thickness);
-  end
+  [out, err] = ricemath_sections_call('channel', nargout, depth, flange_width, flange_thickness, web_thickness);
 end

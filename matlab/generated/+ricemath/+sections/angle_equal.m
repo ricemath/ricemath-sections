@@ -13,9 +13,5 @@ function [out, err] = angle_equal(leg, thickness)
 %
 % Copyright (c) 2026 Kevin J. Rice
 
-  if nargout < 2
-    out = ricemath_sections_call('angle_equal', leg, thickness);
-  else
-    [out, err] = ricemath_sections_call('angle_equal', leg, thickness);
-  end
+  [out, err] = ricemath_sections_call('angle_equal', nargout, leg, thickness);
 end

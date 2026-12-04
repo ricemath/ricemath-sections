@@ -14,9 +14,5 @@ function [out, err] = triangle(base, height, apex_offset)
 %
 % Copyright (c) 2026 Kevin J. Rice
 
-  if nargout < 2
-    out = ricemath_sections_call('triangle', base, height, apex_offset);
-  else
-    [out, err] = ricemath_sections_call('triangle', base, height, apex_offset);
-  end
+  [out, err] = ricemath_sections_call('triangle', nargout, base, height, apex_offset);
 end

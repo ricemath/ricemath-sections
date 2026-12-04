@@ -11,9 +11,5 @@ function [out, err] = torsion_circle(diameter)
 %
 % Copyright (c) 2026 Kevin J. Rice
 
-  if nargout < 2
-    out = ricemath_sections_call('torsion_circle', diameter);
-  else
-    [out, err] = ricemath_sections_call('torsion_circle', diameter);
-  end
+  [out, err] = ricemath_sections_call('torsion_circle', nargout, diameter);
 end

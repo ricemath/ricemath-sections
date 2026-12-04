@@ -15,9 +15,5 @@ function [out, err] = tee(depth, flange_width, flange_thickness, web_thickness)
 %
 % Copyright (c) 2026 Kevin J. Rice
 
-  if nargout < 2
-    out = ricemath_sections_call('tee', depth, flange_width, flange_thickness, web_thickness);
-  else
-    [out, err] = ricemath_sections_call('tee', depth, flange_width, flange_thickness, web_thickness);
-  end
+  [out, err] = ricemath_sections_call('tee', nargout, depth, flange_width, flange_thickness, web_thickness);
 end

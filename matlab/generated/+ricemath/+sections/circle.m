@@ -12,9 +12,5 @@ function [out, err] = circle(diameter)
 %
 % Copyright (c) 2026 Kevin J. Rice
 
-  if nargout < 2
-    out = ricemath_sections_call('circle', diameter);
-  else
-    [out, err] = ricemath_sections_call('circle', diameter);
-  end
+  [out, err] = ricemath_sections_call('circle', nargout, diameter);
 end
