@@ -1,26 +1,90 @@
 function test_shapes()
     % TEST_SHAPES Slice wrapper tests (run by run_tests).
     %
+    % Expected IEEE bits come from one run of the Rust functions through their C
+    % exports using ctypes, in both precisions: thin-wall closed(6, [(3,.2),(2,.3)]),
+    % thin-wall open([(3,.2),(2,.3)]), polygon and polygon_plastic on the vertices
+    % [(0,0),(3,0),(3,2),(0,2)]. These are direct Rust results, not oracle fixtures.
+    %
     % Copyright (c) 2026 Kevin J. Rice
 
     test(test_shapes);
 end
 
-%!test
-%! assert(ricemath.sections.torsion_thin_wall_closed(6, [3 .2 2 .3]) > 0);
+%!function h = bits_of(x)
+%!  h = lower(num2hex(x));
+%!endfunction
 
 %!test
-%! assert(ricemath.sections.torsion_thin_wall_open_approx([3 .2 2 .3]) > 0);
+%! f = @ricemath.sections.torsion_thin_wall_closed;
+%! assert(bits_of(f(6, [3 .2 2 .3])), '401a95a95a95a95a');
+%! assert(bits_of(f(6, single([3; .2; 2; .3]))), '40d4ad4b');
 
 %!test
-%! p = ricemath.sections.polygon_plastic([0 0 3 0 3 2 0 2]);
-%! assert(p.zpx > 0);
+%! f = @ricemath.sections.torsion_thin_wall_open_approx;
+%! assert(bits_of(f([3 .2 2 .3])), '3f9a9fbe76c8b43b');
+%! assert(bits_of(f(single([3; .2; 2; .3]))), '3cd4fdf5');
 
 %!test
-%! p = ricemath.sections.polygon([0 0 3 0 3 2 0 2]);
-%! assert(p.area, 6);
+%! for use_single = [false true]
+%!   xy = [0 0 3 0 3 2 0 2];
+%!   expected = ['4008000000000000'; '4012000000000000'; ...
+%!               '3ff8000000000000'; '3ff0000000000000'];
+%!   if use_single
+%!     xy = single(xy.');
+%!     expected = ['40400000'; '40900000'; '3fc00000'; '3f800000'];
+%!   end
+%!   p = ricemath.sections.polygon_plastic(xy);
+%!   assert(bits_of([p.zpx; p.zpy; p.x_pna; p.y_pna]), expected);
+%! end
+
+%!test
+%! expected64 = ['4018000000000000'; '3ff8000000000000'; '3ff0000000000000'; ...
+%!   '4000000000000000'; '4012000000000000'; '0000000000000000'; ...
+%!   '401a000000000000'; '4012000000000000'; '4000000000000000'; ...
+%!   '3ff921fb54442d18'; '3fe279a74590331c'; '3febb67ae8584caa'; ...
+%!   '3febb67ae8584caa'; '3fe279a74590331c'; '3ff8000000000000'; ...
+%!   '3ff8000000000000'; '3ff0000000000000'; '3ff0000000000000'; ...
+%!   '4000000000000000'; '4000000000000000'; '4008000000000000'; ...
+%!   '4008000000000000'];
+%! expected32 = ['40c00000'; '3fc00000'; '3f800000'; '40000000'; '40900000'; ...
+%!   '00000000'; '40d00000'; '40900000'; '40000000'; '3fc90fdb'; ...
+%!   '3f13cd3a'; '3f5db3d7'; '3f5db3d7'; '3f13cd3a'; '3fc00000'; ...
+%!   '3fc00000'; '3f800000'; '3f800000'; '40000000'; '40000000'; ...
+%!   '40400000'; '40400000'];
+%! for use_single = [false true]
+%!   xy = [0 0 3 0 3 2 0 2];
+%!   expected = expected64;
+%!   if use_single
+%!     xy = single(xy.');
+%!     expected = expected32;
+%!   end
+%!   p = ricemath.sections.polygon(xy);
+%!   values = struct2cell(p);
+%!   assert(bits_of(vertcat(values{1:22})), expected);
+%!   assert(isnan(p.zpx) && isnan(p.zpy));
+%! end
+
+%!test
+%! [status, skipped] = system('python3 -I tools/matlab/gen_mex.py --list-skipped');
+%! assert(status, 0);
+%! for name = {'polygon', 'polygon_plastic', 'torsion_thin_wall_closed', ...
+%!             'torsion_thin_wall_open_approx'}
+%!   assert(isempty(strfind(skipped, name{1})));
+%! end
 
 %!error id=ricemath:sections:invalid_input ricemath.sections.torsion_thin_wall_closed(6, [3 .2 2])
 %!error id=ricemath:sections:invalid_input ricemath.sections.torsion_thin_wall_open_approx([3 .2 2])
 %!error id=ricemath:sections:invalid_input ricemath.sections.polygon_plastic([0 0 3])
 %!error id=ricemath:sections:invalid_input ricemath.sections.polygon([0 0 3])
+%!error id=ricemath:sections:too_few_vertices ricemath.sections.polygon([])
+%!error id=ricemath:sections:too_few_vertices ricemath.sections.polygon_plastic(single([]))
+%!error id=ricemath:sections:invalid_input ricemath.sections.torsion_thin_wall_closed(6, [])
+%!error id=ricemath:sections:invalid_input ricemath.sections.torsion_thin_wall_open_approx([])
+%!error id=ricemath:sections:invalid_input ricemath.sections.torsion_thin_wall_open_approx(single(zeros(0, 1)))
+%!error id=ricemath:sections:invalid_input ricemath.sections.polygon(ones(2, 4))
+%!error id=ricemath:sections:invalid_input ricemath.sections.polygon(complex([0 0 3 0 3 2], 1))
+%!error id=ricemath:sections:invalid_input ricemath.sections.polygon(sparse([0 0 3 0 3 2]))
+%!error id=ricemath:sections:invalid_input ricemath.sections.polygon([0 0 NaN 0 3 2])
+%!error id=ricemath:sections:invalid_input ricemath.sections.torsion_thin_wall_closed([6 7], [3 .2])
+%!error id=ricemath:sections:invalid_input ricemath.sections.polygon(ones(1, 2, 2))
