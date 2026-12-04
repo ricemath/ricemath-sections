@@ -151,7 +151,7 @@ def wrapper(name: str, entry: tuple[Inputs, str], fields: dict[str, list[str]]) 
     args = ", ".join(a for _, a in inputs)
     call = "".join(f", {a}" for _, a in inputs)
     lines = [
-        f"function out = {name}({args})",
+        f"function [out, err] = {name}({args})",
         f"% {name.upper()} Result of the C function rm_sections_{name}.",
         "%",
         f"%   out = ricemath.sections.{name}({args})",
@@ -180,11 +180,11 @@ def wrapper(name: str, entry: tuple[Inputs, str], fields: dict[str, list[str]]) 
             "each the input shape", "each a scalar") for line in lines]
     lines += [
         "% Errors: ricemath:sections:<kind name>, for example ricemath:sections:invalid_input,",
-        "% with the error detail text of the C library.",
+        "% [out, err] returns [] and error details on a C error; err is [] on success.",
         "%",
         f"% {COPYRIGHT}",
         "",
-        f"  out = ricemath_sections_call('{name}'{call});",
+        f"  [out, err] = ricemath_sections_call('{name}', nargout{call});",
         "end",
         "",
     ]
@@ -200,7 +200,7 @@ VERSION_M = f"""function out = version()
 %
 % {COPYRIGHT}
 
-  out = ricemath_sections_call('version');
+  out = ricemath_sections_call('version', nargout);
 end
 """
 

@@ -1,4 +1,4 @@
-function out = rotate(ixx, iyy, ixy, angle)
+function [out, err] = rotate(ixx, iyy, ixy, angle)
 % ROTATE Result of the C function rm_sections_rotate.
 %
 %   out = ricemath.sections.rotate(ixx, iyy, ixy, angle)
@@ -11,9 +11,9 @@ function out = rotate(ixx, iyy, ixy, angle)
 % Output: struct out with the fields of the C result, each the input shape:
 %   ixx, iyy, ixy
 % Errors: ricemath:sections:<kind name>, for example ricemath:sections:invalid_input,
-% with the error detail text of the C library.
+% [out, err] returns [] and error details on a C error; err is [] on success.
 %
 % Copyright (c) 2026 Kevin J. Rice
 
-  out = ricemath_sections_call('rotate', ixx, iyy, ixy, angle);
+  [out, err] = ricemath_sections_call('rotate', nargout, ixx, iyy, ixy, angle);
 end
