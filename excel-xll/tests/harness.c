@@ -58,7 +58,9 @@ typedef XLOPER12 *(WINAPI *Info)(XLOPER12 *);
 int main(int argc, char **argv)
 {
     if (argc < 2) { return 1; }
-    HMODULE module = LoadLibraryA(argv[1]);
+    wchar_t path[1024];
+    if (MultiByteToWideChar(CP_UTF8, 0, argv[1], -1, path, 1024) == 0) { return 1; }
+    HMODULE module = LoadLibraryW(path);
     if (module == NULL) { (void)printf("LoadLibrary failed: %lu\n", GetLastError()); return 1; }
     const Lifecycle open_xll = (Lifecycle)GetProcAddress(module, "xlAutoOpen");
     const Lifecycle close_xll = (Lifecycle)GetProcAddress(module, "xlAutoClose");
