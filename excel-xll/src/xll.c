@@ -1,4 +1,3 @@
-#include <windows.h> // NOLINT(misc-include-cleaner): Windows API umbrella establishes required platform types.
 #include <minwindef.h>
 #include <libloaderapi.h>
 #include <stddef.h>
