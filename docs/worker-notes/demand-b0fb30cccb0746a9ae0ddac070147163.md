@@ -13,3 +13,4 @@ Writable cache environment resolved staticcheck; Go lint reports zero issues. Ga
 Go tests, benchmarks, cross builds, and Python checks pass. Gate now checks Perl and remaining bindings; no product files have required changes.
 Gate passed Excel types, lint, formatting, all 21 tests, and add-in build, then Wine failed creating its server directory in read-only /run/user. Rerunning with a writable XDG_RUNTIME_DIR as well as caches; no code fault reproduced.
 Final gate run uses writable cache and runtime directories, with no repository configuration edits. Native checks pass again and cross-platform tests are in progress.
+Final rerun passed Rust, C, wasm, Go, Python, and Perl. MATLAB checks are finishing before Excel and the Wine harness; source and README remain unchanged from the supplied head.
