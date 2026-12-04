@@ -14,3 +14,4 @@ All five add-in tests pass with the real wasm module, including initialization a
 Gate stopped because staticcheck could not write its default cache outside the writable checkout. Retrying the unchanged gate with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE under target/. The add-in build including wasm completed successfully.
 Gate retry remains active with writable tool caches; no implementation changes while awaiting validation.
 Gate retry remains active with writable tool caches; no implementation changes while awaiting validation.
+Gate retry remains active with writable tool caches; no implementation changes while awaiting validation.
