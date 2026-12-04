@@ -23,12 +23,17 @@ function run(root: string, ...args: string[]): ReturnType<typeof spawnSync> {
 await test("Given JSDoc, when metadata is checked, then twelve functions match", (): void => {
   const result = run(new URL("../../", import.meta.url).pathname, "functions-json", "--check");
   assert.equal(result.status, 0, String(result.stderr));
-  const data = JSON.parse(readFileSync(new URL("../generated/functions.json", import.meta.url), "utf8")) as {
+  const data = JSON.parse(
+    readFileSync(new URL("../generated/functions.json", import.meta.url), "utf8"),
+  ) as {
     functions: { id: string; parameters: { dimensionality: string }[]; result: { type: string } }[];
   };
   assert.equal(data.functions.length, 12);
   assert.equal(data.functions.find((f) => f.id === "POLYGON")?.result.type, "any");
-  assert.equal(data.functions.find((f) => f.id === "SHIFT")?.parameters[0]?.dimensionality, "matrix");
+  assert.equal(
+    data.functions.find((f) => f.id === "SHIFT")?.parameters[0]?.dimensionality,
+    "matrix",
+  );
 });
 
 await test("Given changed or missing documentation, when checked, then the function is named", (): void => {
@@ -64,7 +69,9 @@ await test("Given a manifest, when validated, then namespace, resources and XML 
 });
 
 await test("Given metadata, when registering, then the map has exactly its IDs", (): void => {
-  const data = JSON.parse(readFileSync(new URL("../generated/functions.json", import.meta.url), "utf8")) as {
+  const data = JSON.parse(
+    readFileSync(new URL("../generated/functions.json", import.meta.url), "utf8"),
+  ) as {
     functions: { id: string }[];
   };
   const source = readFileSync(new URL("../src/register.ts", import.meta.url), "utf8");
