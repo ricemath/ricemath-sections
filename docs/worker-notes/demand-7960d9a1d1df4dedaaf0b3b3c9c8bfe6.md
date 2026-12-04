@@ -5,3 +5,4 @@ Run the focused XLL check and the declared full gate; leave git writes to the la
 Reproduced the retained MinGW -Werror failure; changed the line-number diagnostic to %llu with an explicit unsigned long long conversion. The same strict syntax check now passes; next run the full gate and exercise document mismatch reporting.
 The full gate passed fixture/spec checks, strict compilation and lint-baseline checks so far. The existing document retains unsigned/unblock guidance and all registered IDs; no documentation or README change is needed for this review fix.
 All lint stages passed and cargo tests are compiling. Confirmed the README change in the retained implementation is exactly its XLL link against that implementation's parent; the current fix changes only the diagnostic and these required notes.
+Standard Rust tests and 106 doctests passed; the full gate is now checking no_std and the other bindings before XLL. No further source changes are indicated.
