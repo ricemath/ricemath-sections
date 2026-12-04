@@ -4,3 +4,4 @@ Write the Node regression tests first, then verify focused tests and the full pr
 Existing implementation and focused tests pass; added malformed-XML regressions before hardening manifest validation. The full gate is running; the earlier attempt reported XLL include-cleaner findings covered by the owner exception.
 Malformed-comment and XML-control-character regressions failed first and now pass; focused Node tests finish in seconds and all Excel files remain prettier clean. Waiting for the full gate before any authorized lint-only corrections.
 The add-in build, strict TypeScript check and ESLint validation have been started while the full gate compiles the workspace. No dependencies or fixture changes are needed.
+Strict TypeScript, ESLint, prettier and the standalone add-in build pass. The standalone build correctly reports the not-yet-built wasm module; the full gate has the wasm target installed and will build/replay it.
