@@ -6,3 +6,4 @@ The checkout already contains slice adapters and shape tests; reviewing remainin
 Strengthened the skipped-function test to require truly empty output; it exposes the unbound composite export, outside the four named functions. Asked the owner to resolve that scope conflict while building the C library for validation.
 Built the MEX gateway and ran test_shapes: 21/22 pass, including Rust bits in both precisions and every slice error case. The sole failure is the exact empty skipped-list criterion because composite is still unbound; the full gate is running.
 Recorded the precise four-function versus empty-skipped-list scope conflict in NEEDS_OWNER.json with two options. Generated-file consistency and whitespace checks pass; waiting for the full gate to report its remaining checks.
+- 2026-12-04T05:31:42Z launcher: no commit for 60 s; 212 s elapsed. Files changed so far: docs/worker-notes/demand-32027dcbaf674dc981b4f9d32ee6ce05.md, matlab/tests/test_shapes.m.
