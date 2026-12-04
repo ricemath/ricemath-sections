@@ -14,3 +14,4 @@ The gate passed scalar-forced SIMD replay and the aarch64 no_std build, and is r
 The architecture-emulation tests are still running without reported failures; waiting for the declared gate to finish rather than changing its coverage.
 The aarch64 scalar-comparison tests report that they exceed sixty seconds under emulation. These are existing gate tests; the new Excel regression tests remain under three seconds.
 All aarch64 tests passed. The C smoke test passed 1592 checks, and WASM replay matched all 1338 fixture rows bit for bit. The gate is now checking language bindings.
+The gate stopped at Go staticcheck because its default cache is read-only. Retrying the unchanged gate with XDG_CACHE_HOME in /tmp; this is an environment correction, with no repository configuration change.
