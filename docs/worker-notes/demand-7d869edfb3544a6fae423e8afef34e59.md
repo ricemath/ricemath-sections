@@ -21,3 +21,4 @@ The gate rerun has passed the cached native checks and reached AArch64 emulation
 Still waiting for the unchanged full gate; no further edits or test coverage changes. The only earlier blocker was the writable-cache environment, now redirected.
 The cache redirect resolved Staticcheck: Go linters report zero issues. The rerun also passed AArch64 and the C/WASM checks again, and is now running Go race tests.
 Go race tests and one-pass benchmarks passed; the gate is completing Go cross builds before checking the remaining bindings. Excel source and generated metadata are unchanged since successful focused validation.
+The Go cross-build step is still running without errors. Waiting for the required final gate result; no code changes are pending.
