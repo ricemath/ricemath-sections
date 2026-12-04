@@ -43,7 +43,7 @@ end
 %! actual = strsplit(strtrim(output), "\n");
 %! assert(numel(actual), numel(expected), 'output line count differs');
 %! for k = 1:numel(expected)
-%!   assert(actual{k}, expected{k}, sprintf('docs/matlab.md output line %d differs', k));
+%!   assert(strcmp(actual{k}, expected{k}), sprintf('docs/matlab.md output line %d differs', k));
 %! end
 
 %!test
