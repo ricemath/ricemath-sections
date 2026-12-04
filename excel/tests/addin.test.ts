@@ -40,11 +40,14 @@ await test("Given changed or missing documentation, when checked, then the funct
   sandbox((root): void => {
     const path = join(root, "excel/src/functions.ts");
     const source = readFileSync(path, "utf8");
+    const metadataPath = join(root, "excel/generated/functions.json");
+    const original = readFileSync(metadataPath, "utf8");
     for (const replacement of ["@param diameter Changed text.", "@param diameter"]) {
       writeFileSync(path, source.replace(/@param diameter[^\n]*/, replacement));
       const result = run(root, "functions-json", "--check");
       assert.notEqual(result.status, 0);
       assert.match(String(result.stderr), /TORSION_CIRCLE/);
+      assert.equal(readFileSync(metadataPath, "utf8"), original);
     }
     writeFileSync(path, source.replace(" * Torsion constant of a solid circular shaft.\n", ""));
     assert.match(String(run(root, "functions-json").stderr), /TORSION_CIRCLE/);
@@ -60,6 +63,7 @@ await test("Given a manifest, when validated, then namespace, resources and XML 
       source.replace('DefaultValue="SECTIONS"', 'DefaultValue="WRONG"'),
       source.replace("/excel/src/functions.html", "/missing.html"),
       source.replace("</Resources>", "</Wrong>"),
+      source.replace(/<bt:Url id="Metadata.Url"[^>]+\/>/, ""),
       source.replace("0.1.0.0", "0.2.0.0"),
     ]) {
       writeFileSync(path, changed);
