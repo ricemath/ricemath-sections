@@ -7,3 +7,4 @@ The full gate passed fixture/spec checks, strict compilation and lint-baseline c
 All lint stages passed and cargo tests are compiling. Confirmed the README change in the retained implementation is exactly its XLL link against that implementation's parent; the current fix changes only the diagnostic and these required notes.
 Standard Rust tests and 106 doctests passed; the full gate is now checking no_std and the other bindings before XLL. No further source changes are indicated.
 The no_std test suite, rustdoc build, and microcontroller build passed. SIMD checks are underway; waiting for the same full gate to reach XLL rather than starting a competing build.
+SIMD host tests and ARM cross checks passed; the gate is running ARM tests under QEMU. The strict XLL syntax check remains the focused regression proof while the full gate continues.
