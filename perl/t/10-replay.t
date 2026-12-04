@@ -28,9 +28,9 @@ is( scalar @differences, 0, 'every R line has identical status, bits and detail 
 
 # Given the file, when counted, then END and coverage include both float widths.
 is( scalar @{$rows}, $end, 'R count equals END' );
-is( $end,            1332, 'all generated fixture rows replayed' );
+is( $end,            1338, 'all generated fixture rows replayed' );
 for my $kind (qw(f64 f32)) {
-    is( $counts{$kind}, 666, "$kind row count" );
+    is( $counts{$kind}, 669, "$kind row count" );
     ok( $seen{"$kind:$_"}, "$kind $_ has a fixture line" ) for Replay::fixture_functions();
 }
 

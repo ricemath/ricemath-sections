@@ -821,13 +821,17 @@ item("triangle", "sections", ["base", "height", "apex_offset"], "LLL", F.triangl
 item("trapezoid", "sections", ["bottom_width", "top_width", "height"], "LLL", F.trapezoid,
      s_trapezoid,
      g([(2, 1, 1), (1, 2, 1), (1, 1, 1), (3, 1e-3, 2), (1, 1 + 1e-9, 0.5), (5, 4, 0.2)])
-     + size_cases(3, [2.0, 1.0, 1.0]) + bad_cases([2.0, 1.0, 1.0], []))
+     + size_cases(3, [2.0, 1.0, 1.0]) + bad_cases([2.0, 1.0, 1.0], [])
+     # Interior density-10 cases: asymmetric widths and a nearly pointed top.
+     + g([(1.9, 1.1, 1), (2.8, 0.10089999999999999, 1.9)]))
 item("regular_polygon", "sections", ["sides", "circumradius"], "NL", F.regular_polygon,
      s_regular_polygon,
      g([(3, 1), (4, 1), (5, 2), (6, 1), (7, 0.5), (12, 1), (100, 1)])
      + size_cases([1], [6.0, 1.0])
      + g([(2, 1), (0, 1), (3, 0), (3, -1), (3, float("nan")),
-          (3, float("inf"))]))
+          (3, float("inf"))])
+     # An interior density-10 case with an integer side count.
+     + g([(8, 0.6)]))
 item("circular_sector", "sections", ["radius", "half_angle"], "LA", F.circular_sector,
      s_circular_sector,
      g([(1, 0.5), (1, math.pi / 4), (2, math.pi / 2), (1, 2.0), (1, 3.0), (1, 0.05), (3, 1.2),
