@@ -60,6 +60,8 @@ await test("Given a manifest, when validated, then namespace, resources and XML 
       source.replace('DefaultValue="SECTIONS"', 'DefaultValue="WRONG"'),
       source.replace("/excel/src/functions.html", "/missing.html"),
       source.replace("</Resources>", "</Wrong>"),
+      source.replace("</Resources>", "<!-- invalid -- comment --></Resources>"),
+      source.replace("ricemath</ProviderName>", "rice\u0001math</ProviderName>"),
       source.replace(/<bt:Url id="Metadata.Url"[^>]+\/>/, ""),
       source.replace("0.1.0.0", "0.2.0.0"),
     ]) {
