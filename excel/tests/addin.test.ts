@@ -64,6 +64,7 @@ await test("Given a manifest, when validated, then namespace, resources and XML 
     ]) {
       writeFileSync(path, changed);
       assert.notEqual(run(root, "check-manifest").status, 0);
+      assert.notEqual(run(root, "build", join(root, "dist")).status, 0);
     }
   });
 });
@@ -97,10 +98,11 @@ await test(
         ErrorCode: { invalidNumber: "NUM", notAvailable: "NA", invalidValue: "VALUE" },
       },
     });
-    globalThis.fetch = async (input): Promise<Response> => {
-      assert.match(String(input), /\/excel\/src\/ricemath_sections_wasm\.wasm$/);
+    globalThis.fetch = (input): Promise<Response> => {
+      assert.ok(input instanceof URL);
+      assert.match(input.href, /\/excel\/src\/ricemath_sections_wasm\.wasm$/);
       assert.equal(associated.size, 0);
-      return new Response(new Uint8Array(bytes));
+      return Promise.resolve(new Response(new Uint8Array(bytes)));
     };
     try {
       await import("../src/register.ts");
