@@ -1,0 +1,3 @@
+Implement Excel metadata, manifest, shared runtime registration and build within the named Excel paths.
+Write Node failure tests first, then implement and run focused checks plus the declared project gate.
+Preserve existing functions, wrapper, fixtures and gate; no dependencies or Git writes.
