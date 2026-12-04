@@ -1,4 +1,4 @@
-function out = polygon_plastic(xy)
+function [out, err] = polygon_plastic(xy)
 % POLYGON_PLASTIC Result of the C function rm_sections_polygon_plastic.
 %
 %   out = ricemath.sections.polygon_plastic(xy)
@@ -11,9 +11,13 @@ function out = polygon_plastic(xy)
 % Output: struct out with the fields of the C result, each a scalar:
 %   zpx, zpy, x_pna, y_pna
 % Errors: ricemath:sections:<kind name>, for example ricemath:sections:invalid_input,
-% with the error detail text of the C library.
+% [out, err] returns [] and error details on a C error; err is [] on success.
 %
 % Copyright (c) 2026 Kevin J. Rice
 
-  out = ricemath_sections_call('polygon_plastic', xy);
+  if nargout < 2
+    out = ricemath_sections_call('polygon_plastic', xy);
+  else
+    [out, err] = ricemath_sections_call('polygon_plastic', xy);
+  end
 end

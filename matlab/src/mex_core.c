@@ -47,20 +47,26 @@ static const rm_entry *rm_find(const char *name)
     return NULL;
 }
 
-static void rm_throw(int32_t status, const rm_sections_error_detail *detail)
+static mxArray *rm_error(int32_t code, const rm_sections_error_detail *detail)
 {
-    char id[96];
-    char msg[256];
-    const char *kind = rm_sections_error_kind_name(status);
-    (void)snprintf(id, sizeof id, "ricemath:sections:%s", kind);
-    if (detail->reason[0] == '\0') {
-        (void)snprintf(msg, sizeof msg, "%s", kind);
-    } else if (detail->field[0] == '\0') {
-        (void)snprintf(msg, sizeof msg, "%.128s", detail->reason);
-    } else {
-        (void)snprintf(msg, sizeof msg, "%.32s: %.128s", detail->field, detail->reason);
+    const char *fields[] = {"code", "status", "kind_name", "set", "field", "reason",
+                            "expected", "found", "index", "expected_value", "found_value"};
+    const uint64_t counts[] = {detail->expected, detail->found, detail->index};
+    mxArray *out = mxCreateStructMatrix(1, 1, 11, fields);
+    mxSetField(out, 0, "code", mxCreateDoubleScalar((double)code));
+    mxSetField(out, 0, "status", mxCreateDoubleScalar((double)rm_sections_error_kind(code)));
+    mxSetField(out, 0, "kind_name", mxCreateString(rm_sections_error_kind_name(code)));
+    mxSetField(out, 0, "set", mxCreateDoubleScalar((double)detail->set));
+    mxSetField(out, 0, "field", mxCreateString(detail->field));
+    mxSetField(out, 0, "reason", mxCreateString(detail->reason));
+    for (int i = 0; i < 3; i++) {
+        mxArray *value = mxCreateNumericMatrix(1, 1, mxUINT64_CLASS, mxREAL);
+        (void)memcpy(mxGetData(value), &counts[i], sizeof counts[i]);
+        mxSetFieldByNumber(out, 0, i + 6, value);
     }
-    mexErrMsgIdAndTxt(id, "%s", msg);
+    mxSetField(out, 0, "expected_value", mxCreateDoubleScalar(detail->expected_value));
+    mxSetField(out, 0, "found_value", mxCreateDoubleScalar(detail->found_value));
+    return out;
 }
 
 static int rm_same_shape(const mxArray *a, const mxArray *b)
@@ -157,7 +163,7 @@ static mwSize rm_index(const mxArray *a, mwSize k)
     return mxGetNumberOfElements(a) == 1 ? (mwSize)0 : k;
 }
 
-static void rm_run64(const rm_entry *e, const mxArray *const *args, mxArray *const *outs, mwSize n)
+static mxArray *rm_run64(const rm_entry *e, const mxArray *const *args, mxArray *const *outs, mwSize n)
 {
     for (mwSize k = 0; k < n; k++) {
         double in[RM_MAX_ARGS] = {0.0};
@@ -179,17 +185,17 @@ static void rm_run64(const rm_entry *e, const mxArray *const *args, mxArray *con
         rm_check_counts(e, in);
         const int32_t status = e->f64(in, slice, count, res, &detail);
         if (status != 0) {
-            rm_throw(status, &detail);
-            return;
+            return rm_error(status, &detail);
         }
         for (int j = 0; j < e->nout; j++) {
             double *dst = mxGetData(outs[j]);
             dst[k] = res[j];
         }
     }
+    return NULL;
 }
 
-static void rm_run32(const rm_entry *e, const mxArray *const *args, mxArray *const *outs, mwSize n)
+static mxArray *rm_run32(const rm_entry *e, const mxArray *const *args, mxArray *const *outs, mwSize n)
 {
     for (mwSize k = 0; k < n; k++) {
         float in[RM_MAX_ARGS] = {0.0f};
@@ -213,14 +219,14 @@ static void rm_run32(const rm_entry *e, const mxArray *const *args, mxArray *con
         rm_check_counts(e, check);
         const int32_t status = e->f32(in, slice, count, res, &detail);
         if (status != 0) {
-            rm_throw(status, &detail);
-            return;
+            return rm_error(status, &detail);
         }
         for (int j = 0; j < e->nout; j++) {
             float *dst = mxGetData(outs[j]);
             dst[k] = res[j];
         }
     }
+    return NULL;
 }
 
 static void rm_call(const rm_entry *e, int single, const mxArray *const *args, mxArray **plhs)
@@ -237,11 +243,14 @@ static void rm_call(const rm_entry *e, int single, const mxArray *const *args, m
                                        e->slice_index >= 0 ? scalar_dims : mxGetDimensions(shape),
                                        single != 0 ? mxSINGLE_CLASS : mxDOUBLE_CLASS, mxREAL);
     }
-    if (single != 0) {
-        rm_run32(e, args, outs, n);
-    } else {
-        rm_run64(e, args, outs, n);
+    mxArray *err = single != 0 ? rm_run32(e, args, outs, n) : rm_run64(e, args, outs, n);
+    if (err != NULL) {
+        for (int j = 0; j < e->nout; j++) { mxDestroyArray(outs[j]); }
+        plhs[0] = mxCreateDoubleMatrix(0, 0, mxREAL);
+        plhs[1] = err;
+        return;
     }
+    plhs[1] = mxCreateDoubleMatrix(0, 0, mxREAL);
     if (e->fields == NULL) {
         plhs[0] = outs[0];
         return;
@@ -264,7 +273,10 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
 {
     char name[64];
     const rm_entry *entry;
-    (void)nlhs;
+    if (nlhs != 2) {
+        mexErrMsgIdAndTxt(RM_ID_INVALID, "gateway requires two outputs; use the public wrappers");
+        return;
+    }
     if (nrhs < 2 || !mxIsChar(prhs[0]) || !mxIsNumeric(prhs[1])) {
         mexErrMsgIdAndTxt(RM_ID_INVALID, "usage: ricemath_sections_mex(name, use_single, args...)");
         return;
@@ -274,10 +286,12 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
         return;
     }
     if (strcmp(name, "version") == 0) {
+        plhs[1] = mxCreateDoubleMatrix(0, 0, mxREAL);
         plhs[0] = mxCreateString(rm_sections_version());
         return;
     }
     if (strcmp(name, "functions") == 0) {
+        plhs[1] = mxCreateDoubleMatrix(0, 0, mxREAL);
         rm_list(plhs);
         return;
     }
