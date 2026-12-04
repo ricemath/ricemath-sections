@@ -74,3 +74,56 @@ await test("Given wasm, when dispatching, then Excel preserves f64 results and e
     );
   });
 });
+
+await test("Given Excel gate steps, when tools are absent, then skips are explicit and files stay unchanged", async (): Promise<void> => {
+  const { spawnSync } = await import("node:child_process");
+  const { readdir } = await import("node:fs/promises");
+  const gate = await readFile(new URL("../../tools/gate.sh", import.meta.url), "utf8");
+  const steps = gate.slice(gate.indexOf('JS_TOOLS="${RICEMATH_JS_TOOLS:'));
+  assert.ok(steps.startsWith("JS_TOOLS="));
+  const files = ["package.json", "tsconfig.json", "eslint.config.mjs"];
+  for (const dir of ["src", "tests"]) {
+    for (const file of await readdir(new URL(`../${dir}/`, import.meta.url)))
+      files.push(`${dir}/${file}`);
+  }
+  const before = await Promise.all(
+    files.map(async (file: string): Promise<string> =>
+      readFile(new URL(`../${file}`, import.meta.url), "utf8"),
+    ),
+  );
+  const prelude =
+    'set -euo pipefail; step() { :; }; have() { echo "SKIPPED: $1 is not installed"; return 1; };\n';
+  const result = spawnSync("bash", ["-c", prelude + steps], {
+    encoding: "utf8",
+    cwd: new URL("../../", import.meta.url),
+  });
+  assert.equal(result.status, 0, result.stderr);
+  for (const name of ["tsc", "eslint", "prettier", "node"])
+    assert.match(result.stdout, new RegExp(`SKIPPED: ${name}`));
+  assert.ok(result.stdout.trimEnd().endsWith("GATE GREEN"));
+  const after = await Promise.all(
+    files.map(async (file: string): Promise<string> =>
+      readFile(new URL(`../${file}`, import.meta.url), "utf8"),
+    ),
+  );
+  assert.deepEqual(after, before);
+
+  const checker = /perl -ne '([\s\S]*?)' \$\(find excel/.exec(steps)?.[1];
+  assert.ok(checker);
+  for (const comment of [
+    "// eslint" + "-disable-next-line",
+    "// eslint" + "-disable-next-line rule",
+  ]) {
+    const rejected = spawnSync("perl", ["-e", checker], {
+      input: `${comment}\n`,
+      encoding: "utf8",
+    });
+    assert.notEqual(rejected.status, 0);
+    assert.match(rejected.stderr, /:1: lint exception requires a named rule and -- reason/);
+  }
+  const accepted = spawnSync("perl", ["-e", checker], {
+    input: "// eslint" + "-disable-next-line rule -- explanation\n",
+    encoding: "utf8",
+  });
+  assert.equal(accepted.status, 0, accepted.stderr);
+});
