@@ -6,3 +6,4 @@ Removed redundant corecrt.h includes from both reviewed files; full gate is runn
 Focused lint showed removing corecrt.h breaks size_t provider detection locally. Retained it with IWYU keep, documenting the include-cleaner version difference; retesting.
 Focused XLL clang-tidy now exits 0. Full gate passed fixture/spec checks, lint baseline, C lint, JavaScript/Python/shell lint; Rust workspace tests running.
 Workspace tests and 106 Rust doctests passed. Validation report matches; no_std tests running. Only the two reviewed source includes changed, plus the required worker notes.
+no_std tests, 106 no_std doctests, documentation build and microcontroller build passed; SIMD validation running.
