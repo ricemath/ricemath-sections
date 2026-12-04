@@ -1,6 +1,5 @@
 #include <minwindef.h>
 #include <libloaderapi.h>
-#include <stddef.h>
 #include <stdint.h>
 #include <string.h>
 #include <stdlib.h>
