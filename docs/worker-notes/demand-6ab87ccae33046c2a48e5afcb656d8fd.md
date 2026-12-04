@@ -12,3 +12,4 @@ Correction: the dependency head predates preexisting XLL, AGENTS.md and gate cha
 Cross-target aarch64 tests are progressing under qemu with no failures. Excel implementation remains 387 lines excluding generated metadata; waiting for the gate to reach wasm and Excel replay.
 All five add-in tests pass with the real wasm module, including initialization and associations. Wasm replay passed 1338 fixture rows with equal bits; gate is running the existing Go checks.
 Gate stopped because staticcheck could not write its default cache outside the writable checkout. Retrying the unchanged gate with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE under target/. The add-in build including wasm completed successfully.
+Gate retry remains active with writable tool caches; no implementation changes while awaiting validation.
