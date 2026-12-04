@@ -8,3 +8,5 @@ The no_std builds, rustdoc checks, SIMD tests and aarch64 checks passed so far; 
 The first gate run stopped at staticcheck because its default cache path is read-only; rerunning with cache directories inside target/ avoids changing source or protected paths.
 The second gate run is using workspace cache paths; repeated Rust and documentation checks have passed, with aarch64 and language-binding validation continuing.
 Workspace cache paths resolved the staticcheck failure; Go lint reported zero issues and Go race tests passed, with cross builds and remaining binding checks next.
+MATLAB/Octave documentation and package tests passed, including 1338 fixture rows with zero differences; Excel documentation/tests and build passed, and final XLL gate checks are running.
+The second gate reached the final Wine harness but stopped because /run/user/1000 is read-only; rerunning with a private workspace XDG runtime directory as well as workspace caches.
