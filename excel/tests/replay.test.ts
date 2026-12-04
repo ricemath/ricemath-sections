@@ -96,11 +96,7 @@ function checkCoverage(members: string[], bound: Record<string, CustomFunction>)
   for (const member of members.filter((key: string): boolean => key !== "call")) {
     if (later.includes(member) && !bound[snake(member)]) unbound.push(member);
     else
-      assert.equal(
-        typeof bound[snake(member)],
-        "function",
-        `missing custom function for ${member}`,
-      );
+      assert.equal(typeof bound[snake(member)], "function", `missing custom function for ${member}`);
   }
   assert.deepEqual(unbound.sort(), [...later].sort(), "later wrapper members changed");
 }
