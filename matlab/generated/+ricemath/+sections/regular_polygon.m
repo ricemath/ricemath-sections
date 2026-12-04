@@ -1,4 +1,4 @@
-function out = regular_polygon(sides, circumradius)
+function [out, err] = regular_polygon(sides, circumradius)
 % REGULAR_POLYGON Result of the C function rm_sections_regular_polygon.
 %
 %   out = ricemath.sections.regular_polygon(sides, circumradius)
@@ -9,9 +9,9 @@ function out = regular_polygon(sides, circumradius)
 % Output: struct out with the fields of the C result, each the input shape:
 %   area, cx, cy, ixx, iyy, ixy, polar, i1, i2, theta, rx, ry, r1, r2, c_left, c_right, c_bottom, c_top, zx_bottom, zx_top, zy_left, zy_right, zpx, zpy
 % Errors: ricemath:sections:<kind name>, for example ricemath:sections:invalid_input,
-% with the error detail text of the C library.
+% [out, err] returns [] and error details on a C error; err is [] on success.
 %
 % Copyright (c) 2026 Kevin J. Rice
 
-  out = ricemath_sections_call('regular_polygon', sides, circumradius);
+  [out, err] = ricemath_sections_call('regular_polygon', nargout, sides, circumradius);
 end

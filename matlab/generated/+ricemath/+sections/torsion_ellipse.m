@@ -1,4 +1,4 @@
-function out = torsion_ellipse(width, height)
+function [out, err] = torsion_ellipse(width, height)
 % TORSION_ELLIPSE Result of the C function rm_sections_torsion_ellipse.
 %
 %   out = ricemath.sections.torsion_ellipse(width, height)
@@ -8,9 +8,9 @@ function out = torsion_ellipse(width, height)
 %   height  length
 % Output: out, the result, same shape as the inputs.
 % Errors: ricemath:sections:<kind name>, for example ricemath:sections:invalid_input,
-% with the error detail text of the C library.
+% [out, err] returns [] and error details on a C error; err is [] on success.
 %
 % Copyright (c) 2026 Kevin J. Rice
 
-  out = ricemath_sections_call('torsion_ellipse', width, height);
+  [out, err] = ricemath_sections_call('torsion_ellipse', nargout, width, height);
 end
