@@ -3,7 +3,7 @@ function out = hollow_ellipse(width, height, inner_width, inner_height)
 %
 %   out = ricemath.sections.hollow_ellipse(width, height, inner_width, inner_height)
 %
-% Inputs (real arrays; scalars broadcast, the shape of the array input is kept; single gives single):
+% Inputs (real arrays; scalars broadcast, the array shape is kept; single gives single):
 %   width  length
 %   height  length
 %   inner_width  length

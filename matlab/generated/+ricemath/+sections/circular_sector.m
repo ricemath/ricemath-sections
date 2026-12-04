@@ -3,7 +3,7 @@ function out = circular_sector(radius, half_angle)
 %
 %   out = ricemath.sections.circular_sector(radius, half_angle)
 %
-% Inputs (real arrays; scalars broadcast, the shape of the array input is kept; single gives single):
+% Inputs (real arrays; scalars broadcast, the array shape is kept; single gives single):
 %   radius  length
 %   half_angle  radians
 % Output: struct out with the fields of the C result, each the input shape:

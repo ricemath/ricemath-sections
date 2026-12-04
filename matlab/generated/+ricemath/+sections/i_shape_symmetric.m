@@ -3,7 +3,7 @@ function out = i_shape_symmetric(depth, flange_width, flange_thickness, web_thic
 %
 %   out = ricemath.sections.i_shape_symmetric(depth, flange_width, flange_thickness, web_thickness)
 %
-% Inputs (real arrays; scalars broadcast, the shape of the array input is kept; single gives single):
+% Inputs (real arrays; scalars broadcast, the array shape is kept; single gives single):
 %   depth  length
 %   flange_width  length
 %   flange_thickness  length

@@ -3,7 +3,7 @@ function out = angle(leg_x, leg_y, thickness)
 %
 %   out = ricemath.sections.angle(leg_x, leg_y, thickness)
 %
-% Inputs (real arrays; scalars broadcast, the shape of the array input is kept; single gives single):
+% Inputs (real arrays; scalars broadcast, the array shape is kept; single gives single):
 %   leg_x  length
 %   leg_y  length
 %   thickness  length

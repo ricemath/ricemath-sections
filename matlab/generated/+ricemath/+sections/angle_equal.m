@@ -3,7 +3,7 @@ function out = angle_equal(leg, thickness)
 %
 %   out = ricemath.sections.angle_equal(leg, thickness)
 %
-% Inputs (real arrays; scalars broadcast, the shape of the array input is kept; single gives single):
+% Inputs (real arrays; scalars broadcast, the array shape is kept; single gives single):
 %   leg  length
 %   thickness  length
 % Output: struct out with the fields of the C result, each the input shape:

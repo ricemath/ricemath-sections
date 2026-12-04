@@ -3,7 +3,7 @@ function out = torsion_ellipse(width, height)
 %
 %   out = ricemath.sections.torsion_ellipse(width, height)
 %
-% Inputs (real arrays; scalars broadcast, the shape of the array input is kept; single gives single):
+% Inputs (real arrays; scalars broadcast, the array shape is kept; single gives single):
 %   width  length
 %   height  length
 % Output: out, the result, same shape as the inputs.

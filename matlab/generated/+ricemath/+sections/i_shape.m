@@ -3,7 +3,7 @@ function out = i_shape(depth, top_width, top_thickness, bottom_width, bottom_thi
 %
 %   out = ricemath.sections.i_shape(depth, top_width, top_thickness, bottom_width, bottom_thickness, web_thickness)
 %
-% Inputs (real arrays; scalars broadcast, the shape of the array input is kept; single gives single):
+% Inputs (real arrays; scalars broadcast, the array shape is kept; single gives single):
 %   depth  length
 %   top_width  length
 %   top_thickness  length

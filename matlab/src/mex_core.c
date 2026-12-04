@@ -106,7 +106,10 @@ static void rm_check_counts(const rm_entry *e, const double *in)
 {
     for (int i = 0; i < e->nargs; i++) {
         const double v = in[i];
-        if ((e->mask & (1u << i)) != 0u && !(v >= 0.0 && v <= 4294967295.0 && v == (double)(uint32_t)v)) {
+        if ((e->mask & (1u << (unsigned)i)) != 0u) {
+            if (v >= 0.0 && v <= 4294967295.0 && v == (double)(uint32_t)v) {
+                continue;
+            }
             mexErrMsgIdAndTxt(RM_ID_INVALID, "%s: argument %d must be a non-negative integer",
                               e->name, i + 1);
         }
