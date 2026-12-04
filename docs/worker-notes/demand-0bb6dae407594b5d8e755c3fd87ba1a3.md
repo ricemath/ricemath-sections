@@ -23,3 +23,4 @@ Gate rerun: == Python: ruff check and ruff format --check (python/) | == Python:
 Gate rerun: == Python: pyo3 package (python/pyo3): fmt, clippy, build, wheel, tests
 Gate rerun: Full gate still running the current checks.
 Gate rerun: == Perl: perl -c and podchecker (perl/) | == Perl: perlcritic severity 3 with perl/.perlcriticrc | == Perl: perltidy -st shows no change | == Perl: tests under prove | == MATLAB: generated files match the C header | == MATLAB: miss_hit mh_style, mh_lint, mh_metric --ci (matlab/) | == MATLAB: MEX gateway C lint | == MATLAB: mkoctfile --mex build and Octave tests
+Gate rerun: error: ignoring const execution_exception while preparing to exit | == Excel: functions.json matches the JSDoc | == Excel: tsc --strict --noEmit | == Excel: eslint (typescript-eslint strict) and prettier --check | == Excel: manifest check | == Excel: custom functions under Node over the wasm module | == Excel: add-in build
