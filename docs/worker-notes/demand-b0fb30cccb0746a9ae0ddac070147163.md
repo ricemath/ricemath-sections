@@ -5,3 +5,4 @@ Initial documentation checks pass except the example run: staged wasm is absent 
 Confirmed README differs from the dependency head by only the required Excel bullet. Documentation structure, metadata IDs, source equality, and changed-line diagnostics pass; gate is running prerequisites.
 The existing tool-absence test also passes. Native Rust and documentation tests pass in the gate so far; waiting for the wasm and Excel steps before changing output or code.
 Gate has passed native, no_std, documentation, and microcontroller checks. No implementation change is justified yet; the retained failure still needs reproduction with the built wasm module.
+Gate is running the aarch64 SIMD tests under qemu; all completed checks pass. The wasm artifact is not yet built, so example execution remains pending.
