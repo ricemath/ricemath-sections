@@ -1,0 +1,9 @@
+Name: ricemath-sections
+Version: 0.1.0
+Date: 2026-12-04
+Author: Kevin J. Rice
+Maintainer: Kevin J. Rice
+Title: Cross-section properties
+Description: Section properties of plane shapes (area, centroid, inertia, torsion) from the ricemath-sections C library through one MEX gateway.
+License: MIT OR Apache-2.0
+Depends: octave (>= 8.0.0)
