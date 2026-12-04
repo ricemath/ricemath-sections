@@ -10,3 +10,4 @@ All Excel files pass formatting, metadata and manifest checks; added explicit mi
 The gate has passed default, no_std and SIMD tests plus doctests; continuing cross-target and binding checks. Only the named Excel files and the required worker notes changed from the dependency head.
 Correction: the dependency head predates preexisting XLL, AGENTS.md and gate changes. This task has not edited those files; its edits are the six named Excel artifacts and required notes.
 Cross-target aarch64 tests are progressing under qemu with no failures. Excel implementation remains 387 lines excluding generated metadata; waiting for the gate to reach wasm and Excel replay.
+All five add-in tests pass with the real wasm module, including initialization and associations. Wasm replay passed 1338 fixture rows with equal bits; gate is running the existing Go checks.
