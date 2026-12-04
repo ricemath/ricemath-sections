@@ -71,16 +71,15 @@ __declspec(dllexport) int WINAPI xlAutoOpen(void)
     for (size_t row = 0; ok != 0 && row < sizeof entries / sizeof entries[0]; ++row) {
         const char *texts[] = {entries[row].symbol, entries[row].type, entries[row].name,
                               entries[row].args, "", "ricemath sections", "", "", entries[row].help};
-        XLOPER12 values[11] = {0};
+        XLOPER12 values[10] = {0};
         XLOPER12 registered = {0};
-        XLOPER12 *args[11];
+        XLOPER12 *args[10];
         XCHAR strings[9][256];
         values[0] = module;
         for (size_t i = 0; i < 9; ++i) { string_value(&values[i + 1], strings[i], texts[i]); }
         values[5].xltype = xltypeNum; values[5].val.num = 1.0;
-        values[10] = values[9]; values[9].xltype = xltypeMissing;
-        for (size_t i = 0; i < 11; ++i) { args[i] = &values[i]; }
-        ok = Excel12v(xlfRegister, &registered, 11, args) == xlretSuccess && registered.xltype == xltypeNum;
+        for (size_t i = 0; i < 10; ++i) { args[i] = &values[i]; }
+        ok = Excel12v(xlfRegister, &registered, 10, args) == xlretSuccess && registered.xltype == xltypeNum;
     }
     XLOPER12 *free_args[] = {&module};
     (void)Excel12v(xlFree, NULL, 1, free_args);

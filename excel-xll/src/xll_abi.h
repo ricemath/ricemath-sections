@@ -22,8 +22,8 @@ struct XLOPER12 {
     } val;
     uint32_t xltype;
 };
-/* The single-reference variant contains a 4-byte count and four 4-byte
- * coordinates: 20 bytes, rounded to 24 by union alignment of 8. The type
+/* The single-reference variant contains a 2-byte count, 2-byte padding and
+ * four 4-byte coordinates: 20 bytes, rounded to 24 by union alignment of 8. The type
  * follows at 24; 4 bytes of tail padding make the total 32. */
 _Static_assert(sizeof(void *) == 8, "64-bit pointers required");
 _Static_assert(sizeof(XCHAR) == 2, "UTF-16 code units");
