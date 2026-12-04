@@ -38,7 +38,9 @@ static int docs_compare(FILE *file, char lines[4][256], size_t *line_number)
 {
     char line[1024] = "";
     for (size_t i = 0; i < 6; ++i) {
-        const char *expected = i == 0 ? "```text" : (i == 5 ? "```" : lines[i - 1]);
+        const char *expected = "```text";
+        if (i == 5) { expected = "```"; }
+        else if (i != 0) { expected = lines[i - 1]; }
         const int present = docs_line(file, line, sizeof line);
         ++*line_number;
         if (present == 0 || strcmp(line, expected) != 0) {
