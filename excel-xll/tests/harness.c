@@ -65,9 +65,7 @@ typedef int (WINAPI *Lifecycle)(void);
 typedef XLOPER12 *(WINAPI *Unary)(double);
 typedef XLOPER12 *(WINAPI *Binary)(double, double);
 typedef XLOPER12 *(WINAPI *Info)(XLOPER12 *);
-/* The fixed gate compiles only this translation unit. */
-#define REPLAY_SOURCE "replay.c"
-#include REPLAY_SOURCE
+#include "replay.c" // NOLINT(bugprone-suspicious-include): The fixed gate compiles only this translation unit.
 static void check_udf(HMODULE module, size_t i)
 {
     check(seen[i] == 1);
