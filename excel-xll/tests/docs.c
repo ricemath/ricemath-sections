@@ -1,7 +1,4 @@
 /* Included by harness.c: check the user document against exported UDFs. */
-#define XLL_REPLAY_SOURCE "replay.c"
-#include XLL_REPLAY_SOURCE
-#undef XLL_REPLAY_SOURCE
 static int docs_example(HMODULE module, char lines[4][256])
 {
     const double circle[] = {4};
