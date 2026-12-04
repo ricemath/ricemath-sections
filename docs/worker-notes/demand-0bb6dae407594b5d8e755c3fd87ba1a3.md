@@ -9,3 +9,4 @@ All 64 focused tests pass. The base comparison shows only the requested files pl
 Workspace Rust tests and doctests passed, and the validation report matches; the gate is building and testing no_std mode next. No implementation issues found in final diff review.
 - 2026-12-04T19:19:33Z launcher: no commit for 60 s; 276 s elapsed. Files changed so far: .github/workflows/ci.yml, .github/workflows/gate-prerequisites.mjs, .zenodo.json, docs/worker-notes/demand-0bb6dae407594b5d8e755c3fd87ba1a3.md, tools/gate.sh.
 The no_std tests, warning-free documentation and microcontroller build passed; the full gate is now checking SIMD configurations.
+Full gate continues: == SIMD: batch tests with the scalar kernel forced | == SIMD: aarch64 NEON kernels pass clippy and build without std (aarch64-unknown-linux-gnu)
