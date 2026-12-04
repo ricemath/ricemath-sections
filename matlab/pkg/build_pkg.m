@@ -14,8 +14,7 @@ function tarball = build_pkg(out_dir, mex_file)
     name = ['ricemath-sections-' tok{1}];
     stage = fullfile(out_dir, name);
     if exist(stage, 'dir')
-        confirm_recursive_rmdir(false, 'local');
-        rmdir(stage, 's');
+        error('build_pkg:exists', 'staging folder exists: %s', stage);
     end
     inst = fullfile(stage, 'inst');
     mkdir(fullfile(inst, '+ricemath'));
