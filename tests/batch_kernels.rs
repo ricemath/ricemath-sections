@@ -138,7 +138,11 @@ fn simd_and_forced_scalar_bits_match() -> Result<(), Box<dyn core::error::Error>
     }
     let run = |forced: bool| -> Result<Vec<String>, Box<dyn core::error::Error>> {
         let mut command = std::process::Command::new(std::env::current_exe()?);
-        command.args(["--exact", "simd_and_forced_scalar_bits_match", "--nocapture"]);
+        command.args([
+            "--exact",
+            "simd_and_forced_scalar_bits_match",
+            "--nocapture",
+        ]);
         command.env("RICEMATH_TEST_KERNEL_BITS", "1");
         if forced {
             command.env("RICEMATH_SECTIONS_BATCH_KERNEL", "scalar");
@@ -146,7 +150,11 @@ fn simd_and_forced_scalar_bits_match() -> Result<(), Box<dyn core::error::Error>
             command.env_remove("RICEMATH_SECTIONS_BATCH_KERNEL");
         }
         let output = command.output()?;
-        assert!(output.status.success(), "{}", String::from_utf8_lossy(&output.stderr));
+        assert!(
+            output.status.success(),
+            "{}",
+            String::from_utf8_lossy(&output.stderr)
+        );
         Ok(String::from_utf8(output.stdout)?
             .lines()
             .filter(|line| line.starts_with("bits: "))

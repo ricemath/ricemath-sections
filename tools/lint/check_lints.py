@@ -355,18 +355,28 @@ def walk_files(root: Path) -> list[Path]:
     return found
 
 
+SIMD_FORBID = '#![cfg_attr(not(feature = "simd"), forbid(unsafe_code))]'
+SIMD_DENY = '#![cfg_attr(feature = "simd", deny(unsafe_code))]'
+SIMD_MODULE = '''#[cfg(feature = "simd")]
+#[cfg_attr(
+    any(target_arch = "x86_64", target_arch = "aarch64"),
+    expect(
+        unsafe_code,
+        reason = "SIMD kernels: std::arch intrinsics, scalar kernels are the reference"
+    )
+)]
+mod simd;'''
+
+
 def unsafe_policy_ok(root: Path, lib: str) -> bool:
-    """Accept forbid, or deny with exactly one `expect(unsafe_code` and it on `mod simd;`."""
-    if "#![forbid(unsafe_code)]" in lib:
-        return True
-    if "#![deny(unsafe_code)]" not in lib:
+    """Require default forbid and exactly one feature-gated SIMD exception."""
+    if any(lib.count(form) != 1 for form in (SIMD_FORBID, SIMD_DENY, SIMD_MODULE)):
         return False
     total = 0
     for path in walk_files(root / "src"):
         text = read_text(path) if path.suffix == ".rs" else None
         total += len(re.findall(r"expect\(\s*unsafe_code", text or ""))
-    on_mod = re.search(r"expect\(\s*unsafe_code[^\]]*\]\s*mod\s+simd\s*;", lib)
-    return total == 1 and on_mod is not None
+    return total == 1
 
 
 def check_workspace_lints(root: Path, faults: list[str]) -> None:
@@ -379,7 +389,7 @@ def check_workspace_lints(root: Path, faults: list[str]) -> None:
         add(faults, "Cargo.toml", "workspace lint tables differ from lint standard v1")
     lib = read_text(root / "src" / "lib.rs")
     if lib is None or not unsafe_policy_ok(root, lib):
-        add(faults, "src/lib.rs", "missing #![forbid(unsafe_code)] or the one simd exception")
+        add(faults, "src/lib.rs", "missing conditional unsafe policy or the one feature-gated simd exception")
     for path in workspace_cargo_files(root, text):
         shown = rel_path(root, path) if path.is_file() else path.relative_to(root).as_posix()
         member = read_text(path)
@@ -595,6 +605,10 @@ def copy_tree(src: Path, dst: Path) -> None:
 def self_test(root: Path) -> int:
     """A clean temporary copy passes. Each required mutation fails the check."""
     mutations = {
+        "old_unsafe_policy": lambda r: _mutate_unsafe_policy(r, "old"),
+        "missing_simd_gate": lambda r: _mutate_unsafe_policy(r, "gate"),
+        "missing_simd_deny": lambda r: _mutate_unsafe_policy(r, "deny"),
+        "missing_default_forbid": lambda r: _mutate_unsafe_policy(r, "forbid"),
         "allow": _mutate_allow,
         "pedantic": _mutate_pedantic,
         "expect": _mutate_expect,
@@ -624,6 +638,18 @@ def self_test(root: Path) -> int:
                 )
                 return 1
     return 0
+
+
+def _mutate_unsafe_policy(root: Path, part: str) -> None:
+    path = root / "src" / "lib.rs"
+    text = path.read_text(encoding="utf-8")
+    if part == "old":
+        text = text.replace(SIMD_FORBID, "#![deny(unsafe_code)]").replace(SIMD_DENY, "")
+    elif part == "gate":
+        text = text.replace('#[cfg(feature = "simd")]\n', "")
+    else:
+        text = text.replace(SIMD_DENY if part == "deny" else SIMD_FORBID, "")
+    path.write_text(text, encoding="utf-8")
 
 
 def _mutate_allow(root: Path) -> None:
