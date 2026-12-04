@@ -68,10 +68,7 @@ end
 %!test
 %! [status, skipped] = system('python3 -I tools/matlab/gen_mex.py --list-skipped');
 %! assert(status, 0);
-%! for name = {'polygon', 'polygon_plastic', 'torsion_thin_wall_closed', ...
-%!             'torsion_thin_wall_open_approx'}
-%!   assert(isempty(strfind(skipped, name{1})));
-%! end
+%! assert(isempty(skipped));
 
 %!test
 %! assert(ricemath.sections.torsion_thin_wall_closed(6, [3 .2 2 .3]), ...
