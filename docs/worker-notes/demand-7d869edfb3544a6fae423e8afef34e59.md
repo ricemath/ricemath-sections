@@ -22,3 +22,4 @@ Still waiting for the unchanged full gate; no further edits or test coverage cha
 The cache redirect resolved Staticcheck: Go linters report zero issues. The rerun also passed AArch64 and the C/WASM checks again, and is now running Go race tests.
 Go race tests and one-pass benchmarks passed; the gate is completing Go cross builds before checking the remaining bindings. Excel source and generated metadata are unchanged since successful focused validation.
 The Go cross-build step is still running without errors. Waiting for the required final gate result; no code changes are pending.
+Go cross builds and Python tests passed. Perl checks are passing; the gate is approaching MATLAB, Excel and XLL. The temporary cache remains the only environment adjustment.
