@@ -186,6 +186,11 @@ fn report(scalar: &str, simd: &str, note: &str, quick: bool) -> Result<String, F
     writeln!(doc, "{RERUN}\n```\n")?;
     writeln!(
         doc,
+        "Run scalar-only measurements without the opt-in feature:\n\n```sh\n{}\n```\n",
+        RERUN.replace(" --features simd", "")
+    )?;
+    writeln!(
+        doc,
         "Regular 16-gons have vertices r_k * (cos, sin)(2 * pi * i / 16), r_k = 1 + k / lanes, in vertex-major layout. Rectangles have width = 1 + k / lanes and height = 2 + k / lanes. Inputs are computed once before timing. Both batches use f64 and f32 at 1 000 and 100 000 lanes (100 and 1 000 with --quick)."
     )?;
     writeln!(
