@@ -26,7 +26,8 @@ typedef struct rm_entry {
     int nargs;
     unsigned mask; /* bit i set: argument i is an unsigned count */
     int nout;
-    int slice_index; /* -1: scalar broadcasting; otherwise interleaved pairs */
+    int slice_index; /* -1: scalar broadcasting; otherwise a packed vector */
+    size_t slice_width; /* values per slice item */
     const char **fields; /* NULL: the result is a plain array */
     rm_call64 f64;
     rm_call32 f32;
@@ -83,9 +84,20 @@ static const mxArray *rm_check_slice(const rm_entry *e, const mxArray *const *ar
     const mxArray *slice = args[e->slice_index];
     const size_t n = mxGetNumberOfElements(slice);
     if (mxGetNumberOfDimensions(slice) != 2 ||
-        (n != 0 && mxGetM(slice) != 1 && mxGetN(slice) != 1) || n % 2 != 0) {
-        mexErrMsgIdAndTxt(RM_ID_INVALID, "%s: slice must be a vector of pairs", e->name);
+        (n != 0 && mxGetM(slice) != 1 && mxGetN(slice) != 1) || n % e->slice_width != 0) {
+        mexErrMsgIdAndTxt(RM_ID_INVALID, "%s: slice must be a vector of complete items", e->name);
         return NULL;
+    }
+    if (e->slice_width == 11) {
+        for (size_t k = 0; k < n; k += e->slice_width) {
+            const double v = mxGetClassID(slice) == mxSINGLE_CLASS ?
+                (double)((const float *)mxGetData(slice))[k] :
+                ((const double *)mxGetData(slice))[k];
+            if (!(v >= 0.0 && v <= 4294967295.0 && v == (double)(uint32_t)v)) {
+                mexErrMsgIdAndTxt(RM_ID_INVALID, "shape must be an unsigned integer");
+                return NULL;
+            }
+        }
     }
     for (int i = 0; i < e->nargs; i++) {
         if (i != e->slice_index && mxGetNumberOfElements(args[i]) != 1) {
@@ -158,7 +170,7 @@ static void rm_run64(const rm_entry *e, const mxArray *const *args, mxArray *con
         for (int i = 0; i < e->nargs; i++) {
             const double *data = mxGetData(args[i]);
             if (i == e->slice_index) {
-                count = (size_t)(mxGetNumberOfElements(args[i]) / 2);
+                count = (size_t)(mxGetNumberOfElements(args[i]) / e->slice_width);
                 if (count != 0) { slice = data; }
             } else {
                 in[i] = data[rm_index(args[i], k)];
@@ -191,7 +203,7 @@ static void rm_run32(const rm_entry *e, const mxArray *const *args, mxArray *con
         for (int i = 0; i < e->nargs; i++) {
             const float *data = mxGetData(args[i]);
             if (i == e->slice_index) {
-                count = (size_t)(mxGetNumberOfElements(args[i]) / 2);
+                count = (size_t)(mxGetNumberOfElements(args[i]) / e->slice_width);
                 if (count != 0) { slice = data; }
             } else {
                 in[i] = data[rm_index(args[i], k)];
