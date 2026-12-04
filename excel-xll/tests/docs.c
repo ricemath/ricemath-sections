@@ -34,7 +34,7 @@ static int docs_line(FILE *file, char *line, size_t capacity)
     line[strcspn(line, "\r\n")] = '\0';
     return 1;
 }
-static int docs_compare(FILE *file, const char lines[4][256], size_t *line_number)
+static int docs_compare(FILE *file, char lines[4][256], size_t *line_number)
 {
     char line[1024] = "";
     for (size_t i = 0; i < 6; ++i) {
