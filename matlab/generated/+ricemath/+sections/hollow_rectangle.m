@@ -1,5 +1,5 @@
 function out = hollow_rectangle(width, height, thickness)
-% HOLLOW_RECTANGLE Properties of the hollow rectangle (C library rm_sections_hollow_rectangle).
+% HOLLOW_RECTANGLE Result of the C function rm_sections_hollow_rectangle.
 %
 %   out = ricemath.sections.hollow_rectangle(width, height, thickness)
 %

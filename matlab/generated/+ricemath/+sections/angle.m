@@ -1,5 +1,5 @@
 function out = angle(leg_x, leg_y, thickness)
-% ANGLE Properties of the angle (C library rm_sections_angle).
+% ANGLE Result of the C function rm_sections_angle.
 %
 %   out = ricemath.sections.angle(leg_x, leg_y, thickness)
 %

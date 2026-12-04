@@ -1,5 +1,5 @@
 function out = semicircle(diameter)
-% SEMICIRCLE Properties of the semicircle (C library rm_sections_semicircle).
+% SEMICIRCLE Result of the C function rm_sections_semicircle.
 %
 %   out = ricemath.sections.semicircle(diameter)
 %

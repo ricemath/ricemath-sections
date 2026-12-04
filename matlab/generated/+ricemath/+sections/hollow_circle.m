@@ -1,5 +1,5 @@
 function out = hollow_circle(diameter, thickness)
-% HOLLOW_CIRCLE Properties of the hollow circle (C library rm_sections_hollow_circle).
+% HOLLOW_CIRCLE Result of the C function rm_sections_hollow_circle.
 %
 %   out = ricemath.sections.hollow_circle(diameter, thickness)
 %

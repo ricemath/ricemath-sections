@@ -1,5 +1,5 @@
 function out = z_shape(depth, flange_width, flange_thickness, web_thickness)
-% Z_SHAPE Properties of the z shape (C library rm_sections_z_shape).
+% Z_SHAPE Result of the C function rm_sections_z_shape.
 %
 %   out = ricemath.sections.z_shape(depth, flange_width, flange_thickness, web_thickness)
 %

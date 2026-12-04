@@ -1,5 +1,5 @@
 function out = angle_equal(leg, thickness)
-% ANGLE_EQUAL Properties of the angle equal (C library rm_sections_angle_equal).
+% ANGLE_EQUAL Result of the C function rm_sections_angle_equal.
 %
 %   out = ricemath.sections.angle_equal(leg, thickness)
 %

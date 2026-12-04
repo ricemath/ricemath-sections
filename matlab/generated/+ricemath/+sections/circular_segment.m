@@ -1,5 +1,5 @@
 function out = circular_segment(radius, half_angle)
-% CIRCULAR_SEGMENT Properties of the circular segment (C library rm_sections_circular_segment).
+% CIRCULAR_SEGMENT Result of the C function rm_sections_circular_segment.
 %
 %   out = ricemath.sections.circular_segment(radius, half_angle)
 %

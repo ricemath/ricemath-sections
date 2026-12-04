@@ -1,5 +1,5 @@
 function out = torsion_circle(diameter)
-% TORSION_CIRCLE Properties of the torsion circle (C library rm_sections_torsion_circle).
+% TORSION_CIRCLE Result of the C function rm_sections_torsion_circle.
 %
 %   out = ricemath.sections.torsion_circle(diameter)
 %

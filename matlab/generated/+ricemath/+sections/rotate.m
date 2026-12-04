@@ -1,5 +1,5 @@
 function out = rotate(ixx, iyy, ixy, angle)
-% ROTATE Properties of the rotate (C library rm_sections_rotate).
+% ROTATE Result of the C function rm_sections_rotate.
 %
 %   out = ricemath.sections.rotate(ixx, iyy, ixy, angle)
 %

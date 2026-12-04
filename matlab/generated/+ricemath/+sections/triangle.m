@@ -1,5 +1,5 @@
 function out = triangle(base, height, apex_offset)
-% TRIANGLE Properties of the triangle (C library rm_sections_triangle).
+% TRIANGLE Result of the C function rm_sections_triangle.
 %
 %   out = ricemath.sections.triangle(base, height, apex_offset)
 %

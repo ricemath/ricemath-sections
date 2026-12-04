@@ -1,5 +1,5 @@
 function out = shift(ixx, iyy, ixy, area, dx, dy)
-% SHIFT Properties of the shift (C library rm_sections_shift).
+% SHIFT Result of the C function rm_sections_shift.
 %
 %   out = ricemath.sections.shift(ixx, iyy, ixy, area, dx, dy)
 %

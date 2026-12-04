@@ -1,5 +1,5 @@
 function out = trapezoid(bottom_width, top_width, height)
-% TRAPEZOID Properties of the trapezoid (C library rm_sections_trapezoid).
+% TRAPEZOID Result of the C function rm_sections_trapezoid.
 %
 %   out = ricemath.sections.trapezoid(bottom_width, top_width, height)
 %

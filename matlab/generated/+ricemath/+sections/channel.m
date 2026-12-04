@@ -1,5 +1,5 @@
 function out = channel(depth, flange_width, flange_thickness, web_thickness)
-% CHANNEL Properties of the channel (C library rm_sections_channel).
+% CHANNEL Result of the C function rm_sections_channel.
 %
 %   out = ricemath.sections.channel(depth, flange_width, flange_thickness, web_thickness)
 %
