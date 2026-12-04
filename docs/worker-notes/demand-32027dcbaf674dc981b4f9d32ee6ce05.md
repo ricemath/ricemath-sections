@@ -12,3 +12,5 @@ Full gate continues through the repository checks; focused MATLAB results remain
 Full gate continues through the repository checks; focused MATLAB results remain 21/22, with the composite scope question pending.
 Full gate continues through the repository checks; focused MATLAB results remain 21/22, with the composite scope question pending.
 Full gate continues through the repository checks; focused MATLAB results remain 21/22, with the composite scope question pending.
+Full gate passed Rust, no_std, cross-target, C and WebAssembly checks, then stopped at Go staticcheck because its default cache is on a read-only filesystem. Running the MATLAB lint and test steps directly to complete task-specific evidence; no unrelated source changes will be made.
+Stopping with the four wrappers verified and an exact regression test exposing the unresolved composite diagnostic requirement. NEEDS_OWNER.json recommends retaining the honest composite diagnostic in this four-function task; full GATE GREEN cannot be claimed.
