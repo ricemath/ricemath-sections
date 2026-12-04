@@ -98,7 +98,7 @@ await test("Given Excel gate steps, when tools are absent, then skips are explic
     cwd: new URL("../../", import.meta.url),
   });
   assert.equal(result.status, 0, result.stderr);
-  for (const name of ["tsc", "eslint", "prettier", "node"])
+  for (const name of ["tsc", "(?:typescript-)?eslint", "prettier", "node"])
     assert.match(result.stdout, new RegExp(`SKIPPED: ${name}`));
   assert.ok(result.stdout.trimEnd().endsWith("GATE GREEN"));
   const after = await Promise.all(
@@ -114,14 +114,14 @@ await test("Given Excel gate steps, when tools are absent, then skips are explic
     "// eslint" + "-disable-next-line",
     "// eslint" + "-disable-next-line rule",
   ]) {
-    const rejected = spawnSync("perl", ["-e", checker], {
+    const rejected = spawnSync("perl", ["-ne", checker], {
       input: `${comment}\n`,
       encoding: "utf8",
     });
     assert.notEqual(rejected.status, 0);
     assert.match(rejected.stderr, /:1: lint exception requires a named rule and -- reason/);
   }
-  const accepted = spawnSync("perl", ["-e", checker], {
+  const accepted = spawnSync("perl", ["-ne", checker], {
     input: "// eslint" + "-disable-next-line rule -- explanation\n",
     encoding: "utf8",
   });
