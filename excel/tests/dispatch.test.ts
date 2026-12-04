@@ -23,7 +23,10 @@ await test("Given wasm, when dispatching, then Excel preserves f64 results and e
   await t.test("the four functions preserve result bits", (): void => {
     for (const size of [0.125, 2, 17.25]) {
       assert.equal(torsion_circle(size), wasm.f64.torsionCircle(size));
-      assert.equal(torsion_hollow_circle(size, size / 10), wasm.f64.torsionHollowCircle(size, size / 10));
+      assert.equal(
+        torsion_hollow_circle(size, size / 10),
+        wasm.f64.torsionHollowCircle(size, size / 10),
+      );
       assert.equal(torsion_ellipse(size, size / 2), wasm.f64.torsionEllipse(size, size / 2));
       assert.equal(torsion_equilateral_triangle(size), wasm.f64.torsionEquilateralTriangle(size));
     }
@@ -37,13 +40,37 @@ await test("Given wasm, when dispatching, then Excel preserves f64 results and e
     assert.throws(() => torsion_equilateral_triangle(0), /#NUM!.*side/);
   });
   await t.test("other faults map to VALUE and unrelated exceptions pass through", (): void => {
-    assert.throws(() => call(() => { throw new SectionsError(STATUS.BAD_CALL, "bad_call"); }), /#VALUE!/);
-    assert.throws(() => call(() => { throw new SectionsError(STATUS.OUT_OF_RANGE, "no_value", "j"); }), /#NUM!.*j/);
+    assert.throws(
+      () =>
+        call(() => {
+          throw new SectionsError(STATUS.BAD_CALL, "bad_call");
+        }),
+      /#VALUE!/,
+    );
+    assert.throws(
+      () =>
+        call(() => {
+          throw new SectionsError(STATUS.OUT_OF_RANGE, "no_value", "j");
+        }),
+      /#NUM!.*j/,
+    );
     const original = new Error("original");
-    assert.throws(() => call(() => { throw original; }), (error: unknown): boolean => error === original);
+    assert.throws(
+      () =>
+        call(() => {
+          throw original;
+        }),
+      (error: unknown): boolean => error === original,
+    );
   });
   await t.test("the Office error factory receives the code and message", (): void => {
-    setErrorFactory((code: ExcelErrorCode, message: string): Error => new TypeError(`${code}: ${message}`));
-    assert.throws(() => torsion_circle(0), (error: unknown): boolean => error instanceof TypeError && /#NUM!.*diameter/.test(error.message));
+    setErrorFactory(
+      (code: ExcelErrorCode, message: string): Error => new TypeError(`${code}: ${message}`),
+    );
+    assert.throws(
+      () => torsion_circle(0),
+      (error: unknown): boolean =>
+        error instanceof TypeError && /#NUM!.*diameter/.test(error.message),
+    );
   });
 });

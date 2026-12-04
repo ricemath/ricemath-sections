@@ -29,7 +29,8 @@ export function call<T>(fn: () => T): T {
     return fn();
   } catch (error: unknown) {
     if (!(error instanceof SectionsError)) throw error;
-    const code = error.status === STATUS.INVALID_INPUT || error.code === "no_value" ? "#NUM!" : "#VALUE!";
+    const code =
+      error.status === STATUS.INVALID_INPUT || error.code === "no_value" ? "#NUM!" : "#VALUE!";
     throw errorFactory(code, error.message);
   }
 }

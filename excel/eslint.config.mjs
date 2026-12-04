@@ -3,7 +3,8 @@ import { homedir } from "node:os";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const prefix = process.env.RICEMATH_JS_TOOLS ?? resolve(homedir(), ".local/share/ricemath-js-tools");
+const prefix =
+  process.env.RICEMATH_JS_TOOLS ?? resolve(homedir(), ".local/share/ricemath-js-tools");
 const require = createRequire(resolve(prefix, "package.json"));
 const tseslint = require("typescript-eslint");
 const typescript = require("typescript");
@@ -23,12 +24,18 @@ export default tseslint.config(
               resolve(root, name),
             ),
             options: {
-              ...typescript.readConfigFile(resolve(root, "tsconfig.json"), typescript.sys.readFile)
-                .config.compilerOptions,
-              ...typescript.getParsedCommandLineOfConfigFile(resolve(root, "tsconfig.json"), {}, {
-                ...typescript.sys,
-                onUnRecoverableConfigFileDiagnostic: (error) => { throw new Error(typescript.flattenDiagnosticMessageText(error.messageText, "\n")); },
-              }).options,
+              ...typescript.getParsedCommandLineOfConfigFile(
+                resolve(root, "tsconfig.json"),
+                {},
+                {
+                  ...typescript.sys,
+                  onUnRecoverableConfigFileDiagnostic: (error) => {
+                    throw new Error(
+                      typescript.flattenDiagnosticMessageText(error.messageText, "\n"),
+                    );
+                  },
+                },
+              ).options,
               types: ["node"],
               typeRoots: [resolve(prefix, "node_modules/@types")],
             },
