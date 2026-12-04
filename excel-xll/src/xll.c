@@ -1,5 +1,7 @@
 #include <minwindef.h>
 #include <libloaderapi.h>
+/* MinGW's size_t provider varies with the clang include-cleaner version. */
+#include <corecrt.h> // IWYU pragma: keep
 #include <stddef.h>
 #include <stdint.h>
 #include <string.h>
