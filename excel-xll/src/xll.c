@@ -1,5 +1,7 @@
 #include <minwindef.h>
 #include <libloaderapi.h>
+#include <corecrt.h>
+#include <stddef.h>
 #include <stdint.h>
 #include <string.h>
 #include <stdlib.h>

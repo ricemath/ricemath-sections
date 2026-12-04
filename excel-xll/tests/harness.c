@@ -1,6 +1,8 @@
 /* Windows host for registration and bit-for-bit scalar UDF checks. */
 #include <minwindef.h>
 #include <libloaderapi.h>
+#include <corecrt.h>
+#include <stddef.h>
 #include <stdint.h>
 #include <wchar.h>
 #include <errhandlingapi.h>
