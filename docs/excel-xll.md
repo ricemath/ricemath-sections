@@ -168,7 +168,7 @@ It runs clang-tidy with `excel-xll/.clang-tidy`, warnings as errors, the
 `--error-exitcode=1 --inline-suppr --std=c11`.
 
 Lint exceptions must use `// NOLINT(<check>): <reason>` or
-`// cppcheck-suppress <id> ; <reason>`. `harness.c` includes `docs.c`, which includes `replay.c`, so the fixed gate
+`// cppcheck-suppress <id> ; <reason>`. Both `replay.c` and `docs.c` are included into `harness.c`, so the fixed gate
 compiles and checks them together.
 
 The gate generates the Rust fixture replay results, then runs this command
