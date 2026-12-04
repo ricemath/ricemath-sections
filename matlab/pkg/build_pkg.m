@@ -25,6 +25,7 @@ function tarball = build_pkg(out_dir, mex_file)
     copyfile(fullfile(root, 'matlab', 'pkg', 'DESCRIPTION'), stage);
     copyfile(fullfile(root, 'LICENSE-MIT'), stage);
     copyfile(fullfile(root, 'LICENSE-APACHE'), stage);
+    copyfile(fullfile(root, 'LICENSE-MIT'), fullfile(stage, 'COPYING'));
     write_index(stage, root);
     tarball = fullfile(out_dir, [name '.tar.gz']);
     tar_name = fullfile(out_dir, [name '.tar']);
