@@ -1,8 +1,6 @@
 function test_docs()
     % TEST_DOCS Keep docs/matlab.md equal to matlab/examples/example.m and its output.
     %
-    % Run from the repository root (run_tests does).
-    %
     % Copyright (c) 2026 Kevin J. Rice
 
     test('test_docs');
@@ -13,7 +11,6 @@ end
 %!endfunction
 
 %!function body = fenced_after(lines, start, lang)
-%!  % The text of the first fenced block of language lang at or after line start.
 %!  first = 0;
 %!  for k = start:numel(lines)
 %!    if strcmp(strtrim(lines{k}), ['```' lang])
@@ -30,7 +27,6 @@ end
 %!endfunction
 
 %!test
-%! % The text block after the marker equals the output of the example, line by line.
 %! lines = doc_lines();
 %! marker = find(strcmp(strtrim(lines), '<!-- expected output of matlab/examples/example.m -->'));
 %! assert(numel(marker), 1);
@@ -49,7 +45,6 @@ end
 %! end
 
 %!test
-%! % The matlab block of the Example section equals the script.
 %! lines = doc_lines();
 %! marker = find(strcmp(strtrim(lines), '## Example'));
 %! assert(numel(marker), 1);
@@ -58,7 +53,6 @@ end
 %! assert(strtrim(block), script);
 
 %!test
-%! % The document names every function of the list.
 %! [status, listing] = system('python3 -I tools/matlab/gen_mex.py --list');
 %! assert(status, 0);
 %! names = strsplit(strtrim(listing), "\n");
