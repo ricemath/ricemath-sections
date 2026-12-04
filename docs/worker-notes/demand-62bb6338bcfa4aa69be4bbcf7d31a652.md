@@ -4,3 +4,5 @@ Run declared gate and report replay counts and any remaining blockers.
 Initial inspection: all 12 UDF rows and replay checks are retained; reproducing include-cleaner failures before editing.
 Removed redundant corecrt.h includes from both reviewed files; full gate is running, with UDF/replay code unchanged.
 Focused lint showed removing corecrt.h breaks size_t provider detection locally. Retained it with IWYU keep, documenting the include-cleaner version difference; retesting.
+Focused XLL clang-tidy now exits 0. Full gate passed fixture/spec checks, lint baseline, C lint, JavaScript/Python/shell lint; Rust workspace tests running.
+Workspace tests and 106 Rust doctests passed. Validation report matches; no_std tests running. Only the two reviewed source includes changed, plus the required worker notes.
