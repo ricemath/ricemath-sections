@@ -23,3 +23,4 @@ The existing dispatch test starts real XLL builds despite its mocked have functi
 Existing dispatch tests pass with exported J (-j 2), including the tool-absence case. Running the full unchanged gate with that environment and writable caches for final GATE GREEN evidence.
 Final gate run continues with writable caches and exported CPU limit; implementation remains unchanged.
 Final gate run continues with writable caches and exported CPU limit; implementation remains unchanged.
+Final gate run continues with writable caches and exported CPU limit; implementation remains unchanged.
