@@ -35,6 +35,8 @@ end
 %! marker = find(strcmp(strtrim(lines), '<!-- expected output of matlab/examples/example.m -->'));
 %! assert(numel(marker), 1);
 %! expected = strsplit(fenced_after(lines, marker, 'text'), "\n");
+%! % Package path refreshes can warn about sections.angle inside evalc.
+%! warning('off', 'Octave:shadowed-function', 'local');
 %! old_path = path();
 %! cleanup = onCleanup(@() path(old_path));
 %! entries = strsplit(old_path, pathsep());
