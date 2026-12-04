@@ -19,3 +19,4 @@ Running all Excel tests against the newly built wasm binary and rebuilding the a
 All 16 Excel tests passed with no skips against the built wasm module, and the add-in build includes the module successfully. Waiting for the full gate rerun with its temporary cache.
 The gate rerun has passed the cached native checks and reached AArch64 emulation again. All Excel criteria have passed directly, including runtime association and a complete build.
 Still waiting for the unchanged full gate; no further edits or test coverage changes. The only earlier blocker was the writable-cache environment, now redirected.
+The cache redirect resolved Staticcheck: Go linters report zero issues. The rerun also passed AArch64 and the C/WASM checks again, and is now running Go race tests.
