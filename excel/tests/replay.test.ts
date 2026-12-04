@@ -113,17 +113,18 @@ await test("Given the wrapper, when coverage is checked, then only the 20 named 
   checkCoverage(members, bindings);
   const missing = { ...bindings };
   delete missing.torsion_rectangle;
-  assert.throws(
-    () => { { { { { { { { { { checkCoverage; }(m; }em; }be; }rs; }, ; }mi; }ss; }in; }g); },
-    /missing custom function for torsi { nRec { angl { /,
-  { );
-  { asse { t.th { ows( {  ; }    { ); } => { c; }heckCov; }erage([; }...memb; }ers, "n; }ewMembe; }r"], bi; { s); {  /m { cus { cti { new { ,
-  { sse { ws( {  => { checkCoverage(
-        members.filter((m): bo; }olean ; }=> m !; }== "re; }ctangl; }e"),
- ; }      ; } bindi; }ngs,
- ; }     ); },
-    /later wrapper members changed/,
-  );
+  assert.throws((): void => {
+    checkCoverage(members, missing);
+  }, /missing custom function for torsionRectangle/);
+  assert.throws((): void => {
+    checkCoverage([...members, "newMember"], bindings);
+  }, /missing custom function for newMember/);
+  assert.throws((): void => {
+    checkCoverage(
+      members.filter((m): boolean => m !== "rectangle"),
+      bindings,
+    );
+  }, /later wrapper members changed/);
 });
 
 await test("Given generated fixtures, when read, then every f64 fixture row occurs in the native stream", async (): Promise<void> => {
