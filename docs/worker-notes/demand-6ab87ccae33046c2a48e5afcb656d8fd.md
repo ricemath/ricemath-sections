@@ -18,3 +18,4 @@ Gate retry remains active with writable tool caches; no implementation changes w
 Gate retry remains active with writable tool caches; no implementation changes while awaiting validation.
 Gate retry remains active with writable tool caches; no implementation changes while awaiting validation.
 Gate retry remains active with writable tool caches; no implementation changes while awaiting validation.
+Gate retry passed all new Excel tests, metadata, manifest, types and lint. An existing tool-absence dispatch test fails because its copied gate tail reaches the preexisting XLL section with J unset; investigating an environment-only run configuration, without editing protected files.
