@@ -82,7 +82,9 @@ function xml(source) {
   const stack = [];
   const nodes = [];
   let roots = 0;
-  for (const token of source.match(/<!--[\s\S]*?-->|<\?[\s\S]*?\?>|<[^>]*>|[^<]+/g) ?? []) {
+  const tokens = source.match(/<!--[\s\S]*?-->|<\?[\s\S]*?\?>|<[^>]*>|[^<]+/g) ?? [];
+  if (tokens.join("") !== source) fail("Malformed XML");
+  for (const token of tokens) {
     if (token.startsWith("<!--") || token.startsWith("<?xml ")) continue;
     if (!token.startsWith("<")) {
       if (
