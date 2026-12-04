@@ -9,3 +9,4 @@ Gate is running the aarch64 SIMD tests under qemu; all completed checks pass. Th
 Gate passed wasm build and 1338 equal-bit fixture replays, then hit a sandbox-only staticcheck cache write failure. Running all Excel tests now and rerunning the gate with writable cache paths.
 All 21 Excel checks pass over the built wasm, including every documentation criterion. Retained Node failure does not reproduce at the declared head; only full gate confirmation remains.
 Gate rerun again passes native and cross-platform checks with writable cache environment. Excel tests already pass without source changes; preserving the existing implementation.
+Writable cache environment resolved staticcheck; Go lint reports zero issues. Gate continues through language checks, with all 21 Excel tests already green.
