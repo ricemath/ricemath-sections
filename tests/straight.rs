@@ -193,7 +193,10 @@ fn regression_inputs_are_present<T: Float>() {
     for (item, inputs) in [
         (
             "trapezoid",
-            vec![vec![1.9, 1.1, 1.0], vec![2.8, 0.10089999999999999, 1.9]],
+            vec![
+                vec![1.9, 1.1, 1.0],
+                vec![2.8, 0.100_899_999_999_999_99, 1.9],
+            ],
         ),
         ("regular_polygon", vec![vec![8.0, 0.6]]),
     ] {
