@@ -13,3 +13,4 @@ Full gate continues: == SIMD: batch tests with the scalar kernel forced | == SIM
 Full gate continues: == SIMD: aarch64 batch tests under qemu-user
 Full gate continues: Full gate still compiling the current configuration.
 Full gate continues: == C library: release build | == C library: C99 smoke test | == C library: header is valid C11 | == C library: example of docs/c-api.md, static and shared library, output as in the document | == WebAssembly: module builds types check and fixture replay under Node, same bits as the native build (f64 and f32) | == WebAssembly: example of docs/wasm.md, output as in the document | == Go: build, vet, standard library only (go/)
+The full gate passed emulated SIMD, C and WebAssembly checks, then staticcheck failed because its default cache is read-only. Rerunning with XDG_CACHE_HOME inside target; no checks or repository settings changed.
