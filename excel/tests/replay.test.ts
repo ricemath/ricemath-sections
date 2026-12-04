@@ -1,0 +1,89 @@
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { test } from "node:test";
+import { load } from "../../wasm/js/sections.js";
+import { setEngine } from "../src/engine.ts";
+import * as functions from "../src/functions.ts";
+import { bits, fixtureRows, numbers, results } from "./lib/fixtures.ts";
+
+type CustomFunction = (...args: never[]) => number | (number | string)[][];
+const bindings: Record<string, CustomFunction> = functions;
+const snake = (member: string): string => member.replace(/[A-Z]/g, (c: string): string => `_${c.toLowerCase()}`);
+
+function invoke(item: string, args: number[]): number | (number | string)[][] {
+  const fn = bindings[item];
+  assert.ok(fn, `missing custom function for ${item}`);
+  let inputs: unknown[] = args;
+  if (["polygon", "polygon_plastic", "torsion_thin_wall_open_approx"].includes(item)) {
+    inputs = [pairs(args)];
+  } else if (item === "torsion_thin_wall_closed") {
+    inputs = [args[0], pairs(args.slice(1))];
+  } else if (["shift", "rotate", "principal"].includes(item)) {
+    inputs = [[args.slice(0, 3)], ...args.slice(3)];
+  }
+  return fn(...(inputs as never[]));
+}
+
+function pairs(values: number[]): number[][] {
+  assert.equal(values.length % 2, 0);
+  return Array.from({ length: values.length / 2 }, (_, i: number): number[] => values.slice(2 * i, 2 * i + 2));
+}
+
+await test("Given native results, when replayed through Excel, then every bound f64 row has equal bits or the mapped error", async (): Promise<void> => {
+  const rows = await results();
+  assert.ok(rows.length > 0);
+  const path = process.env.RICEMATH_SECTIONS_WASM;
+  assert.ok(path, "RICEMATH_SECTIONS_WASM must be set");
+  setEngine(await load(await readFile(path)));
+  let replayed = 0;
+  const unbound = new Map<string, number>();
+  for (const row of rows) {
+    if (!bindings[row.item]) {
+      unbound.set(row.item, (unbound.get(row.item) ?? 0) + 1);
+      continue;
+    }
+    const label = `${row.item} ${row.caseName}`;
+    if (row.status !== 0) {
+      assert.throws(() => invoke(row.item, row.args), row.status === 1 ? /#NUM!/ : /#VALUE!/, label);
+    } else {
+      const value = invoke(row.item, row.args);
+      const actual = typeof value === "number" ? [value] : value.flat();
+      assert.equal(actual.length, row.expected.length, label);
+      row.expected.forEach((expected: number, i: number): void => {
+        if (Number.isNaN(expected)) assert.equal(actual[i], "", label);
+        else assert.equal(bits(Number(actual[i])), bits(expected), `${label} field ${String(i)}`);
+      });
+    }
+    replayed++;
+  }
+  console.log(`Excel replay: ${String(replayed)} f64 rows; unbound: ${JSON.stringify(Object.fromEntries(unbound))}`);
+});
+
+await test("Given a wrapper member without a custom function, when coverage is checked, then it fails and names the member", async (): Promise<void> => {
+  const path = process.env.RICEMATH_SECTIONS_WASM;
+  assert.ok(path, "RICEMATH_SECTIONS_WASM must be set");
+  const wasm = await load(await readFile(path));
+  for (const member of Object.keys(wasm.f64).filter((key: string): boolean => key !== "call")) {
+    assert.equal(typeof bindings[snake(member)], "function", `missing custom function for ${member}`);
+  }
+});
+
+await test("Given generated fixtures, when read, then every f64 fixture row occurs in the native stream", async (): Promise<void> => {
+  const rows = await results();
+  const keys = new Set(rows.map((row): string => `${row.item}\t${row.caseName}`));
+  assert.equal(keys.size, rows.length);
+  let count = 0;
+  for (const [file, expected] of [["sections", 544], ["torsion", 110], ["plastic", 15]] as const) {
+    for (const suffix of ["", "_f32"]) {
+      const data = (await fixtureRows(new URL(`../../tests/fixtures/${file}${suffix}.tsv`, import.meta.url).pathname)).slice(1);
+      assert.equal(data.length, expected);
+      if (suffix === "") for (const fields of data) {
+        assert.ok(keys.has(`${fields[0]}\t${fields[1]}`));
+        count++;
+      }
+    }
+  }
+  assert.equal(rows.length, count);
+  assert.deepEqual(numbers("-"), []);
+  assert.equal(bits(numbers("8000000000000000")[0] ?? NaN), "8000000000000000");
+});
