@@ -18,3 +18,4 @@ The gate stopped at Go staticcheck because its default cache is read-only. Retry
 Running all Excel tests against the newly built wasm binary and rebuilding the add-in with that binary. The unchanged full gate is rerunning with a writable temporary cache.
 All 16 Excel tests passed with no skips against the built wasm module, and the add-in build includes the module successfully. Waiting for the full gate rerun with its temporary cache.
 The gate rerun has passed the cached native checks and reached AArch64 emulation again. All Excel criteria have passed directly, including runtime association and a complete build.
+Still waiting for the unchanged full gate; no further edits or test coverage changes. The only earlier blocker was the writable-cache environment, now redirected.
