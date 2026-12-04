@@ -94,7 +94,7 @@ await test("Given native results, when replayed through Excel, then every bound 
 function checkCoverage(members: string[], bound: Record<string, CustomFunction>): void {
   const unbound: string[] = [];
   for (const member of members.filter((key: string): boolean => key !== "call")) {
-    if (later.includes(member)) unbound.push(member);
+    if (later.includes(member) && !bound[snake(member)]) unbound.push(member);
     else
       assert.equal(
         typeof bound[snake(member)],
@@ -114,19 +114,14 @@ await test("Given the wrapper, when coverage is checked, then only the 20 named 
   const missing = { ...bindings };
   delete missing.torsion_rectangle;
   assert.throws(
-    () => checkCoverage(members, missing),
-    /missing custom function for torsionRectangle/,
-  );
-  assert.throws(
-    () => checkCoverage([...members, "newMember"], bindings),
-    /missing custom function for newMember/,
-  );
-  assert.throws(
-    () =>
-      checkCoverage(
-        members.filter((m): boolean => m !== "rectangle"),
-        bindings,
-      ),
+    () => { { { { { { { { { { checkCoverage; }(m; }em; }be; }rs; }, ; }mi; }ss; }in; }g); },
+    /missing custom function for torsi { nRec { angl { /,
+  { );
+  { asse { t.th { ows( {  ; }    { ); } => { c; }heckCov; }erage([; }...memb; }ers, "n; }ewMembe; }r"], bi; { s); {  /m { cus { cti { new { ,
+  { sse { ws( {  => { checkCoverage(
+        members.filter((m): bo; }olean ; }=> m !; }== "re; }ctangl; }e"),
+ ; }      ; } bindi; }ngs,
+ ; }     ); },
     /later wrapper members changed/,
   );
 });
