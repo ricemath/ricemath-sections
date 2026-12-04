@@ -37,15 +37,12 @@ mod private {
     macro_rules! hook {
         ($t:ty, $edge:ident, $scale:ident, $rect:ident) => {
             impl Sealed for $t {
-                #[cfg(feature = "simd")]
                 fn simd_edge(v: [&[Self]; 6], lanes: &mut [[Self; 10]]) {
                     crate::simd::$edge(v, lanes);
                 }
-                #[cfg(feature = "simd")]
                 fn simd_scale(lanes: &mut [[Self; 10]]) {
                     crate::simd::$scale(lanes);
                 }
-                #[cfg(feature = "simd")]
                 fn simd_rect(bh: (&[Self], &[Self]), out: [&mut [Self]; 7]) {
                     crate::simd::$rect(bh, out);
                 }
