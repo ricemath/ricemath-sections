@@ -17,3 +17,4 @@ All aarch64 tests passed. The C smoke test passed 1592 checks, and WASM replay m
 The gate stopped at Go staticcheck because its default cache is read-only. Retrying the unchanged gate with XDG_CACHE_HOME in /tmp; this is an environment correction, with no repository configuration change.
 Running all Excel tests against the newly built wasm binary and rebuilding the add-in with that binary. The unchanged full gate is rerunning with a writable temporary cache.
 All 16 Excel tests passed with no skips against the built wasm module, and the add-in build includes the module successfully. Waiting for the full gate rerun with its temporary cache.
+The gate rerun has passed the cached native checks and reached AArch64 emulation again. All Excel criteria have passed directly, including runtime association and a complete build.
