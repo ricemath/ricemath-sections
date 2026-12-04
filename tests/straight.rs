@@ -27,10 +27,12 @@ fn trapezoid<T: Float>() -> common::Report {
     common::replay_sections::<T, _>("trapezoid", |p| Trapezoid::new(p[0], p[1], p[2])?.section())
 }
 
+fn regular_polygon_from_fixture<T: Float>(p: &[T]) -> Result<ricemath_sections::Section<T>, ricemath_sections::Error> {
+    RegularPolygon::new(p[0].to_f64() as u32, p[1])?.section()
+}
+
 fn regular_polygon<T: Float>() -> common::Report {
-    common::replay_sections::<T, _>("regular_polygon", |p| {
-        RegularPolygon::new(p[0].to_f64() as u32, p[1])?.section()
-    })
+    common::replay_sections::<T, _>("regular_polygon", regular_polygon_from_fixture)
 }
 
 fn counts(report: &common::Report) -> (usize, usize) {
@@ -160,4 +162,14 @@ fn a_four_sided_polygon_matches_the_square_and_moments_are_equal() {
         let s = RegularPolygon::new(n, 1.0_f32).unwrap().section().unwrap();
         assert_eq!(s.ixx, s.iyy);
     }
+}
+
+#[test]
+fn polygon_fixture_counts_are_checked_before_integer_conversion() {
+    for sides in [3.1, f64::NAN, f64::INFINITY, 4_294_967_296.0] {
+        // Reject fixture values outside the constructor's u32 domain before casting.
+        let p = [sides, 1.0];
+        assert!(regular_polygon_from_fixture(&p).is_err());
+    }
+    assert!(regular_polygon_from_fixture(&[8.0, 0.6]).is_ok());
 }
