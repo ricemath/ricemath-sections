@@ -191,7 +191,7 @@ The native stream has eight tab-separated fields per row:
 input name. Argument and result lists contain comma-separated, 16-digit
 hexadecimal `f64::to_bits` values. An empty list, an error result, or an absent
 input name is `-`. The final line is `END 1332`. Each type has 666 rows:
-541 section rows, 110 torsion rows and 15 plastic rows. Composite rectangle
+544 section rows, 110 torsion rows and 15 plastic rows. Composite rectangle
 parts expand from six fixture parameters to the eleven ABI parameters.
 
 The named-wrapper checks use these flat argument lists for both float types:

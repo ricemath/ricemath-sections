@@ -104,7 +104,7 @@ func TestErrors(t *testing.T) {
 }
 
 func TestFixtureReader(t *testing.T) {
-	for name, rows := range map[string]int{"sections": 541, "torsion": 110, "plastic": 15} {
+	for name, rows := range map[string]int{"sections": 544, "torsion": 110, "plastic": 15} {
 		tab, err := fixture.Read("../tests/fixtures/" + name + ".tsv")
 		if err != nil {
 			t.Fatal(err)
