@@ -6,3 +6,4 @@ The new tests failed as expected because the release metadata, CI workflow and v
 The 47 prerequisite tests pass, including both filled-DOI failures; the full gate has passed prerequisites and reached Rust checks. Added owner-field and malformed-metadata edge cases.
 Rust clippy, fixture checks, specification checks and initial lint stages passed; the full gate continues with the existing language bindings.
 All 64 focused tests pass. The base comparison shows only the requested files plus this required note, 189 added lines, no citation changes and no whitespace errors; waiting for the full gate build.
+Workspace Rust tests and doctests passed, and the validation report matches; the gate is building and testing no_std mode next. No implementation issues found in final diff review.
