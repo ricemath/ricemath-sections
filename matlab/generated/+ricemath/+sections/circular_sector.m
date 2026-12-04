@@ -1,5 +1,5 @@
 function out = circular_sector(radius, half_angle)
-% CIRCULAR_SECTOR Properties of the circular sector (C library rm_sections_circular_sector).
+% CIRCULAR_SECTOR Result of the C function rm_sections_circular_sector.
 %
 %   out = ricemath.sections.circular_sector(radius, half_angle)
 %

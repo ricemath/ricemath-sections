@@ -1,5 +1,5 @@
 function out = i_shape_symmetric(depth, flange_width, flange_thickness, web_thickness)
-% I_SHAPE_SYMMETRIC Properties of the i shape symmetric (C library rm_sections_i_shape_symmetric).
+% I_SHAPE_SYMMETRIC Result of the C function rm_sections_i_shape_symmetric.
 %
 %   out = ricemath.sections.i_shape_symmetric(depth, flange_width, flange_thickness, web_thickness)
 %

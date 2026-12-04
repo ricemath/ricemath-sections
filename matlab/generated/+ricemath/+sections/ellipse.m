@@ -1,5 +1,5 @@
 function out = ellipse(width, height)
-% ELLIPSE Properties of the ellipse (C library rm_sections_ellipse).
+% ELLIPSE Result of the C function rm_sections_ellipse.
 %
 %   out = ricemath.sections.ellipse(width, height)
 %

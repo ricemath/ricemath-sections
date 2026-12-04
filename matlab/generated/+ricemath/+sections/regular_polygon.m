@@ -1,5 +1,5 @@
 function out = regular_polygon(sides, circumradius)
-% REGULAR_POLYGON Properties of the regular polygon (C library rm_sections_regular_polygon).
+% REGULAR_POLYGON Result of the C function rm_sections_regular_polygon.
 %
 %   out = ricemath.sections.regular_polygon(sides, circumradius)
 %

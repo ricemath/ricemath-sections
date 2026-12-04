@@ -1,5 +1,5 @@
 function out = principal(ixx, iyy, ixy)
-% PRINCIPAL Properties of the principal (C library rm_sections_principal).
+% PRINCIPAL Result of the C function rm_sections_principal.
 %
 %   out = ricemath.sections.principal(ixx, iyy, ixy)
 %

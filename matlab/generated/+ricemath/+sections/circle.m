@@ -1,5 +1,5 @@
 function out = circle(diameter)
-% CIRCLE Properties of the circle (C library rm_sections_circle).
+% CIRCLE Result of the C function rm_sections_circle.
 %
 %   out = ricemath.sections.circle(diameter)
 %

@@ -1,5 +1,5 @@
 function out = tee(depth, flange_width, flange_thickness, web_thickness)
-% TEE Properties of the tee (C library rm_sections_tee).
+% TEE Result of the C function rm_sections_tee.
 %
 %   out = ricemath.sections.tee(depth, flange_width, flange_thickness, web_thickness)
 %

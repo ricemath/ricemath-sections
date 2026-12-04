@@ -1,5 +1,5 @@
 function out = i_shape(depth, top_width, top_thickness, bottom_width, bottom_thickness, web_thickness)
-% I_SHAPE Properties of the i shape (C library rm_sections_i_shape).
+% I_SHAPE Result of the C function rm_sections_i_shape.
 %
 %   out = ricemath.sections.i_shape(depth, top_width, top_thickness, bottom_width, bottom_thickness, web_thickness)
 %

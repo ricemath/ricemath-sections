@@ -1,5 +1,5 @@
 function out = torsion_rectangle(width, height)
-% TORSION_RECTANGLE Properties of the torsion rectangle (C library rm_sections_torsion_rectangle).
+% TORSION_RECTANGLE Result of the C function rm_sections_torsion_rectangle.
 %
 %   out = ricemath.sections.torsion_rectangle(width, height)
 %

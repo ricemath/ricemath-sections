@@ -1,5 +1,5 @@
 function out = torsion_ellipse(width, height)
-% TORSION_ELLIPSE Properties of the torsion ellipse (C library rm_sections_torsion_ellipse).
+% TORSION_ELLIPSE Result of the C function rm_sections_torsion_ellipse.
 %
 %   out = ricemath.sections.torsion_ellipse(width, height)
 %

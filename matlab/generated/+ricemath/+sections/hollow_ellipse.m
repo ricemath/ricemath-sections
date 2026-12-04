@@ -1,5 +1,5 @@
 function out = hollow_ellipse(width, height, inner_width, inner_height)
-% HOLLOW_ELLIPSE Properties of the hollow ellipse (C library rm_sections_hollow_ellipse).
+% HOLLOW_ELLIPSE Result of the C function rm_sections_hollow_ellipse.
 %
 %   out = ricemath.sections.hollow_ellipse(width, height, inner_width, inner_height)
 %

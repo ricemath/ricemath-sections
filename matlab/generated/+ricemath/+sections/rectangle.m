@@ -1,5 +1,5 @@
 function out = rectangle(width, height)
-% RECTANGLE Properties of the rectangle (C library rm_sections_rectangle).
+% RECTANGLE Result of the C function rm_sections_rectangle.
 %
 %   out = ricemath.sections.rectangle(width, height)
 %

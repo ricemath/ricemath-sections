@@ -1,5 +1,5 @@
 function out = torsion_equilateral_triangle(side)
-% TORSION_EQUILATERAL_TRIANGLE Properties of the torsion equilateral triangle (C library rm_sections_torsion_equilateral_triangle).
+% TORSION_EQUILATERAL_TRIANGLE Result of the C function rm_sections_torsion_equilateral_triangle.
 %
 %   out = ricemath.sections.torsion_equilateral_triangle(side)
 %

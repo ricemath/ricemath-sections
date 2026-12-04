@@ -1,5 +1,5 @@
 function out = torsion_hollow_circle(diameter, thickness)
-% TORSION_HOLLOW_CIRCLE Properties of the torsion hollow circle (C library rm_sections_torsion_hollow_circle).
+% TORSION_HOLLOW_CIRCLE Result of the C function rm_sections_torsion_hollow_circle.
 %
 %   out = ricemath.sections.torsion_hollow_circle(diameter, thickness)
 %
