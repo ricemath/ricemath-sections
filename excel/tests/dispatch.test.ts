@@ -75,7 +75,7 @@ await test("Given wasm, when dispatching, then Excel preserves f64 results and e
   });
 });
 
-await test("Given Excel gate steps, when tools are absent, then skips are explicit and files stay unchanged", async (): Promise<void> => {
+await test("Given Excel gate steps, when tools are absent, then required-tool failures are explicit and files stay unchanged", async (): Promise<void> => {
   const { spawnSync } = await import("node:child_process");
   const { readdir } = await import("node:fs/promises");
   const gate = await readFile(new URL("../../tools/gate.sh", import.meta.url), "utf8");
@@ -93,16 +93,16 @@ await test("Given Excel gate steps, when tools are absent, then skips are explic
       readFile(new URL(`../${file}`, import.meta.url), "utf8"),
     ),
   );
-  const prelude =
-    'set -euo pipefail; J="-j 2"; step() { :; }; have() { echo "SKIPPED: $1 is not installed"; return 1; };\n';
-  const result = spawnSync("bash", ["-c", prelude + steps], {
-    encoding: "utf8",
-    cwd: new URL("../../", import.meta.url),
-  });
-  assert.equal(result.status, 0, result.stderr);
-  for (const name of ["tsc", "(?:typescript-)?eslint", "prettier", "node"])
-    assert.match(result.stdout, new RegExp(`SKIPPED: ${name}`));
-  assert.ok(result.stdout.trimEnd().endsWith("GATE GREEN"));
+  for (const name of ["tsc", "eslint", "prettier", "node"]) {
+    const prelude = `set -euo pipefail; command() { if [ "$1" = -v ] && [ "$2" = "${name}" ]; then return 1; fi; builtin command "$@"; };\n`;
+    const result = spawnSync("bash", ["-c", prelude + steps], {
+      encoding: "utf8",
+      cwd: new URL("../../", import.meta.url),
+    });
+    assert.equal(result.status, 1, result.stderr);
+    assert.match(result.stderr, new RegExp(`gate: ERROR: required tool ${name} is not installed`));
+    assert.doesNotMatch(result.stdout + result.stderr, /SKIPPED|GATE GREEN/);
+  }
   const after = await Promise.all(
     files.map(async (file: string): Promise<string> =>
       readFile(new URL(`../${file}`, import.meta.url), "utf8"),
@@ -110,7 +110,7 @@ await test("Given Excel gate steps, when tools are absent, then skips are explic
   );
   assert.deepEqual(after, before);
 
-  const checker = /perl -ne '([\s\S]*?)' \$\(find excel/.exec(steps)?.[1];
+  const checker = /perl -ne '([^']*)' \$\(find excel/.exec(steps)?.[1];
   assert.ok(checker);
   for (const comment of [
     "// eslint" + "-disable-next-line",
