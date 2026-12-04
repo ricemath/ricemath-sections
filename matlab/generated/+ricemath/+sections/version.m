@@ -7,5 +7,5 @@ function out = version()
 %
 % Copyright (c) 2026 Kevin J. Rice
 
-  out = ricemath_sections_call('version');
+  out = ricemath_sections_call('version', nargout);
 end

@@ -1,4 +1,4 @@
-function out = shift(ixx, iyy, ixy, area, dx, dy)
+function [out, err] = shift(ixx, iyy, ixy, area, dx, dy)
 % SHIFT Result of the C function rm_sections_shift.
 %
 %   out = ricemath.sections.shift(ixx, iyy, ixy, area, dx, dy)
@@ -13,9 +13,9 @@ function out = shift(ixx, iyy, ixy, area, dx, dy)
 % Output: struct out with the fields of the C result, each the input shape:
 %   ixx, iyy, ixy
 % Errors: ricemath:sections:<kind name>, for example ricemath:sections:invalid_input,
-% with the error detail text of the C library.
+% [out, err] returns [] and error details on a C error; err is [] on success.
 %
 % Copyright (c) 2026 Kevin J. Rice
 
-  out = ricemath_sections_call('shift', ixx, iyy, ixy, area, dx, dy);
+  [out, err] = ricemath_sections_call('shift', nargout, ixx, iyy, ixy, area, dx, dy);
 end

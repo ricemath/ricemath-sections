@@ -1,4 +1,4 @@
-function out = principal(ixx, iyy, ixy)
+function [out, err] = principal(ixx, iyy, ixy)
 % PRINCIPAL Result of the C function rm_sections_principal.
 %
 %   out = ricemath.sections.principal(ixx, iyy, ixy)
@@ -10,9 +10,9 @@ function out = principal(ixx, iyy, ixy)
 % Output: struct out with the fields of the C result, each the input shape:
 %   i1, i2, theta
 % Errors: ricemath:sections:<kind name>, for example ricemath:sections:invalid_input,
-% with the error detail text of the C library.
+% [out, err] returns [] and error details on a C error; err is [] on success.
 %
 % Copyright (c) 2026 Kevin J. Rice
 
-  out = ricemath_sections_call('principal', ixx, iyy, ixy);
+  [out, err] = ricemath_sections_call('principal', nargout, ixx, iyy, ixy);
 end
