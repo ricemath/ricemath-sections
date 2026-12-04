@@ -215,7 +215,7 @@ step "$what"
     cargo fmt --manifest-path python/pyo3/Cargo.toml --check
     cargo clippy --offline --locked $J --manifest-path python/pyo3/Cargo.toml --all-targets -- -D warnings
     cargo build --offline --locked $J --release --manifest-path python/pyo3/Cargo.toml
-    python3 -c 'import shutil; [shutil.rmtree(p, ignore_errors=True) for p in ("target/pyo3/wheels", "target/pyo3/site")]'
+    rm -rf target/pyo3/wheels target/pyo3/site
     maturin build --offline --locked --release -m python/pyo3/Cargo.toml -i python3 -o target/pyo3/wheels
     python3 -I -m zipfile -e target/pyo3/wheels/*.whl target/pyo3/site
       PYTHONPATH="$PWD/target/pyo3/site:$PWD/python" PYTHONDONTWRITEBYTECODE=1 RICEMATH_SECTIONS_LIB="$PWD/target/release/libricemath_sections_capi.so" RICEMATH_SECTIONS_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/pyo3/tests
