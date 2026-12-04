@@ -94,7 +94,7 @@ await test("Given Excel gate steps, when tools are absent, then skips are explic
     ),
   );
   const prelude =
-    'set -euo pipefail; step() { :; }; have() { echo "SKIPPED: $1 is not installed"; return 1; };\n';
+    'set -euo pipefail; J="-j 2"; step() { :; }; have() { echo "SKIPPED: $1 is not installed"; return 1; };\n';
   const result = spawnSync("bash", ["-c", prelude + steps], {
     encoding: "utf8",
     cwd: new URL("../../", import.meta.url),
