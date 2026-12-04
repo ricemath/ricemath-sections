@@ -15,3 +15,4 @@ Rerun with writable cache passed early checks and is repeating cross-platform va
 Rerun reached Go staticcheck with writable cache; repeated Rust, ARM, C, and wasm checks passed.
 Writable cache resolved Go lint: zero issues. Go race tests and benchmark checks passed; cross builds running.
 Go cross builds, 30 Python tests, and 299 Perl tests passed. MATLAB lint passed; Octave tests running before Excel/XLL.
+XLL cross build, clang-tidy and cppcheck passed. Wine stopped on read-only /run/user runtime; rerun using target/runtime, without gate changes.
