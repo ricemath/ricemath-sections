@@ -78,3 +78,42 @@ await test("Given metadata, when registering, then the map has exactly its IDs",
   const ids = [...source.matchAll(/^  ([A-Z_]+): functions\./gm)].map((m) => m[1]);
   assert.deepEqual(ids.sort(), data.functions.map((f) => f.id).sort());
 });
+
+await test(
+  "Given wasm and Office, when ready, then every function is associated after loading",
+  { skip: !process.env.RICEMATH_SECTIONS_WASM },
+  async (): Promise<void> => {
+    const bytes = readFileSync(process.env.RICEMATH_SECTIONS_WASM ?? "");
+    const previousFetch = globalThis.fetch;
+    const associated = new Map<string, unknown>();
+    let ready = Promise.resolve();
+    Object.assign(globalThis, {
+      Office: { onReady: (callback: () => Promise<void>): Promise<void> => (ready = callback()) },
+      CustomFunctions: {
+        associate: (id: string, fn: unknown): void => {
+          associated.set(id, fn);
+        },
+        Error: TypeError,
+        ErrorCode: { invalidNumber: "NUM", notAvailable: "NA", invalidValue: "VALUE" },
+      },
+    });
+    globalThis.fetch = async (input): Promise<Response> => {
+      assert.match(String(input), /\/excel\/src\/ricemath_sections_wasm\.wasm$/);
+      assert.equal(associated.size, 0);
+      return new Response(new Uint8Array(bytes));
+    };
+    try {
+      await import("../src/register.ts");
+      await ready;
+      const functions = await import("../src/functions.ts");
+      assert.equal(associated.size, 12);
+      assert.equal(associated.get("TORSION_CIRCLE"), functions.torsion_circle);
+      assert.ok(functions.torsion_circle(2) > 0);
+      assert.throws(() => functions.torsion_circle(0), TypeError);
+    } finally {
+      globalThis.fetch = previousFetch;
+      Reflect.deleteProperty(globalThis, "Office");
+      Reflect.deleteProperty(globalThis, "CustomFunctions");
+    }
+  },
+);
