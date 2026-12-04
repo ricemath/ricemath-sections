@@ -1,13 +1,13 @@
 function test_part1()
-% TEST_PART1 Tests of the MEX gateway and the generated wrappers (run: test('test_part1')).
-%
-% The expected bits come from one run of the Rust library (the C export called through
-% ctypes): rectangle(3, 2), torsion_circle(2) and principal(4, 2, 1), written as the
-% big-endian hex of each IEEE double.
-%
-% Copyright (c) 2026 Kevin J. Rice
+    % TEST_PART1 Tests of the MEX gateway and the generated wrappers (run: test('test_part1')).
+    %
+    % The expected bits come from one run of the Rust library (the C export called through
+    % ctypes): rectangle(3, 2), torsion_circle(2) and principal(4, 2, 1), written as the
+    % big-endian hex of each IEEE double.
+    %
+    % Copyright (c) 2026 Kevin J. Rice
 
-  test('test_part1');
+    test('test_part1');
 end
 
 %!function h = bits_of(x)
