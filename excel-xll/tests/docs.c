@@ -1,4 +1,5 @@
 /* Included by harness.c: check the user document against exported UDFs. */
+#include "replay.c"
 static int docs_example(HMODULE module, char lines[4][256])
 {
     const double circle[] = {4};
