@@ -1,8 +1,5 @@
 function test_pkg()
     % TEST_PKG Build the Octave package, install it under a temporary prefix and call it.
-    %
-    % Run from the repository root (run_tests does). Nothing is written into the tree.
-    %
     % Copyright (c) 2026 Kevin J. Rice
 
     test('test_pkg');

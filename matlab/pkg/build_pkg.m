@@ -1,11 +1,5 @@
 function tarball = build_pkg(out_dir, mex_file)
     % BUILD_PKG Build the Octave package ricemath-sections-<version>.tar.gz under out_dir.
-    %
-    %   tarball = build_pkg(out_dir, mex_file)
-    %
-    % The staging folder and the tarball are written under out_dir only. The MEX file is built
-    % first (see docs/matlab.md). Run it from the repository root.
-    %
     % Copyright (c) 2026 Kevin J. Rice
 
     root = pwd();
