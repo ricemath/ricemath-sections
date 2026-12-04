@@ -106,8 +106,8 @@ def wrapper(name, inputs, kind, fields):
     title = name.replace("_", " ")
     out = ["function out = " + name + "(" + args + ")",
            f"% {name.upper()} Properties of the {title} (C library rm_sections_{name}).",
-           "%", f"%   out = ricemath.sections.{name}({args})", "%", "% Inputs (real arrays;"
-           " scalars broadcast, the shape of the array input is kept; single gives single):"]
+           "%", f"%   out = ricemath.sections.{name}({args})", "%",
+           "% Inputs (real arrays; scalars broadcast, the array shape is kept; single gives single):"]
     out += [f"%   {a}  {unit_of(a)}" for _, a in inputs]
     if kind == "scalar":
         out.append("% Output: out, the result, same shape as the inputs.")
