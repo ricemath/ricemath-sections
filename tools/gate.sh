@@ -89,7 +89,7 @@ else
   for f in $C_FILES; do gcc -std=c99 $W -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer $C_INC -c "$f" -o /dev/null; done
   for h in $C_HEADERS; do echo "#include \"$h\"" | gcc -std=c11 $W -fsyntax-only -I . -x c -; echo "#include \"$h\"" | g++ -std=c++11 $W -fsyntax-only -I . -x c++ -; done
   if [ -f capi/tests/smoke.c ]; then gcc -std=c99 -g -fsanitize=address,undefined -fno-sanitize-recover=all $C_INC capi/tests/smoke.c target/release/lib*_capi.a -ldl -lpthread -lm -o target/release/lint-asan; target/release/lint-asan > /dev/null; fi
-  if have clang-tidy; then clang-tidy --config-file=tools/lint/clang-tidy.yaml --quiet $C_FILES -- -std=c99 $C_INC; fi
+  clang-tidy --config-file=tools/lint/clang-tidy.yaml --quiet $C_FILES -- -std=c99 $C_INC
   cppcheck --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c99 --quiet $C_INC $C_FILES
 fi
 step "JavaScript lint v1"
@@ -190,7 +190,7 @@ step "$what"
 what="Go: staticcheck and golangci-lint"
 step "$what"
   (cd go && staticcheck ./...)
-  if have golangci-lint; then (cd go && golangci-lint run ./...); fi
+  (cd go && golangci-lint run ./...)
 what="Go: tests with the race detector, benchmarks once"
 step "$what"
     (cd go && CGO_ENABLED=1 go test -race -count=1 ./... && CGO_ENABLED=1 go test -run '^$' -bench . -benchtime 1x ./...)
@@ -234,7 +234,7 @@ for f in $(find perl -type f -name '*.pm' | sort); do
 done
 
 step "Perl: perlcritic severity 3 with perl/.perlcriticrc"
-# Enforce documented exceptions even when perlcritic is not installed.
+# Enforce documented exceptions.
 perl -ne '
   if (/\#\#\s*no\s+critic\b/ &&
       !/\#\# no critic \([A-Za-z]\w*(?:::\w+)*\) -- \S/) {
@@ -270,7 +270,7 @@ step "MATLAB: MEX gateway C lint"
   OCT_INC=$(mkoctfile -p OCTINCLUDEDIR)
   M_INC="-Icapi/include -Imatlab/src -Imatlab/generated -isystem $OCT_INC"
   gcc -std=c99 -Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer $M_INC -c matlab/src/mex_core.c -o /dev/null
-  if have clang-tidy; then clang-tidy --config-file=tools/lint/clang-tidy.yaml --quiet matlab/src/mex_core.c -- -std=c99 $M_INC; fi
+  clang-tidy --config-file=tools/lint/clang-tidy.yaml --quiet matlab/src/mex_core.c -- -std=c99 $M_INC
   cppcheck --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c99 --quiet -Icapi/include -Imatlab/src -Imatlab/generated matlab/src/mex_core.c
 
 step "MATLAB: mkoctfile --mex build and Octave tests"
@@ -292,7 +292,7 @@ step "Excel: tsc --strict --noEmit"
       --types node --typeRoots "$JS_TOOLS/node_modules/@types" excel/tests/*.test.ts
 
 step "Excel: eslint (typescript-eslint strict) and prettier --check"
-# Require a named rule and a reason even when eslint is not installed.
+# Require a named rule and a reason for each lint exception.
 perl -ne '
   if (/eslint-disable/ &&
       !m{// eslint-disable-next-line [@\w/-]+(?:,\s*[@\w/-]+)* -- \S}) {
@@ -331,7 +331,7 @@ step "XLL: cross build with -Werror"
 step "XLL: clang-tidy and cppcheck"
   XLL_INC=$($XLL_CC -print-sysroot)/include
   if [ ! -f "$XLL_INC/windows.h" ]; then XLL_INC=/usr/x86_64-w64-mingw32/include; fi
-  if have clang-tidy; then clang-tidy --config-file=excel-xll/.clang-tidy --quiet excel-xll/src/xll.c excel-xll/tests/harness.c -- --target=x86_64-w64-mingw32 -std=c11 -Icapi/include -Iexcel-xll/src -isystem "$XLL_INC"; fi
+  clang-tidy --config-file=excel-xll/.clang-tidy --quiet excel-xll/src/xll.c excel-xll/tests/harness.c -- --target=x86_64-w64-mingw32 -std=c11 -Icapi/include -Iexcel-xll/src -isystem "$XLL_INC"
   cppcheck --platform=win64 --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c11 --quiet -Icapi/include -Iexcel-xll/src excel-xll/src/xll.c excel-xll/tests/harness.c
 step "XLL: UDF harness under wine"
     cargo run --offline --locked $J --quiet -p ricemath-sections-wasm --example fixture_results > target/xll/fixture_results.tsv
