@@ -1,4 +1,8 @@
-#include <windows.h>
+#include <windows.h> // NOLINT(misc-include-cleaner): Windows API umbrella establishes required platform types.
+#include <minwindef.h>
+#include <libloaderapi.h>
+#include <stddef.h>
+#include <stdint.h>
 #include "xll_abi.h"
 #include "ricemath_sections.h"
 
@@ -62,7 +66,8 @@ __declspec(dllexport) int WINAPI xlAutoOpen(void)
     for (size_t row = 0; ok != 0 && row < sizeof entries / sizeof entries[0]; ++row) {
         const char *texts[] = {entries[row].symbol, entries[row].type, entries[row].name,
                               entries[row].args, "", "ricemath sections", "", "", entries[row].help};
-        XLOPER12 values[11] = {0}, registered = {0};
+        XLOPER12 values[11] = {0};
+        XLOPER12 registered = {0};
         XLOPER12 *args[11];
         XCHAR strings[9][256];
         values[0] = module;
@@ -79,7 +84,8 @@ __declspec(dllexport) int WINAPI xlAutoOpen(void)
 __declspec(dllexport) int WINAPI xlAutoClose(void) { return 1; }
 __declspec(dllexport) XLOPER12 *WINAPI xlAddInManagerInfo12(XLOPER12 *action)
 {
-    XLOPER12 converted = {0}, type = {.val.w = xltypeInt, .xltype = xltypeInt};
+    XLOPER12 converted = {0};
+    XLOPER12 type = {.val.w = xltypeInt, .xltype = xltypeInt};
     XLOPER12 *args[] = {action, &type};
     if (action == NULL || callback == NULL || callback(xlCoerce, 2, args, &converted) != xlretSuccess) { return scalar(RM_SECTIONS_UNKNOWN_ERROR, 0.0); }
     const int is_one = (converted.xltype == xltypeInt && converted.val.w == 1) || (converted.xltype == xltypeNum && converted.val.num == 1.0);
