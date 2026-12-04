@@ -10,3 +10,4 @@ Gate passed wasm build and 1338 equal-bit fixture replays, then hit a sandbox-on
 All 21 Excel checks pass over the built wasm, including every documentation criterion. Retained Node failure does not reproduce at the declared head; only full gate confirmation remains.
 Gate rerun again passes native and cross-platform checks with writable cache environment. Excel tests already pass without source changes; preserving the existing implementation.
 Writable cache environment resolved staticcheck; Go lint reports zero issues. Gate continues through language checks, with all 21 Excel tests already green.
+Go tests, benchmarks, cross builds, and Python checks pass. Gate now checks Perl and remaining bindings; no product files have required changes.
