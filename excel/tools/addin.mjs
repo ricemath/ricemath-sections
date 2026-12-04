@@ -70,13 +70,19 @@ function functionsJson(check) {
 }
 // Parse the manifest's XML subset; reject declarations, entities and malformed markup.
 function xml(source) {
+  if (/[\u0000-\u0008\u000b\u000c\u000e-\u001f\ufffe\uffff]/.test(source))
+    fail("Invalid XML character");
   const stack = [];
   const nodes = [];
   let roots = 0;
   const tokens = source.match(/<!--[\s\S]*?-->|<\?[\s\S]*?\?>|<[^>]*>|[^<]+/g) ?? [];
   if (tokens.join("") !== source) fail("Malformed XML");
   for (const token of tokens) {
-    if (token.startsWith("<!--") || token.startsWith("<?xml ")) continue;
+    if (token.startsWith("<!--")) {
+      if (token.slice(4, -3).includes("--") || token.endsWith("--->")) fail("Invalid XML comment");
+      continue;
+    }
+    if (token.startsWith("<?xml ")) continue;
     if (!token.startsWith("<")) {
       if (
         (!stack.length && token.trim()) ||
