@@ -15,3 +15,4 @@ The architecture-emulation tests are still running without reported failures; wa
 The aarch64 scalar-comparison tests report that they exceed sixty seconds under emulation. These are existing gate tests; the new Excel regression tests remain under three seconds.
 All aarch64 tests passed. The C smoke test passed 1592 checks, and WASM replay matched all 1338 fixture rows bit for bit. The gate is now checking language bindings.
 The gate stopped at Go staticcheck because its default cache is read-only. Retrying the unchanged gate with XDG_CACHE_HOME in /tmp; this is an environment correction, with no repository configuration change.
+Running all Excel tests against the newly built wasm binary and rebuilding the add-in with that binary. The unchanged full gate is rerunning with a writable temporary cache.
