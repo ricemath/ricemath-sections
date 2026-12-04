@@ -10,3 +10,4 @@ The no_std test suite, rustdoc build, and microcontroller build passed. SIMD che
 SIMD host tests and ARM cross checks passed; the gate is running ARM tests under QEMU. The strict XLL syntax check remains the focused regression proof while the full gate continues.
 ARM tests passed under QEMU, C smoke tests passed 1592 checks, and WebAssembly replay passed 1338 rows. The gate has reached Go and remaining binding checks.
 The gate stopped at Staticcheck because its default cache is on a read-only filesystem. Rerunning unchanged gate with XDG_CACHE_HOME under target so the tool can write its cache within the checkout.
+The gate retry uses a writable tool cache; waiting for its results. The source fix remains unchanged and the focused MinGW check already passes.
