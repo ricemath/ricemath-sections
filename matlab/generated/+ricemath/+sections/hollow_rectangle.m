@@ -3,7 +3,7 @@ function out = hollow_rectangle(width, height, thickness)
 %
 %   out = ricemath.sections.hollow_rectangle(width, height, thickness)
 %
-% Inputs (real arrays; scalars broadcast, the shape of the array input is kept; single gives single):
+% Inputs (real arrays; scalars broadcast, the array shape is kept; single gives single):
 %   width  length
 %   height  length
 %   thickness  length

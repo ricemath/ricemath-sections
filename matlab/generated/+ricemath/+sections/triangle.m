@@ -3,7 +3,7 @@ function out = triangle(base, height, apex_offset)
 %
 %   out = ricemath.sections.triangle(base, height, apex_offset)
 %
-% Inputs (real arrays; scalars broadcast, the shape of the array input is kept; single gives single):
+% Inputs (real arrays; scalars broadcast, the array shape is kept; single gives single):
 %   base  length
 %   height  length
 %   apex_offset  length

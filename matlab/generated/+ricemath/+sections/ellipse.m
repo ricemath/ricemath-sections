@@ -3,7 +3,7 @@ function out = ellipse(width, height)
 %
 %   out = ricemath.sections.ellipse(width, height)
 %
-% Inputs (real arrays; scalars broadcast, the shape of the array input is kept; single gives single):
+% Inputs (real arrays; scalars broadcast, the array shape is kept; single gives single):
 %   width  length
 %   height  length
 % Output: struct out with the fields of the C result, each the input shape:

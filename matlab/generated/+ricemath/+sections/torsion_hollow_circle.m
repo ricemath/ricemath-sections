@@ -3,7 +3,7 @@ function out = torsion_hollow_circle(diameter, thickness)
 %
 %   out = ricemath.sections.torsion_hollow_circle(diameter, thickness)
 %
-% Inputs (real arrays; scalars broadcast, the shape of the array input is kept; single gives single):
+% Inputs (real arrays; scalars broadcast, the array shape is kept; single gives single):
 %   diameter  length
 %   thickness  length
 % Output: out, the result, same shape as the inputs.

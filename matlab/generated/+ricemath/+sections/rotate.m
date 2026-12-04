@@ -3,7 +3,7 @@ function out = rotate(ixx, iyy, ixy, angle)
 %
 %   out = ricemath.sections.rotate(ixx, iyy, ixy, angle)
 %
-% Inputs (real arrays; scalars broadcast, the shape of the array input is kept; single gives single):
+% Inputs (real arrays; scalars broadcast, the array shape is kept; single gives single):
 %   ixx  length^4
 %   iyy  length^4
 %   ixy  length^4

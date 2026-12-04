@@ -3,7 +3,7 @@ function out = torsion_equilateral_triangle(side)
 %
 %   out = ricemath.sections.torsion_equilateral_triangle(side)
 %
-% Inputs (real arrays; scalars broadcast, the shape of the array input is kept; single gives single):
+% Inputs (real arrays; scalars broadcast, the array shape is kept; single gives single):
 %   side  length
 % Output: out, the result, same shape as the inputs.
 % Errors: ricemath:sections:<kind name>, for example ricemath:sections:invalid_input,

@@ -3,7 +3,7 @@ function out = shift(ixx, iyy, ixy, area, dx, dy)
 %
 %   out = ricemath.sections.shift(ixx, iyy, ixy, area, dx, dy)
 %
-% Inputs (real arrays; scalars broadcast, the shape of the array input is kept; single gives single):
+% Inputs (real arrays; scalars broadcast, the array shape is kept; single gives single):
 %   ixx  length^4
 %   iyy  length^4
 %   ixy  length^4

@@ -3,7 +3,7 @@ function out = trapezoid(bottom_width, top_width, height)
 %
 %   out = ricemath.sections.trapezoid(bottom_width, top_width, height)
 %
-% Inputs (real arrays; scalars broadcast, the shape of the array input is kept; single gives single):
+% Inputs (real arrays; scalars broadcast, the array shape is kept; single gives single):
 %   bottom_width  length
 %   top_width  length
 %   height  length
