@@ -34,7 +34,7 @@ static int docs_line(FILE *file, char *line, size_t capacity)
     line[strcspn(line, "\r\n")] = '\0';
     return 1;
 }
-static int docs_compare(FILE *file, char lines[4][256], size_t *line_number)
+static int docs_compare(FILE *file, const char *const lines[4], size_t *line_number)
 {
     char line[1024] = "";
     for (size_t i = 0; i < 6; ++i) {
@@ -61,6 +61,7 @@ static unsigned check_docs(HMODULE module)
     unsigned found[sizeof ids / sizeof ids[0]] = {0};
     char lines[4][256] = {{0}};
     if (docs_example(module, lines) == 0) { (void)puts("XLL document example: invalid exported result"); return 1; }
+    const char *const expected_lines[] = {lines[0], lines[1], lines[2], lines[3]};
     FILE *file = fopen("docs/excel-xll.md", "r");
     if (file == NULL) { (void)puts("XLL document missing: docs/excel-xll.md"); return 1; }
     char line[1024];
@@ -74,7 +75,7 @@ static unsigned check_docs(HMODULE module)
         }
         if (strcmp(line, "<!-- expected output of the XLL harness example -->") == 0) {
             ++markers;
-            if (docs_compare(file, lines, &line_number) == 0) { errors = 1; break; }
+            if (docs_compare(file, expected_lines, &line_number) == 0) { errors = 1; break; }
         }
     }
     if (ferror(file) != 0) { errors = 1; }
