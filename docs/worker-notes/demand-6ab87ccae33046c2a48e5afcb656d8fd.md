@@ -5,3 +5,4 @@ Preserve existing functions, wrapper, fixtures and gate; no dependencies or Git 
 The four new tests fail on the base as expected (missing metadata, tool and registration). Implementing the dependency-free generator and validator next.
 Focused metadata and manifest tests pass in 0.55 seconds; strict TypeScript passes. Fixing one lint error and adding a real-wasm registration check before the full gate.
 Starting the declared gate with installed JavaScript tools on PATH; build and real-wasm registration are included.
+Manifest validation and build failure cases pass; corrected strict lint issues in the Office mock. The gate has passed shared lint checks and is running Rust tests.
