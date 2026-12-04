@@ -14,9 +14,5 @@ function [out, err] = torsion_thin_wall_open_approx(segments)
 %
 % Copyright (c) 2026 Kevin J. Rice
 
-  if nargout < 2
-    out = ricemath_sections_call('torsion_thin_wall_open_approx', segments);
-  else
-    [out, err] = ricemath_sections_call('torsion_thin_wall_open_approx', segments);
-  end
+  [out, err] = ricemath_sections_call('torsion_thin_wall_open_approx', nargout, segments);
 end

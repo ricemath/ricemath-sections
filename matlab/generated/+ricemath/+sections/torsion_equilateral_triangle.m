@@ -11,9 +11,5 @@ function [out, err] = torsion_equilateral_triangle(side)
 %
 % Copyright (c) 2026 Kevin J. Rice
 
-  if nargout < 2
-    out = ricemath_sections_call('torsion_equilateral_triangle', side);
-  else
-    [out, err] = ricemath_sections_call('torsion_equilateral_triangle', side);
-  end
+  [out, err] = ricemath_sections_call('torsion_equilateral_triangle', nargout, side);
 end

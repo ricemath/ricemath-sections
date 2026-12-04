@@ -14,9 +14,5 @@ function [out, err] = hollow_rectangle(width, height, thickness)
 %
 % Copyright (c) 2026 Kevin J. Rice
 
-  if nargout < 2
-    out = ricemath_sections_call('hollow_rectangle', width, height, thickness);
-  else
-    [out, err] = ricemath_sections_call('hollow_rectangle', width, height, thickness);
-  end
+  [out, err] = ricemath_sections_call('hollow_rectangle', nargout, width, height, thickness);
 end

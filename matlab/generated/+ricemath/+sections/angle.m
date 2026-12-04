@@ -14,9 +14,5 @@ function [out, err] = angle(leg_x, leg_y, thickness)
 %
 % Copyright (c) 2026 Kevin J. Rice
 
-  if nargout < 2
-    out = ricemath_sections_call('angle', leg_x, leg_y, thickness);
-  else
-    [out, err] = ricemath_sections_call('angle', leg_x, leg_y, thickness);
-  end
+  [out, err] = ricemath_sections_call('angle', nargout, leg_x, leg_y, thickness);
 end

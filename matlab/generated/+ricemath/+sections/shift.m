@@ -17,9 +17,5 @@ function [out, err] = shift(ixx, iyy, ixy, area, dx, dy)
 %
 % Copyright (c) 2026 Kevin J. Rice
 
-  if nargout < 2
-    out = ricemath_sections_call('shift', ixx, iyy, ixy, area, dx, dy);
-  else
-    [out, err] = ricemath_sections_call('shift', ixx, iyy, ixy, area, dx, dy);
-  end
+  [out, err] = ricemath_sections_call('shift', nargout, ixx, iyy, ixy, area, dx, dy);
 end

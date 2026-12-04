@@ -15,9 +15,5 @@ function [out, err] = polygon(xy)
 %
 % Copyright (c) 2026 Kevin J. Rice
 
-  if nargout < 2
-    out = ricemath_sections_call('polygon', xy);
-  else
-    [out, err] = ricemath_sections_call('polygon', xy);
-  end
+  [out, err] = ricemath_sections_call('polygon', nargout, xy);
 end

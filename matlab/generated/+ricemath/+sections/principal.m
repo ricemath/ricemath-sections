@@ -14,9 +14,5 @@ function [out, err] = principal(ixx, iyy, ixy)
 %
 % Copyright (c) 2026 Kevin J. Rice
 
-  if nargout < 2
-    out = ricemath_sections_call('principal', ixx, iyy, ixy);
-  else
-    [out, err] = ricemath_sections_call('principal', ixx, iyy, ixy);
-  end
+  [out, err] = ricemath_sections_call('principal', nargout, ixx, iyy, ixy);
 end

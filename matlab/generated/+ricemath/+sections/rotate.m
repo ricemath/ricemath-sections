@@ -15,9 +15,5 @@ function [out, err] = rotate(ixx, iyy, ixy, angle)
 %
 % Copyright (c) 2026 Kevin J. Rice
 
-  if nargout < 2
-    out = ricemath_sections_call('rotate', ixx, iyy, ixy, angle);
-  else
-    [out, err] = ricemath_sections_call('rotate', ixx, iyy, ixy, angle);
-  end
+  [out, err] = ricemath_sections_call('rotate', nargout, ixx, iyy, ixy, angle);
 end
