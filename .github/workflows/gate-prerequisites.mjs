@@ -1,0 +1,85 @@
+import assert from 'node:assert/strict';
+import { mkdtempSync, mkdirSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
+import { spawnSync } from 'node:child_process';
+import { test } from 'node:test';
+
+const gate = readFileSync(new URL('../../tools/gate.sh', import.meta.url), 'utf8');
+const tools = `aarch64-linux-gnu-gcc c++ cargo cc clang-tidy cppcheck g++ gcc go
+  gofumpt goimports golangci-lint maturin mh_lint mh_metric mh_style mkoctfile
+  node octave perl perlcritic perltidy prove python3 qemu-aarch64 ruff rustup
+  staticcheck tsc wine x86_64-w64-mingw32-gcc`.split(/\s+/);
+const targets = ['aarch64-unknown-linux-gnu', 'thumbv7em-none-eabihf',
+  'wasm32-unknown-unknown', 'x86_64-pc-windows-gnu'];
+
+function runGate(t, { missingTool, missingTarget, brokenRustup = false } = {}) {
+  const root = mkdtempSync(join(tmpdir(), 'sections-gate-'));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const bin = join(root, 'bin');
+  mkdirSync(bin);
+  mkdirSync(join(root, 'tools'));
+  writeFileSync(join(root, 'tools/gate.sh'), gate);
+  // dirname is needed before the prerequisite block, without exposing the host PATH.
+  writeFileSync(join(bin, 'dirname'), '#!/bin/bash\nprintf "%s\\n" "${1%/*}"\n', { mode: 0o755 });
+  for (const tool of tools.filter((name) => name !== missingTool)) {
+    const body = tool === 'cargo' ? 'echo "unexpected cargo invocation" >&2; exit 73'
+      : tool === 'rustup' ? brokenRustup ? 'exit 9'
+        : `printf '%s\\n' ${targets.filter((name) => name !== missingTarget).join(' ')}`
+        : 'exit 0';
+    writeFileSync(join(bin, tool), `#!/bin/bash\n${body}\n`, { mode: 0o755 });
+  }
+  return spawnSync('/bin/bash', [join(root, 'tools/gate.sh')], {
+    encoding: 'utf8', timeout: 2000,
+    env: { HOME: root, PATH: bin, RICEMATH_JS_TOOLS: join(root, 'js-tools') },
+  });
+}
+
+function failedBeforeBuild(result, message) {
+  assert.equal(result.error, undefined);
+  assert.equal(result.status, 1, result.stdout + result.stderr);
+  assert.ok(result.stderr.includes(`gate: ERROR: ${message}`), result.stderr);
+  assert.doesNotMatch(result.stdout + result.stderr, /SKIPPED|GATE GREEN|unexpected cargo invocation/);
+}
+
+for (const tool of tools) {
+  test(`Given missing ${tool}, when the gate starts, then it fails before cargo`, (t) => {
+    failedBeforeBuild(runGate(t, { missingTool: tool }), `required tool ${tool} is not installed`);
+  });
+}
+for (const target of targets) {
+  test(`Given missing ${target}, when the gate starts, then it fails before cargo`, (t) => {
+    failedBeforeBuild(runGate(t, { missingTarget: target }),
+      `required Rust target ${target} is not installed (rustup target add ${target})`);
+  });
+}
+test('Given failing rustup, when the gate starts, then it reports the listing failure', (t) => {
+  failedBeforeBuild(runGate(t, { brokenRustup: true }), 'cannot list installed Rust targets');
+});
+
+function checkPins(t, workflow) {
+  const root = mkdtempSync(join(tmpdir(), 'sections-pins-'));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  if (workflow !== undefined) {
+    mkdirSync(join(root, '.github/workflows'), { recursive: true });
+    writeFileSync(join(root, '.github/workflows/test.yml'), workflow);
+  }
+  const marker = 'step "workflow actions are pinned by full commit hash"';
+  const start = gate.indexOf(marker);
+  assert.notEqual(start, -1, 'gate must validate workflow action pins');
+  const end = gate.indexOf('\nstep ', start + marker.length);
+  assert.notEqual(end, -1);
+  return spawnSync('/bin/bash', ['-c', `set -euo pipefail\nstep() { :; }\n${gate.slice(start, end)}`], {
+    cwd: root, encoding: 'utf8', timeout: 2000,
+    env: { ...process.env, PATH: process.env.PATH },
+  });
+}
+test('Given an unpinned action, when pins are checked, then the check fails', (t) => {
+  assert.notEqual(checkPins(t, '- uses: actions/checkout@v4\n').status, 0);
+});
+test('Given a full action pin and tag, when pins are checked, then the check passes', (t) => {
+  assert.equal(checkPins(t, '- uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2\n').status, 0);
+});
+test('Given no workflow folder, when pins are checked, then the check passes', (t) => {
+  assert.equal(checkPins(t).status, 0);
+});
