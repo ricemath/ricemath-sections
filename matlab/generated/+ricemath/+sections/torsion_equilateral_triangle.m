@@ -1,0 +1,15 @@
+function out = torsion_equilateral_triangle(side)
+% TORSION_EQUILATERAL_TRIANGLE Result of the C function rm_sections_torsion_equilateral_triangle.
+%
+%   out = ricemath.sections.torsion_equilateral_triangle(side)
+%
+% Inputs (real arrays; scalars broadcast, the array shape is kept; single gives single):
+%   side  length
+% Output: out, the result, same shape as the inputs.
+% Errors: ricemath:sections:<kind name>, for example ricemath:sections:invalid_input,
+% with the error detail text of the C library.
+%
+% Copyright (c) 2026 Kevin J. Rice
+
+  out = ricemath_sections_call('torsion_equilateral_triangle', side);
+end
