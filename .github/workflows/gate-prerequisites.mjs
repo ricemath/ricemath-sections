@@ -83,3 +83,23 @@ test('Given a full action pin and tag, when pins are checked, then the check pas
 test('Given no workflow folder, when pins are checked, then the check passes', (t) => {
   assert.equal(checkPins(t).status, 0);
 });
+test('Given the release workflow, when pins are checked, then every action is pinned', (t) => {
+  const workflow = readFileSync(new URL('./release-ci.yml', import.meta.url), 'utf8');
+  assert.equal(checkPins(t, workflow).status, 0);
+  assert.match(workflow, /run: bash \.github\/workflows\/gate-setup\.sh/);
+  assert.match(workflow, /run: node --test \.github\/workflows\/gate-prerequisites\.mjs/);
+  assert.match(workflow, /run: nice -n 10 tools\/gate\.sh/);
+  assert.doesNotMatch(workflow, /gate\.log|tee |tail -n/);
+});
+for (const action of ['actions/checkout@1234 # v4',
+  'actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683']) {
+  test(`Given invalid pin ${action}, when checked, then it fails`, (t) => {
+    assert.notEqual(checkPins(t, `uses: ${action}\n`).status, 0);
+  });
+}
+test('Given mandatory gate steps, when inspected, then only repository file guards may skip', () => {
+  assert.doesNotMatch(gate, /\bhave(?:_go|_xll)?\b|CGO_ENABLED=0 go test/);
+  for (const line of gate.split('\n').filter((line) => line.includes('SKIPPED:'))) {
+    assert.match(line, /SKIPPED: (?:no C files|excel\/(?:tools\/addin\.mjs|manifest\.xml) is not present)/);
+  }
+});
