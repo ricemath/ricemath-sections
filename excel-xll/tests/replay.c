@@ -29,7 +29,7 @@ static int decode(char *text, double *values, size_t *count)
     *count = 0;
     if (strcmp(text, "-") == 0) { return 1; }
     char *context = NULL;
-    for (char *part = strtok_s(text, ",", &context); part != NULL; part = strtok_s(NULL, ",", &context)) {
+    for (const char *part = strtok_s(text, ",", &context); part != NULL; part = strtok_s(NULL, ",", &context)) {
         if (*count == 512 || strlen(part) != 16 || strspn(part, "0123456789abcdef") != 16) { return 0; }
         const uint64_t bits = strtoull(part, NULL, 16);
         (void)memcpy(&values[*count], &bits, sizeof bits); ++*count;
