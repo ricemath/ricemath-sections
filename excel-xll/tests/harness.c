@@ -8,6 +8,7 @@
 #include <stringapiset.h>
 #include <winnls.h>
 #include <stdio.h>
+#include <math.h>
 #include <string.h>
 #include "xll_abi.h"
 #include "ricemath_sections.h"
@@ -64,7 +65,7 @@ typedef int (WINAPI *Lifecycle)(void);
 typedef XLOPER12 *(WINAPI *Unary)(double);
 typedef XLOPER12 *(WINAPI *Binary)(double, double);
 typedef XLOPER12 *(WINAPI *Info)(XLOPER12 *);
-#include "replay.c"
+#include "replay.c" // NOLINT(bugprone-suspicious-include): The fixed gate compiles only this translation unit.
 static void check_udf(HMODULE module, size_t i)
 {
     check(seen[i] == 1);
@@ -95,7 +96,8 @@ static void check_added(HMODULE module)
     const double vertices[] = {0, 0, 4, 0, 4, 6, 0, 6};
     const double moments[] = {72, 32, 4, 24, 2, 3};
     double expected[24] = {0};
-    rm_sections_moments shifted = {0}, rotated = {0};
+    rm_sections_moments shifted = {0};
+    rm_sections_moments rotated = {0};
     struct rm_sections_principal principal = {0};
     rm_sections_plastic plastic = {0};
     rm_sections_section polygon = {0};
@@ -124,7 +126,8 @@ static void check_added(HMODULE module)
     check(matches(invoke(module, 11, vertices, 8), 0, expected, 24));
     const double invalid[] = {-1, -1, NAN, -1, NAN, NAN};
     for (size_t i = 4; i < 12; ++i) {
-        size_t count = i == 4 ? 2u : (i == 5 ? 5u : (i == 7 ? 6u : (i == 8 ? 4u : (i == 9 ? 3u : 2u))));
+        const size_t counts[] = {2, 5, 2, 6, 4, 3, 2, 2};
+        const size_t count = counts[i - 4];
         check(matches(invoke(module, i, invalid, count), 1, expected, 0));
     }
     FARPROC proc = GetProcAddress(module, "xll_polygon");
@@ -156,8 +159,12 @@ int main(int argc, char **argv)
     fail_name = 1; check(open_xll() == 0); fail_name = 0;
     fail_registration = 1; check(open_xll() == 0); fail_registration = 0;
     check(open_xll() == 1); check(frees == 2);
-    for (size_t i = 0; i < sizeof symbols / sizeof symbols[0]; ++i) { if (i < 4) { check_udf(module, i); }
-        else { check(seen[i] == 1); if (seen[i] != 1 || GetProcAddress(module, symbols[i]) == NULL) { (void)printf("Missing C export UDF row: rm_sections_%s\n", symbols[i] + 4); check(0); } } }
+    for (size_t i = 0; i < sizeof symbols / sizeof symbols[0]; ++i) {
+        if (seen[i] != 1 || GetProcAddress(module, symbols[i]) == NULL) {
+            (void)printf("Missing C export UDF row: rm_sections_%s\n", symbols[i] + 4); check(0);
+        }
+        if (i < 4) { check_udf(module, i); }
+    }
     check_added(module);
     failures += replay(module, argv[2]);
     XLOPER12 action = {.val.num = 1.0, .xltype = xltypeNum};
