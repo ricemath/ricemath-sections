@@ -1,6 +1,8 @@
 /* Windows host for registration and bit-for-bit scalar UDF checks. */
 #include <minwindef.h>
 #include <libloaderapi.h>
+/* MinGW's size_t provider varies with the clang include-cleaner version. */
+#include <corecrt.h> // IWYU pragma: keep
 #include <stddef.h>
 #include <stdint.h>
 #include <wchar.h>
@@ -8,18 +10,19 @@
 #include <stringapiset.h>
 #include <winnls.h>
 #include <stdio.h>
+#include <math.h>
 #include <string.h>
 #include "xll_abi.h"
 #include "ricemath_sections.h"
 
-static unsigned seen[4];
+static unsigned seen[12];
 static unsigned failures;
 static unsigned frees;
 static int fail_registration;
 static int fail_name;
-static const char *const names[] = {"TORSION_CIRCLE", "TORSION_HOLLOW_CIRCLE", "TORSION_ELLIPSE", "TORSION_EQUILATERAL_TRIANGLE"};
-static const char *const types[] = {"QB$", "QBB$", "QBB$", "QB$"};
-static const char *const symbols[] = {"xll_torsion_circle", "xll_torsion_hollow_circle", "xll_torsion_ellipse", "xll_torsion_equilateral_triangle"};
+static const char *const names[] = {"TORSION_CIRCLE", "TORSION_HOLLOW_CIRCLE", "TORSION_ELLIPSE", "TORSION_EQUILATERAL_TRIANGLE", "TORSION_RECTANGLE", "TORSION_THIN_WALL_CLOSED", "TORSION_THIN_WALL_OPEN_APPROX", "SHIFT", "ROTATE", "PRINCIPAL", "POLYGON_PLASTIC", "POLYGON"};
+static const char *const types[] = {"QB$", "QBB$", "QBB$", "QB$", "QBB$", "QBQ$", "QQ$", "QQBBB$", "QQB$", "QQ$", "QQ$", "QQ$"};
+static const char *const symbols[] = {"xll_torsion_circle", "xll_torsion_hollow_circle", "xll_torsion_ellipse", "xll_torsion_equilateral_triangle", "xll_torsion_rectangle", "xll_torsion_thin_wall_closed", "xll_torsion_thin_wall_open_approx", "xll_shift", "xll_rotate", "xll_principal", "xll_polygon_plastic", "xll_polygon"};
 static void check(int ok)
 {
     if (ok == 0) { ++failures; }
@@ -48,7 +51,7 @@ __declspec(dllexport) int WINAPI MdCallBack12(int function, int count, XLOPER12 
     if (function != xlfRegister || count != 10 || args == NULL || result == NULL) { return 32; }
     if (fail_registration != 0) { return 32; }
     int matched = 0;
-    for (size_t i = 0; i < 4; ++i) {
+    for (size_t i = 0; i < sizeof symbols / sizeof symbols[0]; ++i) {
         char name[80];
         (void)snprintf(name, sizeof name, "SECTIONS.%s", names[i]);
         if (equal(args[3], name) == 0) { continue; }
@@ -64,6 +67,7 @@ typedef int (WINAPI *Lifecycle)(void);
 typedef XLOPER12 *(WINAPI *Unary)(double);
 typedef XLOPER12 *(WINAPI *Binary)(double, double);
 typedef XLOPER12 *(WINAPI *Info)(XLOPER12 *);
+#include "replay.c" // NOLINT(bugprone-suspicious-include): The fixed gate compiles only this translation unit.
 static void check_udf(HMODULE module, size_t i)
 {
     check(seen[i] == 1);
@@ -88,9 +92,78 @@ static void check_udf(HMODULE module, size_t i)
     else { value = ((Binary)(void (*)(void))proc)(4.0, -1.0); }
     check(value != NULL && value->xltype == xltypeErr && value->val.err == xlerrNum);
 }
+static void check_added(HMODULE module)
+{
+    const double pairs[] = {4, 0.2, 3, 0.2};
+    const double vertices[] = {0, 0, 4, 0, 4, 6, 0, 6};
+    const double moments[] = {72, 32, 4, 24, 2, 3};
+    double expected[24] = {0};
+    rm_sections_moments shifted = {0};
+    rm_sections_moments rotated = {0};
+    struct rm_sections_principal principal = {0};
+    rm_sections_plastic plastic = {0};
+    rm_sections_section polygon = {0};
+    check(rm_sections_torsion_rectangle(4, 0.5, expected, NULL) == 0);
+    const double rectangle[] = {4, 0.5};
+    check(matches(invoke(module, 4, rectangle, 2), 0, expected, 1));
+    const double closed[] = {12, 4, 0.2, 3, 0.2};
+    check(rm_sections_torsion_thin_wall_closed(12, pairs, 2, expected, NULL) == 0);
+    check(matches(invoke(module, 5, closed, 5), 0, expected, 1));
+    check(rm_sections_torsion_thin_wall_open_approx(pairs, 2, expected, NULL) == 0);
+    check(matches(invoke(module, 6, pairs, 4), 0, expected, 1));
+    check(rm_sections_shift(72, 32, 4, 24, 2, 3, &shifted, NULL) == 0);
+    (void)memcpy(expected, &shifted, sizeof shifted);
+    check(matches(invoke(module, 7, moments, 6), 0, expected, 3));
+    check(rm_sections_rotate(72, 32, 4, 24, &rotated, NULL) == 0);
+    (void)memcpy(expected, &rotated, sizeof rotated);
+    check(matches(invoke(module, 8, moments, 4), 0, expected, 3));
+    check(rm_sections_principal(72, 32, 4, &principal, NULL) == 0);
+    (void)memcpy(expected, &principal, sizeof principal);
+    check(matches(invoke(module, 9, moments, 3), 0, expected, 3));
+    check(rm_sections_polygon_plastic(vertices, 4, &plastic, NULL) == 0);
+    (void)memcpy(expected, &plastic, sizeof plastic);
+    check(matches(invoke(module, 10, vertices, 8), 0, expected, 4));
+    check(rm_sections_polygon(vertices, 4, &polygon, NULL) == 0);
+    (void)memcpy(expected, &polygon, sizeof polygon);
+    check(matches(invoke(module, 11, vertices, 8), 0, expected, 24));
+    const double invalid[] = {-1, -1, NAN, -1, NAN, NAN};
+    for (size_t i = 4; i < 12; ++i) {
+        if (i >= 7 && i <= 9) { continue; }
+        const size_t counts[] = {2, 5, 2, 6, 4, 3, 2, 2};
+        const size_t count = counts[i - 4];
+        check(matches(invoke(module, i, invalid, count), 1, expected, 0));
+    }
+    FARPROC proc = GetProcAddress(module, "xll_polygon");
+    if (proc == NULL) { check(0); return; }
+    Slice fn = (Slice)(void (*)(void))proc;
+    XLOPER12 cell = {.xltype = xltypeBool};
+    XLOPER12 range = {.xltype = xltypeMulti};
+    range.val.array.lparray = &cell; range.val.array.rows = 1; range.val.array.columns = 1;
+    check(matches(fn(NULL), 7, expected, 0));
+    check(matches(fn(&range), 7, expected, 0));
+    range.val.array.columns = 2; range.val.array.rows = 0;
+    check(matches(fn(&range), 2, expected, 0));
+    range.val.array.rows = 1; range.val.array.columns = 2;
+    XLOPER12 cells[2] = {{.xltype = xltypeBool}, {.xltype = xltypeNum}};
+    range.val.array.lparray = cells;
+    check(matches(fn(&range), 7, expected, 0));
+}
+static void check_large_slice(HMODULE module)
+{
+    double pairs[600];
+    XLOPER12 cells[600] = {0};
+    for (size_t i = 0; i < 600; ++i) { pairs[i] = i % 2 == 0 ? 1.0 : 0.1; cells[i].xltype = xltypeNum; cells[i].val.num = pairs[i]; }
+    XLOPER12 range = {.xltype = xltypeMulti};
+    range.val.array.lparray = cells; range.val.array.rows = 300; range.val.array.columns = 2;
+    FARPROC proc = GetProcAddress(module, "xll_torsion_thin_wall_open_approx");
+    if (proc == NULL) { check(0); return; }
+    double expected = 0;
+    check(rm_sections_torsion_thin_wall_open_approx(pairs, 300, &expected, NULL) == 0);
+    check(matches(((Slice)(void (*)(void))proc)(&range), 0, &expected, 1));
+}
 int main(int argc, char **argv)
 {
-    if (argc < 2) { return 1; }
+    if (argc < 3) { return 1; }
     wchar_t path[1024];
     if (MultiByteToWideChar(CP_UTF8, 0, argv[1], -1, path, 1024) == 0) { return 1; }
     HMODULE module = LoadLibraryW(path);
@@ -102,12 +175,20 @@ int main(int argc, char **argv)
     fail_name = 1; check(open_xll() == 0); fail_name = 0;
     fail_registration = 1; check(open_xll() == 0); fail_registration = 0;
     check(open_xll() == 1); check(frees == 2);
-    for (size_t i = 0; i < 4; ++i) { check_udf(module, i); }
+    for (size_t i = 0; i < sizeof symbols / sizeof symbols[0]; ++i) {
+        if (seen[i] != 1 || GetProcAddress(module, symbols[i]) == NULL) {
+            (void)printf("Missing C export UDF row: rm_sections_%s\n", symbols[i] + 4); check(0);
+        }
+        if (i < 4) { check_udf(module, i); }
+    }
+    check_added(module);
+    check_large_slice(module);
+    failures += replay(module, argv[2]);
     XLOPER12 action = {.val.num = 1.0, .xltype = xltypeNum};
     check(equal(info(&action), "ricemath sections"));
     action.val.num = 2.0; check(info(&action)->val.err == xlerrValue);
     check(info(NULL)->val.err == xlerrValue); check(close_xll() == 1);
     check(FreeLibrary(module) != 0);
-    (void)printf("XLL: 4 registrations, 4 exact results, 4 invalid inputs; failures=%u\n", failures);
+    (void)printf("XLL: 12 registrations, 12 exact results plus invalid input checks; failures=%u\n", failures);
     return failures != 0 ? 1 : 0;
 }
