@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Write the MEX gateway table and the MATLAB wrappers from the C header.
 
 Usage: python3 -I tools/matlab/gen_mex.py [--check | --list | --list-skipped]
@@ -13,7 +12,7 @@ ROOT = Path(__file__).resolve().parents[2]
 HEADER = ROOT / "capi/include/ricemath_sections.h"
 OUT = ROOT / "matlab/generated"
 COPYRIGHT = "Copyright (c) 2026 Kevin J. Rice"
-FUNC = re.compile(r"^int32_t rm_sections_(\w+)\((.*)\);$", re.M)
+FUNC = re.compile(r"^int32_t rm_sections_(\w+)\((.*)\);$", re.MULTILINE)
 STRUCT = re.compile(r"(?:typedef )?struct rm_sections_(\w+) \{([^}]*)\}")
 OUT_KINDS = {"section": 1, "moments": 2, "principal": 3}
 ANGLES = ("angle", "half_angle")
@@ -23,11 +22,7 @@ FOURTH = ("ixx", "iyy", "ixy")
 def parse():
     text = HEADER.read_text()
     fields = {}
-    for name, body in STRUCT.findall(text):
-        if not name.endswith("_f32") and name in OUT_KINDS:
-            fields[name] = [f.strip() for f in body.replace(";", ",").split(",") if f.strip()]
-            fields[name] = [f.split()[-1] for f in fields[name] if not f.startswith("double ")]
-    # A struct body is "double a, b; double c, d;": rebuild the names without the type word.
+    # A struct body is "double a, b; double c, d;": keep the names without the type word.
     for name, body in STRUCT.findall(text):
         if name in OUT_KINDS:
             names = []
@@ -40,29 +35,20 @@ def parse():
     for name, args in FUNC.findall(text):
         if name.endswith("_f32") or name.startswith("error_"):
             continue
-        params = [a.strip() for a in args.split(",")]
-        params = [(p.rsplit(" ", 1)[0].strip(), p.rsplit(" ", 1)[1].lstrip("*")) for p in params]
-        out = params[-2]
-        inputs = params[:-2]
-        simple = all(t in ("double", "uint32_t") for t, _ in inputs)
-        if name == "principal":
-            kind = "principal"
-        else:
-            kind = {"rm_sections_section *": "section", "rm_sections_moments *": "moments",
-                    "double *": "scalar"}.get(out[0] if out[0].endswith("*") else out[0] + " *")
-        raw_out = args.split(",")[-2].strip()
-        if "rm_sections_section" in raw_out:
-            kind = "section"
-        elif "rm_sections_moments" in raw_out:
-            kind = "moments"
-        elif "rm_sections_principal" in raw_out:
-            kind = "principal"
-        elif raw_out.startswith("double *"):
+        raw = [a.strip() for a in args.split(",")]
+        out_type = raw[-2]
+        inputs = [(p.rsplit(" ", 1)[0].strip(), p.rsplit(" ", 1)[1]) for p in raw[:-2]]
+        simple = all(t in ("double", "uint32_t") and "*" not in n for t, n in inputs)
+        kind = None
+        for key in OUT_KINDS:
+            if f"rm_sections_{key} *" in out_type:
+                kind = key
+        if out_type.startswith("double *"):
             kind = "scalar"
-        if not simple or kind is None:
-            skipped.append(name)
-        else:
+        if simple and kind:
             bound[name] = (inputs, kind)
+        else:
+            skipped.append(name)
     return bound, skipped, fields
 
 
