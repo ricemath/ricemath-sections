@@ -21,3 +21,4 @@ Gate rerun: == C library: release build | == C library: C99 smoke test | == C li
 Gate rerun: == Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x
 Gate rerun: == Python: ruff check and ruff format --check (python/) | == Python: package tests under pytest (ctypes over the C library)
 Gate rerun: == Python: pyo3 package (python/pyo3): fmt, clippy, build, wheel, tests
+Gate rerun: Full gate still running the current checks.
