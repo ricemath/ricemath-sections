@@ -137,7 +137,17 @@ fn simd_and_forced_scalar_bits_match() -> Result<(), Box<dyn core::error::Error>
         return Ok(());
     }
     let run = |forced: bool| -> Result<Vec<String>, Box<dyn core::error::Error>> {
-        let mut command = std::process::Command::new(std::env::current_exe()?);
+        let executable = std::env::current_exe()?;
+        let mut command = std::process::Command::new(&executable);
+        // The gate's cross-target runner must also run the comparison's child processes.
+        #[cfg(target_arch = "aarch64")]
+        if let Ok(runner) = std::env::var("CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_RUNNER") {
+            let mut parts = runner.split_whitespace();
+            if let Some(program) = parts.next() {
+                command = std::process::Command::new(program);
+                command.args(parts).arg(&executable);
+            }
+        }
         command.args([
             "--exact",
             "simd_and_forced_scalar_bits_match",
