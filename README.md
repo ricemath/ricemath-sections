@@ -3,22 +3,20 @@
 <!-- factory-progress:start -->
 ## Factory progress
 
-Updated: 2026-12-04 16:18:57 UTC
+Updated: 2026-12-04 22:28:45 UTC
 Development branch: `dev-002`
-Commits main..dev-002: 79
-Commits to the 500 close: 421
+Commits main..dev-002: 86
+Commits to the 500 close: 414
 
 | Done | Ready | Blocked | In work |
 | ---: | ---: | ---: | ---: |
-| 91 | 1 | 0 | 3 |
+| 98 | 0 | 0 | 0 |
 
 Last 10 merged tasks:
 - None recorded.
 
 In work now:
-- `SECTIONS-EXCEL-4-EXCEL-DOCUMENT-EXAMPLE-AND-README`
-- `SECTIONS-MATLAB-4-DOCUMENT-OCTAVE-PACKAGE-AND-README`
-- `SECTIONS-XLL-2-UDFS-TORSION-TRANSFORM-PLASTIC-AND-REPLAY`
+- None.
 
 Last cycle close: none recorded.
 <!-- factory-progress:end -->
