@@ -6,3 +6,5 @@ Confirmed README differs from the dependency head by only the required Excel bul
 The existing tool-absence test also passes. Native Rust and documentation tests pass in the gate so far; waiting for the wasm and Excel steps before changing output or code.
 Gate has passed native, no_std, documentation, and microcontroller checks. No implementation change is justified yet; the retained failure still needs reproduction with the built wasm module.
 Gate is running the aarch64 SIMD tests under qemu; all completed checks pass. The wasm artifact is not yet built, so example execution remains pending.
+Gate passed wasm build and 1338 equal-bit fixture replays, then hit a sandbox-only staticcheck cache write failure. Running all Excel tests now and rerunning the gate with writable cache paths.
+All 21 Excel checks pass over the built wasm, including every documentation criterion. Retained Node failure does not reproduce at the declared head; only full gate confirmation remains.
