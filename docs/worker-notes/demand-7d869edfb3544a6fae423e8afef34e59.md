@@ -16,3 +16,4 @@ The aarch64 scalar-comparison tests report that they exceed sixty seconds under 
 All aarch64 tests passed. The C smoke test passed 1592 checks, and WASM replay matched all 1338 fixture rows bit for bit. The gate is now checking language bindings.
 The gate stopped at Go staticcheck because its default cache is read-only. Retrying the unchanged gate with XDG_CACHE_HOME in /tmp; this is an environment correction, with no repository configuration change.
 Running all Excel tests against the newly built wasm binary and rebuilding the add-in with that binary. The unchanged full gate is rerunning with a writable temporary cache.
+All 16 Excel tests passed with no skips against the built wasm module, and the add-in build includes the module successfully. Waiting for the full gate rerun with its temporary cache.
