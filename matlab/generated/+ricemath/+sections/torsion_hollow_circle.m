@@ -1,4 +1,4 @@
-function out = torsion_hollow_circle(diameter, thickness)
+function [out, err] = torsion_hollow_circle(diameter, thickness)
 % TORSION_HOLLOW_CIRCLE Result of the C function rm_sections_torsion_hollow_circle.
 %
 %   out = ricemath.sections.torsion_hollow_circle(diameter, thickness)
@@ -8,9 +8,9 @@ function out = torsion_hollow_circle(diameter, thickness)
 %   thickness  length
 % Output: out, the result, same shape as the inputs.
 % Errors: ricemath:sections:<kind name>, for example ricemath:sections:invalid_input,
-% with the error detail text of the C library.
+% [out, err] returns [] and error details on a C error; err is [] on success.
 %
 % Copyright (c) 2026 Kevin J. Rice
 
-  out = ricemath_sections_call('torsion_hollow_circle', diameter, thickness);
+  [out, err] = ricemath_sections_call('torsion_hollow_circle', nargout, diameter, thickness);
 end
