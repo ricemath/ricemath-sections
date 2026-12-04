@@ -7,3 +7,4 @@ The gate passed fixture/spec checks, formatting, clippy, lint checks and workspa
 The no_std builds, rustdoc checks, SIMD tests and aarch64 checks passed so far; the README still retains both links without conflict markers, and the gate continues.
 The first gate run stopped at staticcheck because its default cache path is read-only; rerunning with cache directories inside target/ avoids changing source or protected paths.
 The second gate run is using workspace cache paths; repeated Rust and documentation checks have passed, with aarch64 and language-binding validation continuing.
+Workspace cache paths resolved the staticcheck failure; Go lint reported zero issues and Go race tests passed, with cross builds and remaining binding checks next.
