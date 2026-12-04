@@ -103,3 +103,53 @@ test('Given mandatory gate steps, when inspected, then only repository file guar
     assert.match(line, /SKIPPED: (?:no C files|excel\/(?:tools\/addin\.mjs|manifest\.xml) is not present)/);
   }
 });
+
+function checkReleaseFiles(t, { citation, zenodo } = {}) {
+  const root = mkdtempSync(join(tmpdir(), 'sections-release-'));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  writeFileSync(join(root, 'CITATION.cff'), citation ??
+    readFileSync(new URL('../../CITATION.cff', import.meta.url), 'utf8'));
+  writeFileSync(join(root, '.zenodo.json'), zenodo ??
+    readFileSync(new URL('../../.zenodo.json', import.meta.url), 'utf8'));
+  const marker = 'step "release files: CITATION.cff and .zenodo.json"';
+  const start = gate.indexOf(marker);
+  assert.notEqual(start, -1, 'gate must validate release metadata');
+  const end = gate.indexOf('\nstep ', start + marker.length);
+  assert.notEqual(end, -1);
+  return spawnSync('/bin/bash', ['-c', `set -euo pipefail\nstep() { :; }\n${gate.slice(start, end)}`], {
+    cwd: root, encoding: 'utf8', timeout: 2000,
+  });
+}
+
+test('Given the real release files, when the release step runs, then blank owner fields pass', (t) => {
+  const result = checkReleaseFiles(t);
+  assert.equal(result.error, undefined);
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+});
+for (const file of ['CITATION.cff', '.zenodo.json']) {
+  test(`Given a filled doi in ${file}, when the release step runs, then it fails`, (t) => {
+    const input = file === 'CITATION.cff'
+      ? { citation: readFileSync(new URL('../../CITATION.cff', import.meta.url), 'utf8') + '\ndoi: "filled"\n' }
+      : { zenodo: JSON.stringify({ ...JSON.parse(readFileSync(new URL('../../.zenodo.json', import.meta.url), 'utf8')), doi: 'filled' }) };
+    const result = checkReleaseFiles(t, input);
+    assert.equal(result.error, undefined);
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /doi/);
+  });
+}
+
+test('Given the push and PR workflow, when inspected, then it runs the pinned gate setup and checks', (t) => {
+  const workflow = readFileSync(new URL('./ci.yml', import.meta.url), 'utf8');
+  assert.equal(checkPins(t, workflow).status, 0);
+  assert.match(workflow, /^name: gate$/m);
+  assert.match(workflow, /^on: \[push, pull_request\]$/m);
+  assert.match(workflow, /permissions:\n  contents: read/);
+  assert.match(workflow, /runs-on: ubuntu-24\.04/);
+  assert.doesNotMatch(workflow, /dtolnay\/rust-toolchain/);
+  assert.match(workflow, /rustup toolchain install 1\.100\.1 --profile minimal --component clippy,rustfmt\n\s+rustup default 1\.100\.1/);
+  assert.match(workflow, /node-version: 22/);
+  assert.match(workflow, /go-version: '1\.26\.11'\n\s+cache: false/);
+  assert.match(workflow, /run: bash \.github\/workflows\/gate-setup\.sh/);
+  assert.match(workflow, /run: node --test \.github\/workflows\/gate-prerequisites\.mjs/);
+  assert.match(workflow, /run: nice -n 10 tools\/gate\.sh/);
+});
