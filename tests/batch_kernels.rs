@@ -172,7 +172,7 @@ fn simd_and_forced_scalar_bits_match() -> Result<(), Box<dyn core::error::Error>
             .collect())
     };
     let automatic = run(false)?;
-    assert!(!automatic.is_empty());
+    assert_ne!(automatic, Vec::<String>::new());
     assert_eq!(automatic, run(true)?);
     Ok(())
 }
