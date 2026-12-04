@@ -9,7 +9,7 @@ use std::time::Instant;
 type Failure = Box<dyn core::error::Error>;
 type Lane<T> = Result<Section<T>, Error>;
 const KERNEL_ENV: &str = "RICEMATH_SECTIONS_BATCH_KERNEL";
-const RERUN: &str = "cargo bench --offline --locked --bench batch -- --write docs/benchmarks.md --note \"$(rustc -V)\"";
+const RERUN: &str = "cargo bench --offline --locked --features simd --bench batch -- --write docs/benchmarks.md --note \"$(rustc -V)\"";
 const HEADER: &str = "| batch | type | lanes | scalar loop ns/lane | batch scalar kernel ns/lane | batch SIMD kernel ns/lane | SIMD speed-up |";
 
 struct Data<T> {
@@ -184,6 +184,11 @@ fn report(scalar: &str, simd: &str, note: &str, quick: bool) -> Result<String, F
     use core::fmt::Write;
     let mut doc = String::from("# Benchmarks of the batch API\n\nRerun with:\n\n```sh\n");
     writeln!(doc, "{RERUN}\n```\n")?;
+    writeln!(
+        doc,
+        "Run scalar-only measurements without the opt-in feature:\n\n```sh\n{}\n```\n",
+        RERUN.replace(" --features simd", "")
+    )?;
     writeln!(
         doc,
         "Regular 16-gons have vertices r_k * (cos, sin)(2 * pi * i / 16), r_k = 1 + k / lanes, in vertex-major layout. Rectangles have width = 1 + k / lanes and height = 2 + k / lanes. Inputs are computed once before timing. Both batches use f64 and f32 at 1 000 and 100 000 lanes (100 and 1 000 with --quick)."

@@ -1,6 +1,12 @@
 # Benchmarks of the batch API
 
-Rerun with:
+Rerun SIMD measurements with:
+
+```sh
+cargo bench --offline --locked --features simd --bench batch -- --write docs/benchmarks.md --note "$(rustc -V)"
+```
+
+Run scalar-only measurements without the opt-in feature:
 
 ```sh
 cargo bench --offline --locked --bench batch -- --write docs/benchmarks.md --note "$(rustc -V)"

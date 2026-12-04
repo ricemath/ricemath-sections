@@ -184,8 +184,7 @@ the type of the results.
 
 The crate is `no_std` without the default feature `std`, and it allocates nothing. Set
 `default-features = false` on the dependency. The only dependency is `libm`; all transcendental math goes
-through it, so results are the same bits on every platform. Unsafe code is limited to the x86_64 SIMD kernels
-of the batch module.
+through it, so results are the same bits on every platform. The default build forbids unsafe code.
 
 ## Accuracy and validation
 
@@ -203,8 +202,11 @@ calculation without the closed form, and route P checks properties (parallel axi
 slices and report layout errors with `BatchError`. Results have the same bits as `polygon` and
 `Rectangle::section`.
 
-Kernels are x86-64-v3 AVX2 chosen at run time, aarch64 NEON, and scalar elsewhere and in `no_std`
-without the target feature. `RICEMATH_SECTIONS_BATCH_KERNEL=scalar` forces the scalar kernel.
+The default build uses scalar kernels and forbids unsafe code; enable the opt-in SIMD kernels with
+`cargo add ricemath-sections --features simd`, which compiles the unsafe architecture intrinsics only with that feature.
+
+With `simd`, kernels are x86-64-v3 AVX2 chosen at run time, aarch64 NEON, and scalar elsewhere
+and in `no_std`. `RICEMATH_SECTIONS_BATCH_KERNEL=scalar` forces the scalar kernel with this feature.
 See the [measured benchmarks](docs/benchmarks.md).
 
 ## Use from C, JavaScript or Go
