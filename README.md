@@ -220,6 +220,7 @@ A pure Go port of every item is in `go/` (package `sections`, standard library o
 - JavaScript and WebAssembly: `wasm/` and `wasm/js/` give the section functions to Node and browsers; not published. See [docs/wasm.md](docs/wasm.md).
 - Go: `go/` is a partial port: rectangle, circle, hollow circle, and the shift, rotate and principal rules.
 - Perl: `perl/` binds the C library with FFI::Platypus; not on CPAN. See [docs/perl.md](docs/perl.md).
+- [Excel add-in](docs/excel.md)
 
 ## Python
 
