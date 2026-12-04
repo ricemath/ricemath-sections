@@ -4,6 +4,7 @@
 #include <libloaderapi.h>
 #include <stddef.h>
 #include <stdint.h>
+#include <wchar.h>
 #include <errhandlingapi.h>
 #include <stringapiset.h>
 #include <winnls.h>
@@ -65,7 +66,7 @@ typedef XLOPER12 *(WINAPI *Info)(XLOPER12 *);
 static void check_udf(HMODULE module, size_t i)
 {
     check(seen[i] == 1);
-    FARPROC const proc = GetProcAddress(module, symbols[i]);
+    FARPROC proc = GetProcAddress(module, symbols[i]);
     if (proc == NULL) { check(0); return; }
     double expected = 0.0;
     int32_t status = 0;
@@ -93,9 +94,9 @@ int main(int argc, char **argv)
     if (MultiByteToWideChar(CP_UTF8, 0, argv[1], -1, path, 1024) == 0) { return 1; }
     HMODULE module = LoadLibraryW(path);
     if (module == NULL) { (void)printf("LoadLibrary failed: %lu\n", GetLastError()); return 1; }
-    Lifecycle const open_xll = (Lifecycle)(void (*)(void))GetProcAddress(module, "xlAutoOpen");
-    Lifecycle const close_xll = (Lifecycle)(void (*)(void))GetProcAddress(module, "xlAutoClose");
-    Info const info = (Info)(void (*)(void))GetProcAddress(module, "xlAddInManagerInfo12");
+    Lifecycle open_xll = (Lifecycle)(void (*)(void))GetProcAddress(module, "xlAutoOpen");
+    Lifecycle close_xll = (Lifecycle)(void (*)(void))GetProcAddress(module, "xlAutoClose");
+    Info info = (Info)(void (*)(void))GetProcAddress(module, "xlAddInManagerInfo12");
     if (open_xll == NULL || close_xll == NULL || info == NULL) { return 1; }
     fail_registration = 1; check(open_xll() == 0); fail_registration = 0;
     check(open_xll() == 1); check(frees == 2);
