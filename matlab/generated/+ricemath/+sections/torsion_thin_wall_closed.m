@@ -4,7 +4,7 @@ function out = torsion_thin_wall_closed(enclosed_area, segments)
 %   out = ricemath.sections.torsion_thin_wall_closed(enclosed_area, segments)
 %
 % Inputs: real vectors of interleaved pairs; other arguments are scalars.
-%   enclosed_area  length
+%   enclosed_area  length^2
 %   segments  length
 % Slice pairs: xy = [x1 y1 x2 y2 ...], segments = [length1 thickness1 ...].
 % Row and column vectors are accepted, including empty vectors.
