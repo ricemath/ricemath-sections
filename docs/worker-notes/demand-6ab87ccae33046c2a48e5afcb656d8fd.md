@@ -15,3 +15,4 @@ Gate stopped because staticcheck could not write its default cache outside the w
 Gate retry remains active with writable tool caches; no implementation changes while awaiting validation.
 Gate retry remains active with writable tool caches; no implementation changes while awaiting validation.
 Gate retry remains active with writable tool caches; no implementation changes while awaiting validation.
+Gate retry remains active with writable tool caches; no implementation changes while awaiting validation.
