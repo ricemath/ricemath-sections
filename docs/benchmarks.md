@@ -3,7 +3,7 @@
 Rerun with:
 
 ```sh
-cargo bench --offline --locked --bench batch -- --write docs/benchmarks.md --note "$(rustc -V)"
+cargo bench --offline --locked --features simd --bench batch -- --write docs/benchmarks.md --note "$(rustc -V)"
 ```
 
 Regular 16-gons have vertices r_k * (cos, sin)(2 * pi * i / 16), r_k = 1 + k / lanes, in vertex-major layout. Rectangles have width = 1 + k / lanes and height = 2 + k / lanes. Inputs are computed once before timing. Both batches use f64 and f32 at 1 000 and 100 000 lanes (100 and 1 000 with --quick).

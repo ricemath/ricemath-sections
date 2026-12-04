@@ -9,7 +9,7 @@ use std::time::Instant;
 type Failure = Box<dyn core::error::Error>;
 type Lane<T> = Result<Section<T>, Error>;
 const KERNEL_ENV: &str = "RICEMATH_SECTIONS_BATCH_KERNEL";
-const RERUN: &str = "cargo bench --offline --locked --bench batch -- --write docs/benchmarks.md --note \"$(rustc -V)\"";
+const RERUN: &str = "cargo bench --offline --locked --features simd --bench batch -- --write docs/benchmarks.md --note \"$(rustc -V)\"";
 const HEADER: &str = "| batch | type | lanes | scalar loop ns/lane | batch scalar kernel ns/lane | batch SIMD kernel ns/lane | SIMD speed-up |";
 
 struct Data<T> {

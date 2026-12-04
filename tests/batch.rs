@@ -141,7 +141,12 @@ fn kernel_name() {
     } else {
         expected
     };
-    #[cfg(all(feature = "simd", feature = "std", target_arch = "aarch64", target_feature = "neon"))]
+    #[cfg(all(
+        feature = "simd",
+        feature = "std",
+        target_arch = "aarch64",
+        target_feature = "neon"
+    ))]
     let expected = if cfg!(target_feature = "neon") {
         "aarch64 neon"
     } else {
