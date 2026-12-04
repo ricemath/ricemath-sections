@@ -2,17 +2,30 @@ import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { readFile } from "node:fs/promises";
 import { test } from "node:test";
+import { formatCell } from "../examples/example.ts";
 
 const guide = new URL("../../docs/excel.md", import.meta.url);
 const example = new URL("../examples/example.ts", import.meta.url);
 const marker = "<!-- expected output of excel/examples/example.ts -->";
 
+await test("Given scalar and spilled cells, when formatted, then each number has twelve significant digits", (): void => {
+  assert.equal(formatCell(0), "0.00000000000");
+  assert.equal(
+    formatCell([
+      [1, -2],
+      [1e20, 1e-20],
+    ]),
+    "1.00000000000, -2.00000000000; 1.00000000000e+20, 1.00000000000e-20",
+  );
+});
+
 function outputBlock(document: string): { text: string; line: number } {
   const start = document.indexOf(marker);
   assert.notEqual(start, -1, "example output marker exists");
-  const match = /^<!-- expected output of excel\/examples\/example\.ts -->\s*```text\n([\s\S]*?)\n```/m.exec(
-    document.slice(start),
-  );
+  const match =
+    /^<!-- expected output of excel\/examples\/example\.ts -->\s*```text\n([\s\S]*?)\n```/m.exec(
+      document.slice(start),
+    );
   assert.ok(match?.[1], "text block follows the output marker");
   const offset = start + match[0].indexOf(match[1]);
   return { text: match[1] + "\n", line: document.slice(0, offset).split("\n").length };
@@ -31,10 +44,14 @@ await test("Given the guide, when the example runs over wasm, then every output 
   const document = await readFile(guide, "utf8");
   const wasm = process.env.RICEMATH_SECTIONS_WASM;
   assert.ok(wasm, "RICEMATH_SECTIONS_WASM must be set");
-  const result = spawnSync(process.execPath, ["--experimental-strip-types", example.pathname, wasm], {
-    encoding: "utf8",
-    timeout: 10_000,
-  });
+  const result = spawnSync(
+    process.execPath,
+    ["--experimental-strip-types", example.pathname, wasm],
+    {
+      encoding: "utf8",
+      timeout: 10_000,
+    },
+  );
   assert.equal(result.status, 0, result.stderr);
   compareOutput(document, result.stdout);
 });
@@ -52,7 +69,10 @@ await test("Given one changed output line, when compared, then the guide line is
     });
   }
   assert.throws((): void => compareOutput(document, ""), /docs\/excel\.md line/);
-  assert.throws((): void => compareOutput(document, block.text + "extra\n"), /docs\/excel\.md line/);
+  assert.throws(
+    (): void => compareOutput(document, block.text + "extra\n"),
+    /docs\/excel\.md line/,
+  );
 });
 
 await test("Given the example source, when documented, then the TypeScript block is exact", async (): Promise<void> => {
@@ -70,7 +90,10 @@ await test("Given function metadata, when reading the guide, then every ID and r
   const names = [...document.matchAll(/^\| `SECTIONS\.([A-Z_]+)` \|/gm)].map(
     (match: RegExpMatchArray): string | undefined => match[1],
   );
-  assert.deepEqual(names.sort(), metadata.functions.map((fn: { id: string }): string => fn.id).sort());
+  assert.deepEqual(
+    names.sort(),
+    metadata.functions.map((fn: { id: string }): string => fn.id).sort(),
+  );
   for (const section of [
     "Status",
     "Functions",
