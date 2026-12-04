@@ -92,7 +92,7 @@ static const mxArray *rm_check_args(const rm_entry *e, int single, const mxArray
     }
     if (e->slice_index >= 0) {
         const mxArray *slice = args[e->slice_index];
-        const mwSize n = mxGetNumberOfElements(slice);
+        const size_t n = mxGetNumberOfElements(slice);
         if (mxGetNumberOfDimensions(slice) != 2 ||
             (n != 0 && mxGetM(slice) != 1 && mxGetN(slice) != 1) || n % 2 != 0) {
             mexErrMsgIdAndTxt(RM_ID_INVALID, "%s: slice must be a vector of pairs", e->name);
@@ -213,7 +213,7 @@ static void rm_call(const rm_entry *e, int single, const mxArray *const *args, m
     if (shape == NULL) {
         return;
     }
-    const mwSize n = e->slice_index >= 0 ? (mwSize)1 : mxGetNumberOfElements(shape);
+    const mwSize n = e->slice_index >= 0 ? (mwSize)1 : (mwSize)mxGetNumberOfElements(shape);
     for (int j = 0; j < e->nout; j++) {
         const mwSize scalar_dims[] = {1, 1};
         outs[j] = mxCreateNumericArray(mxGetNumberOfDimensions(shape),
