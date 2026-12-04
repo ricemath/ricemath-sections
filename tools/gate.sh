@@ -358,4 +358,39 @@ step "Excel: add-in build"
 if [ ! -f excel/tools/addin.mjs ]; then echo "SKIPPED: excel/tools/addin.mjs is not present"
 elif have node && have tsc; then node excel/tools/addin.mjs build target/excel/dist; fi
 
+XLL_CC=x86_64-w64-mingw32-gcc
+XLL_TARGET=x86_64-pc-windows-gnu
+have_xll() {
+  if ! command -v "$XLL_CC" >/dev/null 2>&1; then echo "SKIPPED: $1; $XLL_CC is not installed"; return 1; fi
+  if ! rustup target list --installed 2>/dev/null | grep -qx "$XLL_TARGET"; then echo "SKIPPED: $1; Rust target $XLL_TARGET is not installed"; return 1; fi
+}
+XLL_FLAGS="-std=c11 -O2 -Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer -Icapi/include -Iexcel-xll/src"
+step "XLL: capi static library (windows-gnu)"
+if have_xll "capi static library"; then
+  cargo build --offline --locked $J --release --target "$XLL_TARGET" -p ricemath-sections-capi
+fi
+step "XLL: cross build with -Werror"
+if have_xll "cross build"; then
+  mkdir -p target/xll
+  XLL_LIB="target/$XLL_TARGET/release/libricemath_sections_capi.a"
+  NATIVE=$(cargo rustc --offline --locked $J --release --target "$XLL_TARGET" -p ricemath-sections-capi --crate-type staticlib -- --print native-static-libs 2>&1 | sed -n 's/^.*native-static-libs: //p' | tail -n 1)
+  NATIVE=${NATIVE:--lkernel32 -ladvapi32 -lntdll -luserenv -lws2_32 -lbcrypt}
+  $XLL_CC $XLL_FLAGS -shared excel-xll/src/xll.c "$XLL_LIB" $NATIVE -o target/xll/ricemath_sections.xll
+  $XLL_CC $XLL_FLAGS excel-xll/tests/harness.c "$XLL_LIB" $NATIVE -o target/xll/harness.exe
+fi
+step "XLL: clang-tidy and cppcheck"
+if have_xll "clang-tidy and cppcheck"; then
+  XLL_INC=$($XLL_CC -print-sysroot)/include
+  if [ ! -f "$XLL_INC/windows.h" ]; then XLL_INC=/usr/x86_64-w64-mingw32/include; fi
+  if have clang-tidy; then clang-tidy --config-file=excel-xll/.clang-tidy --quiet excel-xll/src/xll.c excel-xll/tests/harness.c -- --target=x86_64-w64-mingw32 -std=c11 -Icapi/include -Iexcel-xll/src -isystem "$XLL_INC"; fi
+  if have cppcheck; then cppcheck --platform=win64 --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c11 --quiet -Icapi/include -Iexcel-xll/src excel-xll/src/xll.c excel-xll/tests/harness.c; fi
+fi
+step "XLL: UDF harness under wine"
+if have_xll "UDF harness under wine"; then
+  if have wine; then
+    cargo run --offline --locked $J --quiet -p ricemath-sections-wasm --example fixture_results > target/xll/fixture_results.tsv
+    WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" wine target/xll/harness.exe target/xll/ricemath_sections.xll target/xll/fixture_results.tsv tests/fixtures
+  fi
+fi
+
 printf '\nGATE GREEN\n'
