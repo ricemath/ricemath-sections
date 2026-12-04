@@ -12,3 +12,5 @@ The no_std tests, rustdoc and microcontroller build passed; the full gate is che
 SIMD tests passed. The gate is continuing through its remaining checks; no implementation or lint corrections are currently needed.
 The gate passed scalar-forced SIMD replay and the aarch64 no_std build, and is running architecture-specific tests under emulation. No task changes are pending.
 The architecture-emulation tests are still running without reported failures; waiting for the declared gate to finish rather than changing its coverage.
+The aarch64 scalar-comparison tests report that they exceed sixty seconds under emulation. These are existing gate tests; the new Excel regression tests remain under three seconds.
+All aarch64 tests passed. The C smoke test passed 1592 checks, and WASM replay matched all 1338 fixture rows bit for bit. The gate is now checking language bindings.
