@@ -1,29 +1,14 @@
 # Excel Office.js add-in
 
-The Excel add-in exposes geometric section calculations through custom functions
-in the `SECTIONS` namespace. It uses the same Rust calculations as the
-[WebAssembly wrapper](wasm.md). All calculations use double precision (`f64`);
-there is no Excel `f32` mode. The add-in has no runtime npm dependency.
-
 ## Status
 
-Nothing is published: no AppSource listing and no npm release. The Office.js
-function dispatch, metadata, manifest, shared runtime, build, Node tests, and this
-checked example are present. The native XLL chain follows as separate work; this
-guide describes the Office.js add-in only. No Excel host is needed for the gate.
-The Node checks do not prove installation or operation inside Excel.
+Nothing is published: no AppSource listing or npm release. The Office.js add-in, metadata, shared runtime, build, and checked Node example are present. The native XLL chain follows separately. Node checks need no Excel host and do not prove installation or operation inside Excel.
 
 ## Functions
 
-Use names such as `=SECTIONS.TORSION_CIRCLE(2)`. These twelve IDs are the complete
-current contents of `excel/generated/functions.json`. Standard shape section
-constructors and composite sections are deferred; they are not Excel functions.
+Use the `SECTIONS` namespace, for example `=SECTIONS.TORSION_CIRCLE(2)`. Calculations use double precision (`f64`) only, through the same Rust geometry as the [WebAssembly wrapper](wasm.md). There is no runtime npm dependency. Standard shape constructors and composites are deferred.
 
-Give all lengths in one unit `L`. Areas use L², section moduli L³, second moments
-and torsion constants L⁴, and angles radians. No unit conversion is performed.
-Unless a row says otherwise, scalar dimensions must be finite and greater than
-zero. An Excel range is a numeric matrix; array constants below use commas for
-columns and semicolons for rows. Formula separators depend on the Excel locale.
+Give all lengths in one unit `L`: areas use L², moduli L³, second moments and torsion constants L⁴, and angles radians. No unit conversion occurs. Unless stated otherwise, dimensions must be finite and positive. Ranges are numeric matrices; array constants below use commas for columns and semicolons for rows. Formula separators depend on locale.
 
 | Excel name / ID | Arguments, units, and ranges | Rust function |
 |---|---|---|
@@ -40,9 +25,8 @@ columns and semicolons for rows. Formula separators depend on the Excel locale.
 | `SECTIONS.POLYGON_PLASTIC` | `vertices`, at least three finite two-column `[x, y]` rows (L), a simple boundary with nonzero area; either winding. Returns one row `[zpx, zpy, x_pna, y_pna]`: moduli (L³), equal-area axes (L). | `plastic::polygon_plastic` |
 | `SECTIONS.POLYGON` | `vertices`, at least three finite two-column `[x, y]` rows (L), a simple boundary with nonzero area; either winding. Returns the 24-field row below. | `polygon::polygon` |
 
-The polygon closing edge is implied; self-intersection is not checked. Array
-results spill horizontally, so leave room for all result cells. `POLYGON` returns
-these fields in order:
+
+Polygon closing edges are implied; either winding is accepted and self-intersection is unchecked. Array results spill horizontally. `POLYGON` returns these 24 fields in order:
 
 | Fields | Unit |
 |---|---|
@@ -52,62 +36,37 @@ these fields in order:
 | `theta` | rad |
 | `rx`, `ry`, `r1`, `r2`, `c_left`, `c_right`, `c_bottom`, `c_top` | L |
 | `zx_bottom`, `zx_top`, `zy_left`, `zy_right` | L³ |
-| `zpx`, `zpy` | blank strings: unavailable for `POLYGON` |
+| `zpx`, `zpy` | blank strings; use `POLYGON_PLASTIC` for plastic moduli |
 
-The last two cells are blank strings, not errors. Use `POLYGON_PLASTIC` for the
-plastic moduli. `polar` is `ixx + iyy`, not the torsion constant. These functions
-give geometry only, without shape catalogues, material data, or design checks.
+`polar` is `ixx + iyy`, not the torsion constant. Results give geometry only: no shape catalogue, material data, or design check.
 
 ## Errors
 
-The dispatch adapter maps `SectionsError` from the wasm wrapper to an Office.js
-custom-function error. The cell shows the code. Hover over the error cell to see
-the wrapper message, which retains the status, input name, and reason when
-available. For example, a negative diameter gives `#NUM!` with a message naming
-`diameter`. The Node example prints both the code and message on one line.
+The adapter maps wasm `SectionsError` to an Office.js cell error. Hover over the cell for its message, which retains status, input name, and reason when available. A negative diameter gives `#NUM!` with a message naming `diameter`; the Node example prints the code and message together.
 
 | Wrapper fault | Excel cell |
 |---|---|
 | `invalid_input` (status 1): invalid dimension or relation | `#NUM!` |
-| Code `no_value`: a requested numeric value is unavailable | `#NUM!` |
+| Code `no_value`: requested numeric value unavailable | `#NUM!` |
 | `too_few_vertices`, `zero_area`, `out_of_range` | `#VALUE!` |
-| `bad_call`, including a matrix with the wrong number of columns | `#VALUE!` |
+| `bad_call`, including wrong matrix column count | `#VALUE!` |
 | Any other `SectionsError` | `#VALUE!` |
 
-The adapter has an Office.js `#N/A` code entry, but current dispatch selects only
-`#NUM!` and `#VALUE!`. Unrelated JavaScript exceptions and wasm traps pass through;
-they are not converted by this mapping. Transform matrix dimensions are checked,
-but transform numerical inputs are unchecked by the Rust API.
+The adapter defines `#N/A`, but dispatch currently selects only `#NUM!` and `#VALUE!`. Unrelated JavaScript exceptions and wasm traps pass through. Transform matrix dimensions are checked; Rust leaves transform numerical inputs unchecked.
 
 ## How it works
 
-`excel/manifest.xml` declares namespace `SECTIONS`, the custom-functions runtime,
-and a long-lived shared runtime page, `excel/src/functions.html`. The page loads
-Office.js and `register.js`. On Office readiness, registration fetches the wasm
-module, loads the JavaScript wrapper, calls `setEngine`, installs the Office.js
-error factory, and associates every metadata ID with its TypeScript function.
+`excel/manifest.xml` declares namespace `SECTIONS` and the long-lived shared runtime page `excel/src/functions.html`. The page loads Office.js and `register.js`. On Office readiness, registration fetches wasm, loads the JavaScript wrapper, calls `setEngine`, installs the Office.js error factory, and associates every metadata ID with its TypeScript function.
 
-`excel/tools/addin.mjs` generates `excel/generated/functions.json` from the
-`@customfunction`, `@param`, and result declarations in `excel/src/functions.ts`.
-The manifest points Excel to that metadata, the script, and the shared page.
-The build checks metadata and the manifest, compiles erasable TypeScript to
-JavaScript, and copies the runtime assets and wrapper. It copies the wasm module
-when already built; a missing module produces an explicit skip message, so build
-it before sideloading.
+`excel/tools/addin.mjs` generates `excel/generated/functions.json` from `@customfunction`, `@param`, and result declarations in `excel/src/functions.ts`. The manifest points to this metadata, the script, and the shared page. The build checks metadata and manifest, compiles erasable TypeScript, and copies runtime assets and wrapper. It copies wasm when already built; otherwise it prints an explicit skip, so build wasm before sideloading.
 
-Calls use `engine().f64` in `wasm/js/sections.js`, then the plain wasm ABI in
-`wasm/`, the C boundary in `capi/`, and the Rust geometry in `src/`. No generated
-JavaScript numerical implementation replaces the Rust calculations. See the
-[wasm guide](wasm.md) for the ABI and native-versus-wasm bit checks.
+Calls use `engine().f64` in `wasm/js/sections.js`, then the plain wasm ABI in `wasm/`, the C boundary in `capi/`, and Rust geometry in `src/`. See the [wasm guide](wasm.md) for ABI and native-versus-wasm bit checks.
 
 ## Build and sideload
 
-Owner steps, not run by the gate as an Excel installation procedure. Use an Excel
-host that supports custom functions and shared runtimes. Run commands from the
-repository root. The gate performs the local build checks but never serves HTTPS,
-opens Excel, uploads a manifest, or runs the online manifest validator.
+Owner steps, not run by the gate as an Excel installation procedure. Use a host supporting custom functions and shared runtimes. Run commands from the repository root. The gate checks the local build but never serves HTTPS, opens Excel, uploads manifests, or runs the online validator.
 
-1. Install the wasm target and host JavaScript tools if needed:
+1. Install the wasm target and host tools if needed:
 
    ```sh
    rustup target add wasm32-unknown-unknown
@@ -115,7 +74,7 @@ opens Excel, uploads a manifest, or runs the online manifest validator.
    export PATH="$HOME/.local/share/ricemath-js-tools/node_modules/.bin:$PATH"
    ```
 
-2. Build and stage the Rust module, then build the add-in:
+2. Build and stage wasm, then build the add-in:
 
    ```sh
    nice -n 10 cargo build --offline --locked -j 2 --release --target wasm32-unknown-unknown -p ricemath-sections-wasm
@@ -124,69 +83,36 @@ opens Excel, uploads a manifest, or runs the online manifest validator.
    node excel/tools/addin.mjs build target/excel/dist
    ```
 
-3. Serve `target/excel/dist` as the HTTPS document root on `localhost:3000`, with
-   a certificate trusted by the Excel host. Supply your own local HTTPS server;
-   the repository does not start one. Verify that the page is reachable at
-   `https://localhost:3000/excel/src/functions.html` and that its adjacent wasm
-   file and JavaScript modules load. The manifest URLs are placeholders for local
-   sideloading; they are not a deployed service.
-4. In Excel, use **Insert > Add-ins > Upload My Add-in** where that host offers
-   manifest upload, and select `target/excel/dist/excel/manifest.xml`. Use the
-   host's supported sideload procedure if its menu differs. Allow the shared
-   runtime to initialize, then enter `=SECTIONS.TORSION_CIRCLE(2)`.
-5. As a separate owner check, use the online `office-addin-manifest validate`
-   command on `target/excel/dist/excel/manifest.xml` when that tool is installed.
-   This is not the gate's offline manifest check and is not run by the gate.
+3. Serve `target/excel/dist` over HTTPS on `localhost:3000`, using your own server and a certificate trusted by Excel. Verify `https://localhost:3000/excel/src/functions.html` and its adjacent wasm and JavaScript modules load. Manifest URLs are placeholders for local sideloading, not a deployed service.
+4. In Excel, use **Insert > Add-ins > Upload My Add-in**, selecting `target/excel/dist/excel/manifest.xml`. If the menu differs, use that host's supported sideload procedure. Allow runtime initialization, then enter `=SECTIONS.TORSION_CIRCLE(2)`.
+5. Separately, run the online `office-addin-manifest validate` command on `target/excel/dist/excel/manifest.xml` when installed. This owner check differs from the gate's offline manifest check.
 
 ## Lint and tests
 
-`nice -n 10 tools/gate.sh` is the project gate. It installs no npm package. Host
-tools live outside the repository; the installation command is:
+`nice -n 10 tools/gate.sh` installs no npm packages. Install host tools with `npm install --prefix ~/.local/share/ricemath-js-tools typescript eslint typescript-eslint prettier @types/node`. `RICEMATH_JS_TOOLS` overrides this prefix; the gate adds its `node_modules/.bin` to `PATH`.
 
-```sh
-npm install --prefix ~/.local/share/ricemath-js-tools typescript eslint typescript-eslint prettier @types/node
-```
+The Excel gate steps are:
 
-`RICEMATH_JS_TOOLS` can override that prefix. The gate adds its `node_modules/.bin`
-to `PATH` and performs these Excel steps:
+- `node excel/tools/addin.mjs functions-json --check`: metadata matches JSDoc.
+- `tsc -p excel/tsconfig.json --noEmit`, then strict test type checks using host `@types/node`, including example imports.
+- `eslint --config excel/eslint.config.mjs --max-warnings 0 excel/src excel/tests` and `prettier --config excel/package.json --check excel`, plus lint exception syntax checks.
+- `node excel/tools/addin.mjs check-manifest`: offline XML, namespace, version, and resource checks.
+- `node --experimental-strip-types --test excel/tests/*.test.ts` with `RICEMATH_SECTIONS_WASM` set to staged wasm and `RICEMATH_SECTIONS_RESULTS` to the native fixture-results stream.
+- `node excel/tools/addin.mjs build target/excel/dist`: local build.
 
-- `node excel/tools/addin.mjs functions-json --check`: metadata equals JSDoc.
-- `tsc -p excel/tsconfig.json --noEmit`, then strict test type checks with the
-  host `@types/node`, including imports from the example.
-- `eslint --config excel/eslint.config.mjs --max-warnings 0 excel/src excel/tests`:
-  typescript-eslint strict checks. `prettier --config excel/package.json --check excel`
-  covers the Excel tree. The gate also checks lint exception syntax.
-- `node excel/tools/addin.mjs check-manifest`: offline XML, namespace, version,
-  and resource checks.
-- `node --experimental-strip-types --test excel/tests/*.test.ts`, with
-  `RICEMATH_SECTIONS_WASM` set to the staged module and
-  `RICEMATH_SECTIONS_RESULTS` to the native fixture-results stream.
-- `node excel/tools/addin.mjs build target/excel/dist`: local add-in build.
+Lint exceptions use `// eslint-disable-next-line <rule> -- <reason>` with a named rule and reason. Never edit generated metadata by hand; regenerate with `node excel/tools/addin.mjs functions-json` after declaration changes, then run `--check`.
 
-Lint exceptions must use `// eslint-disable-next-line <rule> -- <reason>` with
-a named rule and a reason. Do not edit generated metadata by hand. After a
-function declaration change, regenerate with
-`node excel/tools/addin.mjs functions-json`, then run its `--check` form.
-
-Node tests cover dispatch, error conversion, registration, metadata and manifest
-rejections, and f64 fixture replay against native results. The documentation
-tests compare every example output line, report the guide line on drift, compare
-the source block exactly, and require every metadata ID in the function table.
-Missing host tools or the wasm target produce explicit `SKIPPED` messages; a skip
-does not establish that the omitted check passed. A full successful gate ends
-with `GATE GREEN`.
+Node tests cover dispatch, errors, registration, metadata and manifest rejection, and f64 fixture replay against native results. Documentation tests compare output line by line with line diagnostics, require exact example source, and check every metadata ID. Missing host tools or wasm target produce explicit `SKIPPED` messages; skips do not prove omitted checks. A full successful gate ends with `GATE GREEN`.
 
 ## Example
 
-Run the checked example without Excel after staging the wasm module:
+After staging wasm, run without Excel:
 
 ```sh
 node --experimental-strip-types excel/examples/example.ts target/wasm/ricemath_sections_wasm.wasm
 ```
 
-Each result number has 12 significant digits. Multiple comma-separated results
-represent adjacent cells in the spilled row. Error messages are shown beside
-their cell codes; Excel displays those messages on hover.
+Numbers have 12 significant digits. Comma-separated results represent adjacent spilled cells. Error messages appear beside their codes here and on hover in Excel.
 
 <!-- expected output of excel/examples/example.ts -->
 
