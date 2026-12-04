@@ -1,0 +1,256 @@
+{
+  "functions": [
+    {
+      "id": "TORSION_CIRCLE",
+      "name": "TORSION_CIRCLE",
+      "description": "Torsion constant of a solid circular shaft.",
+      "parameters": [
+        {
+          "name": "diameter",
+          "description": "Diameter in length units, finite and greater than zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "TORSION_HOLLOW_CIRCLE",
+      "name": "TORSION_HOLLOW_CIRCLE",
+      "description": "Torsion constant of a circular tube.",
+      "parameters": [
+        {
+          "name": "diameter",
+          "description": "Outer diameter in length units, finite and greater than zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "thickness",
+          "description": "Wall thickness in length units, finite, positive, less than diameter/2.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "TORSION_ELLIPSE",
+      "name": "TORSION_ELLIPSE",
+      "description": "Torsion constant of a solid elliptical shaft.",
+      "parameters": [
+        {
+          "name": "width",
+          "description": "Full axis width in length units, finite and greater than zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "height",
+          "description": "Full axis height in length units, finite and greater than zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "TORSION_EQUILATERAL_TRIANGLE",
+      "name": "TORSION_EQUILATERAL_TRIANGLE",
+      "description": "Torsion constant of a solid equilateral triangle.",
+      "parameters": [
+        {
+          "name": "side",
+          "description": "Side length in length units, finite and greater than zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "TORSION_RECTANGLE",
+      "name": "TORSION_RECTANGLE",
+      "description": "Exact series torsion constant of a solid rectangle.",
+      "parameters": [
+        {
+          "name": "width",
+          "description": "Width in length units, finite and greater than zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "height",
+          "description": "Height in length units, finite and greater than zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "TORSION_THIN_WALL_CLOSED",
+      "name": "TORSION_THIN_WALL_CLOSED",
+      "description": "Thin-wall torsion constant of a closed tube; thinness and closure are assumed.",
+      "parameters": [
+        {
+          "name": "enclosed_area",
+          "description": "Wall mid-line enclosed area in length^2, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "segments",
+          "description": "Nonempty rows of mid-line length and thickness, finite positive lengths.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "TORSION_THIN_WALL_OPEN_APPROX",
+      "name": "TORSION_THIN_WALL_OPEN_APPROX",
+      "description": "Thin-wall torsion approximation of an open section; thinness is assumed.",
+      "parameters": [
+        {
+          "name": "segments",
+          "description": "Nonempty rows of length and thickness, finite positive lengths.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SHIFT",
+      "name": "SHIFT",
+      "description": "Shift centroidal moments to parallel axes using the parallel-axis rule.",
+      "parameters": [
+        {
+          "name": "m",
+          "description": "One row of finite ixx, iyy, ixy in length^4; ranges are unchecked.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "area",
+          "description": "Positive area in length^2; finite inputs are recommended, unchecked.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "dx",
+          "description": "Signed centroid offset in length units, finite recommended, unchecked.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "dy",
+          "description": "Signed centroid offset in length units, finite recommended, unchecked.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ROTATE",
+      "name": "ROTATE",
+      "description": "Compute moments about axes turned counterclockwise by an angle.",
+      "parameters": [
+        {
+          "name": "m",
+          "description": "One row of finite ixx, iyy, ixy in length^4; ranges are unchecked.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "angle",
+          "description": "Counterclockwise radians, finite recommended, no range check.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "PRINCIPAL",
+      "name": "PRINCIPAL",
+      "description": "Compute principal moments and the direction of the larger moment.",
+      "parameters": [
+        {
+          "name": "m",
+          "description": "One row of finite ixx, iyy, ixy in length^4; ranges are unchecked.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "POLYGON_PLASTIC",
+      "name": "POLYGON_PLASTIC",
+      "description": "Plastic moduli and equal-area axes of a simple polygon; either winding is accepted.",
+      "parameters": [
+        {
+          "name": "vertices",
+          "description": "At least three finite x,y rows in length units forming a nonzero simple boundary.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "POLYGON",
+      "name": "POLYGON",
+      "description": "Elastic section properties of a simple polygon; either winding is accepted.",
+      "parameters": [
+        {
+          "name": "vertices",
+          "description": "At least three finite x,y rows in length units forming a nonzero simple boundary.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    }
+  ]
+}
