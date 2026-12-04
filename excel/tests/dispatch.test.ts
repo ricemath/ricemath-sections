@@ -110,7 +110,7 @@ await test("Given Excel gate steps, when tools are absent, then required-tool fa
   );
   assert.deepEqual(after, before);
 
-  const checker = /perl -ne '([\s\S]*?)' \$\(find excel/.exec(steps)?.[1];
+  const checker = /perl -ne '([^']*)' \$\(find excel/.exec(steps)?.[1];
   assert.ok(checker);
   for (const comment of [
     "// eslint" + "-disable-next-line",
