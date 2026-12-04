@@ -81,7 +81,8 @@ end
 %!error id=ricemath:sections:too_few_vertices ricemath.sections.polygon_plastic(single([]))
 %!error id=ricemath:sections:invalid_input ricemath.sections.torsion_thin_wall_closed(6, [])
 %!error id=ricemath:sections:invalid_input ricemath.sections.torsion_thin_wall_open_approx([])
-%!error id=ricemath:sections:invalid_input ricemath.sections.torsion_thin_wall_open_approx(single(zeros(0, 1)))
+%!error id=ricemath:sections:invalid_input
+%! ricemath.sections.torsion_thin_wall_open_approx(single(zeros(0, 1)))
 %!error id=ricemath:sections:invalid_input ricemath.sections.polygon(ones(2, 4))
 %!error id=ricemath:sections:invalid_input ricemath.sections.polygon(complex([0 0 3 0 3 2], 1))
 %!error id=ricemath:sections:invalid_input ricemath.sections.polygon(sparse([0 0 3 0 3 2]))
