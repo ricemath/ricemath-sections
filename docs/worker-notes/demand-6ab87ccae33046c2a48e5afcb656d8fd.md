@@ -22,3 +22,4 @@ Gate retry passed all new Excel tests, metadata, manifest, types and lint. An ex
 The existing dispatch test starts real XLL builds despite its mocked have function. Testing with J exported (-j 2), which preserves the intended CPU limit and requires no protected-file edit.
 Existing dispatch tests pass with exported J (-j 2), including the tool-absence case. Running the full unchanged gate with that environment and writable caches for final GATE GREEN evidence.
 Final gate run continues with writable caches and exported CPU limit; implementation remains unchanged.
+Final gate run continues with writable caches and exported CPU limit; implementation remains unchanged.
