@@ -147,10 +147,10 @@ checks the output against this block and the [C example's block](c-api.md#exampl
 
 <!-- expected output of python/examples/example.py -->
 ```text
-pipe: area=1492.2565104551518 ixx=1688115.1774523905 zx_top=33762.303549047814 zpx=45166.669669669664
+pipe: area=1492.2565104551518 ixx=1688115.1774523905 zx_top=33762.303549047814 zpx=45166.666666666664
 i_shape f32: area=16 ixx=265.333313 zpx=62
 polygon: area=24 cx=2 cy=3 zpx=none
-composite: area=20 cy=3 ixx=70.669669669669671
+composite: area=20 cy=3 ixx=70.666666666666671
 torsion rectangle: j=75.172112208208901
 principal: i1=4.08113883008419 i2=0.91886116991581024 theta=-0.16087527719832109
 bad rectangle: status=1 invalid_input name=width reason=must be finite and greater than 0
