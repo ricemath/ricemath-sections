@@ -8,7 +8,7 @@ function test_shapes()
     %
     % Copyright (c) 2026 Kevin J. Rice
 
-    test(test_shapes);
+    test('test_shapes');
 end
 
 %!function h = bits_of(x)
@@ -72,6 +72,20 @@ end
 %!             'torsion_thin_wall_open_approx'}
 %!   assert(isempty(strfind(skipped, name{1})));
 %! end
+
+%!test
+%! assert(ricemath.sections.torsion_thin_wall_closed(6, [3 .2 2 .3]), ...
+%!        ricemath.sections.torsion_thin_wall_closed(6, [3; .2; 2; .3]));
+%! p = ricemath.sections.polygon([0; 0; 3; 0; 3; 2; 0; 2]);
+%! assert(size(p.area), [1 1]);
+%! assert(class(p.area), 'double');
+%! p = ricemath.sections.polygon_plastic(single([0 0 3 0 3 2 0 2]));
+%! assert(size(p.zpx), [1 1]);
+%! assert(class(p.zpx), 'single');
+
+%!test
+%! text = help('ricemath.sections.torsion_thin_wall_closed');
+%! assert(~isempty(strfind(text, 'enclosed_area  length^2')));
 
 %!error id=ricemath:sections:invalid_input ricemath.sections.torsion_thin_wall_closed(6, [3 .2 2])
 %!error id=ricemath:sections:invalid_input ricemath.sections.torsion_thin_wall_open_approx([3 .2 2])

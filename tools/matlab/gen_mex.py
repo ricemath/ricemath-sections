@@ -76,7 +76,7 @@ def unit_of(arg: str) -> str:
         return "radians"
     if arg in FOURTH:
         return "length^4"
-    return "length^2" if arg == "area" else "length"
+    return "length^2" if arg in ("area", "enclosed_area") else "length"
 
 
 def adapter(name: str, suffix: str, entry: tuple[Inputs, str], fields: dict[str, list[str]]) -> str:
