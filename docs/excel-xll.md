@@ -1,0 +1,205 @@
+# Excel XLL
+
+## Status
+
+The XLL supports **64-bit Excel for Windows desktop only**. It uses double
+precision through the C library. It is not signed and is not published.
+Owner decision D55: this add-in is **never code-signed**.
+
+The results are geometry only, with no shape database, design code checks,
+material data or assigned units. A result is not a design. The user is
+responsible for its use.
+
+## Which route
+
+Use the Office.js add-in where available on Excel for the web, Mac and Windows.
+It needs its web assets served to Excel. The XLL runs in Windows desktop Excel
+without a web server and offers a faster route for large sheets by calling the
+native library directly. No speed ratio is promised.
+
+Both routes use the same `SECTIONS.<ID>` names. **Load only one route** in an
+Excel session to avoid conflicting registrations. The XLL does not support Mac,
+Excel for the web or 32-bit Excel.
+
+## Functions
+
+Use one length unit `L` for all lengths. Angles are radians. A two-column range
+contains one pair per row: `segments` is length and thickness (L, L); `vertices`
+is x and y (L, L), in boundary order, with the closing edge implied. Either
+polygon orientation is accepted; self-intersection is not checked. `m` is a
+single row with three numeric cells: ixx, iyy, ixy (L⁴).
+
+The complete registration list is below. Arguments appear in Excel order.
+C names refer to the f64 functions in [the C API](c-api.md); those functions
+also take output and optional diagnostic pointers, which the XLL supplies.
+
+| Excel name | Arguments with units | C function |
+|---|---|---|
+| `SECTIONS.TORSION_CIRCLE` | diameter (L) | `rm_sections_torsion_circle` |
+| `SECTIONS.TORSION_HOLLOW_CIRCLE` | diameter, thickness (L) | `rm_sections_torsion_hollow_circle` |
+| `SECTIONS.TORSION_ELLIPSE` | width, height: full axes (L) | `rm_sections_torsion_ellipse` |
+| `SECTIONS.TORSION_EQUILATERAL_TRIANGLE` | side (L) | `rm_sections_torsion_equilateral_triangle` |
+| `SECTIONS.TORSION_RECTANGLE` | width, height (L) | `rm_sections_torsion_rectangle` |
+| `SECTIONS.TORSION_THIN_WALL_CLOSED` | enclosed_area (L²), segments (L, L) | `rm_sections_torsion_thin_wall_closed` |
+| `SECTIONS.TORSION_THIN_WALL_OPEN_APPROX` | segments (L, L) | `rm_sections_torsion_thin_wall_open_approx` |
+| `SECTIONS.SHIFT` | m (L⁴), area (L²), dx, dy (L) | `rm_sections_shift` |
+| `SECTIONS.ROTATE` | m (L⁴), angle (rad) | `rm_sections_rotate` |
+| `SECTIONS.PRINCIPAL` | m (L⁴) | `rm_sections_principal` |
+| `SECTIONS.POLYGON_PLASTIC` | vertices (L, L) | `rm_sections_polygon_plastic` |
+| `SECTIONS.POLYGON` | vertices (L, L) | `rm_sections_polygon` |
+
+Torsion functions return J (L⁴), distinct from the polar second moment.
+The open thin-wall function is an approximation; the closed function uses
+Bredt's single-cell formula and the area enclosed by the wall centreline.
+
+`SHIFT` and `ROTATE` return one row: ixx, iyy, ixy (L⁴). `SHIFT` uses the
+parallel-axis rule. `ROTATE` turns the axes counterclockwise, not the area.
+`PRINCIPAL` returns i1, i2 (L⁴), theta (rad), with i2 ≤ i1. These transform
+functions follow the core API and do not validate finite input values.
+
+`POLYGON_PLASTIC` returns zpx, zpy (L³), x_pna, y_pna (L).
+`POLYGON` returns one row of 24 fields, in this order:
+
+| Fields | Units |
+|---|---|
+| area | L² |
+| cx, cy | L |
+| ixx, iyy, ixy, polar, i1, i2 | L⁴ |
+| theta | rad |
+| rx, ry, r1, r2 | L |
+| c_left, c_right, c_bottom, c_top | L |
+| zx_bottom, zx_top, zy_left, zy_right, zpx, zpy | L³ |
+
+The plain polygon function has no plastic moduli; its final two C fields are
+NaN. Use `POLYGON_PLASTIC` for those results. Array results occupy one row;
+reserve enough empty cells for the result (use array entry in Excel versions
+without dynamic arrays).
+
+There is no enum selector argument in these 12 UDFs. In the private Excel ABI,
+`xltypeNum=1`, `xltypeStr=2`, `xltypeBool=4`, `xltypeErr=16`, `xltypeMulti=64`,
+`xltypeMissing=128`, `xltypeNil=256`, `xltypeInt=2048`;
+`xlerrValue=15`, `xlerrNum=36`, and `xlretSuccess=0`.
+C error-kind enum numbers are 0 (success), 1 (invalid input), 2 (too few
+vertices), 3 (zero area), 4 (out of range), 7 (unknown error). These are
+implementation codes, not worksheet arguments; detailed C status values
+are documented in the C API.
+
+## Errors
+
+Invalid dimensions, too few vertices, zero area and out-of-range results map
+to `#NUM!`. A failed range coercion, wrong range width, wrong moment row size,
+non-numeric range cell, allocation failure or unknown C error maps to `#VALUE!`.
+Ranges must contain numbers; blanks, text and Boolean cells are not accepted
+by the numeric range conversion. The harness checks both error classes.
+
+## Build
+
+Run from the repository root. Install mingw-w64 (`x86_64-w64-mingw32-gcc`),
+the Rust `x86_64-pc-windows-gnu` target and wine before running the XLL checks.
+Use the project gate:
+
+```sh
+nice -n 10 tools/gate.sh
+```
+
+The gate builds the static library with:
+
+```sh
+nice -n 10 cargo build --offline --locked -j 2 --release --target x86_64-pc-windows-gnu -p ricemath-sections-capi
+```
+
+It queries the Rust native static libraries with `cargo rustc --offline
+--locked -j 2 --release --target x86_64-pc-windows-gnu -p
+ricemath-sections-capi --crate-type staticlib -- --print native-static-libs`.
+It links `excel-xll/src/xll.c` with that library using mingw-w64, `-shared`
+and `-static-libgcc`. The output is **`target/xll/ricemath_sections.xll`**;
+the host test program is `target/xll/harness.exe`. There is no signing step,
+certificate requirement or certificate placeholder in the build.
+
+The gate reports skipped steps if prerequisites are absent. To validate this
+binding, check that all four XLL steps actually run and that the final line is
+`GATE GREEN`.
+
+## Install and unblock (owner steps)
+
+These are manual owner steps on a Windows computer with 64-bit desktop Excel.
+Only load a binary whose origin you trust.
+
+1. Copy `ricemath_sections.xll` to a trusted local folder that will remain in place.
+2. For a downloaded file, right-click the XLL, select **Properties**, tick
+   **Unblock** on the General tab, then select **Apply** and **OK**. Do this
+   before adding the file to Excel. If no Unblock box appears, the file may
+   already be unblocked.
+3. In Excel, select **File > Options > Add-ins**. In **Manage**, select
+   **Excel Add-ins**, then **Go > Browse**. Select the copied XLL and enable
+   its checkbox.
+4. Enter `=SECTIONS.TORSION_CIRCLE(4)` in a cell to check that it is loaded.
+
+The add-in is never signed (D55). **Windows SmartScreen or Excel may warn
+about an unsigned add-in.** Unblocking does not sign the binary. Follow the
+organization's security policy; an administrator may prohibit unsigned XLLs.
+Do not disable security controls to bypass that policy.
+
+## The declarations
+
+`excel-xll/src/xll_abi.h` contains the project's own small interface declarations,
+written from the public reference named in that header: `data-types-used-by-excel`,
+`calling-into-excel-from-the-dll-or-xll`, `excel4v-excel12v` and
+`xlfregister-form-1` under `learn.microsoft.com/office/client-developer/excel/`.
+These are interface facts, not copied SDK source. No Microsoft SDK file is in
+the tree or fetched by the build. The project's declarations carry the project's
+MIT OR Apache-2.0 licence; no Microsoft SDK licence is needed for an SDK file
+because no such file is included.
+
+Compile-time size checks pin 64-bit pointers, two-byte UTF-16 `XCHAR`, the
+32-byte `XLOPER12`, and its type field at offset 24. The harness supplies the
+Excel callback and checks registration, exports, coercion and result layouts.
+It does not replace an owner installation check in Excel.
+
+## Lint and tests
+
+The gate compiles C11 at `-O2` with `-Wall -Wextra -Wpedantic -Werror`,
+`-Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes
+-Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef
+-Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer`.
+It runs clang-tidy with `excel-xll/.clang-tidy`, warnings as errors, the
+`x86_64-w64-mingw32` target and MinGW system headers. It runs cppcheck for
+`win64` with warning, style, performance and portability checks,
+`--error-exitcode=1 --inline-suppr --std=c11`.
+
+Lint exceptions must use `// NOLINT(<check>): <reason>` or
+`// cppcheck-suppress <id> ; <reason>`. Both `replay.c` and `docs.c` are included into `harness.c`, so the fixed gate
+compiles and checks them together.
+
+The gate generates the Rust fixture replay results, then runs this command
+from the repository root:
+
+```sh
+WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" wine target/xll/harness.exe target/xll/ricemath_sections.xll target/xll/fixture_results.tsv tests/fixtures
+```
+
+The wine prefix is isolated in `target/xll/wine`. The DLL overrides disable
+Mono and HTML components. The harness loads the XLL, checks all 12
+registrations and exports, compares results bit for bit with the C API,
+and replays the supported fixture rows against Rust outputs and oracle values.
+`excel-xll/tests/docs.c` calls exported UDFs from three modules (torsion,
+transform and plastic), prints the example below using 12 significant digits,
+and compares it line by line with this document. Integers omit trailing zeros.
+It also requires one function-table row per registered ID. A missing document,
+changed example or missing ID fails the harness; an example mismatch reports
+the first differing document line and both values.
+
+## Example
+
+The inline ranges below use comma-separated columns and semicolon-separated
+rows. `SHIFT` returns the three moments; `POLYGON_PLASTIC` returns both plastic
+moduli and both plastic neutral axes. The fourth call demonstrates invalid input.
+These four lines are the harness example output, separate from its test summary.
+
+<!-- expected output of the XLL harness example -->
+```text
+SECTIONS.TORSION_CIRCLE(4) = 25.1327412287
+SECTIONS.SHIFT({72,32,4},24,2,3) = 288, 128, 148
+SECTIONS.POLYGON_PLASTIC({0,0;4,0;4,6;0,6}) = 36, 24, 2, 3
+SECTIONS.TORSION_CIRCLE(-1) = #NUM!
+```
