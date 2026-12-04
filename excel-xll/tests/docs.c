@@ -44,8 +44,8 @@ static int docs_compare(FILE *file, const char *const lines[4], size_t *line_num
         const int present = docs_line(file, line, sizeof line);
         ++*line_number;
         if (present == 0 || strcmp(line, expected) != 0) {
-            (void)printf("docs/excel-xll.md:%zu: first differing line\n  document: %s\n  harness:  %s\n",
-                         *line_number, present != 0 ? line : "<end of file>", expected);
+            (void)printf("docs/excel-xll.md:%llu: first differing line\n  document: %s\n  harness:  %s\n",
+                         (unsigned long long)*line_number, present != 0 ? line : "<end of file>", expected);
             return 0;
         }
     }
