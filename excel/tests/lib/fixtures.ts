@@ -19,9 +19,11 @@ export function numbers(field: string): number[] {
 
 export async function fixtureRows(file: string): Promise<string[][]> {
   const content = await readFile(file, "utf8");
-  return content.trim().split(/\r?\n/).filter((line: string): boolean =>
-    !line.startsWith("#"),
-  ).map((line: string): string[] => line.split("\t"));
+  return content
+    .trim()
+    .split(/\r?\n/)
+    .filter((line: string): boolean => !line.startsWith("#"))
+    .map((line: string): string[] => line.split("\t"));
 }
 
 export interface ResultRow {
@@ -39,10 +41,18 @@ export async function results(): Promise<ResultRow[]> {
   const records = rows.filter((f: string[]): boolean => f[0] === "R");
   const end = rows.at(-1)?.[0];
   assert.equal(end, `END ${String(records.length)}`, "complete native results stream");
-  return records.filter((f: string[]): boolean => f[1] === "f64").map((f: string[]): ResultRow => {
-    assert.equal(f.length, 8);
-    const [, , item, caseName, args, status, expected] = f;
-    assert.ok(item && caseName && args && status && expected);
-    return { item, caseName, args: numbers(args), status: Number(status), expected: numbers(expected) };
-  });
+  return records
+    .filter((f: string[]): boolean => f[1] === "f64")
+    .map((f: string[]): ResultRow => {
+      assert.equal(f.length, 8);
+      const [, , item, caseName, args, status, expected] = f;
+      assert.ok(item && caseName && args && status && expected);
+      return {
+        item,
+        caseName,
+        args: numbers(args),
+        status: Number(status),
+        expected: numbers(expected),
+      };
+    });
 }
