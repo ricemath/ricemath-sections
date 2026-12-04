@@ -16,6 +16,7 @@ static unsigned seen[4];
 static unsigned failures;
 static unsigned frees;
 static int fail_registration;
+static int fail_name;
 static const char *const names[] = {"TORSION_CIRCLE", "TORSION_HOLLOW_CIRCLE", "TORSION_ELLIPSE", "TORSION_EQUILATERAL_TRIANGLE"};
 static const char *const types[] = {"QB$", "QBB$", "QBB$", "QB$"};
 static const char *const symbols[] = {"xll_torsion_circle", "xll_torsion_hollow_circle", "xll_torsion_ellipse", "xll_torsion_equilateral_triangle"};
@@ -37,6 +38,7 @@ __declspec(dllexport) int WINAPI MdCallBack12(int function, int count, XLOPER12 
 {
     static XCHAR path[] = {8, 't', 'e', 's', 't', '.', 'x', 'l', 'l'};
     if (function == xlGetName && count == 0 && result != NULL) {
+        if (fail_name != 0) { return 32; }
         result->xltype = xltypeStr; result->val.str = path; return xlretSuccess;
     }
     if (function == xlFree && count == 1 && args != NULL) { ++frees; return xlretSuccess; }
@@ -97,6 +99,7 @@ int main(int argc, char **argv)
     Lifecycle close_xll = (Lifecycle)(void (*)(void))GetProcAddress(module, "xlAutoClose");
     Info info = (Info)(void (*)(void))GetProcAddress(module, "xlAddInManagerInfo12");
     if (open_xll == NULL || close_xll == NULL || info == NULL) { return 1; }
+    fail_name = 1; check(open_xll() == 0); fail_name = 0;
     fail_registration = 1; check(open_xll() == 0); fail_registration = 0;
     check(open_xll() == 1); check(frees == 2);
     for (size_t i = 0; i < 4; ++i) { check_udf(module, i); }
