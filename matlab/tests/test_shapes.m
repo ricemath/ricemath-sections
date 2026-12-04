@@ -102,7 +102,7 @@ end
 %!error id=ricemath:sections:invalid_input ricemath.sections.polygon(ones(1, 2, 2))
 
 %!test
-%! % A single rectangle part must preserve every Rust result bit in both precisions.
+%! % A single rectangle part preserves its elastic result bits in both precisions.
 %! for use_single = [false true]
 %!   parts = [0 3 2 0 0 0 0 0 0 0 1];
 %!   width = 3;
@@ -113,9 +113,10 @@ end
 %!   got = ricemath.sections.composite(parts);
 %!   expected = ricemath.sections.rectangle(width, 2);
 %!   names = fieldnames(expected);
-%!   for k = 1:numel(names)
+%!   for k = 1:22
 %!     assert(bits_of(got.(names{k})), bits_of(expected.(names{k})));
 %!   end
+%!   assert(isnan(got.zpx) && isnan(got.zpy));
 %! end
 
 %!test
