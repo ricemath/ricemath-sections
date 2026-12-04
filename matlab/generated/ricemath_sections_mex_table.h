@@ -737,6 +737,57 @@ static int32_t rm_call_polygon_plastic(const double *in, const double *slice,
     }
     return status;
 }
+static int32_t rm_call_composite(const double *in, const double *slice,
+    size_t count, double *res,
+    rm_sections_error_detail *detail)
+{
+    (void)in;
+    rm_sections_part empty = {0};
+    rm_sections_part *parts = &empty;
+    if (count != 0) {
+        parts = mxCalloc(count, sizeof *parts);
+    }
+    for (size_t k = 0; k < count; k++) {
+        parts[k].shape = (uint32_t)slice[11 * k];
+        for (size_t j = 0; j < 6; j++) {
+            parts[k].params[j] = slice[11 * k + 1 + j];
+        }
+        parts[k].dx = slice[11 * k + 7];
+        parts[k].dy = slice[11 * k + 8];
+        parts[k].angle = slice[11 * k + 9];
+        parts[k].weight = slice[11 * k + 10];
+    }
+    rm_sections_section tmp;
+    int32_t status = rm_sections_composite(parts, count, &tmp, detail);
+    if (count != 0) { mxFree(parts); }
+    if (status == 0) {
+        res[0] = tmp.area;
+        res[1] = tmp.cx;
+        res[2] = tmp.cy;
+        res[3] = tmp.ixx;
+        res[4] = tmp.iyy;
+        res[5] = tmp.ixy;
+        res[6] = tmp.polar;
+        res[7] = tmp.i1;
+        res[8] = tmp.i2;
+        res[9] = tmp.theta;
+        res[10] = tmp.rx;
+        res[11] = tmp.ry;
+        res[12] = tmp.r1;
+        res[13] = tmp.r2;
+        res[14] = tmp.c_left;
+        res[15] = tmp.c_right;
+        res[16] = tmp.c_bottom;
+        res[17] = tmp.c_top;
+        res[18] = tmp.zx_bottom;
+        res[19] = tmp.zx_top;
+        res[20] = tmp.zy_left;
+        res[21] = tmp.zy_right;
+        res[22] = tmp.zpx;
+        res[23] = tmp.zpy;
+    }
+    return status;
+}
 static int32_t rm_call_torsion_circle(const double *in, const double *slice,
     size_t count, double *res,
     rm_sections_error_detail *detail)
@@ -1569,6 +1620,57 @@ static int32_t rm_call_polygon_plastic_f32(const float *in, const float *slice,
     }
     return status;
 }
+static int32_t rm_call_composite_f32(const float *in, const float *slice,
+    size_t count, float *res,
+    rm_sections_error_detail *detail)
+{
+    (void)in;
+    rm_sections_part_f32 empty = {0};
+    rm_sections_part_f32 *parts = &empty;
+    if (count != 0) {
+        parts = mxCalloc(count, sizeof *parts);
+    }
+    for (size_t k = 0; k < count; k++) {
+        parts[k].shape = (uint32_t)slice[11 * k];
+        for (size_t j = 0; j < 6; j++) {
+            parts[k].params[j] = slice[11 * k + 1 + j];
+        }
+        parts[k].dx = slice[11 * k + 7];
+        parts[k].dy = slice[11 * k + 8];
+        parts[k].angle = slice[11 * k + 9];
+        parts[k].weight = slice[11 * k + 10];
+    }
+    rm_sections_section_f32 tmp;
+    int32_t status = rm_sections_composite_f32(parts, count, &tmp, detail);
+    if (count != 0) { mxFree(parts); }
+    if (status == 0) {
+        res[0] = tmp.area;
+        res[1] = tmp.cx;
+        res[2] = tmp.cy;
+        res[3] = tmp.ixx;
+        res[4] = tmp.iyy;
+        res[5] = tmp.ixy;
+        res[6] = tmp.polar;
+        res[7] = tmp.i1;
+        res[8] = tmp.i2;
+        res[9] = tmp.theta;
+        res[10] = tmp.rx;
+        res[11] = tmp.ry;
+        res[12] = tmp.r1;
+        res[13] = tmp.r2;
+        res[14] = tmp.c_left;
+        res[15] = tmp.c_right;
+        res[16] = tmp.c_bottom;
+        res[17] = tmp.c_top;
+        res[18] = tmp.zx_bottom;
+        res[19] = tmp.zx_top;
+        res[20] = tmp.zy_left;
+        res[21] = tmp.zy_right;
+        res[22] = tmp.zpx;
+        res[23] = tmp.zpy;
+    }
+    return status;
+}
 static int32_t rm_call_torsion_circle_f32(const float *in, const float *slice,
     size_t count, float *res,
     rm_sections_error_detail *detail)
@@ -1668,66 +1770,68 @@ static int32_t rm_call_principal_f32(const float *in, const float *slice,
     return status;
 }
 static const rm_entry rm_table[] = {
-    {"rectangle", 2, 0, 24, -1, rm_fields_section,
+    {"rectangle", 2, 0, 24, -1, 2, rm_fields_section,
      rm_call_rectangle, rm_call_rectangle_f32},
-    {"circle", 1, 0, 24, -1, rm_fields_section,
+    {"circle", 1, 0, 24, -1, 2, rm_fields_section,
      rm_call_circle, rm_call_circle_f32},
-    {"hollow_circle", 2, 0, 24, -1, rm_fields_section,
+    {"hollow_circle", 2, 0, 24, -1, 2, rm_fields_section,
      rm_call_hollow_circle, rm_call_hollow_circle_f32},
-    {"hollow_rectangle", 3, 0, 24, -1, rm_fields_section,
+    {"hollow_rectangle", 3, 0, 24, -1, 2, rm_fields_section,
      rm_call_hollow_rectangle, rm_call_hollow_rectangle_f32},
-    {"ellipse", 2, 0, 24, -1, rm_fields_section,
+    {"ellipse", 2, 0, 24, -1, 2, rm_fields_section,
      rm_call_ellipse, rm_call_ellipse_f32},
-    {"hollow_ellipse", 4, 0, 24, -1, rm_fields_section,
+    {"hollow_ellipse", 4, 0, 24, -1, 2, rm_fields_section,
      rm_call_hollow_ellipse, rm_call_hollow_ellipse_f32},
-    {"triangle", 3, 0, 24, -1, rm_fields_section,
+    {"triangle", 3, 0, 24, -1, 2, rm_fields_section,
      rm_call_triangle, rm_call_triangle_f32},
-    {"trapezoid", 3, 0, 24, -1, rm_fields_section,
+    {"trapezoid", 3, 0, 24, -1, 2, rm_fields_section,
      rm_call_trapezoid, rm_call_trapezoid_f32},
-    {"regular_polygon", 2, 1, 24, -1, rm_fields_section,
+    {"regular_polygon", 2, 1, 24, -1, 2, rm_fields_section,
      rm_call_regular_polygon, rm_call_regular_polygon_f32},
-    {"circular_sector", 2, 0, 24, -1, rm_fields_section,
+    {"circular_sector", 2, 0, 24, -1, 2, rm_fields_section,
      rm_call_circular_sector, rm_call_circular_sector_f32},
-    {"circular_segment", 2, 0, 24, -1, rm_fields_section,
+    {"circular_segment", 2, 0, 24, -1, 2, rm_fields_section,
      rm_call_circular_segment, rm_call_circular_segment_f32},
-    {"semicircle", 1, 0, 24, -1, rm_fields_section,
+    {"semicircle", 1, 0, 24, -1, 2, rm_fields_section,
      rm_call_semicircle, rm_call_semicircle_f32},
-    {"i_shape", 6, 0, 24, -1, rm_fields_section,
+    {"i_shape", 6, 0, 24, -1, 2, rm_fields_section,
      rm_call_i_shape, rm_call_i_shape_f32},
-    {"i_shape_symmetric", 4, 0, 24, -1, rm_fields_section,
+    {"i_shape_symmetric", 4, 0, 24, -1, 2, rm_fields_section,
      rm_call_i_shape_symmetric, rm_call_i_shape_symmetric_f32},
-    {"channel", 4, 0, 24, -1, rm_fields_section,
+    {"channel", 4, 0, 24, -1, 2, rm_fields_section,
      rm_call_channel, rm_call_channel_f32},
-    {"tee", 4, 0, 24, -1, rm_fields_section,
+    {"tee", 4, 0, 24, -1, 2, rm_fields_section,
      rm_call_tee, rm_call_tee_f32},
-    {"angle", 3, 0, 24, -1, rm_fields_section,
+    {"angle", 3, 0, 24, -1, 2, rm_fields_section,
      rm_call_angle, rm_call_angle_f32},
-    {"angle_equal", 2, 0, 24, -1, rm_fields_section,
+    {"angle_equal", 2, 0, 24, -1, 2, rm_fields_section,
      rm_call_angle_equal, rm_call_angle_equal_f32},
-    {"z_shape", 4, 0, 24, -1, rm_fields_section,
+    {"z_shape", 4, 0, 24, -1, 2, rm_fields_section,
      rm_call_z_shape, rm_call_z_shape_f32},
-    {"polygon", 1, 0, 24, 0, rm_fields_section,
+    {"polygon", 1, 0, 24, 0, 2, rm_fields_section,
      rm_call_polygon, rm_call_polygon_f32},
-    {"polygon_plastic", 1, 0, 4, 0, rm_fields_plastic,
+    {"polygon_plastic", 1, 0, 4, 0, 2, rm_fields_plastic,
      rm_call_polygon_plastic, rm_call_polygon_plastic_f32},
-    {"torsion_circle", 1, 0, 1, -1, NULL,
+    {"composite", 1, 0, 24, 0, 11, rm_fields_section,
+     rm_call_composite, rm_call_composite_f32},
+    {"torsion_circle", 1, 0, 1, -1, 2, NULL,
      rm_call_torsion_circle, rm_call_torsion_circle_f32},
-    {"torsion_hollow_circle", 2, 0, 1, -1, NULL,
+    {"torsion_hollow_circle", 2, 0, 1, -1, 2, NULL,
      rm_call_torsion_hollow_circle, rm_call_torsion_hollow_circle_f32},
-    {"torsion_ellipse", 2, 0, 1, -1, NULL,
+    {"torsion_ellipse", 2, 0, 1, -1, 2, NULL,
      rm_call_torsion_ellipse, rm_call_torsion_ellipse_f32},
-    {"torsion_equilateral_triangle", 1, 0, 1, -1, NULL,
+    {"torsion_equilateral_triangle", 1, 0, 1, -1, 2, NULL,
      rm_call_torsion_equilateral_triangle, rm_call_torsion_equilateral_triangle_f32},
-    {"torsion_rectangle", 2, 0, 1, -1, NULL,
+    {"torsion_rectangle", 2, 0, 1, -1, 2, NULL,
      rm_call_torsion_rectangle, rm_call_torsion_rectangle_f32},
-    {"torsion_thin_wall_closed", 2, 0, 1, 1, NULL,
+    {"torsion_thin_wall_closed", 2, 0, 1, 1, 2, NULL,
      rm_call_torsion_thin_wall_closed, rm_call_torsion_thin_wall_closed_f32},
-    {"torsion_thin_wall_open_approx", 1, 0, 1, 0, NULL,
+    {"torsion_thin_wall_open_approx", 1, 0, 1, 0, 2, NULL,
      rm_call_torsion_thin_wall_open_approx, rm_call_torsion_thin_wall_open_approx_f32},
-    {"shift", 6, 0, 3, -1, rm_fields_moments,
+    {"shift", 6, 0, 3, -1, 2, rm_fields_moments,
      rm_call_shift, rm_call_shift_f32},
-    {"rotate", 4, 0, 3, -1, rm_fields_moments,
+    {"rotate", 4, 0, 3, -1, 2, rm_fields_moments,
      rm_call_rotate, rm_call_rotate_f32},
-    {"principal", 3, 0, 3, -1, rm_fields_principal,
+    {"principal", 3, 0, 3, -1, 2, rm_fields_principal,
      rm_call_principal, rm_call_principal_f32},
 };
