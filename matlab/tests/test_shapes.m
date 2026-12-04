@@ -100,3 +100,36 @@ end
 %!error id=ricemath:sections:invalid_input ricemath.sections.polygon([0 0 NaN 0 3 2])
 %!error id=ricemath:sections:invalid_input ricemath.sections.torsion_thin_wall_closed([6 7], [3 .2])
 %!error id=ricemath:sections:invalid_input ricemath.sections.polygon(ones(1, 2, 2))
+
+%!test
+%! % A single rectangle part must preserve every Rust result bit in both precisions.
+%! for use_single = [false true]
+%!   parts = [0 3 2 0 0 0 0 0 0 0 1];
+%!   width = 3;
+%!   if use_single
+%!     parts = single(parts.');
+%!     width = single(width);
+%!   end
+%!   got = ricemath.sections.composite(parts);
+%!   expected = ricemath.sections.rectangle(width, 2);
+%!   names = fieldnames(expected);
+%!   for k = 1:numel(names)
+%!     assert(bits_of(got.(names{k})), bits_of(expected.(names{k})));
+%!   end
+%! end
+
+%!test
+%! % Parts can be translated and subtracted, with a scalar section result.
+%! outer = [0 4 4 0 0 0 0 0 0 0 1];
+%! hole = [0 2 2 0 0 0 0 1 1 0 -1];
+%! p = ricemath.sections.composite([outer hole]);
+%! assert(p.area, 12);
+%! assert(p.cx, 2);
+%! assert(p.cy, 2);
+
+%!error id=ricemath:sections:invalid_input ricemath.sections.composite(zeros(1, 10))
+%!error id=ricemath:sections:zero_area ricemath.sections.composite([])
+%!error id=ricemath:sections:invalid_input
+%! ricemath.sections.composite([.5 3 2 0 0 0 0 0 0 0 1])
+%!error id=ricemath:sections:invalid_input
+%! ricemath.sections.composite(single([NaN 3 2 0 0 0 0 0 0 0 1]))
