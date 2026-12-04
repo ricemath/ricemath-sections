@@ -15,3 +15,5 @@ The retry passed Rust and SIMD checks again with the writable cache; collecting 
 Staticcheck and golangci-lint passed with zero issues using the workspace cache, resolving the environment failure. Go race tests and the remaining binding checks are running.
 Go tests, benchmarks and cross builds passed; Python ctypes tests passed all 30 cases. Perl checks are underway; no further failure in the retry.
 The retry passed all remaining binding checks plus XLL strict build, clang-tidy and cppcheck. Wine then failed creating its server directory under read-only /run/user; testing with XDG_RUNTIME_DIR in target/xll/runtime before the final gate retry.
+Wine ignored the runtime-directory override and still tried the read-only /run/user/1000/wine path; a private namespace is unavailable on this host. No service or protected path was changed.
+Final: retained format failure is fixed; strict MinGW compile, XLL cross build, clang-tidy and cppcheck pass. The full gate reaches the final Wine harness but cannot complete here; normal, missing-document and altered-example Wine runs remain unverified because the host cannot create Wine's server directory.
