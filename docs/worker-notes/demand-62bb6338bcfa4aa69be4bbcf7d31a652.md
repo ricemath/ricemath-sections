@@ -3,3 +3,4 @@ Inspect include-cleaner review failures and apply the smallest source correction
 Run declared gate and report replay counts and any remaining blockers.
 Initial inspection: all 12 UDF rows and replay checks are retained; reproducing include-cleaner failures before editing.
 Removed redundant corecrt.h includes from both reviewed files; full gate is running, with UDF/replay code unchanged.
+Focused lint showed removing corecrt.h breaks size_t provider detection locally. Retained it with IWYU keep, documenting the include-cleaner version difference; retesting.
