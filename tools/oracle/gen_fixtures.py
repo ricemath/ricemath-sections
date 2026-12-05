@@ -131,27 +131,36 @@ PI = mpmath.pi
 
 RULES = [
     (
-        "one row per case; params: the inputs in the order of the signature, comma-separated, as the "
-        "nearest value of the file type (f32 file: rounded to binary32); mask: one letter per param "
+        ("one row per case; params: the inputs in the order of the signature, "
+        "comma-separated, as the ")
+        ("nearest value of the file type (f32 file: rounded to binary32); mask: "
+        "one letter per param ")
         "(L length, Q area, A angle, N count, W weight) for the scale check of route P"
     ),
     (
-        "error: '-' (the call gives a value) or the error the call must return: InvalidInput:<name>, "
+        ("error: '-' (the call gives a value) or the error the call must return: "
+        "InvalidInput:<name>, ")
         "TooFewVertices, ZeroArea, OutOfRange; the value columns of an error row are '-'"
     ),
     (
-        "OutOfRange rule: the call returns Error::OutOfRange when a field of the exact result is not "
-        "finite in the type, or when a positive field (all but cx, cy, ixy, theta, i2, r2) is below the "
+        ("OutOfRange rule: the call returns Error::OutOfRange when a field of "
+        "the exact result is not ")
+        ("finite in the type, or when a positive field (all but cx, cy, ixy, "
+        "theta, i2, r2) is below the ")
         "smallest normal value of the type; every row is at least a factor 100 from those limits"
     ),
     (
-        "values: route O (mpmath, 60 digits) rounded to the nearest binary64 value; zpx, zpy '-' = None "
-        "(no closed form in this crate); theta '*' = the exact i1 equals i2 (any angle in range passes)"
+        ("values: route O (mpmath, 60 digits) rounded to the nearest binary64 "
+        "value; zpx, zpy '-' = None ")
+        ("(no closed form in this crate); theta '*' = the exact i1 equals i2 "
+        "(any angle in range passes)")
     ),
     (
-        "checks (y computed, o fixture, eps = 2^-52 or 2^-23): area ixx iyy polar i1 rx ry r1 c_* zx_* "
+        ("checks (y computed, o fixture, eps = 2^-52 or 2^-23): area ixx iyy "
+        "polar i1 rx ry r1 c_* zx_* ")
         "zy_* zpx zpy: |y - o| <= k eps |o|; cx: k eps (|o| + c_left + c_right); cy: k eps (|o| + "
-        "c_bottom + c_top); ixy: k eps polar; i2: k eps i1; r2: |y^2 - o^2| <= k eps r1^2; theta: the "
+        ("c_bottom + c_top); ixy: k eps polar; i2: k eps i1; r2: |y^2 - o^2| <= "
+        "k eps r1^2; theta: the ")
         "difference reduced to (-pi/2, pi/2] is at most k eps (1 + (i1 + i2) / (i1 - i2))"
     ),
     (
@@ -164,13 +173,17 @@ RULES = [
     ),
     (
         "a row may not change a fixture; the stable forms reach each tolerance; the naive forms "
-        "(a difference of powers for a hollow shape, 2a - sin 2a as written for a sector, the closed "
-        "forms of a segment at a small half angle, polygon sums about the origin of the frame) do not "
+        ("(a difference of powers for a hollow shape, 2a - sin 2a as written for "
+        "a sector, the closed ")
+        ("forms of a segment at a small half angle, polygon sums about the "
+        "origin of the frame) do not ")
         "(the generator checks this, see the last header line)"
     ),
     (
-        "route S (mpmath, an independent calculation, see the generator doc) agrees with route O to "
-        "1e-40 on every value row of the f64 files and of both plastic files (the other f32 rows use "
+        ("route S (mpmath, an independent calculation, see the generator doc) "
+        "agrees with route O to ")
+        ("1e-40 on every value row of the f64 files and of both plastic files "
+        "(the other f32 rows use ")
         "the same formulas at other inputs); the generator fails otherwise"
     ),
 ]
@@ -262,6 +275,16 @@ def checks(item: str, p: Sequence[Num], kind: str) -> str | None:
     return _check_dimensions(item, p, kind, names)
 
 
+def _check_half_angle(p: Sequence[Num], kind: str, names: Sequence[str]) -> str | None:
+    e = need_pos(names[:1], p[:1])
+    if e:
+        return e
+    a = p[1]
+    if bad(a) or a <= 0 or a > pi_t(kind):
+        return "InvalidInput:half_angle"
+    return None
+
+
 def _check_dimensions(item: str, p: Sequence[Num], kind: str, names: Sequence[str]) -> str | None:
     if item == "regular_polygon":
         n, r = p
@@ -274,13 +297,7 @@ def _check_dimensions(item: str, p: Sequence[Num], kind: str, names: Sequence[st
             return e
         return "InvalidInput:apex_offset" if bad(p[2]) else None
     if item in ("circular_sector", "circular_segment"):
-        e = need_pos(names[:1], p[:1])
-        if e:
-            return e
-        a = p[1]
-        if bad(a) or a <= 0 or a > pi_t(kind):
-            return "InvalidInput:half_angle"
-        return None
+        return _check_half_angle(p, kind, names)
     e = need_pos(names, p)
     if e:
         return e
@@ -431,12 +448,16 @@ def simpson(f: ScalarFn, a: Num, b: Num) -> Num:
     return (b - a) / 6 * (f(a) + 4 * f((a + b) / 2) + f(b))
 
 
+def _linear_width(pc: LinearPiece, c: Num) -> Num:
+    a, _, w0, sl = pc
+    return w0 + sl * (c - a)
+
 def _exact_pna(pieces: Sequence[LinearPiece], half: Num) -> Num | None:
     acc = mpf(0)
     pna = None
     for pc in pieces:
         a, b, w0, sl = pc
-        piece = simpson(lambda u, pc=pc: lin(pc, u), a, b)
+        piece = simpson(lambda u, pc=pc: _linear_width(pc, u), a, b)
         if acc + piece >= half:
             need = half - acc
             # w0 s + sl s^2 / 2 = need
@@ -447,13 +468,7 @@ def _exact_pna(pieces: Sequence[LinearPiece], half: Num) -> Num | None:
     return pna
 
 
-def strip_plastic(rings: Rings, axis: int, exact_solve: bool = False) -> tuple[Num, Num]:
-    """Return (zp, pna) of a polygon region by its width function (piecewise linear).
-
-    Simpson on each piece is exact. pna by bisection (route S) or by the exact quadratic in
-    the piece.
-    """
-    w, cuts = width_fn(rings, axis)
+def _width_pieces(w: ScalarFn, cuts: Sequence[Num]) -> list[LinearPiece]:
     eps = mpf(10) ** -30
 
     pieces = []
@@ -467,11 +482,19 @@ def strip_plastic(rings: Rings, axis: int, exact_solve: bool = False) -> tuple[N
         w0 = wa - sl * (b - a) * eps
         pieces.append((a, b, w0, sl))
 
-    def lin(pc: LinearPiece, c: Num) -> Num:
-        a, _, w0, sl = pc
-        return w0 + sl * (c - a)
+    return pieces
 
-    total = sum((simpson(lambda c, pc=pc: lin(pc, c), pc[0], pc[1]) for pc in pieces), mpf(0))
+
+def strip_plastic(rings: Rings, axis: int, *, exact_solve: bool = False) -> tuple[Num, Num]:
+    """Return (zp, pna) of a polygon region by its width function (piecewise linear).
+
+    Simpson on each piece is exact. pna by bisection (route S) or by the exact quadratic in
+    the piece.
+    """
+    w, cuts = width_fn(rings, axis)
+    pieces = _width_pieces(w, cuts)
+
+    total = sum((simpson(lambda c, pc=pc: _linear_width(pc, c), pc[0], pc[1]) for pc in pieces), mpf(0))
     half = total / 2
 
     def below(c: Num) -> Num:
@@ -481,7 +504,7 @@ def strip_plastic(rings: Rings, axis: int, exact_solve: bool = False) -> tuple[N
             if c <= a:
                 break
             hi = min(b, c)
-            s += simpson(lambda u, pc=pc: lin(pc, u), a, hi)
+            s += simpson(lambda u, pc=pc: _linear_width(pc, u), a, hi)
         return s
 
     if exact_solve:
@@ -501,7 +524,7 @@ def strip_plastic(rings: Rings, axis: int, exact_solve: bool = False) -> tuple[N
         a, b = pc[0], pc[1]
 
         def f(u: Num, pc: LinearPiece = pc) -> Num:
-            return abs(u - pna) * lin(pc, u)
+            return abs(u - pna) * _linear_width(pc, u)
 
         if a < pna < b:
             zp += simpson(f, a, pna) + simpson(f, pna, b)
@@ -545,7 +568,7 @@ def s_rectangle(p: Sequence[Num]) -> Fields:
     return rings_route_s([(rect_ring(0, 0, b, h), 1)], (True, True))
 
 
-def circle_pieces(cx: Num, cy: Num, ra: Num, rb: Num, ccw: bool = True) -> list[Piece]:
+def circle_pieces(cx: Num, cy: Num, ra: Num, rb: Num, *, ccw: bool = True) -> list[Piece]:
     """Return an elliptical boundary with the selected orientation."""
     t0, t1 = (mpf(0), 2 * PI) if ccw else (2 * PI, mpf(0))
     return [arc(cx, cy, ra, rb, t0, t1)]
@@ -559,7 +582,7 @@ def half_q(pieces_half: Sequence[Piece], axis_c: Num, axis: int) -> Num:
     return abs(g[1] - axis_c * g[0])
 
 
-def ellipse_half(cx: Num, cy: Num, ra: Num, rb: Num, axis: int, sign: int = 1) -> list[Piece]:
+def ellipse_half(cx: Num, cy: Num, ra: Num, rb: Num, axis: int, *, sign: int = 1) -> list[Piece]:
     """Return the pieces of the half ellipse below y = cy (axis 1) or right of x = cx (axis 0).
 
     The pieces run ccw; sign -1 gives them clockwise (a hole).
@@ -1024,13 +1047,11 @@ def item(
     file: str,
     names: list[str],
     mask: str,
-    *,
-    closed: ClosedForm | None,
-    route_s: Route | None,
-    cases: list[Case],
+    *definition: ClosedForm | Route | list[Case] | None,
     rel: Callable[[Sequence[Num]], str | None] | None = None,
 ) -> None:
     """Register a fixture item and its routes, cases, and input relation."""
+    closed, route_s, cases = definition
     ITEMS[name] = {
         "file": file,
         "names": names,
@@ -1074,9 +1095,9 @@ item(
     "sections",
     ["width", "height"],
     "LL",
-    closed=formulas.rectangle,
-    route_s=s_rectangle,
-    cases=g([(1, 1), (2, 0.5), (0.3, 7), (1e-3, 5e3), (3, 1 + 1e-9), (12.5, 0.75)])
+    formulas.rectangle,
+    s_rectangle,
+    g([(1, 1), (2, 0.5), (0.3, 7), (1e-3, 5e3), (3, 1 + 1e-9), (12.5, 0.75)])
     + size_cases(2, [1.0, 2.0])
     + bad_cases([1.0, 2.0], ["width", "height"]),
 )
@@ -1085,9 +1106,9 @@ item(
     "sections",
     ["diameter"],
     "L",
-    closed=formulas.circle,
-    route_s=s_circle,
-    cases=g([(1,), (2,), (0.1,), (1e-3,), (1e3,), (7.25,)])
+    formulas.circle,
+    s_circle,
+    g([(1,), (2,), (0.1,), (1e-3,), (1e3,), (7.25,)])
     + size_cases(1, [1.0])
     + bad_cases([1.0], ["diameter"]),
 )
@@ -1096,9 +1117,9 @@ item(
     "sections",
     ["diameter", "thickness"],
     "LL",
-    closed=formulas.hollow_circle,
-    route_s=s_hollow_circle,
-    cases=g([(1, 0.1), (1, 0.4999), (1, 1e-3), (1, 1e-6), (2, 1e-9), (0.3, 0.01), (100, 0.25)])
+    formulas.hollow_circle,
+    s_hollow_circle,
+    g([(1, 0.1), (1, 0.4999), (1, 1e-3), (1, 1e-6), (2, 1e-9), (0.3, 0.01), (100, 0.25)])
     + size_cases(2, [1.0, 0.1])
     + bad_cases([1.0, 0.1], ["diameter", "thickness"])
     + g([(1, 0.5), (1, 0.6)]),
@@ -1109,9 +1130,9 @@ item(
     "sections",
     ["width", "height", "thickness"],
     "LLL",
-    closed=formulas.hollow_rectangle,
-    route_s=s_hollow_rectangle,
-    cases=g(
+    formulas.hollow_rectangle,
+    s_hollow_rectangle,
+    g(
         [(1, 2, 0.1), (3, 1, 0.25), (1, 1, 1e-3), (1, 1, 1e-6), (0.2, 0.4, 0.0999), (10, 4, 0.5)]
     )
     + size_cases(3, [1.0, 2.0, 0.1])
@@ -1124,9 +1145,9 @@ item(
     "sections",
     ["width", "height"],
     "LL",
-    closed=formulas.ellipse,
-    route_s=s_ellipse,
-    cases=g([(2, 1), (1, 3), (1, 1), (0.01, 5), (6, 6.5)])
+    formulas.ellipse,
+    s_ellipse,
+    g([(2, 1), (1, 3), (1, 1), (0.01, 5), (6, 6.5)])
     + size_cases(2, [2.0, 1.0])
     + bad_cases([2.0, 1.0], []),
 )
@@ -1135,9 +1156,9 @@ item(
     "sections",
     ["width", "height", "inner_width", "inner_height"],
     "LLLL",
-    closed=formulas.hollow_ellipse,
-    route_s=s_hollow_ellipse,
-    cases=g(
+    formulas.hollow_ellipse,
+    s_hollow_ellipse,
+    g(
         [
             (2, 1, 1.8, 0.8),
             (4, 2, 1, 1),
@@ -1156,9 +1177,9 @@ item(
     "sections",
     ["base", "height", "apex_offset"],
     "LLL",
-    closed=formulas.triangle,
-    route_s=s_triangle,
-    cases=g(
+    formulas.triangle,
+    s_triangle,
+    g(
         [(1, 1, 0.5), (2, 1, 0), (2, 1, 2), (1, 2, -0.5), (1, 1, 3), (1, 1e-6, 0.3), (3, 4, 1.25)]
     )
     + size_cases(3, [1.0, 1.0, 0.25])
@@ -1169,9 +1190,9 @@ item(
     "sections",
     ["bottom_width", "top_width", "height"],
     "LLL",
-    closed=formulas.trapezoid,
-    route_s=s_trapezoid,
-    cases=g([(2, 1, 1), (1, 2, 1), (1, 1, 1), (3, 1e-3, 2), (1, 1 + 1e-9, 0.5), (5, 4, 0.2)])
+    formulas.trapezoid,
+    s_trapezoid,
+    g([(2, 1, 1), (1, 2, 1), (1, 1, 1), (3, 1e-3, 2), (1, 1 + 1e-9, 0.5), (5, 4, 0.2)])
     + size_cases(3, [2.0, 1.0, 1.0])
     + bad_cases([2.0, 1.0, 1.0], [])
     # Interior density-10 cases: asymmetric widths and a nearly pointed top.
@@ -1182,9 +1203,9 @@ item(
     "sections",
     ["sides", "circumradius"],
     "NL",
-    closed=formulas.regular_polygon,
-    route_s=s_regular_polygon,
-    cases=g([(3, 1), (4, 1), (5, 2), (6, 1), (7, 0.5), (12, 1), (100, 1)])
+    formulas.regular_polygon,
+    s_regular_polygon,
+    g([(3, 1), (4, 1), (5, 2), (6, 1), (7, 0.5), (12, 1), (100, 1)])
     + size_cases([1], [6.0, 1.0])
     + g([(2, 1), (0, 1), (3, 0), (3, -1), (3, float("nan")), (3, float("inf"))])
     # An interior density-10 case with an integer side count.
@@ -1195,9 +1216,9 @@ item(
     "sections",
     ["radius", "half_angle"],
     "LA",
-    closed=formulas.circular_sector,
-    route_s=s_circular_sector,
-    cases=g(
+    formulas.circular_sector,
+    s_circular_sector,
+    g(
         [
             (1, 0.5),
             (1, math.pi / 4),
@@ -1228,9 +1249,9 @@ item(
     "sections",
     ["radius", "half_angle"],
     "LA",
-    closed=formulas.circular_segment,
-    route_s=s_circular_segment,
-    cases=g(
+    formulas.circular_segment,
+    s_circular_segment,
+    g(
         [
             (1, 0.5),
             (1, math.pi / 4),
@@ -1251,9 +1272,9 @@ item(
     "sections",
     ["diameter"],
     "L",
-    closed=formulas.semicircle,
-    route_s=s_semicircle,
-    cases=g([(1,), (2,), (0.5,), (13,)]) + size_cases(1, [1.0]) + bad_cases([1.0], []),
+    formulas.semicircle,
+    s_semicircle,
+    g([(1,), (2,), (0.5,), (13,)]) + size_cases(1, [1.0]) + bad_cases([1.0], []),
 )
 I_GOOD = [0.3, 0.15, 0.012, 0.15, 0.012, 0.008]
 item(
@@ -1261,9 +1282,9 @@ item(
     "sections",
     ["depth", "top_width", "top_thickness", "bottom_width", "bottom_thickness", "web_thickness"],
     "LLLLLL",
-    closed=formulas.i_shape,
-    route_s=s_i_shape,
-    cases=g(
+    formulas.i_shape,
+    s_i_shape,
+    g(
         [
             I_GOOD,
             (0.3, 0.1, 0.01, 0.2, 0.02, 0.008),
@@ -1290,9 +1311,9 @@ item(
     "sections",
     ["depth", "flange_width", "flange_thickness", "web_thickness"],
     "LLLL",
-    closed=formulas.i_shape_symmetric,
-    route_s=s_i_shape_symmetric,
-    cases=g([IS_GOOD, (0.6, 0.2, 0.02, 0.012), (1, 1, 1e-3, 1e-3)])
+    formulas.i_shape_symmetric,
+    s_i_shape_symmetric,
+    g([IS_GOOD, (0.6, 0.2, 0.02, 0.012), (1, 1, 1e-3, 1e-3)])
     + size_cases(4, IS_GOOD)
     + bad_cases(IS_GOOD, [])
     + g([(1, 0.5, 0.5, 0.1), (1, 0.5, 0.1, 0.5)]),
@@ -1303,9 +1324,9 @@ item(
     "sections",
     ["depth", "flange_width", "flange_thickness", "web_thickness"],
     "LLLL",
-    closed=formulas.channel,
-    route_s=s_channel,
-    cases=g(
+    formulas.channel,
+    s_channel,
+    g(
         [
             (0.3, 0.1, 0.012, 0.008),
             (0.2, 0.2, 0.02, 0.15),
@@ -1323,9 +1344,9 @@ item(
     "sections",
     ["depth", "flange_width", "flange_thickness", "web_thickness"],
     "LLLL",
-    closed=formulas.tee,
-    route_s=s_tee,
-    cases=g(
+    formulas.tee,
+    s_tee,
+    g(
         [
             (0.3, 0.2, 0.02, 0.01),
             (0.1, 0.3, 0.05, 0.02),
@@ -1343,9 +1364,9 @@ item(
     "sections",
     ["leg_x", "leg_y", "thickness"],
     "LLL",
-    closed=formulas.angle,
-    route_s=s_angle,
-    cases=g(
+    formulas.angle,
+    s_angle,
+    g(
         [(0.1, 0.1, 0.01), (0.15, 0.1, 0.012), (0.1, 0.2, 0.005), (1, 1, 1e-4), (0.05, 0.1, 0.045)]
     )
     + size_cases(3, [0.15, 0.1, 0.012])
@@ -1358,9 +1379,9 @@ item(
     "sections",
     ["leg", "thickness"],
     "LL",
-    closed=formulas.angle_equal,
-    route_s=s_angle_equal,
-    cases=g([(0.1, 0.01), (1, 0.1), (1, 1e-5)])
+    formulas.angle_equal,
+    s_angle_equal,
+    g([(0.1, 0.01), (1, 0.1), (1, 1e-5)])
     + size_cases(2, [0.1, 0.01])
     + bad_cases([0.1, 0.01], [])
     + g([(0.1, 0.1), (0.1, 0.2)]),
@@ -1371,9 +1392,9 @@ item(
     "sections",
     ["depth", "flange_width", "flange_thickness", "web_thickness"],
     "LLLL",
-    closed=formulas.z_shape,
-    route_s=s_z_shape,
-    cases=g(
+    formulas.z_shape,
+    s_z_shape,
+    g(
         [
             (0.2, 0.08, 0.01, 0.006),
             (0.3, 0.1, 0.002, 0.002),
@@ -1420,9 +1441,9 @@ item(
     "sections",
     ["vertices"],
     "V",
-    closed=formulas.polygon,
-    route_s=s_polygon,
-    cases=[flat(v) for v in POLY_GOOD]
+    formulas.polygon,
+    s_polygon,
+    [flat(v) for v in POLY_GOOD]
     + size_cases(12, flat(POLY_GOOD[2]))
     + [
         [],
@@ -1447,9 +1468,9 @@ item(
     "sections",
     ["parts"],
     "C",
-    closed=formulas.composite,
-    route_s=s_composite,
-    cases=[flat(c) for c in COMP_GOOD]
+    formulas.composite,
+    s_composite,
+    [flat(c) for c in COMP_GOOD]
     + size_cases(
         [0, 1, 2, 3, 6, 7, 8, 9], [1.0, 2.0, 0.25, 0.5, 0.3, 1.0, 0.5, 0.5, 0.75, 1.0, 0.0, 2.0]
     )
@@ -1469,18 +1490,18 @@ item(
     "torsion",
     ["diameter"],
     "L",
-    closed=formulas.torsion_circle,
-    route_s=s_torsion_circle,
-    cases=g([(1,), (0.1,), (3,)]) + size_cases(1, [1.0]) + bad_cases([1.0], []),
+    formulas.torsion_circle,
+    s_torsion_circle,
+    g([(1,), (0.1,), (3,)]) + size_cases(1, [1.0]) + bad_cases([1.0], []),
 )
 item(
     "torsion_hollow_circle",
     "torsion",
     ["diameter", "thickness"],
     "LL",
-    closed=formulas.torsion_hollow_circle,
-    route_s=s_torsion_hollow_circle,
-    cases=g([(1, 0.1), (1, 1e-6), (2, 0.9)])
+    formulas.torsion_hollow_circle,
+    s_torsion_hollow_circle,
+    g([(1, 0.1), (1, 1e-6), (2, 0.9)])
     + size_cases(2, [1.0, 0.1])
     + bad_cases([1.0, 0.1], [])
     + g([(1, 0.5)]),
@@ -1491,27 +1512,27 @@ item(
     "torsion",
     ["width", "height"],
     "LL",
-    closed=formulas.torsion_ellipse,
-    route_s=s_torsion_ellipse,
-    cases=g([(2, 1), (1, 1), (0.1, 3)]) + size_cases(2, [2.0, 1.0]) + bad_cases([2.0, 1.0], []),
+    formulas.torsion_ellipse,
+    s_torsion_ellipse,
+    g([(2, 1), (1, 1), (0.1, 3)]) + size_cases(2, [2.0, 1.0]) + bad_cases([2.0, 1.0], []),
 )
 item(
     "torsion_equilateral_triangle",
     "torsion",
     ["side"],
     "L",
-    closed=formulas.torsion_equilateral_triangle,
-    route_s=s_torsion_equilateral_triangle,
-    cases=g([(1,), (0.2,), (5,)]) + size_cases(1, [1.0]) + bad_cases([1.0], []),
+    formulas.torsion_equilateral_triangle,
+    s_torsion_equilateral_triangle,
+    g([(1,), (0.2,), (5,)]) + size_cases(1, [1.0]) + bad_cases([1.0], []),
 )
 item(
     "torsion_rectangle",
     "torsion",
     ["width", "height"],
     "LL",
-    closed=formulas.torsion_rectangle,
-    route_s=s_torsion_rectangle,
-    cases=g([(1, 1), (2, 1), (1, 2), (1, 1.1), (10, 1), (1, 1000), (0.3, 0.05)])
+    formulas.torsion_rectangle,
+    s_torsion_rectangle,
+    g([(1, 1), (2, 1), (1, 2), (1, 1.1), (10, 1), (1, 1000), (0.3, 0.05)])
     + size_cases(2, [2.0, 1.0])
     + bad_cases([2.0, 1.0], []),
 )
@@ -1520,9 +1541,9 @@ item(
     "torsion",
     ["enclosed_area", "segments"],
     "QS",
-    closed=formulas.torsion_thin_wall_closed,
-    route_s=s_torsion_thin_wall_closed,
-    cases=[
+    formulas.torsion_thin_wall_closed,
+    s_torsion_thin_wall_closed,
+    [
         *g([(0.0288, 0.2, 0.01, 0.18, 0.008, 0.2, 0.01, 0.18, 0.008), (1, 4, 0.1), (0.5, 3, 0.02)]),
         [2.0, 3.0, 0.01, 1e-06, 0.001],
         *g(
@@ -1543,9 +1564,9 @@ item(
     "torsion",
     ["segments"],
     "S",
-    closed=formulas.torsion_thin_wall_open_approx,
-    route_s=s_torsion_thin_wall_open_approx,
-    cases=g([(0.2, 0.01, 0.28, 0.008, 0.2, 0.01), (1, 0.1), (0.5, 0.003, 0.25, 0.002)])
+    formulas.torsion_thin_wall_open_approx,
+    s_torsion_thin_wall_open_approx,
+    g([(0.2, 0.01, 0.28, 0.008, 0.2, 0.01), (1, 0.1), (0.5, 0.003, 0.25, 0.002)])
     + g([(), (0, 0.1), (1, -1), (1, float("nan"))]),
 )
 # The sliver case of the plastic file: its area is 5e-7 (f64) or 5e-4 (f32) of the square of its
@@ -1556,9 +1577,9 @@ item(
     "plastic",
     ["vertices"],
     "V",
-    closed=None,
-    route_s=None,
-    cases=[flat(v) for v in POLY_GOOD[:6]]
+    None,
+    None,
+    [flat(v) for v in POLY_GOOD[:6]]
     + [PLASTIC_SLIVER]
     + [flat(v) for v in POLY_GOOD[7:10]]
     + [flat(POLY_GOOD[12])]
@@ -1924,7 +1945,7 @@ def plastic_row(name: str, p: Sequence[Num], kind: str, stats: Stats) -> Row:
 
 
 def route_x(name: str, p: Sequence[Num]) -> list[float] | None:
-    """Return the numpy float64 polygon sums of the outline (no local origin): area, ixx, iyy, ixy."""
+    """Return float64 outline sums (no local origin): area, ixx, iyy, ixy."""
     ring = X_OUTLINES[name]([float(x) for x in p])
     if ring is None:
         return None
@@ -2042,7 +2063,7 @@ def row_of(file: str, name: str, p: Sequence[Num], kind: str, stats: Stats) -> R
     return plastic_row(name, p, kind, stats)
 
 
-def _plain(c: Case, zero_ok: bool = False) -> bool:
+def _plain(c: Case, *, zero_ok: bool = False) -> bool:
     """Return True when c is a list of finite numbers, non-zero unless zero_ok (a good case)."""
     return (
         isinstance(c, list)
