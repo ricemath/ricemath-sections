@@ -4,4 +4,3 @@ extend = "ruff.toml"
 "tools/check_fixtures.py" = ["C901", "D103", "D400", "D415", "PERF401"]
 "tools/check_specs.py" = ["ANN001", "ANN201", "C901", "D103", "D400", "D415", "E501", "FURB167", "PERF401", "PLR0912", "PLR0915"]
 "tools/lint/check_lints.py" = ["C901", "D103", "D301", "D400", "D401", "D415", "E501", "EM101", "PERF401", "PLR0912", "PLW2901", "PTH118", "S603", "TRY003"]
-"tools/oracle/gen_fixtures.py" = ["ANN001", "ANN201", "ANN202", "ARG001", "ARG005", "B023", "B905", "C408", "C901", "D101", "D103", "E501", "E731", "EM101", "EM102", "FBT002", "ISC004", "N812", "N818", "PLR0911", "PLR0912", "PLR0913", "PLR0915", "PLR0917", "PLW2901", "RET504", "RUF005", "RUF007", "SIM108", "TRY003"]

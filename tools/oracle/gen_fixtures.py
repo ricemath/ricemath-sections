@@ -47,12 +47,10 @@ import warnings
 from collections.abc import Callable, Iterable, Sequence
 from typing import TypedDict
 
-from formulas import Backend, Box, Fields, Num, Pt
-
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 
 import formulas
-from formulas import F32, F64, FIELDS, MP
+from formulas import F32, F64, FIELDS, MP, Backend, Box, Fields, Num, Pt
 
 # These packages are needed only when regenerating fixtures, not by the gate.
 mpmath = importlib.import_module("mpmath")
@@ -131,60 +129,54 @@ PI = mpmath.pi
 
 RULES = [
     (
-        ("one row per case; params: the inputs in the order of the signature, "
-        "comma-separated, as the ")
-        ("nearest value of the file type (f32 file: rounded to binary32); mask: "
-        "one letter per param ")
-        "(L length, Q area, A angle, N count, W weight) for the scale check of route P"
+        "one row per case; params: the inputs in the order of the signature, "
+        "comma-separated, as the nearest value of the file type (f32 file: rounded to "
+        "binary32); mask: one letter per param (L length, Q area, A angle, N count, W "
+        "weight) for the scale check of route P"
     ),
     (
-        ("error: '-' (the call gives a value) or the error the call must return: "
-        "InvalidInput:<name>, ")
-        "TooFewVertices, ZeroArea, OutOfRange; the value columns of an error row are '-'"
+        "error: '-' (the call gives a value) or the error the call must return: "
+        "InvalidInput:<name>, TooFewVertices, ZeroArea, OutOfRange; the value columns "
+        "of an error row are '-'"
     ),
     (
-        ("OutOfRange rule: the call returns Error::OutOfRange when a field of "
-        "the exact result is not ")
-        ("finite in the type, or when a positive field (all but cx, cy, ixy, "
-        "theta, i2, r2) is below the ")
-        "smallest normal value of the type; every row is at least a factor 100 from those limits"
+        "OutOfRange rule: the call returns Error::OutOfRange when a field of the exact "
+        "result is not finite in the type, or when a positive field (all but cx, cy, "
+        "ixy, theta, i2, r2) is below the smallest normal value of the type; every row "
+        "is at least a factor 100 from those limits"
     ),
     (
-        ("values: route O (mpmath, 60 digits) rounded to the nearest binary64 "
-        "value; zpx, zpy '-' = None ")
-        ("(no closed form in this crate); theta '*' = the exact i1 equals i2 "
-        "(any angle in range passes)")
+        "values: route O (mpmath, 60 digits) rounded to the nearest binary64 value; "
+        "zpx, zpy '-' = None (no closed form in this crate); theta '*' = the exact i1 "
+        "equals i2 (any angle in range passes)"
     ),
     (
-        ("checks (y computed, o fixture, eps = 2^-52 or 2^-23): area ixx iyy "
-        "polar i1 rx ry r1 c_* zx_* ")
-        "zy_* zpx zpy: |y - o| <= k eps |o|; cx: k eps (|o| + c_left + c_right); cy: k eps (|o| + "
-        ("c_bottom + c_top); ixy: k eps polar; i2: k eps i1; r2: |y^2 - o^2| <= "
-        "k eps r1^2; theta: the ")
-        "difference reduced to (-pi/2, pi/2] is at most k eps (1 + (i1 + i2) / (i1 - i2))"
+        "checks (y computed, o fixture, eps = 2^-52 or 2^-23): area ixx iyy polar i1 "
+        "rx ry r1 c_* zx_* zy_* zpx zpy: |y - o| <= k eps |o|; cx: k eps (|o| + c_left "
+        "+ c_right); cy: k eps (|o| + c_bottom + c_top); ixy: k eps polar; i2: k eps "
+        "i1; r2: |y^2 - o^2| <= k eps r1^2; theta: the difference reduced to (-pi/2, "
+        "pi/2] is at most k eps (1 + (i1 + i2) / (i1 - i2))"
     ),
     (
-        f"k (per row and file): the smallest power of two >= 4 * (largest error of the float "
-        f"evaluation of the formulas of formulas.py in this type, numpy, in the units of the checks), "
-        f"at least {K_MIN}; plastic file: at least {K_MIN_PLASTIC} and >= 8 * vertices; circular sector "
-        f"and segment: the largest error of the row and of 16 half angles next to it; plastic file: the "
-        f"largest error of at most 8 start vertices and both vertex orders; k eps is at most 2^-4 on "
-        f"every row"
+        "k (per row and file): the smallest power of two >= 4 * (largest error of the "
+        "float evaluation of the formulas of formulas.py in this type, numpy, in the "
+        "units of the checks), at least 32; plastic file: at least 64 and >= 8 * "
+        "vertices; circular sector and segment: the largest error of the row and of 16 "
+        "half angles next to it; plastic file: the largest error of at most 8 start "
+        "vertices and both vertex orders; k eps is at most 2^-4 on every row"
     ),
     (
-        "a row may not change a fixture; the stable forms reach each tolerance; the naive forms "
-        ("(a difference of powers for a hollow shape, 2a - sin 2a as written for "
-        "a sector, the closed ")
-        ("forms of a segment at a small half angle, polygon sums about the "
-        "origin of the frame) do not ")
-        "(the generator checks this, see the last header line)"
+        "a row may not change a fixture; the stable forms reach each tolerance; the "
+        "naive forms (a difference of powers for a hollow shape, 2a - sin 2a as "
+        "written for a sector, the closed forms of a segment at a small half angle, "
+        "polygon sums about the origin of the frame) do not (the generator checks "
+        "this, see the last header line)"
     ),
     (
-        ("route S (mpmath, an independent calculation, see the generator doc) "
-        "agrees with route O to ")
-        ("1e-40 on every value row of the f64 files and of both plastic files "
-        "(the other f32 rows use ")
-        "the same formulas at other inputs); the generator fails otherwise"
+        "route S (mpmath, an independent calculation, see the generator doc) agrees "
+        "with route O to 1e-40 on every value row of the f64 files and of both plastic "
+        "files (the other f32 rows use the same formulas at other inputs); the "
+        "generator fails otherwise"
     ),
 ]
 
@@ -285,12 +277,16 @@ def _check_half_angle(p: Sequence[Num], kind: str, names: Sequence[str]) -> str 
     return None
 
 
+def _check_regular_polygon(p: Sequence[Num]) -> str | None:
+    n, r = p
+    if bad(n) or n < 3 or n != int(n) or n > 2**32 - 1:
+        return "InvalidInput:sides"
+    return need_pos(["circumradius"], [r])
+
+
 def _check_dimensions(item: str, p: Sequence[Num], kind: str, names: Sequence[str]) -> str | None:
     if item == "regular_polygon":
-        n, r = p
-        if bad(n) or n < 3 or n != int(n) or n > 2**32 - 1:
-            return "InvalidInput:sides"
-        return need_pos(["circumradius"], [r])
+        return _check_regular_polygon(p)
     if item == "triangle":
         e = need_pos(names[:2], p[:2])
         if e:
@@ -452,6 +448,7 @@ def _linear_width(pc: LinearPiece, c: Num) -> Num:
     a, _, w0, sl = pc
     return w0 + sl * (c - a)
 
+
 def _exact_pna(pieces: Sequence[LinearPiece], half: Num) -> Num | None:
     acc = mpf(0)
     pna = None
@@ -494,7 +491,9 @@ def strip_plastic(rings: Rings, axis: int, *, exact_solve: bool = False) -> tupl
     w, cuts = width_fn(rings, axis)
     pieces = _width_pieces(w, cuts)
 
-    total = sum((simpson(lambda c, pc=pc: _linear_width(pc, c), pc[0], pc[1]) for pc in pieces), mpf(0))
+    total = sum(
+        (simpson(lambda c, pc=pc: _linear_width(pc, c), pc[0], pc[1]) for pc in pieces), mpf(0)
+    )
     half = total / 2
 
     def below(c: Num) -> Num:
@@ -582,11 +581,12 @@ def half_q(pieces_half: Sequence[Piece], axis_c: Num, axis: int) -> Num:
     return abs(g[1] - axis_c * g[0])
 
 
-def ellipse_half(cx: Num, cy: Num, ra: Num, rb: Num, axis: int, *, sign: int = 1) -> list[Piece]:
+def ellipse_half(cx: Num, cy: Num, ra: Num, rb: Num, *axes: int, sign: int = 1) -> list[Piece]:
     """Return the pieces of the half ellipse below y = cy (axis 1) or right of x = cx (axis 0).
 
-    The pieces run ccw; sign -1 gives them clockwise (a hole).
+    The single axis in axes selects the cut; sign -1 gives clockwise pieces (a hole).
     """
+    (axis,) = axes
     if axis == 1:
         pcs = [arc(cx, cy, ra, rb, PI, 2 * PI), seg((cx + ra, cy), (cx - ra, cy))]
     else:
@@ -1132,9 +1132,7 @@ item(
     "LLL",
     formulas.hollow_rectangle,
     s_hollow_rectangle,
-    g(
-        [(1, 2, 0.1), (3, 1, 0.25), (1, 1, 1e-3), (1, 1, 1e-6), (0.2, 0.4, 0.0999), (10, 4, 0.5)]
-    )
+    g([(1, 2, 0.1), (3, 1, 0.25), (1, 1, 1e-3), (1, 1, 1e-6), (0.2, 0.4, 0.0999), (10, 4, 0.5)])
     + size_cases(3, [1.0, 2.0, 0.1])
     + bad_cases([1.0, 2.0, 0.1], [])
     + g([(1, 2, 0.5), (2, 1, 0.5), (1, 2, 0.7)]),
@@ -1179,9 +1177,7 @@ item(
     "LLL",
     formulas.triangle,
     s_triangle,
-    g(
-        [(1, 1, 0.5), (2, 1, 0), (2, 1, 2), (1, 2, -0.5), (1, 1, 3), (1, 1e-6, 0.3), (3, 4, 1.25)]
-    )
+    g([(1, 1, 0.5), (2, 1, 0), (2, 1, 2), (1, 2, -0.5), (1, 1, 3), (1, 1e-6, 0.3), (3, 4, 1.25)])
     + size_cases(3, [1.0, 1.0, 0.25])
     + bad_cases([1.0, 1.0, 0.25], []),
 )
@@ -1366,9 +1362,7 @@ item(
     "LLL",
     formulas.angle,
     s_angle,
-    g(
-        [(0.1, 0.1, 0.01), (0.15, 0.1, 0.012), (0.1, 0.2, 0.005), (1, 1, 1e-4), (0.05, 0.1, 0.045)]
-    )
+    g([(0.1, 0.1, 0.01), (0.15, 0.1, 0.012), (0.1, 0.2, 0.005), (1, 1, 1e-4), (0.05, 0.1, 0.045)])
     + size_cases(3, [0.15, 0.1, 0.012])
     + bad_cases([0.15, 0.1, 0.012], [])
     + g([(0.1, 0.2, 0.1), (0.2, 0.1, 0.15)]),
@@ -2213,7 +2207,8 @@ def build(date: str, density: int = 1) -> tuple[dict[str, tuple[str, int]], dict
             (
                 f"route S rows checked: {stats['s_rows']}; route X (numpy float64 polygon sums, "
                 f"coarse check {X_TOL}): {stats['x_rows']} rows, largest relative difference "
-                f"{stats['x_max']:.3e}; cases left out (within a factor {MARGIN:g} of a range limit "
+                f"{stats['x_max']:.3e}; cases left out (within a factor {MARGIN:g} "
+                "of a range limit "
                 f"of the type): {stats['near']}"
             ),
             (
