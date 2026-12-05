@@ -32,6 +32,8 @@ Tolerance factor k: from the error of the float evaluation (numpy, same type) of
   otherwise.
 """
 
+from __future__ import annotations
+
 import argparse
 import fractions
 import hashlib
@@ -42,16 +44,54 @@ import pathlib
 import platform
 import sys
 import warnings
+from collections.abc import Callable, Iterable, Sequence
+from typing import TypedDict
+
+from formulas import Backend, Box, Fields, Num, Pt
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 
-import formulas as F
+import formulas
 from formulas import F32, F64, FIELDS, MP
 
 # These packages are needed only when regenerating fixtures, not by the gate.
 mpmath = importlib.import_module("mpmath")
 numpy = importlib.import_module("numpy")
 mpf = mpmath.mpf
+
+
+Ring = Sequence[Pt]
+Rings = Sequence[tuple[Ring, int]]
+Piece = tuple[str, Pt, Pt] | tuple[str, Num, Num, Num, Num, Num, Num]
+LinearPiece = tuple[Num, Num, Num, Num]
+ScalarFn = Callable[[Num], Num]
+ClosedForm = Callable[..., Fields | Num]
+Route = Callable[[Sequence[Num]], Fields | Num]
+Case = list[float] | dict[str, list[float]]
+PlasticValues = dict[str, tuple[Num, Num, Num]]
+Row = tuple[str, Fields | Num | PlasticValues | None, int | None]
+
+
+class Stats(TypedDict):
+    """Counts and maximum errors accumulated while building one float type."""
+
+    s_rows: int
+    x_rows: int
+    x_max: float
+    near: int
+    naive: dict[str, float]
+
+
+class Item(TypedDict):
+    """Formula routes, input rules, and cases for one fixture item."""
+
+    file: str
+    names: list[str]
+    mask: str
+    closed: ClosedForm | None
+    route_s: Route | None
+    cases: list[Case]
+    rel: Callable[[Sequence[Num]], str | None] | None
 
 GENERATOR_VERSION = "1.0"
 DPS = 60
@@ -99,36 +139,42 @@ RULES = [
 ]
 
 
-def fmt(v):
+def fmt(v: Num | None) -> str:
+    """Format a fixture value, using a dash for an absent value."""
     if v is None:
         return "-"
     return repr(float(v))
 
 
-def rnd(v, kind):
+def rnd(v: Num, kind: str) -> float:
+    """Round an input to the selected binary float type."""
     t, _ = TYPES[kind]
     with numpy.errstate(all="ignore"):
         return float(t(float(v)))
 
 
-def pi_t(kind):
+def pi_t(kind: str) -> Num:
+    """Return pi rounded to the selected float type."""
     return mpf(rnd(math.pi, kind))
 
 
 # ---------------------------------------------------------------- input checks (exact)
 
-def bad(v) -> bool:
+def bad(v: Num) -> bool:
+    """Return whether an input is nonfinite."""
     return not mpmath.isfinite(v)
 
 
-def need_pos(names, vals) -> str | None:
+def need_pos(names: Sequence[str], vals: Sequence[Num]) -> str | None:
+    """Return the first error for nonpositive or nonfinite dimensions."""
     for n, v in zip(names, vals, strict=False):
         if bad(v) or v <= 0:
             return f"InvalidInput:{n}"
     return None
 
 
-def checks(item, p, kind):
+def checks(item: str, p: Sequence[Num], kind: str) -> str | None:
+    """Return the input error for an item, or None for valid inputs."""
     names = ITEMS[item]["names"]
     if item in ("polygon", "polygon_plastic"):
         if len(p) < 6:
@@ -136,7 +182,7 @@ def checks(item, p, kind):
         if any(bad(v) for v in p):
             return "InvalidInput:vertices"
         v = [(p[i], p[i + 1]) for i in range(0, len(p), 2)]
-        if F.polygon_sums(MP, v)[2] == 0:
+        if formulas.polygon_sums(MP, v)[2] == 0:
             return "ZeroArea"
         return None
     if item == "composite":
@@ -190,15 +236,18 @@ def checks(item, p, kind):
 
 # ---------------------------------------------------------------- route S: Green over pieces
 
-def seg(p0, p1):
+def seg(p0: Pt, p1: Pt) -> Piece:
+    """Describe a directed straight boundary segment."""
     return ("seg", p0, p1)
 
 
-def arc(cx, cy, ra, rb, t0, t1):
+def arc(cx: Num, cy: Num, ra: Num, rb: Num, t0: Num, t1: Num) -> Piece:
+    """Describe a directed elliptical boundary arc."""
     return ("arc", cx, cy, ra, rb, t0, t1)
 
 
-def piece_xy(pc):
+def piece_xy(pc: Piece) -> tuple[ScalarFn, ScalarFn, ScalarFn, Num, Num]:
+    """Return coordinate and dy functions and parameter limits for a piece."""
     if pc[0] == "seg":
         (x0, y0), (x1, y1) = pc[1], pc[2]
         return (lambda t: x0 + (x1 - x0) * t, lambda t: y0 + (y1 - y0) * t,
@@ -208,7 +257,7 @@ def piece_xy(pc):
             lambda t: rb * mpmath.cos(t), t0, t1)
 
 
-def green_pieces(pieces):
+def green_pieces(pieces: Sequence[Piece]) -> list[Num]:
     """Return [A, int x, int y, int y^2, int x^2, int x y] by Green's theorem (all with dy)."""
     out = [mpf(0)] * 6
     fs = [lambda x, y: x, lambda x, y: x * x / 2, lambda x, y: x * y, lambda x, y: x * y * y,
@@ -220,7 +269,8 @@ def green_pieces(pieces):
     return out
 
 
-def bbox_pieces(pieces):
+def bbox_pieces(pieces: Sequence[Piece]) -> Box:
+    """Return the extreme coordinates of boundary segments and arcs."""
     xs, ys = [], []
     for pc in pieces:
         X, Y, _, t0, t1 = piece_xy(pc)
@@ -238,14 +288,15 @@ def bbox_pieces(pieces):
     return min(xs), max(xs), min(ys), max(ys)
 
 
-def from_sums(sums, bbox, zpx, zpy, ox: float = 0, oy: float = 0):
+def from_sums(sums: Sequence[Num], bbox: Box, zpx: Num | None, zpy: Num | None, ox: float = 0, oy: float = 0) -> Fields:
+    """Finish section fields from raw moments and a bounding box."""
     a, sx, sy, sxx, syy, sxy = sums
     cx, cy = sx / a, sy / a
-    return F.finish(MP, mpf(ox), mpf(oy), a, cx, cy, sxx - a * cy * cy, syy - a * cx * cx, sxy - a * cx * cy,
+    return formulas.finish(MP, mpf(ox), mpf(oy), a, cx, cy, sxx - a * cy * cy, syy - a * cx * cx, sxy - a * cx * cy,
                     bbox, zpx, zpy)
 
 
-def fan_sums(ring):
+def fan_sums(ring: Ring) -> list[Num]:
     """Polygon sums by a fan of triangles from the origin.
 
     Each triangle (0, p, q) uses its own moment formulas.
@@ -264,7 +315,8 @@ def fan_sums(ring):
     return out
 
 
-def chord(ring, y):
+def chord(ring: Ring, y: Num) -> Num:
+    """Return the total polygon width at a horizontal cut."""
     xs = []
     n = len(ring)
     for i in range(n):
@@ -275,23 +327,24 @@ def chord(ring, y):
     return sum((xs[i + 1] - xs[i] for i in range(0, len(xs) - 1, 2)), mpf(0))
 
 
-def width_fn(rings, axis):
+def width_fn(rings: Rings, axis: int) -> tuple[ScalarFn, list[Num]]:
     """Width of the region along lines y = c (axis 1) or x = c (axis 0); rings: (ring, sign)."""
     if axis == 0:
         rings = [([(y, x) for (x, y) in r], s) for (r, s) in rings]
 
-    def w(c):
+    def w(c: Num) -> Num:
         return sum((s * chord(r, c) for (r, s) in rings), mpf(0))
 
     cuts = sorted({y for (r, _) in rings for (_, y) in r})
     return w, cuts
 
 
-def simpson(f, a, b):
+def simpson(f: ScalarFn, a: Num, b: Num) -> Num:
+    """Integrate a quadratic over an interval with the Simpson rule."""
     return (b - a) / 6 * (f(a) + 4 * f((a + b) / 2) + f(b))
 
 
-def strip_plastic(rings, axis, exact_solve=False):
+def strip_plastic(rings: Rings, axis: int, exact_solve: bool=False) -> tuple[Num, Num]:
     """Return (zp, pna) of a polygon region by its width function (piecewise linear).
 
     Simpson on each piece is exact. pna by bisection (route S) or by the exact quadratic in
@@ -311,14 +364,14 @@ def strip_plastic(rings, axis, exact_solve=False):
         w0 = wa - sl * (b - a) * eps
         pieces.append((a, b, w0, sl))
 
-    def lin(pc, c):
+    def lin(pc: LinearPiece, c: Num) -> Num:
         a, _, w0, sl = pc
         return w0 + sl * (c - a)
 
     total = sum((simpson(lambda c, pc=pc: lin(pc, c), pc[0], pc[1]) for pc in pieces), mpf(0))
     half = total / 2
 
-    def below(c):
+    def below(c: Num) -> Num:
         s = mpf(0)
         for pc in pieces:
             a, b = pc[0], pc[1]
@@ -354,7 +407,7 @@ def strip_plastic(rings, axis, exact_solve=False):
     zp = mpf(0)
     for pc in pieces:
         a, b = pc[0], pc[1]
-        def f(u, pc=pc):
+        def f(u: Num, pc: LinearPiece=pc) -> Num:
             return (abs(u - pna) * lin(pc, u))
         if a < pna < b:
             zp += simpson(f, a, pna) + simpson(f, pna, b)
@@ -363,7 +416,7 @@ def strip_plastic(rings, axis, exact_solve=False):
     return zp, pna
 
 
-def rings_route_s(rings, plastic):
+def rings_route_s(rings: Rings, plastic: tuple[bool, bool]) -> Fields:
     """rings: list of (vertex list, sign); sign -1 for a hole (vertices in any order)."""
     sums = [mpf(0)] * 6
     for ring, s in rings:
@@ -379,27 +432,31 @@ def rings_route_s(rings, plastic):
     return from_sums(sums, (min(xs), max(xs), min(ys), max(ys)), zpx, zpy)
 
 
-def rect_ring(x0, y0, w, h):
+def rect_ring(x0: Num, y0: Num, w: Num, h: Num) -> list[Pt]:
+    """Return four counterclockwise rectangle vertices."""
     return [(x0, y0), (x0 + w, y0), (x0 + w, y0 + h), (x0, y0 + h)]
 
 
-def ring_shift(r, dx, dy):
+def ring_shift(r: Ring, dx: Num, dy: Num) -> list[Pt]:
+    """Translate every vertex of a ring."""
     return [(x + dx, y + dy) for x, y in r]
 
 
 # ---------------------------------------------------------------- route S per item
 
-def s_rectangle(p):
+def s_rectangle(p: Sequence[Num]) -> Fields:
+    """Calculate route S for the rectangle inputs."""
     b, h = p
     return rings_route_s([(rect_ring(0, 0, b, h), 1)], (True, True))
 
 
-def circle_pieces(cx, cy, ra, rb, ccw=True):
+def circle_pieces(cx: Num, cy: Num, ra: Num, rb: Num, ccw: bool=True) -> list[Piece]:
+    """Return an elliptical boundary with the selected orientation."""
     t0, t1 = (mpf(0), 2 * PI) if ccw else (2 * PI, mpf(0))
     return [arc(cx, cy, ra, rb, t0, t1)]
 
 
-def half_q(pieces_half, axis_c, axis):
+def half_q(pieces_half: Sequence[Piece], axis_c: Num, axis: int) -> Num:
     """|first moment| of a half region about the line x = c (axis 0) or y = c (axis 1)."""
     g = green_pieces(pieces_half)
     if axis == 1:
@@ -407,7 +464,7 @@ def half_q(pieces_half, axis_c, axis):
     return abs(g[1] - axis_c * g[0])
 
 
-def ellipse_half(cx, cy, ra, rb, axis, sign=1):
+def ellipse_half(cx: Num, cy: Num, ra: Num, rb: Num, axis: int, sign: int=1) -> list[Piece]:
     """Return the pieces of the half ellipse below y = cy (axis 1) or right of x = cx (axis 0).
 
     The pieces run ccw; sign -1 gives them clockwise (a hole).
@@ -421,14 +478,16 @@ def ellipse_half(cx, cy, ra, rb, axis, sign=1):
     return pcs
 
 
-def reverse_piece(pc):
+def reverse_piece(pc: Piece) -> Piece:
+    """Reverse the direction of a boundary piece."""
     if pc[0] == "seg":
         return seg(pc[2], pc[1])
     _, cx, cy, ra, rb, t0, t1 = pc
     return arc(cx, cy, ra, rb, t1, t0)
 
 
-def s_ellipse_family(w, h, wi=None, hi=None):
+def s_ellipse_family(w: Num, h: Num, wi: Num | None=None, hi: Num | None=None) -> Fields:
+    """Integrate the boundary of a solid or hollow ellipse."""
     assert (wi is None) == (hi is None), "inner axes must be supplied together"
     a, b = w / 2, h / 2
     pcs = circle_pieces(a, b, a, b)
@@ -446,52 +505,61 @@ def s_ellipse_family(w, h, wi=None, hi=None):
     return from_sums(sums, bbox_pieces(pcs), zp[0], zp[1])
 
 
-def s_circle(p):
+def s_circle(p: Sequence[Num]) -> Fields:
+    """Calculate route S for the circle inputs."""
     return s_ellipse_family(p[0], p[0])
 
 
-def s_hollow_circle(p):
+def s_hollow_circle(p: Sequence[Num]) -> Fields:
+    """Calculate route S for the hollow circle inputs."""
     d, t = p
     return s_ellipse_family(d, d, d - 2 * t, d - 2 * t)
 
 
-def s_ellipse(p):
+def s_ellipse(p: Sequence[Num]) -> Fields:
+    """Calculate route S for the ellipse inputs."""
     return s_ellipse_family(p[0], p[1])
 
 
-def s_hollow_ellipse(p):
+def s_hollow_ellipse(p: Sequence[Num]) -> Fields:
+    """Calculate route S for the hollow ellipse inputs."""
     return s_ellipse_family(*p)
 
 
-def s_hollow_rectangle(p):
+def s_hollow_rectangle(p: Sequence[Num]) -> Fields:
+    """Calculate route S for the hollow rectangle inputs."""
     b, h, t = p
     return rings_route_s([(rect_ring(0, 0, b, h), 1), (rect_ring(t, t, b - 2 * t, h - 2 * t), -1)],
                          (True, True))
 
 
-def s_triangle(p):
+def s_triangle(p: Sequence[Num]) -> Fields:
+    """Calculate route S for the triangle inputs."""
     b, h, a = p
     x0 = min(mpf(0), a)
     ring = [(-x0, mpf(0)), (b - x0, mpf(0)), (a - x0, h)]
     return rings_route_s([(ring, 1)], (True, False))
 
 
-def s_trapezoid(p):
+def s_trapezoid(p: Sequence[Num]) -> Fields:
+    """Calculate route S for the trapezoid inputs."""
     b1, b2, h = p
     x0 = min(mpf(0), (b1 - b2) / 2)
     ring = [(-x0, mpf(0)), (b1 - x0, mpf(0)), ((b1 + b2) / 2 - x0, h), ((b1 - b2) / 2 - x0, h)]
     return rings_route_s([(ring, 1)], (True, True))
 
 
-def s_regular_polygon(p):
+def s_regular_polygon(p: Sequence[Num]) -> Fields:
+    """Calculate route S for the regular polygon inputs."""
     n, r = p
-    v = F.regular_polygon_vertices(MP, n, r)
+    v = formulas.regular_polygon_vertices(MP, n, r)
     x0 = min(x for x, _ in v)
     y0 = min(y for _, y in v)
     return rings_route_s([(ring_shift(v, -x0, -y0), 1)], (False, False))
 
 
-def sector_pieces(r, alpha, dx, dy):
+def sector_pieces(r: Num, alpha: Num, dx: Num, dy: Num) -> tuple[list[Piece], list[Piece]]:
+    """Return the full sector boundary and its right half."""
     a0, a1 = PI / 2 - alpha, PI / 2 + alpha
     o = (dx, dy)
     p0 = (dx + r * mpmath.cos(a0), dy + r * mpmath.sin(a0))
@@ -501,7 +569,8 @@ def sector_pieces(r, alpha, dx, dy):
     return full, half
 
 
-def segment_pieces(r, alpha, dx, dy):
+def segment_pieces(r: Num, alpha: Num, dx: Num, dy: Num) -> tuple[list[Piece], list[Piece]]:
+    """Return the full segment boundary and its right half."""
     a0, a1 = PI / 2 - alpha, PI / 2 + alpha
     p0 = (dx + r * mpmath.cos(a0), dy + r * mpmath.sin(a0))
     p1 = (dx + r * mpmath.cos(a1), dy + r * mpmath.sin(a1))
@@ -511,7 +580,8 @@ def segment_pieces(r, alpha, dx, dy):
     return full, half
 
 
-def s_curved_sym(make, r, alpha):
+def s_curved_sym(make: Callable[..., tuple[list[Piece], list[Piece]]], r: Num, alpha: Num) -> Fields:
+    """Integrate a symmetric curved shape after shifting its bounding box."""
     full, _ = make(r, alpha, mpf(0), mpf(0))
     x_min, _, y_min, _ = bbox_pieces(full)
     full, half = make(r, alpha, -x_min, -y_min)
@@ -520,19 +590,23 @@ def s_curved_sym(make, r, alpha):
     return from_sums(sums, bbox_pieces(full), None, zpy)
 
 
-def s_circular_sector(p):
+def s_circular_sector(p: Sequence[Num]) -> Fields:
+    """Calculate route S for the circular sector inputs."""
     return s_curved_sym(sector_pieces, p[0], p[1])
 
 
-def s_circular_segment(p):
+def s_circular_segment(p: Sequence[Num]) -> Fields:
+    """Calculate route S for the circular segment inputs."""
     return s_curved_sym(segment_pieces, p[0], p[1])
 
 
-def s_semicircle(p):
+def s_semicircle(p: Sequence[Num]) -> Fields:
+    """Calculate route S for the semicircle inputs."""
     return s_curved_sym(segment_pieces, p[0] / 2, PI / 2)
 
 
-def outline_i(d, bt, tt, bb, tb, tw):
+def outline_i(d: Num, bt: Num, tt: Num, bb: Num, tb: Num, tw: Num) -> list[Pt]:
+    """Return the counterclockwise outline of an unequal-flange I shape."""
     w = max(bt, bb)
     c = w / 2
     return [(c - bb / 2, 0), (c + bb / 2, 0), (c + bb / 2, tb), (c + tw / 2, tb),
@@ -540,26 +614,31 @@ def outline_i(d, bt, tt, bb, tb, tw):
             (c - bt / 2, d - tt), (c - tw / 2, d - tt), (c - tw / 2, tb), (c - bb / 2, tb)]
 
 
-def mpl(ring):
+def mpl(ring: Ring) -> list[Pt]:
+    """Convert ring coordinates to mpmath numbers."""
     return [(mpf(x), mpf(y)) for x, y in ring]
 
 
-def s_i_shape(p):
+def s_i_shape(p: Sequence[Num]) -> Fields:
+    """Calculate route S for the i shape inputs."""
     return rings_route_s([(mpl(outline_i(*p)), 1)], (True, True))
 
 
-def s_i_shape_symmetric(p):
+def s_i_shape_symmetric(p: Sequence[Num]) -> Fields:
+    """Calculate route S for the i shape symmetric inputs."""
     d, bf, tf, tw = p
     return s_i_shape([d, bf, tf, bf, tf, tw])
 
 
-def s_channel(p):
+def s_channel(p: Sequence[Num]) -> Fields:
+    """Calculate route S for the channel inputs."""
     d, bf, tf, tw = p
     ring = [(0, 0), (bf, 0), (bf, tf), (tw, tf), (tw, d - tf), (bf, d - tf), (bf, d), (0, d)]
     return rings_route_s([(mpl(ring), 1)], (True, True))
 
 
-def s_tee(p):
+def s_tee(p: Sequence[Num]) -> Fields:
+    """Calculate route S for the tee inputs."""
     d, bf, tf, tw = p
     c = bf / 2
     ring = [(c - tw / 2, 0), (c + tw / 2, 0), (c + tw / 2, d - tf), (bf, d - tf), (bf, d),
@@ -567,28 +646,33 @@ def s_tee(p):
     return rings_route_s([(mpl(ring), 1)], (True, True))
 
 
-def s_angle(p):
+def s_angle(p: Sequence[Num]) -> Fields:
+    """Calculate route S for the angle inputs."""
     bx, by, t = p
     ring = [(0, 0), (bx, 0), (bx, t), (t, t), (t, by), (0, by)]
     return rings_route_s([(mpl(ring), 1)], (True, True))
 
 
-def s_angle_equal(p):
+def s_angle_equal(p: Sequence[Num]) -> Fields:
+    """Calculate route S for the angle equal inputs."""
     return s_angle([p[0], p[0], p[1]])
 
 
-def s_z_shape(p):
+def s_z_shape(p: Sequence[Num]) -> Fields:
+    """Calculate route S for the z shape inputs."""
     d, bf, tf, tw = p
     ring = [(0, 0), (bf, 0), (bf, d - tf), (2 * bf - tw, d - tf), (2 * bf - tw, d),
             (bf - tw, d), (bf - tw, tf), (0, tf)]
     return rings_route_s([(mpl(ring), 1)], (True, True))
 
 
-def verts_of(p):
+def verts_of(p: Sequence[Num]) -> list[Pt]:
+    """Pair flat coordinates into polygon vertices."""
     return [(p[i], p[i + 1]) for i in range(0, len(p), 2)]
 
 
-def s_polygon(p):
+def s_polygon(p: Sequence[Num]) -> Fields:
+    """Calculate route S for the polygon inputs."""
     v = verts_of(p)
     mx = sum(x for x, _ in v) / len(v)
     my = sum(y for _, y in v) / len(v)
@@ -601,12 +685,14 @@ def s_polygon(p):
     return from_sums(fs, (min(xs), max(xs), min(ys), max(ys)), None, None, mx, my)
 
 
-def turned_rect(b, h, dx, dy, a):
+def turned_rect(b: Num, h: Num, dx: Num, dy: Num, a: Num) -> list[Pt]:
+    """Return rectangle vertices after rotation and translation."""
     c, s = mpmath.cos(a), mpmath.sin(a)
     return [(dx + c * u - s * v, dy + s * u + c * v) for (u, v) in rect_ring(0, 0, b, h)]
 
 
-def s_composite(p):
+def s_composite(p: Sequence[Num]) -> Fields:
+    """Calculate route S for the composite inputs."""
     sums = [mpf(0)] * 6
     box = None
     mx, my = p[2], p[3]
@@ -625,24 +711,27 @@ def s_composite(p):
 
 # torsion route S
 
-def s_torsion_circle(p):
+def s_torsion_circle(p: Sequence[Num]) -> Num:
+    """Calculate route S for the torsion circle inputs."""
     d = p[0]
     g = green_pieces(circle_pieces(mpf(0), mpf(0), d / 2, d / 2))
     return g[3] + g[4]
 
 
-def s_torsion_hollow_circle(p):
+def s_torsion_hollow_circle(p: Sequence[Num]) -> Num:
+    """Calculate route S for the torsion hollow circle inputs."""
     d, t = p
     g = green_pieces(circle_pieces(mpf(0), mpf(0), d / 2, d / 2)
                      + circle_pieces(mpf(0), mpf(0), d / 2 - t, d / 2 - t, ccw=False))
     return g[3] + g[4]
 
 
-def s_torsion_ellipse(p):
+def s_torsion_ellipse(p: Sequence[Num]) -> Num:
+    """Calculate route S for the torsion ellipse inputs."""
     a, b = p[0] / 2, p[1] / 2
     k = a * a * b * b / (a * a + b * b)
 
-    def phi(x, y):
+    def phi(x: Num, y: Num) -> Num:
         return -k * (x * x / (a * a) + y * y / (b * b) - 1)
 
     assert abs(mpmath.diff(lambda x: phi(x, mpf(0)), mpf(0), 2)
@@ -652,12 +741,13 @@ def s_torsion_ellipse(p):
         [-a, a])
 
 
-def s_torsion_equilateral_triangle(p):
+def s_torsion_equilateral_triangle(p: Sequence[Num]) -> Num:
+    """Calculate route S for the torsion equilateral triangle inputs."""
     s = p[0]
     h = s * mpmath.sqrt(3) / 2
     r3 = mpmath.sqrt(3)
 
-    def phi(x, y):
+    def phi(x: Num, y: Num) -> Num:
         return (x - r3 * y - 2 * h / 3) * (x + r3 * y - 2 * h / 3) * (x + h / 3) / (2 * h)
 
     lap = (mpmath.diff(lambda x: phi(x, mpf(1) / 10), mpf(1) / 7, 2)
@@ -667,25 +757,29 @@ def s_torsion_equilateral_triangle(p):
         lambda y: phi(x, y), [-(2 * h / 3 - x) / r3, (2 * h / 3 - x) / r3]), [-h / 3, 2 * h / 3])
 
 
-def s_torsion_rectangle(p):
+def s_torsion_rectangle(p: Sequence[Num]) -> Num:
+    """Calculate route S for the torsion rectangle inputs."""
     big, small = max(p), min(p)
     tot = mpmath.nsum(lambda k: mpmath.tanh((2 * k + 1) * PI * big / (2 * small)) / (2 * k + 1) ** 5,
                       [0, mpmath.inf])
     return big * small ** 3 / 3 * (1 - 192 / PI ** 5 * (small / big) * tot)
 
 
-def frac(v):
+def frac(v: Num) -> fractions.Fraction:
+    """Return the exact rational value of a binary64 input."""
     return fractions.Fraction(float(v))
 
 
-def s_torsion_thin_wall_closed(p):
+def s_torsion_thin_wall_closed(p: Sequence[Num]) -> Num:
+    """Calculate route S for the torsion thin wall closed inputs."""
     a = frac(p[0])
     s = sum(frac(p[i]) / frac(p[i + 1]) for i in range(1, len(p), 2))
     r = 4 * a * a / s
     return mpf(r.numerator) / r.denominator
 
 
-def s_torsion_thin_wall_open_approx(p):
+def s_torsion_thin_wall_open_approx(p: Sequence[Num]) -> Num:
+    """Calculate route S for the torsion thin wall open approx inputs."""
     r = sum((frac(p[i]) * frac(p[i + 1]) ** 3 for i in range(0, len(p), 2)),
             fractions.Fraction(0)) / 3
     return mpf(r.numerator) / r.denominator
@@ -693,8 +787,9 @@ def s_torsion_thin_wall_open_approx(p):
 
 # ---------------------------------------------------------------- the items
 
-def rel_wall(name, t_idx, dims):
-    def f(p) -> str | None:
+def rel_wall(name: str, t_idx: int, dims: Sequence[int]) -> Callable[[Sequence[Num]], str | None]:
+    """Build a check that twice a wall thickness fits its dimensions."""
+    def f(p: Sequence[Num]) -> str | None:
         t = p[t_idx]
         if any(not (2 * t < p[i]) for i in dims):
             return f"InvalidInput:{name}"
@@ -702,7 +797,8 @@ def rel_wall(name, t_idx, dims):
     return f
 
 
-def rel_hollow_ellipse(p) -> str | None:
+def rel_hollow_ellipse(p: Sequence[Num]) -> str | None:
+    """Return the first dimensional relation error for hollow ellipse."""
     if not p[2] < p[0]:
         return "InvalidInput:inner_width"
     if not p[3] < p[1]:
@@ -710,7 +806,8 @@ def rel_hollow_ellipse(p) -> str | None:
     return None
 
 
-def rel_i(p) -> str | None:
+def rel_i(p: Sequence[Num]) -> str | None:
+    """Return the first dimensional relation error for i."""
     d, bt, tt, bb, tb, tw = p
     if not tt + tb < d:
         return "InvalidInput:top_thickness"
@@ -719,7 +816,8 @@ def rel_i(p) -> str | None:
     return None
 
 
-def rel_i_sym(p) -> str | None:
+def rel_i_sym(p: Sequence[Num]) -> str | None:
+    """Return the first dimensional relation error for i sym."""
     d, bf, tf, tw = p
     if not 2 * tf < d:
         return "InvalidInput:flange_thickness"
@@ -728,11 +826,13 @@ def rel_i_sym(p) -> str | None:
     return None
 
 
-def rel_two_flanges(p):
+def rel_two_flanges(p: Sequence[Num]) -> str | None:
+    """Return the first dimensional relation error for two flanges."""
     return rel_i_sym(p)
 
 
-def rel_tee(p) -> str | None:
+def rel_tee(p: Sequence[Num]) -> str | None:
+    """Return the first dimensional relation error for tee."""
     d, bf, tf, tw = p
     if not tf < d:
         return "InvalidInput:flange_thickness"
@@ -741,16 +841,19 @@ def rel_tee(p) -> str | None:
     return None
 
 
-def rel_angle(p) -> str | None:
+def rel_angle(p: Sequence[Num]) -> str | None:
+    """Return the first dimensional relation error for angle."""
     bx, by, t = p
     return None if (t < bx and t < by) else "InvalidInput:thickness"
 
 
-def rel_angle_equal(p) -> str | None:
+def rel_angle_equal(p: Sequence[Num]) -> str | None:
+    """Return the first dimensional relation error for angle equal."""
     return None if p[1] < p[0] else "InvalidInput:thickness"
 
 
-def g(seq):
+def g(seq: Iterable[Sequence[Num]]) -> list[list[float]]:
+    """Convert case sequences to lists of binary64 inputs."""
     return [list(map(float, c)) for c in seq]
 
 
@@ -759,15 +862,17 @@ def g(seq):
 SIZES = {"f64": (1e-8, 1e-10, 1e-70, 1e-80, 1e8, 1e10, 1e70, 1e80),
          "f32": (1e-3, 1e-6, 1e-12, 1e-15, 1e3, 1e6, 1e12, 1e15)}
 
-ITEMS = {}
+ITEMS: dict[str, Item] = {}
 
 
-def item(name, file, names, mask, closed, route_s, cases, rel=None) -> None:
+def item(name: str, file: str, names: list[str], mask: str, closed: ClosedForm | None, route_s: Route | None, cases: list[Case], rel: Callable[[Sequence[Num]], str | None] | None=None) -> None:
+    """Register a fixture item and its routes, cases, and input relation."""
     ITEMS[name] = {"file": file, "names": names, "mask": mask, "closed": closed, "route_s": route_s,
                        "cases": cases, "rel": rel}
 
 
-def bad_cases(good, names):
+def bad_cases(good: Sequence[float], names: Sequence[str]) -> list[list[float]]:
+    """Return cases with each input replaced by an invalid dimension."""
     out = []
     for i in range(len(good)):
         for v in (0.0, -1.0, float("nan"), float("inf")):
@@ -777,7 +882,7 @@ def bad_cases(good, names):
     return out
 
 
-def size_cases(which, base):
+def size_cases(which: int | Sequence[int], base: Sequence[float]) -> list[dict[str, list[float]]]:
     """Return very large and very small dimensions: one case per scale factor of SIZES.
 
     A case is a dict by file type. which: the number of leading inputs that are lengths, or
@@ -788,41 +893,41 @@ def size_cases(which, base):
              for kind in SIZES} for j in range(len(SIZES["f64"]))]
 
 
-item("rectangle", "sections", ["width", "height"], "LL", F.rectangle, s_rectangle,
+item("rectangle", "sections", ["width", "height"], "LL", formulas.rectangle, s_rectangle,
      g([(1, 1), (2, 0.5), (0.3, 7), (1e-3, 5e3), (3, 1 + 1e-9), (12.5, 0.75)])
      + size_cases(2, [1.0, 2.0]) + bad_cases([1.0, 2.0], ["width", "height"]))
-item("circle", "sections", ["diameter"], "L", F.circle, s_circle,
+item("circle", "sections", ["diameter"], "L", formulas.circle, s_circle,
      g([(1,), (2,), (0.1,), (1e-3,), (1e3,), (7.25,)]) + size_cases(1, [1.0])
      + bad_cases([1.0], ["diameter"]))
-item("hollow_circle", "sections", ["diameter", "thickness"], "LL", F.hollow_circle, s_hollow_circle,
+item("hollow_circle", "sections", ["diameter", "thickness"], "LL", formulas.hollow_circle, s_hollow_circle,
      g([(1, 0.1), (1, 0.4999), (1, 1e-3), (1, 1e-6), (2, 1e-9), (0.3, 0.01), (100, 0.25)])
      + size_cases(2, [1.0, 0.1]) + bad_cases([1.0, 0.1], ["diameter", "thickness"])
      + g([(1, 0.5), (1, 0.6)]), rel=rel_wall("thickness", 1, [0]))
-item("hollow_rectangle", "sections", ["width", "height", "thickness"], "LLL", F.hollow_rectangle,
+item("hollow_rectangle", "sections", ["width", "height", "thickness"], "LLL", formulas.hollow_rectangle,
      s_hollow_rectangle,
      g([(1, 2, 0.1), (3, 1, 0.25), (1, 1, 1e-3), (1, 1, 1e-6), (0.2, 0.4, 0.0999), (10, 4, 0.5)])
      + size_cases(3, [1.0, 2.0, 0.1]) + bad_cases([1.0, 2.0, 0.1], [])
      + g([(1, 2, 0.5), (2, 1, 0.5), (1, 2, 0.7)]), rel=rel_wall("thickness", 2, [0, 1]))
-item("ellipse", "sections", ["width", "height"], "LL", F.ellipse, s_ellipse,
+item("ellipse", "sections", ["width", "height"], "LL", formulas.ellipse, s_ellipse,
      g([(2, 1), (1, 3), (1, 1), (0.01, 5), (6, 6.5)]) + size_cases(2, [2.0, 1.0])
      + bad_cases([2.0, 1.0], []))
 item("hollow_ellipse", "sections", ["width", "height", "inner_width", "inner_height"], "LLLL",
-     F.hollow_ellipse, s_hollow_ellipse,
+     formulas.hollow_ellipse, s_hollow_ellipse,
      g([(2, 1, 1.8, 0.8), (4, 2, 1, 1), (1, 1, 0.5, 0.5), (2, 1, 2 - 1e-6, 1 - 1e-6),
         (3, 2, 2.9, 1.0)]) + size_cases(4, [2.0, 1.0, 1.8, 0.8])
      + bad_cases([2.0, 1.0, 1.8, 0.8], []) + g([(2, 1, 2, 0.5), (2, 1, 1, 1), (2, 1, 3, 0.5)]),
      rel=rel_hollow_ellipse)
-item("triangle", "sections", ["base", "height", "apex_offset"], "LLL", F.triangle, s_triangle,
+item("triangle", "sections", ["base", "height", "apex_offset"], "LLL", formulas.triangle, s_triangle,
      g([(1, 1, 0.5), (2, 1, 0), (2, 1, 2), (1, 2, -0.5), (1, 1, 3), (1, 1e-6, 0.3), (3, 4, 1.25)])
      + size_cases(3, [1.0, 1.0, 0.25])
      + bad_cases([1.0, 1.0, 0.25], []))
-item("trapezoid", "sections", ["bottom_width", "top_width", "height"], "LLL", F.trapezoid,
+item("trapezoid", "sections", ["bottom_width", "top_width", "height"], "LLL", formulas.trapezoid,
      s_trapezoid,
      g([(2, 1, 1), (1, 2, 1), (1, 1, 1), (3, 1e-3, 2), (1, 1 + 1e-9, 0.5), (5, 4, 0.2)])
      + size_cases(3, [2.0, 1.0, 1.0]) + bad_cases([2.0, 1.0, 1.0], [])
      # Interior density-10 cases: asymmetric widths and a nearly pointed top.
      + g([(1.9, 1.1, 1), (2.8, 0.10089999999999999, 1.9)]))
-item("regular_polygon", "sections", ["sides", "circumradius"], "NL", F.regular_polygon,
+item("regular_polygon", "sections", ["sides", "circumradius"], "NL", formulas.regular_polygon,
      s_regular_polygon,
      g([(3, 1), (4, 1), (5, 2), (6, 1), (7, 0.5), (12, 1), (100, 1)])
      + size_cases([1], [6.0, 1.0])
@@ -830,24 +935,24 @@ item("regular_polygon", "sections", ["sides", "circumradius"], "NL", F.regular_p
           (3, float("inf"))])
      # An interior density-10 case with an integer side count.
      + g([(8, 0.6)]))
-item("circular_sector", "sections", ["radius", "half_angle"], "LA", F.circular_sector,
+item("circular_sector", "sections", ["radius", "half_angle"], "LA", formulas.circular_sector,
      s_circular_sector,
      g([(1, 0.5), (1, math.pi / 4), (2, math.pi / 2), (1, 2.0), (1, 3.0), (1, 0.05), (3, 1.2),
         (1, 0.01)])
      + size_cases(1, [1.0, 1.0])
      + g([(0, 1), (-1, 1), (float("nan"), 1), (float("inf"), 1), (1, 0), (1, -0.5), (1, 3.5),
           (1, float("nan"))]))
-item("circular_segment", "sections", ["radius", "half_angle"], "LA", F.circular_segment,
+item("circular_segment", "sections", ["radius", "half_angle"], "LA", formulas.circular_segment,
      s_circular_segment,
      g([(1, 0.5), (1, math.pi / 4), (2, 1.0), (1, 2.0), (1, 3.0), (1, 0.3), (3, 1.2), (1, 0.01),
         (2, math.pi / 2)])
      + size_cases(1, [1.0, 1.0])
      + g([(0, 1), (-1, 1), (float("nan"), 1), (1, 0), (1, 4), (1, float("inf"))]))
-item("semicircle", "sections", ["diameter"], "L", F.semicircle, s_semicircle,
+item("semicircle", "sections", ["diameter"], "L", formulas.semicircle, s_semicircle,
      g([(1,), (2,), (0.5,), (13,)]) + size_cases(1, [1.0]) + bad_cases([1.0], []))
 I_GOOD = [0.3, 0.15, 0.012, 0.15, 0.012, 0.008]
 item("i_shape", "sections", ["depth", "top_width", "top_thickness", "bottom_width",
-                             "bottom_thickness", "web_thickness"], "LLLLLL", F.i_shape, s_i_shape,
+                             "bottom_thickness", "web_thickness"], "LLLLLL", formulas.i_shape, s_i_shape,
      g([I_GOOD, (0.3, 0.1, 0.01, 0.2, 0.02, 0.008), (0.5, 0.3, 0.03, 0.1, 0.01, 0.01),
         (1, 0.5, 1e-4, 0.5, 1e-4, 1e-4), (0.2, 0.2, 0.05, 0.12, 0.08, 0.1),
         (1, 1, 0.25, 1, 0.25, 0.5)])
@@ -856,42 +961,44 @@ item("i_shape", "sections", ["depth", "top_width", "top_thickness", "bottom_widt
           (1, 0.5, 0.25, 0.4, 0.25, 0.45)]), rel=rel_i)
 IS_GOOD = [0.3, 0.15, 0.012, 0.008]
 item("i_shape_symmetric", "sections", ["depth", "flange_width", "flange_thickness",
-                                       "web_thickness"], "LLLL", F.i_shape_symmetric,
+                                       "web_thickness"], "LLLL", formulas.i_shape_symmetric,
      s_i_shape_symmetric,
      g([IS_GOOD, (0.6, 0.2, 0.02, 0.012), (1, 1, 1e-3, 1e-3)]) + size_cases(4, IS_GOOD)
      + bad_cases(IS_GOOD, []) + g([(1, 0.5, 0.5, 0.1), (1, 0.5, 0.1, 0.5)]), rel=rel_i_sym)
 item("channel", "sections", ["depth", "flange_width", "flange_thickness", "web_thickness"], "LLLL",
-     F.channel, s_channel,
+     formulas.channel, s_channel,
      g([(0.3, 0.1, 0.012, 0.008), (0.2, 0.2, 0.02, 0.15), (1, 0.3, 1e-3, 1e-3), (0.1, 0.05, 0.01,
                                                                                   0.04)])
      + size_cases(4, [0.3, 0.1, 0.012, 0.008]) + bad_cases([0.3, 0.1, 0.012, 0.008], [])
      + g([(1, 0.5, 0.5, 0.1), (1, 0.5, 0.1, 0.5)]), rel=rel_two_flanges)
 item("tee", "sections", ["depth", "flange_width", "flange_thickness", "web_thickness"], "LLLL",
-     F.tee, s_tee,
+     formulas.tee, s_tee,
      g([(0.3, 0.2, 0.02, 0.01), (0.1, 0.3, 0.05, 0.02), (1, 0.4, 1e-3, 1e-3), (0.2, 0.1, 0.15,
                                                                                 0.09)])
      + size_cases(4, [0.3, 0.2, 0.02, 0.01]) + bad_cases([0.3, 0.2, 0.02, 0.01], [])
      + g([(1, 0.5, 1, 0.1), (1, 0.5, 0.1, 0.5)]), rel=rel_tee)
-item("angle", "sections", ["leg_x", "leg_y", "thickness"], "LLL", F.angle, s_angle,
+item("angle", "sections", ["leg_x", "leg_y", "thickness"], "LLL", formulas.angle, s_angle,
      g([(0.1, 0.1, 0.01), (0.15, 0.1, 0.012), (0.1, 0.2, 0.005), (1, 1, 1e-4), (0.05, 0.1, 0.045)])
      + size_cases(3, [0.15, 0.1, 0.012]) + bad_cases([0.15, 0.1, 0.012], [])
      + g([(0.1, 0.2, 0.1), (0.2, 0.1, 0.15)]), rel=rel_angle)
-item("angle_equal", "sections", ["leg", "thickness"], "LL", F.angle_equal, s_angle_equal,
+item("angle_equal", "sections", ["leg", "thickness"], "LL", formulas.angle_equal, s_angle_equal,
      g([(0.1, 0.01), (1, 0.1), (1, 1e-5)]) + size_cases(2, [0.1, 0.01])
      + bad_cases([0.1, 0.01], []) + g([(0.1, 0.1), (0.1, 0.2)]), rel=rel_angle_equal)
 item("z_shape", "sections", ["depth", "flange_width", "flange_thickness", "web_thickness"], "LLLL",
-     F.z_shape, s_z_shape,
+     formulas.z_shape, s_z_shape,
      g([(0.2, 0.08, 0.01, 0.006), (0.3, 0.1, 0.002, 0.002), (0.1, 0.1, 0.03, 0.05),
         (1, 0.4, 1e-4, 1e-4)])
      + size_cases(4, [0.2, 0.08, 0.01, 0.006]) + bad_cases([0.2, 0.08, 0.01, 0.006], [])
      + g([(1, 0.5, 0.5, 0.1), (1, 0.5, 0.1, 0.5)]), rel=rel_two_flanges)
 
 
-def flat(vs):
+def flat(vs: Ring) -> list[float]:
+    """Flatten vertices into binary64 input coordinates."""
     return [float(c) for v in vs for c in v]
 
 
-def rot_square(a, e):
+def rot_square(a: Num, e: Num) -> list[Pt]:
+    """Return a rotated square with the specified perturbation."""
     c, s = math.cos(a), math.sin(a)
     pts = [(0, 0), (1, 0), (1, 1 + e), (0, 1 + e)]
     return [(c * x - s * y + 0.5, s * x + c * y + 0.25) for x, y in pts]
@@ -910,9 +1017,9 @@ POLY_GOOD = [
     rot_square(math.pi / 6, 0.0),
     rot_square(math.pi / 6, 1e-6),
     rot_square(0.3, 0.5),
-    F.regular_polygon_vertices(F.F64, 64, 1.0),
+    formulas.regular_polygon_vertices(formulas.F64, 64, 1.0),
 ]
-item("polygon", "sections", ["vertices"], "V", F.polygon, s_polygon,
+item("polygon", "sections", ["vertices"], "V", formulas.polygon, s_polygon,
      [flat(v) for v in POLY_GOOD]
      + size_cases(12, flat(POLY_GOOD[2]))
      + [[], flat([(0, 0), (1, 0)]), flat([(0, 0), (1, 0), (float("nan"), 1)]),
@@ -927,7 +1034,7 @@ COMP_GOOD = [
     [(0.1, 0.1, 0, 0, 0, 1), (0.1, 0.01, 0.1, 0, math.pi / 2, 1), (0.05, 0.05, -1, 2, 0.7, 2.5)],
     [(2, 1, 0, 0, -0.4, 1), (0.5, 0.5, 0.5, 0.2, -0.4, -1)],
 ]
-item("composite", "sections", ["parts"], "C", F.composite, s_composite,
+item("composite", "sections", ["parts"], "C", formulas.composite, s_composite,
      [flat(c) for c in COMP_GOOD]
      + size_cases([0, 1, 2, 3, 6, 7, 8, 9],
                   [1.0, 2.0, 0.25, 0.5, 0.3, 1.0, 0.5, 0.5, 0.75, 1.0, 0.0, 2.0])
@@ -935,26 +1042,26 @@ item("composite", "sections", ["parts"], "C", F.composite, s_composite,
         flat([(1, 1, 0, 0, float("inf"), 1)]), flat([(1, 1, 0, 0, 0, float("nan"))]),
         flat([(1, 1, 0, 0, 0, 1), (2, 2, 0, 0, 0, -1)]), flat([(0, 1, 0, 0, 0, 1)])])
 
-item("torsion_circle", "torsion", ["diameter"], "L", F.torsion_circle, s_torsion_circle,
+item("torsion_circle", "torsion", ["diameter"], "L", formulas.torsion_circle, s_torsion_circle,
      g([(1,), (0.1,), (3,)]) + size_cases(1, [1.0]) + bad_cases([1.0], []))
-item("torsion_hollow_circle", "torsion", ["diameter", "thickness"], "LL", F.torsion_hollow_circle,
+item("torsion_hollow_circle", "torsion", ["diameter", "thickness"], "LL", formulas.torsion_hollow_circle,
      s_torsion_hollow_circle,
      g([(1, 0.1), (1, 1e-6), (2, 0.9)]) + size_cases(2, [1.0, 0.1]) + bad_cases([1.0, 0.1], [])
      + g([(1, 0.5)]), rel=rel_wall("thickness", 1, [0]))
-item("torsion_ellipse", "torsion", ["width", "height"], "LL", F.torsion_ellipse, s_torsion_ellipse,
+item("torsion_ellipse", "torsion", ["width", "height"], "LL", formulas.torsion_ellipse, s_torsion_ellipse,
      g([(2, 1), (1, 1), (0.1, 3)]) + size_cases(2, [2.0, 1.0]) + bad_cases([2.0, 1.0], []))
-item("torsion_equilateral_triangle", "torsion", ["side"], "L", F.torsion_equilateral_triangle,
+item("torsion_equilateral_triangle", "torsion", ["side"], "L", formulas.torsion_equilateral_triangle,
      s_torsion_equilateral_triangle, g([(1,), (0.2,), (5,)]) + size_cases(1, [1.0])
      + bad_cases([1.0], []))
-item("torsion_rectangle", "torsion", ["width", "height"], "LL", F.torsion_rectangle,
+item("torsion_rectangle", "torsion", ["width", "height"], "LL", formulas.torsion_rectangle,
      s_torsion_rectangle,
      g([(1, 1), (2, 1), (1, 2), (1, 1.1), (10, 1), (1, 1000), (0.3, 0.05)])
      + size_cases(2, [2.0, 1.0]) + bad_cases([2.0, 1.0], []))
 item("torsion_thin_wall_closed", "torsion", ["enclosed_area", "segments"], "QS",
-     F.torsion_thin_wall_closed, s_torsion_thin_wall_closed,
+     formulas.torsion_thin_wall_closed, s_torsion_thin_wall_closed,
      [*g([(0.0288, 0.2, 0.01, 0.18, 0.008, 0.2, 0.01, 0.18, 0.008), (1, 4, 0.1), (0.5, 3, 0.02)]), [2.0, 3.0, 0.01, 1e-06, 0.001], *g([(0, 1, 0.1), (-1, 1, 0.1), (float("nan"), 1, 0.1), (1,), (1, 0, 0.1), (1, 1, -0.1), (1, 1, float("inf"))])])
 item("torsion_thin_wall_open_approx", "torsion", ["segments"], "S",
-     F.torsion_thin_wall_open_approx, s_torsion_thin_wall_open_approx,
+     formulas.torsion_thin_wall_open_approx, s_torsion_thin_wall_open_approx,
      g([(0.2, 0.01, 0.28, 0.008, 0.2, 0.01), (1, 0.1), (0.5, 0.003, 0.25, 0.002)])
      + g([(), (0, 0.1), (1, -1), (1, float("nan"))]))
 # The sliver case of the plastic file: its area is 5e-7 (f64) or 5e-4 (f32) of the square of its
@@ -969,7 +1076,8 @@ item("polygon_plastic", "plastic", ["vertices"], "V", None, None,
 
 # ---------------------------------------------------------------- evaluation
 
-def unpack(name, p, B):
+def unpack(name: str, p: Sequence[Num], B: Backend) -> list[Num | list[Pt] | list[tuple[Num, ...]]]:
+    """Convert flat fixture inputs into arguments for a formula backend."""
     vals = [B.v(x) for x in p]
     if name == "polygon":
         return [verts_of(vals)]
@@ -982,7 +1090,7 @@ def unpack(name, p, B):
     return vals
 
 
-def scales(o):
+def scales(o: Fields) -> dict[str, Num]:
     """Return the check scale of each field (see RULES)."""
     s = {}
     for f in POSITIVE:
@@ -995,17 +1103,19 @@ def scales(o):
     return s
 
 
-def theta_scale(o):
+def theta_scale(o: Fields) -> Num | None:
+    """Return the comparison scale for distinct principal moments."""
     if o["theta"] is None or o["i1"] - o["i2"] <= mpf(10) ** -45 * o["i1"]:
         return None
     return 1 + (o["i1"] + o["i2"]) / (o["i1"] - o["i2"])
 
 
-def wrap(d):
+def wrap(d: Num) -> Num:
+    """Reduce an angle difference modulo pi."""
     return d - mpmath.pi * mpmath.nint(d / mpmath.pi)
 
 
-def compare(o, y, eps_units=None):
+def compare(o: Fields, y: Fields, eps_units: Num | None=None) -> Num:
     """Return the largest error of y against o in the units of the checks.
 
     eps_units is the eps of the type; with eps_units None the error is relative.
@@ -1036,7 +1146,7 @@ def compare(o, y, eps_units=None):
     return max(worst, e)
 
 
-def snap(o):
+def snap(o: Fields) -> Fields:
     """Exact zeros: ixy below 1e-45 polar, theta of an exact equal pair."""
     if abs(o["ixy"]) <= mpf(10) ** -45 * o["polar"]:
         o["ixy"] = mpf(0)
@@ -1049,11 +1159,12 @@ def snap(o):
     return o
 
 
-class NearLimit(Exception):
-    pass
+class NearLimitError(Exception):
+    """A reference value lies too close to a float range boundary."""
 
 
-def range_status(o, kind) -> str:
+def range_status(o: Fields, kind: str) -> str:
+    """Classify section fields as in range, far outside, or near a type limit."""
     lo, hi = LIMITS[kind]
     lo, hi = mpf(lo), mpf(hi)
     out = near = None
@@ -1074,11 +1185,12 @@ def range_status(o, kind) -> str:
         # One field is out of range by far: the call returns OutOfRange whatever the others do.
         return "out"
     if near:
-        raise NearLimit(near)
+        raise NearLimitError(near)
     return "ok"
 
 
-def float_eval(fn, name, p, kind):
+def float_eval(fn: ClosedForm, name: str, p: Sequence[Num], kind: str) -> Fields | Num:
+    """Evaluate a formula with numpy warnings suppressed."""
     _, B = TYPES[kind]
     with numpy.errstate(all="ignore"), warnings.catch_warnings():
         warnings.simplefilter("ignore")
@@ -1090,7 +1202,7 @@ POWER = {"area": 2, "cx": 1, "cy": 1, "ixx": 4, "iyy": 4, "ixy": 4, "polar": 4, 
          "c_top": 1, "zx_bottom": 3, "zx_top": 3, "zy_left": 3, "zy_right": 3, "zpx": 3, "zpy": 3}
 
 
-def route_s_scaled(name, p):
+def route_s_scaled(name: str, p: Sequence[Num]) -> Fields | Num:
     """Run route S at a unit scale.
 
     The length inputs are divided by a power of 10 near their largest value (the area input
@@ -1119,11 +1231,13 @@ NEIGHBOURS = ("circular_sector", "circular_segment")
 MAX_TOLERANCE = 2.0 ** -4
 
 
-def as_floats(y):
+def as_floats(y: Fields) -> Fields:
+    """Convert present section fields to binary64 values."""
     return {f: (None if y[f] is None else float(y[f])) for f in FIELDS}
 
 
-def neighbour_error(name, p, kind):
+def neighbour_error(name: str, p: Sequence[Num], kind: str) -> Num:
+    """Return the largest float error at nearby valid half angles."""
     it = ITEMS[name]
     worst = mpf(0)
     for j in range(-8, 9):
@@ -1139,7 +1253,7 @@ def neighbour_error(name, p, kind):
     return worst
 
 
-def factor(e, k, name, p, kind):
+def factor(e: Num, k: int, name: str, p: Sequence[Num], kind: str) -> int:
     """Return the smallest power of two that is at least k and at least 4 e."""
     while k < 4 * e:
         k *= 2
@@ -1149,7 +1263,8 @@ def factor(e, k, name, p, kind):
     return k
 
 
-def section_row(name, p, kind, stats):
+def section_row(name: str, p: Sequence[Num], kind: str, stats: Stats) -> Row:
+    """Validate and evaluate a section fixture row through its routes."""
     it = ITEMS[name]
     err = checks(name, p, kind)
     if err:
@@ -1189,7 +1304,8 @@ def section_row(name, p, kind, stats):
     return "-", o, k
 
 
-def torsion_row(name, p, kind, stats):
+def torsion_row(name: str, p: Sequence[Num], kind: str, stats: Stats) -> Row:
+    """Validate and evaluate a torsion fixture row through its routes."""
     it = ITEMS[name]
     err = checks(name, p, kind)
     if err:
@@ -1206,7 +1322,7 @@ def torsion_row(name, p, kind, stats):
         return "OutOfRange", None, None
     if o > hi / MARGIN or o < lo * MARGIN:
         msg = "j"
-        raise NearLimit(msg)
+        raise NearLimitError(msg)
     y = float_eval(it["closed"], name, p, kind)
     e = abs(mpf(float(y)) - o) / (EPS[kind] * o)
     k = factor(e, K_MIN, name, p, kind)
@@ -1217,7 +1333,7 @@ def torsion_row(name, p, kind, stats):
     return "-", o, k
 
 
-def plastic_variants(v):
+def plastic_variants(v: Ring) -> list[Ring]:
     """Return the same polygon with other first vertices (at most 8) and in the other order.
 
     The exact result is the same, the rounding of the float evaluation is not.
@@ -1230,14 +1346,15 @@ def plastic_variants(v):
     return out
 
 
-def plastic_row(name, p, kind, stats):
+def plastic_row(name: str, p: Sequence[Num], kind: str, stats: Stats) -> Row:
+    """Validate and evaluate a polygon plastic fixture row through both routes."""
     err = checks(name, p, kind)
     if err:
         return err, None, None
     v = verts_of([mpf(x) for x in p])
     rings = [(v, 1)]
-    s = F.polygon_plastic(MP, v)
-    area = abs(F.polygon_sums(MP, v)[2])
+    s = formulas.polygon_plastic(MP, v)
+    area = abs(formulas.polygon_sums(MP, v)[2])
     out = {}
     for axis, key in ((1, "y"), (0, "x")):
         zo, po = strip_plastic(rings, axis, exact_solve=True)
@@ -1255,7 +1372,7 @@ def plastic_row(name, p, kind, stats):
     for variant in plastic_variants(verts_of([B.v(x) for x in p])):
         with numpy.errstate(all="ignore"), warnings.catch_warnings():
             warnings.simplefilter("ignore")
-            y = F.polygon_plastic(B, variant)
+            y = formulas.polygon_plastic(B, variant)
         e = max(e, max(abs(mpf(float(y["zpx"])) - out["y"][0]) / out["y"][0],
                        abs(mpf(float(y["zpy"])) - out["x"][0]) / out["x"][0],
                        abs(mpf(float(y["x_pna"])) - out["x"][1]) / out["x"][2],
@@ -1269,7 +1386,7 @@ def plastic_row(name, p, kind, stats):
     return "-", out, factor(e, k, name, p, kind)
 
 
-def route_x(name, p):
+def route_x(name: str, p: Sequence[Num]) -> list[float] | None:
     """Return the numpy float64 polygon sums of the outline (no local origin): area, ixx, iyy, ixy."""
     ring = X_OUTLINES[name]([float(x) for x in p])
     if ring is None:
@@ -1292,16 +1409,16 @@ def route_x(name, p):
     return [a, sxx - a * cy * cy, syy - a * cx * cx, sxy - a * cx * cy]
 
 
-def _x_rect(p):
+def _x_rect(p: Sequence[Num]) -> Rings:
     return [(rect_ring(0, 0, p[0], p[1]), 1)]
 
 
-def _x_box(p):
+def _x_box(p: Sequence[Num]) -> Rings:
     b, h, t = p
     return [(rect_ring(0, 0, b, h), 1), (rect_ring(t, t, b - 2 * t, h - 2 * t), -1)]
 
 
-def _x_poly(p):
+def _x_poly(p: Sequence[Num]) -> Rings:
     return [(verts_of(p), 1)]
 
 
@@ -1315,9 +1432,9 @@ X_OUTLINES = {
 X_ITEMS = set(X_OUTLINES)
 
 # The naive forms: each must miss the tolerance of at least one row of its item (per file type).
-NAIVE = {"hollow_circle": F.naive_hollow_circle, "hollow_rectangle": F.naive_hollow_rectangle,
-         "circular_sector": F.naive_circular_sector, "circular_segment": F.naive_circular_segment,
-         "polygon": F.naive_polygon, "torsion_hollow_circle": F.naive_torsion_hollow_circle}
+NAIVE = {"hollow_circle": formulas.naive_hollow_circle, "hollow_rectangle": formulas.naive_hollow_rectangle,
+         "circular_sector": formulas.naive_circular_sector, "circular_segment": formulas.naive_circular_segment,
+         "polygon": formulas.naive_polygon, "torsion_hollow_circle": formulas.naive_torsion_hollow_circle}
 
 
 # ---------------------------------------------------------------- files
@@ -1328,7 +1445,8 @@ PLA_COLUMNS = ["item", "case", "params", "mask", "error", "zpx", "zpy", "x_pna",
                "x_scale", "y_scale", "k"]
 
 
-def header(date, kind, what, rows, extra):
+def header(date: str, kind: str, what: str, rows: int, extra: Sequence[str]) -> list[str]:
+    """Return generator metadata and validation rules for a fixture file."""
     lines = [(f"# generator: tools/oracle/gen_fixtures.py {GENERATOR_VERSION}; python "
              f"{platform.python_version()}; mpmath {mpmath.__version__}; numpy {numpy.__version__}; "
              f"date {date}; precision {DPS} digits"),
@@ -1338,11 +1456,13 @@ def header(date, kind, what, rows, extra):
     return lines
 
 
-def params_text(p, kind):
+def params_text(p: Sequence[Num], kind: str) -> str:
+    """Format rounded fixture inputs as comma-separated values."""
     return ",".join(fmt(rnd(v, kind)) for v in p) if p else "-"
 
 
-def mask_of(name, p):
+def mask_of(name: str, p: Sequence[Num]) -> str:
+    """Return the dimensional scale mask for an item and its inputs."""
     m = ITEMS[name]["mask"]
     if m == "V":
         return "L" * len(p) if p else "-"
@@ -1355,7 +1475,8 @@ def mask_of(name, p):
     return m
 
 
-def row_of(file, name, p, kind, stats):
+def row_of(file: str, name: str, p: Sequence[Num], kind: str, stats: Stats) -> Row:
+    """Dispatch a fixture row to its section, torsion, or plastic calculation."""
     if file == "sections":
         return section_row(name, p, kind, stats)
     if file == "torsion":
@@ -1363,14 +1484,14 @@ def row_of(file, name, p, kind, stats):
     return plastic_row(name, p, kind, stats)
 
 
-def _plain(c, zero_ok=False):
+def _plain(c: Case, zero_ok: bool=False) -> bool:
     """Return True when c is a list of finite numbers, non-zero unless zero_ok (a good case)."""
     return (isinstance(c, list) and len(c) > 0
             and all(isinstance(v, (int, float)) and math.isfinite(v) and (zero_ok or v != 0)
                     for v in c))
 
 
-def _fat(c):
+def _fat(c: Sequence[float]) -> bool:
     """Return True when polygon c is no sliver (a shear of a sliver has no real float32 check)."""
     xs, ys = c[0::2], c[1::2]
     area = abs(sum(xs[i] * ys[i - 1] - xs[i - 1] * ys[i] for i in range(len(xs)))) / 2
@@ -1378,7 +1499,7 @@ def _fat(c):
     return area > 1e-2 * ext * ext
 
 
-def _leading_run(cases, mask):
+def _leading_run(cases: Sequence[Case], mask: str) -> list[list[float]]:
     """Return the leading good cases (fat ones only, for polygons)."""
     run = []
     for c in cases:
@@ -1388,14 +1509,14 @@ def _leading_run(cases, mask):
     return [c for c in run if _fat(c)] if mask == "V" else run
 
 
-def _between(run, density):
+def _between(run: Sequence[Sequence[float]], density: int) -> list[list[float]]:
     """Return density - 1 points on the line between each two neighbours of equal length."""
     return [[x + (y - x) * (j / density) for x, y in zip(a, b, strict=False)]
             for a, b in itertools.pairwise(run) if len(a) == len(b)
             for j in range(1, density)]
 
 
-def _shears(run, density):
+def _shears(run: Sequence[Sequence[float]], density: int) -> list[list[float]]:
     """Return shears of each polygon, in x by y and in y by x (area and orientation stay)."""
     out = []
     for c in run:
@@ -1406,7 +1527,7 @@ def _shears(run, density):
     return out
 
 
-def dense_cases(name, cases, density):
+def dense_cases(name: str, cases: Sequence[Case], density: int) -> list[Case]:
     """Return the cases of an item with density - 1 new points between today's points.
 
     Today's cases stay first and unchanged. New cases lie on the straight line between two
@@ -1426,7 +1547,7 @@ def dense_cases(name, cases, density):
     return list(cases) + extra
 
 
-def _values(file, row):
+def _values(file: str, row: Row) -> list[str]:
     """Return the value columns of a row."""
     _, o, k = row
     if file == "sections":
@@ -1441,7 +1562,7 @@ def _values(file, row):
             fmt(o["x"][2]), fmt(o["y"][2]), str(k)]
 
 
-def _file_notes(f, density):
+def _file_notes(f: str, density: int) -> list[str]:
     """Return the header lines that only one file, or only a dense run, has."""
     ex = []
     if f == "torsion":
@@ -1458,7 +1579,8 @@ def _file_notes(f, density):
     return ex
 
 
-def build(date, density=1):
+def build(date: str, density: int=1) -> tuple[dict[str, tuple[str, int]], dict[str, Stats]]:
+    """Build fixture text and validation summaries without writing files."""
     out = {}
     summary = {}
     for kind in ("f64", "f32"):
@@ -1475,7 +1597,7 @@ def build(date, density=1):
                 mtxt = mask_of(name, p)
                 try:
                     row = row_of(it["file"], name, p, kind, stats)
-                except NearLimit:
+                except NearLimitError:
                     stats["near"] += 1
                     continue
                 err = row[0]
@@ -1508,6 +1630,7 @@ def build(date, density=1):
 
 
 def main() -> None:
+    """Write generated fixtures and report their validation summaries."""
     ap = argparse.ArgumentParser()
     ap.add_argument("--date", required=True)
     ap.add_argument("--density", type=int, default=1)
