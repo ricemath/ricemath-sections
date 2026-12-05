@@ -69,33 +69,33 @@ POSITIVE = ["area", "ixx", "iyy", "polar", "i1", "rx", "ry", "r1", "c_left", "c_
 PI = mpmath.pi
 
 RULES = [
-    "one row per case; params: the inputs in the order of the signature, comma-separated, as the "
+    ("one row per case; params: the inputs in the order of the signature, comma-separated, as the "
     "nearest value of the file type (f32 file: rounded to binary32); mask: one letter per param "
-    "(L length, Q area, A angle, N count, W weight) for the scale check of route P",
-    "error: '-' (the call gives a value) or the error the call must return: InvalidInput:<name>, "
-    "TooFewVertices, ZeroArea, OutOfRange; the value columns of an error row are '-'",
-    "OutOfRange rule: the call returns Error::OutOfRange when a field of the exact result is not "
+    "(L length, Q area, A angle, N count, W weight) for the scale check of route P"),
+    ("error: '-' (the call gives a value) or the error the call must return: InvalidInput:<name>, "
+    "TooFewVertices, ZeroArea, OutOfRange; the value columns of an error row are '-'"),
+    ("OutOfRange rule: the call returns Error::OutOfRange when a field of the exact result is not "
     "finite in the type, or when a positive field (all but cx, cy, ixy, theta, i2, r2) is below the "
-    "smallest normal value of the type; every row is at least a factor 100 from those limits",
-    "values: route O (mpmath, 60 digits) rounded to the nearest binary64 value; zpx, zpy '-' = None "
-    "(no closed form in this crate); theta '*' = the exact i1 equals i2 (any angle in range passes)",
-    "checks (y computed, o fixture, eps = 2^-52 or 2^-23): area ixx iyy polar i1 rx ry r1 c_* zx_* "
+    "smallest normal value of the type; every row is at least a factor 100 from those limits"),
+    ("values: route O (mpmath, 60 digits) rounded to the nearest binary64 value; zpx, zpy '-' = None "
+    "(no closed form in this crate); theta '*' = the exact i1 equals i2 (any angle in range passes)"),
+    ("checks (y computed, o fixture, eps = 2^-52 or 2^-23): area ixx iyy polar i1 rx ry r1 c_* zx_* "
     "zy_* zpx zpy: |y - o| <= k eps |o|; cx: k eps (|o| + c_left + c_right); cy: k eps (|o| + "
     "c_bottom + c_top); ixy: k eps polar; i2: k eps i1; r2: |y^2 - o^2| <= k eps r1^2; theta: the "
-    "difference reduced to (-pi/2, pi/2] is at most k eps (1 + (i1 + i2) / (i1 - i2))",
-    f"k (per row and file): the smallest power of two >= 4 * (largest error of the float "
+    "difference reduced to (-pi/2, pi/2] is at most k eps (1 + (i1 + i2) / (i1 - i2))"),
+    (f"k (per row and file): the smallest power of two >= 4 * (largest error of the float "
     f"evaluation of the formulas of formulas.py in this type, numpy, in the units of the checks), "
     f"at least {K_MIN}; plastic file: at least {K_MIN_PLASTIC} and >= 8 * vertices; circular sector "
     f"and segment: the largest error of the row and of 16 half angles next to it; plastic file: the "
     f"largest error of at most 8 start vertices and both vertex orders; k eps is at most 2^-4 on "
-    f"every row",
-    "a row may not change a fixture; the stable forms reach each tolerance; the naive forms "
+    f"every row"),
+    ("a row may not change a fixture; the stable forms reach each tolerance; the naive forms "
     "(a difference of powers for a hollow shape, 2a - sin 2a as written for a sector, the closed "
     "forms of a segment at a small half angle, polygon sums about the origin of the frame) do not "
-    "(the generator checks this, see the last header line)",
-    "route S (mpmath, an independent calculation, see the generator doc) agrees with route O to "
+    "(the generator checks this, see the last header line)"),
+    ("route S (mpmath, an independent calculation, see the generator doc) agrees with route O to "
     "1e-40 on every value row of the f64 files and of both plastic files (the other f32 rows use "
-    "the same formulas at other inputs); the generator fails otherwise",
+    "the same formulas at other inputs); the generator fails otherwise"),
 ]
 
 
@@ -117,12 +117,12 @@ def pi_t(kind):
 
 # ---------------------------------------------------------------- input checks (exact)
 
-def bad(v):
+def bad(v) -> bool:
     return not mpmath.isfinite(v)
 
 
-def need_pos(names, vals):
-    for n, v in zip(names, vals):
+def need_pos(names, vals) -> str | None:
+    for n, v in zip(names, vals, strict=False):
         if bad(v) or v <= 0:
             return f"InvalidInput:{n}"
     return None
@@ -301,7 +301,7 @@ def strip_plastic(rings, axis, exact_solve=False):
     eps = mpf(10) ** -30
 
     pieces = []
-    for a, b in zip(cuts, cuts[1:]):
+    for a, b in itertools.pairwise(cuts):
         if b - a <= 0:
             continue
         wa = w(a + (b - a) * eps)
@@ -337,10 +337,7 @@ def strip_plastic(rings, axis, exact_solve=False):
             if acc + piece >= half:
                 need = half - acc
                 # w0 s + sl s^2 / 2 = need
-                if sl == 0:
-                    s = need / w0
-                else:
-                    s = 2 * need / (w0 + mpmath.sqrt(w0 * w0 + 2 * sl * need))
+                s = need / w0 if sl == 0 else 2 * need / (w0 + mpmath.sqrt(w0 * w0 + 2 * sl * need))
                 pna = a + s
                 break
             acc += piece
@@ -357,7 +354,8 @@ def strip_plastic(rings, axis, exact_solve=False):
     zp = mpf(0)
     for pc in pieces:
         a, b = pc[0], pc[1]
-        f = (lambda u, pc=pc: abs(u - pna) * lin(pc, u))
+        def f(u, pc=pc):
+            return (abs(u - pna) * lin(pc, u))
         if a < pna < b:
             zp += simpson(f, a, pna) + simpson(f, pna, b)
         else:
@@ -372,7 +370,7 @@ def rings_route_s(rings, plastic):
         fs = fan_sums(ring)
         if fs[0] < 0:
             fs = [-v for v in fs]
-        sums = [a + s * b for a, b in zip(sums, fs)]
+        sums = [a + s * b for a, b in zip(sums, fs, strict=False)]
     outer = [r for r, s in rings if s > 0]
     xs = [x for r in outer for x, _ in r]
     ys = [y for r in outer for _, y in r]
@@ -616,7 +614,7 @@ def s_composite(p):
         b, h, dx, dy, a, w = p[i:i + 6]
         ring = turned_rect(b, h, dx - mx, dy - my, a)
         fs = fan_sums(ring)
-        sums = [x + w * y for x, y in zip(sums, fs)]
+        sums = [x + w * y for x, y in zip(sums, fs, strict=False)]
         if w > 0:
             for x, y in ring:
                 box = [x, x, y, y] if box is None else [min(box[0], x), max(box[1], x),
@@ -696,7 +694,7 @@ def s_torsion_thin_wall_open_approx(p):
 # ---------------------------------------------------------------- the items
 
 def rel_wall(name, t_idx, dims):
-    def f(p):
+    def f(p) -> str | None:
         t = p[t_idx]
         if any(not (2 * t < p[i]) for i in dims):
             return f"InvalidInput:{name}"
@@ -704,7 +702,7 @@ def rel_wall(name, t_idx, dims):
     return f
 
 
-def rel_hollow_ellipse(p):
+def rel_hollow_ellipse(p) -> str | None:
     if not p[2] < p[0]:
         return "InvalidInput:inner_width"
     if not p[3] < p[1]:
@@ -712,7 +710,7 @@ def rel_hollow_ellipse(p):
     return None
 
 
-def rel_i(p):
+def rel_i(p) -> str | None:
     d, bt, tt, bb, tb, tw = p
     if not tt + tb < d:
         return "InvalidInput:top_thickness"
@@ -721,7 +719,7 @@ def rel_i(p):
     return None
 
 
-def rel_i_sym(p):
+def rel_i_sym(p) -> str | None:
     d, bf, tf, tw = p
     if not 2 * tf < d:
         return "InvalidInput:flange_thickness"
@@ -734,7 +732,7 @@ def rel_two_flanges(p):
     return rel_i_sym(p)
 
 
-def rel_tee(p):
+def rel_tee(p) -> str | None:
     d, bf, tf, tw = p
     if not tf < d:
         return "InvalidInput:flange_thickness"
@@ -743,12 +741,12 @@ def rel_tee(p):
     return None
 
 
-def rel_angle(p):
+def rel_angle(p) -> str | None:
     bx, by, t = p
     return None if (t < bx and t < by) else "InvalidInput:thickness"
 
 
-def rel_angle_equal(p):
+def rel_angle_equal(p) -> str | None:
     return None if p[1] < p[0] else "InvalidInput:thickness"
 
 
@@ -764,9 +762,9 @@ SIZES = {"f64": (1e-8, 1e-10, 1e-70, 1e-80, 1e8, 1e10, 1e70, 1e80),
 ITEMS = {}
 
 
-def item(name, file, names, mask, closed, route_s, cases, rel=None):
-    ITEMS[name] = dict(file=file, names=names, mask=mask, closed=closed, route_s=route_s,
-                       cases=cases, rel=rel)
+def item(name, file, names, mask, closed, route_s, cases, rel=None) -> None:
+    ITEMS[name] = {"file": file, "names": names, "mask": mask, "closed": closed, "route_s": route_s,
+                       "cases": cases, "rel": rel}
 
 
 def bad_cases(good, names):
@@ -954,10 +952,7 @@ item("torsion_rectangle", "torsion", ["width", "height"], "LL", F.torsion_rectan
      + size_cases(2, [2.0, 1.0]) + bad_cases([2.0, 1.0], []))
 item("torsion_thin_wall_closed", "torsion", ["enclosed_area", "segments"], "QS",
      F.torsion_thin_wall_closed, s_torsion_thin_wall_closed,
-     g([(0.0288, 0.2, 0.01, 0.18, 0.008, 0.2, 0.01, 0.18, 0.008), (1, 4, 0.1), (0.5, 3, 0.02)])
-     + [[2.0, 3.0, 0.01, 1e-6, 1e-3]]
-     + g([(0, 1, 0.1), (-1, 1, 0.1), (float("nan"), 1, 0.1), (1,), (1, 0, 0.1), (1, 1, -0.1),
-          (1, 1, float("inf"))]))
+     [*g([(0.0288, 0.2, 0.01, 0.18, 0.008, 0.2, 0.01, 0.18, 0.008), (1, 4, 0.1), (0.5, 3, 0.02)]), [2.0, 3.0, 0.01, 1e-06, 0.001], *g([(0, 1, 0.1), (-1, 1, 0.1), (float("nan"), 1, 0.1), (1,), (1, 0, 0.1), (1, 1, -0.1), (1, 1, float("inf"))])])
 item("torsion_thin_wall_open_approx", "torsion", ["segments"], "S",
      F.torsion_thin_wall_open_approx, s_torsion_thin_wall_open_approx,
      g([(0.2, 0.01, 0.28, 0.008, 0.2, 0.01), (1, 0.1), (0.5, 0.003, 0.25, 0.002)])
@@ -1007,8 +1002,7 @@ def theta_scale(o):
 
 
 def wrap(d):
-    d = d - mpmath.pi * mpmath.nint(d / mpmath.pi)
-    return d
+    return d - mpmath.pi * mpmath.nint(d / mpmath.pi)
 
 
 def compare(o, y, eps_units=None):
@@ -1059,11 +1053,11 @@ class NearLimit(Exception):
     pass
 
 
-def range_status(o, kind):
+def range_status(o, kind) -> str:
     lo, hi = LIMITS[kind]
     lo, hi = mpf(lo), mpf(hi)
     out = near = None
-    for f in POSITIVE + ["cx", "cy", "ixy"]:
+    for f in [*POSITIVE, "cx", "cy", "ixy"]:
         v = o.get(f)
         if v is None:
             continue
@@ -1088,8 +1082,7 @@ def float_eval(fn, name, p, kind):
     _, B = TYPES[kind]
     with numpy.errstate(all="ignore"), warnings.catch_warnings():
         warnings.simplefilter("ignore")
-        r = fn(B, *unpack(name, p, B))
-    return r
+        return fn(B, *unpack(name, p, B))
 
 
 POWER = {"area": 2, "cx": 1, "cy": 1, "ixx": 4, "iyy": 4, "ixy": 4, "polar": 4, "i1": 4, "i2": 4,
@@ -1106,11 +1099,11 @@ def route_s_scaled(name, p):
     """
     it = ITEMS[name]
     mask = mask_of(name, p)
-    lens = [abs(mpf(v)) for v, m in zip(p, mask) if m == "L" and mpmath.isfinite(v) and v != 0]
+    lens = [abs(mpf(v)) for v, m in zip(p, mask, strict=False) if m == "L" and mpmath.isfinite(v) and v != 0]
     big = max(lens) if lens else mpf(1)
     sc = mpf(10) ** int(mpmath.nint(mpmath.log10(big))) if (big > 1e3 or big < 1e-3) else mpf(1)
     q = []
-    for v, m in zip(p, mask):
+    for v, m in zip(p, mask, strict=False):
         v = mpf(v)
         q.append(v / sc if m == "L" else (v / sc ** 2 if m == "Q" else v))
     r = it["route_s"](q)
@@ -1140,7 +1133,8 @@ def neighbour_error(name, p, kind):
         o = snap(it["closed"](MP, *unpack(name, q, MP)))
         e = compare(o, as_floats(float_eval(it["closed"], name, q, kind)), EPS[kind])
         if not mpmath.isfinite(e):
-            raise SystemExit(f"float evaluation failed for {name} {q} ({kind}): {e}")
+            msg = f"float evaluation failed for {name} {q} ({kind}): {e}"
+            raise SystemExit(msg)
         worst = max(worst, e)
     return worst
 
@@ -1150,7 +1144,8 @@ def factor(e, k, name, p, kind):
     while k < 4 * e:
         k *= 2
     if k * EPS[kind] > MAX_TOLERANCE:
-        raise SystemExit(f"the tolerance of {name} {p} ({kind}) is no real check: k = {k}")
+        msg = f"the tolerance of {name} {p} ({kind}) is no real check: k = {k}"
+        raise SystemExit(msg)
     return k
 
 
@@ -1165,14 +1160,16 @@ def section_row(name, p, kind, stats):
         s = route_s_scaled(name, p)
         d = compare(o, s)
         if d > S_TOL:
-            raise SystemExit(f"route O and route S differ for {name} {p}: {d}")
+            msg = f"route O and route S differ for {name} {p}: {d}"
+            raise SystemExit(msg)
         stats["s_rows"] += 1
     o = snap(o)
     if range_status(o, kind) == "out":
         return "OutOfRange", None, None
     e = compare(o, as_floats(float_eval(it["closed"], name, p, kind)), EPS[kind])
     if not mpmath.isfinite(e):
-        raise SystemExit(f"float evaluation failed for {name} {p} ({kind}): {e}")
+        msg = f"float evaluation failed for {name} {p} ({kind}): {e}"
+        raise SystemExit(msg)
     if name in NEIGHBOURS:
         e = max(e, neighbour_error(name, p, kind))
     k = factor(e, K_MIN, name, p, kind)
@@ -1187,7 +1184,8 @@ def section_row(name, p, kind, stats):
             stats["x_rows"] += 1
             stats["x_max"] = max(stats["x_max"], dx)
             if dx > X_TOL:
-                raise SystemExit(f"route X differs for {name} {p}: {dx}")
+                msg = f"route X differs for {name} {p}: {dx}"
+                raise SystemExit(msg)
     return "-", o, k
 
 
@@ -1200,13 +1198,15 @@ def torsion_row(name, p, kind, stats):
     if kind == "f64":
         s = route_s_scaled(name, p)
         if abs(o - s) > S_TOL * abs(o):
-            raise SystemExit(f"route O and route S differ for {name} {p}: {o} {s}")
+            msg = f"route O and route S differ for {name} {p}: {o} {s}"
+            raise SystemExit(msg)
         stats["s_rows"] += 1
     lo, hi = (mpf(v) for v in LIMITS[kind])
     if o >= hi * MARGIN or o <= lo / MARGIN:
         return "OutOfRange", None, None
     if o > hi / MARGIN or o < lo * MARGIN:
-        raise NearLimit("j")
+        msg = "j"
+        raise NearLimit(msg)
     y = float_eval(it["closed"], name, p, kind)
     e = abs(mpf(float(y)) - o) / (EPS[kind] * o)
     k = factor(e, K_MIN, name, p, kind)
@@ -1226,7 +1226,7 @@ def plastic_variants(v):
     out = []
     for s in sorted({(i * n) // 8 for i in range(8)}):
         r = v[s:] + v[:s]
-        out += [r, [r[0]] + r[:0:-1]]
+        out += [r, [r[0], *r[:0:-1]]]
     return out
 
 
@@ -1246,7 +1246,8 @@ def plastic_row(name, p, kind, stats):
         w, _ = width_fn(rings, axis)
         scale = abs(po) + ext + area / w(po)
         if abs(zo - zs) > S_TOL * zo or abs(po - ps) > mpf(10) ** -35 * scale:
-            raise SystemExit(f"plastic routes differ for {p}: {zo} {zs} {po} {ps}")
+            msg = f"plastic routes differ for {p}: {zo} {zs} {po} {ps}"
+            raise SystemExit(msg)
         out[key] = (zo, po, scale)
     stats["s_rows"] += 1
     _, B = TYPES[kind]
@@ -1260,7 +1261,8 @@ def plastic_row(name, p, kind, stats):
                        abs(mpf(float(y["x_pna"])) - out["x"][1]) / out["x"][2],
                        abs(mpf(float(y["y_pna"])) - out["y"][1]) / out["y"][2]) / EPS[kind])
     if not mpmath.isfinite(e):
-        raise SystemExit(f"float evaluation failed for {name} {p} ({kind})")
+        msg = f"float evaluation failed for {name} {p} ({kind})"
+        raise SystemExit(msg)
     k = K_MIN_PLASTIC
     while k < 8 * len(v):
         k *= 2
@@ -1320,16 +1322,16 @@ NAIVE = {"hollow_circle": F.naive_hollow_circle, "hollow_rectangle": F.naive_hol
 
 # ---------------------------------------------------------------- files
 
-SEC_COLUMNS = ["item", "case", "params", "mask", "error"] + FIELDS + ["k"]
+SEC_COLUMNS = ["item", "case", "params", "mask", "error", *FIELDS, "k"]
 TOR_COLUMNS = ["item", "case", "params", "mask", "error", "j", "k"]
 PLA_COLUMNS = ["item", "case", "params", "mask", "error", "zpx", "zpy", "x_pna", "y_pna",
                "x_scale", "y_scale", "k"]
 
 
 def header(date, kind, what, rows, extra):
-    lines = [f"# generator: tools/oracle/gen_fixtures.py {GENERATOR_VERSION}; python "
+    lines = [(f"# generator: tools/oracle/gen_fixtures.py {GENERATOR_VERSION}; python "
              f"{platform.python_version()}; mpmath {mpmath.__version__}; numpy {numpy.__version__}; "
-             f"date {date}; precision {DPS} digits",
+             f"date {date}; precision {DPS} digits"),
              f"# file: {kind} {what}; {rows} rows"]
     lines += [f"# {r}" for r in RULES]
     lines += [f"# {e}" for e in extra]
@@ -1388,7 +1390,7 @@ def _leading_run(cases, mask):
 
 def _between(run, density):
     """Return density - 1 points on the line between each two neighbours of equal length."""
-    return [[x + (y - x) * (j / density) for x, y in zip(a, b)]
+    return [[x + (y - x) * (j / density) for x, y in zip(a, b, strict=False)]
             for a, b in itertools.pairwise(run) if len(a) == len(b)
             for j in range(1, density)]
 
@@ -1478,31 +1480,34 @@ def build(date, density=1):
                     continue
                 err = row[0]
                 vals = _values(it["file"], row)
-                files[it["file"]].append("\t".join([name, case, ptxt, mtxt, err] + vals))
+                files[it["file"]].append("\t".join([name, case, ptxt, mtxt, err, *vals]))
         suffix = "" if kind == "f64" else "_f32"
         cols = {"sections": SEC_COLUMNS, "torsion": TOR_COLUMNS, "plastic": PLA_COLUMNS}
         what = {"sections": "section properties", "torsion": "St. Venant torsion constants",
                 "plastic": "plastic moduli and neutral axes of polygons"}
         for nm in NAIVE:
             if not stats["naive"].get(nm, 0.0) > 1.0:
-                raise SystemExit(f"the naive form of {nm} passes every {kind} row: "
-                                 f"{stats['naive'].get(nm)}")
+                msg = (
+                    f"the naive form of {nm} passes every {kind} row: "
+                                 f"{stats['naive'].get(nm)}"
+                )
+                raise SystemExit(msg)
         naive = ", ".join(f"{nm} {stats['naive'][nm]:.3g}" for nm in NAIVE)
-        extra = [f"route S rows checked: {stats['s_rows']}; route X (numpy float64 polygon sums, "
+        extra = [(f"route S rows checked: {stats['s_rows']}; route X (numpy float64 polygon sums, "
                  f"coarse check {X_TOL}): {stats['x_rows']} rows, largest relative difference "
                  f"{stats['x_max']:.3e}; cases left out (within a factor {MARGIN:g} of a range limit "
-                 f"of the type): {stats['near']}",
-                 f"naive forms, largest error in units of the row tolerance (above 1 = refused): "
-                 f"{naive}"]
+                 f"of the type): {stats['near']}"),
+                 (f"naive forms, largest error in units of the row tolerance (above 1 = refused): "
+                 f"{naive}")]
         for f, rows in files.items():
             ex = extra + _file_notes(f, density)
-            text = header(date, kind, what[f], len(rows), ex) + ["\t".join(cols[f])] + rows
+            text = [*header(date, kind, what[f], len(rows), ex), "\t".join(cols[f]), *rows]
             out[f"{f}{suffix}.tsv"] = ("\n".join(text) + "\n", len(rows))
         summary[kind] = stats
     return out, summary
 
 
-def main():
+def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--date", required=True)
     ap.add_argument("--density", type=int, default=1)
@@ -1511,13 +1516,16 @@ def main():
     root = pathlib.Path(__file__).resolve().parent.parent.parent
     fix = root / "tests" / "fixtures"
     if args.density < 1:
-        raise SystemExit("--density must be an integer of at least 1")
+        msg = "--density must be an integer of at least 1"
+        raise SystemExit(msg)
     if args.density > 1:
         if not args.out:
-            raise SystemExit("--out is required when --density is above 1")
+            msg = "--out is required when --density is above 1"
+            raise SystemExit(msg)
         dest = pathlib.Path(args.out).resolve()
         if dest == fix.resolve():
-            raise SystemExit("--out must not be tests/fixtures/")
+            msg = "--out must not be tests/fixtures/"
+            raise SystemExit(msg)
         dest.mkdir(parents=True, exist_ok=True)
         out, summary = build(args.date, args.density)
         for name, (text, rows) in sorted(out.items()):
