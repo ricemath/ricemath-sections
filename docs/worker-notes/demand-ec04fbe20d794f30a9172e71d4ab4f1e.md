@@ -43,3 +43,4 @@ Final gate rerun continues: == SIMD: aarch64 batch tests under qemu-user
 Final gate rerun continues: == SIMD: aarch64 batch tests under qemu-user
 Final gate rerun continues: == C library: example of docs/c-api.md, static and shared library, output as in the document
 Final gate rerun continues: == Python: pyo3 package (python/pyo3): fmt, clippy, build, wheel, tests
+Final gate rerun continues: == Perl: perltidy -st shows no change
