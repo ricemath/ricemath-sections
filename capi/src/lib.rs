@@ -1,14 +1,4 @@
 //! C interface for section properties with stateless error codes.
-#![expect(
-    clippy::float_cmp,
-    clippy::cast_possible_truncation,
-    clippy::cast_sign_loss,
-    clippy::indexing_slicing,
-    clippy::must_use_candidate,
-    clippy::std_instead_of_core,
-    unused_qualifications,
-    reason = "lint standard v1 baseline: refactory clears it"
-)]
 #![cfg_attr(
     not(test),
     expect(
