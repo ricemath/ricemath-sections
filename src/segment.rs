@@ -9,11 +9,6 @@
 //! runs from `pi/2 - a` to `pi/2 + a`, then the section is moved so the lower-left corner of
 //! the bounding box is the origin. Source: textbook closed forms (`read: none`).
 
-#![expect(
-    clippy::unreadable_literal,
-    reason = "lint standard v1 baseline: refactory clears it"
-)]
-
 use crate::float::Float;
 use crate::input::{Error, check_length};
 use crate::section::{Local, Section, Shape, finish};
@@ -21,14 +16,14 @@ use crate::section::{Local, Section, Shape, finish};
 /// Positive nodes and weights of the 16-point Gauss-Legendre rule. Each pair `(x, w)`
 /// stands for the nodes `+x` and `-x`. The digits are those of `spec/circular_segment.yaml`.
 const GL16: [(f64, f64); 8] = [
-    (0.09501250983763744, 0.1894506104550685),
-    (0.2816035507792589, 0.18260341504492358),
-    (0.45801677765722737, 0.16915651939500254),
-    (0.6178762444026438, 0.14959598881657674),
-    (0.755404408355003, 0.12462897125553388),
-    (0.8656312023878318, 0.09515851168249279),
-    (0.9445750230732326, 0.062253523938647894),
-    (0.9894009349916499, 0.027152459411754096),
+    (0.095_012_509_837_637_44, 0.189_450_610_455_068_5),
+    (0.281_603_550_779_258_9, 0.182_603_415_044_923_58),
+    (0.458_016_777_657_227_37, 0.169_156_519_395_002_54),
+    (0.617_876_244_402_643_8, 0.149_595_988_816_576_74),
+    (0.755_404_408_355_003, 0.124_628_971_255_533_88),
+    (0.865_631_202_387_831_8, 0.095_158_511_682_492_79),
+    (0.944_575_023_073_232_6, 0.062_253_523_938_647_894),
+    (0.989_400_934_991_649_9, 0.027_152_459_411_754_096),
 ];
 
 /// A circular segment of radius `radius` and half angle `half_angle` (radians).

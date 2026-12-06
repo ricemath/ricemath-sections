@@ -8,11 +8,6 @@
 //! Source: textbook closed forms; no source text was read (`read: none`). See
 //! `spec/polygon_plastic.yaml`.
 
-#![expect(
-    clippy::indexing_slicing,
-    reason = "lint standard v1 baseline: refactory clears it"
-)]
-
 use crate::float::Float;
 use crate::input::{Error, check_finite, finite, positive};
 use crate::section::Plastic;
@@ -68,12 +63,17 @@ pub fn polygon_plastic<T: Float>(vertices: &[[T; 2]]) -> Result<Plastic<T>, Erro
         check_finite("vertices", x)?;
         check_finite("vertices", y)?;
     }
-    let [ox, oy] = vertices[0];
-    let local = |i: usize| (vertices[i][0] - ox, vertices[i][1] - oy);
+    let &[ox, oy] = vertices.first().ok_or(Error::TooFewVertices { count: n })?;
+    let local = |i: usize| {
+        let &[x, y] = vertices
+            .get(i)
+            .ok_or(Error::OutOfRange { name: "vertices" })?;
+        Ok((x - ox, y - oy))
+    };
     let mut a2 = T::ZERO;
     for i in 0..n {
-        let (x0, y0) = local(i);
-        let (x1, y1) = local((i + 1) % n);
+        let (x0, y0) = local(i)?;
+        let (x1, y1) = local((i + 1) % n)?;
         a2 += x0 * y1 - x1 * y0;
     }
     if a2 / T::TWO == T::ZERO {
@@ -89,11 +89,11 @@ pub fn polygon_plastic<T: Float>(vertices: &[[T; 2]]) -> Result<Plastic<T>, Erro
     // The vertices in counterclockwise order, and the same with x and y exchanged.
     let ccw = |i: usize| local(if clockwise { n - 1 - i } else { i });
     let exchanged = |i: usize| {
-        let (x, y) = ccw(n - 1 - i);
-        (y, x)
+        let (x, y) = ccw(n - 1 - i)?;
+        Ok((y, x))
     };
-    let (y_c, zpx) = equal_area_line(n, &ccw, half);
-    let (x_c, zpy) = equal_area_line(n, &exchanged, half);
+    let (y_c, zpx) = equal_area_line(n, &ccw, half)?;
+    let (x_c, zpy) = equal_area_line(n, &exchanged, half)?;
     Ok(Plastic {
         zpx: positive("zpx", zpx)?,
         zpy: positive("zpy", zpy)?,
@@ -104,12 +104,16 @@ pub fn polygon_plastic<T: Float>(vertices: &[[T; 2]]) -> Result<Plastic<T>, Erro
 
 /// The area, and the first moment about the line `y = c`, of the part with `y <= c` of the
 /// counterclockwise polygon with the `n` vertices `q(i)`.
-fn below<T: Float, F: Fn(usize) -> (T, T)>(n: usize, q: &F, c: T) -> (T, T) {
+fn below<T: Float, F: Fn(usize) -> Result<(T, T), Error>>(
+    n: usize,
+    q: &F,
+    c: T,
+) -> Result<(T, T), Error> {
     let six = T::from_f64(6.0);
     let (mut area, mut moment) = (T::ZERO, T::ZERO);
     for i in 0..n {
-        let (mut xa, mut ya) = q(i);
-        let (mut xb, mut yb) = q((i + 1) % n);
+        let (mut xa, mut ya) = q(i)?;
+        let (mut xb, mut yb) = q((i + 1) % n)?;
         // The cut along y = c adds nothing, and a horizontal edge gives nothing (dy = 0).
         if (ya > c && yb > c) || ya == yb {
             continue;
@@ -126,16 +130,20 @@ fn below<T: Float, F: Fn(usize) -> (T, T)>(n: usize, q: &F, c: T) -> (T, T) {
         area += (xa + xb) * dy / T::TWO;
         moment += dy * (T::TWO * xa * ua + xa * ub + xb * ua + T::TWO * xb * ub) / six;
     }
-    (area, moment)
+    Ok((area, moment))
 }
 
 /// The line `y = c` with the area `half` below it (the upper end of the last bracket of the
 /// bisection), and the plastic modulus about it.
-fn equal_area_line<T: Float, F: Fn(usize) -> (T, T)>(n: usize, q: &F, half: T) -> (T, T) {
-    let (_, first) = q(0);
+fn equal_area_line<T: Float, F: Fn(usize) -> Result<(T, T), Error>>(
+    n: usize,
+    q: &F,
+    half: T,
+) -> Result<(T, T), Error> {
+    let (_, first) = q(0)?;
     let (mut lo, mut hi) = (first, first);
     for i in 1..n {
-        let (_, y) = q(i);
+        let (_, y) = q(i)?;
         if y < lo {
             lo = y;
         }
@@ -146,7 +154,7 @@ fn equal_area_line<T: Float, F: Fn(usize) -> (T, T)>(n: usize, q: &F, half: T) -
     loop {
         let mid = (lo + hi) / T::TWO;
         if lo < mid && mid < hi {
-            if below(n, q, mid).0 < half {
+            if below(n, q, mid)?.0 < half {
                 lo = mid;
             } else {
                 hi = mid;
@@ -157,8 +165,8 @@ fn equal_area_line<T: Float, F: Fn(usize) -> (T, T)>(n: usize, q: &F, half: T) -
     }
     // The part above the line is the part below it of the polygon mirrored in y.
     let mirror = |i: usize| {
-        let (x, y) = q(n - 1 - i);
-        (x, -y)
+        let (x, y) = q(n - 1 - i)?;
+        Ok((x, -y))
     };
-    (hi, below(n, q, hi).1 + below(n, &mirror, -hi).1)
+    Ok((hi, below(n, q, hi)?.1 + below(n, &mirror, -hi)?.1))
 }
