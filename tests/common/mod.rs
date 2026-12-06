@@ -135,7 +135,11 @@ pub fn read_rows(name: &str, columns: &[&str]) -> Vec<Row> {
         ["item", "case", "params", "mask", "error"],
         "{name}"
     );
-    assert_eq!(required(head.get(5..head.len() - 1), "value columns"), columns, "{name}: value columns");
+    assert_eq!(
+        required(head.get(5..head.len() - 1), "value columns"),
+        columns,
+        "{name}: value columns"
+    );
     assert_eq!(entry(&head, head.len() - 1), "k", "{name}");
     lines
         .map(|line| {
@@ -448,7 +452,6 @@ fn finish_report(file: &str, failures: &[String], report: Report) -> Report {
 ///
 /// # Panics
 /// Panics if fixture data is malformed or a replay check fails.
-#[must_use]
 pub fn replay_sections<T: Float, F: Fn(&[T]) -> Result<Section<T>, Error>>(
     item: &str,
     f: F,
@@ -493,7 +496,6 @@ pub const TORSION: [&str; 1] = ["j"];
 ///
 /// # Panics
 /// Panics if fixture data is malformed or a replay check fails.
-#[must_use]
 pub fn replay_torsion<T: Float, F: Fn(&[T]) -> Result<T, Error>>(item: &str, f: F) -> Report {
     let file = file_of::<T>("torsion");
     let rows = rows_of::<T>("torsion", &TORSION, item);
@@ -537,7 +539,6 @@ pub const PLASTIC: [&str; 6] = ["zpx", "zpy", "x_pna", "y_pna", "x_scale", "y_sc
 ///
 /// # Panics
 /// Panics if fixture data is malformed or a replay check fails.
-#[must_use]
 pub fn replay_plastic<T: Float, F: Fn(&[T]) -> Result<[T; 4], Error>>(item: &str, f: F) -> Report {
     let file = file_of::<T>("plastic");
     let rows = rows_of::<T>("plastic", &PLASTIC, item);
@@ -553,7 +554,12 @@ pub fn replay_plastic<T: Float, F: Fn(&[T]) -> Result<[T; 4], Error>>(item: &str
             continue;
         }
         let o: Vec<f64> = row.values.iter().map(|v| required(*v, "value")).collect();
-        let scale = [entry(&o, 0).abs(), entry(&o, 1).abs(), entry(&o, 4), entry(&o, 5)];
+        let scale = [
+            entry(&o, 0).abs(),
+            entry(&o, 1).abs(),
+            entry(&o, 4),
+            entry(&o, 5),
+        ];
         let y = match result {
             Ok(p) => p.map(T::to_f64),
             Err(err) => {
@@ -567,7 +573,9 @@ pub fn replay_plastic<T: Float, F: Fn(&[T]) -> Result<[T; 4], Error>>(item: &str
             if over(r) {
                 failures.push(format!(
                     "{at}: O: {name} = {:e}, fixture {:e} ({r:.1} times the tolerance, k = {})",
-                    entry(&y, i), entry(&o, i), row.k
+                    entry(&y, i),
+                    entry(&o, i),
+                    row.k
                 ));
             }
         }
@@ -576,7 +584,10 @@ pub fn replay_plastic<T: Float, F: Fn(&[T]) -> Result<[T; 4], Error>>(item: &str
                 let y2 = p2.map(T::to_f64);
                 for (i, name) in PLASTIC.iter().take(4).enumerate() {
                     let factor = if i < 2 { 8.0 } else { 2.0 };
-                    if over((entry(&y2, i) - factor * entry(&y, i)).abs() / (4.0 * row.k * e * factor * scale[i])) {
+                    if over(
+                        (entry(&y2, i) - factor * entry(&y, i)).abs()
+                            / (4.0 * row.k * e * factor * scale[i]),
+                    ) {
                         failures.push(format!("{at}: P: scale check of {name}"));
                     }
                 }
@@ -594,8 +605,13 @@ pub fn replay_plastic<T: Float, F: Fn(&[T]) -> Result<[T; 4], Error>>(item: &str
 /// Panics if fixture data is malformed or a replay check fails.
 #[must_use]
 pub fn pairs<T: Float>(p: &[T]) -> Vec<[T; 2]> {
-    p.chunks(2).map(|c| {
-        assert_eq!(c.len(), 2, "incomplete fixture pair");
-        [*c.first().unwrap_or(&T::ZERO), *c.get(1).unwrap_or(&T::ZERO)]
-    }).collect()
+    p.chunks(2)
+        .map(|c| {
+            assert_eq!(c.len(), 2, "incomplete fixture pair");
+            [
+                *c.first().unwrap_or(&T::ZERO),
+                *c.get(1).unwrap_or(&T::ZERO),
+            ]
+        })
+        .collect()
 }
