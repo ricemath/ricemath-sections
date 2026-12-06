@@ -661,7 +661,9 @@ def self_test(root: Path) -> int:
         "missing_default_forbid": lambda r: _mutate_unsafe_policy(r, "forbid"),
         "allow": _mutate_allow,
         "pedantic": _mutate_pedantic,
-        "expect": _mutate_expect,
+        "expect": lambda r: _append_to(
+            r, "src/lib.rs", '\n#[expect(clippy::unwrap_used, reason = "x")]\n'
+        ),
         "second_unsafe_expect": lambda r: _append_to(
             r, "src/batch.rs", '\n#[expect(unsafe_code, reason = "x")]\nfn second() {}\n'
         ),
@@ -724,10 +726,6 @@ def _mutate_pedantic(root: Path) -> None:
 def _append_to(root: Path, rel: str, extra: str) -> None:
     path = root / rel
     path.write_text(path.read_text(encoding="utf-8") + extra, encoding="utf-8")
-
-
-def _mutate_expect(root: Path) -> None:
-    _append_to(root, "src/lib.rs", '\n#[expect(clippy::unwrap_used, reason = "x")]\n')
 
 
 def main(argv: list[str]) -> int:
