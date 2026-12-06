@@ -9,11 +9,6 @@
 //! runs from `pi/2 - a` to `pi/2 + a`, then the section is moved so the lower-left corner of
 //! the bounding box is the origin. Source: textbook closed forms (`read: none`).
 
-#![expect(
-    clippy::unreadable_literal,
-    reason = "lint standard v1 baseline: refactory clears it"
-)]
-
 use crate::float::Float;
 use crate::input::{Error, check_length};
 use crate::section::{Local, Section, Shape, finish};
