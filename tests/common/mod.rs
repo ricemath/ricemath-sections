@@ -272,7 +272,7 @@ fn wrap(d: f64) -> f64 {
 
 /// The check scale of each field (route O), from the fixture values `o`.
 fn scales(o: &[Option<f64>]) -> [f64; 24] {
-    let g = |i: usize| entry(&o, i).unwrap_or(0.0);
+    let g = |i: usize| entry(o, i).unwrap_or(0.0);
     let mut s = [0.0; 24];
     for (scale, v) in s.iter_mut().zip(o) {
         *scale = v.unwrap_or(0.0).abs();
@@ -285,7 +285,7 @@ fn scales(o: &[Option<f64>]) -> [f64; 24] {
 }
 
 fn theta_scale(o: &[Option<f64>]) -> f64 {
-    let (i1, i2) = (entry(&o, 7).unwrap_or(0.0), entry(&o, 8).unwrap_or(0.0));
+    let (i1, i2) = (entry(o, 7).unwrap_or(0.0), entry(o, 8).unwrap_or(0.0));
     1.0 + (i1 + i2) / (i1 - i2)
 }
 
@@ -301,7 +301,7 @@ fn check_section(
     let k = row.k;
     let mut worst = 0.0_f64;
     for (i, name) in FIELDS.iter().enumerate() {
-        let (yv, ov) = (entry(&y, i), entry(&o, i));
+        let (yv, ov) = (entry(y, i), entry(o, i));
         if i == 9 {
             if entry(&row.star, i) {
                 continue;
@@ -319,7 +319,7 @@ fn check_section(
         }
         if i == 13 {
             let (yv, ov) = (yv.unwrap_or(f64::NAN), ov.unwrap_or(0.0));
-            let r1 = entry(&o, 12).unwrap_or(0.0);
+            let r1 = entry(o, 12).unwrap_or(0.0);
             let r = (yv * yv - ov * ov).abs() / (k * e * r1 * r1);
             worst = worst.max(r);
             if over(r) {
@@ -352,7 +352,7 @@ fn check_section(
 }
 
 fn get(y: &[Option<f64>; 24], i: usize) -> f64 {
-    entry(&y, i).unwrap_or(f64::NAN)
+    entry(y, i).unwrap_or(f64::NAN)
 }
 
 fn check_relations(at: &str, row: &Row, y: &[Option<f64>; 24], e: f64, f: &mut Vec<String>) {
@@ -400,7 +400,7 @@ fn check_scaled(
             continue;
         }
         let factor = 2.0_f64.powi(entry(&POWER, i));
-        match (entry(&y, i), entry(&y2, i)) {
+        match (entry(y, i), entry(y2, i)) {
             (None, None) => {}
             (Some(a), Some(b)) => {
                 let scale = if i == 9 {
@@ -568,7 +568,7 @@ pub fn replay_plastic<T: Float, F: Fn(&[T]) -> Result<[T; 4], Error>>(item: &str
             }
         };
         for (i, name) in PLASTIC.iter().take(4).enumerate() {
-            let r = (entry(&y, i) - entry(&o, i)).abs() / (row.k * e * scale[i]);
+            let r = (entry(&y, i) - entry(&o, i)).abs() / (row.k * e * entry(&scale, i));
             report.max_ratio = report.max_ratio.max(r);
             if over(r) {
                 failures.push(format!(
@@ -586,7 +586,7 @@ pub fn replay_plastic<T: Float, F: Fn(&[T]) -> Result<[T; 4], Error>>(item: &str
                     let factor = if i < 2 { 8.0 } else { 2.0 };
                     if over(
                         (entry(&y2, i) - factor * entry(&y, i)).abs()
-                            / (4.0 * row.k * e * factor * scale[i]),
+                            / (4.0 * row.k * e * factor * entry(&scale, i)),
                     ) {
                         failures.push(format!("{at}: P: scale check of {name}"));
                     }

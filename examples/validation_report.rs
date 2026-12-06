@@ -299,7 +299,7 @@ fn report_json() -> Result<String, core::fmt::Error> {
     Ok(json)
 }
 
-fn main() -> Result<(), Box<dyn std::error::Error>> {
+fn main() -> Result<(), Box<dyn core::error::Error>> {
     let path = std::env::args_os().nth(1).ok_or("expected output path")?;
     let json = report_json()?;
     std::fs::write(path, json)?;
