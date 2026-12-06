@@ -447,25 +447,11 @@ def check_config_texts(root: Path, faults: list[str]) -> None:
         add(faults, shown, "compilerOptions differ from lint standard v1")
 
 
-def rust_expect_count(text: str, shown: str, faults: list[str]) -> int:
-    """Count expected Rust lints and check attribute policy."""
-    count = 0
-    for body in iter_attribute_bodies(text):
-        if attribute_is_allow(body):
-            add(faults, shown, "allow attribute")
-        for args in expect_argument_lists(body):
-            if not has_reason(args):
-                add(faults, shown, 'expect attribute has no reason = "')
-            count += len(lint_names(args))
-    return count
-
-
 def check_sources(root: Path, faults: list[str]) -> dict[str, int]:
     """Count suppression markers and report prohibited source directives."""
     counts: dict[str, int] = {}
-    for path in walk_files(root):
-        if path.suffix not in MARKER_EXTS and path.suffix != ".py":
-            continue
+    paths = (p for p in walk_files(root) if p.suffix in MARKER_EXTS or p.suffix == ".py")
+    for path in paths:
         text = read_text(path)
         if text is None:
             continue
@@ -474,7 +460,14 @@ def check_sources(root: Path, faults: list[str]) -> dict[str, int]:
             add(faults, shown, "noqa directive")
         if path.suffix not in MARKER_EXTS:
             continue
-        count = rust_expect_count(text, shown, faults) if path.suffix == ".rs" else 0
+        count = 0
+        for body in iter_attribute_bodies(text) if path.suffix == ".rs" else ():
+            if attribute_is_allow(body):
+                add(faults, shown, "allow attribute")
+            for args in expect_argument_lists(body):
+                if not has_reason(args):
+                    add(faults, shown, 'expect attribute has no reason = "')
+                count += len(lint_names(args))
         count += marker_count(text)
         if count:
             counts[shown] = count
@@ -522,19 +515,6 @@ def check_baseline(root: Path, counts: dict[str, int], faults: list[str]) -> int
     return sum(counts.values())
 
 
-def ruff_files(root: Path) -> list[str]:
-    """Collect Python files in the tools and tests trees."""
-    files: list[str] = []
-    for base in ("tools", "tests"):
-        base_path = root / base
-        if not base_path.is_dir():
-            continue
-        for dirpath, dirnames, filenames in os.walk(base_path):
-            dirnames[:] = [name for name in dirnames if name not in SKIP_DIRS]
-            files.extend(str(Path(dirpath) / name) for name in filenames if name.endswith(".py"))
-    return files
-
-
 def ruff_pairs(root: Path, output: str) -> set[tuple[str, str]]:
     """Decode Ruff output into repository-relative file and code pairs."""
     payload = output.strip()
@@ -576,7 +556,13 @@ def ruff_finding_pairs(root: Path, faults: list[str]) -> set[tuple[str, str]] | 
     ruff = shutil.which("ruff")
     if ruff is None:
         return None
-    files = ruff_files(root)
+    files = [
+        str(path)
+        for base in ("tools", "tests")
+        if (root / base).is_dir()
+        for path in walk_files(root / base)
+        if path.name.endswith(".py")
+    ]
     if not files:
         return set()
     config = root / "tools" / "lint" / "ruff.toml"
@@ -639,17 +625,6 @@ def check_ruff_baseline(root: Path, faults: list[str]) -> None:
         add(faults, shown, f"missing ruff pair {missing[0][0]} {missing[0][1]}")
     if extra:
         add(faults, shown, f"extra ruff pair {extra[0][0]} {extra[0][1]}")
-
-
-def check(root: Path) -> tuple[list[str], int]:
-    """Run all lint standard checks and return faults and suppression count."""
-    faults: list[str] = []
-    check_workspace_lints(root, faults)
-    check_config_texts(root, faults)
-    counts = check_sources(root, faults)
-    total = check_baseline(root, counts, faults)
-    check_ruff_baseline(root, faults)
-    return faults, total
 
 
 def self_test(root: Path) -> int:
@@ -733,7 +708,12 @@ def main(argv: list[str]) -> int:
     root = repo_root()
     if "--self-test" in argv:
         return self_test(root)
-    faults, total = check(root)
+    faults: list[str] = []
+    check_workspace_lints(root, faults)
+    check_config_texts(root, faults)
+    counts = check_sources(root, faults)
+    total = check_baseline(root, counts, faults)
+    check_ruff_baseline(root, faults)
     if faults:
         for line in faults:
             print(line)
