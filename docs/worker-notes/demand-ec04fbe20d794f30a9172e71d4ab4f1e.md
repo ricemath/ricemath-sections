@@ -38,3 +38,4 @@ Gate rerun exit 1: == XLL: UDF harness under wine
 Writable-cache rerun passed Go lint/tests/cross-builds, Python/PyO3, Perl, MATLAB/Octave, Excel and XLL build/lint. Wine stopped at a read-only /run/user runtime socket directory; redirect XDG_RUNTIME_DIR to private writable target output and rerun the unchanged gate.
 - 2026-12-06T05:58:02Z launcher: no commit for 61 s; 1647 s elapsed. Files changed so far: docs/worker-notes/demand-ec04fbe20d794f30a9172e71d4ab4f1e.md, src/composite.rs, src/float.rs, src/plastic.rs, src/polygon.rs, src/rects.rs, src/segment.rs, src/torsion.rs, tools/lint/baseline.txt.
 Final gate rerun continues: == C lint v1
+Final gate rerun continues: == SIMD: aarch64 NEON kernels pass clippy and build without std (aarch64-unknown-linux-gnu)
