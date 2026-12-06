@@ -66,25 +66,6 @@ def snake(name: str) -> str:
     return re.sub(r"(?<!^)(?=[A-Z])", "_", name).lower()
 
 
-def check_signature(
-    top: dict[str, str], text: str, where: pathlib.Path, errors: list[str]
-) -> list[str]:
-    """Check the declared signature and return its method names."""
-    name, kind = top["name"], top["kind"]
-    methods = re.findall(r'^  - "pub fn (\w+)[<(]', text, re.MULTILINE)
-    if kind == "fn":
-        if f"pub fn {name}<" not in top["signature"]:
-            errors.append(f"{where}: signature does not name pub fn {name}")
-    elif kind == "struct":
-        if top["signature"] != f'"pub struct {name}<T>"':
-            errors.append(f"{where}: signature is not pub struct {name}<T>")
-        if "methods" not in top or not methods:
-            errors.append(f"{where}: a struct spec needs methods")
-    else:
-        errors.append(f"{where}: kind must be fn or struct")
-    return methods
-
-
 def check_validation(
     top: dict[str, str], text: str, where: pathlib.Path, fixture_names: set[str], errors: list[str]
 ) -> list[str]:
@@ -158,7 +139,18 @@ def check_spec(
     if mod not in sources:
         errors.append(f"{where}: module {mod} is not an item module")
         return name
-    methods = check_signature(top, text, where, errors)
+    name, kind = top["name"], top["kind"]
+    methods = re.findall(r'^  - "pub fn (\w+)[<(]', text, re.MULTILINE)
+    if kind == "fn":
+        if f"pub fn {name}<" not in top["signature"]:
+            errors.append(f"{where}: signature does not name pub fn {name}")
+    elif kind == "struct":
+        if top["signature"] != f'"pub struct {name}<T>"':
+            errors.append(f"{where}: signature is not pub struct {name}<T>")
+        if "methods" not in top or not methods:
+            errors.append(f"{where}: a struct spec needs methods")
+    else:
+        errors.append(f"{where}: kind must be fn or struct")
     tests = check_validation(top, text, where, fixture_names, errors)
     check_status(SpecChecks(top, where, methods, tests), items, sources, errors)
 
