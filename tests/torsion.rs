@@ -1,9 +1,5 @@
 //! Torsion fixture replays and the independent relations of each spec, for both float types.
 
-#![expect(
-    clippy::float_cmp,
-    reason = "lint standard v1 baseline: refactory clears it"
-)]
 pub mod common;
 
 use ricemath_sections::torsion::*;
@@ -97,7 +93,7 @@ fn solid_properties<T: Float>() {
         let triangle = torsion_equilateral_triangle(d).unwrap();
         let polar = T::from_f64(3.0).sqrt() * (d * d) * (d * d) / T::from_f64(48.0);
         assert!(triangle < polar);
-        for ratio in [1.0, 2.5, 1000.0] {
+        for (ratio, check_thin_limit) in [(1.0, false), (2.5, false), (1000.0, true)] {
             let l = d * T::from_f64(ratio);
             assert_eq!(torsion_ellipse(l, d), torsion_ellipse(d, l));
             assert_eq!(torsion_rectangle(l, d), torsion_rectangle(d, l));
@@ -105,7 +101,7 @@ fn solid_properties<T: Float>() {
             let limit = l * d * d * d / T::from_f64(3.0);
             assert!(j < limit);
             assert!(torsion_rectangle(l * T::TWO, d).unwrap() > j);
-            if ratio == 1000.0 {
+            if check_thin_limit {
                 assert!((j - limit).abs() <= T::from_f64(0.001) * limit);
             }
         }
