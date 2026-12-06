@@ -47,3 +47,7 @@ Final gate rerun continues: == Perl: perltidy -st shows no change
 Final gate rerun continues: == Excel: tsc --strict --noEmit
 Final gate rerun continues: == XLL: clang-tidy and cppcheck
 Final gate rerun exit 1: == XLL: UDF harness under wine
+Final gate rerun passed all checks up to the last XLL Wine harness; Wine still selects read-only /run/user/1000 even with XDG_RUNTIME_DIR redirected. This environment cannot complete that harness; no repository gate or protected environment path was changed.
+Completed the seven-file refactor and lowered baseline exceptions by ten, retaining exactly one documented native f64-to-f32 rounding exception. Rust/clippy/lint/fixture checks and all executed language/platform checks pass; final outstanding validation is the XLL UDF harness under Wine and therefore GATE GREEN was not obtained here.
+About five minutes remain: implementation and available validation are complete; the final XLL Wine test is blocked by the sandbox runtime directory, with no authorized source fix needed.
+Handoff: lint checker and fixture manifest rechecked successfully; public signatures, numeric literal digits, and arithmetic order are preserved. No publish, push, git metadata write, fixture edit or gate-script change was made.
