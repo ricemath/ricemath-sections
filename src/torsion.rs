@@ -191,8 +191,8 @@ pub fn torsion_rectangle<T: Float>(width: T, height: T) -> Result<T, Error> {
     } else {
         (height, width)
     };
-    let lambda5 = T::from_f64(1.0045237627951396);
-    let limit = T::from_f64(8.673617379884035e-19) * lambda5; // 2^-60 lambda5
+    let lambda5 = T::from_f64(1.004_523_762_795_139_6);
+    let limit = T::from_f64(8.673_617_379_884_035e-19) * lambda5; // 2^-60 lambda5
     let mut tail = T::ZERO;
     for n in (1..=4001_u32).step_by(2) {
         let nf = T::from_u32(n);

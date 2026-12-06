@@ -59,14 +59,15 @@ pub fn polygon<T: Float>(vertices: &[[T; 2]]) -> Result<Section<T>, Error> {
         check_finite("vertices", x)?;
         check_finite("vertices", y)?;
     }
-    let [ox, oy] = vertices[0];
+    let &[ox, oy] = vertices.first().ok_or(Error::TooFewVertices {
+        count: vertices.len(),
+    })?;
     let (mut a, mut sx, mut sy) = (T::ZERO, T::ZERO, T::ZERO);
     let (mut sxx, mut syy, mut sxy) = (T::ZERO, T::ZERO, T::ZERO);
     let (mut x_min, mut x_max) = (T::ZERO, T::ZERO);
     let (mut y_min, mut y_max) = (T::ZERO, T::ZERO);
-    for i in 0..vertices.len() {
-        let [x, y] = vertices[i];
-        let [next_x, next_y] = vertices[(i + 1) % vertices.len()];
+    let next = vertices.iter().cycle().skip(1);
+    for (&[x, y], &[next_x, next_y]) in vertices.iter().zip(next) {
         let (x0, y0) = (x - ox, y - oy);
         let (x1, y1) = (next_x - ox, next_y - oy);
         let cr = x0 * y1 - x1 * y0;

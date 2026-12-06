@@ -69,6 +69,7 @@ impl<T: Float> Composite<T> {
     /// # See also
     /// [`Self::add`] (adds a part), [`Self::section`] (the summed result),
     /// [`polygon()`](crate::polygon()) (one outline).
+    #[must_use]
     pub fn new() -> Self {
         Self {
             count: 0,

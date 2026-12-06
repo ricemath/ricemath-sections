@@ -3,14 +3,8 @@ capi/src/lib.rs 14
 excel-xll/tests/harness.c 2
 examples/validation_report.rs 11
 python/pyo3/src/lib.rs 1
-src/composite.rs 1
-src/float.rs 5
+src/float.rs 1
 src/lib.rs 1
-src/plastic.rs 1
-src/polygon.rs 1
-src/rects.rs 1
-src/segment.rs 1
-src/torsion.rs 1
 tests/angle_z.rs 5
 tests/basic.rs 5
 tests/batch.rs 5
