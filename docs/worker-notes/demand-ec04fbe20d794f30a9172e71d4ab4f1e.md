@@ -15,3 +15,4 @@ Full gate continues; latest observed stage: == no_std build for a microcontrolle
 Full gate continues; latest observed stage: == SIMD feature: clippy and tests with --features simd
 Full gate continues; latest observed stage: == SIMD feature: clippy and tests with --features simd
 Full gate continues; latest observed stage: == SIMD feature: clippy and tests with --features simd
+Full gate continues; latest observed stage: == SIMD: aarch64 batch tests under qemu-user
