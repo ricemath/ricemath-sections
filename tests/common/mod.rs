@@ -27,8 +27,7 @@
 //!
 //! The helper panics at the end with the list of every failed row.
 //!
-//! Items here are used by some test files and not by others. A test that leaves an item
-//! unused expects `dead_code` on its `mod common;` line.
+//! Consumers expose this support module so helpers shared with other test crates remain reachable.
 
 use std::fs;
 use std::path::PathBuf;
@@ -70,9 +69,13 @@ const POWER: [i32; 24] = [
 /// One data row of a fixture file: the shared columns and the value columns by name.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Row {
+    /// Shape or function name.
     pub item: String,
+    /// Generator case name.
     pub case: String,
+    /// Input values in signature order.
     pub params: Vec<f64>,
+    /// Scaling rule for each input.
     pub mask: String,
     /// `None`: the call gives a value; else the expected error text.
     pub error: Option<String>,
@@ -80,23 +83,36 @@ pub struct Row {
     pub values: Vec<Option<f64>>,
     /// True where the column is `*` (theta not compared).
     pub star: Vec<bool>,
+    /// Fixture tolerance factor.
     pub k: f64,
 }
 
+fn required<T: Default>(value: Option<T>, context: &str) -> T {
+    assert!(value.is_some(), "{context}");
+    value.unwrap_or_default()
+}
+
+fn entry<T: Copy + Default>(values: &[T], index: usize) -> T {
+    required(values.get(index).copied(), "fixture index out of bounds")
+}
+
 fn num(field: &str, line: &str) -> f64 {
-    field
-        .parse()
-        .unwrap_or_else(|e| panic!("bad number {field:?} in {line:?}: {e}"))
+    let value = field.parse();
+    assert!(value.is_ok(), "bad number {field:?} in {line:?}: {value:?}");
+    value.unwrap_or_default()
 }
 
 fn fixture_text(name: &str) -> String {
     let path: PathBuf = [env!("CARGO_MANIFEST_DIR"), "tests", "fixtures", name]
         .iter()
         .collect();
-    fs::read_to_string(&path).unwrap_or_else(|e| panic!("{}: {e}", path.display()))
+    let text = fs::read_to_string(&path);
+    assert!(text.is_ok(), "{}: {text:?}", path.display());
+    text.unwrap_or_default()
 }
 
 /// The fixture file `base` (`sections`, `torsion` or `plastic`) of the type `T`.
+#[must_use]
 pub fn file_of<T: Float>(base: &str) -> String {
     if T::MANTISSA_DIGITS == 53 {
         format!("{base}.tsv")
@@ -106,42 +122,46 @@ pub fn file_of<T: Float>(base: &str) -> String {
 }
 
 /// Reads a fixture file of `tests/fixtures/` (lines starting with `#` are the header).
+///
+/// # Panics
+/// Panics if fixture data is malformed or a replay check fails.
+#[must_use]
 pub fn read_rows(name: &str, columns: &[&str]) -> Vec<Row> {
     let text = fixture_text(name);
     let mut lines = text.lines().filter(|l| !l.starts_with('#'));
-    let head: Vec<&str> = lines.next().expect("column line").split('\t').collect();
+    let head: Vec<&str> = required(lines.next(), "column line").split('\t').collect();
     assert_eq!(
-        head[..5],
+        required(head.get(..5), "header columns"),
         ["item", "case", "params", "mask", "error"],
         "{name}"
     );
-    assert_eq!(&head[5..head.len() - 1], columns, "{name}: value columns");
-    assert_eq!(head[head.len() - 1], "k", "{name}");
+    assert_eq!(required(head.get(5..head.len() - 1), "value columns"), columns, "{name}: value columns");
+    assert_eq!(entry(&head, head.len() - 1), "k", "{name}");
     lines
         .map(|line| {
             let f: Vec<&str> = line.split('\t').collect();
             assert_eq!(f.len(), head.len(), "{name}: bad row {line:?}");
-            let params = if f[2] == "-" {
+            let params = if entry(&f, 2) == "-" {
                 Vec::new()
             } else {
-                f[2].split(',').map(|p| num(p, line)).collect()
+                entry(&f, 2).split(',').map(|p| num(p, line)).collect()
             };
-            let vals = &f[5..f.len() - 1];
+            let vals = required(f.get(5..f.len() - 1), "row values");
             Row {
-                item: f[0].to_string(),
-                case: f[1].to_string(),
+                item: entry(&f, 0).to_string(),
+                case: entry(&f, 1).to_string(),
                 params,
-                mask: f[3].to_string(),
-                error: (f[4] != "-").then(|| f[4].to_string()),
+                mask: entry(&f, 3).to_string(),
+                error: (entry(&f, 4) != "-").then(|| entry(&f, 4).to_string()),
                 values: vals
                     .iter()
                     .map(|v| (*v != "-" && *v != "*").then(|| num(v, line)))
                     .collect(),
                 star: vals.iter().map(|v| *v == "*").collect(),
-                k: if f[f.len() - 1] == "-" {
+                k: if entry(&f, f.len() - 1) == "-" {
                     0.0
                 } else {
-                    num(f[f.len() - 1], line)
+                    num(entry(&f, f.len() - 1), line)
                 },
             }
         })
@@ -149,6 +169,10 @@ pub fn read_rows(name: &str, columns: &[&str]) -> Vec<Row> {
 }
 
 /// The rows of `item` in the fixture file `base` of the type `T`.
+///
+/// # Panics
+/// Panics if fixture data is malformed or a replay check fails.
+#[must_use]
 pub fn rows_of<T: Float>(base: &str, columns: &[&str], item: &str) -> Vec<Row> {
     let file = file_of::<T>(base);
     let rows: Vec<Row> = read_rows(&file, columns)
@@ -160,6 +184,7 @@ pub fn rows_of<T: Float>(base: &str, columns: &[&str], item: &str) -> Vec<Row> {
 }
 
 /// The text of an error, as the fixture writes it.
+#[must_use]
 pub fn error_text(e: &Error) -> String {
     match e {
         Error::InvalidInput { name, .. } => format!("InvalidInput:{name}"),
@@ -191,6 +216,7 @@ fn over(ratio: f64) -> bool {
 }
 
 /// The inputs of a row as `T`, each length times `s` (an area times `s^2`).
+#[must_use]
 pub fn params<T: Float>(row: &Row, s: f64) -> Vec<T> {
     row.params
         .iter()
@@ -204,6 +230,7 @@ pub fn params<T: Float>(row: &Row, s: f64) -> Vec<T> {
 }
 
 /// The fields of a section as `f64`, in the order of [`FIELDS`].
+#[must_use]
 pub fn fields<T: Float>(s: &Section<T>) -> [Option<f64>; 24] {
     let v = |x: T| Some(x.to_f64());
     [
@@ -241,10 +268,10 @@ fn wrap(d: f64) -> f64 {
 
 /// The check scale of each field (route O), from the fixture values `o`.
 fn scales(o: &[Option<f64>]) -> [f64; 24] {
-    let g = |i: usize| o[i].unwrap_or(0.0);
+    let g = |i: usize| entry(&o, i).unwrap_or(0.0);
     let mut s = [0.0; 24];
-    for (i, v) in o.iter().enumerate() {
-        s[i] = v.unwrap_or(0.0).abs();
+    for (scale, v) in s.iter_mut().zip(o) {
+        *scale = v.unwrap_or(0.0).abs();
     }
     s[1] = g(1).abs() + g(14) + g(15);
     s[2] = g(2).abs() + g(16) + g(17);
@@ -254,7 +281,7 @@ fn scales(o: &[Option<f64>]) -> [f64; 24] {
 }
 
 fn theta_scale(o: &[Option<f64>]) -> f64 {
-    let (i1, i2) = (o[7].unwrap_or(0.0), o[8].unwrap_or(0.0));
+    let (i1, i2) = (entry(&o, 7).unwrap_or(0.0), entry(&o, 8).unwrap_or(0.0));
     1.0 + (i1 + i2) / (i1 - i2)
 }
 
@@ -270,9 +297,9 @@ fn check_section(
     let k = row.k;
     let mut worst = 0.0_f64;
     for (i, name) in FIELDS.iter().enumerate() {
-        let (yv, ov) = (y[i], o[i]);
+        let (yv, ov) = (entry(&y, i), entry(&o, i));
         if i == 9 {
-            if row.star[i] {
+            if entry(&row.star, i) {
                 continue;
             }
             let (Some(yv), Some(ov)) = (yv, ov) else {
@@ -288,7 +315,7 @@ fn check_section(
         }
         if i == 13 {
             let (yv, ov) = (yv.unwrap_or(f64::NAN), ov.unwrap_or(0.0));
-            let r1 = o[12].unwrap_or(0.0);
+            let r1 = entry(&o, 12).unwrap_or(0.0);
             let r = (yv * yv - ov * ov).abs() / (k * e * r1 * r1);
             worst = worst.max(r);
             if over(r) {
@@ -299,7 +326,7 @@ fn check_section(
         match (yv, ov) {
             (None, None) => {}
             (Some(yv), Some(ov)) => {
-                let tol = k * e * sc[i];
+                let tol = k * e * entry(&sc, i);
                 let r = if tol > 0.0 {
                     (yv - ov).abs() / tol
                 } else if yv.partial_cmp(&ov) == Some(core::cmp::Ordering::Equal) {
@@ -321,7 +348,7 @@ fn check_section(
 }
 
 fn get(y: &[Option<f64>; 24], i: usize) -> f64 {
-    y[i].unwrap_or(f64::NAN)
+    entry(&y, i).unwrap_or(f64::NAN)
 }
 
 fn check_relations(at: &str, row: &Row, y: &[Option<f64>; 24], e: f64, f: &mut Vec<String>) {
@@ -365,24 +392,24 @@ fn check_scaled(
 ) {
     let sc = scales(&row.values);
     for (i, name) in FIELDS.iter().enumerate() {
-        if i == 9 && row.star[i] {
+        if i == 9 && entry(&row.star, i) {
             continue;
         }
-        let factor = 2.0_f64.powi(POWER[i]);
-        match (y[i], y2[i]) {
+        let factor = 2.0_f64.powi(entry(&POWER, i));
+        match (entry(&y, i), entry(&y2, i)) {
             (None, None) => {}
             (Some(a), Some(b)) => {
                 let scale = if i == 9 {
                     theta_scale(&row.values)
                 } else if i == 13 {
-                    row.values[12].unwrap_or(0.0)
+                    entry(&row.values, 12).unwrap_or(0.0)
                 } else {
-                    sc[i]
+                    entry(&sc, i)
                 };
                 if over((b - factor * a).abs() / (4.0 * e * factor * scale)) {
                     failures.push(format!(
                         "{at}: P: scale check of {name}: {b:e} vs 2^{} * {a:e}",
-                        POWER[i]
+                        entry(&POWER, i)
                     ));
                 }
             }
@@ -418,6 +445,10 @@ fn finish_report(file: &str, failures: &[String], report: Report) -> Report {
 }
 
 /// Replays every row of `item` in the sections fixture file of `T` through `f`.
+///
+/// # Panics
+/// Panics if fixture data is malformed or a replay check fails.
+#[must_use]
 pub fn replay_sections<T: Float, F: Fn(&[T]) -> Result<Section<T>, Error>>(
     item: &str,
     f: F,
@@ -459,6 +490,10 @@ pub const TORSION: [&str; 1] = ["j"];
 
 /// Replays every row of `item` in the torsion fixture file of `T` through `f`
 /// (`|y - j| <= k eps j`, the error rows, and the scale check: `j` times 16).
+///
+/// # Panics
+/// Panics if fixture data is malformed or a replay check fails.
+#[must_use]
 pub fn replay_torsion<T: Float, F: Fn(&[T]) -> Result<T, Error>>(item: &str, f: F) -> Report {
     let file = file_of::<T>("torsion");
     let rows = rows_of::<T>("torsion", &TORSION, item);
@@ -473,7 +508,7 @@ pub fn replay_torsion<T: Float, F: Fn(&[T]) -> Result<T, Error>>(item: &str, f: 
             report.error_rows += 1;
             continue;
         }
-        let o = row.values[0].expect("value");
+        let o = required(entry(&row.values, 0), "value");
         match result {
             Ok(y) => {
                 let y = y.to_f64();
@@ -499,6 +534,10 @@ pub const PLASTIC: [&str; 6] = ["zpx", "zpy", "x_pna", "y_pna", "x_scale", "y_sc
 /// Replays every row of `item` in the plastic fixture file of `T` through `f`, which returns
 /// `[zpx, zpy, x_pna, y_pna]` (`zpx`, `zpy`: `|y - o| <= k eps |o|`; `x_pna`, `y_pna`:
 /// `|y - o| <= k eps scale`; the error rows; the scale check: moduli times 8, axes times 2).
+///
+/// # Panics
+/// Panics if fixture data is malformed or a replay check fails.
+#[must_use]
 pub fn replay_plastic<T: Float, F: Fn(&[T]) -> Result<[T; 4], Error>>(item: &str, f: F) -> Report {
     let file = file_of::<T>("plastic");
     let rows = rows_of::<T>("plastic", &PLASTIC, item);
@@ -513,8 +552,8 @@ pub fn replay_plastic<T: Float, F: Fn(&[T]) -> Result<[T; 4], Error>>(item: &str
             report.error_rows += 1;
             continue;
         }
-        let o: Vec<f64> = row.values.iter().map(|v| v.expect("value")).collect();
-        let scale = [o[0].abs(), o[1].abs(), o[4], o[5]];
+        let o: Vec<f64> = row.values.iter().map(|v| required(*v, "value")).collect();
+        let scale = [entry(&o, 0).abs(), entry(&o, 1).abs(), entry(&o, 4), entry(&o, 5)];
         let y = match result {
             Ok(p) => p.map(T::to_f64),
             Err(err) => {
@@ -523,12 +562,12 @@ pub fn replay_plastic<T: Float, F: Fn(&[T]) -> Result<[T; 4], Error>>(item: &str
             }
         };
         for (i, name) in PLASTIC.iter().take(4).enumerate() {
-            let r = (y[i] - o[i]).abs() / (row.k * e * scale[i]);
+            let r = (entry(&y, i) - entry(&o, i)).abs() / (row.k * e * scale[i]);
             report.max_ratio = report.max_ratio.max(r);
             if over(r) {
                 failures.push(format!(
                     "{at}: O: {name} = {:e}, fixture {:e} ({r:.1} times the tolerance, k = {})",
-                    y[i], o[i], row.k
+                    entry(&y, i), entry(&o, i), row.k
                 ));
             }
         }
@@ -537,7 +576,7 @@ pub fn replay_plastic<T: Float, F: Fn(&[T]) -> Result<[T; 4], Error>>(item: &str
                 let y2 = p2.map(T::to_f64);
                 for (i, name) in PLASTIC.iter().take(4).enumerate() {
                     let factor = if i < 2 { 8.0 } else { 2.0 };
-                    if over((y2[i] - factor * y[i]).abs() / (4.0 * row.k * e * factor * scale[i])) {
+                    if over((entry(&y2, i) - factor * entry(&y, i)).abs() / (4.0 * row.k * e * factor * scale[i])) {
                         failures.push(format!("{at}: P: scale check of {name}"));
                     }
                 }
@@ -550,6 +589,13 @@ pub fn replay_plastic<T: Float, F: Fn(&[T]) -> Result<[T; 4], Error>>(item: &str
 
 /// Pairs of a flat slice: `[x0, y0, x1, y1, ...]` to `[[x0, y0], [x1, y1], ...]` (vertices or
 /// `[length, thickness]` segments).
+///
+/// # Panics
+/// Panics if fixture data is malformed or a replay check fails.
+#[must_use]
 pub fn pairs<T: Float>(p: &[T]) -> Vec<[T; 2]> {
-    p.chunks(2).map(|c| [c[0], c[1]]).collect()
+    p.chunks(2).map(|c| {
+        assert_eq!(c.len(), 2, "incomplete fixture pair");
+        [*c.first().unwrap_or(&T::ZERO), *c.get(1).unwrap_or(&T::ZERO)]
+    }).collect()
 }
