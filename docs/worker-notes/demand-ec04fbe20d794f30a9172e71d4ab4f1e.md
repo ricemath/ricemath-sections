@@ -26,3 +26,4 @@ Gate rerun continues: == SIMD: aarch64 batch tests under qemu-user
 Gate rerun continues: == SIMD: aarch64 batch tests under qemu-user
 Gate rerun continues: == SIMD: aarch64 batch tests under qemu-user
 Gate rerun continues: == Go: staticcheck and golangci-lint
+Gate rerun continues: == Go: tests with the race detector, benchmarks once
