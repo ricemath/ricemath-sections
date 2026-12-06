@@ -38,6 +38,7 @@ pub const RM_SECTIONS_PANIC: i32 = 6;
 /// Status: unknown error.
 pub const RM_SECTIONS_UNKNOWN_ERROR: i32 = 7;
 /// Returns the C status of a core error, including future variants.
+#[must_use]
 pub fn error_status(e: &Error) -> i32 {
     match e {
         Error::InvalidInput { .. } => RM_SECTIONS_INVALID_INPUT,
@@ -113,6 +114,7 @@ pub struct Fault {
     found: Option<u64>,
 }
 /// Maps a core error using the C argument list, retaining the original field name.
+#[must_use]
 pub fn fault_of(e: &Error, inputs: &[&str]) -> Fault {
     let (kind, name) = core_error(e);
     let mut fault = Fault {
@@ -134,6 +136,7 @@ pub fn fault_of(e: &Error, inputs: &[&str]) -> Fault {
 }
 impl Fault {
     /// Produces zero-filled details with only the available numeric fields marked.
+    #[must_use]
     pub fn detail(&self) -> RmSectionsErrorDetail {
         let mut detail = RmSectionsErrorDetail {
             code: self.code,
@@ -183,6 +186,7 @@ macro_rules! section {
             pub zpy: T,
         }
         /// Converts core properties to their C representation.
+        #[must_use]
         pub fn section_to_c<T: Float>(s: &Section<T>) -> RmSectionsSection<T> {
             RmSectionsSection { $($field: s.$field,)*
                 zpx: s.zpx.unwrap_or_else(|| T::from_f64(f64::NAN)),
@@ -247,6 +251,27 @@ shape! { rm_sections_tee, rm_sections_tee_f32, Tee::new(depth: T, flange_width: 
 shape! { rm_sections_angle, rm_sections_angle_f32, Angle::new(leg_x: T, leg_y: T, thickness: T) }
 shape! { rm_sections_angle_equal, rm_sections_angle_equal_f32, Angle::equal(leg: T, thickness: T) }
 shape! { rm_sections_z_shape, rm_sections_z_shape_f32, ZShape::new(depth: T, flange_width: T, flange_thickness: T, web_thickness: T) }
+fn whole_u32(value: f64) -> Option<u32> {
+    if !value.is_finite() || !(0.0..=4_294_967_295.0).contains(&value) {
+        return None;
+    }
+    if value == 0.0 {
+        return Some(0);
+    }
+    // Decode the binary significand. In this range a whole number has exponent 0..=31.
+    let bits = value.to_bits();
+    let exponent = u32::try_from((bits >> 52) & 0x7ff)
+        .ok()?
+        .checked_sub(1023)?;
+    let shift = 52_u32.checked_sub(exponent)?;
+    let significand = (bits & ((1_u64 << 52) - 1)) | (1_u64 << 52);
+    let integer = significand.checked_shr(shift)?;
+    if integer.checked_shl(shift)? != significand {
+        return None;
+    }
+    u32::try_from(integer).ok()
+}
+
 // The table keeps the public shape numbers and their constructor dispatch together.
 macro_rules! shape_numbers {
     ($($name:ident = $number:literal => $shape:ident::$ctor:ident($($index:literal),*);)*) => {
@@ -260,11 +285,10 @@ macro_rules! shape_numbers {
             match shape {
                 $($name => $shape::$ctor($(params[$index]),*)?.section(),)*
                 RM_SECTIONS_SHAPE_REGULAR_POLYGON => {
-                    let sides = params[0].to_f64();
-                    if !sides.is_finite() || !(0.0..=4294967295.0).contains(&sides) || sides != f64::from(sides as u32) {
-                        return Err(Error::InvalidInput { name: "sides", reason: "must be a whole number" });
-                    }
-                    RegularPolygon::new(sides as u32, params[1])?.section()
+                    let sides = whole_u32(params[0].to_f64()).ok_or(Error::InvalidInput {
+                        name: "sides", reason: "must be a whole number"
+                    })?;
+                    RegularPolygon::new(sides, params[1])?.section()
                 }
                 _ => Err(Error::InvalidInput { name: "shape", reason: "is not a shape number" }),
             }
@@ -333,7 +357,7 @@ unsafe fn array<'a, T>(ptr: *const T, count: usize, name: &'static str) -> Resul
             found: None,
         });
     }
-    if count > isize::MAX as usize / core::mem::size_of::<T>() {
+    if count > isize::MAX as usize / size_of::<T>() {
         return Err(Fault {
             code: RM_SECTIONS_INVALID_INPUT,
             field: name,
@@ -365,7 +389,7 @@ unsafe fn run_array<C>(
             found: None,
         });
     }
-    match std::panic::catch_unwind(std::panic::AssertUnwindSafe(f)) {
+    match std::panic::catch_unwind(core::panic::AssertUnwindSafe(f)) {
         Ok(Ok(value)) => {
             // SAFETY: caller guarantees a valid aligned output disjoint from the input arrays.
             unsafe {
@@ -754,12 +778,16 @@ pub extern "C" fn rm_sections_status_name(status: i32) -> *const c_char {
     }
     .as_ptr()
 }
-static VERSION_BYTES: [u8; ricemath_sections::VERSION.len() + 1] = const {
-    let mut out = [0; ricemath_sections::VERSION.len() + 1];
-    let mut i = 0;
-    while i < ricemath_sections::VERSION.len() {
-        out[i] = ricemath_sections::VERSION.as_bytes()[i];
-        i += 1;
+static VERSION_BYTES: [u8; VERSION.len() + 1] = const {
+    let mut out = [0; VERSION.len() + 1];
+    let mut source = VERSION.as_bytes();
+    let mut destination: &mut [u8] = &mut out;
+    while let (Some((byte, rest)), Some((slot, remaining))) =
+        (source.split_first(), destination.split_first_mut())
+    {
+        *slot = *byte;
+        source = rest;
+        destination = remaining;
     }
     out
 };
@@ -1136,17 +1164,18 @@ mod tests {
             .zip(names.split(' '))
         {
             // SAFETY: status_name returns a static zero-terminated string for every status.
-            let actual = unsafe { std::ffi::CStr::from_ptr(rm_sections_status_name(status)) };
+            let actual = unsafe { core::ffi::CStr::from_ptr(rm_sections_status_name(status)) };
             assert_eq!(actual.to_bytes(), name.as_bytes());
             for code in [status, status + 256] {
                 // SAFETY: the returned kind name is a static C string.
-                let actual = unsafe { std::ffi::CStr::from_ptr(rm_sections_error_kind_name(code)) };
+                let actual =
+                    unsafe { core::ffi::CStr::from_ptr(rm_sections_error_kind_name(code)) };
                 assert_eq!(actual.to_bytes(), name.as_bytes());
             }
         }
         assert_eq!(
             &VERSION_BYTES[..VERSION_BYTES.len() - 1],
-            ricemath_sections::VERSION.as_bytes()
+            VERSION.as_bytes()
         );
         assert_eq!(VERSION_BYTES[VERSION_BYTES.len() - 1], 0);
         assert_eq!(rm_sections_version(), VERSION_BYTES.as_ptr().cast());
