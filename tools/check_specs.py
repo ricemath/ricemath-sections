@@ -66,22 +66,6 @@ def snake(name: str) -> str:
     return re.sub(r"(?<!^)(?=[A-Z])", "_", name).lower()
 
 
-def collect_items(errors: list[str]) -> tuple[dict[str, tuple[str, str]], dict[str, str]]:
-    """Collect public items and module sources in declaration order."""
-    lib = (ROOT / "src" / "lib.rs").read_text(encoding="utf-8")
-    items, sources = {}, {}
-    for mod in MODULES:
-        path = ROOT / "src" / f"{mod}.rs"
-        if not path.is_file() or f"pub mod {mod};" not in lib:
-            errors.append(f"module {mod}: src/{mod}.rs missing or not declared in src/lib.rs")
-            continue
-        sources[mod] = path.read_text(encoding="utf-8")
-        for kind, name in re.findall(r"^pub (fn|struct) (\w+)", sources[mod], re.MULTILINE):
-            if name not in DATA_TYPES:
-                items[name] = (kind, mod)
-    return items, sources
-
-
 def check_signature(
     top: dict[str, str], text: str, where: pathlib.Path, errors: list[str]
 ) -> list[str]:
@@ -190,7 +174,17 @@ def main() -> None:
         fixture_names |= {
             line.split("\t", 1)[0] for line in text.splitlines() if not line.startswith("#")
         }
-    items, sources = collect_items(errors)
+    lib = (ROOT / "src" / "lib.rs").read_text(encoding="utf-8")
+    items, sources = {}, {}
+    for mod in MODULES:
+        path = ROOT / "src" / f"{mod}.rs"
+        if not path.is_file() or f"pub mod {mod};" not in lib:
+            errors.append(f"module {mod}: src/{mod}.rs missing or not declared in src/lib.rs")
+            continue
+        sources[mod] = path.read_text(encoding="utf-8")
+        for kind, name in re.findall(r"^pub (fn|struct) (\w+)", sources[mod], re.MULTILINE):
+            if name not in DATA_TYPES:
+                items[name] = (kind, mod)
     seen: set[str] = set()
     for spec in sorted((ROOT / "spec").glob("*.yaml")):
         name = check_spec(spec, items, sources, fixture_names, errors=errors)
