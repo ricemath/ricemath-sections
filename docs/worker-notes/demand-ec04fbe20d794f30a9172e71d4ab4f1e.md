@@ -34,3 +34,5 @@ Gate rerun continues: == Python: pyo3 package (python/pyo3): fmt, clippy, build,
 Gate rerun continues: == Python: pyo3 package (python/pyo3): fmt, clippy, build, wheel, tests
 Gate rerun continues: == MATLAB: mkoctfile --mex build and Octave tests
 Gate rerun continues: == XLL: cross build with -Werror
+Gate rerun exit 1: == XLL: UDF harness under wine
+Writable-cache rerun passed Go lint/tests/cross-builds, Python/PyO3, Perl, MATLAB/Octave, Excel and XLL build/lint. Wine stopped at a read-only /run/user runtime socket directory; redirect XDG_RUNTIME_DIR to private writable target output and rerun the unchanged gate.
