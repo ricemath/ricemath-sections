@@ -45,3 +45,4 @@ Final gate rerun continues: == C library: example of docs/c-api.md, static and s
 Final gate rerun continues: == Python: pyo3 package (python/pyo3): fmt, clippy, build, wheel, tests
 Final gate rerun continues: == Perl: perltidy -st shows no change
 Final gate rerun continues: == Excel: tsc --strict --noEmit
+Final gate rerun continues: == XLL: clang-tidy and cppcheck
