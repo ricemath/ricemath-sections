@@ -18,3 +18,4 @@ Full gate continues; latest observed stage: == SIMD feature: clippy and tests wi
 Full gate continues; latest observed stage: == SIMD: aarch64 batch tests under qemu-user
 Full gate continues; latest observed stage: == SIMD: aarch64 batch tests under qemu-user
 Full gate continues; latest observed stage: == SIMD: aarch64 batch tests under qemu-user
+Full gate continues; latest observed stage: == Go: build, vet, standard library only (go/)
