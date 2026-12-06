@@ -6,15 +6,6 @@
 //! `hypot`, `exp`, `tanh`, `mul_add`) goes through the crate `libm`, so a function gives the
 //! same bits on every platform.
 
-#![expect(
-    clippy::return_self_not_must_use,
-    trivial_numeric_casts,
-    clippy::cast_possible_truncation,
-    clippy::cast_precision_loss,
-    clippy::cast_lossless,
-    reason = "lint standard v1 baseline: refactory clears it"
-)]
-
 use core::fmt::{Debug, Display};
 use core::ops::{Add, AddAssign, Div, Mul, Neg, Sub, SubAssign};
 
@@ -92,28 +83,39 @@ pub trait Float:
     const MANTISSA_DIGITS: u32;
 
     /// The value nearest to `v`.
+    #[must_use]
     fn from_f64(v: f64) -> Self;
     /// The value nearest to `v`.
+    #[must_use]
     fn from_u32(v: u32) -> Self;
     /// The value as `f64` (exact).
     fn to_f64(self) -> f64;
     /// The absolute value.
+    #[must_use]
     fn abs(self) -> Self;
     /// The square root (libm).
+    #[must_use]
     fn sqrt(self) -> Self;
     /// The sine (libm).
+    #[must_use]
     fn sin(self) -> Self;
     /// The cosine (libm).
+    #[must_use]
     fn cos(self) -> Self;
     /// The angle of the point `(x, y)` = `(other, self)`, in `[-pi, pi]` (libm).
+    #[must_use]
     fn atan2(self, other: Self) -> Self;
     /// `sqrt(self^2 + other^2)` without overflow or underflow of the squares (libm).
+    #[must_use]
     fn hypot(self, other: Self) -> Self;
     /// `e` raised to the power `self` (libm).
+    #[must_use]
     fn exp(self) -> Self;
     /// The hyperbolic tangent (libm).
+    #[must_use]
     fn tanh(self) -> Self;
     /// `self * a + b` with one rounding (libm).
+    #[must_use]
     fn mul_add(self, a: Self, b: Self) -> Self;
     /// True for NaN.
     fn is_nan(self) -> bool;
@@ -121,15 +123,25 @@ pub trait Float:
     fn is_finite(self) -> bool;
 }
 
+/// Native rounding is part of `Float::from_f64`, including overflow and subnormals.
+#[inline]
+#[expect(
+    clippy::cast_possible_truncation,
+    reason = "Float requires native f64-to-f32 rounding, including overflow and subnormals"
+)]
+fn round_f32(v: f64) -> f32 {
+    v as f32
+}
+
 macro_rules! impl_float {
-    ($t:ty, $bits:ty, $sqrt:path, $sin:path, $cos:path, $atan2:path, $hypot:path, $exp:path,
+    ($t:ident, $bits:ty, $from_f64:path, $sqrt:path, $sin:path, $cos:path, $atan2:path, $hypot:path, $exp:path,
      $tanh:path, $fma:path) => {
         impl Float for $t {
             const ZERO: Self = 0.0;
             const ONE: Self = 1.0;
             const TWO: Self = 2.0;
             const HALF: Self = 0.5;
-            const PI: Self = core::f64::consts::PI as $t;
+            const PI: Self = core::$t::consts::PI;
             const EPSILON: Self = <$t>::EPSILON;
             const MIN_POSITIVE: Self = <$t>::MIN_POSITIVE;
             const MAX: Self = <$t>::MAX;
@@ -137,15 +149,16 @@ macro_rules! impl_float {
 
             #[inline]
             fn from_f64(v: f64) -> Self {
-                v as $t
+                $from_f64(v)
             }
             #[inline]
             fn from_u32(v: u32) -> Self {
-                v as $t
+                // Every u32 is exact in f64, so only the final f32 conversion rounds.
+                Self::from_f64(f64::from(v))
             }
             #[inline]
             fn to_f64(self) -> f64 {
-                self as f64
+                f64::from(self)
             }
             #[inline]
             fn abs(self) -> Self {
@@ -198,6 +211,7 @@ macro_rules! impl_float {
 impl_float!(
     f32,
     u32,
+    round_f32,
     libm::sqrtf,
     libm::sinf,
     libm::cosf,
@@ -210,6 +224,7 @@ impl_float!(
 impl_float!(
     f64,
     u64,
+    core::convert::identity,
     libm::sqrt,
     libm::sin,
     libm::cos,

@@ -10,11 +10,6 @@
 //!
 //! Source: textbook closed forms; no source text was read (`read: none`).
 
-#![expect(
-    clippy::must_use_candidate,
-    reason = "lint standard v1 baseline: refactory clears it"
-)]
-
 use crate::float::Float;
 use crate::input::{Error, check_finite};
 use crate::section::{Local, Section, finish};
@@ -74,6 +69,7 @@ impl<T: Float> Composite<T> {
     /// # See also
     /// [`Self::add`] (adds a part), [`Self::section`] (the summed result),
     /// [`polygon()`](crate::polygon()) (one outline).
+    #[must_use]
     pub fn new() -> Self {
         Self {
             count: 0,

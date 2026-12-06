@@ -10,11 +10,6 @@
 //! area on one side of a line is a piecewise linear function of the position of the line.
 //! Source: textbook mechanics of materials (`read: none`).
 
-#![expect(
-    clippy::indexing_slicing,
-    reason = "lint standard v1 baseline: refactory clears it"
-)]
-
 use crate::float::Float;
 use crate::input::Error;
 use crate::section::{Local, Section, finish};
@@ -89,22 +84,22 @@ pub(crate) fn section_of_rects<T: Float>(rects: &[Rect<T>]) -> Result<Section<T>
         x_max,
         y_min: T::ZERO,
         y_max,
-        zpx: Some(plastic_modulus(rects, area, true)),
-        zpy: Some(plastic_modulus(rects, area, false)),
+        zpx: Some(plastic_modulus(rects, area, true)?),
+        zpy: Some(plastic_modulus(rects, area, false)?),
     })
 }
 
 /// The plastic modulus about the equal-area line (`horizontal`: the line `y = c`, the modulus
 /// `zpx`; else the line `x = c`, the modulus `zpy`): the sum of the first moments of the two
 /// halves about that line.
-fn plastic_modulus<T: Float>(rects: &[Rect<T>], area: T, horizontal: bool) -> T {
-    let c = equal_area_line(rects, area, horizontal);
+fn plastic_modulus<T: Float>(rects: &[Rect<T>], area: T, horizontal: bool) -> Result<T, Error> {
+    let c = equal_area_line(rects, area, horizontal)?;
     let mut z = T::ZERO;
     for r in rects {
         let (lo, size, width) = r.span(horizontal);
         z += width * abs_moment(lo, size, c);
     }
-    z
+    Ok(z)
 }
 
 /// The integral of `|s - c|` for `s` from `lo` to `lo + size`. The size is used as given, so a
@@ -122,7 +117,7 @@ fn abs_moment<T: Float>(lo: T, size: T, c: T) -> T {
 
 /// The position `c` of the line with half of the area on each side. Between two neighbour
 /// ends of the rectangles the area below the line is linear in `c`, so `c` is exact.
-fn equal_area_line<T: Float>(rects: &[Rect<T>], area: T, horizontal: bool) -> T {
+fn equal_area_line<T: Float>(rects: &[Rect<T>], area: T, horizontal: bool) -> Result<T, Error> {
     let half = area * T::HALF;
     // The ends of the rectangles across the line, sorted (insertion sort, no allocation).
     let mut cuts = [T::ZERO; 2 * MAX_RECTS];
@@ -130,18 +125,18 @@ fn equal_area_line<T: Float>(rects: &[Rect<T>], area: T, horizontal: bool) -> T 
     for r in rects {
         let (lo, size, _) = r.span(horizontal);
         for v in [lo, lo + size] {
-            let mut i = n;
-            while i > 0 && cuts[i - 1] > v {
-                cuts[i] = cuts[i - 1];
-                i -= 1;
-            }
-            cuts[i] = v;
+            let i = cuts.iter().take(n).position(|&cut| cut > v).unwrap_or(n);
+            let tail = cuts
+                .get_mut(i..=n)
+                .ok_or(Error::OutOfRange { name: "zpx" })?;
+            tail.rotate_right(1);
+            *tail.first_mut().ok_or(Error::OutOfRange { name: "zpx" })? = v;
             n += 1;
         }
     }
     let mut below = T::ZERO;
-    for pair in cuts[..n].windows(2) {
-        let (a, b) = (pair[0], pair[1]);
+    let cuts = cuts.get(..n).ok_or(Error::OutOfRange { name: "zpx" })?;
+    for (&a, &b) in cuts.iter().zip(cuts.iter().skip(1)) {
         if b <= a {
             continue;
         }
@@ -154,11 +149,13 @@ fn equal_area_line<T: Float>(rects: &[Rect<T>], area: T, horizontal: bool) -> T 
         }
         let piece = width * (b - a);
         if below + piece >= half {
-            return a + (half - below) / width;
+            return Ok(a + (half - below) / width);
         }
         below += piece;
     }
-    cuts[n - 1]
+    cuts.last()
+        .copied()
+        .ok_or(Error::OutOfRange { name: "zpx" })
 }
 
 #[cfg(test)]
