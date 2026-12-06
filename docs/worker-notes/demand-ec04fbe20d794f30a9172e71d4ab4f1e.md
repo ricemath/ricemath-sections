@@ -23,3 +23,4 @@ Full gate finished with exit code 1; final stage: == Go: staticcheck and golangc
 Gate passed native/SIMD/no_std/aarch64 Rust, C, and WebAssembly fixture bit comparisons, then stopped because Go staticcheck tried a read-only cache. Rerun with XDG and Go lint caches in writable target output; no source workaround.
 Gate rerun continues: == gate prerequisite regression tests
 Gate rerun continues: == SIMD: aarch64 batch tests under qemu-user
+Gate rerun continues: == SIMD: aarch64 batch tests under qemu-user
