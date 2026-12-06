@@ -562,7 +562,7 @@ async def run_process(args: list[str], root: Path) -> subprocess.CompletedProces
         *args, cwd=root, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE
     )
     stdout, stderr = await process.communicate()
-    encoding = locale.getencoding()
+    encoding = "utf-8" if sys.flags.utf8_mode else locale.getencoding()
     return subprocess.CompletedProcess(
         args,
         process.returncode,
