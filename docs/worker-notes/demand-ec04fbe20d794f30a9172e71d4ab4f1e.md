@@ -7,3 +7,4 @@ Lint-standard checker passes with 124 total exceptions, ten fewer than baseline;
 Workspace clippy passes with warnings denied. Gate prerequisites, fixture manifest, spec consistency and API-doc checks pass; test builds are progressing with cargo lock contention.
 Reviewed the changes: public signatures and arithmetic expressions remain unchanged; checked accesses propagate errors and the sorted rectangle cuts retain their stable order. Waiting for Rust tests and the complete gate.
 All Rust library and integration tests passed, including both precision fixture replays, polygon/plastic properties, rectangle unions, composites, and edge inputs. Full gate remains in progress.
+- 2026-12-06T05:37:29Z launcher: no commit for 60 s; 414 s elapsed. Files changed so far: docs/worker-notes/demand-ec04fbe20d794f30a9172e71d4ab4f1e.md, src/composite.rs, src/float.rs, src/plastic.rs, src/polygon.rs, src/rects.rs, src/segment.rs, src/torsion.rs, tools/lint/baseline.txt.
