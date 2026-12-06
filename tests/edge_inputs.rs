@@ -1,18 +1,13 @@
 //! Special floating-point inputs must return documented results without unwinding.
-#![expect(
-    clippy::needless_pass_by_value,
-    clippy::std_instead_of_core,
-    trivial_numeric_casts,
-    reason = "lint standard v1 baseline: refactory clears it"
-)]
+use core::panic::UnwindSafe;
 use ricemath_sections::{Error, Section, Shape};
-use std::panic::{UnwindSafe, catch_unwind};
+use std::panic::catch_unwind;
 fn call<R>(context: &str, f: impl FnOnce() -> R + UnwindSafe) -> R {
     catch_unwind(f).unwrap_or_else(|_| panic!("panicked: {context}"))
 }
-fn invalid<R: std::fmt::Debug>(result: Result<R, Error>, name: &str) {
+fn invalid<R: core::fmt::Debug>(result: &Result<R, Error>, name: &str) {
     assert!(
-        matches!(result, Err(Error::InvalidInput { name: n, .. }) if n == name),
+        matches!(result, Err(Error::InvalidInput { name: n, .. }) if *n == name),
         "expected InvalidInput({name}), got {result:?}"
     );
 }
@@ -75,7 +70,7 @@ macro_rules! edge_inputs {
                     "HollowEllipse::new" if a[2] >= a[0] => Some("inner_width"),
                     "HollowEllipse::new" if a[3] >= a[1] => Some("inner_height"),
                     "CircularSector::new" | "CircularSegment::new"
-                        if a[1] > std::$float::consts::PI =>
+                        if a[1] > core::$float::consts::PI =>
                     {
                         Some("half_angle")
                     }
@@ -95,12 +90,12 @@ macro_rules! edge_inputs {
                     _ => None,
                 }
             }
-            fn args<R: std::fmt::Debug, const N: usize>(
+            fn args<R: core::fmt::Debug, const N: usize>(
                 item: &str,
                 names: [&str; N],
                 base: [T; N],
                 offset: Option<usize>,
-                f: impl Fn([T; N]) -> Result<R, Error> + std::panic::RefUnwindSafe,
+                f: impl Fn([T; N]) -> Result<R, Error> + core::panic::RefUnwindSafe,
                 ok: impl Fn(R),
             ) {
                 ok(call(item, || f(base)).expect("valid base input"));
@@ -111,9 +106,9 @@ macro_rules! edge_inputs {
                         let context = format!("{item}({input:?}), {}", names[i]);
                         let result = call(&context, || f(input));
                         if !value.is_finite() || (offset != Some(i) && value <= 0.0) {
-                            invalid(result, names[i]);
+                            invalid(&result, names[i]);
                         } else if let Some(name) = relation(item, &input) {
-                            invalid(result, name);
+                            invalid(&result, name);
                         } else {
                             match result {
                                 Ok(r) => ok(r),
@@ -124,12 +119,12 @@ macro_rules! edge_inputs {
                     }
                 }
             }
-            fn shape<S: Shape<T> + std::fmt::Debug + std::panic::RefUnwindSafe, const N: usize>(
+            fn shape<S: Shape<T> + core::fmt::Debug + core::panic::RefUnwindSafe, const N: usize>(
                 item: &str,
                 names: [&str; N],
                 base: [T; N],
                 offset: Option<usize>,
-                f: impl Fn([T; N]) -> Result<S, Error> + std::panic::RefUnwindSafe,
+                f: impl Fn([T; N]) -> Result<S, Error> + core::panic::RefUnwindSafe,
             ) {
                 args(item, names, base, offset, f, |s| {
                     section(call(&format!("{item}.section on {s:?}"), || s.section()));
@@ -171,14 +166,14 @@ macro_rules! edge_inputs {
             fn side_counts() {
                 for sides in [0, 1, 2] {
                     invalid(
-                        call(&format!("RegularPolygon::new({sides})"), || {
-                            RegularPolygon::new(sides, 1.0 as T)
+                        &call(&format!("RegularPolygon::new({sides})"), || {
+                            RegularPolygon::<T>::new(sides, 1.0)
                         }),
                         "sides",
                     );
                 }
                 let p = call("RegularPolygon::new(u32::MAX)", || {
-                    RegularPolygon::new(u32::MAX, 1.0 as T)
+                    RegularPolygon::<T>::new(u32::MAX, 1.0)
                 })
                 .unwrap();
                 assert_eq!(p.sides(), u32::MAX);
@@ -212,29 +207,29 @@ macro_rules! edge_inputs {
                             let mut v = base;
                             v[vertex][axis] = *value;
                             let context = format!("vertices {v:?}");
-                            invalid(call(&context, || polygon(&v)), "vertices");
-                            invalid(call(&context, || polygon_plastic(&v)), "vertices");
+                            invalid(&call(&context, || polygon(&v)), "vertices");
+                            invalid(&call(&context, || polygon_plastic(&v)), "vertices");
                         }
                     }
                 }
                 invalid(
-                    call("closed empty", || torsion_thin_wall_closed(1.0 as T, &[])),
+                    &call("closed empty", || torsion_thin_wall_closed::<T>(1.0, &[])),
                     "segments",
                 );
                 invalid(
-                    call("open empty", || torsion_thin_wall_open_approx::<T>(&[])),
+                    &call("open empty", || torsion_thin_wall_open_approx::<T>(&[])),
                     "segments",
                 );
                 for axis in 0..2 {
                     for value in E {
-                        let mut segments = [[2.0 as T, 0.1]];
+                        let mut segments: [[T; 2]; 1] = [[2.0, 0.1]];
                         segments[0][axis] = value;
                         let context = format!("segments {segments:?}");
                         let closed = call(&context, || torsion_thin_wall_closed(1.0, &segments));
                         let open = call(&context, || torsion_thin_wall_open_approx(&segments));
                         for result in [closed, open] {
                             if !value.is_finite() || value <= 0.0 {
-                                invalid(result, "segments");
+                                invalid(&result, "segments");
                             } else {
                                 match result {
                                     Ok(j) => assert!(j.is_finite() && j >= T::MIN_POSITIVE),
@@ -261,7 +256,7 @@ macro_rules! edge_inputs {
                     Err(Error::ZeroArea)
                 );
                 let part = call("composite base section", || {
-                    Rectangle::new(2.0 as T, 1.0).unwrap().section()
+                    Rectangle::<T>::new(2.0, 1.0).unwrap().section()
                 })
                 .unwrap();
                 for (i, name) in ["dx", "dy", "angle", "weight"].into_iter().enumerate() {
@@ -275,7 +270,7 @@ macro_rules! edge_inputs {
                             (r, c)
                         });
                         if !value.is_finite() || (i == 3 && value == 0.0) {
-                            invalid(result, name);
+                            invalid(&result, name);
                             assert_eq!(call(&context, || c.section()), Err(Error::ZeroArea));
                         } else {
                             result.unwrap();
@@ -300,8 +295,8 @@ macro_rules! edge_inputs {
                 for value in &E[..3] {
                     let value = *value;
                     let context = format!("transforms {value:?}");
-                    let m = Moments {
-                        ixx: 2.0 as T,
+                    let m = Moments::<T> {
+                        ixx: 2.0,
                         iyy: 1.0,
                         ixy: 0.5,
                     };
@@ -367,7 +362,7 @@ macro_rules! edge_inputs {
                         } else if i == 2 {
                             assert_eq!((p.i1, p.i2), (T::INFINITY, T::NEG_INFINITY));
                             assert!(
-                                (p.theta + value.signum() * std::$float::consts::FRAC_PI_4).abs()
+                                (p.theta + value.signum() * core::$float::consts::FRAC_PI_4).abs()
                                     <= T::EPSILON
                             );
                         } else {
