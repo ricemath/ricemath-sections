@@ -1,10 +1,4 @@
 //! Special floating-point inputs must return documented results without unwinding.
-#![expect(
-    clippy::needless_pass_by_value,
-    clippy::std_instead_of_core,
-    trivial_numeric_casts,
-    reason = "lint standard v1 baseline: refactory clears it"
-)]
 use ricemath_sections::{Error, Section, Shape};
 use std::panic::{UnwindSafe, catch_unwind};
 fn call<R>(context: &str, f: impl FnOnce() -> R + UnwindSafe) -> R {
