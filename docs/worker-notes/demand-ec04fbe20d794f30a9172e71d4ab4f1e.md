@@ -33,3 +33,4 @@ Gate rerun continues: == Python: pyo3 package (python/pyo3): fmt, clippy, build,
 Gate rerun continues: == Python: pyo3 package (python/pyo3): fmt, clippy, build, wheel, tests
 Gate rerun continues: == Python: pyo3 package (python/pyo3): fmt, clippy, build, wheel, tests
 Gate rerun continues: == MATLAB: mkoctfile --mex build and Octave tests
+Gate rerun continues: == XLL: cross build with -Werror
