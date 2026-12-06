@@ -2,3 +2,4 @@ Read the repository plan and rules, then inspect the seven assigned lint sites a
 Apply narrow refactors that preserve public signatures, arithmetic order, and native float rounding.
 Retain the owner-authorized f64-to-f32 exception and validate focused tests, lint checks, and the full project gate.
 Baseline clippy passed; removed broad exceptions to expose the assigned diagnostics before implementing the fixes.
+Unsuppressed clippy reproduced the findings; implemented must-use annotations, exact conversions, checked vertex/cut access, and literal separators; one native rounding exception remains.
