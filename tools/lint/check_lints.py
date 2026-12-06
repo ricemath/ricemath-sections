@@ -4,7 +4,9 @@ The repository root is two folders above this directory. The script reads the
 tree, never a log. A fault prints `check_lints: <path>: <fault>` and exits 1.
 """
 
+import asyncio
 import json
+import locale
 import os
 import re
 import shutil
@@ -554,6 +556,21 @@ def ruff_pairs(root: Path, output: str) -> set[tuple[str, str]]:
     return pairs
 
 
+async def run_process(args: list[str], root: Path) -> subprocess.CompletedProcess[str]:
+    """Execute an argument vector without a shell and capture decoded output."""
+    process = await asyncio.create_subprocess_exec(
+        *args, cwd=root, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE
+    )
+    stdout, stderr = await process.communicate()
+    encoding = locale.getencoding()
+    return subprocess.CompletedProcess(
+        args,
+        process.returncode,
+        stdout.decode(encoding).replace("\r\n", "\n").replace("\r", "\n"),
+        stderr.decode(encoding).replace("\r\n", "\n").replace("\r", "\n"),
+    )
+
+
 def ruff_finding_pairs(root: Path, faults: list[str]) -> set[tuple[str, str]] | None:
     """Run Ruff and return the distinct file and diagnostic code pairs."""
     ruff = shutil.which("ruff")
@@ -563,13 +580,11 @@ def ruff_finding_pairs(root: Path, faults: list[str]) -> set[tuple[str, str]] | 
     if not files:
         return set()
     config = root / "tools" / "lint" / "ruff.toml"
-    proc = subprocess.run(
-        [ruff, "check", "--config", str(config), "--output-format", "json", *sorted(files)],
-        shell=False,
-        cwd=root,
-        check=False,
-        capture_output=True,
-        text=True,
+    proc = asyncio.run(
+        run_process(
+            [ruff, "check", "--config", str(config), "--output-format", "json", *sorted(files)],
+            root,
+        )
     )
     if proc.returncode not in (0, 1):
         detail = (proc.stderr or proc.stdout or "ruff failed").strip().splitlines()
@@ -640,14 +655,7 @@ def check(root: Path) -> tuple[list[str], int]:
 def run_checker(root: Path) -> subprocess.CompletedProcess[str]:
     """Run the isolated checker in the supplied repository copy."""
     script = root / "tools" / "lint" / "check_lints.py"
-    return subprocess.run(
-        [sys.executable, "-I", str(script)],
-        shell=False,
-        cwd=root,
-        check=False,
-        capture_output=True,
-        text=True,
-    )
+    return asyncio.run(run_process([sys.executable, "-I", str(script)], root))
 
 
 def copy_tree(src: Path, dst: Path) -> None:
