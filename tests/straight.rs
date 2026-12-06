@@ -24,7 +24,17 @@ fn regular_polygon_from_fixture<T: Float>(
             reason: "must be an integer in the u32 range and at least 3",
         });
     }
-    RegularPolygon::new(sides.to_string().parse::<u32>().map_err(|_| ricemath_sections::Error::InvalidInput { name: "sides", reason: "must be an integer in the u32 range and at least 3" })?, p[1])?.section()
+    RegularPolygon::new(
+        sides
+            .to_string()
+            .parse::<u32>()
+            .map_err(|_| ricemath_sections::Error::InvalidInput {
+                name: "sides",
+                reason: "must be an integer in the u32 range and at least 3",
+            })?,
+        p[1],
+    )?
+    .section()
 }
 
 fn regular_polygon<T: Float>() -> common::Report {
