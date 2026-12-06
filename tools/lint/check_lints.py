@@ -564,8 +564,8 @@ def ruff_finding_pairs(root: Path, faults: list[str]) -> set[tuple[str, str]] | 
         return set()
     config = root / "tools" / "lint" / "ruff.toml"
     proc = subprocess.run(
-        args=["ruff", "check", "--config", str(config), "--output-format", "json", *sorted(files)],
-        executable=ruff,
+        [ruff, "check", "--config", str(config), "--output-format", "json", *sorted(files)],
+        shell=False,
         cwd=root,
         check=False,
         capture_output=True,
@@ -641,8 +641,8 @@ def run_checker(root: Path) -> subprocess.CompletedProcess[str]:
     """Run the isolated checker in the supplied repository copy."""
     script = root / "tools" / "lint" / "check_lints.py"
     return subprocess.run(
-        args=["python3", "-I", str(script)],
-        executable=sys.executable,
+        [sys.executable, "-I", str(script)],
+        shell=False,
         cwd=root,
         check=False,
         capture_output=True,

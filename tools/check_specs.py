@@ -12,6 +12,7 @@ A planned spec names the row that the stub doc of its module names.
 import pathlib
 import re
 import sys
+from dataclasses import dataclass
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 MODULES = [
@@ -48,6 +49,16 @@ KEYS = [
 READ = {"direct", "via", "none"}
 DATA_TYPES = {"Moments", "Principal"}
 FIXTURES = ["sections.tsv", "torsion.tsv", "plastic.tsv"]
+
+
+@dataclass
+class SpecChecks:
+    """Hold a spec's declarations and ordered method and test references."""
+
+    top: dict[str, str]
+    where: pathlib.Path
+    methods: list[str]
+    tests: list[str]
 
 
 def snake(name: str) -> str:
@@ -115,16 +126,13 @@ def check_validation(
 
 
 def check_status(
-    top: dict[str, str],
-    where: pathlib.Path,
+    spec: SpecChecks,
     items: dict[str, tuple[str, str]],
     sources: dict[str, str],
-    *,
-    methods: list[str],
-    tests: list[str],
     errors: list[str],
 ) -> None:
     """Check implementation status and the files and methods it requires."""
+    top, where, methods, tests = spec.top, spec.where, spec.methods, spec.tests
     name, kind, mod, status = top["name"], top["kind"], top["module"], top["status"]
     exists = items.get(name) == (kind, mod)
     if status not in ("planned", "implemented"):
@@ -150,9 +158,8 @@ def check_spec(
     sources: dict[str, str],
     fixture_names: set[str],
     *,
-    seen: set[str],
     errors: list[str],
-) -> None:
+) -> str | None:
     """Check one spec, preserving the order of its diagnostics."""
     text = spec.read_text(encoding="utf-8")
     top = dict(re.findall(r"^(\w+):\s*(.*)$", text, re.MULTILINE))
@@ -160,17 +167,18 @@ def check_spec(
     missing = [k for k in KEYS if k not in top]
     if missing:
         errors.append(f"{where}: missing keys {missing}")
-        return
+        return None
     name, mod = top["name"], top["module"]
-    seen.add(name)
     if spec.stem != snake(name):
         errors.append(f"{where}: file name differs from the name {name} in snake case")
     if mod not in sources:
         errors.append(f"{where}: module {mod} is not an item module")
-        return
+        return name
     methods = check_signature(top, text, where, errors)
     tests = check_validation(top, text, where, fixture_names, errors)
-    check_status(top, where, items, sources, methods=methods, tests=tests, errors=errors)
+    check_status(SpecChecks(top, where, methods, tests), items, sources, errors)
+
+    return name
 
 
 def main() -> None:
@@ -185,7 +193,9 @@ def main() -> None:
     items, sources = collect_items(errors)
     seen: set[str] = set()
     for spec in sorted((ROOT / "spec").glob("*.yaml")):
-        check_spec(spec, items, sources, fixture_names, seen=seen, errors=errors)
+        name = check_spec(spec, items, sources, fixture_names, errors=errors)
+        if name is not None:
+            seen.add(name)
     errors += [
         f"src/{mod}.rs: pub {kind} {n} has no spec/{snake(n)}.yaml"
         for n, (kind, mod) in items.items()
