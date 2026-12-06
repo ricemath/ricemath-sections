@@ -12,3 +12,4 @@ Full gate continues; latest observed stage: == cargo test
 Full gate continues; latest observed stage: == cargo test --no-default-features (no_std mode on the host)
 Full gate continues; latest observed stage: == cargo test --no-default-features (no_std mode on the host)
 Full gate continues; latest observed stage: == no_std build for a microcontroller target (thumbv7em-none-eabihf)
+Full gate continues; latest observed stage: == SIMD feature: clippy and tests with --features simd
