@@ -801,6 +801,32 @@ mod tests {
     use super::*;
     use core::mem::{offset_of, size_of};
     #[test]
+    fn whole_number_conversion_boundaries() {
+        // Given integer arguments across the u32 range, conversion preserves them exactly.
+        for value in [0, 1, 2, 3, 65_535, 65_536, 1_u32 << 31, u32::MAX] {
+            assert_eq!(whole_u32(f64::from(value)), Some(value));
+        }
+        assert_eq!(whole_u32(-0.0), Some(0));
+        // Adjacent fractional values, non-finite values, and overflow are rejected.
+        for value in [
+            f64::NAN,
+            f64::INFINITY,
+            f64::NEG_INFINITY,
+            -1.0,
+            f64::MIN_POSITIVE,
+            f64::from_bits(1),
+            0.5,
+            2.5,
+            f64::from_bits(3.0_f64.to_bits() - 1),
+            f64::from_bits(3.0_f64.to_bits() + 1),
+            f64::from_bits(f64::from(u32::MAX).to_bits() - 1),
+            4_294_967_296.0,
+        ] {
+            assert_eq!(whole_u32(value), None, "{value:?}");
+        }
+    }
+
+    #[test]
     fn error_detail_layout() {
         type D = RmSectionsErrorDetail;
         assert_eq!(size_of::<D>(), 208);
