@@ -25,3 +25,4 @@ Gate rerun continues: == gate prerequisite regression tests
 Gate rerun continues: == SIMD: aarch64 batch tests under qemu-user
 Gate rerun continues: == SIMD: aarch64 batch tests under qemu-user
 Gate rerun continues: == SIMD: aarch64 batch tests under qemu-user
+Gate rerun continues: == Go: staticcheck and golangci-lint
