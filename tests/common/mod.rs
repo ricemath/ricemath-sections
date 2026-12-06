@@ -194,7 +194,7 @@ fn over(ratio: f64) -> bool {
 pub fn params<T: Float>(row: &Row, s: f64) -> Vec<T> {
     row.params
         .iter()
-        .zip(row.mask.chars().chain(std::iter::repeat('-')))
+        .zip(row.mask.chars().chain(core::iter::repeat('-')))
         .map(|(v, m)| match m {
             'L' => T::from_f64(v * s),
             'Q' => T::from_f64(v * s * s),
@@ -235,7 +235,7 @@ pub fn fields<T: Float>(s: &Section<T>) -> [Option<f64>; 24] {
 }
 
 fn wrap(d: f64) -> f64 {
-    let pi = std::f64::consts::PI;
+    let pi = core::f64::consts::PI;
     d - pi * (d / pi).round()
 }
 
@@ -302,7 +302,7 @@ fn check_section(
                 let tol = k * e * sc[i];
                 let r = if tol > 0.0 {
                     (yv - ov).abs() / tol
-                } else if yv == ov {
+                } else if yv.partial_cmp(&ov) == Some(core::cmp::Ordering::Equal) {
                     0.0
                 } else {
                     f64::INFINITY
@@ -328,7 +328,7 @@ fn check_relations(at: &str, row: &Row, y: &[Option<f64>; 24], e: f64, f: &mut V
     let tol = row.k * e;
     let (area, ixx, iyy, polar) = (get(y, 0), get(y, 3), get(y, 4), get(y, 6));
     let (i1, i2, theta) = (get(y, 7), get(y, 8), get(y, 9));
-    let half_pi = std::f64::consts::FRAC_PI_2;
+    let half_pi = core::f64::consts::FRAC_PI_2;
     let mut rel = |what: &str, a: f64, b: f64, scale: f64| {
         if over((a - b).abs() / (tol * scale)) {
             f.push(format!("{at}: P: {what}: {a:e} vs {b:e}"));
@@ -407,7 +407,7 @@ fn check_error<V: core::fmt::Debug>(
     true
 }
 
-fn finish_report(file: &str, failures: Vec<String>, report: Report) -> Report {
+fn finish_report(file: &str, failures: &[String], report: Report) -> Report {
     assert!(
         failures.is_empty(),
         "{file}: {} failed rows:\n{}",
@@ -451,7 +451,7 @@ pub fn replay_sections<T: Float, F: Fn(&[T]) -> Result<Section<T>, Error>>(
             Err(err) => failures.push(format!("{at}: P: scaled inputs give {err}")),
         }
     }
-    finish_report(&file, failures, report)
+    finish_report(&file, &failures, report)
 }
 
 /// The value columns of the torsion files.
@@ -490,7 +490,7 @@ pub fn replay_torsion<T: Float, F: Fn(&[T]) -> Result<T, Error>>(item: &str, f: 
             Err(err) => failures.push(format!("{at}: error {err}")),
         }
     }
-    finish_report(&file, failures, report)
+    finish_report(&file, &failures, report)
 }
 
 /// The value columns of the plastic files.
@@ -545,7 +545,7 @@ pub fn replay_plastic<T: Float, F: Fn(&[T]) -> Result<[T; 4], Error>>(item: &str
             Err(err) => failures.push(format!("{at}: P: scaled inputs give {err}")),
         }
     }
-    finish_report(&file, failures, report)
+    finish_report(&file, &failures, report)
 }
 
 /// Pairs of a flat slice: `[x0, y0, x1, y1, ...]` to `[[x0, y0], [x1, y1], ...]` (vertices or

@@ -2,15 +2,7 @@
 //! `tests/common/mod.rs`), and the properties of their specs: a sector of half angle
 //! `pi/2` is a semicircle, and two semicircles make a circle.
 
-#[expect(
-    clippy::float_cmp,
-    clippy::needless_pass_by_value,
-    clippy::std_instead_of_core,
-    dead_code,
-    unreachable_pub,
-    reason = "lint standard v1 baseline: refactory clears it"
-)]
-mod common;
+pub mod common;
 
 use ricemath_sections::circular::{CircularSector, Semicircle};
 use ricemath_sections::{Circle, Float, Shape};

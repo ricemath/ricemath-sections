@@ -4,14 +4,7 @@
     clippy::float_cmp,
     reason = "lint standard v1 baseline: refactory clears it"
 )]
-#[expect(
-    clippy::needless_pass_by_value,
-    clippy::std_instead_of_core,
-    dead_code,
-    unreachable_pub,
-    reason = "lint standard v1 baseline: refactory clears it"
-)]
-mod common;
+pub mod common;
 
 use ricemath_sections::torsion::*;
 use ricemath_sections::{Circle, Float, HollowCircle, Shape};

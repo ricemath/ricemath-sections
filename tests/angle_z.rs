@@ -1,14 +1,6 @@
 //! Fixture replays and symmetry and rectangle-sum properties for angles and Z sections.
 
-#[expect(
-    clippy::float_cmp,
-    clippy::needless_pass_by_value,
-    clippy::std_instead_of_core,
-    dead_code,
-    unreachable_pub,
-    reason = "lint standard v1 baseline: refactory clears it"
-)]
-mod common;
+pub mod common;
 
 use ricemath_sections::angle_z::{Angle, ZShape};
 use ricemath_sections::{Float, Moments, Rectangle, Shape, shift};
