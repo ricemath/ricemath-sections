@@ -28,3 +28,4 @@ Gate rerun continues: == SIMD: aarch64 batch tests under qemu-user
 Gate rerun continues: == Go: staticcheck and golangci-lint
 Gate rerun continues: == Go: tests with the race detector, benchmarks once
 Gate rerun continues: == Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x
+Gate rerun continues: == Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x
