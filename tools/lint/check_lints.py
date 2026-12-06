@@ -652,21 +652,6 @@ def check(root: Path) -> tuple[list[str], int]:
     return faults, total
 
 
-def run_checker(root: Path) -> subprocess.CompletedProcess[str]:
-    """Run the isolated checker in the supplied repository copy."""
-    script = root / "tools" / "lint" / "check_lints.py"
-    return asyncio.run(run_process([sys.executable, "-I", str(script)], root))
-
-
-def copy_tree(src: Path, dst: Path) -> None:
-    """Copy a repository tree without build and metadata folders."""
-
-    def ignore(_directory: str, names: list[str]) -> set[str]:
-        return {name for name in names if name in SKIP_DIRS}
-
-    shutil.copytree(src, dst, ignore=ignore, symlinks=True)
-
-
 def self_test(root: Path) -> int:
     """Verify that a clean copy passes and each required mutation fails."""
     mutations = {
@@ -683,8 +668,10 @@ def self_test(root: Path) -> int:
     }
     with tempfile.TemporaryDirectory(prefix="lint-standard-") as tmp:
         clean = Path(tmp) / "clean"
-        copy_tree(root, clean)
-        result = run_checker(clean)
+        shutil.copytree(root, clean, ignore=shutil.ignore_patterns(*SKIP_DIRS), symlinks=True)
+        result = asyncio.run(
+            run_process([sys.executable, "-I", str(clean / "tools/lint/check_lints.py")], clean)
+        )
         if result.returncode != 0:
             sys.stdout.write(result.stdout)
             sys.stderr.write(result.stderr)
@@ -693,9 +680,11 @@ def self_test(root: Path) -> int:
         sys.stdout.write(result.stdout)
         for name, mutate in mutations.items():
             dest = Path(tmp) / name
-            copy_tree(root, dest)
+            shutil.copytree(root, dest, ignore=shutil.ignore_patterns(*SKIP_DIRS), symlinks=True)
             mutate(dest)
-            result = run_checker(dest)
+            result = asyncio.run(
+                run_process([sys.executable, "-I", str(dest / "tools/lint/check_lints.py")], dest)
+            )
             if result.returncode == 0:
                 print(
                     "check_lints: tools/lint/check_lints.py: "
