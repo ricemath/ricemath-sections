@@ -153,6 +153,7 @@ macro_rules! impl_float {
             }
             #[inline]
             fn from_u32(v: u32) -> Self {
+                // Every u32 is exact in f64, so only the final f32 conversion rounds.
                 Self::from_f64(f64::from(v))
             }
             #[inline]
