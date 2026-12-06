@@ -1,25 +1,9 @@
 # Lint exception baseline. This list only shrinks; a new exception adds its line in the same change.
 capi/src/lib.rs 7
 excel-xll/tests/harness.c 2
-examples/validation_report.rs 11
 python/pyo3/src/lib.rs 1
 src/float.rs 1
 src/lib.rs 1
-tests/angle_z.rs 5
-tests/basic.rs 5
-tests/batch.rs 5
-tests/batch_kernels.rs 5
-tests/channel_tee.rs 5
-tests/circular.rs 5
-tests/composite.rs 5
 tests/edge_inputs.rs 3
-tests/fixtures.rs 5
-tests/hollow_box_ellipse.rs 5
-tests/i_shape.rs 5
-tests/plastic.rs 5
-tests/polygon.rs 5
-tests/replay_guard.rs 4
-tests/segment.rs 5
-tests/straight.rs 7
-tests/torsion.rs 5
+tests/torsion.rs 1
 wasm/src/lib.rs 3

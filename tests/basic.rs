@@ -3,15 +3,7 @@
 //! minus the inner shape, a shape cut into parts gives the sum of the parts, and a turn of the
 //! axes keeps the principal moments.
 
-#[expect(
-    clippy::float_cmp,
-    clippy::needless_pass_by_value,
-    clippy::std_instead_of_core,
-    dead_code,
-    unreachable_pub,
-    reason = "lint standard v1 baseline: refactory clears it"
-)]
-mod common;
+pub mod common;
 
 use ricemath_sections::{
     Circle, Float, HollowCircle, Moments, Rectangle, Section, Shape, principal, rotate, shift,

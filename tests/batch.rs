@@ -1,13 +1,5 @@
 //! Batch lanes preserve scalar results and reject malformed layouts before writing.
-#[expect(
-    clippy::float_cmp,
-    clippy::needless_pass_by_value,
-    clippy::std_instead_of_core,
-    dead_code,
-    unreachable_pub,
-    reason = "shared fixture helpers also serve other test modules"
-)]
-mod common;
+pub mod common;
 use ricemath_sections::batch::{BatchError, batch_kernel, polygon_batch, rectangle_batch};
 use ricemath_sections::{Error, Float, Rectangle, Section, Shape, polygon};
 fn same<T: Float>(x: &Result<Section<T>, Error>, y: &Result<Section<T>, Error>) {
