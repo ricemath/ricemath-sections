@@ -32,3 +32,4 @@ Gate rerun continues: == Go: cross builds linux/arm64 darwin/arm64 windows/amd64
 Gate rerun continues: == Python: pyo3 package (python/pyo3): fmt, clippy, build, wheel, tests
 Gate rerun continues: == Python: pyo3 package (python/pyo3): fmt, clippy, build, wheel, tests
 Gate rerun continues: == Python: pyo3 package (python/pyo3): fmt, clippy, build, wheel, tests
+Gate rerun continues: == MATLAB: mkoctfile --mex build and Octave tests
