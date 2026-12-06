@@ -46,3 +46,4 @@ Final gate rerun continues: == Python: pyo3 package (python/pyo3): fmt, clippy, 
 Final gate rerun continues: == Perl: perltidy -st shows no change
 Final gate rerun continues: == Excel: tsc --strict --noEmit
 Final gate rerun continues: == XLL: clang-tidy and cppcheck
+Final gate rerun exit 1: == XLL: UDF harness under wine
