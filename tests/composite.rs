@@ -2,15 +2,7 @@
 //! properties of its spec: one part is that part, two halves are the whole rectangle, a hole is
 //! the difference, a move changes only the centroid, and a quarter turn exchanges the moments.
 
-#[expect(
-    clippy::float_cmp,
-    clippy::needless_pass_by_value,
-    clippy::std_instead_of_core,
-    dead_code,
-    unreachable_pub,
-    reason = "lint standard v1 baseline: refactory clears it"
-)]
-mod common;
+pub mod common;
 
 use ricemath_sections::composite::Composite;
 use ricemath_sections::{Error, Float, Rectangle, Section, Shape};
