@@ -469,6 +469,7 @@ fn run<T: Float>(function: u32) -> i32 {
 }
 
 fn addr(ptr: *const u8) -> u32 {
+    // The wasm ABI uses 32-bit addresses; native tests retain the same low 32 bits.
     u32::try_from(ptr as usize & u32::MAX as usize).unwrap_or(0)
 }
 
@@ -549,6 +550,32 @@ pub extern "C" fn rm_sections_wasm_version() -> u32 {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn whole_number_conversion_boundaries() {
+        // Given integer arguments across the u32 range, conversion preserves them exactly.
+        for value in [0, 1, 2, 3, 65_535, 65_536, 1_u32 << 31, u32::MAX] {
+            assert_eq!(whole_u32(f64::from(value)), Some(value));
+        }
+        assert_eq!(whole_u32(-0.0), Some(0));
+        // Adjacent fractional values, non-finite values, and overflow are rejected.
+        for value in [
+            f64::NAN,
+            f64::INFINITY,
+            f64::NEG_INFINITY,
+            -1.0,
+            f64::MIN_POSITIVE,
+            f64::from_bits(1),
+            0.5,
+            2.5,
+            f64::from_bits(3.0_f64.to_bits() - 1),
+            f64::from_bits(3.0_f64.to_bits() + 1),
+            f64::from_bits(f64::from(u32::MAX).to_bits() - 1),
+            4_294_967_296.0,
+        ] {
+            assert_eq!(whole_u32(value), None, "{value:?}");
+        }
+    }
 
     #[test]
     fn error_record_type_is_owned_by_wasm() {
@@ -926,7 +953,7 @@ mod tests {
         let bytes: Vec<u8> = reason
             .iter()
             .take_while(|byte| **byte != 0)
-            .map(|byte| *byte as u8)
+            .map(|byte| byte.to_ne_bytes()[0])
             .collect();
         String::from_utf8(bytes).unwrap()
     }
