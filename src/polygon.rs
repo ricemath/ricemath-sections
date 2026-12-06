@@ -3,11 +3,6 @@
 //! Sums use the first vertex as a local origin to preserve accuracy far from the frame
 //! origin. The returned centroid is in the caller's frame; moments are centroidal.
 
-#![expect(
-    clippy::indexing_slicing,
-    reason = "lint standard v1 baseline: refactory clears it"
-)]
-
 use crate::float::Float;
 use crate::input::{Error, check_finite};
 use crate::section::{Local, Section, finish};
