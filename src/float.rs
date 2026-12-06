@@ -6,15 +6,6 @@
 //! `hypot`, `exp`, `tanh`, `mul_add`) goes through the crate `libm`, so a function gives the
 //! same bits on every platform.
 
-#![expect(
-    clippy::return_self_not_must_use,
-    trivial_numeric_casts,
-    clippy::cast_possible_truncation,
-    clippy::cast_precision_loss,
-    clippy::cast_lossless,
-    reason = "lint standard v1 baseline: refactory clears it"
-)]
-
 use core::fmt::{Debug, Display};
 use core::ops::{Add, AddAssign, Div, Mul, Neg, Sub, SubAssign};
 
