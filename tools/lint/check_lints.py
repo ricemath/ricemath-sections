@@ -565,7 +565,7 @@ async def run_process(args: list[str], root: Path) -> subprocess.CompletedProces
     encoding = "utf-8" if sys.flags.utf8_mode else locale.getencoding()
     return subprocess.CompletedProcess(
         args,
-        process.returncode,
+        await process.wait(),
         stdout.decode(encoding).replace("\r\n", "\n").replace("\r", "\n"),
         stderr.decode(encoding).replace("\r\n", "\n").replace("\r", "\n"),
     )
