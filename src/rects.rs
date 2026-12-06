@@ -10,11 +10,6 @@
 //! area on one side of a line is a piecewise linear function of the position of the line.
 //! Source: textbook mechanics of materials (`read: none`).
 
-#![expect(
-    clippy::indexing_slicing,
-    reason = "lint standard v1 baseline: refactory clears it"
-)]
-
 use crate::float::Float;
 use crate::input::Error;
 use crate::section::{Local, Section, finish};

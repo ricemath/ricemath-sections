@@ -4,11 +4,6 @@
 //! series; the closed and open thin-wall formulas require thin walls. No warping constant
 //! or shear area is computed. See the corresponding specs for validation and provenance.
 
-#![expect(
-    clippy::unreadable_literal,
-    reason = "lint standard v1 baseline: refactory clears it"
-)]
-
 use crate::input::{check_length, check_wall, positive};
 use crate::{Error, Float};
 
