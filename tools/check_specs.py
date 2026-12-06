@@ -119,6 +119,7 @@ def check_status(
     where: pathlib.Path,
     items: dict[str, tuple[str, str]],
     sources: dict[str, str],
+    *,
     methods: list[str],
     tests: list[str],
     errors: list[str],
@@ -148,6 +149,7 @@ def check_spec(
     items: dict[str, tuple[str, str]],
     sources: dict[str, str],
     fixture_names: set[str],
+    *,
     seen: set[str],
     errors: list[str],
 ) -> None:
@@ -168,7 +170,7 @@ def check_spec(
         return
     methods = check_signature(top, text, where, errors)
     tests = check_validation(top, text, where, fixture_names, errors)
-    check_status(top, where, items, sources, methods, tests, errors)
+    check_status(top, where, items, sources, methods=methods, tests=tests, errors=errors)
 
 
 def main() -> None:
@@ -183,7 +185,7 @@ def main() -> None:
     items, sources = collect_items(errors)
     seen: set[str] = set()
     for spec in sorted((ROOT / "spec").glob("*.yaml")):
-        check_spec(spec, items, sources, fixture_names, seen, errors)
+        check_spec(spec, items, sources, fixture_names, seen=seen, errors=errors)
     errors += [
         f"src/{mod}.rs: pub {kind} {n} has no spec/{snake(n)}.yaml"
         for n, (kind, mod) in items.items()
