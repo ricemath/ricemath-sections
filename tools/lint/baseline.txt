@@ -1,5 +1,5 @@
 # Lint exception baseline. This list only shrinks; a new exception adds its line in the same change.
-capi/src/lib.rs 14
+capi/src/lib.rs 7
 excel-xll/tests/harness.c 2
 examples/validation_report.rs 11
 python/pyo3/src/lib.rs 1
@@ -22,4 +22,4 @@ tests/replay_guard.rs 4
 tests/segment.rs 5
 tests/straight.rs 7
 tests/torsion.rs 5
-wasm/src/lib.rs 10
+wasm/src/lib.rs 3
