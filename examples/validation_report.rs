@@ -1,27 +1,10 @@
 //! Replay every fixture item and write a deterministic JSON validation report.
-//! Usage: cargo run --offline --locked --example validation_report -- <output-path>
+//! Usage: `cargo run --offline --locked --example validation_report -- <output-path>`
 
-#![expect(
-    clippy::cast_possible_truncation,
-    clippy::cast_sign_loss,
-    clippy::doc_markdown,
-    clippy::expect_used,
-    clippy::indexing_slicing,
-    clippy::std_instead_of_core,
-    clippy::too_many_lines,
-    reason = "lint standard v1 baseline: refactory clears it"
-)]
 #[path = "../tests/common/mod.rs"]
-#[expect(
-    clippy::float_cmp,
-    clippy::needless_pass_by_value,
-    clippy::panic,
-    unreachable_pub,
-    reason = "lint standard v1 baseline: refactory clears it"
-)]
-mod common;
+pub mod common;
 
-use std::fmt::Write;
+use core::fmt::Write;
 
 use ricemath_sections::{
     Angle, Channel, Circle, CircularSector, CircularSegment, Composite, Ellipse, Error, Float,
@@ -31,122 +14,178 @@ use ricemath_sections::{
     torsion_thin_wall_closed, torsion_thin_wall_open_approx,
 };
 
+fn parameters<T: Float, const N: usize>(p: &[T]) -> Result<[T; N], Error> {
+    p.try_into().map_err(|_| Error::InvalidInput {
+        name: "params",
+        reason: "wrong fixture parameter count",
+    })
+}
+
+fn regular_polygon<T: Float>(p: &[T]) -> Result<Section<T>, Error> {
+    let [sides, radius] = parameters(p)?;
+    let sides = sides
+        .to_f64()
+        .to_string()
+        .parse::<u32>()
+        .map_err(|_| Error::InvalidInput {
+            name: "sides",
+            reason: "must be an integer in the u32 range",
+        })?;
+    RegularPolygon::new(sides, radius)?.section()
+}
+
 // Same rectangle accumulator and parameter order as tests/composite.rs.
 fn composite_of<T: Float>(p: &[T]) -> Result<Section<T>, Error> {
     let mut c = Composite::new();
     for q in p.chunks(6) {
+        let [width, height, dx, dy, angle, weight] = parameters(q)?;
         c.add(
-            &Rectangle::new(q[0], q[1])?.section()?,
-            q[2],
-            q[3],
-            q[4],
-            q[5],
+            &Rectangle::new(width, height)?.section()?,
+            dx,
+            dy,
+            angle,
+            weight,
         )?;
     }
     c.section()
 }
 
 // Order follows tests/fixtures.rs; closures follow the corresponding item tests.
-fn reports<T: Float>() -> [(&'static str, common::Report); 29] {
+fn first_reports<T: Float>() -> [(&'static str, common::Report); 9] {
     [
         (
             "rectangle",
-            common::replay_sections::<T, _>("rectangle", |p| Rectangle::new(p[0], p[1])?.section()),
+            common::replay_sections::<T, _>("rectangle", |p| {
+                let [p0, p1] = parameters(p)?;
+                Rectangle::new(p0, p1)?.section()
+            }),
         ),
         (
             "circle",
-            common::replay_sections::<T, _>("circle", |p| Circle::new(p[0])?.section()),
+            common::replay_sections::<T, _>("circle", |p| {
+                let [p0] = parameters(p)?;
+                Circle::new(p0)?.section()
+            }),
         ),
         (
             "hollow_circle",
             common::replay_sections::<T, _>("hollow_circle", |p| {
-                HollowCircle::new(p[0], p[1])?.section()
+                let [p0, p1] = parameters(p)?;
+                HollowCircle::new(p0, p1)?.section()
             }),
         ),
         (
             "hollow_rectangle",
             common::replay_sections::<T, _>("hollow_rectangle", |p| {
-                HollowRectangle::new(p[0], p[1], p[2])?.section()
+                let [p0, p1, p2] = parameters(p)?;
+                HollowRectangle::new(p0, p1, p2)?.section()
             }),
         ),
         (
             "ellipse",
-            common::replay_sections::<T, _>("ellipse", |p| Ellipse::new(p[0], p[1])?.section()),
+            common::replay_sections::<T, _>("ellipse", |p| {
+                let [p0, p1] = parameters(p)?;
+                Ellipse::new(p0, p1)?.section()
+            }),
         ),
         (
             "hollow_ellipse",
             common::replay_sections::<T, _>("hollow_ellipse", |p| {
-                HollowEllipse::new(p[0], p[1], p[2], p[3])?.section()
+                let [p0, p1, p2, p3] = parameters(p)?;
+                HollowEllipse::new(p0, p1, p2, p3)?.section()
             }),
         ),
         (
             "triangle",
             common::replay_sections::<T, _>("triangle", |p| {
-                Triangle::new(p[0], p[1], p[2])?.section()
+                let [p0, p1, p2] = parameters(p)?;
+                Triangle::new(p0, p1, p2)?.section()
             }),
         ),
         (
             "trapezoid",
             common::replay_sections::<T, _>("trapezoid", |p| {
-                Trapezoid::new(p[0], p[1], p[2])?.section()
+                let [p0, p1, p2] = parameters(p)?;
+                Trapezoid::new(p0, p1, p2)?.section()
             }),
         ),
         (
             "regular_polygon",
-            common::replay_sections::<T, _>("regular_polygon", |p| {
-                RegularPolygon::new(p[0].to_f64() as u32, p[1])?.section()
-            }),
+            common::replay_sections::<T, _>("regular_polygon", regular_polygon),
         ),
+    ]
+}
+
+fn section_reports<T: Float>() -> [(&'static str, common::Report); 12] {
+    [
         (
             "circular_sector",
             common::replay_sections::<T, _>("circular_sector", |p| {
-                CircularSector::new(p[0], p[1])?.section()
+                let [p0, p1] = parameters(p)?;
+                CircularSector::new(p0, p1)?.section()
             }),
         ),
         (
             "circular_segment",
             common::replay_sections::<T, _>("circular_segment", |p| {
-                CircularSegment::new(p[0], p[1])?.section()
+                let [p0, p1] = parameters(p)?;
+                CircularSegment::new(p0, p1)?.section()
             }),
         ),
         (
             "semicircle",
-            common::replay_sections::<T, _>("semicircle", |p| Semicircle::new(p[0])?.section()),
+            common::replay_sections::<T, _>("semicircle", |p| {
+                let [p0] = parameters(p)?;
+                Semicircle::new(p0)?.section()
+            }),
         ),
         (
             "i_shape",
             common::replay_sections::<T, _>("i_shape", |p| {
-                IShape::new(p[0], p[1], p[2], p[3], p[4], p[5])?.section()
+                let [p0, p1, p2, p3, p4, p5] = parameters(p)?;
+                IShape::new(p0, p1, p2, p3, p4, p5)?.section()
             }),
         ),
         (
             "i_shape_symmetric",
             common::replay_sections::<T, _>("i_shape_symmetric", |p| {
-                IShape::symmetric(p[0], p[1], p[2], p[3])?.section()
+                let [p0, p1, p2, p3] = parameters(p)?;
+                IShape::symmetric(p0, p1, p2, p3)?.section()
             }),
         ),
         (
             "channel",
             common::replay_sections::<T, _>("channel", |p| {
-                Channel::new(p[0], p[1], p[2], p[3])?.section()
+                let [p0, p1, p2, p3] = parameters(p)?;
+                Channel::new(p0, p1, p2, p3)?.section()
             }),
         ),
         (
             "tee",
-            common::replay_sections::<T, _>("tee", |p| Tee::new(p[0], p[1], p[2], p[3])?.section()),
+            common::replay_sections::<T, _>("tee", |p| {
+                let [p0, p1, p2, p3] = parameters(p)?;
+                Tee::new(p0, p1, p2, p3)?.section()
+            }),
         ),
         (
             "angle",
-            common::replay_sections::<T, _>("angle", |p| Angle::new(p[0], p[1], p[2])?.section()),
+            common::replay_sections::<T, _>("angle", |p| {
+                let [p0, p1, p2] = parameters(p)?;
+                Angle::new(p0, p1, p2)?.section()
+            }),
         ),
         (
             "angle_equal",
-            common::replay_sections::<T, _>("angle_equal", |p| Angle::equal(p[0], p[1])?.section()),
+            common::replay_sections::<T, _>("angle_equal", |p| {
+                let [p0, p1] = parameters(p)?;
+                Angle::equal(p0, p1)?.section()
+            }),
         ),
         (
             "z_shape",
             common::replay_sections::<T, _>("z_shape", |p| {
-                ZShape::new(p[0], p[1], p[2], p[3])?.section()
+                let [p0, p1, p2, p3] = parameters(p)?;
+                ZShape::new(p0, p1, p2, p3)?.section()
             }),
         ),
         (
@@ -157,34 +196,56 @@ fn reports<T: Float>() -> [(&'static str, common::Report); 29] {
             "composite",
             common::replay_sections::<T, _>("composite", composite_of),
         ),
+    ]
+}
+
+fn torsion_reports<T: Float>() -> [(&'static str, common::Report); 7] {
+    [
         (
             "torsion_circle",
-            common::replay_torsion::<T, _>("torsion_circle", |p| torsion_circle(p[0])),
+            common::replay_torsion::<T, _>("torsion_circle", |p| {
+                let [p0] = parameters(p)?;
+                torsion_circle(p0)
+            }),
         ),
         (
             "torsion_hollow_circle",
             common::replay_torsion::<T, _>("torsion_hollow_circle", |p| {
-                torsion_hollow_circle(p[0], p[1])
+                let [p0, p1] = parameters(p)?;
+                torsion_hollow_circle(p0, p1)
             }),
         ),
         (
             "torsion_ellipse",
-            common::replay_torsion::<T, _>("torsion_ellipse", |p| torsion_ellipse(p[0], p[1])),
+            common::replay_torsion::<T, _>("torsion_ellipse", |p| {
+                let [p0, p1] = parameters(p)?;
+                torsion_ellipse(p0, p1)
+            }),
         ),
         (
             "torsion_equilateral_triangle",
             common::replay_torsion::<T, _>("torsion_equilateral_triangle", |p| {
-                torsion_equilateral_triangle(p[0])
+                let [p0] = parameters(p)?;
+                torsion_equilateral_triangle(p0)
             }),
         ),
         (
             "torsion_rectangle",
-            common::replay_torsion::<T, _>("torsion_rectangle", |p| torsion_rectangle(p[0], p[1])),
+            common::replay_torsion::<T, _>("torsion_rectangle", |p| {
+                let [p0, p1] = parameters(p)?;
+                torsion_rectangle(p0, p1)
+            }),
         ),
         (
             "torsion_thin_wall_closed",
             common::replay_torsion::<T, _>("torsion_thin_wall_closed", |p| {
-                torsion_thin_wall_closed(p[0], &common::pairs(&p[1..]))
+                let Some((&area, segments)) = p.split_first() else {
+                    return Err(Error::InvalidInput {
+                        name: "params",
+                        reason: "missing area",
+                    });
+                };
+                torsion_thin_wall_closed(area, &common::pairs(segments))
             }),
         ),
         (
@@ -193,19 +254,30 @@ fn reports<T: Float>() -> [(&'static str, common::Report); 29] {
                 torsion_thin_wall_open_approx(&common::pairs(p))
             }),
         ),
-        (
-            "polygon_plastic",
-            common::replay_plastic::<T, _>("polygon_plastic", |p| {
-                polygon_plastic(&common::pairs(p)).map(|r| [r.zpx, r.zpy, r.x_pna, r.y_pna])
-            }),
-        ),
     ]
 }
 
-fn report_json() -> String {
+fn plastic_reports<T: Float>() -> [(&'static str, common::Report); 1] {
+    [(
+        "polygon_plastic",
+        common::replay_plastic::<T, _>("polygon_plastic", |p| {
+            polygon_plastic(&common::pairs(p)).map(|r| [r.zpx, r.zpy, r.x_pna, r.y_pna])
+        }),
+    )]
+}
+
+fn reports<T: Float>() -> impl Iterator<Item = (&'static str, common::Report)> {
+    first_reports::<T>()
+        .into_iter()
+        .chain(section_reports::<T>())
+        .chain(torsion_reports::<T>())
+        .chain(plastic_reports::<T>())
+}
+
+fn report_json() -> Result<String, core::fmt::Error> {
     let mut json = String::from("[\n");
     let mut count = 0;
-    for ((item64, r64), (item32, r32)) in reports::<f64>().into_iter().zip(reports::<f32>()) {
+    for ((item64, r64), (item32, r32)) in reports::<f64>().zip(reports::<f32>()) {
         assert_eq!(item64, item32);
         for (kind, report) in [("f64", r64), ("f32", r32)] {
             assert!(report.rows > 0);
@@ -218,19 +290,18 @@ fn report_json() -> String {
                 json,
                 "  {{\"item\":\"{item64}\",\"type\":\"{kind}\",\"rows\":{},\"error_rows\":{},\"max_ratio\":{:.3e}}}",
                 report.rows, report.error_rows, report.max_ratio
-            )
-            .expect("write to string");
+            )?;
             count += 1;
         }
     }
     assert_eq!(count, 58);
     json.push_str("\n]\n");
-    json
+    Ok(json)
 }
 
-fn main() -> Result<(), Box<dyn std::error::Error>> {
+fn main() -> Result<(), Box<dyn core::error::Error>> {
     let path = std::env::args_os().nth(1).ok_or("expected output path")?;
-    let json = report_json();
+    let json = report_json()?;
     std::fs::write(path, json)?;
     Ok(())
 }

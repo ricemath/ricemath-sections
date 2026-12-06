@@ -2,14 +2,7 @@
 //! the panic with the list of failed rows. Two tests show that the torsion helper accepts a
 //! correct value that the seed can compute: the polar second moment of a circle.
 
-#[expect(
-    clippy::float_cmp,
-    clippy::needless_pass_by_value,
-    clippy::std_instead_of_core,
-    unreachable_pub,
-    reason = "lint standard v1 baseline: refactory clears it"
-)]
-mod common;
+pub mod common;
 
 use ricemath_sections::{Circle, Error, Float, HollowCircle, Rectangle, Section, Shape};
 
