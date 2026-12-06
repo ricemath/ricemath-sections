@@ -133,12 +133,8 @@ trait Narrow {
 
 impl Narrow for f64 {
     type Out = f32;
-    #[expect(
-        clippy::cast_possible_truncation,
-        reason = "inputs round to f32 like a C float"
-    )]
     fn narrow(self) -> f32 {
-        self as f32
+        <f32 as ricemath_sections::Float>::from_f64(self)
     }
 }
 
