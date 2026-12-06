@@ -40,3 +40,4 @@ Writable-cache rerun passed Go lint/tests/cross-builds, Python/PyO3, Perl, MATLA
 Final gate rerun continues: == C lint v1
 Final gate rerun continues: == SIMD: aarch64 NEON kernels pass clippy and build without std (aarch64-unknown-linux-gnu)
 Final gate rerun continues: == SIMD: aarch64 batch tests under qemu-user
+Final gate rerun continues: == SIMD: aarch64 batch tests under qemu-user
