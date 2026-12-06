@@ -56,35 +56,37 @@ unwrap_used = "deny"
 """
 
 EXPECTED_FILES = {
-    "tools/lint/clippy.toml": """\
-cognitive-complexity-threshold = 20
-too-many-lines-threshold = 80
-too-many-arguments-threshold = 8
-allow-unwrap-in-tests = true
-allow-expect-in-tests = true
-allow-panic-in-tests = true
-allow-indexing-slicing-in-tests = true
-allow-print-in-tests = true
-""",
-    "tools/lint/ruff.toml": """\
-line-length = 100
-
-[lint]
-select = ["ALL"]
-ignore = ["D203", "D213", "COM812", "ISC001", "N802", "N803", "N806", "PLR2004", "CPY001", "INP001", "S101", "T201"]
-""",
-    "tools/lint/clang-tidy.yaml": """\
-Checks: '-*,bugprone-*,cert-*,clang-analyzer-*,performance-*,portability-*,readability-*,-bugprone-easily-swappable-parameters,-readability-identifier-length,-readability-magic-numbers,-readability-math-missing-parentheses,-readability-uppercase-literal-suffix,-cert-err33-c,-clang-analyzer-security.insecureAPI.DeprecatedOrUnsafeBufferHandling'
-WarningsAsErrors: '*'
-HeaderFilterRegex: 'capi/'
-CheckOptions:
-  readability-function-cognitive-complexity.Threshold: 20
-  readability-function-size.LineThreshold: 80
-""",
-    ".cargo/config.toml": """\
-[env]
-CLIPPY_CONF_DIR = { value = "tools/lint", relative = true }
-""",
+    "tools/lint/clippy.toml": (
+        "cognitive-complexity-threshold = 20\n"
+        "too-many-lines-threshold = 80\n"
+        "too-many-arguments-threshold = 8\n"
+        "allow-unwrap-in-tests = true\n"
+        "allow-expect-in-tests = true\n"
+        "allow-panic-in-tests = true\n"
+        "allow-indexing-slicing-in-tests = true\n"
+        "allow-print-in-tests = true\n"
+    ),
+    "tools/lint/ruff.toml": (
+        "line-length = 100\n"
+        "\n"
+        "[lint]\n"
+        'select = ["ALL"]\n'
+        'ignore = ["D203", "D213", "COM812", "ISC001", "N802", "N803", "N806", "PLR2'
+        '004", "CPY001", "INP001", "S101", "T201"]\n'
+    ),
+    "tools/lint/clang-tidy.yaml": (
+        "Checks: '-*,bugprone-*,cert-*,clang-analyzer-*,performance-*,portability-*,"
+        "readability-*,-bugprone-easily-swappable-parameters,-readability-identifier"
+        "-length,-readability-magic-numbers,-readability-math-missing-parentheses,-r"
+        "eadability-uppercase-literal-suffix,-cert-err33-c,-clang-analyzer-security."
+        "insecureAPI.DeprecatedOrUnsafeBufferHandling'\n"
+        "WarningsAsErrors: '*'\n"
+        "HeaderFilterRegex: 'capi/'\n"
+        "CheckOptions:\n"
+        "  readability-function-cognitive-complexity.Threshold: 20\n"
+        "  readability-function-size.LineThreshold: 80\n"
+    ),
+    ".cargo/config.toml": ('[env]\nCLIPPY_CONF_DIR = { value = "tools/lint", relative = true }\n'),
 }
 
 EXPECTED_COMPILER_OPTIONS = {
@@ -562,7 +564,8 @@ def ruff_finding_pairs(root: Path, faults: list[str]) -> set[tuple[str, str]] | 
         return set()
     config = root / "tools" / "lint" / "ruff.toml"
     proc = subprocess.run(
-        args=[ruff, "check", "--config", str(config), "--output-format", "json", *sorted(files)],
+        args=["ruff", "check", "--config", str(config), "--output-format", "json", *sorted(files)],
+        executable=ruff,
         cwd=root,
         check=False,
         capture_output=True,
@@ -638,7 +641,8 @@ def run_checker(root: Path) -> subprocess.CompletedProcess[str]:
     """Run the isolated checker in the supplied repository copy."""
     script = root / "tools" / "lint" / "check_lints.py"
     return subprocess.run(
-        args=[sys.executable, "-I", str(script)],
+        args=["python3", "-I", str(script)],
+        executable=sys.executable,
         cwd=root,
         check=False,
         capture_output=True,
