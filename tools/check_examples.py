@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Check the examples files docs/examples/*.md (standard library only).
 
 Each fenced block with the info string "<lang> run" is a complete program. The block that
@@ -14,12 +13,14 @@ Usage:
   python3 -I tools/check_examples.py --self-test  show that a bad file fails
 """
 
+import asyncio
 import os
 import re
 import shutil
 import subprocess
 import sys
 import tempfile
+from dataclasses import dataclass
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -44,31 +45,41 @@ LIB_SO = ROOT / "target" / "release" / "libricemath_sections_capi.so"
 LIB_A = ROOT / "target" / "release" / "libricemath_sections_capi.a"
 WASM = ROOT / "target" / "wasm" / "ricemath_sections_wasm.wasm"
 MEX = ROOT / "target" / "matlab" / "ricemath_sections_mex.mex"
-SECTION_FIELDS = (
-    "area cx cy ixx iyy ixy polar i1 i2 theta rx ry r1 r2 c_left c_right c_bottom c_top "
-    "zx_bottom zx_top zy_left zy_right zpx zpy"
-).split()
+SECTION_FIELDS = [
+    "area", "cx", "cy", "ixx", "iyy", "ixy", "polar", "i1", "i2", "theta", "rx", "ry", "r1", "r2",
+    "c_left", "c_right", "c_bottom", "c_top", "zx_bottom", "zx_top", "zy_left", "zy_right",
+    "zpx", "zpy",
+]
 # Rust calls that a cell formula can make: Excel name -> Rust expression of the argument.
 CELL_CALLS = {"POLYGON": "ricemath_sections::polygon(&{args})"}
 
 
+@dataclass
 class Block:
     """One run block with its output block."""
 
-    def __init__(self, path, line, lang, subsection, code, expected):
-        self.path, self.line, self.lang = path, line, lang
-        self.subsection, self.code, self.expected = subsection, code, expected
+    path: Path
+    line: int
+    lang: str
+    subsection: str
+    code: str
+    expected: str
 
-    def label(self):
+    def label(self) -> str:
+        """Return the file, line, language and subsection of the block."""
         rel = self.path.relative_to(ROOT) if self.path.is_relative_to(ROOT) else self.path
         return f"{rel}:{self.line} {self.lang} ({self.subsection})"
 
 
-def parse(path):
-    """Return (blocks, format errors) of one examples file."""
-    lines = path.read_text(encoding="utf-8").split("\n")
-    errors, fences, i = [], [], 0
-    headings = []
+Fence = tuple[int, str, str, int]
+Heading = tuple[int, str]
+
+
+def scan(lines: list[str], name: str, errors: list[str]) -> tuple[list[Fence], list[Heading]]:
+    """Return the fenced blocks and the headings of the lines."""
+    fences: list[Fence] = []
+    headings: list[Heading] = []
+    i = 0
     while i < len(lines):
         m = FENCE.match(lines[i])
         if m:
@@ -78,63 +89,90 @@ def parse(path):
                 body.append(lines[i])
                 i += 1
             if i == len(lines):
-                errors.append(f"{path.name}:{start}: fence is not closed")
+                errors.append(f"{name}:{start}: fence is not closed")
             fences.append((start, info, "\n".join(body), len(headings)))
         elif lines[i].startswith("#"):
             headings.append((i + 1, lines[i]))
         i += 1
-    if not headings or headings[0][1] != f"# {path.stem}":
-        errors.append(f"{path.name}:1: first heading must be '# {path.stem}'")
-    intro = [ln for ln in lines[1 : headings[1][0] - 1 if len(headings) > 1 else 1] if ln.strip()]
-    if not 1 <= len(intro) <= 4:
-        errors.append(f"{path.name}: write two to four sentences under the title")
-    lang, sub, seen, blocks = None, None, [], []
-    tree = {}
+    return fences, headings
+
+
+def heading_tree(headings: list[Heading], name: str, errors: list[str]) -> dict[str, list[str]]:
+    """Return {language: [subsections]} and check the heading names."""
+    lang = None
+    tree: dict[str, list[str]] = {}
     for line_no, text in headings[1:]:
         if text.startswith("## "):
-            lang, sub = text[3:], None
+            lang = text[3:]
             if lang not in TAG_OF:
-                errors.append(f"{path.name}:{line_no}: unknown language section '{lang}'")
-            seen.append(lang)
+                errors.append(f"{name}:{line_no}: unknown language section '{lang}'")
             tree[lang] = []
         elif text.startswith("### ") and lang:
             sub = text[4:]
             if sub not in SUBSECTIONS:
-                errors.append(f"{path.name}:{line_no}: unknown subsection '{sub}'")
+                errors.append(f"{name}:{line_no}: unknown subsection '{sub}'")
             tree[lang].append(sub)
         else:
-            errors.append(f"{path.name}:{line_no}: unexpected heading '{text}'")
-    order = [name for name, _ in LANGUAGES]
-    if [name for name in order if name in seen] != seen:
-        errors.append(f"{path.name}: language sections are not in the order {', '.join(order)}")
-    for name, subs in tree.items():
+            errors.append(f"{name}:{line_no}: unexpected heading '{text}'")
+    order = [lname for lname, _ in LANGUAGES]
+    seen = list(tree)
+    if [lname for lname in order if lname in seen] != seen:
+        errors.append(f"{name}: language sections are not in the order {', '.join(order)}")
+    for lname, subs in tree.items():
         if subs[:2] != SUBSECTIONS[:2] or subs[2:] not in ([], ["Use f32"]):
-            errors.append(f"{path.name}: section {name} needs Get a result, Read an error, [Use f32]")
-    k = 0
+            errors.append(f"{name}: section {lname} needs Get a result, Read an error, [Use f32]")
+    return tree
+
+
+def collect_blocks(
+    path: Path, fences: list[Fence], headings: list[Heading], errors: list[str]
+) -> list[Block]:
+    """Pair each run block with the text output block after it."""
+    name, blocks, k = path.name, [], 0
     while k < len(fences):
         start, info, body, nhead = fences[k]
         parts = info.split()
         if len(parts) == 2 and parts[1] == "run":
             here = _context(headings, nhead)
             if parts[0] != TAG_OF.get(here[0]):
-                errors.append(f"{path.name}:{start}: block tag '{parts[0]}' is not the tag of {here[0]}")
+                errors.append(f"{name}:{start}: block tag '{parts[0]}' is not the tag of {here[0]}")
             nxt = fences[k + 1] if k + 1 < len(fences) else None
             if nxt is None or nxt[1] != "text output" or nxt[3] != nhead:
-                errors.append(f"{path.name}:{start}: FAIL: {parts[0]} run block has no text output block")
+                errors.append(
+                    f"{name}:{start}: FAIL: {parts[0]} run block has no text output block"
+                )
             else:
                 blocks.append(Block(path, start, parts[0], here[1], body, nxt[2]))
                 k += 1
-        elif info != "":
-            errors.append(f"{path.name}:{start}: block '{info}' is not after a run block")
+        elif info:
+            errors.append(f"{name}:{start}: block '{info}' is not after a run block")
         k += 1
-    for name, subs in tree.items():
-        for sub in subs:
-            if not any(b.subsection == sub and _lang_of(b) == name for b in blocks):
-                errors.append(f"{path.name}: {name} / {sub} has no run block with output")
+    return blocks
+
+
+def parse(path: Path) -> tuple[list[Block], list[str]]:
+    """Return (blocks, format errors) of one examples file."""
+    lines = path.read_text(encoding="utf-8").split("\n")
+    name, errors = path.name, []
+    fences, headings = scan(lines, name, errors)
+    if not headings or headings[0][1] != f"# {path.stem}":
+        errors.append(f"{name}:1: first heading must be '# {path.stem}'")
+    stop = headings[1][0] - 1 if len(headings) > 1 else 1
+    intro = [ln for ln in lines[1:stop] if ln.strip()]
+    if not 1 <= len(intro) <= 4:
+        errors.append(f"{name}: write two to four sentences under the title")
+    tree = heading_tree(headings, name, errors)
+    blocks = collect_blocks(path, fences, headings, errors)
+    errors.extend(
+        f"{name}: {lname} / {sub} has no run block with output"
+        for lname, subs in tree.items()
+        for sub in subs
+        if not any(b.subsection == sub and _lang_of(b) == lname for b in blocks)
+    )
     return blocks, errors
 
 
-def _context(headings, nhead):
+def _context(headings: list[Heading], nhead: int) -> tuple[str, str]:
     lang = sub = ""
     for _, text in headings[:nhead]:
         if text.startswith("## "):
@@ -144,8 +182,16 @@ def _context(headings, nhead):
     return lang, sub
 
 
-def _lang_of(block):
+def _lang_of(block: Block) -> str:
     return next(name for name, tag in LANGUAGES if tag == block.lang)
+
+
+async def _exec(cmd: list[str], cwd: Path | None, env: dict[str, str]) -> tuple[int, str, str]:
+    process = await asyncio.create_subprocess_exec(
+        *cmd, cwd=cwd, env=env, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE
+    )
+    stdout, stderr = await process.communicate()
+    return await process.wait(), stdout.decode(), stderr.decode()
 
 
 def run(cmd, cwd=None, env=None):
