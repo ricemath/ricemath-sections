@@ -4,8 +4,8 @@
 
 Parts 1 to 4 of the ctypes binding are done: package, functions, fixture replay, thread tests,
 and this checked example. The package `pyrmsections` is built as platform wheels with the C
-library inside; it is not published yet. A compiled pyo3 package comes in later rows. Results describe geometry only, with no material data or design
-code checks. Use one length unit throughout; areas are in L², moduli in L³, moments and torsion
+library inside; it is not published yet. A compiled pyo3 package comes in later rows. Results
+describe geometry only, with no material data or design code checks. Use one length unit throughout; areas are in L², moduli in L³, moments and torsion
 constants in L⁴, and angles in radians.
 
 ## Why ctypes

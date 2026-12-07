@@ -3,7 +3,6 @@
 
 import os
 import shutil
-import subprocess
 import sys
 from pathlib import Path
 
@@ -31,14 +30,9 @@ class BuildPyWithLibrary(build_py):
     def run(self) -> None:
         """Build the Python files, then the C library."""
         super().run()
-        cargo = shutil.which("cargo")
-        if cargo is None:
-            message = "cargo is required to build the pyrmsections wheel"
-            raise RuntimeError(message)
-        subprocess.run(  # noqa: S603 - fixed argument list, no shell
-            [cargo, "build", "--release", "--locked", "-p", CRATE],
-            cwd=ROOT,
-            check=True,
+        manifest = str(ROOT / "Cargo.toml")
+        self.spawn(
+            ["cargo", "build", "--release", "--locked", "-p", CRATE, "--manifest-path", manifest]
         )
         target = Path(os.environ.get("CARGO_TARGET_DIR") or ROOT / "target")
         triple = os.environ.get("CARGO_BUILD_TARGET")
