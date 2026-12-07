@@ -33,7 +33,7 @@ SHAPES = [
     "Z_SHAPE",
 ]
 ShapeKind = enum.IntEnum("ShapeKind", {name: number for number, name in enumerate(SHAPES)})
-ShapeKind.__module__ = "ricemath_sections"
+ShapeKind.__module__ = "pyrmsections"
 MAX_PARAMS = 6
 TORSION = {
     "torsion_circle": "diameter",
@@ -85,7 +85,7 @@ class Principal:
 
 
 for _type in (Plastic, Part, Moments, Principal, ShapeKind):
-    _type.__module__ = "ricemath_sections"
+    _type.__module__ = "pyrmsections"
 
 
 def call(name: str, suffix: str, names: Sequence[str], args: Sequence[object], out: object) -> None:
