@@ -148,7 +148,7 @@ ixx=5576250 iyy=2026249.88 ixy=-1968750
 This program calls `angle` with legs of 100 mm and 150 mm and a thickness of 10 mm.
 
 ```python run
-import ricemath_sections as sections
+import pyrmsections as sections
 
 s = sections.angle(100.0, 150.0, 10.0)
 print(f"area={s.area} cx={s.cx} cy={s.cy}")
@@ -165,7 +165,7 @@ ixx=5576250.0 iyy=2026250.0000000002 ixy=-1968750.0
 This program gives a thickness of 120 mm, which is not less than the 100 mm leg.
 
 ```python run
-import ricemath_sections as sections
+import pyrmsections as sections
 
 try:
     sections.angle(100.0, 150.0, 120.0)
@@ -184,7 +184,7 @@ name=thickness reason=must be less than the dimension that holds it
 This program calls `angle_f32` with the same inputs.
 
 ```python run
-import ricemath_sections as sections
+import pyrmsections as sections
 
 s = sections.angle_f32(100.0, 150.0, 10.0)
 print(f"area={s.area:.9g} cx={s.cx:.9g} cy={s.cy:.9g}")
