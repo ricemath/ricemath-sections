@@ -2,7 +2,7 @@
 // Run: node --test wasm/tests/package.mjs (needs cargo, the wasm32-unknown-unknown target and npm).
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, before, test } from 'node:test';
@@ -48,13 +48,12 @@ test('tarball lists the .wasm file and nothing outside "files"', () => {
 
 test('installed package: load() with no argument and load(bytes) give the recorded result bits', () => {
   const app = join(tmp, 'app');
-  run('mkdir', ['-p', app], tmp);
+  mkdirSync(app);
   writeFileSync(join(app, 'package.json'), '{"name":"probe","private":true,"type":"module"}\n');
   run('npm', ['install', '--offline', '--no-audit', '--no-fund', '--no-package-lock', join(tmp, packed.filename)], app);
   const [, , item, , args, , results] = row;
   writeFileSync(join(app, 'probe.mjs'), `
 import { readFile } from 'node:fs/promises';
-import { createRequire } from 'node:module';
 import { load } from '@ricemath/sections';
 const bits = (values) => Array.from(values, (v) => {
   const d = new DataView(new ArrayBuffer(8)); d.setFloat64(0, v);
@@ -63,13 +62,12 @@ const bits = (values) => Array.from(values, (v) => {
 const decode = (t) => t === '-' ? [] : t.split(',').map((h) => {
   const d = new DataView(new ArrayBuffer(8)); d.setBigUint64(0, BigInt('0x' + h)); return d.getFloat64(0);
 });
-const [item, args] = process.argv.slice(2);
+const [item, args, wasm] = process.argv.slice(2);
 const noArg = await load();
-const wasm = createRequire(import.meta.url).resolve('@ricemath/sections/package.json').replace(/package\\.json$/, 'sections.wasm');
 const withBytes = await load(await readFile(wasm));
 console.log(JSON.stringify([bits(noArg.f64.call(item, decode(args))), bits(withBytes.f64.call(item, decode(args)))]));
 `);
-  const [noArg, withBytes] = JSON.parse(run(process.execPath, ['probe.mjs', item, args], app));
+  const [noArg, withBytes] = JSON.parse(run(process.execPath, ['probe.mjs', item, args, join(app, 'node_modules', '@ricemath', 'sections', 'sections.wasm')], app));
   assert.equal(noArg, results, `load() ${item}`);
   assert.equal(withBytes, results, `load(bytes) ${item}`);
 });
