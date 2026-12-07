@@ -19,13 +19,21 @@ Owner step, the gate does not install it:
 rustup target add wasm32-unknown-unknown
 ```
 
-Then build the module. There is no wasm-bindgen, no wasm-pack and no npm.
+Then build the module. There is no wasm-bindgen and no wasm-pack.
 
 ```sh
 cargo build --release --target wasm32-unknown-unknown -p ricemath-sections-wasm
 ```
 
 The output is `target/wasm32-unknown-unknown/release/ricemath_sections_wasm.wasm`.
+
+### npm package
+
+`wasm/js/` is the npm package `@ricemath/sections`. `bash wasm/build-npm.sh` builds the module and copies
+it to `wasm/js/sections.wasm`, with `LICENSE-MIT`, `LICENSE-APACHE` and `NOTICE` (all git-ignored). In the
+package, `await load()` with no argument loads that `sections.wasm` (Node: `node:fs`; browser: `fetch`).
+`node --test wasm/tests/package.mjs` packs, installs and loads the package offline. The workflow
+`.github/workflows/npm.yml` publishes it on a tag `npm-v*` with npm trusted publishing (OIDC, no token).
 
 ## Module ABI
 
