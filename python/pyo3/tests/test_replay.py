@@ -11,7 +11,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 import pytest
-import ricemath_sections_pyo3 as py
+from pyrmsections import _native_pyo3 as py
 
 PART_WIDTH = 11
 BIT_WIDTH = 16
