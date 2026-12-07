@@ -400,4 +400,11 @@ step "XLL: UDF harness under wine"
     cargo run --offline --locked $J --quiet -p ricemath-sections-wasm --example fixture_results > target/xll/fixture_results.tsv
     WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" wine target/xll/harness.exe target/xll/ricemath_sections.xll target/xll/fixture_results.tsv tests/fixtures
 
+step "examples: each docs/examples run block prints its output block (standard-library check)"
+mkdir -p target/examples-check/tmp target/examples-check/cache
+TMPDIR="$PWD/target/examples-check/tmp" XDG_CACHE_HOME="$PWD/target/examples-check/cache" \
+  GOCACHE="$PWD/target/examples-check/cache/go" python3 -I tools/check_examples.py --self-test
+TMPDIR="$PWD/target/examples-check/tmp" XDG_CACHE_HOME="$PWD/target/examples-check/cache" \
+  GOCACHE="$PWD/target/examples-check/cache/go" python3 -I tools/check_examples.py
+
 printf '\nGATE GREEN\n'
