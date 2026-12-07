@@ -1,6 +1,6 @@
 # This file has never run. The owner publishes the first version by hand; the workflow
 # publishes nothing for a version that is on crates.io. Publishing uses crates.io trusted
-# publishing (a short-lived token from the OIDC id-token), not a stored token.
+# publishing (a short-lived token from GitHub OIDC), not a stored token.
 name: release
 
 on:
