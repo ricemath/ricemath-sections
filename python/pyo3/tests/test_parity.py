@@ -31,8 +31,9 @@ def package_bases(error: type, names: set[str]) -> list[str]:
 
 def test_package_uses_the_pyo3_module() -> None:
     """Given the installed wheel, when pyrmsections is imported, then _native_pyo3 is in use."""
-    if pyrmsections._impl is not py:  # noqa: SLF001
-        pytest.fail(f"pyrmsections uses {pyrmsections._impl!r}")  # noqa: SLF001
+    loaded = vars(pyrmsections)["_impl"]
+    if loaded is not py:
+        pytest.fail(f"pyrmsections uses {loaded!r}")
     for name in pyrmsections.__all__:
         if getattr(pyrmsections, name) is not getattr(py, name):
             pytest.fail(f"pyrmsections.{name} is not the pyo3 object")
