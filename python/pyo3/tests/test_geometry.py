@@ -5,8 +5,8 @@ import math
 import random
 from collections.abc import Callable
 
-from pyrmsections import _ctypes as ct
 import pytest
+from pyrmsections import _ctypes as ct
 from pyrmsections import _native_pyo3 as py
 
 SUFFIXES = ("", "_f32")

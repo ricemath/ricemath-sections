@@ -20,19 +20,16 @@ def the_wheel() -> Path:
 
 
 def test_wheel_tag_and_content() -> None:
-    """Given the built wheel, then it has cp311-abi3, the module, the stub, py.typed and the ctypes layer."""
+    """Given the built wheel, then it has cp311-abi3, the module, stub, py.typed, ctypes layer."""
     wheel = the_wheel()
     if "-cp311-abi3-" not in wheel.name:
         pytest.fail(f"no cp311-abi3 tag: {wheel.name}")
     names = zipfile.ZipFile(wheel).namelist()
-    modules = [
-        n
-        for n in names
-        if re.fullmatch(r"pyrmsections/_native_pyo3[^/]*\.(so|pyd)", n)
-    ]
+    modules = [n for n in names if re.fullmatch(r"pyrmsections/_native_pyo3[^/]*\.(so|pyd)", n)]
     if not modules:
         pytest.fail(f"no extension module in {names}")
-    for required in ("pyrmsections/_native_pyo3.pyi", "pyrmsections/py.typed", "pyrmsections/_ctypes.py"):
+    stub, typed, layer = "_native_pyo3.pyi", "py.typed", "_ctypes.py"
+    for required in (f"pyrmsections/{stub}", f"pyrmsections/{typed}", f"pyrmsections/{layer}"):
         if not any(n.endswith("/" + required) or n == required for n in names):
             pytest.fail(f"{required} missing in {names}")
 

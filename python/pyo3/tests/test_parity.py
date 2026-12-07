@@ -20,7 +20,7 @@ ERRORS = [
 
 def shape_of(function: object) -> list[tuple[str, object, object]]:
     """Return name, kind and default of every parameter (annotations are not compared)."""
-    parameters = inspect.signature(function).parameters.values()  # type: ignore[arg-type]
+    parameters = inspect.signature(function).parameters.values()
     return [(p.name, p.kind, p.default) for p in parameters]
 
 
