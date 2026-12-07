@@ -1,15 +1,15 @@
 [build-system]
-requires = ["setuptools>=77", "wheel"]
-build-backend = "setuptools.build_meta"
+requires = ["maturin>=1.16,<2"]
+build-backend = "maturin"
 
 [project]
 name = "pyrmsections"
 version = "0.1.0"
-description = "Cross section properties (area, moments of inertia, section and plastic moduli, torsion constants) over the ricemath-sections C library."
+description = "Cross section properties (area, moments of inertia, section and plastic moduli, torsion constants) from the ricemath-sections Rust library."
 readme = "README.md"
 license = "MIT OR Apache-2.0"
 license-files = ["LICENSE-MIT", "LICENSE-APACHE"]
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 dependencies = []
 classifiers = [
     "Development Status :: 3 - Alpha",
@@ -27,8 +27,9 @@ classifiers = [
 [project.urls]
 Repository = "https://github.com/ricemath/ricemath-sections-rust"
 
-[tool.setuptools]
-packages = ["pyrmsections"]
-
-[tool.setuptools.package-data]
-pyrmsections = ["py.typed", "*.pyi", "_lib/*"]
+[tool.maturin]
+# The wheel holds the compiled pyo3 module and the ctypes layer as fallback (abi3, Python 3.11+).
+bindings = "pyo3"
+manifest-path = "pyo3/Cargo.toml"
+module-name = "pyrmsections._native_pyo3"
+python-source = "."

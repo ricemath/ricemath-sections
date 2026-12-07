@@ -15,7 +15,7 @@ use ricemath_sections::{
 macro_rules! record {
     ($doc:literal, $name:ident($($f:ident),*)) => {
         #[doc = $doc]
-        #[pyclass(frozen, eq, get_all, module = "ricemath_sections_pyo3")]
+        #[pyclass(frozen, eq, get_all, module = "pyrmsections._native_pyo3")]
         #[derive(Clone, Debug, PartialEq)]
         pub(crate) struct $name { $($f: f64),* }
 
@@ -34,7 +34,7 @@ record!("Second moments and product of inertia.", Moments(ixx, iyy, ixy));
 record!("Principal second moments and the angle of the first axis.", Principal(i1, i2, theta));
 
 /// One part of a composite; a negative weight is a hole.
-#[pyclass(frozen, eq, get_all, module = "ricemath_sections_pyo3")]
+#[pyclass(frozen, eq, get_all, module = "pyrmsections._native_pyo3")]
 #[derive(Clone, Debug, PartialEq)]
 pub(crate) struct Part {
     shape: i64,
@@ -55,7 +55,7 @@ impl Part {
 }
 
 /// The shape numbers of the C interface.
-#[pyclass(eq, eq_int, module = "ricemath_sections_pyo3")]
+#[pyclass(eq, eq_int, module = "pyrmsections._native_pyo3")]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum ShapeKind {
     #[pyo3(name = "RECTANGLE")] Rectangle = 0,

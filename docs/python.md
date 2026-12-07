@@ -3,8 +3,8 @@
 ## Status
 
 Parts 1 to 4 of the ctypes binding are done: package, functions, fixture replay, thread tests,
-and this checked example. The package `pyrmsections` is built as platform wheels with the C
-library inside; it is not published yet. A compiled pyo3 package comes in later rows. Results
+and this checked example. The package `pyrmsections` is built as platform wheels with the compiled
+pyo3 module inside; it is not published yet. Results
 describe geometry only, with no material data or design code checks. Use one length unit throughout; areas are in L², moduli in L³, moments and torsion
 constants in L⁴, and angles in radians.
 
@@ -27,17 +27,20 @@ pip install pyrmsections
 import pyrmsections as sections
 ```
 
-Each wheel (`pyrmsections-<version>-py3-none-<platform>.whl`) holds the C library in
-`pyrmsections/_lib/`, so no compiler is needed. The package loads the library from
-`RICEMATH_SECTIONS_LIB` if set, else from `_lib/` next to `_native.py` (installed wheel), else
-from `target/release/` of the repository checkout. To build a wheel from the repository root
-(this requires Rust, setuptools and wheel):
+The wheel uses the compiled module. Each wheel (`pyrmsections-<version>-cp311-abi3-<platform>.whl`,
+one per platform for Python 3.11 and later) holds the pyo3 module `pyrmsections._native_pyo3`, and
+`import pyrmsections` uses it, so no compiler and no C library are needed. The ctypes layer
+(`pyrmsections/_ctypes.py`) remains in the package for a self-built C library: when the compiled
+module is absent (for example `PYTHONPATH=python` in a checkout), `import pyrmsections` loads the
+ctypes layer instead, which takes the library from `RICEMATH_SECTIONS_LIB` if set, else from
+`target/release/` of the repository checkout. Both layers expose the same names, signatures and
+error classes. To build a wheel from the `python/` folder (this requires Rust and maturin):
 
 ```sh
-python3 -m pip wheel --no-deps --no-build-isolation -w target/wheels ./python
+cd python && maturin build --release --locked -o ../target/wheels
 ```
 
-`.github/workflows/wheels.yml` builds the wheels for Linux, macOS and Windows with cibuildwheel.
+`.github/workflows/wheels.yml` builds the wheels for Linux, macOS and Windows with maturin.
 
 ## Setup
 
