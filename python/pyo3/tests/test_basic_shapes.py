@@ -8,8 +8,8 @@ import math
 import tomllib
 from pathlib import Path
 
-from pyrmsections import _ctypes as ct
 import pytest
+from pyrmsections import _ctypes as ct
 from pyrmsections import _native_pyo3 as py
 
 NAMES = {
