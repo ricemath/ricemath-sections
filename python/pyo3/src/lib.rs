@@ -12,7 +12,7 @@ use pyo3::prelude::*;
 #[rustfmt::skip]
 pub(crate) mod errors {
     use pyo3::create_exception;
-    use pyo3::exceptions::{PyException, PyValueError};
+    use pyo3::exceptions::{PyException, PyOSError, PyValueError};
     use pyo3::prelude::*;
     use ricemath_sections::{Error, batch::BatchError};
 
@@ -24,6 +24,7 @@ pub(crate) mod errors {
 
     create_exception!(pyrmsections, LengthMismatchError, PyValueError, "A buffer has the wrong length.");
     create_exception!(pyrmsections, VertexLayoutError, PyValueError, "Coordinates do not divide into lanes.");
+    create_exception!(pyrmsections, LibraryNotFoundError, PyOSError, "The C library was not found (ctypes layer only).");
 
     /// Set the named fields on a new exception.
     fn with_fields(err: PyErr, argument: &str, numbers: &[(&str, usize)]) -> PyErr {
@@ -212,6 +213,7 @@ fn native_pyo3(py: Python<'_>, m: &Bound<'_, PyModule>) -> PyResult<()> {
     }
     m.add("LengthMismatchError", py.get_type::<errors::LengthMismatchError>())?;
     m.add("VertexLayoutError", py.get_type::<errors::VertexLayoutError>())?;
+    m.add("LibraryNotFoundError", py.get_type::<errors::LibraryNotFoundError>())?;
     m.add("SECTION_FIELDS", pyo3::types::PyTuple::new(py, FIELDS)?)?;
     geometry::register(m)?;
     batch::register(m)?;

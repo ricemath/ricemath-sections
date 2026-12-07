@@ -8,7 +8,7 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[3]
-WHEELS = ROOT / "target" / "pyo3" / "wheels"
+WHEELS = ROOT / "target" / "wheels"
 
 
 def the_wheel() -> Path:
@@ -20,7 +20,7 @@ def the_wheel() -> Path:
 
 
 def test_wheel_tag_and_content() -> None:
-    """Given the built wheel, then it has cp311-abi3, the module, the stub and py.typed."""
+    """Given the built wheel, then it has cp311-abi3, the module, the stub, py.typed and the ctypes layer."""
     wheel = the_wheel()
     if "-cp311-abi3-" not in wheel.name:
         pytest.fail(f"no cp311-abi3 tag: {wheel.name}")
@@ -28,11 +28,11 @@ def test_wheel_tag_and_content() -> None:
     modules = [
         n
         for n in names
-        if re.fullmatch(r"ricemath_sections_pyo3/ricemath_sections_pyo3[^/]*\.(so|pyd)", n)
+        if re.fullmatch(r"pyrmsections/_native_pyo3[^/]*\.(so|pyd)", n)
     ]
     if not modules:
         pytest.fail(f"no extension module in {names}")
-    for required in ("ricemath_sections_pyo3/__init__.pyi", "py.typed"):
+    for required in ("pyrmsections/_native_pyo3.pyi", "pyrmsections/py.typed", "pyrmsections/_ctypes.py"):
         if not any(n.endswith("/" + required) or n == required for n in names):
             pytest.fail(f"{required} missing in {names}")
 
