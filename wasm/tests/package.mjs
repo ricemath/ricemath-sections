@@ -1,0 +1,75 @@
+// The npm package @ricemath/sections: build, npm pack, offline install, load() with and without bytes.
+// Run: node --test wasm/tests/package.mjs (needs cargo, the wasm32-unknown-unknown target and npm).
+import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { after, before, test } from 'node:test';
+import { fileURLToPath } from 'node:url';
+
+const root = fileURLToPath(new URL('../..', import.meta.url));
+const pkgDir = join(root, 'wasm', 'js');
+const tmp = mkdtempSync(join(tmpdir(), 'ricemath-npm-'));
+const env = { ...process.env, npm_config_cache: join(tmp, 'cache'), npm_config_update_notifier: 'false' };
+const run = (cmd, args, cwd) => execFileSync(cmd, args, { cwd, env, encoding: 'utf8', maxBuffer: 1 << 26 });
+const expectedFiles = ['LICENSE-APACHE', 'LICENSE-MIT', 'NOTICE', 'README.md', 'package.json',
+  'sections.d.ts', 'sections.js', 'sections.wasm'];
+let packed;
+let row;
+
+before(() => {
+  run('bash', [join(root, 'wasm', 'build-npm.sh'), '--offline', '--quiet'], root);
+  for (const f of ['sections.wasm', 'LICENSE-MIT', 'LICENSE-APACHE', 'NOTICE']) {
+    assert.ok(existsSync(join(pkgDir, f)), `build-npm.sh did not copy ${f}`);
+  }
+  [packed] = JSON.parse(run('npm', ['pack', '--json', '--pack-destination', tmp], pkgDir));
+  // First f64 row with status 0 of the recorded fixture results.
+  const tsv = run('cargo', ['run', '--offline', '--locked', '--quiet', '-p', 'ricemath-sections-wasm',
+    '--example', 'fixture_results'], root);
+  row = tsv.split('\n').map((l) => l.split('\t')).find((f) => f[0] === 'R' && f[1] === 'f64' && f[5] === '0');
+  assert.ok(row, 'no f64 fixture row with status 0');
+});
+after(() => rmSync(tmp, { recursive: true, force: true }));
+
+test('package.json: public, versioned like the crate, files list', () => {
+  const pkg = JSON.parse(readFileSync(join(pkgDir, 'package.json'), 'utf8'));
+  assert.equal(Object.hasOwn(pkg, 'private'), false);
+  const crate = readFileSync(join(root, 'Cargo.toml'), 'utf8').match(/^version\s*=\s*"([^"]+)"/m);
+  assert.equal(pkg.version, crate[1]);
+  assert.equal(pkg.name, '@ricemath/sections');
+  assert.deepEqual([...pkg.files].sort(), expectedFiles.filter((f) => f !== 'package.json'));
+  assert.deepEqual(pkg.publishConfig, { access: 'public' });
+});
+
+test('tarball lists the .wasm file and nothing outside "files"', () => {
+  assert.deepEqual(packed.files.map((f) => f.path).sort(), expectedFiles);
+});
+
+test('installed package: load() with no argument and load(bytes) give the recorded result bits', () => {
+  const app = join(tmp, 'app');
+  run('mkdir', ['-p', app], tmp);
+  writeFileSync(join(app, 'package.json'), '{"name":"probe","private":true,"type":"module"}\n');
+  run('npm', ['install', '--offline', '--no-audit', '--no-fund', '--no-package-lock', join(tmp, packed.filename)], app);
+  const [, , item, , args, , results] = row;
+  writeFileSync(join(app, 'probe.mjs'), `
+import { readFile } from 'node:fs/promises';
+import { createRequire } from 'node:module';
+import { load } from '@ricemath/sections';
+const bits = (values) => Array.from(values, (v) => {
+  const d = new DataView(new ArrayBuffer(8)); d.setFloat64(0, v);
+  return d.getBigUint64(0).toString(16).padStart(16, '0');
+}).join(',') || '-';
+const decode = (t) => t === '-' ? [] : t.split(',').map((h) => {
+  const d = new DataView(new ArrayBuffer(8)); d.setBigUint64(0, BigInt('0x' + h)); return d.getFloat64(0);
+});
+const [item, args] = process.argv.slice(2);
+const noArg = await load();
+const wasm = createRequire(import.meta.url).resolve('@ricemath/sections/package.json').replace(/package\\.json$/, 'sections.wasm');
+const withBytes = await load(await readFile(wasm));
+console.log(JSON.stringify([bits(noArg.f64.call(item, decode(args))), bits(withBytes.f64.call(item, decode(args)))]));
+`);
+  const [noArg, withBytes] = JSON.parse(run(process.execPath, ['probe.mjs', item, args], app));
+  assert.equal(noArg, results, `load() ${item}`);
+  assert.equal(withBytes, results, `load(bytes) ${item}`);
+});
