@@ -35,6 +35,9 @@ SHAPES = [
 ShapeKind = enum.IntEnum("ShapeKind", {name: number for number, name in enumerate(SHAPES)})
 ShapeKind.__module__ = "pyrmsections"
 MAX_PARAMS = 6
+# C values that ctypes.byref and the C calls accept.
+Out = ct.Structure | ct.Array[ct.c_double] | ct.Array[ct.c_float] | ct.c_double | ct.c_float
+Scalar = type[ct.c_double] | type[ct.c_float]
 TORSION = {
     "torsion_circle": "diameter",
     "torsion_hollow_circle": "diameter thickness",
@@ -88,19 +91,17 @@ for _type in (Plastic, Part, Moments, Principal, ShapeKind):
     _type.__module__ = "pyrmsections"
 
 
-def call(name: str, suffix: str, names: Sequence[str], args: Sequence[object], out: object) -> None:
+def call(name: str, suffix: str, names: Sequence[str], args: Sequence[object], out: Out) -> None:
     """Call one C function with a new detail struct and raise on a failure code."""
     detail = ERROR_DETAIL()
     function = getattr(LIB, "rm_sections_" + name + suffix)
     check(function(*args, ct.byref(out), ct.byref(detail)), [*names, "out"], detail)
 
 
-def packer(
-    scalar: type,
-) -> Callable[[Sequence[tuple[float, float]]], tuple[ct.Array[ct.c_double], int]]:
+def packer(scalar: Scalar) -> Callable[[Sequence[tuple[float, float]]], tuple[Out, int]]:
     """Return a function that copies pairs into a flat C array and gives the pair count."""
 
-    def flat(pairs: Sequence[tuple[float, float]]) -> tuple[ct.Array[ct.c_double], int]:
+    def flat(pairs: Sequence[tuple[float, float]]) -> tuple[Out, int]:
         values = [value for pair in pairs for value in pair]
         # A valid pointer is needed even for count 0, so the core reports the error.
         return (scalar * max(len(values), 1))(*values), len(pairs)
@@ -188,7 +189,11 @@ def torsion(suffix: str) -> dict[str, Callable[..., object]]:
         call("torsion_thin_wall_open_approx", suffix, ("segments", "count"), (data, count), output)
         return output.value
 
-    functions = {f.__name__: f for f in (torsion_thin_wall_closed, torsion_thin_wall_open_approx)}
+    pair: tuple[Callable[..., object], ...] = (
+        torsion_thin_wall_closed,
+        torsion_thin_wall_open_approx,
+    )
+    functions: dict[str, Callable[..., object]] = {f.__name__: f for f in pair}
     return functions | {name: scalar_function(name, names) for name, names in TORSION.items()}
 
 

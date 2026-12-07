@@ -6,6 +6,7 @@ import math
 from collections.abc import Callable
 from dataclasses import dataclass
 from inspect import Parameter, Signature
+from typing import Any
 
 from ._errors import check
 from ._native import ERROR_DETAIL, FIELDS, LIB, STRUCTS
@@ -67,8 +68,9 @@ PARAMETERS = {
 
 def to_section(output: ct.Structure) -> Section:
     """Convert a C section struct, mapping NaN plastic moduli to None."""
-    values = [getattr(output, field) for field in FIELDS]
-    return Section(*(None if math.isnan(value) else value for value in values))
+    values: list[Any] = [getattr(output, field) for field in FIELDS]
+    mapped: list[Any] = [None if math.isnan(value) else value for value in values]
+    return Section(*mapped)
 
 
 def constructor(name: str, parameters: str, suffix: str) -> Callable[..., Section]:
