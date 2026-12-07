@@ -3,8 +3,8 @@
 ## Status
 
 Parts 1 to 4 of the ctypes binding are done: package, functions, fixture replay, thread tests,
-and this checked example. The package is not published. There is no wheel; a compiled pyo3
-package comes in later rows. Results describe geometry only, with no material data or design
+and this checked example. The package `pyrmsections` is built as platform wheels with the C
+library inside; it is not published yet. A compiled pyo3 package comes in later rows. Results describe geometry only, with no material data or design
 code checks. Use one length unit throughout; areas are in L², moduli in L³, moments and torsion
 constants in L⁴, and angles in radians.
 
@@ -14,6 +14,30 @@ constants in L⁴, and angles in radians.
 library. Users who have the shared library need no compiler. The owner chose both this ctypes
 binding and a separate pyo3 package. This binding calls the Rust core through C and adds no
 geometry formulas.
+
+## Install
+
+Install the platform wheel from PyPI and import the package:
+
+```sh
+pip install pyrmsections
+```
+
+```python
+import pyrmsections as sections
+```
+
+Each wheel (`pyrmsections-<version>-py3-none-<platform>.whl`) holds the C library in
+`pyrmsections/_lib/`, so no compiler is needed. The package loads the library from
+`RICEMATH_SECTIONS_LIB` if set, else from `_lib/` next to `_native.py` (installed wheel), else
+from `target/release/` of the repository checkout. To build a wheel from the repository root
+(this requires Rust, setuptools and wheel):
+
+```sh
+python3 -m pip wheel --no-deps --no-build-isolation -w target/wheels ./python
+```
+
+`.github/workflows/wheels.yml` builds the wheels for Linux, macOS and Windows with cibuildwheel.
 
 ## Setup
 
