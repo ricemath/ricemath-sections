@@ -17,9 +17,9 @@ import asyncio
 import os
 import re
 import shutil
-import subprocess
 import sys
 import tempfile
+from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -194,24 +194,31 @@ async def _exec(cmd: list[str], cwd: Path | None, env: dict[str, str]) -> tuple[
     return await process.wait(), stdout.decode(), stderr.decode()
 
 
-def run(cmd, cwd=None, env=None):
+Cache = dict[str, str | None]
+Outcome = tuple[bool, str]
+
+
+def run(
+    cmd: list[str], cwd: Path | None = None, env: dict[str, str] | None = None
+) -> tuple[bool, str, str]:
     """Run a command; return (ok, standard output, standard error)."""
     full = dict(os.environ)
-    home = full.get("HOME", "")
+    home = Path(full.get("HOME", ""))
     extra = [".local/bin", ".cargo/bin", ".local/go/bin", "go/bin", "perl5/bin"]
-    full["PATH"] = os.pathsep.join([full.get("PATH", "")] + [os.path.join(home, e) for e in extra])
-    perl5 = os.path.join(home, "perl5", "lib", "perl5")
+    full["PATH"] = os.pathsep.join([full.get("PATH", ""), *(str(home / e) for e in extra)])
+    perl5 = str(home / "perl5" / "lib" / "perl5")
     full["PERL5LIB"] = perl5 + (os.pathsep + full["PERL5LIB"] if full.get("PERL5LIB") else "")
     full["CARGO_NET_OFFLINE"] = "true"
     full.update(env or {})
     try:
-        p = subprocess.run(cmd, cwd=cwd, env=full, capture_output=True, text=True, check=False)
+        code, out, err = asyncio.run(_exec(cmd, cwd, full))
     except OSError as error:
         return False, "", f"cannot run {cmd[0]}: {error}"
-    return p.returncode == 0, p.stdout, p.stderr
+    return code == 0, out, err
 
 
-def build_once(cache, key, cmds):
+def build_once(cache: Cache, key: str, cmds: list[list[str]]) -> str | None:
+    """Run the build commands of key once; return the build error or None."""
     if key not in cache:
         cache[key] = None
         for cmd in cmds:
@@ -222,17 +229,19 @@ def build_once(cache, key, cmds):
     return cache[key]
 
 
-def capi(cache):
-    return build_once(cache, "capi", [CARGO + ["--release", "-p", "ricemath-sections-capi"]])
+def capi(cache: Cache) -> str | None:
+    """Build the C library once; return the build error or None."""
+    return build_once(cache, "capi", [[*CARGO, "--release", "-p", "ricemath-sections-capi"]])
 
 
-def run_rust_programs(programs, tmp):
+def run_rust_programs(programs: list[str], tmp: Path) -> list[Outcome]:
     """Build each Rust main program as one bin of one package; return list of (ok, output)."""
     pkg = tmp / "rust"
     (pkg / "src" / "bin").mkdir(parents=True, exist_ok=True)
     root = os.path.relpath(ROOT, pkg)
     (pkg / "Cargo.toml").write_text(
-        '[package]\nname = "examples-check"\nversion = "0.0.0"\nedition = "2021"\npublish = false\n\n'
+        '[package]\nname = "examples-check"\nversion = "0.0.0"\n'
+        'edition = "2021"\npublish = false\n\n'
         f'[dependencies]\nricemath-sections = {{ path = "{root}" }}\n\n[workspace]\n',
         encoding="utf-8",
     )
@@ -242,7 +251,10 @@ def run_rust_programs(programs, tmp):
     for n, code in enumerate(programs):
         (pkg / "src" / "bin" / f"b{n}.rs").write_text(code + "\n", encoding="utf-8")
     env = {"CARGO_TARGET_DIR": str(WORK / "cargo-target")}
-    cmd = ["cargo", "build", "--offline", "-j", "2", "--quiet", "--bins", "--manifest-path", str(pkg / "Cargo.toml")]
+    cmd = [
+        "cargo", "build", "--offline", "-j", "2", "--quiet", "--bins",
+        "--manifest-path", str(pkg / "Cargo.toml"),
+    ]
     ok, _, err = run(cmd, env=env)
     if not ok:
         return [(False, "build failed: " + err.strip()[-800:])] * len(programs)
@@ -253,14 +265,18 @@ def run_rust_programs(programs, tmp):
     return out
 
 
-def run_c(block, tmp, cache):
+def run_c(block: Block, tmp: Path, cache: Cache) -> Outcome:
+    """Build and run a C program with the public header and the static library."""
     err = capi(cache)
     if err:
         return False, err
     src, exe = tmp / "main.c", tmp / "main"
     src.write_text(block.code + "\n", encoding="utf-8")
-    cmd = ["cc", "-std=c99", "-Wall", "-Wextra", "-Werror", "-pedantic", "-I", str(ROOT / "capi" / "include"),
-           str(src), str(LIB_A), "-ldl", "-lpthread", "-lm", "-o", str(exe)]
+    cmd = [
+        "cc", "-std=c99", "-Wall", "-Wextra", "-Werror", "-pedantic",
+        "-I", str(ROOT / "capi" / "include"),
+        str(src), str(LIB_A), "-ldl", "-lpthread", "-lm", "-o", str(exe),
+    ]
     ok, so, se = run(cmd)
     if not ok:
         return False, "compile failed: " + se.strip()[-800:]
@@ -268,22 +284,29 @@ def run_c(block, tmp, cache):
     return ok, so if ok else so + se
 
 
-def run_python(block, tmp, cache):
+def run_python(block: Block, tmp: Path, cache: Cache) -> Outcome:
+    """Run a Python program with the in-repository package."""
     err = capi(cache)
     if err:
         return False, err
     src = tmp / "main.py"
     src.write_text(block.code + "\n", encoding="utf-8")
-    env = {"PYTHONPATH": str(ROOT / "python"), "PYTHONDONTWRITEBYTECODE": "1", "RICEMATH_SECTIONS_LIB": str(LIB_SO)}
+    env = {
+        "PYTHONPATH": str(ROOT / "python"),
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "RICEMATH_SECTIONS_LIB": str(LIB_SO),
+    }
     ok, so, se = run([sys.executable, str(src)], cwd=tmp, env=env)
     return ok, so if ok else so + se
 
 
-def run_js(block, tmp, cache):
+def run_js(block: Block, tmp: Path, cache: Cache) -> Outcome:
+    """Run a JavaScript module with node and the built wasm module."""
+    built = ROOT / "target" / "wasm32-unknown-unknown" / "release" / WASM.name
     err = build_once(cache, "wasm", [
-        CARGO + ["--release", "--target", "wasm32-unknown-unknown", "-p", "ricemath-sections-wasm"],
+        [*CARGO, "--release", "--target", "wasm32-unknown-unknown", "-p", "ricemath-sections-wasm"],
         ["mkdir", "-p", str(WASM.parent)],
-        ["cp", str(ROOT / "target" / "wasm32-unknown-unknown" / "release" / WASM.name), str(WASM)],
+        ["cp", str(built), str(WASM)],
     ])
     if err:
         return False, err
@@ -295,10 +318,12 @@ def run_js(block, tmp, cache):
     return ok, so if ok else so + se
 
 
-def run_go(block, tmp, cache):
+def run_go(block: Block, tmp: Path, _cache: Cache) -> Outcome:
+    """Run a Go program with the in-repository module."""
     mod = (ROOT / "go" / "go.mod").read_text(encoding="utf-8").split("\n")[0].split()[1]
     (tmp / "go.mod").write_text(
-        f"module examplescheck\n\ngo 1.22\n\nrequire {mod} v0.0.0\n\nreplace {mod} => {ROOT / 'go'}\n",
+        f"module examplescheck\n\ngo 1.22\n\nrequire {mod} v0.0.0\n\n"
+        f"replace {mod} => {ROOT / 'go'}\n",
         encoding="utf-8",
     )
     (tmp / "main.go").write_text(block.code + "\n", encoding="utf-8")
@@ -307,28 +332,37 @@ def run_go(block, tmp, cache):
     return ok, so if ok else so + se
 
 
-def run_perl(block, tmp, cache):
+def run_perl(block: Block, tmp: Path, cache: Cache) -> Outcome:
+    """Run a Perl program with the in-repository module."""
     err = capi(cache)
     if err:
         return False, err
     src = tmp / "main.pl"
     src.write_text(block.code + "\n", encoding="utf-8")
-    ok, so, se = run(["perl", "-I", str(ROOT / "perl" / "lib"), str(src)], env={"RICEMATH_SECTIONS_LIB": str(LIB_SO)})
+    cmd = ["perl", "-I", str(ROOT / "perl" / "lib"), str(src)]
+    ok, so, se = run(cmd, env={"RICEMATH_SECTIONS_LIB": str(LIB_SO)})
     return ok, so if ok else so + se
 
 
-def run_matlab(block, tmp, cache):
+def run_matlab(block: Block, tmp: Path, cache: Cache) -> Outcome:
+    """Run a MATLAB script with Octave and the built MEX file."""
     err = capi(cache) or build_once(cache, "mex", [
         ["mkdir", "-p", str(MEX.parent)],
-        ["mkoctfile", "--mex", "-Icapi/include", "-Imatlab/src", "-Imatlab/generated", "matlab/src/mex_core.c",
-         str(LIB_A), "-ldl", "-lpthread", "-lm", "-o", str(MEX)],
+        [
+            "mkoctfile", "--mex", "-Icapi/include", "-Imatlab/src", "-Imatlab/generated",
+            "matlab/src/mex_core.c", str(LIB_A), "-ldl", "-lpthread", "-lm", "-o", str(MEX),
+        ],
     ])
     if err:
         return False, err
     src = tmp / "example_main.m"
     src.write_text(block.code + "\n", encoding="utf-8")
-    paths = ", ".join(f"'{p}'" for p in (ROOT / "matlab" / "src", ROOT / "matlab" / "generated", MEX.parent, tmp))
-    cmd = ["octave", "--no-gui", "--no-window-system", "--norc", "--quiet", "--eval", f"addpath({paths}); example_main"]
+    folders = (ROOT / "matlab" / "src", ROOT / "matlab" / "generated", MEX.parent, tmp)
+    paths = ", ".join(f"'{p}'" for p in folders)
+    cmd = [
+        "octave", "--no-gui", "--no-window-system", "--norc", "--quiet",
+        "--eval", f"addpath({paths}); example_main",
+    ]
     ok, so, se = run(cmd, cwd=tmp)
     return ok, so if ok else so + se
 
@@ -336,12 +370,12 @@ def run_matlab(block, tmp, cache):
 CELL = re.compile(r"^([A-Z]+\d+): =([A-Z_]+)\((.*)\)$")
 
 
-def cell_program(block):
+def cell_program(block: Block) -> tuple[str | None, str | None]:
     """Rust program for an Excel or XLL formula block, or an error text."""
     lines = [ln for ln in block.code.split("\n") if ln.strip()]
     if len(lines) != 1 or not CELL.match(lines[0]):
         return None, "the block must hold one line 'A1: =NAME(args)'"
-    _, name, args = CELL.match(lines[0]).groups()
+    _, name, args = CELL.fullmatch(lines[0]).groups()
     if name not in CELL_CALLS:
         return None, f"the checker has no Rust form of {name}"
     m = re.fullmatch(r"\{(.*)\}", args.strip())
@@ -358,14 +392,15 @@ def cell_program(block):
         "fn main() {\n"
         f"    let s = match {call} {{\n"
         "        Ok(s) => s,\n"
-        '        Err(ricemath_sections::Error::InvalidInput { .. }) => { println!("ERR #NUM!"); return; }\n'
+        "        Err(ricemath_sections::Error::InvalidInput { .. }) => "
+        '{ println!("ERR #NUM!"); return; }\n'
         f'        Err(_) => {{ println!("ERR {excel_num or "#VALUE!"}"); return; }}\n'
         "    };\n" + fields + "}\n"
     )
     return code, None
 
 
-def cell_text(raw):
+def cell_text(raw: str) -> str:
     """Turn the Rust lines into the cell values as Excel shows them."""
     lines = raw.split("\n")
     if lines and lines[0].startswith("ERR "):
@@ -373,19 +408,25 @@ def cell_text(raw):
     out = []
     for n, value in enumerate(ln for ln in lines if ln):
         col = chr(ord("A") + n)
-        text = "" if value == "None" else f"{float(value.removeprefix('Some(').removesuffix(')')):.15g}"
+        number = value.removeprefix("Some(").removesuffix(")")
+        text = "" if value == "None" else f"{float(number):.15g}"
         out.append(f"{col}1: {text}".rstrip())
     return "\n".join(out) + "\n"
 
 
-RUNNERS = {"c": run_c, "python": run_python, "js": run_js, "go": run_go, "perl": run_perl, "matlab": run_matlab}
+RUNNERS = {
+    "c": run_c, "python": run_python, "js": run_js,
+    "go": run_go, "perl": run_perl, "matlab": run_matlab,
+}
 
 
-def actual_outputs(blocks):
+def actual_outputs(blocks: list[Block]) -> dict[int, Outcome]:
     """Return {id(block): (ok, output)} for every block."""
     WORK.mkdir(parents=True, exist_ok=True)
     tmp = Path(tempfile.mkdtemp(dir=WORK))
-    result, cache, rust = {}, {}, []
+    result: dict[int, Outcome] = {}
+    cache: Cache = {}
+    rust: list[tuple[Block, str, Callable[[str], str] | None]] = []
     for b in blocks:
         if b.lang == "rust":
             rust.append((b, b.code, None))
@@ -402,16 +443,18 @@ def actual_outputs(blocks):
         else:
             result[id(b)] = (False, f"the checker has no runner for language tag '{b.lang}'")
     if rust:
-        for (b, _, post), (ok, out) in zip(rust, run_rust_programs([c for _, c, _ in rust], tmp)):
+        outs = run_rust_programs([c for _, c, _ in rust], tmp)
+        for (b, _, post), (ok, out) in zip(rust, outs, strict=True):
             result[id(b)] = (ok, post(out) if ok and post else out)
     return result
 
 
-def norm(text):
+def norm(text: str) -> list[str]:
+    """Split text into lines without line-end spaces."""
     return [ln.rstrip() for ln in text.strip("\n").split("\n")]
 
 
-def check(files, show=False, update=False):
+def check(files: list[Path], *, show: bool = False, update: bool = False) -> int:
     """Check the files; return the number of failures."""
     failures, blocks = 0, []
     for path in files:
@@ -445,7 +488,8 @@ def check(files, show=False, update=False):
             first = out.strip().split("\n")[-1] if out.strip() else "program failed"
             print(f"{b.label()}: FAIL: program failed: {first}")
             continue
-        n = next((i for i, (w, g) in enumerate(zip(want, got)) if w != g), min(len(want), len(got)))
+        pairs = enumerate(zip(want, got, strict=False))
+        n = next((i for i, (w, g) in pairs if w != g), min(len(want), len(got)))
         w = want[n] if n < len(want) else "<no line>"
         g = got[n] if n < len(got) else "<no line>"
         print(f"{b.label()}: FAIL: line {n + 1}: expected {w!r}, got {g!r}")
@@ -480,8 +524,8 @@ fn main() { println!("three"); }
 """
 
 
-def self_test():
-    """A wrong output block fails, and a missing output block fails."""
+def self_test() -> int:
+    """Show that a wrong output block fails and a missing output block fails."""
     WORK.mkdir(parents=True, exist_ok=True)
     d = Path(tempfile.mkdtemp(dir=WORK))
     path = d / "Selftest.md"
@@ -494,7 +538,8 @@ def self_test():
     return 0
 
 
-def main(argv):
+def main(argv: list[str]) -> int:
+    """Check every examples file, or run the self test."""
     if "--self-test" in argv:
         return self_test()
     files = sorted((ROOT / "docs" / "examples").glob("*.md"))
