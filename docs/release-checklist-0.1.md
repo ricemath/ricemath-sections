@@ -126,3 +126,43 @@ tools/oracle/gen_fixtures.py
 
 Any file under `docs/worker-notes/` that is in the tree when you run the command is also packaged. Check
 that the real output holds no file that you do not want to publish.
+
+## crates.io package
+
+The `include` key of `Cargo.toml` now limits the package to the crate and its release files. The file
+list of the section `Package file list` above is from before that key; the gate step below checks the
+list on each run.
+
+Output line of the gate step `crates.io package: file list and size`:
+
+```text
+crates.io package: 73 files, archive 193647 bytes
+```
+
+Extra paths of the `include` list: none. The test data that the packed tests read is under `tests/`
+(`tests/data/`, `tests/fixtures/`), so `EXTRA` in `tools/gate.sh` is empty.
+
+Files left out (`"!/tests/<file>.rs"`), because they fail in a copy of the packed folder:
+
+- `tests/benchmarks_doc.rs`: reads `docs/benchmarks.md` and `benches/batch.rs`.
+- `tests/doc_examples.rs`: reads `docs/guide/`.
+- `tests/fn_docs.rs`: runs `tools/lint/check_fn_docs.py`.
+- `tests/validation_pages.rs`: reads `docs/validation/` and `docs/validation-report.json`.
+
+Owner steps for trusted publishing, after the first publish by hand:
+
+1. crates.io: open the crate settings of `ricemath-sections`, section Trusted Publishing, and add
+   repository `ricemath/ricemath-sections-rust`, workflow `release.yml`, environment `crates-io`.
+2. GitHub: in the repository settings, add the environment `crates-io` with required reviewers.
+3. Later versions: set `version` in `Cargo.toml` and push the tag `v<version>`. The workflow
+   `.github/workflows/release.yml` runs the gate, checks that the tag matches the version, and
+   publishes only when that version is not on crates.io.
+
+Proof (run once, not a gate step), with the result of the last run:
+
+- `cargo package --allow-dirty --offline`, last line:
+  ``Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.30s`` (exit 0).
+- `cargo test --offline` in a copy of `target/package/ricemath-sections-0.1.0/` in a new temporary
+  folder outside the repository, last line:
+  `all doctests ran in 1.70s; merged doctests compilation took 1.51s` (exit 0; every test result
+  ok). The temporary folder was removed.
