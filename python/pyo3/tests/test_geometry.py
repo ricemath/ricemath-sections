@@ -5,8 +5,8 @@ import math
 import random
 from collections.abc import Callable
 
+import pyrmsections as ct
 import pytest
-import ricemath_sections as ct
 import ricemath_sections_pyo3 as py
 
 SUFFIXES = ("", "_f32")

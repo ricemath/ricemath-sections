@@ -10,8 +10,8 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 
+import pyrmsections as sections
 import pytest
-import ricemath_sections as sections
 
 PART_WIDTH = 11
 BIT_WIDTH = 16

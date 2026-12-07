@@ -8,8 +8,8 @@ import os
 import struct
 from pathlib import Path
 
+import pyrmsections as sections
 import pytest
-import ricemath_sections as sections
 
 # The 12 basic shapes of part 1; test_geometry.py replays the other shapes.
 BASIC = [

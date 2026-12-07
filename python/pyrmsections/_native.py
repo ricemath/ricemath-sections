@@ -60,13 +60,21 @@ def load() -> ct.CDLL:
         if sys.platform == "win32"
         else "libricemath_sections_capi" + (".dylib" if sys.platform == "darwin" else ".so")
     )
+    bundled = Path(__file__).resolve().parent / "_lib" / filename
     default = Path(__file__).resolve().parents[2] / "target" / "release" / filename
     explicit = os.environ.get("RICEMATH_SECTIONS_LIB")
+    if explicit is not None:
+        path = Path(explicit).resolve()
+    elif bundled.is_file():
+        path = bundled
+    else:
+        path = default
     try:
-        library = ct.CDLL(str(Path(explicit).resolve()) if explicit is not None else str(default))
+        library = ct.CDLL(str(path))
     except OSError as error:
         message = (
             f"Cannot load RICEMATH_SECTIONS_LIB={explicit!r}; "
+            f"wheel library: {bundled}; "
             f"repository library: {default}: {error}"
         )
         raise LibraryNotFoundError(message) from error
