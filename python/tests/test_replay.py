@@ -10,8 +10,8 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 
-import pytest
 import pyrmsections as sections
+import pytest
 
 PART_WIDTH = 11
 BIT_WIDTH = 16
