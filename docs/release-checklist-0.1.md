@@ -161,7 +161,7 @@ Owner steps for trusted publishing, after the first publish by hand:
 Proof (run once, not a gate step), with the result of the last run:
 
 - `cargo package --allow-dirty --offline`, last line:
-  `Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.30s` (exit 0).
+  ``Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.30s`` (exit 0).
 - `cargo test --offline` in a copy of `target/package/ricemath-sections-0.1.0/` in a new temporary
   folder outside the repository, last line:
   `all doctests ran in 1.70s; merged doctests compilation took 1.51s` (exit 0; every test result
