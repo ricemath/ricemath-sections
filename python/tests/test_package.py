@@ -11,10 +11,10 @@ import sys
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-import pytest
 import pyrmsections as sections
-from ricemath_sections._errors import check
-from ricemath_sections._native import ERROR_DETAIL, LIB, STRUCTS
+import pytest
+from pyrmsections._errors import check
+from pyrmsections._native import ERROR_DETAIL, LIB, STRUCTS
 
 
 def test_public_interface(tmp_path: Path) -> None:

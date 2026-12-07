@@ -8,8 +8,8 @@ import math
 import tomllib
 from pathlib import Path
 
-import pytest
 import pyrmsections as ct
+import pytest
 import ricemath_sections_pyo3 as py
 
 NAMES = {

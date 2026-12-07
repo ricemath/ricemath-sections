@@ -8,8 +8,8 @@ import os
 import struct
 from pathlib import Path
 
-import pytest
 import pyrmsections as sections
+import pytest
 
 SQUARE = [(0.0, 0.0), (4.0, 0.0), (4.0, 6.0), (0.0, 6.0)]
 HOLE = [
