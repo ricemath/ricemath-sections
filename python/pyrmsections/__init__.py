@@ -5,9 +5,13 @@ from . import _errors, _geometry, _native, _shapes
 
 __version__: str = _native.LIB.rm_sections_version().decode()
 _exports: list[str] = [
-    str(_word)
-    for _word in """Section SectionsError InvalidInputError TooFewVerticesError ZeroAreaError
-OutOfRangeError LibraryNotFoundError""".split()
+    "Section",
+    "SectionsError",
+    "InvalidInputError",
+    "TooFewVerticesError",
+    "ZeroAreaError",
+    "OutOfRangeError",
+    "LibraryNotFoundError",
 ]
 Section = _shapes.Section
 LibraryNotFoundError = _native.LibraryNotFoundError
