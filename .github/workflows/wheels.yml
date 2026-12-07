@@ -18,27 +18,26 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { os: ubuntu-24.04, target: x86_64, native: true }
-          - { os: ubuntu-24.04-arm, target: aarch64, native: true }
-          - { os: macos-13, target: x86_64, native: true }
-          - { os: macos-14, target: aarch64, native: true }
-          - { os: windows-2022, target: x64, native: true }
+          - { os: ubuntu-24.04, target: x86_64 }
+          - { os: ubuntu-24.04-arm, target: aarch64 }
+          - { os: macos-13, target: x86_64 }
+          - { os: macos-14, target: aarch64 }
+          - { os: windows-2022, target: x64 }
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.11"
+      # maturin from PyPI with the version range of python/pyproject.toml (maturin-action is not
+      # used: the gate requires actions pinned by full commit hash, and no verified hash is recorded).
       - name: Build the abi3 wheel (pyo3 module and ctypes layer)
-        uses: PyO3/maturin-action@v1
-        with:
-          working-directory: python
-          target: ${{ matrix.target }}
-          args: --release --locked --out ../wheelhouse
-          manylinux: auto
+        shell: bash
+        working-directory: python
+        run: |
+          python3 -m pip install "maturin>=1.16,<2"
+          python3 -m maturin build --release --locked --out ../wheelhouse
       - name: Test the wheel (replay through the pyo3 module)
-        if: matrix.native
         shell: bash
         run: |
+          python3 -m venv ../wheel-venv
+          . ../wheel-venv/bin/activate 2>/dev/null || . ../wheel-venv/Scripts/activate
           python -m pip install pytest
           python -m pip install --no-deps --no-index wheelhouse/*.whl
           cargo run --release --locked -p ricemath-sections-wasm --example fixture_results > fixture_results.tsv
