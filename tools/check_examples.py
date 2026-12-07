@@ -170,7 +170,7 @@ def run(
     cmd: list[str], cwd: Path | None = None, env: dict[str, str] | None = None
 ) -> tuple[bool, str, str]:
     """Run a command; return (ok, standard output, standard error)."""
-    full = dict(os.environ)
+    full = os.environ.copy()
     home = Path(full.get("HOME", ""))
     extra = [".local/bin", ".cargo/bin", ".local/go/bin", "go/bin", "perl5/bin"]
     full["PATH"] = os.pathsep.join([full.get("PATH", ""), *(str(home / e) for e in extra)])
@@ -225,8 +225,8 @@ NATIVE: dict[str, tuple[list[str], str, list[list[str]], dict[str, str]]] = {
         ["{tmp}/main"],
     ], {}),
     "python": (["capi"], "main.py", [[sys.executable, "{src}"]], {
-        "PYTHONPATH": str(ROOT / "python"), "PYTHONDONTWRITEBYTECODE": "1", **LIB_ENV,
-    }),
+        "PYTHONPATH": str(ROOT / "python"), "PYTHONDONTWRITEBYTECODE": "1",
+    } | LIB_ENV),
     "js": (["wasm"], "main.mjs", [["node", "{src}"]], {}),
     "go": ([], "main.go", [["go", "run", "."]], {
         "GOTOOLCHAIN": "local", "GOPROXY": "off", "GOWORK": "off", "GOFLAGS": "-mod=mod",
@@ -395,7 +395,7 @@ def check(files: list[Path], *, show: bool = False, update: bool = False) -> int
     for path in files:
         found, errors = parse(path)
         for e in errors:
-            print(f"{e}" if "FAIL" in e else f"{e}: FAIL: format")
+            print(e if "FAIL" in e else f"{e}: FAIL: format")
         failures += len(errors)
         blocks += found
     outputs = actual_outputs(blocks) if blocks else {}
