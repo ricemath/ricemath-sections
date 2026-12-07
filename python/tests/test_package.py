@@ -11,15 +11,15 @@ import sys
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
+import pyrmsections as sections
 import pytest
-import ricemath_sections as sections
-from ricemath_sections._errors import check
-from ricemath_sections._native import ERROR_DETAIL, LIB, STRUCTS
+from pyrmsections._errors import check
+from pyrmsections._native import ERROR_DETAIL, LIB, STRUCTS
 
 
 def test_public_interface(tmp_path: Path) -> None:
     """Given the stub, every exported name and constructor parameter is declared."""
-    tree = ast.parse(Path("python/ricemath_sections/__init__.pyi").read_text())
+    tree = ast.parse(Path("python/pyrmsections/__init__.pyi").read_text())
     functions = {node.name: node for node in tree.body if isinstance(node, ast.FunctionDef)}
     declared = {getattr(node, "name", None) for node in ast.walk(tree)}
     if set(sections.__all__) - declared:
@@ -34,7 +34,7 @@ def test_public_interface(tmp_path: Path) -> None:
         pytest.fail("Package version differs from Cargo.toml")
     missing = tmp_path / "absent.so"
     result = subprocess.run(
-        [sys.executable, "-c", "import ricemath_sections"],
+        [sys.executable, "-c", "import pyrmsections"],
         env={**os.environ, "RICEMATH_SECTIONS_LIB": str(missing)},
         capture_output=True,
         text=True,

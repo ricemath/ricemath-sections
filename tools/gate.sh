@@ -324,6 +324,32 @@ mkdir -p target/python
 cargo run --offline --locked $J --quiet -p ricemath-sections-wasm --example fixture_results > target/python/fixture_results.tsv
 PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_SECTIONS_LIB="$PWD/target/release/libricemath_sections_capi.so" RICEMATH_SECTIONS_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
 
+step "Python: wheel build, install and replay"
+# Required, not skipped: gate-prerequisites.mjs allows a skip only for absent repository files.
+python3 -c 'import setuptools, wheel' 2>/dev/null || fail "required Python modules setuptools and wheel are missing"
+for licence in LICENSE-MIT LICENSE-APACHE; do
+  cmp "$licence" "python/$licence" || fail "python/$licence differs from $licence"
+done
+rm -rf target/wheels target/wheel-venv target/wheel-run
+mkdir -p target/wheels target/wheel-run
+python3 -m pip wheel --no-deps --no-build-isolation --no-index -w target/wheels ./python
+set -- target/wheels/pyrmsections-0.1.0-py3-none-*.whl
+[ "$#" -eq 1 ] && [ -f "$1" ] || fail "expected exactly one pyrmsections-0.1.0-py3-none-*.whl in target/wheels"
+case "$1" in *-any.whl) fail "wheel is not a platform wheel: $1" ;; esac
+WHEEL="$PWD/$1"
+python3 -m zipfile -l "$WHEEL" | grep -q '^pyrmsections/_lib/libricemath_sections_capi\.so ' \
+  || fail "wheel $1 has no pyrmsections/_lib/libricemath_sections_capi.so"
+python3 -m venv --system-site-packages target/wheel-venv
+target/wheel-venv/bin/python -m pip install --quiet --no-deps --no-index "$WHEEL"
+(
+  cd target/wheel-run
+  unset RICEMATH_SECTIONS_LIB PYTHONPATH
+  VENV_PY="$OLDPWD/target/wheel-venv/bin/python"
+  "$VENV_PY" -I -c 'import pathlib, sys, pyrmsections; p = pathlib.Path(pyrmsections.__file__); sys.exit(0 if "wheel-venv" in p.parts else f"pyrmsections imported from {p}")'
+  PYTHONDONTWRITEBYTECODE=1 RICEMATH_SECTIONS_RESULTS="$OLDPWD/target/python/fixture_results.tsv" \
+    "$VENV_PY" -m pytest -q -p no:cacheprovider "$OLDPWD/python/tests/test_replay.py"
+)
+
 what="Python: pyo3 package (python/pyo3): fmt, clippy, build, wheel, tests"
 step "$what"
 export CARGO_TARGET_DIR="$PWD/target/pyo3"

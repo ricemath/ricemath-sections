@@ -3,17 +3,41 @@
 ## Status
 
 Parts 1 to 4 of the ctypes binding are done: package, functions, fixture replay, thread tests,
-and this checked example. The package is not published. There is no wheel; a compiled pyo3
-package comes in later rows. Results describe geometry only, with no material data or design
-code checks. Use one length unit throughout; areas are in L², moduli in L³, moments and torsion
+and this checked example. The package `pyrmsections` is built as platform wheels with the C
+library inside; it is not published yet. A compiled pyo3 package comes in later rows. Results
+describe geometry only, with no material data or design code checks. Use one length unit throughout; areas are in L², moduli in L³, moments and torsion
 constants in L⁴, and angles in radians.
 
 ## Why ctypes
 
-`python/ricemath_sections` is pure Python over the C library, using only the Python standard
+`python/pyrmsections` is pure Python over the C library, using only the Python standard
 library. Users who have the shared library need no compiler. The owner chose both this ctypes
 binding and a separate pyo3 package. This binding calls the Rust core through C and adds no
 geometry formulas.
+
+## Install
+
+Install the platform wheel from PyPI and import the package:
+
+```sh
+pip install pyrmsections
+```
+
+```python
+import pyrmsections as sections
+```
+
+Each wheel (`pyrmsections-<version>-py3-none-<platform>.whl`) holds the C library in
+`pyrmsections/_lib/`, so no compiler is needed. The package loads the library from
+`RICEMATH_SECTIONS_LIB` if set, else from `_lib/` next to `_native.py` (installed wheel), else
+from `target/release/` of the repository checkout. To build a wheel from the repository root
+(this requires Rust, setuptools and wheel):
+
+```sh
+python3 -m pip wheel --no-deps --no-build-isolation -w target/wheels ./python
+```
+
+`.github/workflows/wheels.yml` builds the wheels for Linux, macOS and Windows with cibuildwheel.
 
 ## Setup
 
@@ -36,7 +60,7 @@ PYTHONPATH=python RICEMATH_SECTIONS_LIB=/path/to/libricemath_sections_capi.so py
 
 ## API
 
-Import with `import ricemath_sections as sections`. Unsuffixed functions compute in f64;
+Import with `import pyrmsections as sections`. Unsuffixed functions compute in f64;
 `_f32` functions round inputs to f32 and compute in f32. Both return Python floats, with f32
 results promoted exactly to Python's double precision. The table lists every public computing
 function and its C counterpart. C functions additionally receive output and detail pointers;

@@ -4,8 +4,15 @@
 from . import _errors, _geometry, _native, _shapes
 
 __version__: str = _native.LIB.rm_sections_version().decode()
-_exports = """Section SectionsError InvalidInputError TooFewVerticesError ZeroAreaError
-OutOfRangeError LibraryNotFoundError""".strip().split()
+_exports: list[str] = [
+    "Section",
+    "SectionsError",
+    "InvalidInputError",
+    "TooFewVerticesError",
+    "ZeroAreaError",
+    "OutOfRangeError",
+    "LibraryNotFoundError",
+]
 Section = _shapes.Section
 LibraryNotFoundError = _native.LibraryNotFoundError
 for _name in set(_exports) - {"Section", "LibraryNotFoundError"}:
@@ -23,4 +30,5 @@ for _name in ("Plastic", "Part", "Moments", "Principal", "ShapeKind"):
     globals()[_name] = getattr(_geometry, _name)
     _exports.append(_name)
 
-__all__ = list(_exports)
+# The export list is built at import time, so it is set through globals().
+globals()["__all__"] = list(_exports)

@@ -4,7 +4,7 @@
 
 import sys
 
-import ricemath_sections as sections
+import pyrmsections as sections
 
 s = sections.hollow_circle(100.0, 5.0)
 sys.stdout.write(
