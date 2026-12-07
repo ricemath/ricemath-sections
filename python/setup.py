@@ -63,7 +63,16 @@ class BinaryDistribution(Distribution):
         return True
 
 
+# Keep build output out of python/: the build copy and the egg-info go under target/.
+BUILD_BASE = ROOT / "target" / "python-build"
+EGG_BASE = BUILD_BASE / "egg-info"
+EGG_BASE.mkdir(parents=True, exist_ok=True)
+
 setup(
     distclass=BinaryDistribution,
     cmdclass={"build_py": BuildPyWithLibrary, "bdist_wheel": PlatformWheel},
+    options={
+        "build": {"build_base": str(BUILD_BASE)},
+        "egg_info": {"egg_base": os.path.relpath(EGG_BASE, Path(__file__).resolve().parent)},
+    },
 )
