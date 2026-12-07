@@ -150,8 +150,17 @@ def _lang_of(block):
 def run(cmd, cwd=None, env=None):
     """Run a command; return (ok, standard output, standard error)."""
     full = dict(os.environ)
+    home = full.get("HOME", "")
+    extra = [".local/bin", ".cargo/bin", ".local/go/bin", "go/bin", "perl5/bin"]
+    full["PATH"] = os.pathsep.join([full.get("PATH", "")] + [os.path.join(home, e) for e in extra])
+    perl5 = os.path.join(home, "perl5", "lib", "perl5")
+    full["PERL5LIB"] = perl5 + (os.pathsep + full["PERL5LIB"] if full.get("PERL5LIB") else "")
+    full["CARGO_NET_OFFLINE"] = "true"
     full.update(env or {})
-    p = subprocess.run(cmd, cwd=cwd, env=full, capture_output=True, text=True, check=False)
+    try:
+        p = subprocess.run(cmd, cwd=cwd, env=full, capture_output=True, text=True, check=False)
+    except OSError as error:
+        return False, "", f"cannot run {cmd[0]}: {error}"
     return p.returncode == 0, p.stdout, p.stderr
 
 
