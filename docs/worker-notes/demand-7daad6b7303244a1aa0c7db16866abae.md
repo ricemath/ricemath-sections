@@ -6,3 +6,4 @@ Plan: add type annotations to check_examples.py so ruff finds no ANN001, then ru
 - 2026-12-07T16:28:15Z launcher: no commit for 60 s; 212 s elapsed. Files changed so far: docs/worker-notes/demand-7daad6b7303244a1aa0c7db16866abae.md, tools/check_examples.py.
 - 2026-12-07T16:29:16Z launcher: no commit for 60 s; 272 s elapsed. Files changed so far: docs/worker-notes/demand-7daad6b7303244a1aa0c7db16866abae.md, tools/check_examples.py.
 - 2026-12-07T16:30:16Z launcher: no commit for 60 s; 333 s elapsed. Files changed so far: docs/worker-notes/demand-7daad6b7303244a1aa0c7db16866abae.md, tools/check_examples.py.
+- 2026-12-07T16:31:17Z launcher: no commit for 60 s; 394 s elapsed. Files changed so far: docs/worker-notes/demand-7daad6b7303244a1aa0c7db16866abae.md, tools/check_examples.py.
