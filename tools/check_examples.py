@@ -38,7 +38,7 @@ LANGUAGES = [
 TAG_OF = dict(LANGUAGES)
 SUBSECTIONS = ["Get a result", "Read an error", "Use f32"]
 FENCE = re.compile(r"^```(.*)$")
-CARGO = ["cargo", "--offline", "--locked", "-j", "2"]
+CARGO = ["cargo", "build", "--offline", "--locked", "-j", "2"]
 LIB_SO = ROOT / "target" / "release" / "libricemath_sections_capi.so"
 LIB_A = ROOT / "target" / "release" / "libricemath_sections_capi.a"
 WASM = ROOT / "target" / "wasm" / "ricemath_sections_wasm.wasm"
@@ -176,7 +176,7 @@ def build_once(cache, key, cmds):
 
 
 def capi(cache):
-    return build_once(cache, "capi", [CARGO + ["build", "--release", "-p", "ricemath-sections-capi"]])
+    return build_once(cache, "capi", [CARGO + ["--release", "-p", "ricemath-sections-capi"]])
 
 
 def run_rust_programs(programs, tmp):
@@ -195,7 +195,7 @@ def run_rust_programs(programs, tmp):
     for n, code in enumerate(programs):
         (pkg / "src" / "bin" / f"b{n}.rs").write_text(code + "\n", encoding="utf-8")
     env = {"CARGO_TARGET_DIR": str(WORK / "cargo-target")}
-    cmd = ["cargo", "--offline", "-j", "2", "build", "--quiet", "--bins", "--manifest-path", str(pkg / "Cargo.toml")]
+    cmd = ["cargo", "build", "--offline", "-j", "2", "--quiet", "--bins", "--manifest-path", str(pkg / "Cargo.toml")]
     ok, _, err = run(cmd, env=env)
     if not ok:
         return [(False, "build failed: " + err.strip()[-800:])] * len(programs)
@@ -234,7 +234,7 @@ def run_python(block, tmp, cache):
 
 def run_js(block, tmp, cache):
     err = build_once(cache, "wasm", [
-        CARGO + ["build", "--release", "--target", "wasm32-unknown-unknown", "-p", "ricemath-sections-wasm"],
+        CARGO + ["--release", "--target", "wasm32-unknown-unknown", "-p", "ricemath-sections-wasm"],
         ["mkdir", "-p", str(WASM.parent)],
         ["cp", str(ROOT / "target" / "wasm32-unknown-unknown" / "release" / WASM.name), str(WASM)],
     ])
@@ -303,7 +303,7 @@ def cell_program(block):
     rows = [r.split(",") for r in m.group(1).split(";")]
     if any(len(r) != 2 for r in rows):
         return None, "each array row must hold x,y"
-    pts = ", ".join(f"({float(x)}_f64, {float(y)}_f64)" for x, y in rows)
+    pts = ", ".join(f"[{float(x)}_f64, {float(y)}_f64]" for x, y in rows)
     excel_num = "#NUM!" if block.lang == "xll" else None
     call = CELL_CALLS[name].format(args=f"[{pts}]")
     fields = "".join(f'    println!("{{:?}}", s.{f});\n' for f in SECTION_FIELDS)
