@@ -18,8 +18,6 @@ include = [
     "!/tests/validation_pages.rs",
 ]
 # Guard: refuses `cargo publish`. The owner removes it for the first publish of the name.
-publish = false
-
 [features]
 default = ["std"]
 std = []
