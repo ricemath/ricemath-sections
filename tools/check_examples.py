@@ -21,6 +21,7 @@ import sys
 import tempfile
 from dataclasses import dataclass
 from pathlib import Path
+
 ROOT = Path(__file__).resolve().parent.parent
 WORK = ROOT / "target" / "examples-check"
 LANGUAGES = [
@@ -63,12 +64,7 @@ class Block:
     subsection: str
     code: str
     expected: str
-
-    @property
-    def label(self) -> str:
-        """Return the file, line, language and subsection of the block."""
-        rel = self.path.relative_to(ROOT) if self.path.is_relative_to(ROOT) else self.path
-        return f"{rel}:{self.line} {self.lang} ({self.subsection})"
+    label: str  # the file, line, language tag and subsection of the block
 
 
 # A fence: (first line, info string, body, number of headings before it, language, subsection).
@@ -143,6 +139,7 @@ def parse(path: Path) -> tuple[list[Block], list[str]]:
     if not 1 <= len([ln for ln in lines[1:stop] if ln.strip()]) <= 4:
         errors.append(f"{name}: write two to four sentences under the title")
     tree = heading_tree(headings, name, errors)
+    rel = path.relative_to(ROOT) if path.is_relative_to(ROOT) else path
     k = 0
     while k < len(fences):
         start, info, body, nhead, lang, sub = fences[k]
@@ -156,7 +153,8 @@ def parse(path: Path) -> tuple[list[Block], list[str]]:
         elif nxt is None or nxt[1] != "text output" or nxt[3] != nhead:
             errors.append(f"{name}:{start}: FAIL: {parts[0]} run block has no text output block")
         else:
-            blocks.append(Block(path, start, parts[0], lang, sub, body, nxt[2]))
+            label = f"{rel}:{start} {parts[0]} ({sub})"
+            blocks.append(Block(path, start, parts[0], lang, sub, body, nxt[2], label))
             k += 1
         k += 1
     errors.extend(
@@ -391,11 +389,6 @@ def actual_outputs(blocks: list[Block]) -> dict[int, Outcome]:
     return result
 
 
-def norm(text: str) -> list[str]:
-    """Split text into lines without line-end spaces."""
-    return [ln.rstrip() for ln in text.strip("\n").split("\n")]
-
-
 def check(files: list[Path], *, show: bool = False, update: bool = False) -> int:
     """Check the files; return the number of failures."""
     failures, blocks = 0, []
@@ -406,16 +399,22 @@ def check(files: list[Path], *, show: bool = False, update: bool = False) -> int
         failures += len(errors)
         blocks += found
     outputs = actual_outputs(blocks) if blocks else {}
+    # The lines of each text without line-end spaces, as {text: lines}.
+    lines_of = {
+        t: [ln.rstrip() for ln in t.strip("\n").split("\n")]
+        for b in blocks
+        for t in (b.expected, outputs[id(b)][1])
+    }
     for b in reversed(blocks if update else []):
         ok, out = outputs[id(b)]
         if ok:
             lines = b.path.read_text(encoding="utf-8").split("\n")
             start = lines.index("```text output", b.line) + 1
-            lines[start:lines.index("```", start)] = norm(out)
+            lines[start:lines.index("```", start)] = lines_of[out]
             b.path.write_text("\n".join(lines), encoding="utf-8")
     for b in blocks:
         ok, out = outputs[id(b)]
-        want, got = norm(b.expected), norm(out)
+        want, got = lines_of[b.expected], lines_of[out]
         if show:
             print(f"--- {b.label}\n{out}", end="" if out.endswith("\n") else "\n")
         elif not ok:
