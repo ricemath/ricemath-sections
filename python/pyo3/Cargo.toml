@@ -8,7 +8,7 @@ publish = false
 description = "Python extension module (pyo3) for geometric cross-section properties."
 
 [lib]
-name = "ricemath_sections_pyo3"
+name = "_native_pyo3"
 crate-type = ["cdylib"]
 
 [dependencies]

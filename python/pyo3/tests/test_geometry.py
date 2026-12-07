@@ -5,9 +5,9 @@ import math
 import random
 from collections.abc import Callable
 
-import pyrmsections as ct
 import pytest
-import ricemath_sections_pyo3 as py
+from pyrmsections import _ctypes as ct
+from pyrmsections import _native_pyo3 as py
 
 SUFFIXES = ("", "_f32")
 FIELDS = {
