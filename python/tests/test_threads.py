@@ -9,7 +9,7 @@ from concurrent.futures import Future, ThreadPoolExecutor
 from threading import Barrier
 
 import pytest
-import ricemath_sections as sections
+import pyrmsections as sections
 from ricemath_sections._errors import check
 from ricemath_sections._native import LIB, STRUCTS
 from test_replay import FUNCTIONS, Record, from_bits, read_records, require

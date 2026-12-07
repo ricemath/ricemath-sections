@@ -9,7 +9,7 @@ import statistics
 import sys
 import timeit
 
-import ricemath_sections as ctypes_package
+import pyrmsections as ctypes_package
 import ricemath_sections_pyo3 as pyo3_package
 
 REPEATS = 5

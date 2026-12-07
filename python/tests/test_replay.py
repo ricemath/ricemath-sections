@@ -11,7 +11,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 import pytest
-import ricemath_sections as sections
+import pyrmsections as sections
 
 PART_WIDTH = 11
 BIT_WIDTH = 16

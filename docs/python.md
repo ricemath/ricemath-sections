@@ -10,7 +10,7 @@ constants in L⁴, and angles in radians.
 
 ## Why ctypes
 
-`python/ricemath_sections` is pure Python over the C library, using only the Python standard
+`python/pyrmsections` is pure Python over the C library, using only the Python standard
 library. Users who have the shared library need no compiler. The owner chose both this ctypes
 binding and a separate pyo3 package. This binding calls the Rust core through C and adds no
 geometry formulas.
@@ -36,7 +36,7 @@ PYTHONPATH=python RICEMATH_SECTIONS_LIB=/path/to/libricemath_sections_capi.so py
 
 ## API
 
-Import with `import ricemath_sections as sections`. Unsuffixed functions compute in f64;
+Import with `import pyrmsections as sections`. Unsuffixed functions compute in f64;
 `_f32` functions round inputs to f32 and compute in f32. Both return Python floats, with f32
 results promoted exactly to Python's double precision. The table lists every public computing
 function and its C counterpart. C functions additionally receive output and detail pointers;
