@@ -21,11 +21,6 @@ import sys
 import tempfile
 from dataclasses import dataclass
 from pathlib import Path
-from typing import TYPE_CHECKING
-
-if TYPE_CHECKING:
-    from collections.abc import Callable
-
 ROOT = Path(__file__).resolve().parent.parent
 WORK = ROOT / "target" / "examples-check"
 LANGUAGES = [
@@ -57,7 +52,388 @@ SECTION_FIELDS = [
 CELL_CALLS = {"POLYGON": "ricemath_sections::polygon(&{args})"}
 
 
-@@MID@@SELF_TEST = """# Selftest
+@dataclass
+class Block:
+    """One run block with its output block."""
+
+    path: Path
+    line: int
+    lang: str
+    language: str
+    subsection: str
+    code: str
+    expected: str
+
+    @property
+    def label(self) -> str:
+        """Return the file, line, language and subsection of the block."""
+        rel = self.path.relative_to(ROOT) if self.path.is_relative_to(ROOT) else self.path
+        return f"{rel}:{self.line} {self.lang} ({self.subsection})"
+
+
+# A fence: (first line, info string, body, number of headings before it, language, subsection).
+Fence = tuple[int, str, str, int, str, str]
+Heading = tuple[int, str]
+Cache = dict[str, str | None]
+Outcome = tuple[bool, str]
+
+
+def scan(lines: list[str], name: str, errors: list[str]) -> tuple[list[Fence], list[Heading]]:
+    """Return the fenced blocks with their heading context, and the headings of the lines."""
+    fences: list[Fence] = []
+    headings: list[Heading] = []
+    lang = sub = ""
+    i = 0
+    while i < len(lines):
+        m = FENCE.match(lines[i])
+        if m:
+            start, info, body = i + 1, m.group(1).strip(), []
+            i += 1
+            while i < len(lines) and lines[i] != "```":
+                body.append(lines[i])
+                i += 1
+            if i == len(lines):
+                errors.append(f"{name}:{start}: fence is not closed")
+            fences.append((start, info, "\n".join(body), len(headings), lang, sub))
+        elif lines[i].startswith("#"):
+            headings.append((i + 1, lines[i]))
+            if lines[i].startswith("## "):
+                lang, sub = lines[i][3:], ""
+            elif lines[i].startswith("### "):
+                sub = lines[i][4:]
+        i += 1
+    return fences, headings
+
+
+def heading_tree(headings: list[Heading], name: str, errors: list[str]) -> dict[str, list[str]]:
+    """Return {language: [subsections]} and check the heading names."""
+    lang = None
+    tree: dict[str, list[str]] = {}
+    for line_no, text in headings[1:]:
+        if text.startswith("## "):
+            lang = text[3:]
+            if lang not in TAG_OF:
+                errors.append(f"{name}:{line_no}: unknown language section '{lang}'")
+            tree[lang] = []
+        elif text.startswith("### ") and lang:
+            sub = text[4:]
+            if sub not in SUBSECTIONS:
+                errors.append(f"{name}:{line_no}: unknown subsection '{sub}'")
+            tree[lang].append(sub)
+        else:
+            errors.append(f"{name}:{line_no}: unexpected heading '{text}'")
+    order = [lname for lname, _ in LANGUAGES]
+    seen = list(tree)
+    if [lname for lname in order if lname in seen] != seen:
+        errors.append(f"{name}: language sections are not in the order {', '.join(order)}")
+    for lname, subs in tree.items():
+        if subs[:2] != SUBSECTIONS[:2] or subs[2:] not in ([], ["Use f32"]):
+            errors.append(f"{name}: section {lname} needs Get a result, Read an error, [Use f32]")
+    return tree
+
+
+def parse(path: Path) -> tuple[list[Block], list[str]]:
+    """Return (blocks, format errors) of one examples file."""
+    lines = path.read_text(encoding="utf-8").split("\n")
+    name, errors, blocks = path.name, [], []
+    fences, headings = scan(lines, name, errors)
+    if not headings or headings[0][1] != f"# {path.stem}":
+        errors.append(f"{name}:1: first heading must be '# {path.stem}'")
+    stop = headings[1][0] - 1 if len(headings) > 1 else 1
+    if not 1 <= len([ln for ln in lines[1:stop] if ln.strip()]) <= 4:
+        errors.append(f"{name}: write two to four sentences under the title")
+    tree = heading_tree(headings, name, errors)
+    k = 0
+    while k < len(fences):
+        start, info, body, nhead, lang, sub = fences[k]
+        parts = info.split()
+        nxt = fences[k + 1] if k + 1 < len(fences) else None
+        if len(parts) != 2 or parts[1] != "run":
+            if info:
+                errors.append(f"{name}:{start}: block '{info}' is not after a run block")
+        elif parts[0] != TAG_OF.get(lang):
+            errors.append(f"{name}:{start}: block tag '{parts[0]}' is not the tag of {lang}")
+        elif nxt is None or nxt[1] != "text output" or nxt[3] != nhead:
+            errors.append(f"{name}:{start}: FAIL: {parts[0]} run block has no text output block")
+        else:
+            blocks.append(Block(path, start, parts[0], lang, sub, body, nxt[2]))
+            k += 1
+        k += 1
+    errors.extend(
+        f"{name}: {lname} / {sub} has no run block with output"
+        for lname, subs in tree.items()
+        for sub in subs
+        if not any(b.subsection == sub and b.language == lname for b in blocks)
+    )
+    return blocks, errors
+
+
+def run(
+    cmd: list[str], cwd: Path | None = None, env: dict[str, str] | None = None
+) -> tuple[bool, str, str]:
+    """Run a command; return (ok, standard output, standard error)."""
+    full = dict(os.environ)
+    home = Path(full.get("HOME", ""))
+    extra = [".local/bin", ".cargo/bin", ".local/go/bin", "go/bin", "perl5/bin"]
+    full["PATH"] = os.pathsep.join([full.get("PATH", ""), *(str(home / e) for e in extra)])
+    perl5 = str(home / "perl5" / "lib" / "perl5")
+    full["PERL5LIB"] = perl5 + (os.pathsep + full["PERL5LIB"] if full.get("PERL5LIB") else "")
+    full["CARGO_NET_OFFLINE"] = "true"
+    full.update(env or {})
+    loop = asyncio.new_event_loop()
+    try:
+        process = loop.run_until_complete(asyncio.create_subprocess_exec(
+            *cmd, cwd=cwd, env=full,
+            stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE,
+        ))
+        stdout, stderr = loop.run_until_complete(process.communicate())
+    except OSError as error:
+        return False, "", f"cannot run {cmd[0]}: {error}"
+    finally:
+        loop.close()
+    return process.returncode == 0, stdout.decode(), stderr.decode()
+
+
+WASM_BUILT = ROOT / "target" / "wasm32-unknown-unknown" / "release" / WASM.name
+# The build commands of each prerequisite; each runs once in the root of the repository.
+BUILDS = {
+    "capi": [[*CARGO, "--release", "-p", "ricemath-sections-capi"]],
+    "wasm": [
+        [*CARGO, "--release", "--target", "wasm32-unknown-unknown", "-p", "ricemath-sections-wasm"],
+        ["mkdir", "-p", str(WASM.parent)],
+        ["cp", str(WASM_BUILT), str(WASM)],
+    ],
+    "mex": [
+        ["mkdir", "-p", str(MEX.parent)],
+        [
+            "mkoctfile", "--mex", "-Icapi/include", "-Imatlab/src", "-Imatlab/generated",
+            "matlab/src/mex_core.c", str(LIB_A), "-ldl", "-lpthread", "-lm", "-o", str(MEX),
+        ],
+    ],
+}
+LIB_ENV = {"RICEMATH_SECTIONS_LIB": str(LIB_SO)}
+MATLAB_PATH = ", ".join(
+    f"'{p}'" for p in (ROOT / "matlab" / "src", ROOT / "matlab" / "generated", MEX.parent)
+)
+# Language tag -> (prerequisites, program file, commands, environment). The commands run in
+# the block folder; "{src}" is the program file and "{tmp}" is the block folder.
+NATIVE: dict[str, tuple[list[str], str, list[list[str]], dict[str, str]]] = {
+    "c": (["capi"], "main.c", [
+        [
+            "cc", "-std=c99", "-Wall", "-Wextra", "-Werror", "-pedantic",
+            "-I", str(ROOT / "capi" / "include"),
+            "{src}", str(LIB_A), "-ldl", "-lpthread", "-lm", "-o", "{tmp}/main",
+        ],
+        ["{tmp}/main"],
+    ], {}),
+    "python": (["capi"], "main.py", [[sys.executable, "{src}"]], {
+        "PYTHONPATH": str(ROOT / "python"), "PYTHONDONTWRITEBYTECODE": "1", **LIB_ENV,
+    }),
+    "js": (["wasm"], "main.mjs", [["node", "{src}"]], {}),
+    "go": ([], "main.go", [["go", "run", "."]], {
+        "GOTOOLCHAIN": "local", "GOPROXY": "off", "GOWORK": "off", "GOFLAGS": "-mod=mod",
+    }),
+    "perl": (["capi"], "main.pl", [["perl", "-I", str(ROOT / "perl" / "lib"), "{src}"]], LIB_ENV),
+    "matlab": (["capi", "mex"], "example_main.m", [[
+        "octave", "--no-gui", "--no-window-system", "--norc", "--quiet",
+        "--eval", f"addpath({MATLAB_PATH}, '{{tmp}}'); example_main",
+    ]], {}),
+}
+
+
+def build(cache: Cache, keys: list[str]) -> str | None:
+    """Build each prerequisite once; return the first build error or None."""
+    for key in keys:
+        if key not in cache:
+            cache[key] = None
+            for cmd in BUILDS[key]:
+                ok, _, err = run(cmd, cwd=ROOT)
+                if not ok:
+                    cache[key] = f"build failed: {' '.join(cmd)}: {err.strip()[-400:]}"
+                    break
+        if cache[key]:
+            return cache[key]
+    return None
+
+
+def run_native(block: Block, tmp: Path, cache: Cache) -> Outcome:
+    """Build and run a program of a language that the gate has, with the built library."""
+    keys, file_name, cmds, env = NATIVE[block.lang]
+    err = build(cache, keys)
+    if err:
+        return False, err
+    src = tmp / file_name
+    src.write_text(block.code + "\n", encoding="utf-8")
+    if block.lang == "js":
+        shutil.copy(ROOT / "wasm" / "js" / "sections.js", tmp / "sections.js")
+        shutil.copy(WASM, tmp / WASM.name)
+    if block.lang == "go":
+        mod = (ROOT / "go" / "go.mod").read_text(encoding="utf-8").split("\n")[0].split()[1]
+        (tmp / "go.mod").write_text(
+            f"module examplescheck\n\ngo 1.22\n\nrequire {mod} v0.0.0\n\n"
+            f"replace {mod} => {ROOT / 'go'}\n",
+            encoding="utf-8",
+        )
+    so = ""
+    for cmd in cmds:
+        args = [a.replace("{src}", str(src)).replace("{tmp}", str(tmp)) for a in cmd]
+        ok, so, se = run(args, cwd=tmp, env=env)
+        if not ok:
+            return False, so + se.strip()[-800:]
+    return True, so
+
+
+def run_rust_programs(programs: list[str], tmp: Path) -> list[Outcome]:
+    """Build each Rust main program as one bin of one package; return list of (ok, output)."""
+    pkg = tmp / "rust"
+    (pkg / "src" / "bin").mkdir(parents=True, exist_ok=True)
+    root = os.path.relpath(ROOT, pkg)
+    (pkg / "Cargo.toml").write_text(
+        '[package]\nname = "examples-check"\nversion = "0.0.0"\n'
+        'edition = "2021"\npublish = false\n\n'
+        f'[dependencies]\nricemath-sections = {{ path = "{root}" }}\n\n[workspace]\n',
+        encoding="utf-8",
+    )
+    lock = ROOT / "Cargo.lock"
+    if lock.exists():
+        shutil.copy(lock, pkg / "Cargo.lock")
+    for n, code in enumerate(programs):
+        (pkg / "src" / "bin" / f"b{n}.rs").write_text(code + "\n", encoding="utf-8")
+    env = {"CARGO_TARGET_DIR": str(WORK / "cargo-target")}
+    cmd = [
+        "cargo", "build", "--offline", "-j", "2", "--quiet", "--bins",
+        "--manifest-path", str(pkg / "Cargo.toml"),
+    ]
+    ok, _, err = run(cmd, env=env)
+    if not ok:
+        return [(False, "build failed: " + err.strip()[-800:])] * len(programs)
+    out = []
+    for n in range(len(programs)):
+        ok, so, se = run([str(WORK / "cargo-target" / "debug" / f"b{n}")])
+        out.append((ok, so if ok else so + se))
+    return out
+
+
+CELL = re.compile(r"^([A-Z]+\d+): =([A-Z_]+)\((.*)\)$")
+
+
+def cell_program(block: Block) -> tuple[str, str | None]:
+    """Return (Rust program, None) for an Excel or XLL formula block, or ("", error text)."""
+    lines = [ln for ln in block.code.split("\n") if ln.strip()]
+    cell = CELL.match(lines[0]) if len(lines) == 1 else None
+    if cell is None:
+        return "", "the block must hold one line 'A1: =NAME(args)'"
+    _, name, args = cell.groups()
+    if name not in CELL_CALLS:
+        return "", f"the checker has no Rust form of {name}"
+    m = re.fullmatch(r"\{(.*)\}", args.strip())
+    if not m:
+        return "", "the argument must be an array constant {x,y;x,y;...}"
+    rows = [r.split(",") for r in m.group(1).split(";")]
+    if any(len(r) != 2 for r in rows):
+        return "", "each array row must hold x,y"
+    pts = ", ".join(f"[{float(x)}_f64, {float(y)}_f64]" for x, y in rows)
+    other = "#NUM!" if block.lang == "xll" else "#VALUE!"
+    call = CELL_CALLS[name].format(args=f"[{pts}]")
+    fields = "".join(f'    println!("{{:?}}", s.{f});\n' for f in SECTION_FIELDS)
+    code = (
+        "fn main() {\n"
+        f"    let s = match {call} {{\n"
+        "        Ok(s) => s,\n"
+        "        Err(ricemath_sections::Error::InvalidInput { .. }) => "
+        '{ println!("ERR #NUM!"); return; }\n'
+        f'        Err(_) => {{ println!("ERR {other}"); return; }}\n'
+        "    };\n" + fields + "}\n"
+    )
+    return code, None
+
+
+def cell_text(raw: str) -> str:
+    """Turn the Rust lines into the cell values as Excel shows them."""
+    lines = raw.split("\n")
+    if lines and lines[0].startswith("ERR "):
+        return f"A1: {lines[0][4:]}\n"
+    out = []
+    for n, value in enumerate(ln for ln in lines if ln):
+        col = chr(ord("A") + n)
+        number = value.removeprefix("Some(").removesuffix(")")
+        text = "" if value == "None" else f"{float(number):.15g}"
+        out.append(f"{col}1: {text}".rstrip())
+    return "\n".join(out) + "\n"
+
+
+def actual_outputs(blocks: list[Block]) -> dict[int, Outcome]:
+    """Return {id(block): (ok, output)} for every block."""
+    WORK.mkdir(parents=True, exist_ok=True)
+    tmp = Path(tempfile.mkdtemp(dir=WORK))
+    result: dict[int, Outcome] = {}
+    cache: Cache = {}
+    rust: list[tuple[Block, str, bool]] = []
+    for b in blocks:
+        if b.lang == "rust":
+            rust.append((b, b.code, False))
+        elif b.lang in ("excel", "xll"):
+            code, err = cell_program(b)
+            if err is None:
+                rust.append((b, code, True))
+            else:
+                result[id(b)] = (False, err)
+        elif b.lang in NATIVE:
+            d = tmp / f"b{len(result)}-{b.lang}"
+            d.mkdir()
+            result[id(b)] = run_native(b, d, cache)
+        else:
+            result[id(b)] = (False, f"the checker has no runner for language tag '{b.lang}'")
+    if rust:
+        outs = run_rust_programs([c for _, c, _ in rust], tmp)
+        for (b, _, cells), (ok, out) in zip(rust, outs, strict=True):
+            result[id(b)] = (ok, cell_text(out) if ok and cells else out)
+    return result
+
+
+def norm(text: str) -> list[str]:
+    """Split text into lines without line-end spaces."""
+    return [ln.rstrip() for ln in text.strip("\n").split("\n")]
+
+
+def check(files: list[Path], *, show: bool = False, update: bool = False) -> int:
+    """Check the files; return the number of failures."""
+    failures, blocks = 0, []
+    for path in files:
+        found, errors = parse(path)
+        for e in errors:
+            print(f"{e}" if "FAIL" in e else f"{e}: FAIL: format")
+        failures += len(errors)
+        blocks += found
+    outputs = actual_outputs(blocks) if blocks else {}
+    for b in reversed(blocks if update else []):
+        ok, out = outputs[id(b)]
+        if ok:
+            lines = b.path.read_text(encoding="utf-8").split("\n")
+            start = lines.index("```text output", b.line) + 1
+            lines[start:lines.index("```", start)] = norm(out)
+            b.path.write_text("\n".join(lines), encoding="utf-8")
+    for b in blocks:
+        ok, out = outputs[id(b)]
+        want, got = norm(b.expected), norm(out)
+        if show:
+            print(f"--- {b.label}\n{out}", end="" if out.endswith("\n") else "\n")
+        elif not ok:
+            first = out.strip().split("\n")[-1] if out.strip() else "program failed"
+            print(f"{b.label}: FAIL: program failed: {first}")
+        elif want != got:
+            pairs = enumerate(zip(want, got, strict=False))
+            n = next((i for i, (w, g) in pairs if w != g), min(len(want), len(got)))
+            w = want[n] if n < len(want) else "<no line>"
+            g = got[n] if n < len(got) else "<no line>"
+            print(f"{b.label}: FAIL: line {n + 1}: expected {w!r}, got {g!r}")
+        else:
+            print(f"{b.label}: PASS")
+        failures += 0 if show or (ok and want == got) else 1
+    return failures
+
+
+SELF_TEST = """# Selftest
 
 The selftest function is a test. It has no inputs.
 
@@ -85,4 +461,28 @@ fn main() { println!("three"); }
 """
 
 
-@@MAIN@@
+def main(argv: list[str]) -> int:
+    """Check every examples file, or run the self test."""
+    if "--self-test" in argv:
+        # Show that a wrong output block fails and a missing output block fails.
+        WORK.mkdir(parents=True, exist_ok=True)
+        path = Path(tempfile.mkdtemp(dir=WORK)) / "Selftest.md"
+        path.write_text(SELF_TEST, encoding="utf-8")
+        blocks, errors = parse(path)
+        assert len(blocks) == 1, blocks
+        assert any("Selftest.md:23" in e and "no text output block" in e for e in errors), errors
+        assert check([path]) == len(errors) + 1, "a wrong output block must fail"
+        print("self test: a wrong output block fails and a missing output block fails: PASS")
+        return 0
+    files = sorted((ROOT / "docs" / "examples").glob("*.md"))
+    files = [f for f in files if f.name != "README.md"]
+    if not files:
+        print("docs/examples has no examples file: FAIL")
+        return 1
+    failures = check(files, show="--show" in argv, update="--update" in argv)
+    print(f"check_examples: {failures} failure(s)")
+    return 1 if failures else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))
