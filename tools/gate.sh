@@ -324,42 +324,41 @@ mkdir -p target/python
 cargo run --offline --locked $J --quiet -p ricemath-sections-wasm --example fixture_results > target/python/fixture_results.tsv
 PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_SECTIONS_LIB="$PWD/target/release/libricemath_sections_capi.so" RICEMATH_SECTIONS_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
 
-step "Python: wheel build, install and replay"
+step "Python: wheel build (maturin, pyo3 module), install and replay"
 # Required, not skipped: gate-prerequisites.mjs allows a skip only for absent repository files.
-python3 -c 'import setuptools, wheel' 2>/dev/null || fail "required Python modules setuptools and wheel are missing"
 for licence in LICENSE-MIT LICENSE-APACHE; do
   cmp "$licence" "python/$licence" || fail "python/$licence differs from $licence"
 done
 rm -rf target/wheels target/wheel-venv target/wheel-run
 mkdir -p target/wheels target/wheel-run
-python3 -m pip wheel --no-deps --no-build-isolation --no-index -w target/wheels ./python
-set -- target/wheels/pyrmsections-0.1.0-py3-none-*.whl
-[ "$#" -eq 1 ] && [ -f "$1" ] || fail "expected exactly one pyrmsections-0.1.0-py3-none-*.whl in target/wheels"
-case "$1" in *-any.whl) fail "wheel is not a platform wheel: $1" ;; esac
+(cd python && CARGO_TARGET_DIR="$OLDPWD/target/pyo3" maturin build --offline --locked --release -i python3 -o "$OLDPWD/target/wheels")
+set -- target/wheels/pyrmsections-0.1.0-cp311-abi3-*.whl
+[ "$#" -eq 1 ] && [ -f "$1" ] || fail "expected exactly one pyrmsections-0.1.0-cp311-abi3-*.whl in target/wheels"
 WHEEL="$PWD/$1"
-python3 -m zipfile -l "$WHEEL" | grep -q '^pyrmsections/_lib/libricemath_sections_capi\.so ' \
-  || fail "wheel $1 has no pyrmsections/_lib/libricemath_sections_capi.so"
+python3 -I -m zipfile -l "$WHEEL" | grep -Eq '^pyrmsections/_native_pyo3[^/ ]*\.(so|pyd) ' \
+  || fail "wheel $1 has no pyrmsections/_native_pyo3 extension module"
 python3 -m venv --system-site-packages target/wheel-venv
 target/wheel-venv/bin/python -m pip install --quiet --no-deps --no-index "$WHEEL"
 (
   cd target/wheel-run
   unset RICEMATH_SECTIONS_LIB PYTHONPATH
   VENV_PY="$OLDPWD/target/wheel-venv/bin/python"
-  "$VENV_PY" -I -c 'import pathlib, sys, pyrmsections; p = pathlib.Path(pyrmsections.__file__); sys.exit(0 if "wheel-venv" in p.parts else f"pyrmsections imported from {p}")'
+  "$VENV_PY" -I -c 'import pathlib, sys, pyrmsections; from pyrmsections import _native_pyo3 as n; p = pathlib.Path(n.__file__); sys.exit(0 if pyrmsections._impl is n and "wheel-venv" in p.parts else f"pyrmsections uses {pyrmsections._impl!r} from {p}")'
+  # The replay through the compiled module needs no C library.
   PYTHONDONTWRITEBYTECODE=1 RICEMATH_SECTIONS_RESULTS="$OLDPWD/target/python/fixture_results.tsv" \
     "$VENV_PY" -m pytest -q -p no:cacheprovider "$OLDPWD/python/tests/test_replay.py"
+  # The pyo3 tests compare the compiled module with the ctypes layer over the self-built C library.
+  PYTHONDONTWRITEBYTECODE=1 RICEMATH_SECTIONS_LIB="$OLDPWD/target/release/libricemath_sections_capi.so" \
+    RICEMATH_SECTIONS_RESULTS="$OLDPWD/target/python/fixture_results.tsv" \
+    "$VENV_PY" -m pytest -q -p no:cacheprovider --rootdir "$OLDPWD/python/pyo3" "$OLDPWD/python/pyo3/tests"
 )
 
-what="Python: pyo3 package (python/pyo3): fmt, clippy, build, wheel, tests"
+what="Python: pyo3 package (python/pyo3): fmt, clippy, build"
 step "$what"
 export CARGO_TARGET_DIR="$PWD/target/pyo3"
 cargo fmt --manifest-path python/pyo3/Cargo.toml --check
 cargo clippy --offline --locked $J --manifest-path python/pyo3/Cargo.toml --all-targets -- -D warnings
 cargo build --offline --locked $J --release --manifest-path python/pyo3/Cargo.toml
-rm -rf target/pyo3/wheels target/pyo3/site
-maturin build --offline --locked --release -m python/pyo3/Cargo.toml -i python3 -o target/pyo3/wheels
-python3 -I -m zipfile -e target/pyo3/wheels/*.whl target/pyo3/site
-PYTHONPATH="$PWD/target/pyo3/site:$PWD/python" PYTHONDONTWRITEBYTECODE=1 RICEMATH_SECTIONS_LIB="$PWD/target/release/libricemath_sections_capi.so" RICEMATH_SECTIONS_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/pyo3/tests
 unset CARGO_TARGET_DIR
 
 PERL_FILES=$(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) | sort)
