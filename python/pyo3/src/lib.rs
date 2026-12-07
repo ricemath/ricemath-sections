@@ -16,14 +16,14 @@ pub(crate) mod errors {
     use pyo3::prelude::*;
     use ricemath_sections::{Error, batch::BatchError};
 
-    create_exception!(ricemath_sections_pyo3, SectionsError, PyException, "A failed calculation.");
-    create_exception!(ricemath_sections_pyo3, InvalidInputError, SectionsError, "Bad input.");
-    create_exception!(ricemath_sections_pyo3, TooFewVerticesError, SectionsError, "Few points.");
-    create_exception!(ricemath_sections_pyo3, ZeroAreaError, SectionsError, "Zero area.");
-    create_exception!(ricemath_sections_pyo3, OutOfRangeError, SectionsError, "Out of range.");
+    create_exception!(pyrmsections, SectionsError, PyException, "A failed calculation.");
+    create_exception!(pyrmsections, InvalidInputError, SectionsError, "Bad input.");
+    create_exception!(pyrmsections, TooFewVerticesError, SectionsError, "Few points.");
+    create_exception!(pyrmsections, ZeroAreaError, SectionsError, "Zero area.");
+    create_exception!(pyrmsections, OutOfRangeError, SectionsError, "Out of range.");
 
-    create_exception!(ricemath_sections_pyo3, LengthMismatchError, PyValueError, "A buffer has the wrong length.");
-    create_exception!(ricemath_sections_pyo3, VertexLayoutError, PyValueError, "Coordinates do not divide into lanes.");
+    create_exception!(pyrmsections, LengthMismatchError, PyValueError, "A buffer has the wrong length.");
+    create_exception!(pyrmsections, VertexLayoutError, PyValueError, "Coordinates do not divide into lanes.");
 
     /// Set the named fields on a new exception.
     fn with_fields(err: PyErr, argument: &str, numbers: &[(&str, usize)]) -> PyErr {
@@ -95,7 +95,7 @@ pub(crate) mod errors {
 macro_rules! section {
     ($($f:ident),*; $($o:ident),*) => {
         /// Geometric properties; a missing closed-form plastic modulus is `None`.
-        #[pyclass(frozen, eq, get_all, module = "ricemath_sections_pyo3")]
+        #[pyclass(frozen, eq, get_all, module = "pyrmsections._native_pyo3")]
         #[derive(Clone, Debug, PartialEq)]
         pub(crate) struct Section { $($f: f64,)* $($o: Option<f64>,)* }
 
@@ -196,10 +196,10 @@ mod shapes {
     shape!(angle_equal, angle_equal_f32, Angle::equal, (leg: f64, thickness: f64));
 }
 
-/// The module `ricemath_sections_pyo3`.
-#[pymodule]
+/// The module `pyrmsections._native_pyo3`.
+#[pymodule(name = "_native_pyo3")]
 #[rustfmt::skip]
-fn ricemath_sections_pyo3(py: Python<'_>, m: &Bound<'_, PyModule>) -> PyResult<()> {
+fn native_pyo3(py: Python<'_>, m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add("__version__", ricemath_sections::VERSION)?;
     m.add("SectionsError", py.get_type::<errors::SectionsError>())?;
     m.add("InvalidInputError", py.get_type::<errors::InvalidInputError>())?;
