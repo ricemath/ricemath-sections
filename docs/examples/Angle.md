@@ -23,7 +23,8 @@ fn main() -> Result<(), ricemath_sections::Error> {
 ```
 
 ```text output
-PENDING
+area=2400 cx=23.75 cy=48.75
+ixx=5576250 iyy=2026250.0000000002 ixy=-1968750
 ```
 
 ### Read an error
@@ -42,7 +43,7 @@ fn main() {
 ```
 
 ```text output
-PENDING
+InvalidInput { name: "thickness", reason: "must be less than the dimension that holds it" }
 ```
 
 ### Use f32
@@ -61,7 +62,8 @@ fn main() -> Result<(), ricemath_sections::Error> {
 ```
 
 ```text output
-PENDING
+area=2400 cx=23.75 cy=48.75
+ixx=5576250 iyy=2026249.9 ixy=-1968750
 ```
 
 ## C
@@ -88,7 +90,8 @@ int main(void) {
 ```
 
 ```text output
-PENDING
+area=2400 cx=23.75 cy=48.75
+ixx=5576250 iyy=2026250.0000000002 ixy=-1968750
 ```
 
 ### Read an error
@@ -109,7 +112,7 @@ int main(void) {
 ```
 
 ```text output
-PENDING
+status=769 invalid_input field=thickness reason=must be less than the dimension that holds it
 ```
 
 ### Use f32
@@ -134,7 +137,8 @@ int main(void) {
 ```
 
 ```text output
-PENDING
+area=2400 cx=23.75 cy=48.75
+ixx=5576250 iyy=2026249.88 ixy=-1968750
 ```
 
 ## Python
@@ -152,7 +156,8 @@ print(f"ixx={s.ixx} iyy={s.iyy} ixy={s.ixy}")
 ```
 
 ```text output
-PENDING
+area=2400.0 cx=23.75 cy=48.75
+ixx=5576250.0 iyy=2026250.0000000002 ixy=-1968750.0
 ```
 
 ### Read an error
@@ -170,7 +175,8 @@ except sections.InvalidInputError as error:
 ```
 
 ```text output
-PENDING
+InvalidInputError: status=1 invalid_input
+name=thickness reason=must be less than the dimension that holds it
 ```
 
 ### Use f32
@@ -186,7 +192,8 @@ print(f"ixx={s.ixx:.9g} iyy={s.iyy:.9g} ixy={s.ixy:.9g}")
 ```
 
 ```text output
-PENDING
+area=2400 cx=23.75 cy=48.75
+ixx=5576250 iyy=2026249.88 ixy=-1968750
 ```
 
 ## JavaScript
@@ -206,7 +213,8 @@ console.log(`ixx=${s.ixx} iyy=${s.iyy} ixy=${s.ixy}`);
 ```
 
 ```text output
-PENDING
+area=2400 cx=23.75 cy=48.75
+ixx=5576250 iyy=2026250.0000000002 ixy=-1968750
 ```
 
 ### Read an error
@@ -227,7 +235,7 @@ try {
 ```
 
 ```text output
-PENDING
+SectionsError: status=1 code=invalid_input input=thickness reason=must be less than the dimension that holds it
 ```
 
 ### Use f32
@@ -245,7 +253,8 @@ console.log(`ixx=${s.ixx} iyy=${s.iyy} ixy=${s.ixy}`);
 ```
 
 ```text output
-PENDING
+area=2400 cx=23.75 cy=48.75
+ixx=5576250 iyy=2026249.875 ixy=-1968750
 ```
 
 ## Go
@@ -280,7 +289,8 @@ func main() {
 ```
 
 ```text output
-PENDING
+area=2400 cx=23.75 cy=48.75
+ixx=5.57625e+06 iyy=2.0262500000000002e+06 ixy=-1.96875e+06
 ```
 
 ### Read an error
@@ -307,7 +317,7 @@ func main() {
 ```
 
 ```text output
-PENDING
+InvalidInputError: name=thickness reason=must be less than the dimension that holds it
 ```
 
 ### Use f32
@@ -340,7 +350,8 @@ func main() {
 ```
 
 ```text output
-PENDING
+area=2400 cx=23.75 cy=48.75
+ixx=5.57625e+06 iyy=2.0262499e+06 ixy=-1.96875e+06
 ```
 
 ## Perl
@@ -360,7 +371,8 @@ printf "ixx=%.15g iyy=%.15g ixy=%.15g\n", @{$s}{qw(ixx iyy ixy)};
 ```
 
 ```text output
-PENDING
+area=2400 cx=23.75 cy=48.75
+ixx=5576250 iyy=2026250 ixy=-1968750
 ```
 
 ### Read an error
@@ -381,7 +393,7 @@ if ( !$ok ) {
 ```
 
 ```text output
-PENDING
+Math::RiceMath::Sections::Error::InvalidInput: kind=invalid_input field=thickness reason=must be less than the dimension that holds it
 ```
 
 ### Use f32
@@ -399,7 +411,8 @@ printf "ixx=%.9g iyy=%.9g ixy=%.9g\n", @{$s}{qw(ixx iyy ixy)};
 ```
 
 ```text output
-PENDING
+area=2400 cx=23.75 cy=48.75
+ixx=5576250 iyy=2026249.88 ixy=-1968750
 ```
 
 ## MATLAB
@@ -415,7 +428,8 @@ fprintf('ixx=%.15g iyy=%.15g ixy=%.15g\n', s.ixx, s.iyy, s.ixy);
 ```
 
 ```text output
-PENDING
+area=2400 cx=23.75 cy=48.75
+ixx=5576250 iyy=2026250 ixy=-1968750
 ```
 
 ### Read an error
@@ -428,7 +442,7 @@ fprintf('empty=%d kind=%s code=%d field=%s\n', isempty(s), err.kind_name, err.co
 ```
 
 ```text output
-PENDING
+empty=1 kind=invalid_input code=769 field=thickness
 ```
 
 ### Use f32
@@ -442,7 +456,8 @@ fprintf('ixx=%.9g iyy=%.9g ixy=%.9g\n', s.ixx, s.iyy, s.ixy);
 ```
 
 ```text output
-PENDING
+class=single area=2400 cx=23.75 cy=48.75
+ixx=5576250 iyy=2026249.88 ixy=-1968750
 ```
 
 ## Excel
@@ -456,7 +471,30 @@ A1: =POLYGON({0,0;100,0;100,10;10,10;10,150;0,150})
 ```
 
 ```text output
-PENDING
+A1: 2400
+B1: 23.75
+C1: 48.75
+D1: 5576250
+E1: 2026250
+F1: -1968750
+G1: 7602500
+H1: 6452023.76675189
+I1: 1150476.23324811
+J1: 0.418552477320156
+K1: 48.2020487116471
+L1: 29.0563389526852
+M1: 51.8492356370527
+N1: 21.8944078976051
+O1: 23.75
+P1: 76.25
+Q1: 48.75
+R1: 101.25
+S1: 114384.615384615
+T1: 55074.0740740741
+U1: 85315.7894736842
+V1: 26573.7704918033
+W1:
+X1:
 ```
 
 ### Read an error
@@ -468,7 +506,7 @@ A1: =POLYGON({0,0;100,0})
 ```
 
 ```text output
-PENDING
+A1: #VALUE!
 ```
 
 ## Excel XLL
@@ -482,7 +520,30 @@ A1: =POLYGON({0,0;100,0;100,10;10,10;10,150;0,150})
 ```
 
 ```text output
-PENDING
+A1: 2400
+B1: 23.75
+C1: 48.75
+D1: 5576250
+E1: 2026250
+F1: -1968750
+G1: 7602500
+H1: 6452023.76675189
+I1: 1150476.23324811
+J1: 0.418552477320156
+K1: 48.2020487116471
+L1: 29.0563389526852
+M1: 51.8492356370527
+N1: 21.8944078976051
+O1: 23.75
+P1: 76.25
+Q1: 48.75
+R1: 101.25
+S1: 114384.615384615
+T1: 55074.0740740741
+U1: 85315.7894736842
+V1: 26573.7704918033
+W1:
+X1:
 ```
 
 ### Read an error
@@ -494,5 +555,5 @@ A1: =POLYGON({0,0;100,0})
 ```
 
 ```text output
-PENDING
+A1: #NUM!
 ```
