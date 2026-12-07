@@ -10,6 +10,7 @@ compares the cell values.
 Usage:
   python3 -I tools/check_examples.py              check every file
   python3 -I tools/check_examples.py --show       print the actual output of each block
+  python3 -I tools/check_examples.py --update     paste the actual output into each output block
   python3 -I tools/check_examples.py --self-test  show that a bad file fails
 """
 
@@ -364,7 +365,7 @@ def norm(text):
     return [ln.rstrip() for ln in text.strip("\n").split("\n")]
 
 
-def check(files, show=False):
+def check(files, show=False, update=False):
     """Check the files; return the number of failures."""
     failures, blocks = 0, []
     for path in files:
@@ -374,6 +375,16 @@ def check(files, show=False):
         failures += len(errors)
         blocks += found
     outputs = actual_outputs(blocks) if blocks else {}
+    if update:
+        for b in reversed(blocks):
+            ok, out = outputs[id(b)]
+            if not ok:
+                continue
+            lines = b.path.read_text(encoding="utf-8").split("\n")
+            start = lines.index("```text output", b.line) + 1
+            end = lines.index("```", start)
+            lines[start:end] = norm(out)
+            b.path.write_text("\n".join(lines), encoding="utf-8")
     for b in blocks:
         ok, out = outputs[id(b)]
         if show:
@@ -445,7 +456,7 @@ def main(argv):
     if not files:
         print("docs/examples has no examples file: FAIL")
         return 1
-    failures = check(files, show="--show" in argv)
+    failures = check(files, show="--show" in argv, update="--update" in argv)
     print(f"check_examples: {failures} failure(s)")
     return 1 if failures else 0
 
