@@ -270,7 +270,8 @@ cargo run --offline --locked $J --quiet -p ricemath-sections-wasm --example fixt
 PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_SECTIONS_LIB="$PWD/target/release/libricemath_sections_capi.so" RICEMATH_SECTIONS_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
 
 step "Python: wheel build, install and replay"
-if python3 -c 'import setuptools, wheel' 2>/dev/null; then
+# Required, not skipped: gate-prerequisites.mjs allows a skip only for absent repository files.
+python3 -c 'import setuptools, wheel' 2>/dev/null || fail "required Python modules setuptools and wheel are missing"
   for licence in LICENSE-MIT LICENSE-APACHE; do
     cmp "$licence" "python/$licence" || fail "python/$licence differs from $licence"
   done
@@ -293,9 +294,6 @@ if python3 -c 'import setuptools, wheel' 2>/dev/null; then
     PYTHONDONTWRITEBYTECODE=1 RICEMATH_SECTIONS_RESULTS="$OLDPWD/target/python/fixture_results.tsv" \
       "$VENV_PY" -m pytest -q -p no:cacheprovider "$OLDPWD/python/tests/test_replay.py"
   )
-else
-  echo "SKIPPED: setuptools or wheel is not installed"
-fi
 
 what="Python: pyo3 package (python/pyo3): fmt, clippy, build, wheel, tests"
 step "$what"
