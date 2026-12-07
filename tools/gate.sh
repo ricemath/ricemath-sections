@@ -123,6 +123,61 @@ for creator in creators:
     require(isinstance(creator, dict) and creator.get("orcid") == "", ".zenodo.json creator orcid must be empty")
 PY
 
+step "crates.io package: file list and size"
+python3 -I <<'PY'
+import os
+import subprocess
+import tarfile
+import tempfile
+
+# Extra paths of the Cargo.toml include list (data folders outside src/, tests/, examples/).
+EXTRA = ()
+FILES = (
+    "Cargo.toml", "Cargo.toml.orig", "Cargo.lock", ".cargo_vcs_info.json", "README.md",
+    "LICENSE-MIT", "LICENSE-APACHE", "NOTICE", "PROVENANCE.md", "CHANGELOG.md", "CITATION.cff",
+)
+REQUIRED = ("Cargo.toml", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "src/lib.rs")
+LIMIT = 5000000
+
+
+def fail(message):
+    raise SystemExit(f"gate: ERROR: {message}")
+
+
+def allowed(path):
+    if path in FILES or path.startswith(("src/", "tests/", "examples/")):
+        return True
+    return any(path == extra or path.startswith(extra.rstrip("/") + "/") for extra in EXTRA)
+
+
+run = subprocess.run(
+    ["cargo", "package", "--list", "--allow-dirty", "--offline"],
+    capture_output=True, text=True, check=False,
+)
+if run.returncode != 0:
+    fail(f"cargo package --list failed (exit {run.returncode}): {run.stderr.strip()}")
+paths = [line.strip() for line in run.stdout.splitlines() if line.strip()]
+for path in paths:
+    if not allowed(path):
+        fail(f"crates.io package lists a path that is not allowed: {path}")
+for path in REQUIRED:
+    if path not in paths:
+        fail(f"crates.io package does not list {path}")
+handle, archive = tempfile.mkstemp(suffix=".tar.gz")
+os.close(handle)
+try:
+    with tarfile.open(archive, "w:gz") as tar:
+        for path in paths:
+            if os.path.isfile(path):
+                tar.add(path)
+    size = os.path.getsize(archive)
+finally:
+    os.remove(archive)
+if size > LIMIT:
+    fail(f"crates.io package archive is {size} bytes, more than {LIMIT}")
+print(f"crates.io package: {len(paths)} files, archive {size} bytes")
+PY
+
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
 
