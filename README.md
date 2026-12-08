@@ -52,9 +52,9 @@ fn main() -> Result<(), Error> {
 }
 ```
 
-## What you can calculate
-
 To find a task, see the [guide index and function map](docs/guide/index.md).
+
+## What you can compute
 
 - [Area, centroid and moment of inertia of standard shapes](docs/guide/area-centroid-and-moment-of-inertia-of-standard-shapes.md): rectangle, circle, pipe, box, ellipse, triangle, trapezoid, regular polygon, sector, segment, I, channel, tee, angle, Z.
 - [Elastic and plastic section modulus](docs/guide/section-modulus-and-plastic-section-modulus.md): `zx`, `zy`, `zpx`, `zpy` and the equal-area (plastic neutral) axes.

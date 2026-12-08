@@ -179,7 +179,7 @@ fn readme_task_groups_have_indexed_guides() -> Result<(), Box<dyn core::error::E
     let readme = std::fs::read_to_string(root.join("README.md"))?;
     let index = std::fs::read_to_string(root.join("docs/guide/index.md"))?;
     let groups = readme
-        .split_once("## What you can calculate\n")
+        .split_once("## What you can compute\n")
         .ok_or("missing computation groups")?
         .1
         .split("\n## ")
