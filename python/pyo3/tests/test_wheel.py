@@ -29,7 +29,8 @@ def test_wheel_tag_and_content() -> None:
     if not modules:
         pytest.fail(f"no extension module in {names}")
     stub, typed, layer = "_native_pyo3.pyi", "py.typed", "_ctypes.py"
-    for required in (f"pyrmathsections/{stub}", f"pyrmathsections/{typed}", f"pyrmathsections/{layer}"):
+    pkg = "pyrmathsections"
+for required in (f"{pkg}/{stub}", f"{pkg}/{typed}", f"{pkg}/{layer}"):
         if not any(n.endswith("/" + required) or n == required for n in names):
             pytest.fail(f"{required} missing in {names}")
 
