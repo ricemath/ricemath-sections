@@ -83,7 +83,7 @@ def far(name: str, p: list[float]) -> list[float]:
         size = max(max(p[0::2]) - min(p[0::2]), max(p[1::2]) - min(p[1::2]))
         return [v + FAR * size * (1.0 if i % 2 == 0 else 0.7) for i, v in enumerate(p)]
     size = max(max(abs(v) for v in p[i : i + 4]) for i in range(0, len(p), 6))
-    q = list(p)
+    q = p.copy()
     for i in range(0, len(p), 6):
         q[i + 2] += FAR * size
         q[i + 3] += 0.7 * FAR * size
@@ -183,9 +183,9 @@ def warping_rows(kind: str) -> list[list[str]]:
 
 def route_s_torsion_rectangle(p: list[float], o: object) -> None:
     """D2.7: route S (mpmath.nsum of the series) equals route O to the 17 tsv digits."""
-    s = G.s_torsion_rectangle([mpmath.mpf(v) for v in p])
-    if fmt(s) != fmt(cast("SupportsFloat", o)):
-        msg = f"torsion_rectangle {p}: route S {fmt(s)} != route O {fmt(o)}"
+    s, ref = G.s_torsion_rectangle([mpmath.mpf(v) for v in p]), cast("SupportsFloat", o)
+    if fmt(s) != fmt(ref):
+        msg = f"torsion_rectangle {p}: route S {fmt(s)} != route O {fmt(ref)}"
         raise SystemExit(msg)
 
 
