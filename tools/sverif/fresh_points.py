@@ -18,8 +18,10 @@ import importlib
 import math
 import pathlib
 import sys
-from collections.abc import Mapping, Sequence
-from typing import SupportsFloat, cast
+from typing import TYPE_CHECKING, SupportsFloat, cast
+
+if TYPE_CHECKING:
+    from collections.abc import Mapping, Sequence
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent.parent
 sys.path.insert(0, str(ROOT / "tools" / "oracle"))
