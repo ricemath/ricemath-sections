@@ -67,7 +67,98 @@ def candidates(name: str, rows: list[list[float]]) -> list[list[float]]:
         out += [[good[0][0] * FACTORS[0], a] for a in ANGLES[name]]
     if name == "hollow_circle":
         out.append([1.0, 1e-4])
+    if name in ("polygon", "composite") and good:
+        out += [far(name, scaled(name, p, FACTORS[0])) for p in (picks[0], picks[-1])]
     return out
+
+
+def far(name: str, p: list[float]) -> list[float]:
+    """D2.11: move a polygon or a composite by FAR times its size (x) and 0.7 FAR (y)."""
+    if name == "polygon":
+        size = max(max(p[0::2]) - min(p[0::2]), max(p[1::2]) - min(p[1::2]))
+        return [v + FAR * size * (1.0 if i % 2 == 0 else 0.7) for i, v in enumerate(p)]
+    size = max(max(abs(v) for v in p[i : i + 4]) for i in range(0, len(p), 6))
+    q = list(p)
+    for i in range(0, len(p), 6):
+        q[i + 2] += FAR * size
+        q[i + 3] += 0.7 * FAR * size
+    return q
+
+
+def moment_rows(kind: str) -> list[list[str]]:
+    """D2.12: 20 random moment sets through the S6 formulas of shift, rotate, principal.
+
+    Columns used: ixx, iyy, ixy, polar (shift, rotate: the result moments); i1, i2, theta
+    (principal). Params: shift ixx,iyy,ixy,area,dx,dy; rotate ixx,iyy,ixy,angle; principal
+    ixx,iyy,ixy. k: the smallest k of the fixture rule.
+    """
+    rng = random.Random(SEED)
+    out = []
+    mp = mpmath.mpf
+    for n in range(1, 21):
+        ixx, iyy = 10 ** rng.uniform(-2, 2), 10 ** rng.uniform(-2, 2)
+        ixy = rng.uniform(-0.95, 0.95) * math.sqrt(ixx * iyy)
+        area, dx, dy = 10 ** rng.uniform(-1, 1), rng.uniform(-3, 3), rng.uniform(-3, 3)
+        angle = rng.uniform(-math.pi, math.pi)
+        base = [G.rnd(v, kind) for v in (ixx, iyy, ixy)]
+        a, b, c = (mp(v) for v in base)
+        sp = base + [G.rnd(v, kind) for v in (area, dx, dy)]
+        ar, xr, yr = (mp(v) for v in sp[3:])
+        sh = (a + ar * yr**2, b + ar * xr**2, c + ar * xr * yr)
+        rp = base + [G.rnd(angle, kind)]
+        t2 = 2 * mp(rp[3])
+        mean, half = (a + b) / 2, (a - b) / 2
+        ro = (mean + half * mpmath.cos(t2) - c * mpmath.sin(t2),
+              mean - half * mpmath.cos(t2) + c * mpmath.sin(t2),
+              half * mpmath.sin(t2) + c * mpmath.cos(t2))
+        r = mpmath.hypot(half, c)
+        pr = {"i1": mean + r, "i2": mean - r, "theta": mpmath.atan2(-2 * c, a - b) / 2}
+        for item, p, vals in (
+            ("shift", sp, {"ixx": sh[0], "iyy": sh[1], "ixy": sh[2], "polar": sh[0] + sh[1]}),
+            ("rotate", rp, {"ixx": ro[0], "iyy": ro[1], "ixy": ro[2], "polar": ro[0] + ro[1]}),
+            ("principal", base, pr),
+        ):
+            sec = [fmt(vals[f]) if f in vals else "-" for f in G.FIELDS]
+            out.append([item, f"{item}-r{n:02d}", kind, G.params_text(p, kind), "-", "-",
+                        *sec, "-", *["-"] * len(PLA), str(K_MIN), "-"])
+    return out
+
+
+def warping_rows(kind: str) -> list[list[str]]:
+    """D2.14: shear centre and warping constant of Channel and IShape from their spec formulas.
+
+    Three new points each (the scaled fixture rows of candidates). Columns used: cx (channel
+    shear_centre_x), cy (IShape shear_centre_y), j (warping constant).
+    """
+    out = []
+    for name in ("channel", "i_shape"):
+        for n, p0 in enumerate(candidates(name, fixture_rows(kind).get(name, []))[:3], 1):
+            p = [G.rnd(v, kind) for v in p0]
+            m = [mpmath.mpf(v) for v in p]
+            vals: dict[str, object] = {}
+            if name == "channel":
+                d, bf, tf, tw = m
+                b, h = bf - tw / 2, d - tf
+                vals["cx"] = tw / 2 - 3 * b**2 * tf / (6 * b * tf + h * tw)
+                cw = tf * b**3 * h**2 * (3 * b * tf + 2 * h * tw) / (12 * (6 * b * tf + h * tw))
+            else:
+                d, bt, tt, bb, tb, _tw = m
+                h = d - tt / 2 - tb / 2
+                i1, i2 = tt * bt**3 / 12, tb * bb**3 / 12
+                vals["cy"] = tb / 2 + h * i1 / (i1 + i2)
+                cw = h**2 * i1 * i2 / (i1 + i2)
+            sec = [fmt(cast("SupportsFloat", vals[f])) if f in vals else "-" for f in G.FIELDS]
+            out.append([f"{name}_warping", f"{name}_warping-w{n:02d}", kind,
+                        G.params_text(p, kind), G.mask_of(name, p), "-", *sec, fmt(cw),
+                        *["-"] * len(PLA), str(K_MIN), "-"])
+    return out
+
+
+def route_s_torsion_rectangle(p: list[float], o: object) -> None:
+    """D2.7: route S (mpmath.nsum of the series) equals route O to the 17 tsv digits."""
+    s = G.s_torsion_rectangle([mpmath.mpf(v) for v in p])
+    if fmt(s) != fmt(cast("SupportsFloat", o)):
+        raise SystemExit(f"torsion_rectangle {p}: route S {fmt(s)} != route O {fmt(o)}")
 
 
 def fmt(v: SupportsFloat | None) -> str:
@@ -107,6 +198,7 @@ def main() -> None:
              note,
              "\t".join(COLUMNS)]
     clashes = 0
+    route_s = 0
     for kind in ("f64", "f32"):
         known = {name: {tuple(p) for p in ps} for name, ps in fixture_rows(kind).items()}
         stats = {"s_rows": 0, "x_rows": 0, "x_max": 0.0, "near": 0, "naive": {}}
@@ -125,15 +217,21 @@ def main() -> None:
                 except G.NearLimitError:
                     continue
                 err, o, k = row
+                if name == "torsion_rectangle" and err == "-":
+                    route_s_torsion_rectangle(p, o)
+                    route_s += 1
                 n += 1
                 lines.append("\t".join([name, f"{name}-s{n:02d}", kind, G.params_text(p, kind),
                                         G.mask_of(name, p), err, *values(it["file"], o),
                                         "-" if k is None else str(k), "-"]))
-    out = ROOT / "tests" / "sverif" / "generated" / "fresh_points.tsv"
+        if kind == "f64":
+            lines += ["\t".join(r) for r in moment_rows(kind) + warping_rows(kind)]
+    out =ROOT / "tests" / "sverif" / "generated" / "fresh_points.tsv"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text("\n".join(lines) + "\n", encoding="utf-8")
     rel = out.relative_to(ROOT)
     print(f"{rel}: {len(lines) - 3} rows; {clashes} candidates dropped (fixture or repeat)")
+    print(f"route S (mpmath.nsum) equals route O to 17 digits at {route_s} torsion_rectangle rows")
 
 
 if __name__ == "__main__":
