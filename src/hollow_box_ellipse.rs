@@ -9,12 +9,15 @@ use crate::float::Float;
 use crate::input::{Error, check_length, check_less, check_wall};
 use crate::rects::{Rect, section_of_rects};
 use crate::section::{Local, Section, Shape, finish};
+use crate::transform::{Moments, principal};
 
 /// One accessor per stored dimension. The three shapes share this definition.
 macro_rules! dims {
     ($($name:ident: $doc:literal),+ $(,)?) => {
         $(
             #[doc = $doc]
+            /// Precision (owner decision D45): it returns the stored input in the caller's type `T`; it computes nothing.
+            ///
             /// # Usage
             /// Read the stored dimension in the constructor's length unit.
             /// # See also
@@ -43,6 +46,8 @@ pub struct HollowRectangle<T> {
 
 impl<T: Float> HollowRectangle<T> {
     /// A hollow rectangle with checked dimensions.
+    ///
+    /// Precision (owner decision D45): it checks and stores the inputs in the caller's type `T`; it computes no property.
     ///
     /// # Usage
     ///
@@ -88,6 +93,8 @@ impl<T: Float> HollowRectangle<T> {
     }
 
     /// A hollow rectangle with concentric rounded corners and uniform walls.
+    ///
+    /// Precision (owner decision D45): it checks and stores the inputs in the caller's type `T`; it computes no property.
     ///
     /// # Usage
     /// Give outer dimensions and radius in one length unit. The inner radius is
@@ -147,6 +154,8 @@ assert_eq!(shape.thickness(), 0.5);
 impl<T: Float> Shape<T> for HollowRectangle<T> {
     /// Straight walls and optional quarter annuli about the centroid, including plastic moduli.
     /// [`Error::OutOfRange`] when a result is not finite or a positive result is too small.
+    ///
+    /// Precision (owner decision D45): a closed form. It computes in the caller's type `T`, not in f64; each f64 coefficient rounds once to `T`.
     fn section(&self) -> Result<Section<T>, Error> {
         let (b, h, t) = (self.width, self.height, self.thickness);
         if self.outer_radius > T::ZERO {
@@ -195,8 +204,32 @@ impl<T: Float> Shape<T> for HollowRectangle<T> {
             r(T::ZERO, t, t, inner_h),
             r(b - t, t, t, inner_h),
         ];
-        section_of_rects(&rects)
+        section_of_rects(&rects).map(symmetric)
     }
+}
+
+/// Sets `ixy` to exact zero for a shape with an axis of symmetry parallel to x or y, and
+/// recomputes the principal fields from it. The sum of the parts can leave a rounding residue
+/// (SVERIF F4, D4.11: about `1e-32` in `f64`); the true product of inertia is 0.
+pub(crate) fn symmetric<T: Float>(mut s: Section<T>) -> Section<T> {
+    s.ixy = T::ZERO;
+    let p = principal(Moments {
+        ixx: s.ixx,
+        iyy: s.iyy,
+        ixy: T::ZERO,
+    });
+    // With ixy = 0, i1 and i2 are ixx and iyy, so r1 and r2 are rx and ry.
+    let (r1, r2) = if p.i1 == s.ixx {
+        (s.rx, s.ry)
+    } else {
+        (s.ry, s.rx)
+    };
+    s.i1 = p.i1;
+    s.i2 = p.i2;
+    s.theta = p.theta;
+    s.r1 = r1;
+    s.r2 = r2;
+    s
 }
 
 /// A solid ellipse given by its full axes.
@@ -212,6 +245,8 @@ pub struct Ellipse<T> {
 
 impl<T: Float> Ellipse<T> {
     /// An ellipse with checked full axes.
+    ///
+    /// Precision (owner decision D45): it checks and stores the inputs in the caller's type `T`; it computes no property.
     ///
     /// # Usage
     ///
@@ -263,6 +298,8 @@ assert_eq!(shape.height(), 3.0);
 impl<T: Float> Shape<T> for Ellipse<T> {
     /// Area `pi a b`, `ixx = pi a b^3 / 4`, `iyy = pi a^3 b / 4`, `zpx = 4 a b^2 / 3`,
     /// `zpy = 4 a^2 b / 3`. [`Error::OutOfRange`] when a result is not finite or too small.
+    ///
+    /// Precision (owner decision D45): a closed form. It computes in the caller's type `T`, not in f64; each f64 coefficient rounds once to `T`.
     fn section(&self) -> Result<Section<T>, Error> {
         let (w, h) = (self.width, self.height);
         let four = T::from_f64(4.0);
@@ -306,6 +343,8 @@ pub struct HollowEllipse<T> {
 
 impl<T: Float> HollowEllipse<T> {
     /// A hollow ellipse with checked outer and inner full axes.
+    ///
+    /// Precision (owner decision D45): it checks and stores the inputs in the caller's type `T`; it computes no property.
     ///
     /// # Usage
     ///
@@ -380,6 +419,8 @@ assert_eq!(shape.inner_height(), 1.0);
 impl<T: Float> Shape<T> for HollowEllipse<T> {
     /// Factored forms of the type (no difference of fourth powers). [`Error::OutOfRange`]
     /// when a result is not finite or a positive result is too small.
+    ///
+    /// Precision (owner decision D45): a closed form. It computes in the caller's type `T`, not in f64; each f64 coefficient rounds once to `T`.
     fn section(&self) -> Result<Section<T>, Error> {
         let (w, h) = (self.width, self.height);
         let (wi, hi) = (self.inner_width, self.inner_height);

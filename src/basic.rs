@@ -21,6 +21,8 @@ pub struct Rectangle<T> {
 impl<T: Float> Rectangle<T> {
     /// A rectangle with checked dimensions.
     ///
+    /// Precision (owner decision D45): it checks and stores the inputs in the caller's type `T`; it computes no property.
+    ///
     /// # Usage
     ///
     /// Use for a solid rectangle aligned with x and y; use
@@ -56,6 +58,8 @@ impl<T: Float> Rectangle<T> {
 
     /// The width (along x).
     ///
+    /// Precision (owner decision D45): it returns the stored input in the caller's type `T`; it computes nothing.
+    ///
     /// # Usage
     ///
     /// Read the x extent in the input length unit. The result is finite and
@@ -77,6 +81,8 @@ impl<T: Float> Rectangle<T> {
     }
 
     /// The height (along y).
+    ///
+    /// Precision (owner decision D45): it returns the stored input in the caller's type `T`; it computes nothing.
     ///
     /// # Usage
     ///
@@ -102,6 +108,8 @@ impl<T: Float> Rectangle<T> {
 impl<T: Float> Shape<T> for Rectangle<T> {
     /// Area `b h`, `ixx = b h^3 / 12`, `iyy = h b^3 / 12`, `zpx = b h^2 / 4`,
     /// `zpy = h b^2 / 4`, centroid `(b/2, h/2)`.
+    ///
+    /// Precision (owner decision D45): a closed form. It computes in the caller's type `T`, not in f64; each f64 coefficient rounds once to `T`.
     fn section(&self) -> Result<Section<T>, Error> {
         let (b, h) = (self.width, self.height);
         let twelve = T::from_f64(12.0);
@@ -134,6 +142,8 @@ pub struct Circle<T> {
 impl<T: Float> Circle<T> {
     /// A circle with a checked diameter.
     ///
+    /// Precision (owner decision D45): it checks and stores the inputs in the caller's type `T`; it computes no property.
+    ///
     /// # Usage
     ///
     /// Use for a solid circular section; use [`HollowCircle::new`] for a pipe.
@@ -165,6 +175,8 @@ impl<T: Float> Circle<T> {
 
     /// The diameter.
     ///
+    /// Precision (owner decision D45): it returns the stored input in the caller's type `T`; it computes nothing.
+    ///
     /// # Usage
     ///
     /// Read the full circle diameter in the input length unit. The result is
@@ -189,6 +201,8 @@ impl<T: Float> Circle<T> {
 
 impl<T: Float> Shape<T> for Circle<T> {
     /// Area `pi d^2 / 4`, `ixx = iyy = pi d^4 / 64`, `zpx = zpy = d^3 / 6`.
+    ///
+    /// Precision (owner decision D45): a closed form. It computes in the caller's type `T`, not in f64; each f64 coefficient rounds once to `T`.
     fn section(&self) -> Result<Section<T>, Error> {
         let d = self.diameter;
         let d2 = d * d;
@@ -224,6 +238,8 @@ pub struct HollowCircle<T> {
 
 impl<T: Float> HollowCircle<T> {
     /// A pipe with checked dimensions.
+    ///
+    /// Precision (owner decision D45): it checks and stores the inputs in the caller's type `T`; it computes no property.
     ///
     /// # Usage
     ///
@@ -266,6 +282,8 @@ impl<T: Float> HollowCircle<T> {
 
     /// The outer diameter.
     ///
+    /// Precision (owner decision D45): it returns the stored input in the caller's type `T`; it computes nothing.
+    ///
     /// # Usage
     ///
     /// Read the full outer diameter in the input length unit. It is finite,
@@ -288,6 +306,8 @@ impl<T: Float> HollowCircle<T> {
     }
 
     /// The wall thickness.
+    ///
+    /// Precision (owner decision D45): it returns the stored input in the caller's type `T`; it computes nothing.
     ///
     /// # Usage
     ///
@@ -315,6 +335,8 @@ impl<T: Float> Shape<T> for HollowCircle<T> {
     /// The factored forms (no difference of fourth powers, design point S7): with the inner
     /// diameter `di = d - 2t`, area `pi t (d - t)`, `ixx = iyy = pi/16 t (d - t) (d^2 + di^2)`,
     /// `zpx = zpy = t (d^2 + d di + di^2) / 3`.
+    ///
+    /// Precision (owner decision D45): a closed form. It computes in the caller's type `T`, not in f64; each f64 coefficient rounds once to `T`.
     fn section(&self) -> Result<Section<T>, Error> {
         let (d, t) = (self.diameter, self.thickness);
         let di = d - (t + t);

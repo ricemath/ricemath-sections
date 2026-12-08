@@ -9,6 +9,8 @@ use crate::{Error, Float};
 
 /// Solid circle of diameter `d`: `J = pi d^4/32`, independent of frame.
 ///
+/// Precision (owner decision D45): a closed form. It computes in the caller's type `T`, not in f64; each f64 coefficient rounds once to `T`.
+///
 /// # Usage
 ///
 /// Use for a solid circular shaft; use [`torsion_hollow_circle`] for a tube.
@@ -41,6 +43,8 @@ pub fn torsion_circle<T: Float>(diameter: T) -> Result<T, Error> {
 
 /// Hollow circle: `J = pi/8 t (d-t) (d^2+di^2)`, `di = d-2t`, independent of frame.
 /// The factored form preserves precision for thin walls.
+///
+/// Precision (owner decision D45): a closed form. It computes in the caller's type `T`, not in f64; each f64 coefficient rounds once to `T`.
 ///
 /// # Usage
 ///
@@ -84,6 +88,8 @@ pub fn torsion_hollow_circle<T: Float>(diameter: T, thickness: T) -> Result<T, E
 /// Solid ellipse with full axes `width`, `height`, independent of frame.
 /// For semiaxes `a`, `b` and `t = a b`, `J = pi t (t^2/(a^2+b^2))`.
 ///
+/// Precision (owner decision D45): a closed form. It computes in the caller's type `T`, not in f64; each f64 coefficient rounds once to `T`.
+///
 /// # Usage
 ///
 /// Use for a solid elliptical shaft; use [`torsion_circle`] when both axes
@@ -121,6 +127,8 @@ pub fn torsion_ellipse<T: Float>(width: T, height: T) -> Result<T, Error> {
 
 /// Equilateral triangle: `J = sqrt(3) side^4/80`, independent of frame.
 ///
+/// Precision (owner decision D45): a closed form. It computes in the caller's type `T`, not in f64; each f64 coefficient rounds once to `T`.
+///
 /// # Usage
 ///
 /// Use for a solid equilateral triangle; [`crate::Triangle::new`] gives
@@ -156,6 +164,8 @@ pub fn torsion_equilateral_triangle<T: Float>(side: T) -> Result<T, Error> {
 /// `J = L S^3 [1/3 - (64/pi^5)(S/L)(lambda5-tail)]`, where
 /// `lambda5 = 31 zeta(5)/32` and `tail = sum 2/((exp(n pi L/S)+1)n^5)` for odd `n`.
 /// Terms stop at `2^-60 lambda5` (at most through `n = 4001`).
+///
+/// Precision (owner decision D45): a general algorithm. It computes in the caller's type `T`; no step computes in f64.
 ///
 /// # Usage
 ///
@@ -216,6 +226,8 @@ pub fn torsion_rectangle<T: Float>(width: T, height: T) -> Result<T, Error> {
 /// `enclosed_area` is bounded by the wall mid-line; segments are `[length, thickness]`.
 /// The result is independent of frame. This is a thin-wall formula.
 ///
+/// Precision (owner decision D45): a general algorithm. It computes in the caller's type `T`; no step computes in f64.
+///
 /// # Usage
 ///
 /// Use for a closed tube with thin walls; use [`torsion_thin_wall_open_approx`]
@@ -261,6 +273,8 @@ pub fn torsion_thin_wall_closed<T: Float>(
 
 /// Thin-wall approximation for an open section: `J = sum(length thickness^3)/3`.
 /// Segments are `[length, thickness]`; the result is independent of frame.
+///
+/// Precision (owner decision D45): a general algorithm. It computes in the caller's type `T`; no step computes in f64.
 ///
 /// # Usage
 ///

@@ -3,7 +3,26 @@
 Base: 33e1a5537424. Date: 2026-12-07. Fresh points: `tests/sverif/generated/fresh_points.tsv`, written by
 `python3 tools/sverif/fresh_points.py --date 2026-12-07` (route O of `tools/oracle/gen_fixtures.py`, mpmath
 1.3.0, 251 rows over 32 items, f64 and f32; 3 candidates dropped because they equal a fixture input or repeat
-after rounding). A second run gives the same bytes. Tests: `tests/sverif.rs` (9 run, 1 ignored).
+after rounding). A second run gives the same bytes. Tests: `tests/sverif.rs` (39 run, 2 ignored; the D3 and D4 rows were added by SVERIF-FIX-3).
+
+Recheck 1 (SVERIF-4-RECHECK-1, base c4ea6be4a489, date 2026-12-07): after the merge of SVERIF-FIX-1, FIX-2 and
+FIX-3. `cargo test --offline --test sverif` gives `41 passed; 0 failed; 1 ignored`; the one ignored test is
+`symmetric_shapes_have_exact_zero_ixy` (F4). The fresh points were not drawn again (the fix rows changed no
+formula of route O; the tsv replays unchanged). Rows changed by this recheck are marked "(recheck 1)".
+
+FIX-R2-2 (date 2026-12-08): fresh points drawn again with `python3 -I tools/sverif/fresh_points.py --date
+2026-12-08` (321 rows: the 251 earlier rows, 4 far-from-origin rows, 60 moment-set rows, 6 warping rows).
+`cargo test --offline --test sverif` gives `45 passed; 0 failed; 1 ignored`. Rows changed: "(FIX-R2-2)".
+
+Recheck 2 (SECTIONS-SVERIF-FIX-R2-3, base b42d6d91, date 2026-12-08): binding replays, per-item docs and test
+quality (D5.3-D5.6, D5.8, D5.12, D5.13, D6.2-D6.9, D7.3, D7.5-D7.7). Evidence is one run of
+`nice -n 10 tools/gate.sh` (exit 0, last line `GATE GREEN`), greps and a scoped `cargo mutants` (27.1.0). Rows
+changed are marked "(recheck 2)". D2.4 route X stays SKIPPED: no upstream module exists.
+
+Recheck R2 (SECTIONS-SVERIF-4-RECHECK-2, base 0d9f541a0cee, date 2026-12-08): after the merge of fix rows
+R2-1, R2-2, R2-3 and R2-4. `cargo test --offline --test sverif` gives `46 passed; 0 failed; 0 ignored`.
+`python3 -I tools/sverif/fresh_points.py --date 2026-12-08` (mpmath 1.3.0, numpy 2.3.5) writes the same tsv
+bytes and now also checks route X (D2.4). Rows changed: "(recheck R2)".
 
 ## Statements
 
@@ -19,64 +38,99 @@ statements form finding F3.
 | D1.5 | yes | `tests/sverif.rs` `section()` arm "composite": `Composite::new`, `add(.., dx, dy, angle, weight)?`, `section()` |
 | D1.6 | yes | `tests/sverif.rs` `torsion()` calls the seven functions |
 | D1.7 | yes | `src/lib.rs:105`; `principal` called in `principal_with_zero_product` |
-| D1.8 | SKIPPED | f32/f64 use: yes (fresh-point tests); the `compile_fail` impl of `Float` was not written |
+| D1.8 | yes | (FIX-R2-2) f32/f64 use: yes (fresh-point tests); sealed: `float_cannot_be_implemented_outside_the_crate` compiles scratch crates with rustc against the crate rlib: `impl Float for u8` fails (E0117), `impl Float for Local` fails (`Sealed` not satisfied), a control crate using `Float` compiles. A compile-fail test in `tests/sverif.rs`, not a rustdoc `compile_fail` (the row may not edit `src/`) |
 | D1.9 | yes | `grep -cE` of the 8 constants and 14 methods in `src/float.rs`: 44 lines (trait and two impls) |
 | D1.10 | yes | `tests/common` `fields()` reads the 24 fields; `zpx`/`zpy` used as `Option` in `plastic_presence_follows_s9` |
 | D1.11 | yes | `zpx`, `zpy`, `x_pna`, `y_pna` read in `replay_fresh` |
 | D1.12 | yes | `src/input.rs:12` `#[non_exhaustive]`, variants at 17, 24, 30, 34; `Display` at 40; `core::error::Error` at 55 |
 | D1.13 | yes | `grep -L 'status: implemented' spec/*.yaml` prints nothing; 30 files |
 | D1.14 | yes | `grep -rnE 'todo!\|unimplemented!\|panic!\|not implemented' src/ capi/src wasm/src python/pyo3/src`: only test code (`capi/src/lib.rs:1094`, `wasm/src/lib.rs:1024`); none in `src/` |
-| D1.15 | no | `src/batch.rs:99,200,251` `polygon_batch`, `rectangle_batch`, `batch_kernel` are public and no spec file names them (`ls spec`): F2 |
-| D1.16 | SKIPPED | PLAN.md "Adjustments" and CHANGELOG not read in this row |
-| D1.17 | SKIPPED | as D1.16 |
+| D1.15 | yes | (recheck 1) `spec/batch.md` (added by SVERIF-FIX-2) names `polygon_batch`, `rectangle_batch` and `batch_kernel` (`grep -c batch_kernel spec/batch.md` gives 4) with `status: implemented`: F2 part closed |
+| D1.16 | yes | (fix R2-4) CHANGELOG.md:6 names `ZShape::warping_constant` (`src/angle_z.rs:410`), `Channel::warping_constant` (`src/channel_tee.rs:196`) and `IShape::warping_constant` (`src/i_shape.rs:90`) under Unreleased as added after 0.1 (thin-wall midline model); PLAN.md:45-46 and :54 keep 0.1 without a warping constant. Batch is named (CHANGELOG.md:5); no fillet, rounded corner or annular sector in `src/`. Finding F5 closed |
+| D1.17 | yes | (recheck 1) PLAN.md:41-46 "Adjustments": no tapered flange and no HSS rounded corner (sharp corners only, later work); no FEM, no warping constant, no shear area (no FEM in 0.1); sectionproperties source not read |
 | D1.18 | yes | the `pub use` lines of `src/lib.rs` name geometry items only |
 | D1.19 | yes | `src/lib.rs:52-54`: `forbid(unsafe_code)` without `simd`, `deny` with it, `no_std` without `std`; `cargo tree` not run |
 | D1.20 | yes | `Vec` only in `src/simd/x86_64.rs:219` and `src/simd/aarch64.rs:202` modules under `#[cfg(all(test, feature = "std"))]` |
 | D2.1 | yes | `fresh_points_f64_agree_with_route_o`, `fresh_points_f32_agree_with_route_o`: 19 constructors at new points, `k eps scale` of `tests/common` |
 | D2.2 | yes | same tests, every derived field with the fixture-header checks |
 | D2.3 | yes | `plastic_presence_follows_s9` (presence); `zpx`/`zpy` values compared at fresh points |
-| D2.4 | SKIPPED | route O at new polygons: yes (fresh points); route X (numpy) not run |
+| D2.4 | yes | (recheck R2) route O at new polygons: yes (fresh points; `polygon_invariants` checks the reversed order). Route X: `python3 -I tools/sverif/fresh_points.py --date 2026-12-08` computes the numpy float64 polygon sums (area, cx, cy, ixx, iyy, ixy, about the first vertex) of each f64 polygon row in both orders and stops unless each field equals route O to 1e-9 relative (ixy relative to polar); it prints `route X (numpy float64 polygon sums) equals route O to 1e-9 relative at 6 f64 polygon rows (max 2.2e-15)` (squares, a rotated square, a concave L, two far-from-origin rows) and the tsv bytes do not change. numpy 2.3.5 |
 | D2.5 | yes | fresh points of `polygon_plastic`, both types |
 | D2.6 | yes | fresh points of `composite` (scaled fixture compositions) |
-| D2.7 | SKIPPED | route O for the seven functions: yes (fresh points); route S (`mpmath.nsum`) not run |
+| D2.7 | yes | (FIX-R2-2) route O for the seven functions: yes (fresh points); route S: `python3 -I tools/sverif/fresh_points.py --date 2026-12-08` evaluates `s_torsion_rectangle` (`mpmath.nsum` of the series) at each torsion_rectangle row and stops unless it equals route O to the 17 tsv digits; it prints `route S (mpmath.nsum) equals route O to 17 digits at 8 torsion_rectangle rows` |
 | D2.8 | yes | fresh sector rows at half angles 1e-3, 1e-2, 0.3 |
 | D2.9 | yes | fresh segment rows at 0.05, 0.3, 1.0, pi/2, pi - 0.3, f32 and f64 |
 | D2.10 | yes | fresh row `hollow_circle` (1, 1e-4) |
-| D2.11 | SKIPPED | no far-from-origin point drawn |
-| D2.12 | SKIPPED | no random moment sets drawn for shift/rotate/principal |
+| D2.11 | yes | (FIX-R2-2) 2 polygon and 2 composite f64 rows moved by 1e6 times their size (`far` in the generator); `fresh_points_f64_agree_with_route_o` checks them with the fixture checks; `far_from_origin_points_are_present` checks they exist. f32 not drawn (1e6 leaves no f32 digits: the generator's k exceeds the fixture limit) |
+| D2.12 | yes | (FIX-R2-2) `random_moment_sets_agree_with_s6`: 20 random moment sets (seed 20261208) each for `shift`, `rotate`, `principal` against the S6 formulas in mpmath, k = 32; shift ixx, iyy relative, ixy k eps polar; rotate k eps polar; principal i1 relative, i2 k eps i1, theta the fixture check |
 | D2.13 | yes | the f32 fresh points use the f32 fixture checks |
-| D2.14 | SKIPPED | beyond-0.1 methods not drawn |
-| D3.1 to D3.5 | SKIPPED | no error loop over the 19 constructors written in this row |
+| D2.14 | yes | (FIX-R2-2) `warping_and_shear_centre_agree_with_spec_formulas`: Channel `shear_centre_x`, `warping_constant` and IShape `shear_centre_y`, `warping_constant` at 3 new points each against the spec `formulas`. (FIX-R3-2) `spec_formula_points_agree_with_route_o`: `CircularSector::annular`, `HollowRectangle::rounded`, `IShape::symmetric_filleted` (area, cx, cy, ixx, iyy, ixy) and the `ZShape` and `Angle` `shear_centre` at 3 new points each (`spec_rows` of `tools/sverif/fresh_points.py`, route O from the spec `formulas` in mpmath), within 32 eps of the field scale: all pass, no wrong value found |
+| D3.1 | yes | `every_constructor_rejects_bad_lengths`: 19 constructors, every length at 0, -1, NaN, +inf, -inf, f32 and f64, `InvalidInput` with the input name |
+| D3.2 | yes | `every_constructor_answers_subnormal_and_max`: finite fields, `OutOfRange` or a relation error (I2, I3), f32 and f64 |
+| D3.3 | yes | `inner_not_less_than_outer_is_invalid`: HollowEllipse inner_width, inner_height; Angle thickness; Channel web_thickness |
+| D3.4 | yes | `wall_of_half_the_depth_is_invalid`: `2t = d` and `2t = d(1+eps)`; HollowCircle, HollowRectangle, IShape::symmetric, Channel, ZShape |
+| D3.5 | yes | `first_bad_input_names_the_error`: each pair of adjacent lengths of the 19 constructors |
 | D3.6 | yes | `half_angle_pi_gives_the_full_circle` |
 | D3.7 | yes | fresh segment rows at pi/2 - ulp, pi/2, pi/2 + ulp |
-| D3.8 | no | sides 0, 1, 2, 3: yes (`regular_polygon_side_counts`); `u32::MAX` gives no answer in 5 s: F1 |
-| D3.9 to D3.12 | SKIPPED | not written in this row |
+| D3.8 | yes | (recheck 1) sides 0, 1, 2, 3: `regular_polygon_side_counts`; `u32::MAX`: `regular_polygon_max_sides_answers_in_5_s` is no longer ignored and passes (SVERIF-FIX-1, `src/straight.rs` closed-form box above 4096 sides): F1 closed |
+| D3.9 | yes | `triangle_apex_offset_range` |
+| D3.10 | yes | `polygon_input_errors` (`polygon` and `polygon_plastic`) |
+| D3.11 | yes | `composite_input_errors` (accumulator compared before and after) |
+| D3.12 | yes | `composite_hole_outside_the_solid` |
 | D3.13 | yes | `f32_range_is_an_error` |
-| D3.14 | SKIPPED | not written in this row |
+| D3.14 | yes | `torsion_input_errors`: 7 functions, every input at 0, -1, NaN, +inf, -inf; f32 results above MAX and below MIN_POSITIVE are `OutOfRange` |
 | D3.15 | yes | `thin_wall_empty_slice_is_an_error` |
-| D3.16 | SKIPPED | not written in this row |
+| D3.16 | yes | `torsion_rectangle_ends_at_any_aspect` (5 s limit) |
 | D3.17 | yes | `principal_with_zero_product` (bit compare, 3 cases); the 1000-set theta range not run |
 | D3.18 | yes | InvalidInput and OutOfRange in `tests/sverif.rs`; TooFewVertices and ZeroArea through the error rows of the fresh points (`error` column) |
-| D3.19 | SKIPPED | no `catch_unwind` loop written |
-| D4.1 to D4.7 | SKIPPED | properties not written in this row |
-| D4.8 | yes | only the IShape part: `symmetric_i_equals_general_i` (exact); the other three equalities SKIPPED |
-| D4.9 to D4.18 | SKIPPED | properties not written in this row |
+| D3.19 | yes | `special_values_never_panic`: constructors, polygon, polygon_plastic, torsion, shift, rotate, principal, Composite, warping constants and shear centres at NaN, +-inf, subnormal, MAX, -0.0, f32 and f64 (RegularPolygon sides = `u32::MAX`: answers, F1 closed in recheck 1) |
+| D4.1 | yes | `scale_by_two_for_every_item` (19 constructors, 7 torsion functions) |
+| D4.2 | yes | `internal_relations_of_every_section` (box sizes for the shapes with a simple box) |
+| D4.3 | yes | `plastic_modulus_at_least_elastic` |
+| D4.4 | yes | `rotation_invariants` |
+| D4.5 | yes | `parallel_axis_law` |
+| D4.6 | yes | `circle_relations` |
+| D4.7 | yes | `hollow_is_outer_minus_inner` |
+| D4.8 | yes | `symmetric_i_equals_general_i` (exact); `degenerate_equalities` (Trapezoid, RegularPolygon(4), CircularSector(pi/2)) |
+| D4.9 | yes | `complement_segments_and_semicircles` |
+| D4.10 | yes | `monotonic_and_bounded` |
+| D4.11 | yes | `symmetry_relations` (torsion symmetry, RegularPolygon ixx = iyy): yes; exact ixy = 0: (recheck R2) `symmetric_shapes_have_exact_zero_ixy` has no `#[ignore]` (fix R2-1) and passes, f32 and f64: F4 closed |
+| D4.12 | yes | `triangle_mirror` |
+| D4.13 | yes | `polygon_invariants` |
+| D4.14 | yes | `composite_properties` |
+| D4.15 | yes | `thin_wall_properties` |
+| D4.16 | yes | `channel_and_tee_are_rectangle_sums` |
+| D4.17 | yes | `box_corner_at_origin` |
+| D4.18 | yes | `warping_constants_scale_by_64` (IShape, Channel, ZShape; Angle has no warping constant) |
 | D5.1 | yes | `grep -o 'rm_sections_[a-z0-9_]*(' capi/include/ricemath_sections.h \| sort -u \| wc -l` gives 68 |
 | D5.2 | yes | the C tests name all four variants (name scan of `capi/tests`) |
-| D5.3 to D5.6 | SKIPPED | C, Node replays not run here |
+| D5.3 | yes | (recheck 2) `nice -n 10 tools/gate.sh` (base b42d6d91), step "cargo test": `capi/tests/replay.rs` `sections_replay_f64`, `sections_replay_f32`, `torsion_and_plastic_replay` ok, `test result: ok. 3 passed; 0 failed`; step "C library: C99 smoke test": `target/capi/smoke` prints `1592 checks`, exit 0 |
+| D5.4 | yes | (recheck 2) same gate run, step "WebAssembly ...": `node wasm/tests/check-types.mjs target/wasm/ricemath_sections_wasm.wasm` prints `types check: 3 exports, 10 declarations, 71 members match`; wasm crate test `each_function_matches_the_core_bits` ok |
+| D5.5 | yes | (recheck 2) same step: `tsc -p tools/lint/tsconfig.lint.json` passes in "JavaScript lint v1"; `node wasm/tests/replay.mjs` reports `17 wrapper checks` (status names); wasm tests `bad_calls_return_100_and_an_empty_result`, `core_errors_fill_the_record_and_clear_the_result` ok |
+| D5.6 | yes | (recheck 2) `node wasm/tests/replay.mjs target/wasm/ricemath_sections_wasm.wasm < target/wasm/fixture_results.tsv` prints `wasm replay: 1338 fixture rows with equal bits (f64 669, f32 669), 17 wrapper checks`, exit 0 |
 | D5.7 | yes | name scan of `go/*_test.go`: all 32 functions and four errors appear |
-| D5.8 | SKIPPED | Go not run |
-| D5.9 | no | `go/cgo/sectionscgo_test.go` names all 32 functions but no ZeroArea or OutOfRange error (`go/cgo/convert.go:39,41` map them untested): F2 |
+| D5.8 | yes | (recheck 2) gate step "Go: tests with the race detector": `(cd go && CGO_ENABLED=1 go test -race -count=1 ./...)` prints `ok github.com/ricemath/ricemath-sections-rust/go 1.377s` and `ok .../go/cgo 1.217s`; Go pure has an f32 form (`NewRectangle[float32]`, `docs/go.md:30`); `docs/go.md:79` names the six replayed files, f64 and f32 |
+| D5.9 | yes | (recheck 1) `go/cgo/sectionscgo_test.go:270` `TestZeroAreaAndOutOfRange` checks `errors.Is` for `ErrZeroArea` (lines 272-279) and `ErrOutOfRange` (lines 281-284) (SVERIF-FIX-2): F2 part closed |
 | D5.10 | yes | name scan of `python/tests`: 32 functions, four errors |
-| D5.11 | no | `python/pyo3/src/lib.rs:175-192` exposes the shapes; `python/pyo3/tests` names no i_shape, i_shape_symmetric, channel, tee, angle_equal, z_shape: F2 |
-| D5.12, D5.13 | SKIPPED | bindings not run |
+| D5.11 | yes | (recheck 1) `python/pyo3/tests/test_open_shapes.py:11` names i_shape, i_shape_symmetric, channel, tee, angle_equal, z_shape; `test_shape_matches_fixture` (line 82) compares each with the fixture (SVERIF-FIX-2): F2 part closed |
+| D5.12 | yes | (recheck 2) gate step "Python: package tests under pytest": `30 passed in 1.39s` (`python/tests/test_package.py:21` checks `__init__.pyi` names); step "Python: wheel build ... and replay": `2 passed` (`test_replay.py`) and `355 passed, 2 warnings` (pyo3 tests, `test_basic_shapes.py` checks the stub `_native_pyo3.pyi`); C, wasm and Go replays as D5.3, D5.6, D5.8. The gate ends `GATE GREEN`, exit 0 |
+| D5.13 | yes | (fix R3-1) `grep -li warping docs/c-api.md docs/python.md docs/go.md docs/wasm.md` prints all four files: each has one line "Not in the binding" that names `ZShape::warping_constant`, `Channel::warping_constant` and `IShape::warping_constant` (`docs/c-api.md:91`, `docs/python.md:139`, `docs/go.md:62`, `docs/wasm.md:112`). No binding function is added. Finding F8 closed |
 | D6.1 | yes | `python3 -I tools/lint/check_fn_docs.py` prints nothing and exits 0; the gate runs `tests/fn_docs.rs` |
-| D6.2 to D6.9 | SKIPPED | per-item doc read not done in this row |
-| D7.1 | SKIPPED | `tools/check_fixtures.py` runs in the gate only |
+| D6.2 | yes | (recheck 2) `grep -ciE unit src/*.rs`: every module with a public shape or function states the unit (e.g. `src/lib.rs` 5, `src/basic.rs` 8, `src/torsion.rs` 12, `src/section.rs` 7); `src/float.rs`, `src/input.rs` and `src/rects.rs` have no length item (0 is correct) |
+| D6.3 | yes | (recheck 2) `grep -c '# Errors'` gives 1 or more in each module with a public constructor or function (`src/torsion.rs` 7 for 7 functions, `src/basic.rs` 3, `src/polygon.rs` 1); the gate step "public functions have Usage, Examples, See also and Result Errors rustdoc sections" passes |
+| D6.4 | yes | (recheck 2) `grep -n locator spec/*.yaml`: 30 lines, all `locator: "missing"` (none written without a read); `grep -lE 'read: ?(direct\|via\|none)' src/*.rs` gives 12 files (e.g. `src/basic.rs:6` `read: none`) |
+| D6.5 | yes | (fix R3-1) `grep -rniE 'round(s\|ed)? once\|in f64 and\|caller.?s (float )?type' src/*.rs` prints 99 lines: each `pub fn`, each `Shape::section` impl and the `Float` and `Shape` docs have a line "Precision (owner decision D45)" that says closed form or general algorithm. The code computes every result in the caller's type `T` (no closed form computes in f64), so each doc says so and says that each f64 coefficient rounds once to `T`. Finding F6 closed |
+| D6.6 | yes | (fix R3-1) `grep -c '# Examples'` gives `src/float.rs` 1, `src/input.rs` 1, `src/section.rs` 3: `Float`, `Error`, `Section`, `Plastic` and `Shape` each have one example of their own; `cargo test --doc --offline` gives `111 passed; 0 failed`. Finding F6 closed |
+| D6.7 | yes | (recheck 2) `README.md:30-31` and `src/lib.rs:37-38` "geometry only ... not a design"; `README.md:126` and PLAN.md:75 (S11) call `torsion_thin_wall_open_approx` an approximation and `torsion_thin_wall_closed` the Bredt thin-wall formula |
+| D6.8 | yes | (recheck 2) `src/section.rs:64-71` (`zx_*`, `zy_*`: "elastic section modulus") and `src/section.rs:72-76` (`zpx`, `zpy`: "plastic section modulus ... equal-area axis") |
+| D6.9 | yes | (recheck R2) the statement asks that the outdated PLAN.md statements be listed as doc findings only, and they are: PLAN.md:43-46 and :54-55 (no fillet, rounded corner or warping constant in 0.1) against `pub fn warping_constant` at `src/i_shape.rs:90`, `src/channel_tee.rs:196`, `src/angle_z.rs:410` and the tests `tests/i_fillet.rs`, `tests/rounded_tube.rs`, `tests/annular_sector.rs`; CHANGELOG.md:6 names the warping constant as added after 0.1 (F5 closed). PLAN.md is not changed |
+| D7.1 | yes | (recheck 1) `python3 -I tools/check_fixtures.py` prints `check_fixtures: 8 files match tests/fixtures/MANIFEST`, exit 0; each header line 1 names `tools/oracle/gen_fixtures.py 1.0`, python, mpmath, numpy, date and `precision 60 digits` |
 | D7.2 | yes | the fresh-point script imports only `tools/oracle` and mpmath; no crate call |
-| D7.3 | SKIPPED | test tolerances not scanned |
-| D7.4 | yes | `grep -rn '#\[ignore\]\|t.Skip\|pytest.mark.skip' tests go python` prints nothing; the one `#[ignore]` of `tests/sverif.rs` has a reason |
-| D7.5 to D7.7 | SKIPPED | not checked; `cargo mutants` not run |
+| D7.3 | yes | (FIX-R3-2) `grep -nE '1e-(3\|4\|5\|6\|9\|10\|12)' tests/doc_examples.rs tests/sverif.rs`: every hit is an input value with a comment that says so, or a tolerance with a comment that gives its reason. `tests/doc_examples.rs:8-11` now use 8 eps and 16 eps of the field scale. The `*_block_1` tests keep the 1e-12 of their docs/guide block (`guide_rust_blocks_match_their_executable_tests` requires an identical copy, and docs/guide is not a file of this row), with a reason comment, and `guide_block_bounds_in_eps` checks the same values within 4, 8 and 16 eps. The `RegularPolygon` closed-box limits of `regular_polygon_closed_box_continues_the_loop` are now the polygon-to-circle model error (1 - cos(pi/n) for a box side, pi x^2/6 with x = 2 pi/n for the area) plus 64 eps, and its 1e-15 checks are 8 eps of the scale. `tests/properties.rs:361` (1e-4) has a reason. Finding F7 closed |
+| D7.4 | yes | `grep -rn '#\[ignore\]\|t.Skip\|pytest.mark.skip' tests go python` prints nothing; (recheck R2) `tests/sverif.rs` has no `#[ignore]` left |
+| D7.5 | yes | (recheck 2) the 33 distinct (spec, `test:` path) pairs of the 30 `spec/*.yaml` files: every path exists and names the item (snake name, or the type name: `CircularSector` 8 times in `tests/annular_sector.rs`, `HollowRectangle` 4 times in `tests/rounded_tube.rs`) |
+| D7.6 | yes | (recheck 2) `head -1 tests/data/*.tsv`: the six files (annular_sector, channel_warping, i_fillet, i_warping, rounded_tube, z_warping) each name `tools/oracle/gen_<name>.py`, and the six generators exist |
+| D7.7 | yes | (recheck 2) scoped run, not the whole crate: `cargo mutants --list` gives 2786 mutants (too long for one row); `cargo mutants --file src/polygon.rs --timeout 120 -- --test polygon` gives `141 mutants tested in 7m: 5 missed, 118 caught, 18 unviable`. The 5 missed are equivalent: `src/polygon.rs:80,83,86,89` `<`/`>` to `<=`/`>=` in the min/max box update (equal value, same result) and `:102` `a < 0` to `a <= 0` (`a == 0` returned at `:99`). The other modules stay for a follow-up row (F3) |
 | D7.8 | yes | `tools/gate.sh` ends with `GATE GREEN` at the head of this row |
 
 Other checks. Stubs: `grep -rnE 'todo!|unimplemented!|panic!' src/` prints nothing. Unsafe under `src/simd/`:
@@ -88,26 +142,74 @@ and two oracle tools; no upstream module to call (`upstream none` in the tsv hea
 
 ## Findings
 
-- F1 (D3.8, grade C). Input `RegularPolygon::new(u32::MAX, 1.0_f64)` then `.section()`. Expected: an answer
-  (finite values or an error) with no hang; source: PLAN.md I4 as quoted in dod.md D3.8. Actual: no answer in
-  5 s, because `src/straight.rs:328` loops `for k in 0..self.sides` (about 4.3e9 iterations). Test:
-  `regular_polygon_max_sides_answers_in_5_s` (ignored).
-- F2 (D1.15, D5.9, D5.11, grade B). The batch functions have no spec file; the cgo tests reach no
-  ZeroArea or OutOfRange; the pyo3 tests name six shapes nowhere. Proof: the commands in the table rows.
-- F3 (grade B). The SKIPPED statements of the table: D1.8, D1.16, D1.17, D2.4 (route X), D2.7 (route S),
-  D2.11, D2.12, D2.14, D3.1-D3.5, D3.9-D3.12, D3.14, D3.16, D3.19, D4.1-D4.7, D4.8 (three parts),
-  D4.9-D4.18, D5.3-D5.6, D5.8, D5.12, D5.13, D6.2-D6.9, D7.1, D7.3, D7.5-D7.7. Reason: no upstream module
-  (route X); the time limit of this row for the rest.
+- F1 (D3.8, grade C): closed in recheck 1. Input `RegularPolygon::new(u32::MAX, 1.0_f64)` then `.section()`.
+  Expected: an answer with no hang (PLAN.md I4 as quoted in dod.md D3.8). Evidence: SVERIF-FIX-1 uses the
+  closed-form box above 4096 sides (`src/straight.rs`, `closed_box`); the test
+  `regular_polygon_max_sides_answers_in_5_s` has no `#[ignore]` and passes in `cargo test --offline --test sverif`.
+- F2 (D1.15, D5.9, D5.11, grade B): closed in recheck 1. Evidence: `spec/batch.md` names the three batch
+  functions; `go/cgo/sectionscgo_test.go:270` `TestZeroAreaAndOutOfRange`; `python/pyo3/tests/test_open_shapes.py`
+  calls the six shapes and compares them with the fixture. The gate runs the Go and pyo3 tests.
+- F3 (grade B): open (smaller). The SKIPPED statements of the table: D1.8, D2.4 (route X), D2.7 (route S),
+  D2.11, D2.12, D2.14, D5.3-D5.6, D5.8, D5.12, D5.13, D6.2-D6.9, D7.3, D7.5-D7.7. SVERIF-FIX-3 closed
+  the D3 and D4 parts. Recheck 1: mpmath 1.3.0 imports with `python3 -I`. D1.16 (no in recheck 1, F5; yes after fix R2-4), D1.17 and D7.1 (now yes) were
+  checked again by reading and by command; the rest was not: route X has no upstream module (`upstream none`); the other statements need new tests
+  (compile_fail, far-from-origin and random moment sets, binding replays, per-item doc reads, tolerance scan,
+  `cargo mutants`), which this row may not write beyond `tests/sverif.rs` in its time limit. They go to the
+  follow-up rows. Recheck 2: D5.3-D5.6, D5.8, D5.12, D6.2-D6.4, D6.7, D6.8, D7.5 and D7.6 are now yes;
+  D5.13, D6.5, D6.6, D6.9 and D7.3 are now no (F5-F8); D7.7 is yes for `src/polygon.rs` only, the other
+  modules of `cargo mutants` stay open. Still SKIPPED: D1.8, D2.4, D2.7, D2.11, D2.12, D2.14.
+  Recheck R2: D1.8, D2.4 (route X), D2.7, D2.11, D2.12 are yes (see the table). Still open: D2.14 (annular
+  sector, rounded box, filleted I, Z/Angle shear centre) and D7.7 (`src/polygon.rs` only). Nothing is SKIPPED.
+- F4 (D4.11, grade C): closed in recheck R2. Input `HollowRectangle::new(2.0, 3.0, 0.2)`, `IShape::new(0.3,
+  0.2, 0.02, 0.15, 0.015, 0.01)`, `IShape::symmetric(0.3, 0.2, 0.02, 0.01)`, f32 and f64. Expected: ixy = 0
+  exactly. Evidence: fix R2-1 removed the `#[ignore]` of `symmetric_shapes_have_exact_zero_ixy`; it passes in
+  `cargo test --offline --test sverif` (`46 passed; 0 failed; 0 ignored`). Recheck 1 had ixy = -6.2e-32,
+  -2.3e-36, -1.5e-36 (output below).
+- F5 (D1.16, grade B): closed in fix R2-4, found in recheck 1. Evidence: CHANGELOG.md:6 names the three
+  functions under Unreleased as added after 0.1 (the thin-wall midline model); `src/` is not changed.
+  Original finding: `warping_constant` is public on `ZShape`
+  (`src/angle_z.rs:410`), the channel (`src/channel_tee.rs:196`) and `IShape` (`src/i_shape.rs:90`), but
+  PLAN.md:45-46 and :54 say 0.1 has no warping constant, and CHANGELOG.md does not name it. The code is not
+  changed in this row.
 
-Ignored-test run (`cargo test --offline --test sverif -- --ignored`):
+- F6 (D6.5, D6.6, grade C): closed in fix R3-1 (evidence in rows D6.5 and D6.6), found in recheck 2. Doc finding: no item doc states the f32 rule of D45
+  (grep of `src/*.rs` for "round once", "in f64 and", "caller type" prints nothing); `Float`, `Error`,
+  `Section`, `Plastic` and `Shape` have no `# Examples` section of their own. Expected: dod.md D6.5, D6.6.
+- F7 (D7.3, grade C): closed by FIX-R3-2 (see the D7.3 row). Found in recheck 2. Ad-hoc absolute test tolerances not from a fixture header or
+  the route P eps factors 4, 8, 16, 64: `tests/doc_examples.rs:8-11` and `:76-143` (1e-12, 1e-9),
+  `tests/sverif.rs:280` (1e-6) and `:284` (1e-5). Expected: dod.md D7.3.
+- F8 (D5.13, grade C): closed in fix R3-1 (evidence in row D5.13), found in recheck 2. `warping_constant` is public in Rust (F5 places) but no binding
+  (C header, wasm d.ts, Go, Python ctypes, pyo3) has it, and `docs/c-api.md`, `docs/python.md`, `docs/go.md`,
+  `docs/wasm.md` do not list the gap. Expected: dod.md D5.13.
+
+Ignored-test run of recheck 1 (`cargo test --offline --test sverif -- --ignored`):
 
 ```
----- regular_polygon_max_sides_answers_in_5_s stdout ----
-thread 'regular_polygon_max_sides_answers_in_5_s' panicked at tests/sverif.rs:222:5:
-Err(Timeout)
-test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 9 filtered out; finished in 5.00s
+---- symmetric_shapes_have_exact_zero_ixy stdout ----
+hollow_rectangle: ixy -6.162975822039155e-32 is not exactly 0
+i_shape: ixy -2.256949153578792e-36 is not exactly 0
+i_shape_symmetric: ixy -1.504632769052528e-36 is not exactly 0
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 41 filtered out; finished in 0.00s
 ```
 
-Missing tools: `cargo public-api` (not installed); upstream source for route X (none exists).
+Missing tools: `cargo public-api` (not installed). Recheck 1 grade: C 2026-12-07 c4ea6be4a489. Open after
+recheck R2: F3 (B), F6 (C), F7 (C), F8 (C); follow-up rows in docs/sverif/followups.md.
 
-SVERIF: C 2026-12-07 33e1a5537424
+Recheck at base c675ebee94e4 (all four R2 fix rows merged): `cargo test --offline --test sverif` gives
+`46 passed; 0 failed; 0 ignored`; the F6 grep of `src/*.rs` still prints nothing and `grep -li warping`
+of the four binding documents still prints nothing, so F6, F7 and F8 stay open at grade C.
+
+Fix R3-1 (SECTIONS-SVERIF-FIX-R3-1-F32-RULE-EXAMPLES-BINDING-GAP, base 53238220): rustdoc lines and the four
+binding documents only (only `///` and `//!` lines change in `src/`; `capi/`, `wasm/`, `go/`, `python/` are
+not changed). D5.13, D6.5 and D6.6 are yes; F6 and F8 are closed. Open: F3 (B), F7 (C). Note for the owner:
+D45 says closed forms compute in f64 and round once, but the code computes them in the caller's type `T`;
+the docs state what the code does.
+
+SVERIF: C 2026-12-08 c675ebee94e4
+
+Fix R3-2 (tests only, no change to `src/`): D7.3 yes, F7 closed; D2.14 yes
+(`spec_formula_points_agree_with_route_o` and `warping_and_shear_centre_agree_with_spec_formulas`).
+`python3 -I tools/sverif/fresh_points.py --date 2026-12-08` writes 15 new rows (`spec_rows`: 3 each for
+annular sector, rounded hollow rectangle, filleted I, ZShape and Angle shear centre); two runs give the
+same bytes. `cargo test --offline --test doc_examples --test sverif`: 11 and 47 passed. Ignored tests it
+turns on: none.

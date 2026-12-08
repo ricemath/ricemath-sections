@@ -24,6 +24,8 @@ use crate::section::Plastic;
 /// area and `(yb-ya)*(2*xa*ua+xa*ub+xb*ua+2*xb*ub)/6` to the first moment. `x_pna` and
 /// `zpy` are the same with x and y exchanged.
 ///
+/// Precision (owner decision D45): a general algorithm. It computes in the caller's type `T`; no step computes in f64.
+///
 /// # Usage
 ///
 /// Use for plastic moduli (length cubed) and equal-area axis coordinates

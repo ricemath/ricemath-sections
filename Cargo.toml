@@ -1,6 +1,6 @@
 [package]
 name = "ricemath-sections"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2024"
 rust-version = "1.85"
 description = "Cross section properties: area, centroid, moment of inertia, principal axes, section modulus, plastic modulus and torsion constant of shapes, polygons and composite sections; no_std."
@@ -17,9 +17,6 @@ include = [
     "!/tests/benchmarks_doc.rs", "!/tests/doc_examples.rs", "!/tests/fn_docs.rs",
     "!/tests/validation_pages.rs",
 ]
-# Guard: refuses `cargo publish`. The owner removes it for the first publish of the name.
-publish = false
-
 [features]
 default = ["std"]
 std = []

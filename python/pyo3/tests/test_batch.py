@@ -6,7 +6,7 @@ import math
 import random
 
 import pytest
-from pyrmsections import _native_pyo3 as py
+from pyrmathsections import _native_pyo3 as py
 
 NAN_LANE = 5
 DEGENERATE_LANE = 7

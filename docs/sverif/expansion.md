@@ -37,7 +37,7 @@ PLAN.md lists these items as not in 0.1. Some of them are now in the code (a spe
 
 Size is in rows of size m. A Rust function with its spec, oracle and fixtures is 1 to 2 rows. A done-bar
 binding adds the C (`capi/`), wasm (`wasm/`), Go pure (`go/`), Go cgo (`go/cgo/`), Python ctypes
-(`python/pyrmsections/`) and pyo3 (`python/pyo3/`) work: about 2 rows more for each candidate (written as "+2 b").
+(`python/pyrmathsections/`) and pyo3 (`python/pyo3/`) work: about 2 rows more for each candidate (written as "+2 b").
 Oracle routes are as in `spec/`: O (mpmath closed form at 60 digits), X (numpy polygon sums, coarse), P
 (properties with the crate's own functions). A route S (second mpmath calculation) is still required by
 `AGENTS.md` 5.4 for each new item; it is named where it needs new work.

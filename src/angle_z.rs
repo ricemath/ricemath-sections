@@ -22,6 +22,8 @@ pub struct Angle<T> {
 impl<T: Float> Angle<T> {
     /// Creates an angle with checked leg lengths and uniform thickness.
     ///
+    /// Precision (owner decision D45): it checks and stores the inputs in the caller's type `T`; it computes no property.
+    ///
     /// # Usage
     ///
     /// Use for an L section with possibly unequal legs; use [`Self::equal`] for equal legs.
@@ -63,6 +65,8 @@ impl<T: Float> Angle<T> {
 
     /// Creates an angle with equal legs in the same frame as [`Self::new`].
     ///
+    /// Precision (owner decision D45): it checks and stores the inputs in the caller's type `T`; it computes no property.
+    ///
     /// # Usage
     ///
     /// Use for equal horizontal and vertical legs; use [`Self::new`] for unequal legs.
@@ -100,6 +104,8 @@ impl<T: Float> Angle<T> {
 
     /// The horizontal leg length.
     ///
+    /// Precision (owner decision D45): it returns the stored input in the caller's type `T`; it computes nothing.
+    ///
     /// # Usage
     ///
     /// Read the full x extent, including the corner, in the input length unit.
@@ -121,6 +127,8 @@ impl<T: Float> Angle<T> {
         self.leg_x
     }
     /// The vertical leg length.
+    ///
+    /// Precision (owner decision D45): it returns the stored input in the caller's type `T`; it computes nothing.
     ///
     /// # Usage
     ///
@@ -144,6 +152,8 @@ impl<T: Float> Angle<T> {
     }
     /// The uniform thickness of both legs.
     ///
+    /// Precision (owner decision D45): it returns the stored input in the caller's type `T`; it computes nothing.
+    ///
     /// # Usage
     ///
     /// Read the leg thickness in the input length unit. It is finite, positive,
@@ -166,6 +176,8 @@ impl<T: Float> Angle<T> {
     }
 
     /// Returns the thin-wall shear centre at the meeting point of the leg midlines.
+    ///
+    /// Precision (owner decision D45): a closed form. It computes in the caller's type `T`, not in f64; each f64 coefficient rounds once to `T`.
     ///
     /// # Usage
     ///
@@ -191,6 +203,8 @@ impl<T: Float> Angle<T> {
 impl<T: Float> Shape<T> for Angle<T> {
     /// Sums the horizontal leg and the remaining vertical leg, including both
     /// plastic moduli. Returns [`Error::OutOfRange`] if a result is out of range.
+    ///
+    /// Precision (owner decision D45): a closed form. It computes in the caller's type `T`, not in f64; each f64 coefficient rounds once to `T`.
     fn section(&self) -> Result<Section<T>, Error> {
         let (bx, by, t) = (self.leg_x, self.leg_y, self.thickness);
         let rects = [
@@ -225,6 +239,8 @@ pub struct ZShape<T> {
 
 impl<T: Float> ZShape<T> {
     /// Creates a Z section with equal flanges and checked dimensions.
+    ///
+    /// Precision (owner decision D45): it checks and stores the inputs in the caller's type `T`; it computes no property.
     ///
     /// # Usage
     ///
@@ -276,6 +292,8 @@ impl<T: Float> ZShape<T> {
 
     /// The total depth along y.
     ///
+    /// Precision (owner decision D45): it returns the stored input in the caller's type `T`; it computes nothing.
+    ///
     /// # Usage
     ///
     /// Read the overall y extent in the input length unit. It is finite, positive,
@@ -297,6 +315,8 @@ impl<T: Float> ZShape<T> {
         self.depth
     }
     /// The width of each flange along x, including the web thickness.
+    ///
+    /// Precision (owner decision D45): it returns the stored input in the caller's type `T`; it computes nothing.
     ///
     /// # Usage
     ///
@@ -320,6 +340,8 @@ impl<T: Float> ZShape<T> {
     }
     /// The thickness of each flange along y.
     ///
+    /// Precision (owner decision D45): it returns the stored input in the caller's type `T`; it computes nothing.
+    ///
     /// # Usage
     ///
     /// Read one flange thickness in the input length unit. It is finite,
@@ -341,6 +363,8 @@ impl<T: Float> ZShape<T> {
         self.flange_thickness
     }
     /// The web thickness along x.
+    ///
+    /// Precision (owner decision D45): it returns the stored input in the caller's type `T`; it computes nothing.
     ///
     /// # Usage
     ///
@@ -365,6 +389,8 @@ impl<T: Float> ZShape<T> {
 
     /// Returns the thin-wall shear centre, equal to the centroid by point symmetry.
     ///
+    /// Precision (owner decision D45): a closed form. It computes in the caller's type `T`, not in f64; each f64 coefficient rounds once to `T`.
+    ///
     /// # Usage
     ///
     /// Coordinates use the input frame and length unit.
@@ -388,6 +414,8 @@ impl<T: Float> ZShape<T> {
     }
 
     /// Returns the thin-wall midline warping constant in length units to power six.
+    ///
+    /// Precision (owner decision D45): a closed form. It computes in the caller's type `T`, not in f64; each f64 coefficient rounds once to `T`.
     ///
     /// # Usage
     ///
@@ -430,6 +458,8 @@ fn sectorial_segment<T: Float>(wall_area: T, a: T, b: T) -> T {
 impl<T: Float> Shape<T> for ZShape<T> {
     /// Sums bottom flange, clear web and top flange, including both plastic
     /// moduli. Returns [`Error::OutOfRange`] if a result is out of range.
+    ///
+    /// Precision (owner decision D45): a closed form. It computes in the caller's type `T`, not in f64; each f64 coefficient rounds once to `T`.
     fn section(&self) -> Result<Section<T>, Error> {
         let (d, bf, tf, tw) = (
             self.depth,

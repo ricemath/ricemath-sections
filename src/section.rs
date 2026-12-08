@@ -15,6 +15,17 @@ use crate::transform::{Moments, principal};
 /// second moments are about axes through the centroid, parallel to the x and y axes of the
 /// frame of the input. A standard shape is placed so that the lower-left corner of its
 /// bounding box is the origin (design point S3).
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_sections::{Rectangle, Section, Shape};
+/// let s: Section<f64> = Rectangle::new(2.0_f64, 3.0)?.section()?;
+/// assert_eq!(s.area, 6.0);
+/// assert_eq!((s.cx, s.cy), (1.0, 1.5));
+/// assert!((s.ixx - 4.5).abs() < 1e-15);
+/// # Ok::<(), ricemath_sections::Error>(())
+/// ```
 #[derive(Clone, Copy, Debug, PartialEq)]
 #[non_exhaustive]
 pub struct Section<T> {
@@ -79,6 +90,17 @@ pub struct Section<T> {
 
 /// The plastic properties of a polygon: the moduli and the plastic neutral axes (the
 /// equal-area lines), the result of `polygon_plastic`. Design point S9 of `PLAN.md`.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_sections::{Plastic, polygon_plastic};
+/// let square = [[0.0_f64, 0.0], [2.0, 0.0], [2.0, 2.0], [0.0, 2.0]];
+/// let p: Plastic<f64> = polygon_plastic(&square)?;
+/// assert!((p.y_pna - 1.0).abs() < 1e-15);
+/// assert!((p.zpx - 2.0).abs() < 1e-15);
+/// # Ok::<(), ricemath_sections::Error>(())
+/// ```
 #[derive(Clone, Copy, Debug, PartialEq)]
 #[non_exhaustive]
 pub struct Plastic<T> {
@@ -93,8 +115,24 @@ pub struct Plastic<T> {
 }
 
 /// A shape with checked dimensions that gives its section properties.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_sections::{Circle, Rectangle, Shape};
+/// fn area<S: Shape<f64>>(shape: &S) -> Result<f64, ricemath_sections::Error> {
+///     Ok(shape.section()?.area)
+/// }
+/// assert_eq!(area(&Rectangle::new(2.0, 3.0)?)?, 6.0);
+/// assert!((area(&Circle::new(2.0)?)? - core::f64::consts::PI).abs() < 1e-15);
+/// # Ok::<(), ricemath_sections::Error>(())
+/// ```
 pub trait Shape<T: Float> {
     /// The section properties of the shape.
+    ///
+    /// Precision (owner decision D45): a standard shape computes its closed form in the
+    /// caller's type `T`, not in f64, and each f64 coefficient rounds once to `T`;
+    /// [`CircularSegment`](crate::CircularSegment) uses strips in the caller's type `T`.
     ///
     /// # Errors
     ///

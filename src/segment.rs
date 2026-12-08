@@ -51,6 +51,8 @@ pub struct CircularSegment<T> {
 impl<T: Float> CircularSegment<T> {
     /// A segment with a checked radius and half angle.
     ///
+    /// Precision (owner decision D45): it checks and stores the inputs in the caller's type `T`; it computes no property.
+    ///
     /// # Usage
     ///
     /// Use for the area between a horizontal chord and its arc; use
@@ -93,6 +95,8 @@ impl<T: Float> CircularSegment<T> {
 
     /// The radius.
     ///
+    /// Precision (owner decision D45): it returns the stored input in the caller's type `T`; it computes nothing.
+    ///
     /// # Usage
     ///
     /// Read the stored circle radius in the constructor's length unit; use
@@ -116,6 +120,8 @@ impl<T: Float> CircularSegment<T> {
     }
 
     /// The half angle, in radians.
+    ///
+    /// Precision (owner decision D45): it returns the stored input in the caller's type `T`; it computes nothing.
     ///
     /// # Usage
     ///
@@ -149,6 +155,8 @@ impl<T: Float> Shape<T> for CircularSegment<T> {
     /// `A = R^2/2 (2 a - sin 2a)`, `cy = yb - R cos a` with `yb = (2 R^3 sin^3 a / 3) / A`,
     /// and the closed second moments of the spec. Both branches use
     /// `zpy = 4 R^3 sin^4(a/2) (2 + cos a) / 3` and `zpx = None`.
+    ///
+    /// Precision (owner decision D45): a general algorithm. It computes in the caller's type `T`; no step computes in f64.
     ///
     /// # Errors
     ///

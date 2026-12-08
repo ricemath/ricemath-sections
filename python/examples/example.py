@@ -4,7 +4,7 @@
 
 import sys
 
-import pyrmsections as sections
+import pyrmathsections as sections
 
 s = sections.hollow_circle(100.0, 5.0)
 sys.stdout.write(

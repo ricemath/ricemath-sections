@@ -88,6 +88,8 @@ Four more functions are not calculations:
 
 The returned strings are static. Do not free them.
 
+Not in the binding: the three Rust functions `ZShape::warping_constant`, `Channel::warping_constant` and `IShape::warping_constant` (the warping constant `Cw`) have no binding function; call them from Rust.
+
 ## The section struct
 
 `rm_sections_section` (and `rm_sections_section_f32`) has 24 fields, in this order:

@@ -6,6 +6,7 @@
 //! moduli use exact equal-area lines. Source: textbook closed forms (`read: none`); see `spec/i_shape.yaml`.
 
 use crate::float::Float;
+use crate::hollow_box_ellipse::symmetric;
 use crate::input::{Error, check_length, check_less, check_wall};
 use crate::rects::{Rect, section_of_rects};
 use crate::section::{Local, Section, Shape, finish};
@@ -37,6 +38,8 @@ pub struct IShape<T> {
 impl<T: Float> IShape<T> {
     /// The thin-wall shear centre's y coordinate in the bounding-box frame.
     ///
+    /// Precision (owner decision D45): a closed form. It computes in the caller's type `T`, not in f64; each f64 coefficient rounds once to `T`.
+    ///
     /// # Usage
     ///
     /// Use the flange and web midline model. The x coordinate is the common
@@ -64,6 +67,8 @@ impl<T: Float> IShape<T> {
     }
 
     /// The thin-wall sectorial warping constant, in the input length unit^6.
+    ///
+    /// Precision (owner decision D45): a closed form. It computes in the caller's type `T`, not in f64; each f64 coefficient rounds once to `T`.
     ///
     /// # Usage
     ///
@@ -102,6 +107,8 @@ impl<T: Float> IShape<T> {
     }
 
     /// An I shape with independently specified top and bottom flanges.
+    ///
+    /// Precision (owner decision D45): it checks and stores the inputs in the caller's type `T`; it computes no property.
     ///
     /// # Usage
     ///
@@ -163,6 +170,8 @@ impl<T: Float> IShape<T> {
     ///
     /// Stores the same dimensions as `new(depth, bf, tf, bf, tf, tw)`.
     ///
+    /// Precision (owner decision D45): it checks and stores the inputs in the caller's type `T`; it computes no property.
+    ///
     /// # Usage
     ///
     /// Use for equal flanges; use [`Self::new`] for independent flange sizes.
@@ -217,6 +226,8 @@ impl<T: Float> IShape<T> {
 
     /// A symmetric I shape with four circular root fillets.
     ///
+    /// Precision (owner decision D45): it checks and stores the inputs in the caller's type `T`; it computes no property.
+    ///
     /// # Usage
     ///
     /// Give the dimensions of [`Self::symmetric`] and a positive root radius.
@@ -262,6 +273,8 @@ impl<T: Float> IShape<T> {
 
     /// The root radius, or zero for sharp corners.
     ///
+    /// Precision (owner decision D45): it returns the stored input in the caller's type `T`; it computes nothing.
+    ///
     /// # Usage
     ///
     /// Read the radius in the constructor's length unit. Only
@@ -283,6 +296,8 @@ impl<T: Float> IShape<T> {
     }
 
     /// The total depth along y.
+    ///
+    /// Precision (owner decision D45): it returns the stored input in the caller's type `T`; it computes nothing.
     ///
     /// # Usage
     ///
@@ -310,6 +325,8 @@ impl<T: Float> IShape<T> {
 
     /// The top flange width along x.
     ///
+    /// Precision (owner decision D45): it returns the stored input in the caller's type `T`; it computes nothing.
+    ///
     /// # Usage
     ///
     /// Read the top flange width in the constructor's length unit; use
@@ -335,6 +352,8 @@ impl<T: Float> IShape<T> {
     }
 
     /// The top flange thickness along y.
+    ///
+    /// Precision (owner decision D45): it returns the stored input in the caller's type `T`; it computes nothing.
     ///
     /// # Usage
     ///
@@ -362,6 +381,8 @@ impl<T: Float> IShape<T> {
 
     /// The bottom flange width along x.
     ///
+    /// Precision (owner decision D45): it returns the stored input in the caller's type `T`; it computes nothing.
+    ///
     /// # Usage
     ///
     /// Read the bottom flange width in the constructor's length unit; use
@@ -388,6 +409,8 @@ impl<T: Float> IShape<T> {
 
     /// The bottom flange thickness along y.
     ///
+    /// Precision (owner decision D45): it returns the stored input in the caller's type `T`; it computes nothing.
+    ///
     /// # Usage
     ///
     /// Read the bottom flange thickness in the constructor's length unit; use
@@ -413,6 +436,8 @@ impl<T: Float> IShape<T> {
     }
 
     /// The web thickness along x.
+    ///
+    /// Precision (owner decision D45): it returns the stored input in the caller's type `T`; it computes nothing.
     ///
     /// # Usage
     ///
@@ -443,6 +468,8 @@ impl<T: Float> Shape<T> for IShape<T> {
     /// Sums the bottom flange, web and top flange about their common centroid.
     /// Adds four root fillets when present. Both plastic moduli use exact
     /// equal-area axes; symmetry fixes these axes for filleted shapes.
+    ///
+    /// Precision (owner decision D45): a closed form. It computes in the caller's type `T`, not in f64; each f64 coefficient rounds once to `T`.
     ///
     /// # Errors
     ///
@@ -514,6 +541,6 @@ impl<T: Float> Shape<T> for IShape<T> {
                 h: self.top_thickness,
             },
         ];
-        section_of_rects(&rects)
+        section_of_rects(&rects).map(symmetric)
     }
 }

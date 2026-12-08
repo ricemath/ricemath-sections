@@ -69,6 +69,8 @@ fn gather<T: Float>(row: &[T], start: usize, checks: &[Result<(), Error>]) -> [T
 /// Computes polygons in vertex-major layout: vertex `i`, lane `k` is at `i * polygons + k`.
 /// Outputs match [`crate::polygon::polygon`] bit for bit, including errors.
 ///
+/// Precision (owner decision D45): a general algorithm. It computes in the caller's type `T`; no step computes in f64.
+///
 /// # Usage
 /// Use for many polygons with the same vertex count; use [`crate::polygon()`] for one polygon.
 /// `x`, `y`: finite coordinates in one length unit, each of length `vertices * polygons`;
@@ -174,6 +176,8 @@ fn polygon_finish<T: Float>(
 }
 /// Computes rectangle lanes, bit-identical to `Rectangle::new(..)?.section()`.
 ///
+/// Precision (owner decision D45): a closed form. It computes in the caller's type `T`, not in f64; each f64 coefficient rounds once to `T`.
+///
 /// # Usage
 /// Use for many solid rectangles; use [`Rectangle`] for one. `width` (along x) and `height`
 /// (along y) are finite lengths greater than 0 in one length unit; `out` has the same length.
@@ -232,6 +236,8 @@ pub fn rectangle_batch<T: Float>(
     Ok(())
 }
 /// Reports the lane kernel selected for this build.
+///
+/// Precision (owner decision D45): it computes no number, so the caller's type does not apply.
 ///
 /// # Usage
 /// Use to record or log which kernel the batch functions run. It takes no input.

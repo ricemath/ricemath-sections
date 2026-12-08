@@ -11,6 +11,8 @@ use crate::section::{Local, Section, Shape, finish};
 macro_rules! dim {
     ($name:ident: $ty:ty, $doc:literal) => {
         #[doc = $doc]
+        /// Precision (owner decision D45): it returns the stored input in the caller's type `T`; it computes nothing.
+        ///
         /// # Usage
         /// Read the stored input. Lengths retain the constructor's length unit.
         /// # See also
@@ -37,6 +39,8 @@ pub struct Triangle<T> {
 
 impl<T: Float> Triangle<T> {
     /// A triangle with checked dimensions.
+    ///
+    /// Precision (owner decision D45): it checks and stores the inputs in the caller's type `T`; it computes no property.
     ///
     /// # Usage
     /// Use for a triangle with a horizontal base; use [`Trapezoid::new`] for two
@@ -98,6 +102,8 @@ assert_eq!(shape.apex_offset(), 1.0);
 
 impl<T: Float> Shape<T> for Triangle<T> {
     /// Closed forms of `spec/triangle.yaml`, in the order of `formulas.py`.
+    ///
+    /// Precision (owner decision D45): a closed form. It computes in the caller's type `T`, not in f64; each f64 coefficient rounds once to `T`.
     fn section(&self) -> Result<Section<T>, Error> {
         let (b, h, a) = (self.base, self.height, self.apex_offset);
         let two = T::TWO;
@@ -145,6 +151,8 @@ pub struct Trapezoid<T> {
 
 impl<T: Float> Trapezoid<T> {
     /// A trapezoid with checked dimensions.
+    ///
+    /// Precision (owner decision D45): it checks and stores the inputs in the caller's type `T`; it computes no property.
     ///
     /// # Usage
     /// Use for an isosceles trapezoid; use [`Triangle::new`] for a pointed apex.
@@ -206,6 +214,8 @@ assert_eq!(shape.height(), 3.0);
 
 impl<T: Float> Shape<T> for Trapezoid<T> {
     /// Closed forms of `spec/trapezoid.yaml`, in the order of `formulas.py`.
+    ///
+    /// Precision (owner decision D45): a closed form. It computes in the caller's type `T`, not in f64; each f64 coefficient rounds once to `T`.
     fn section(&self) -> Result<Section<T>, Error> {
         let (b1, b2, h) = (self.bottom_width, self.top_width, self.height);
         let two = T::TWO;
@@ -244,8 +254,8 @@ impl<T: Float> Shape<T> for Trapezoid<T> {
 /// A regular polygon with a horizontal bottom edge.
 ///
 /// Vertex `k` is at `-pi/2 - pi/n + 2 pi k/n` (`k = 0 .. n-1`). The bounding box,
-/// the min and max of a loop over the vertices (no allocation), then starts at the
-/// origin. Area `n R^2 sin(2 pi/n) / 2`,
+/// the min and max of a loop over the vertices (no allocation; closed forms above
+/// 4096 sides), then starts at the origin. Area `n R^2 sin(2 pi/n) / 2`,
 /// `ixx = iyy = n R^4 sin(2 pi/n) (2 + cos(2 pi/n)) / 24`, `ixy = 0`.
 /// `zpx` and `zpy` are `None`.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -257,12 +267,14 @@ pub struct RegularPolygon<T> {
 impl<T: Float> RegularPolygon<T> {
     /// A regular polygon with checked dimensions.
     ///
+    /// Precision (owner decision D45): it checks and stores the inputs in the caller's type `T`; it computes no property.
+    ///
     /// # Usage
     /// Use for equal sides and angles; use [`crate::polygon()`] for caller vertices.
     /// `sides` is a dimensionless `u32` of at least 3, with no further limit.
     /// `circumradius` is a finite, positive length from the centre to a vertex,
-    /// not to an edge. Call [`Shape::section`] for properties; that calculation
-    /// visits every vertex, so very large side counts take correspondingly longer.
+    /// not to an edge. Call [`Shape::section`] for properties; it visits every vertex
+    /// up to 4096 sides and uses closed forms above, so its time stays bounded.
     ///
     /// # Errors
     ///
@@ -317,26 +329,17 @@ assert_eq!(shape.circumradius(), 2.0);
 
 impl<T: Float> Shape<T> for RegularPolygon<T> {
     /// Closed forms of `spec/regular_polygon.yaml`, in the order of `formulas.py`.
+    ///
+    /// Precision (owner decision D45): a closed form. It computes in the caller's type `T`, not in f64; each f64 coefficient rounds once to `T`.
     fn section(&self) -> Result<Section<T>, Error> {
         let r = self.circumradius;
         let nn = T::from_u32(self.sides);
         let two = T::TWO;
-        let mut x_min = T::ZERO;
-        let mut x_max = T::ZERO;
-        let mut y_min = T::ZERO;
-        let mut y_max = T::ZERO;
-        for k in 0..self.sides {
-            let phi = (-T::PI / two) - (T::PI / nn) + (two * T::PI * T::from_u32(k) / nn);
-            let (x, y) = (r * phi.cos(), r * phi.sin());
-            if k == 0 {
-                (x_min, x_max, y_min, y_max) = (x, x, y, y);
-            } else {
-                x_min = if x < x_min { x } else { x_min };
-                x_max = if x > x_max { x } else { x_max };
-                y_min = if y < y_min { y } else { y_min };
-                y_max = if y > y_max { y } else { y_max };
-            }
-        }
+        let (cx, cy, x_max, y_max) = if self.sides <= LOOP_SIDES {
+            vertex_box(self.sides, r)
+        } else {
+            closed_box(self.sides, r)
+        };
         let turn = two * T::PI / nn;
         let s2 = turn.sin();
         let i = nn * r * r * r * r * s2 * (two + turn.cos()) / T::from_u32(24);
@@ -344,17 +347,65 @@ impl<T: Float> Shape<T> for RegularPolygon<T> {
             ox: T::ZERO,
             oy: T::ZERO,
             area: nn * r * r * s2 / two,
-            cx: -x_min,
-            cy: -y_min,
+            cx,
+            cy,
             ixx: i,
             iyy: i,
             ixy: T::ZERO,
             x_min: T::ZERO,
-            x_max: x_max - x_min,
+            x_max,
             y_min: T::ZERO,
-            y_max: y_max - y_min,
+            y_max,
             zpx: None,
             zpy: None,
         })
     }
+}
+
+/// Side counts up to this limit take the bounding box from a loop over the
+/// vertices; larger counts use the closed forms of [`closed_box`], so the time of
+/// [`RegularPolygon`]'s `section` stays bounded for every `u32` side count.
+const LOOP_SIDES: u32 = 4096;
+
+/// Bounding box `(cx, cy, width, height)` from the min and max of a loop over the
+/// vertices `phi_k = -pi/2 - pi/n + 2 pi k/n` (no allocation).
+fn vertex_box<T: Float>(sides: u32, r: T) -> (T, T, T, T) {
+    let nn = T::from_u32(sides);
+    let two = T::TWO;
+    let mut x_min = T::ZERO;
+    let mut x_max = T::ZERO;
+    let mut y_min = T::ZERO;
+    let mut y_max = T::ZERO;
+    for k in 0..sides {
+        let phi = (-T::PI / two) - (T::PI / nn) + (two * T::PI * T::from_u32(k) / nn);
+        let (x, y) = (r * phi.cos(), r * phi.sin());
+        if k == 0 {
+            (x_min, x_max, y_min, y_max) = (x, x, y, y);
+        } else {
+            x_min = if x < x_min { x } else { x_min };
+            x_max = if x > x_max { x } else { x_max };
+            y_min = if y < y_min { y } else { y_min };
+            y_max = if y > y_max { y } else { y_max };
+        }
+    }
+    (-x_min, -y_min, x_max - x_min, y_max - y_min)
+}
+
+/// Bounding box `(cx, cy, width, height)` from closed forms, with no loop over the
+/// vertices. The bottom edge (`k = 0, 1`) is at `y = -R cos(pi/n)`. The top is a
+/// vertex (`y = R`) for odd `n` and an edge (`y = R cos(pi/n)`) for even `n`. The
+/// shape is symmetric about `x = 0`; the vertex closest to `phi = 0` has
+/// `|phi| = pi m/(2n)` with `q = (n + 2) mod 4` and `m = min(q, 4 - q)`, so the
+/// half width is `R cos(pi m/(2n))`.
+fn closed_box<T: Float>(sides: u32, r: T) -> (T, T, T, T) {
+    let half_turn = T::PI / T::from_u32(sides);
+    let apothem = r * half_turn.cos();
+    let top = if sides % 2 == 1 { r } else { apothem };
+    let q = (sides % 4 + 2) % 4;
+    let x_half = match q.min(4 - q) {
+        0 => r,
+        1 => r * (half_turn / T::TWO).cos(),
+        _ => apothem,
+    };
+    (x_half, apothem, x_half + x_half, apothem + top)
 }

@@ -42,7 +42,7 @@ class Section:
     zpy: float | None
 
 
-Section.__module__ = "pyrmsections"
+Section.__module__ = "pyrmathsections"
 PARAMETERS = {
     "rectangle": "width height",
     "circle": "diameter",

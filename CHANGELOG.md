@@ -3,6 +3,7 @@
 ## Unreleased
 
 - SIMD batch kernels now require the opt-in `simd` feature; the default scalar build forbids unsafe code.
+- Added after 0.1: the warping constant of the thin-wall midline model, `ZShape::warping_constant`, `Channel::warping_constant` and `IShape::warping_constant` (not part of 0.1; PLAN.md lists the warping constant as later work).
 
 - C library `capi/` (static and shared library, header `capi/include/ricemath_sections.h`, every function in f64 and f32, not published).
 - WebAssembly module `wasm/` and JavaScript wrapper `wasm/js/` (`@ricemath/sections`, private, not published); every fixture row replays under Node with the bits of the native build.

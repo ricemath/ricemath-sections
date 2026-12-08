@@ -8,6 +8,14 @@ use core::fmt;
 use crate::float::Float;
 
 /// Why a function gave no value.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_sections::{Error, Rectangle};
+/// let err = Rectangle::new(-1.0_f64, 2.0).unwrap_err();
+/// assert!(matches!(err, Error::InvalidInput { name: "width", .. }));
+/// ```
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 #[non_exhaustive]
 pub enum Error {
