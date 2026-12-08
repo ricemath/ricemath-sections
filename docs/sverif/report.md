@@ -5,6 +5,11 @@ Base: 33e1a5537424. Date: 2026-12-07. Fresh points: `tests/sverif/generated/fres
 1.3.0, 251 rows over 32 items, f64 and f32; 3 candidates dropped because they equal a fixture input or repeat
 after rounding). A second run gives the same bytes. Tests: `tests/sverif.rs` (39 run, 2 ignored; the D3 and D4 rows were added by SVERIF-FIX-3).
 
+Recheck 1 (SVERIF-4-RECHECK-1, base c4ea6be4a489, date 2026-12-07): after the merge of SVERIF-FIX-1, FIX-2 and
+FIX-3. `cargo test --offline --test sverif` gives `41 passed; 0 failed; 1 ignored`; the one ignored test is
+`symmetric_shapes_have_exact_zero_ixy` (F4). The fresh points were not drawn again (the fix rows changed no
+formula of route O; the tsv replays unchanged). Rows changed by this recheck are marked "(recheck 1)".
+
 ## Statements
 
 "yes" means checked here with the named evidence. "SKIPPED" means not checked in this row; all SKIPPED
@@ -26,7 +31,7 @@ statements form finding F3.
 | D1.12 | yes | `src/input.rs:12` `#[non_exhaustive]`, variants at 17, 24, 30, 34; `Display` at 40; `core::error::Error` at 55 |
 | D1.13 | yes | `grep -L 'status: implemented' spec/*.yaml` prints nothing; 30 files |
 | D1.14 | yes | `grep -rnE 'todo!\|unimplemented!\|panic!\|not implemented' src/ capi/src wasm/src python/pyo3/src`: only test code (`capi/src/lib.rs:1094`, `wasm/src/lib.rs:1024`); none in `src/` |
-| D1.15 | no | `src/batch.rs:99,200,251` `polygon_batch`, `rectangle_batch`, `batch_kernel` are public and no spec file names them (`ls spec`): F2 |
+| D1.15 | yes | (recheck 1) `spec/batch.md` (added by SVERIF-FIX-2) names `polygon_batch`, `rectangle_batch` and `batch_kernel` (`grep -c batch_kernel spec/batch.md` gives 4) with `status: implemented`: F2 part closed |
 | D1.16 | SKIPPED | PLAN.md "Adjustments" and CHANGELOG not read in this row |
 | D1.17 | SKIPPED | as D1.16 |
 | D1.18 | yes | the `pub use` lines of `src/lib.rs` name geometry items only |
