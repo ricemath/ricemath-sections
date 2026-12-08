@@ -10,6 +10,10 @@ FIX-3. `cargo test --offline --test sverif` gives `41 passed; 0 failed; 1 ignore
 `symmetric_shapes_have_exact_zero_ixy` (F4). The fresh points were not drawn again (the fix rows changed no
 formula of route O; the tsv replays unchanged). Rows changed by this recheck are marked "(recheck 1)".
 
+FIX-R2-2 (date 2026-12-08): fresh points drawn again with `python3 -I tools/sverif/fresh_points.py --date
+2026-12-08` (321 rows: the 251 earlier rows, 4 far-from-origin rows, 60 moment-set rows, 6 warping rows).
+`cargo test --offline --test sverif` gives `45 passed; 0 failed; 1 ignored`. Rows changed: "(FIX-R2-2)".
+
 Recheck 2 (SECTIONS-SVERIF-FIX-R2-3, base b42d6d91, date 2026-12-08): binding replays, per-item docs and test
 quality (D5.3-D5.6, D5.8, D5.12, D5.13, D6.2-D6.9, D7.3, D7.5-D7.7). Evidence is one run of
 `nice -n 10 tools/gate.sh` (exit 0, last line `GATE GREEN`), greps and a scoped `cargo mutants` (27.1.0). Rows
@@ -29,7 +33,7 @@ statements form finding F3.
 | D1.5 | yes | `tests/sverif.rs` `section()` arm "composite": `Composite::new`, `add(.., dx, dy, angle, weight)?`, `section()` |
 | D1.6 | yes | `tests/sverif.rs` `torsion()` calls the seven functions |
 | D1.7 | yes | `src/lib.rs:105`; `principal` called in `principal_with_zero_product` |
-| D1.8 | SKIPPED | f32/f64 use: yes (fresh-point tests); the `compile_fail` impl of `Float` was not written |
+| D1.8 | yes | (FIX-R2-2) f32/f64 use: yes (fresh-point tests); sealed: `float_cannot_be_implemented_outside_the_crate` compiles scratch crates with rustc against the crate rlib: `impl Float for u8` fails (E0117), `impl Float for Local` fails (`Sealed` not satisfied), a control crate using `Float` compiles. A compile-fail test in `tests/sverif.rs`, not a rustdoc `compile_fail` (the row may not edit `src/`) |
 | D1.9 | yes | `grep -cE` of the 8 constants and 14 methods in `src/float.rs`: 44 lines (trait and two impls) |
 | D1.10 | yes | `tests/common` `fields()` reads the 24 fields; `zpx`/`zpy` used as `Option` in `plastic_presence_follows_s9` |
 | D1.11 | yes | `zpx`, `zpy`, `x_pna`, `y_pna` read in `replay_fresh` |
@@ -37,7 +41,7 @@ statements form finding F3.
 | D1.13 | yes | `grep -L 'status: implemented' spec/*.yaml` prints nothing; 30 files |
 | D1.14 | yes | `grep -rnE 'todo!\|unimplemented!\|panic!\|not implemented' src/ capi/src wasm/src python/pyo3/src`: only test code (`capi/src/lib.rs:1094`, `wasm/src/lib.rs:1024`); none in `src/` |
 | D1.15 | yes | (recheck 1) `spec/batch.md` (added by SVERIF-FIX-2) names `polygon_batch`, `rectangle_batch` and `batch_kernel` (`grep -c batch_kernel spec/batch.md` gives 4) with `status: implemented`: F2 part closed |
-| D1.16 | no | (recheck 1) `pub fn warping_constant` at `src/angle_z.rs:410`, `src/channel_tee.rs:196`, `src/i_shape.rs:90`; PLAN.md:45-46 and :54 say 0.1 has no warping constant; `grep -c warping CHANGELOG.md` prints 0. Batch is named (CHANGELOG.md:5); no fillet, rounded corner or annular sector in `src/`. Finding F5 |
+| D1.16 | yes | (fix R2-4) CHANGELOG.md:6 names `ZShape::warping_constant` (`src/angle_z.rs:410`), `Channel::warping_constant` (`src/channel_tee.rs:196`) and `IShape::warping_constant` (`src/i_shape.rs:90`) under Unreleased as added after 0.1 (thin-wall midline model); PLAN.md:45-46 and :54 keep 0.1 without a warping constant. Batch is named (CHANGELOG.md:5); no fillet, rounded corner or annular sector in `src/`. Finding F5 closed |
 | D1.17 | yes | (recheck 1) PLAN.md:41-46 "Adjustments": no tapered flange and no HSS rounded corner (sharp corners only, later work); no FEM, no warping constant, no shear area (no FEM in 0.1); sectionproperties source not read |
 | D1.18 | yes | the `pub use` lines of `src/lib.rs` name geometry items only |
 | D1.19 | yes | `src/lib.rs:52-54`: `forbid(unsafe_code)` without `simd`, `deny` with it, `no_std` without `std`; `cargo tree` not run |
@@ -48,14 +52,14 @@ statements form finding F3.
 | D2.4 | SKIPPED | route O at new polygons: yes (fresh points); route X (numpy) not run |
 | D2.5 | yes | fresh points of `polygon_plastic`, both types |
 | D2.6 | yes | fresh points of `composite` (scaled fixture compositions) |
-| D2.7 | SKIPPED | route O for the seven functions: yes (fresh points); route S (`mpmath.nsum`) not run |
+| D2.7 | yes | (FIX-R2-2) route O for the seven functions: yes (fresh points); route S: `python3 -I tools/sverif/fresh_points.py --date 2026-12-08` evaluates `s_torsion_rectangle` (`mpmath.nsum` of the series) at each torsion_rectangle row and stops unless it equals route O to the 17 tsv digits; it prints `route S (mpmath.nsum) equals route O to 17 digits at 8 torsion_rectangle rows` |
 | D2.8 | yes | fresh sector rows at half angles 1e-3, 1e-2, 0.3 |
 | D2.9 | yes | fresh segment rows at 0.05, 0.3, 1.0, pi/2, pi - 0.3, f32 and f64 |
 | D2.10 | yes | fresh row `hollow_circle` (1, 1e-4) |
-| D2.11 | SKIPPED | no far-from-origin point drawn |
-| D2.12 | SKIPPED | no random moment sets drawn for shift/rotate/principal |
+| D2.11 | yes | (FIX-R2-2) 2 polygon and 2 composite f64 rows moved by 1e6 times their size (`far` in the generator); `fresh_points_f64_agree_with_route_o` checks them with the fixture checks; `far_from_origin_points_are_present` checks they exist. f32 not drawn (1e6 leaves no f32 digits: the generator's k exceeds the fixture limit) |
+| D2.12 | yes | (FIX-R2-2) `random_moment_sets_agree_with_s6`: 20 random moment sets (seed 20261208) each for `shift`, `rotate`, `principal` against the S6 formulas in mpmath, k = 32; shift ixx, iyy relative, ixy k eps polar; rotate k eps polar; principal i1 relative, i2 k eps i1, theta the fixture check |
 | D2.13 | yes | the f32 fresh points use the f32 fixture checks |
-| D2.14 | SKIPPED | beyond-0.1 methods not drawn |
+| D2.14 | no | (FIX-R2-2) part: `warping_and_shear_centre_agree_with_spec_formulas`: Channel `shear_centre_x`, `warping_constant` and IShape `shear_centre_y`, `warping_constant` at 3 new points each against the spec `formulas`: yes. Not drawn: annular sector (not in `src/`), `HollowRectangle::rounded`, filleted I and the ZShape/Angle shear centre (ZShape and Angle are covered by `tests/z_warping.rs` at its own points, not new ones) |
 | D3.1 | yes | `every_constructor_rejects_bad_lengths`: 19 constructors, every length at 0, -1, NaN, +inf, -inf, f32 and f64, `InvalidInput` with the input name |
 | D3.2 | yes | `every_constructor_answers_subnormal_and_max`: finite fields, `OutOfRange` or a relation error (I2, I3), f32 and f64 |
 | D3.3 | yes | `inner_not_less_than_outer_is_invalid`: HollowEllipse inner_width, inner_height; Angle thickness; Channel web_thickness |
@@ -142,7 +146,7 @@ and two oracle tools; no upstream module to call (`upstream none` in the tsv hea
   calls the six shapes and compares them with the fixture. The gate runs the Go and pyo3 tests.
 - F3 (grade B): open. The SKIPPED statements of the table: D1.8, D2.4 (route X), D2.7 (route S),
   D2.11, D2.12, D2.14, D5.3-D5.6, D5.8, D5.12, D5.13, D6.2-D6.9, D7.3, D7.5-D7.7. SVERIF-FIX-3 closed
-  the D3 and D4 parts. Recheck 1: mpmath 1.3.0 imports with `python3 -I`. D1.16 (now no, F5), D1.17 and D7.1 (now yes) were
+  the D3 and D4 parts. Recheck 1: mpmath 1.3.0 imports with `python3 -I`. D1.16 (no in recheck 1, F5; yes after fix R2-4), D1.17 and D7.1 (now yes) were
   checked again by reading and by command; the rest was not: route X has no upstream module (`upstream none`); the other statements need new tests
   (compile_fail, far-from-origin and random moment sets, binding replays, per-item doc reads, tolerance scan,
   `cargo mutants`), which this row may not write beyond `tests/sverif.rs` in its time limit. They go to the
@@ -153,7 +157,9 @@ and two oracle tools; no upstream module to call (`upstream none` in the tsv hea
   0.015, 0.01)`, `IShape::symmetric(0.3, 0.2, 0.02, 0.01)` in f64. Expected: ixy = 0 exactly (shape
   symmetric about an axis; source: dod.md D4.11). Actual (recheck 1, unchanged): ixy = -6.2e-32, -2.3e-36,
   -1.5e-36. Test: `symmetric_shapes_have_exact_zero_ixy` (still ignored, still fails).
-- F5 (D1.16, grade B): open, found in recheck 1. Doc finding: `warping_constant` is public on `ZShape`
+- F5 (D1.16, grade B): closed in fix R2-4, found in recheck 1. Evidence: CHANGELOG.md:6 names the three
+  functions under Unreleased as added after 0.1 (the thin-wall midline model); `src/` is not changed.
+  Original finding: `warping_constant` is public on `ZShape`
   (`src/angle_z.rs:410`), the channel (`src/channel_tee.rs:196`) and `IShape` (`src/i_shape.rs:90`), but
   PLAN.md:45-46 and :54 say 0.1 has no warping constant, and CHANGELOG.md does not name it. The code is not
   changed in this row.
