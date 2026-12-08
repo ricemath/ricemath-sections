@@ -1244,7 +1244,6 @@ fn symmetry_relations() {
 
 /// D4.11 (last part): a shape symmetric about an axis has ixy = 0 exactly.
 #[test]
-
 fn symmetric_shapes_have_exact_zero_ixy() {
     let mut f = Vec::new();
     for (item, _, p) in CTORS {
