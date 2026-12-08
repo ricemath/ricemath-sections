@@ -244,8 +244,7 @@ impl<T: Float> Shape<T> for Trapezoid<T> {
 /// A regular polygon with a horizontal bottom edge.
 ///
 /// Vertex `k` is at `-pi/2 - pi/n + 2 pi k/n` (`k = 0 .. n-1`). The bounding box,
-/// the min and max of a loop over the vertices (no allocation), then starts at the
-/// origin. Area `n R^2 sin(2 pi/n) / 2`,
+/// from closed forms (no loop over the vertices), then starts at the origin. Area `n R^2 sin(2 pi/n) / 2`,
 /// `ixx = iyy = n R^4 sin(2 pi/n) (2 + cos(2 pi/n)) / 24`, `ixy = 0`.
 /// `zpx` and `zpy` are `None`.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -261,8 +260,8 @@ impl<T: Float> RegularPolygon<T> {
     /// Use for equal sides and angles; use [`crate::polygon()`] for caller vertices.
     /// `sides` is a dimensionless `u32` of at least 3, with no further limit.
     /// `circumradius` is a finite, positive length from the centre to a vertex,
-    /// not to an edge. Call [`Shape::section`] for properties; that calculation
-    /// visits every vertex, so very large side counts take correspondingly longer.
+    /// not to an edge. Call [`Shape::section`] for properties; it uses closed forms
+    /// only, so its time does not depend on the side count.
     ///
     /// # Errors
     ///
@@ -321,22 +320,21 @@ impl<T: Float> Shape<T> for RegularPolygon<T> {
         let r = self.circumradius;
         let nn = T::from_u32(self.sides);
         let two = T::TWO;
-        let mut x_min = T::ZERO;
-        let mut x_max = T::ZERO;
-        let mut y_min = T::ZERO;
-        let mut y_max = T::ZERO;
-        for k in 0..self.sides {
-            let phi = (-T::PI / two) - (T::PI / nn) + (two * T::PI * T::from_u32(k) / nn);
-            let (x, y) = (r * phi.cos(), r * phi.sin());
-            if k == 0 {
-                (x_min, x_max, y_min, y_max) = (x, x, y, y);
-            } else {
-                x_min = if x < x_min { x } else { x_min };
-                x_max = if x > x_max { x } else { x_max };
-                y_min = if y < y_min { y } else { y_min };
-                y_max = if y > y_max { y } else { y_max };
-            }
-        }
+        // Closed-form bounding box (no loop over the vertices). Vertex k is at
+        // phi_k = -pi/2 - pi/n + 2 pi k/n. The bottom edge (k = 0, 1) is at
+        // y = -R cos(pi/n). The top is a vertex (y = R) for odd n and an edge
+        // (y = R cos(pi/n)) for even n. The shape is symmetric about x = 0; the
+        // vertex closest to phi = 0 has |phi| = pi m/(2n), m = min(q, 4 - q),
+        // q = (n + 2) mod 4, so x_max = -x_min = R cos(pi m/(2n)).
+        let half_turn = T::PI / nn;
+        let apothem = r * half_turn.cos();
+        let top = if self.sides % 2 == 1 { r } else { apothem };
+        let q = (self.sides % 4 + 2) % 4;
+        let x_half = match q.min(4 - q) {
+            0 => r,
+            1 => r * (half_turn / two).cos(),
+            _ => apothem,
+        };
         let turn = two * T::PI / nn;
         let s2 = turn.sin();
         let i = nn * r * r * r * r * s2 * (two + turn.cos()) / T::from_u32(24);
@@ -344,15 +342,15 @@ impl<T: Float> Shape<T> for RegularPolygon<T> {
             ox: T::ZERO,
             oy: T::ZERO,
             area: nn * r * r * s2 / two,
-            cx: -x_min,
-            cy: -y_min,
+            cx: x_half,
+            cy: apothem,
             ixx: i,
             iyy: i,
             ixy: T::ZERO,
             x_min: T::ZERO,
-            x_max: x_max - x_min,
+            x_max: x_half + x_half,
             y_min: T::ZERO,
-            y_max: y_max - y_min,
+            y_max: apothem + top,
             zpx: None,
             zpy: None,
         })

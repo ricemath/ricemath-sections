@@ -257,7 +257,6 @@ fn regular_polygon_side_counts() {
 
 /// D3.8, D3.16 style time limit: sides = `u32::MAX` must answer within 5 s (no hang).
 #[test]
-#[ignore = "SVERIF F1: RegularPolygon::section with u32::MAX sides loops 4e9 times (no answer in 5 s)"]
 fn regular_polygon_max_sides_answers_in_5_s() {
     let (tx, rx) = std::sync::mpsc::channel();
     std::thread::spawn(move || {
