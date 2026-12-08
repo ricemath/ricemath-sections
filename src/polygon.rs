@@ -19,6 +19,8 @@ use crate::section::{Local, Section, finish};
 /// `sum(cr*(x0*y1+2*x0*y0+2*x1*y1+x1*y0))/24`. Signed sums are made positive
 /// for clockwise input, then the parallel-axis rule gives centroidal moments.
 ///
+/// Precision (owner decision D45): a general algorithm. It computes in the caller's type `T`; no step computes in f64.
+///
 /// # Usage
 ///
 /// Use for area, centroid, and centroidal moments of a simple polygon; use
