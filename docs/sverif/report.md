@@ -19,6 +19,11 @@ quality (D5.3-D5.6, D5.8, D5.12, D5.13, D6.2-D6.9, D7.3, D7.5-D7.7). Evidence is
 `nice -n 10 tools/gate.sh` (exit 0, last line `GATE GREEN`), greps and a scoped `cargo mutants` (27.1.0). Rows
 changed are marked "(recheck 2)". D2.4 route X stays SKIPPED: no upstream module exists.
 
+Recheck R2 (SECTIONS-SVERIF-4-RECHECK-2, base 0d9f541a0cee, date 2026-12-08): after the merge of fix rows
+R2-1, R2-2, R2-3 and R2-4. `cargo test --offline --test sverif` gives `46 passed; 0 failed; 0 ignored`.
+`python3 -I tools/sverif/fresh_points.py --date 2026-12-08` (mpmath 1.3.0, numpy 2.3.5) writes the same tsv
+bytes and now also checks route X (D2.4). Rows changed: "(recheck R2)".
+
 ## Statements
 
 "yes" means checked here with the named evidence. "SKIPPED" means not checked in this row; all SKIPPED
@@ -49,7 +54,7 @@ statements form finding F3.
 | D2.1 | yes | `fresh_points_f64_agree_with_route_o`, `fresh_points_f32_agree_with_route_o`: 19 constructors at new points, `k eps scale` of `tests/common` |
 | D2.2 | yes | same tests, every derived field with the fixture-header checks |
 | D2.3 | yes | `plastic_presence_follows_s9` (presence); `zpx`/`zpy` values compared at fresh points |
-| D2.4 | SKIPPED | route O at new polygons: yes (fresh points); route X (numpy) not run |
+| D2.4 | yes | (recheck R2) route O at new polygons: yes (fresh points; `polygon_invariants` checks the reversed order). Route X: `python3 -I tools/sverif/fresh_points.py --date 2026-12-08` computes the numpy float64 polygon sums (area, cx, cy, ixx, iyy, ixy, about the first vertex) of each f64 polygon row in both orders and stops unless each field equals route O to 1e-9 relative (ixy relative to polar); it prints `route X (numpy float64 polygon sums) equals route O to 1e-9 relative at 6 f64 polygon rows (max 2.2e-15)` (squares, a rotated square, a concave L, two far-from-origin rows) and the tsv bytes do not change. numpy 2.3.5 |
 | D2.5 | yes | fresh points of `polygon_plastic`, both types |
 | D2.6 | yes | fresh points of `composite` (scaled fixture compositions) |
 | D2.7 | yes | (FIX-R2-2) route O for the seven functions: yes (fresh points); route S: `python3 -I tools/sverif/fresh_points.py --date 2026-12-08` evaluates `s_torsion_rectangle` (`mpmath.nsum` of the series) at each torsion_rectangle row and stops unless it equals route O to the 17 tsv digits; it prints `route S (mpmath.nsum) equals route O to 17 digits at 8 torsion_rectangle rows` |
@@ -89,7 +94,7 @@ statements form finding F3.
 | D4.8 | yes | `symmetric_i_equals_general_i` (exact); `degenerate_equalities` (Trapezoid, RegularPolygon(4), CircularSector(pi/2)) |
 | D4.9 | yes | `complement_segments_and_semicircles` |
 | D4.10 | yes | `monotonic_and_bounded` |
-| D4.11 | no | `symmetry_relations` (torsion symmetry, RegularPolygon ixx = iyy): yes; exact ixy = 0: `symmetric_shapes_have_exact_zero_ixy` (ignored): F4 |
+| D4.11 | yes | `symmetry_relations` (torsion symmetry, RegularPolygon ixx = iyy): yes; exact ixy = 0: (recheck R2) `symmetric_shapes_have_exact_zero_ixy` has no `#[ignore]` (fix R2-1) and passes, f32 and f64: F4 closed |
 | D4.12 | yes | `triangle_mirror` |
 | D4.13 | yes | `polygon_invariants` |
 | D4.14 | yes | `composite_properties` |
@@ -118,11 +123,11 @@ statements form finding F3.
 | D6.6 | no | (recheck 2) `grep -c '# Examples' src/*.rs` gives 95 sections for 108 `pub fn\|struct\|enum\|trait\|const` lines; `src/float.rs`, `src/input.rs` and `src/section.rs` have 0, so `Float` (`src/float.rs:52`), `Error` (`src/input.rs:13`), `Section` (`src/section.rs:20`), `Plastic` (`:84`) and `Shape` (`:96`) have no example of their own (they appear in the examples of other items). The doctests that exist run in the gate step "cargo test". Finding F6 |
 | D6.7 | yes | (recheck 2) `README.md:30-31` and `src/lib.rs:37-38` "geometry only ... not a design"; `README.md:126` and PLAN.md:75 (S11) call `torsion_thin_wall_open_approx` an approximation and `torsion_thin_wall_closed` the Bredt thin-wall formula |
 | D6.8 | yes | (recheck 2) `src/section.rs:64-71` (`zx_*`, `zy_*`: "elastic section modulus") and `src/section.rs:72-76` (`zpx`, `zpy`: "plastic section modulus ... equal-area axis") |
-| D6.9 | no | (recheck 2) doc finding only: PLAN.md:43-46 and :54-55 say 0.1 has no fillet, rounded corner or warping constant, but `pub fn warping_constant` is at `src/i_shape.rs:90`, `src/channel_tee.rs:196`, `src/angle_z.rs:410`, and `tests/i_fillet.rs`, `tests/rounded_tube.rs`, `tests/annular_sector.rs` test those forms. Same as F5 |
+| D6.9 | yes | (recheck R2) the statement asks that the outdated PLAN.md statements be listed as doc findings only, and they are: PLAN.md:43-46 and :54-55 (no fillet, rounded corner or warping constant in 0.1) against `pub fn warping_constant` at `src/i_shape.rs:90`, `src/channel_tee.rs:196`, `src/angle_z.rs:410` and the tests `tests/i_fillet.rs`, `tests/rounded_tube.rs`, `tests/annular_sector.rs`; CHANGELOG.md:6 names the warping constant as added after 0.1 (F5 closed). PLAN.md is not changed |
 | D7.1 | yes | (recheck 1) `python3 -I tools/check_fixtures.py` prints `check_fixtures: 8 files match tests/fixtures/MANIFEST`, exit 0; each header line 1 names `tools/oracle/gen_fixtures.py 1.0`, python, mpmath, numpy, date and `precision 60 digits` |
 | D7.2 | yes | the fresh-point script imports only `tools/oracle` and mpmath; no crate call |
 | D7.3 | no | (recheck 2) `grep -rnE '1e-(12\|4\|6\|9\|3\|10\|5)\b' tests/*.rs tests/common/*.rs`: ad-hoc absolute constants not from a header or the route P factors: `tests/doc_examples.rs:8-11` (1e-12, 1e-9 on ixx about 265, about 1.7e4 eps), `tests/doc_examples.rs:76-143` (1e-12), `tests/sverif.rs:280` (1e-6) and `:284` (1e-5) on `RegularPolygon` closed box; `tests/properties.rs:361` (1e-4, relative, with a reason: 512-gon to circle limit). The fixture replays use `k eps scale` of `tests/common`. Finding F7 |
-| D7.4 | yes | `grep -rn '#\[ignore\]\|t.Skip\|pytest.mark.skip' tests go python` prints nothing; the one `#[ignore]` of `tests/sverif.rs` has a reason |
+| D7.4 | yes | `grep -rn '#\[ignore\]\|t.Skip\|pytest.mark.skip' tests go python` prints nothing; (recheck R2) `tests/sverif.rs` has no `#[ignore]` left |
 | D7.5 | yes | (recheck 2) the 33 distinct (spec, `test:` path) pairs of the 30 `spec/*.yaml` files: every path exists and names the item (snake name, or the type name: `CircularSector` 8 times in `tests/annular_sector.rs`, `HollowRectangle` 4 times in `tests/rounded_tube.rs`) |
 | D7.6 | yes | (recheck 2) `head -1 tests/data/*.tsv`: the six files (annular_sector, channel_warping, i_fillet, i_warping, rounded_tube, z_warping) each name `tools/oracle/gen_<name>.py`, and the six generators exist |
 | D7.7 | yes | (recheck 2) scoped run, not the whole crate: `cargo mutants --list` gives 2786 mutants (too long for one row); `cargo mutants --file src/polygon.rs --timeout 120 -- --test polygon` gives `141 mutants tested in 7m: 5 missed, 118 caught, 18 unviable`. The 5 missed are equivalent: `src/polygon.rs:80,83,86,89` `<`/`>` to `<=`/`>=` in the min/max box update (equal value, same result) and `:102` `a < 0` to `a <= 0` (`a == 0` returned at `:99`). The other modules stay for a follow-up row (F3) |
@@ -144,7 +149,7 @@ and two oracle tools; no upstream module to call (`upstream none` in the tsv hea
 - F2 (D1.15, D5.9, D5.11, grade B): closed in recheck 1. Evidence: `spec/batch.md` names the three batch
   functions; `go/cgo/sectionscgo_test.go:270` `TestZeroAreaAndOutOfRange`; `python/pyo3/tests/test_open_shapes.py`
   calls the six shapes and compares them with the fixture. The gate runs the Go and pyo3 tests.
-- F3 (grade B): open. The SKIPPED statements of the table: D1.8, D2.4 (route X), D2.7 (route S),
+- F3 (grade B): open (smaller). The SKIPPED statements of the table: D1.8, D2.4 (route X), D2.7 (route S),
   D2.11, D2.12, D2.14, D5.3-D5.6, D5.8, D5.12, D5.13, D6.2-D6.9, D7.3, D7.5-D7.7. SVERIF-FIX-3 closed
   the D3 and D4 parts. Recheck 1: mpmath 1.3.0 imports with `python3 -I`. D1.16 (no in recheck 1, F5; yes after fix R2-4), D1.17 and D7.1 (now yes) were
   checked again by reading and by command; the rest was not: route X has no upstream module (`upstream none`); the other statements need new tests
@@ -153,10 +158,15 @@ and two oracle tools; no upstream module to call (`upstream none` in the tsv hea
   follow-up rows. Recheck 2: D5.3-D5.6, D5.8, D5.12, D6.2-D6.4, D6.7, D6.8, D7.5 and D7.6 are now yes;
   D5.13, D6.5, D6.6, D6.9 and D7.3 are now no (F5-F8); D7.7 is yes for `src/polygon.rs` only, the other
   modules of `cargo mutants` stay open. Still SKIPPED: D1.8, D2.4, D2.7, D2.11, D2.12, D2.14.
-- F4 (D4.11, grade C): open. Input `HollowRectangle::new(2.0, 3.0, 0.2)`, `IShape::new(0.3, 0.2, 0.02, 0.15,
-  0.015, 0.01)`, `IShape::symmetric(0.3, 0.2, 0.02, 0.01)` in f64. Expected: ixy = 0 exactly (shape
-  symmetric about an axis; source: dod.md D4.11). Actual (recheck 1, unchanged): ixy = -6.2e-32, -2.3e-36,
-  -1.5e-36. Test: `symmetric_shapes_have_exact_zero_ixy` (still ignored, still fails).
+  Recheck R2: D1.8, D2.7, D2.11, D2.12 are yes (fix R2-2, tests named in the table); D2.4 is yes (route X
+  in `tools/sverif/fresh_points.py`, see the table). Still open: D2.14 (no new points for the annular sector,
+  `HollowRectangle::rounded`, the filleted I and the ZShape/Angle shear centre) and D7.7 (`cargo mutants`
+  run for `src/polygon.rs` only). Nothing is SKIPPED now.
+- F4 (D4.11, grade C): closed in recheck R2. Input `HollowRectangle::new(2.0, 3.0, 0.2)`, `IShape::new(0.3,
+  0.2, 0.02, 0.15, 0.015, 0.01)`, `IShape::symmetric(0.3, 0.2, 0.02, 0.01)`, f32 and f64. Expected: ixy = 0
+  exactly. Evidence: fix R2-1 removed the `#[ignore]` of `symmetric_shapes_have_exact_zero_ixy`; it passes in
+  `cargo test --offline --test sverif` (`46 passed; 0 failed; 0 ignored`). Recheck 1 had ixy = -6.2e-32,
+  -2.3e-36, -1.5e-36 (output below).
 - F5 (D1.16, grade B): closed in fix R2-4, found in recheck 1. Evidence: CHANGELOG.md:6 names the three
   functions under Unreleased as added after 0.1 (the thin-wall midline model); `src/` is not changed.
   Original finding: `warping_constant` is public on `ZShape`
@@ -164,17 +174,17 @@ and two oracle tools; no upstream module to call (`upstream none` in the tsv hea
   PLAN.md:45-46 and :54 say 0.1 has no warping constant, and CHANGELOG.md does not name it. The code is not
   changed in this row.
 
-- F6 (D6.5, D6.6, grade C): open, found in recheck 2. Doc finding: no item doc states the f32 rule of D45
+- F6 (D6.5, D6.6, grade C): open, found in recheck 2, still open in recheck R2. Doc finding: no item doc states the f32 rule of D45
   (grep of `src/*.rs` for "round once", "in f64 and", "caller type" prints nothing); `Float`, `Error`,
   `Section`, `Plastic` and `Shape` have no `# Examples` section of their own. Expected: dod.md D6.5, D6.6.
-- F7 (D7.3, grade C): open, found in recheck 2. Ad-hoc absolute test tolerances not from a fixture header or
+- F7 (D7.3, grade C): open, found in recheck 2, still open in recheck R2. Ad-hoc absolute test tolerances not from a fixture header or
   the route P eps factors 4, 8, 16, 64: `tests/doc_examples.rs:8-11` and `:76-143` (1e-12, 1e-9),
   `tests/sverif.rs:280` (1e-6) and `:284` (1e-5). Expected: dod.md D7.3.
-- F8 (D5.13, grade C): open, found in recheck 2. `warping_constant` is public in Rust (F5 places) but no binding
+- F8 (D5.13, grade C): open, found in recheck 2, still open in recheck R2. `warping_constant` is public in Rust (F5 places) but no binding
   (C header, wasm d.ts, Go, Python ctypes, pyo3) has it, and `docs/c-api.md`, `docs/python.md`, `docs/go.md`,
   `docs/wasm.md` do not list the gap. Expected: dod.md D5.13.
 
-Ignored-test run of recheck 1 (`cargo test --offline --test sverif -- --ignored`):
+Ignored-test run of recheck 1, history only (`cargo test --offline --test sverif -- --ignored`):
 
 ```
 ---- symmetric_shapes_have_exact_zero_ixy stdout ----
@@ -186,4 +196,8 @@ test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 41 filtered out;
 
 Missing tools: `cargo public-api` (not installed); upstream source for route X (none exists).
 
-SVERIF: C 2026-12-07 c4ea6be4a489
+Grade of recheck 1: C 2026-12-07 c4ea6be4a489.
+
+Open findings after recheck R2: F3 (B), F6 (C), F7 (C), F8 (C). Follow-up rows: docs/sverif/followups.md.
+
+SVERIF: C 2026-12-08 0d9f541a0cee
