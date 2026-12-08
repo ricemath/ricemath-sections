@@ -12,6 +12,8 @@ Usage: python3 tools/sverif/fresh_points.py --date YYYY-MM-DD [--upstream-src PA
 
 from __future__ import annotations
 
+from typing import Any
+
 import argparse
 import csv
 import math
@@ -66,12 +68,12 @@ def candidates(name: str, rows: list[list[float]]) -> list[list[float]]:
     return out
 
 
-def fmt(v: object) -> str:
+def fmt(v: Any) -> str:
     """17 significant digits, '-' for none."""
     return "-" if v is None else f"{float(v):.17g}"
 
 
-def values(file: str, o: object) -> list[str]:
+def values(file: str, o: Any) -> list[str]:
     """The value columns of one row."""
     sec, j, pla = ["-"] * len(G.FIELDS), "-", ["-"] * len(PLA)
     if o is not None and file == "sections":
