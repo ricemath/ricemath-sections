@@ -80,6 +80,20 @@ for (const file of existsSync(folder) ? readdirSync(folder).filter(f => f.endsWi
 }
 JS
 
+step "workflows name no retired macOS runner (macos-13, macos-14)"
+node --input-type=module <<'JS'
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+const folder = '.github/workflows';
+for (const file of existsSync(folder) ? readdirSync(folder).filter(f => f.endsWith('.yml')) : []) {
+  for (const [i, line] of readFileSync(`${folder}/${file}`, 'utf8').split('\n').entries()) {
+    if (/macos-1[34]\b/.test(line) && !/macos-15(-intel)?\b/.test(line)) {
+      console.error(`gate: ERROR: ${folder}/${file}:${i + 1}: retired runner macos-13 or macos-14 must be macos-15-intel or macos-15`);
+      process.exitCode = 1;
+    }
+  }
+}
+JS
+
 step "wheels.yml: py-v* trigger, publish job with trusted publishing"
 python3 -I <<'PY'
 import re
