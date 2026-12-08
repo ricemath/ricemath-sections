@@ -9,7 +9,7 @@ methods:
   - "pub fn new(sides: u32, circumradius: T) -> Result<Self, Error>"
 summary: "A regular polygon with a horizontal bottom edge."
 fixture: "regular_polygon"
-frame: "vertex k at the angle -pi/2 - pi/n + 2 pi k/n (k = 0..n-1) from the centre, then moved so that the bounding box starts at the origin (closed forms, no loop over the vertices: bottom edge at -R cos(pi/n); top at R for odd n and R cos(pi/n) for even n; half width R cos(pi m/(2n)) with q = (n + 2) mod 4, m = min(q, 4 - q))"
+frame: "vertex k at the angle -pi/2 - pi/n + 2 pi k/n (k = 0..n-1) from the centre, then moved so that the bounding box starts at the origin (loop over the n vertices, no allocation)"
 formulas: "A = n R^2 sin(2 pi/n)/2; ixx = iyy = n R^4 sin(2 pi/n) (2 + cos(2 pi/n))/24; ixy = 0"
 plastic: "zpx = zpy = None"
 citations:
