@@ -11,3 +11,4 @@ Reverted spec formula wording: docs/validation pages (outside scope) must match 
 - 2026-12-08T07:40:06Z launcher: no commit for 60 s; 605 s elapsed. Files changed so far: docs/worker-notes/demand-532bef6d81fc484aa681aebe973b18c5.md, spec/hollow_rectangle.yaml, spec/i_shape.yaml.
 - 2026-12-08T07:41:06Z launcher: no commit for 60 s; 665 s elapsed. Files changed so far: docs/worker-notes/demand-532bef6d81fc484aa681aebe973b18c5.md, spec/hollow_rectangle.yaml, spec/i_shape.yaml.
 Gate running (long); waiting.
+Gate: exit 0, last line GATE GREEN. symmetric_shapes_have_exact_zero_ixy and every_item_has_a_page pass. Done.
