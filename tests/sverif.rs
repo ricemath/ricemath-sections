@@ -267,6 +267,31 @@ fn regular_polygon_max_sides_answers_in_5_s() {
     assert!(matches!(got, Ok(Ok(true) | Err(_))), "{got:?}");
 }
 
+/// D3.8: above the loop limit of 4096 sides, the closed-form bounding box continues
+/// the vertex loop: 4096 (loop) and 4097, 4098, 4099 (closed forms) agree with the
+/// box of a near circle, and an odd count has a vertex at the top.
+#[test]
+fn regular_polygon_closed_box_continues_the_loop() {
+    for n in [4096_u32, 4097, 4098, 4099, 1 << 20, u32::MAX] {
+        let s = RegularPolygon::new(n, 1.0_f64)
+            .and_then(|p| p.section())
+            .expect("valid");
+        for v in [s.cx, s.cy, s.c_left, s.c_right, s.c_bottom, s.c_top] {
+            assert!((v - 1.0).abs() < 1e-6, "{n}: {s:?}");
+        }
+        assert!((s.c_left - s.c_right).abs() < 1e-15, "{n}: {s:?}");
+        assert!(
+            (s.area - core::f64::consts::PI).abs() < 1e-5,
+            "{n}: {}",
+            s.area
+        );
+    }
+    let odd = RegularPolygon::new(4097, 2.0_f64)
+        .and_then(|p| p.section())
+        .expect("valid");
+    assert!((odd.c_top - 2.0).abs() < 1e-15, "{odd:?}");
+}
+
 /// D3.13: f32 overflow and underflow are `OutOfRange`; f64 is finite.
 #[test]
 fn f32_range_is_an_error() {

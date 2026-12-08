@@ -244,7 +244,8 @@ impl<T: Float> Shape<T> for Trapezoid<T> {
 /// A regular polygon with a horizontal bottom edge.
 ///
 /// Vertex `k` is at `-pi/2 - pi/n + 2 pi k/n` (`k = 0 .. n-1`). The bounding box,
-/// from closed forms (no loop over the vertices), then starts at the origin. Area `n R^2 sin(2 pi/n) / 2`,
+/// the min and max of a loop over the vertices (no allocation; closed forms above
+/// 4096 sides), then starts at the origin. Area `n R^2 sin(2 pi/n) / 2`,
 /// `ixx = iyy = n R^4 sin(2 pi/n) (2 + cos(2 pi/n)) / 24`, `ixy = 0`.
 /// `zpx` and `zpy` are `None`.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -260,8 +261,8 @@ impl<T: Float> RegularPolygon<T> {
     /// Use for equal sides and angles; use [`crate::polygon()`] for caller vertices.
     /// `sides` is a dimensionless `u32` of at least 3, with no further limit.
     /// `circumradius` is a finite, positive length from the centre to a vertex,
-    /// not to an edge. Call [`Shape::section`] for properties; it uses closed forms
-    /// only, so its time does not depend on the side count.
+    /// not to an edge. Call [`Shape::section`] for properties; it visits every vertex
+    /// up to 4096 sides and uses closed forms above, so its time stays bounded.
     ///
     /// # Errors
     ///
