@@ -232,10 +232,10 @@ fn thin_wall_empty_slice_is_an_error() {
 /// D3.17: principal with ixy = 0.
 #[test]
 fn principal_with_zero_product() {
-    for (ixx, iyy, want) in [(3.0, 2.0, 0.0), (2.0, 2.0, 0.0), (2.0, 3.0, core::f64::consts::FRAC_PI_2)] {
+    for (ixx, iyy, want) in [(3.0_f64, 2.0_f64, 0.0_f64), (2.0, 2.0, 0.0), (2.0, 3.0, core::f64::consts::FRAC_PI_2)] {
         let m = ricemath_sections::Moments { ixx, iyy, ixy: 0.0 };
         let p = principal(m);
-        assert_eq!(p.theta.to_bits(), (want as f64).to_bits(), "{ixx} {iyy}");
+        assert_eq!(p.theta.to_bits(), want.to_bits(), "{ixx} {iyy}");
         assert_eq!((p.i1, p.i2), (ixx.max(iyy), ixx.min(iyy)));
     }
 }
