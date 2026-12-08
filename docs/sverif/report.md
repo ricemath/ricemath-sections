@@ -32,7 +32,7 @@ statements form finding F3.
 | D1.13 | yes | `grep -L 'status: implemented' spec/*.yaml` prints nothing; 30 files |
 | D1.14 | yes | `grep -rnE 'todo!\|unimplemented!\|panic!\|not implemented' src/ capi/src wasm/src python/pyo3/src`: only test code (`capi/src/lib.rs:1094`, `wasm/src/lib.rs:1024`); none in `src/` |
 | D1.15 | yes | (recheck 1) `spec/batch.md` (added by SVERIF-FIX-2) names `polygon_batch`, `rectangle_batch` and `batch_kernel` (`grep -c batch_kernel spec/batch.md` gives 4) with `status: implemented`: F2 part closed |
-| D1.16 | no | (recheck 1) `pub fn warping_constant` at `src/angle_z.rs:410`, `src/channel_tee.rs:196`, `src/i_shape.rs:90`; PLAN.md:45-46 and :54 say 0.1 has no warping constant; `grep -c warping CHANGELOG.md` prints 0. Batch is named (CHANGELOG.md:5); no fillet, rounded corner or annular sector in `src/`. Finding F5 |
+| D1.16 | yes | (fix R2-4) CHANGELOG.md:6 names `ZShape::warping_constant` (`src/angle_z.rs:410`), `Channel::warping_constant` (`src/channel_tee.rs:196`) and `IShape::warping_constant` (`src/i_shape.rs:90`) under Unreleased as added after 0.1 (thin-wall midline model); PLAN.md:45-46 and :54 keep 0.1 without a warping constant. Batch is named (CHANGELOG.md:5); no fillet, rounded corner or annular sector in `src/`. Finding F5 closed |
 | D1.17 | yes | (recheck 1) PLAN.md:41-46 "Adjustments": no tapered flange and no HSS rounded corner (sharp corners only, later work); no FEM, no warping constant, no shear area (no FEM in 0.1); sectionproperties source not read |
 | D1.18 | yes | the `pub use` lines of `src/lib.rs` name geometry items only |
 | D1.19 | yes | `src/lib.rs:52-54`: `forbid(unsafe_code)` without `simd`, `deny` with it, `no_std` without `std`; `cargo tree` not run |
@@ -124,7 +124,7 @@ and two oracle tools; no upstream module to call (`upstream none` in the tsv hea
   calls the six shapes and compares them with the fixture. The gate runs the Go and pyo3 tests.
 - F3 (grade B): open. The SKIPPED statements of the table: D1.8, D2.4 (route X), D2.7 (route S),
   D2.11, D2.12, D2.14, D5.3-D5.6, D5.8, D5.12, D5.13, D6.2-D6.9, D7.3, D7.5-D7.7. SVERIF-FIX-3 closed
-  the D3 and D4 parts. Recheck 1: mpmath 1.3.0 imports with `python3 -I`. D1.16 (now no, F5), D1.17 and D7.1 (now yes) were
+  the D3 and D4 parts. Recheck 1: mpmath 1.3.0 imports with `python3 -I`. D1.16 (no in recheck 1, F5; yes after fix R2-4), D1.17 and D7.1 (now yes) were
   checked again by reading and by command; the rest was not: route X has no upstream module (`upstream none`); the other statements need new tests
   (compile_fail, far-from-origin and random moment sets, binding replays, per-item doc reads, tolerance scan,
   `cargo mutants`), which this row may not write beyond `tests/sverif.rs` in its time limit. They go to the
@@ -133,7 +133,9 @@ and two oracle tools; no upstream module to call (`upstream none` in the tsv hea
   0.015, 0.01)`, `IShape::symmetric(0.3, 0.2, 0.02, 0.01)` in f64. Expected: ixy = 0 exactly (shape
   symmetric about an axis; source: dod.md D4.11). Actual (recheck 1, unchanged): ixy = -6.2e-32, -2.3e-36,
   -1.5e-36. Test: `symmetric_shapes_have_exact_zero_ixy` (still ignored, still fails).
-- F5 (D1.16, grade B): open, found in recheck 1. Doc finding: `warping_constant` is public on `ZShape`
+- F5 (D1.16, grade B): closed in fix R2-4, found in recheck 1. Evidence: CHANGELOG.md:6 names the three
+  functions under Unreleased as added after 0.1 (the thin-wall midline model); `src/` is not changed.
+  Original finding: `warping_constant` is public on `ZShape`
   (`src/angle_z.rs:410`), the channel (`src/channel_tee.rs:196`) and `IShape` (`src/i_shape.rs:90`), but
   PLAN.md:45-46 and :54 say 0.1 has no warping constant, and CHANGELOG.md does not name it. The code is not
   changed in this row.
