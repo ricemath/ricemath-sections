@@ -330,112 +330,60 @@ fn far_from_origin_points_are_present() {
 /// compile against this crate's rlib, and a control crate that only uses `Float` must compile.
 #[test]
 fn float_cannot_be_implemented_outside_the_crate() {
-    let (rlib, lib_dirs) = crate_rlib_and_lib_dirs();
+    let rlibs = profile_rlibs();
+    let rlib = (rlibs.iter())
+        .filter(|p| p.to_string_lossy().contains("libricemath_sections-"))
+        .max_by_key(|p| std::fs::metadata(p).and_then(|m| m.modified()).ok())
+        .expect("libricemath_sections rlib");
     let dir = std::path::PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join("sverif_d1_8");
     std::fs::create_dir_all(&dir).expect("scratch dir");
     let rustc = std::env::var("RUSTC").unwrap_or_else(|_| "rustc".into());
     let build = |name: &str, src: &str| {
         let file = dir.join(format!("{name}.rs"));
         std::fs::write(&file, src).expect("write scratch source");
+        let deps = rlibs.iter().filter_map(|p| p.parent());
         std::process::Command::new(&rustc)
-            .args([
-                "--edition",
-                "2021",
-                "--crate-type",
-                "lib",
-                "--emit",
-                "metadata",
-            ])
-            .arg("--out-dir")
+            .args(["--edition=2021", "--crate-type=lib", "--emit=metadata", "--out-dir"])
             .arg(&dir)
-            .args(
-                lib_dirs
-                    .iter()
-                    .flat_map(|d| ["-L".to_string(), format!("dependency={}", d.display())]),
-            )
-            .arg("--extern")
-            .arg(format!("ricemath_sections={}", rlib.display()))
+            .args(deps.map(|d| format!("-Ldependency={}", d.display())))
+            .arg(format!("--extern=ricemath_sections={}", rlib.display()))
             .arg(&file)
             .output()
             .expect("run rustc")
     };
-    let control = build(
-        "control",
-        "use ricemath_sections::Float;\npub fn twice<T: Float>(x: T) -> T { x + x }\n",
-    );
-    assert!(
-        control.status.success(),
-        "control crate fails: {}",
-        String::from_utf8_lossy(&control.stderr)
-    );
+    let use_float = "use ricemath_sections::Float;\n";
+    let control = build("control", &format!("{use_float}pub fn f<T: Float>(x: T) -> T {{ x + x }}"));
+    let err = String::from_utf8_lossy(&control.stderr);
+    assert!(control.status.success(), "control crate fails: {err}");
     // u8: refused by the orphan rule (E0117) before the seal is seen; Local: refused by the seal.
-    for (name, ty, why) in [
-        ("impl_u8", "u8", "E0117"),
-        ("impl_local", "Local", "Sealed"),
-    ] {
-        let src = format!(
-            "use ricemath_sections::Float;\n#[derive(Clone, Copy, PartialEq, PartialOrd, Debug, Default)]\n\
-             pub struct Local(f64);\nimpl Float for {ty} {{}}\n"
-        );
+    for (name, ty, why) in [("impl_u8", "u8", "E0117"), ("impl_local", "Local", "Sealed")] {
+        let derive = "#[derive(Clone, Copy, PartialEq, PartialOrd, Debug, Default)]";
+        let src = format!("{use_float}{derive}\npub struct Local(f64);\nimpl Float for {ty} {{}}\n");
         let out = build(name, &src);
         let err = String::from_utf8_lossy(&out.stderr);
-        assert!(
-            !out.status.success(),
-            "{name}: impl Float for {ty} compiles"
-        );
+        assert!(!out.status.success(), "{name}: impl Float for {ty} compiles");
         assert!(err.contains(why), "{name}: want {why}: {err}");
     }
 }
 
-/// The newest `libricemath_sections-*.rlib` of the test profile and the directories of all
-/// rlibs, for `--extern` and `-L dependency=` of a scratch rustc run.
-fn crate_rlib_and_lib_dirs() -> (std::path::PathBuf, Vec<std::path::PathBuf>) {
-    // The rlibs: `target/debug/deps` (classic layout) or `target/debug/build/<pkg>/<hash>/out`
-    // (build-dir layout); walk the profile directory for them.
+/// Every rlib under the test profile: `deps` (classic layout) or `build/<pkg>/<hash>/out`
+/// (build-dir layout).
+fn profile_rlibs() -> Vec<std::path::PathBuf> {
     let exe = std::env::current_exe().expect("test exe");
-    let profile = exe
-        .ancestors()
-        .find(|a| a.file_name().is_some_and(|n| n == "deps" || n == "build"))
-        .and_then(std::path::Path::parent)
-        .expect("profile dir")
-        .to_path_buf();
+    let deps = exe.ancestors().find(|a| a.ends_with("deps") || a.ends_with("build"));
+    let profile = deps.and_then(std::path::Path::parent).expect("profile dir");
+    let mut todo = vec![profile.to_path_buf()];
     let mut rlibs = Vec::new();
-    let mut todo = vec![profile];
     while let Some(d) = todo.pop() {
-        for e in std::fs::read_dir(&d)
-            .into_iter()
-            .flatten()
-            .filter_map(Result::ok)
-        {
-            let p = e.path();
+        for p in std::fs::read_dir(&d).into_iter().flatten().flatten().map(|e| e.path()) {
             if p.is_dir() {
                 todo.push(p);
-            } else if p
-                .extension()
-                .is_some_and(|x| x.eq_ignore_ascii_case("rlib"))
-            {
+            } else if p.extension().is_some_and(|x| x == "rlib") {
                 rlibs.push(p);
             }
         }
     }
-    let mut lib_dirs: Vec<_> = rlibs.iter().filter_map(|p| p.parent()).collect();
-    lib_dirs.sort();
-    lib_dirs.dedup();
-    let rlib = rlibs
-        .iter()
-        .filter(|p| {
-            p.file_name()
-                .and_then(|n| n.to_str())
-                .is_some_and(|n| n.starts_with("libricemath_sections-"))
-        })
-        .max_by_key(|p| std::fs::metadata(p).and_then(|m| m.modified()).ok())
-        .expect("libricemath_sections rlib")
-        .clone();
-    let lib_dirs = lib_dirs
-        .into_iter()
-        .map(std::path::Path::to_path_buf)
-        .collect();
-    (rlib, lib_dirs)
+    rlibs
 }
 
 /// D2.1, D2.2, D2.4, D2.5, D2.6, D2.7, D2.8, D2.9, D2.10, D2.11, D3.7 at fresh points, f64.
