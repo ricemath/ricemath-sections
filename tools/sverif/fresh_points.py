@@ -20,6 +20,8 @@ import pathlib
 import sys
 from typing import SupportsFloat, cast
 
+import numpy as np
+
 ROOT = pathlib.Path(__file__).resolve().parent.parent.parent
 sys.path.insert(0, str(ROOT / "tools" / "oracle"))
 
@@ -188,10 +190,9 @@ def route_s_torsion_rectangle(p: list[float], o: object) -> None:
 
 
 def route_x_polygon(p: list[float], o: object) -> float:
-    """D2.4: route X (numpy float64 polygon sums) equals route O to 1e-9 relative; return the max."""
-    import numpy as np  # noqa: PLC0415 (route X only; the tsv does not depend on numpy)
+    """D2.4: route X (numpy float64 sums) equals route O to 1e-9 relative; return the max."""
     v = np.asarray(p, dtype=np.float64).reshape(-1, 2)
-    v = v - v[0]  # sums about the first vertex keep the far-from-origin rows exact enough
+    v = v - v[0]  # sums about the first vertex keep far-from-origin rows exact
     x, y = v[:, 0], v[:, 1]
     xn, yn = np.roll(x, -1), np.roll(y, -1)
     c = x * yn - xn * y
@@ -213,7 +214,7 @@ def route_x_polygon(p: list[float], o: object) -> float:
         rel = abs(float(g) - ref) / scale
         worst = max(worst, rel)
         if rel > 1e-9:
-            msg = f"polygon {p}: route X {f} {float(g)!r} != route O {ref!r} (rel {rel:.3g})"
+            msg = f"polygon {p}: route X {f} {float(g)!r} != route O {ref!r}"
             raise SystemExit(msg)
     return worst
 
@@ -280,7 +281,8 @@ def main() -> None:
                     route_s += 1
                 if name == "polygon" and err == "-" and kind == "f64":
                     rev = [c for i in range(len(p) - 2, -1, -2) for c in p[i:i + 2]]
-                    route_x_max = max(route_x_max, route_x_polygon(p, o), route_x_polygon(rev, o))
+                    worst = max(route_x_polygon(p, o), route_x_polygon(rev, o))
+                    route_x_max = max(route_x_max, worst)
                     route_x += 1
                 n += 1
                 lines.append("\t".join([name, f"{name}-s{n:02d}", kind, G.params_text(p, kind),
