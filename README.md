@@ -1,58 +1,42 @@
-# ricemath-sections: moment of inertia, section modulus and torsion constant of cross sections in Rust
+# ricemath-sections
 
-<!-- factory-progress:start -->
-## Factory progress
+`ricemath-sections` calculates properties of beam and shaft cross sections for structural and mechanical engineers and scientists.
+It gives area, centroid, second moment of area (area moment of inertia), principal axes and radius of gyration.
+It also gives elastic and plastic section modulus and the St. Venant torsion constant J.
+The methods are closed forms, Green's theorem for polygons, the parallel-axis theorem and Bredt's thin-wall formulas.
 
-Updated: 2026-12-05 04:32:15 UTC
-Development branch: `dev-002`
-Commits main..dev-002: 87
-Commits to the 500 close: 413
+- `no_std` without the default feature `std`.
+- No memory allocation.
+- No unsafe code in the default build.
+- `f32` and `f64`.
+- The same result bits on every platform.
+- One dependency: `libm`.
+- Geometry only: no shape database, no design code check and no material data.
 
-| Done | Ready | Blocked | In work |
-| ---: | ---: | ---: | ---: |
-| 99 | 0 | 0 | 0 |
+The crate has no fixed units.
+Give all lengths in one length unit `L`.
+Areas are in L², and section moduli are in L³.
+Second moments and torsion constants are in L⁴, and angles are in radians.
+A result is not a design.
+You are responsible for the use of a result.
 
-Last 10 merged tasks:
-- None recorded.
+## Install
 
-In work now:
-- None.
-
-Last cycle close: none recorded.
-<!-- factory-progress:end -->
-
-Compute section properties (area, centroid, second moment of area also called area moment of inertia, principal
-axes, radius of gyration, elastic and plastic section modulus, St. Venant torsion constant J) of beam and shaft
-cross sections, for structural and mechanical engineers and scientists, in `f32` and `f64`, with closed forms,
-Green's theorem for polygons, the parallel-axis theorem and Bredt's thin-wall formulas.
-
-The crate is unit-neutral. Give all lengths in one length unit `L`. Areas are in L², section moduli in L³,
-second moments and torsion constants in L⁴, and angles in radians. The crate gives geometry only: no shape
-database, no design code check and no material data. A result is not a design, and the user is responsible for
-its use.
-
-Find a task in the [guide index and function map](docs/guide/index.md).
-
-## What you can compute
-
-- [Area, centroid and moment of inertia of standard shapes](docs/guide/area-centroid-and-moment-of-inertia-of-standard-shapes.md): rectangle, circle, pipe, box, ellipse, triangle, trapezoid, regular polygon, sector, segment, I, channel, tee, angle, Z.
-- [Elastic and plastic section modulus](docs/guide/section-modulus-and-plastic-section-modulus.md): `zx`, `zy`, `zpx`, `zpy` and the equal-area (plastic neutral) axes.
-- [Moment of inertia of a polygon or a composite section](docs/guide/moment-of-inertia-of-polygons-and-composite-sections.md): any simple polygon, holes, and parts weighted by a modular ratio.
-- [Principal axes and the parallel-axis theorem](docs/guide/principal-axes-and-parallel-axis-theorem.md): shift, rotate and principal second moments (Mohr's circle relations).
-- [St. Venant torsion constant](docs/guide/st-venant-torsion-constant.md): solid and hollow circle, ellipse, equilateral triangle, rectangle, closed and open thin-walled sections.
-
-The Python package is `pyrmathsections` on PyPI (`pip install pyrmathsections`); see [docs/python.md](docs/python.md).
-
-## Add the crate to a Cargo project
-
-The version is 0.1.0. The crate is not on crates.io (`publish = false`). Depend on a local checkout:
-
-```toml
-[dependencies]
-ricemath-sections = { path = "../ricemath-sections-rust" }
+```sh
+cargo add ricemath-sections
 ```
 
-## Compute the moment of inertia of an I beam section
+Or add this line below `[dependencies]` in `Cargo.toml`:
+
+```toml
+ricemath-sections = "0.1"
+```
+
+For `no_std`, set `default-features = false` on the dependency.
+
+## Example
+
+This example calculates the properties of an I beam section.
 
 ```rust
 use ricemath_sections::{Error, IShape, Shape};
@@ -68,14 +52,24 @@ fn main() -> Result<(), Error> {
 }
 ```
 
+To find a task, see the [guide index and function map](docs/guide/index.md).
+
+## What you can calculate
+
+- [Area, centroid and moment of inertia of standard shapes](docs/guide/area-centroid-and-moment-of-inertia-of-standard-shapes.md): rectangle, circle, pipe, box, ellipse, triangle, trapezoid, regular polygon, sector, segment, I, channel, tee, angle, Z.
+- [Elastic and plastic section modulus](docs/guide/section-modulus-and-plastic-section-modulus.md): `zx`, `zy`, `zpx`, `zpy` and the equal-area (plastic neutral) axes.
+- [Moment of inertia of a polygon or a composite section](docs/guide/moment-of-inertia-of-polygons-and-composite-sections.md): any simple polygon, holes, and parts weighted by a modular ratio.
+- [Principal axes and the parallel-axis theorem](docs/guide/principal-axes-and-parallel-axis-theorem.md): shift, rotate and principal second moments (Mohr's circle relations).
+- [St. Venant torsion constant](docs/guide/st-venant-torsion-constant.md): solid and hollow circle, ellipse, equilateral triangle, rectangle, closed and open thin-walled sections.
+
 ## Function index
 
-Every function below is available at the crate root. `L` is your length unit. `T` is `f32` or `f64`.
+You can use each function below from the crate root. `L` is your length unit. `T` is `f32` or `f64`.
 
 ### Shape constructors
 
-Each constructor returns `Result<Self, Error>`. Call `section()` (trait `Shape`) on the value to get a
-[`Section`](#read-the-fields-of-a-section-result).
+Each constructor returns `Result<Self, Error>`.
+Call `section()` (trait `Shape`) on the value to get a [`Section`](#section-fields).
 
 | Function | Returns | Main inputs | Note |
 |---|---|---|---|
@@ -108,8 +102,8 @@ Each constructor returns `Result<Self, Error>`. Call `section()` (trait `Shape`)
 | `Composite::add` | `Result<(), Error>` | `part` (`&Section`), `dx`, `dy` (L), `angle` (rad), `weight` (no unit) | weight 1 solid, -1 hole, other: modular ratio |
 | `Composite::section` | `Result<Section<T>, Error>` (L, L², L³, L⁴, rad) | the added parts | no plastic moduli |
 
-Shape types also have read accessors named as their dimensions (for example `width()` and `thickness()`,
-in L; `half_angle()` in radians).
+Shape types also have read functions with the names of their dimensions.
+For example, `width()` and `thickness()` are in L, and `half_angle()` is in radians.
 
 ### Polygon, torsion and transform functions
 
@@ -128,11 +122,11 @@ in L; `half_angle()` in radians).
 | `rotate` | `Moments` about turned axes (L⁴) | `Moments` (L⁴), `angle` (rad, counterclockwise) | axes turn, not the area |
 | `principal` | `Principal`: `i1`, `i2` (L⁴), `theta` (rad) | `Moments` (L⁴) | principal second moments |
 
-The root also has the types `Section`, `Plastic`, `Moments`, `Principal`, `Error`, the traits `Shape` and
-`Float`, and the constant `VERSION`. Batch functions for many polygons or rectangles are in the module `batch`
-and are not re-exported at the root.
+The root also has the types `Section`, `Plastic`, `Moments`, `Principal` and `Error`.
+It has the traits `Shape` and `Float`, and the constant `VERSION`.
+Batch functions for many polygons or rectangles are in the module `batch`, not at the root.
 
-## Read the fields of a section result
+## Section fields
 
 | Fields | Meaning | Unit |
 |---|---|---|
@@ -147,11 +141,11 @@ and are not re-exported at the root.
 | `zx_bottom`, `zx_top`, `zy_left`, `zy_right` | elastic section moduli | L³ |
 | `zpx`, `zpy` | plastic section moduli, `Option`; `None` where the crate has no closed form | L³ |
 
-A standard shape has the lower-left corner of its bounding box at the origin.
+The lower-left corner of the bounding box of a standard shape is at the origin.
 
 ## Handle invalid dimensions and other errors
 
-Fallible functions return `Result<_, Error>`.
+A function that can fail returns `Result<_, Error>`.
 
 | Error | Returned when | Returned by |
 |---|---|---|
@@ -160,9 +154,13 @@ Fallible functions return `Result<_, Error>`.
 | `ZeroArea` | the computed area is 0, or a composite has no part or a weighted area not greater than 0 | `polygon`, `polygon_plastic`, `Composite::section` |
 | `OutOfRange { name }` | a result is not finite, or a positive result is below the smallest normal value of `T` | `section()`, `Composite::section`, torsion functions, `polygon`, `polygon_plastic` |
 
-`apex_offset`, and `dx`, `dy` and `angle` of `Composite::add`, only need to be finite. Polygon vertices go
-around the boundary in either direction, with the closing edge implied. Self-intersection is not checked.
-`shift`, `rotate` and `principal` return no `Result`: they do not check inputs and do not panic.
+`apex_offset` only needs to be finite.
+The inputs `dx`, `dy` and `angle` of `Composite::add` also only need to be finite.
+Polygon vertices go around the boundary in either direction.
+The closing edge is implied.
+The crate does not check for self-intersection.
+`shift`, `rotate` and `principal` return no `Result`.
+They do not check inputs, and they do not panic.
 
 ```rust
 use ricemath_sections::{Error, Rectangle, Shape, polygon};
@@ -179,60 +177,93 @@ fn main() {
 }
 ```
 
-## Choose f32 or f64, and build without std
+## Number types and `no_std`
 
-The types and functions are generic over `Float`, which `f32` and `f64` implement. The type of the inputs sets
-the type of the results.
+The types and functions are generic over `Float`.
+`f32` and `f64` implement `Float`.
+The type of the inputs sets the type of the results.
 
-The crate is `no_std` without the default feature `std`, and it allocates nothing. Set
-`default-features = false` on the dependency. The only dependency is `libm`; all transcendental math goes
-through it, so results are the same bits on every platform. The default build forbids unsafe code.
+The crate is `no_std` without the default feature `std`, and it allocates nothing.
+The only dependency is `libm`.
+All transcendental math goes through `libm`, so the results have the same bits on every platform.
+The default build forbids unsafe code.
 
 ## Accuracy and validation
 
-[docs/validation-report.json](docs/validation-report.json) covers 29 reference sets, with 669 `f64` rows and
-669 `f32` rows in total; 346 of the `f64` rows and 398 of the `f32` rows must return an error.
-`max_ratio` is the largest route O error as a fraction of the row tolerance (1 is the limit); the largest is
-0.1788 for `f64` and 0.2115 for `f32`. Route O is the closed form at 60 digits (mpmath), route S is a second
-calculation without the closed form, and route P checks properties (parallel axis, turned axes, cut parts).
-`shift`, `rotate` and `principal` have no fixture rows of their own. See [docs/validation/](docs/validation/README.md).
+[docs/validation-report.json](docs/validation-report.json) covers 29 reference sets.
+The sets have 669 `f64` rows and 669 `f32` rows in total.
+Of these rows, 346 `f64` rows and 398 `f32` rows must return an error.
+`max_ratio` is the largest route O error as a fraction of the row tolerance, and 1 is the limit.
+The largest `max_ratio` is 0.1788 for `f64` and 0.2115 for `f32`.
+
+- Route O is the closed form at 60 digits (mpmath).
+- Route S is a second calculation without the closed form.
+- Route P checks properties: parallel axis, turned axes and cut parts.
+
+`shift`, `rotate` and `principal` have no fixture rows of their own.
+See [docs/validation/](docs/validation/README.md).
 
 ## Batch API and SIMD
 
-`batch::polygon_batch` computes many polygons of one vertex count in vertex-major layout;
-`batch::rectangle_batch` computes many rectangle sections in one call. Both take input and output
-slices and report layout errors with `BatchError`. Results have the same bits as `polygon` and
-`Rectangle::section`.
+`batch::polygon_batch` calculates many polygons of one vertex count in vertex-major layout.
+`batch::rectangle_batch` calculates many rectangle sections in one call.
+Both functions take input and output slices, and they report layout errors with `BatchError`.
+The results have the same bits as `polygon` and `Rectangle::section`.
 
-The default build uses scalar kernels and forbids unsafe code; enable the opt-in SIMD kernels with
-`cargo add ricemath-sections --features simd`, which compiles the unsafe architecture intrinsics only with that feature.
+The default build uses scalar kernels and forbids unsafe code.
+To enable the optional SIMD kernels, run `cargo add ricemath-sections --features simd`.
+The unsafe architecture intrinsics compile only with the `simd` feature.
 
-With `simd`, kernels are x86-64-v3 AVX2 chosen at run time, aarch64 NEON, and scalar elsewhere
-and in `no_std`. `RICEMATH_SECTIONS_BATCH_KERNEL=scalar` forces the scalar kernel with this feature.
+With `simd`, the crate has these kernels:
+
+- x86-64-v3 AVX2, selected at run time.
+- aarch64 NEON.
+- Scalar on other targets and in `no_std`.
+
+With `simd`, set `RICEMATH_SECTIONS_BATCH_KERNEL=scalar` to force the scalar kernel.
 See the [measured benchmarks](docs/benchmarks.md).
 
-## Use from C, JavaScript or Go
+## Other languages
 
-- C: `capi/` gives the functions to C with the bits of the Rust result; not published. See [docs/c-api.md](docs/c-api.md).
+### Python
 
-A pure Go port of every item is in `go/` (package `sections`, standard library only, `float32` and `float64`); see [docs/go.md](docs/go.md).
+The repository of this crate also contains a binding over the C library for Python. Status: partial. See [docs/python.md](docs/python.md).
+The Python package is `pyrmathsections` on PyPI (`pip install pyrmathsections`).
 
-- JavaScript and WebAssembly: `wasm/` and `wasm/js/` give the section functions to Node and browsers; not published. See [docs/wasm.md](docs/wasm.md).
-- Go: `go/` is a partial port: rectangle, circle, hollow circle, and the shift, rotate and principal rules.
-- Perl: `perl/` binds the C library with FFI::Platypus; not on CPAN. See [docs/perl.md](docs/perl.md).
-- MATLAB/Octave: `matlab/` calls the C library through one MEX gateway; not published. See [docs/matlab.md](docs/matlab.md).
+### C
+
+The repository of this crate also contains a binding over the Rust crate for C. Status: partial. See [docs/c-api.md](docs/c-api.md).
+
+### WebAssembly and JavaScript
+
+The repository of this crate also contains a binding over the Rust crate for WebAssembly and JavaScript. Status: partial. See [docs/wasm.md](docs/wasm.md).
+
+### Go
+
+The repository of this crate also contains a port for Go. Status: partial. See [docs/go.md](docs/go.md).
+
+### Perl
+
+The repository of this crate also contains a binding over the C library for Perl. Status: complete, not yet published. See [docs/perl.md](docs/perl.md).
+
+### Excel (Office add-in)
+
+The repository of this crate also contains a binding over the WebAssembly module for Excel (Office add-in). Status: partial. See [docs/excel.md](docs/excel.md).
+
 - [Excel add-in](docs/excel.md)
-- [Excel XLL](docs/excel-xll.md)
 
-## Python
+### Excel (XLL add-in)
 
-The `ricemath_sections` package in `python/` binds the C library with ctypes using only the Python
-standard library. Every function is available in f64 and f32, replayed bit for bit against the fixtures.
-The package is not published. See [the Python API and checked example](docs/python.md).
+The repository of this crate also contains a binding over the C library for Excel (XLL add-in). Status: partial. See [docs/excel-xll.md](docs/excel-xll.md).
 
-## Sources, citations and licence
+### MATLAB and Octave
 
-"Read: none" means that no source text was read; the crate records no page or equation locator.
+The repository of this crate also contains a binding over the C library for MATLAB and Octave. Status: complete, not yet published. See [docs/matlab.md](docs/matlab.md).
+
+## Citations and licence
+
+In the table, "none" means that no source text was read.
+The crate records no page or equation locator for such a source.
 
 | Source | Used for | Read state |
 |---|---|---|
@@ -242,4 +273,5 @@ The package is not published. See [the Python API and checked example](docs/pyth
 
 The citations are in `spec/*.yaml`.
 
-Licence: MIT OR Apache-2.0. See `NOTICE` for the third-party material used to check the crate.
+Licence: MIT OR Apache-2.0.
+See `NOTICE` for the third-party material that checks the crate.
