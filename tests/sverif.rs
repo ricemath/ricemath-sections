@@ -7,10 +7,11 @@ pub mod common;
 use common::{FIELDS, Row};
 use ricemath_sections::{
     Angle, Channel, Circle, CircularSector, CircularSegment, Composite, Ellipse, Error, Float,
-    HollowCircle, HollowEllipse, HollowRectangle, IShape, Rectangle, RegularPolygon, Section,
-    Semicircle, Shape, Tee, Trapezoid, Triangle, ZShape, polygon, polygon_plastic, principal,
-    torsion_circle, torsion_ellipse, torsion_equilateral_triangle, torsion_hollow_circle,
-    torsion_rectangle, torsion_thin_wall_closed, torsion_thin_wall_open_approx,
+    HollowCircle, HollowEllipse, HollowRectangle, IShape, Moments, Rectangle, RegularPolygon,
+    Section, Semicircle, Shape, Tee, Trapezoid, Triangle, ZShape, polygon, polygon_plastic,
+    principal, rotate, shift, torsion_circle, torsion_ellipse, torsion_equilateral_triangle,
+    torsion_hollow_circle, torsion_rectangle, torsion_thin_wall_closed,
+    torsion_thin_wall_open_approx,
 };
 
 fn idx(name: &str) -> usize {
@@ -196,7 +197,208 @@ fn replay_fresh<T: Float>(kind: &str) -> (usize, Vec<String>) {
     (rows.len(), fails)
 }
 
-/// D2.1, D2.2, D2.4, D2.5, D2.6, D2.7, D2.8, D2.9, D2.10, D3.7 at fresh points, f64.
+/// The rows of the fresh-point file that are not a section, torsion or plastic item (D2.12, D2.14).
+const EXTRA_ITEMS: [&str; 5] = [
+    "shift",
+    "rotate",
+    "principal",
+    "channel_warping",
+    "i_shape_warping",
+];
+
+/// `|y - o| <= k eps scale`, or a message.
+fn within(at: &str, what: &str, y: f64, o: f64, k: f64, scale: f64) -> Option<String> {
+    let r = (y - o).abs() / (k * f64::EPSILON * scale);
+    (r.is_nan() || r > 1.0).then(|| format!("{at} {what}: crate {y:e} oracle {o:e} ({r:.2} x tol)"))
+}
+
+/// D2.12: `shift`, `rotate` and `principal` at the 20 random moment sets of the fresh-point file
+/// (route O: the S6 formulas in mpmath). Checks: shift ixx, iyy relative; ixy k eps polar;
+/// rotate ixx, iyy, ixy k eps polar (the rotated moments are sums of terms of size polar);
+/// principal i1 relative, i2 k eps i1, theta the fixture theta check.
+#[test]
+fn random_moment_sets_agree_with_s6() {
+    let rows = fresh_rows("f64");
+    let mut fails = Vec::new();
+    let mut n = [0usize; 3];
+    for (row, v) in rows
+        .iter()
+        .filter(|(r, _)| EXTRA_ITEMS[..3].contains(&r.item.as_str()))
+    {
+        let p = &row.params;
+        let o = |f: &str| v[idx(f)].expect("oracle value");
+        let m = Moments {
+            ixx: p[0],
+            iyy: p[1],
+            ixy: p[2],
+        };
+        let k = row.k;
+        let at = &row.case;
+        match row.item.as_str() {
+            "principal" => {
+                n[2] += 1;
+                let r = principal(m);
+                let (i1, i2) = (o("i1"), o("i2"));
+                fails.extend(within(at, "i1", r.i1, i1, k, i1));
+                fails.extend(within(at, "i2", r.i2, i2, k, i1));
+                let mut d = (r.theta - o("theta")).rem_euclid(core::f64::consts::PI);
+                if d > core::f64::consts::FRAC_PI_2 {
+                    d -= core::f64::consts::PI;
+                }
+                fails.extend(within(at, "theta", d, 0.0, k, 1.0 + (i1 + i2) / (i1 - i2)));
+            }
+            item => {
+                let (r, rel) = if item == "shift" {
+                    n[0] += 1;
+                    (shift(m, p[3], p[4], p[5]), true)
+                } else {
+                    n[1] += 1;
+                    (rotate(m, p[3]), false)
+                };
+                let polar = o("polar");
+                let s = |f: &str| if rel { o(f) } else { polar };
+                fails.extend(within(at, "ixx", r.ixx, o("ixx"), k, s("ixx")));
+                fails.extend(within(at, "iyy", r.iyy, o("iyy"), k, s("iyy")));
+                fails.extend(within(at, "ixy", r.ixy, o("ixy"), k, polar));
+            }
+        }
+    }
+    assert_eq!(n, [20, 20, 20], "moment sets per function");
+    check(&fails);
+}
+
+/// D2.14 (part): Channel `shear_centre_x` and `warping_constant`, IShape `shear_centre_y` and
+/// `warping_constant` at 3 new points each against the spec `formulas` (route O in mpmath).
+/// Shear centre: k eps (|o| + depth); warping constant: relative.
+#[test]
+fn warping_and_shear_centre_agree_with_spec_formulas() {
+    let rows = fresh_rows("f64");
+    let mut fails = Vec::new();
+    let mut n = 0;
+    for (row, v) in rows
+        .iter()
+        .filter(|(r, _)| EXTRA_ITEMS[3..].contains(&r.item.as_str()))
+    {
+        n += 1;
+        let (p, k, at) = (&row.params, row.k, &row.case);
+        let cw = v[24].expect("oracle warping constant");
+        if row.item == "channel_warping" {
+            let c = Channel::new(p[0], p[1], p[2], p[3]).expect("channel");
+            let o = v[idx("cx")].expect("oracle shear centre");
+            fails.extend(within(at, "x_sc", c.shear_centre_x(), o, k, o.abs() + p[0]));
+            fails.extend(within(at, "cw", c.warping_constant(), cw, k, cw));
+        } else {
+            let c = IShape::new(p[0], p[1], p[2], p[3], p[4], p[5]).expect("i shape");
+            let o = v[idx("cy")].expect("oracle shear centre");
+            fails.extend(within(at, "y_sc", c.shear_centre_y(), o, k, o.abs() + p[0]));
+            fails.extend(within(at, "cw", c.warping_constant(), cw, k, cw));
+        }
+    }
+    assert_eq!(n, 6, "warping rows");
+    check(&fails);
+}
+
+/// D2.11: the fresh points hold polygon and composite rows moved by 1e6 times their size; the
+/// replay of `fresh_points_f64_agree_with_route_o` checks them. This test makes sure they exist.
+#[test]
+fn far_from_origin_points_are_present() {
+    let rows = fresh_rows("f64");
+    for item in ["polygon", "composite"] {
+        let far = rows
+            .iter()
+            .filter(|(r, _)| r.item == item && r.error.is_none())
+            .filter(|(r, _)| {
+                // distance of the first point (polygon: first vertex; composite: first part
+                // offset) over the size (polygon: x range; composite: first part width)
+                let p = &r.params;
+                let (dist, size) = if item == "polygon" {
+                    let xs: Vec<f64> = p.iter().step_by(2).copied().collect();
+                    let lo = xs.iter().copied().fold(f64::MAX, f64::min);
+                    let hi = xs.iter().copied().fold(f64::MIN, f64::max);
+                    (p[0].abs(), hi - lo)
+                } else {
+                    (p[2].abs(), p[0].abs().max(p[1].abs()))
+                };
+                dist > 1e5 * size
+            })
+            .count();
+        assert!(far >= 2, "{item}: {far} far rows");
+    }
+}
+
+/// D1.8: `Float` is sealed. A scratch crate with `impl Float for u8` (or a new type) must fail to
+/// compile against this crate's rlib, and a control crate that only uses `Float` must compile.
+#[test]
+fn float_cannot_be_implemented_outside_the_crate() {
+    let deps = std::env::current_exe()
+        .expect("test exe")
+        .parent()
+        .expect("deps dir")
+        .to_path_buf();
+    let rlib = std::fs::read_dir(&deps)
+        .expect("read deps")
+        .filter_map(Result::ok)
+        .map(|e| e.path())
+        .filter(|p| {
+            p.file_name()
+                .and_then(|n| n.to_str())
+                .is_some_and(|n| n.starts_with("libricemath_sections-") && n.ends_with(".rlib"))
+        })
+        .max_by_key(|p| std::fs::metadata(p).and_then(|m| m.modified()).ok())
+        .expect("libricemath_sections rlib");
+    let dir = std::path::PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join("sverif_d1_8");
+    std::fs::create_dir_all(&dir).expect("scratch dir");
+    let rustc = std::env::var("RUSTC").unwrap_or_else(|_| "rustc".into());
+    let build = |name: &str, src: &str| {
+        let file = dir.join(format!("{name}.rs"));
+        std::fs::write(&file, src).expect("write scratch source");
+        std::process::Command::new(&rustc)
+            .args([
+                "--edition",
+                "2021",
+                "--crate-type",
+                "lib",
+                "--emit",
+                "metadata",
+            ])
+            .arg("--out-dir")
+            .arg(&dir)
+            .arg("-L")
+            .arg(format!("dependency={}", deps.display()))
+            .arg("--extern")
+            .arg(format!("ricemath_sections={}", rlib.display()))
+            .arg(&file)
+            .output()
+            .expect("run rustc")
+    };
+    let control = build(
+        "control",
+        "use ricemath_sections::Float;\npub fn twice<T: Float>(x: T) -> T { x + x }\n",
+    );
+    assert!(
+        control.status.success(),
+        "control crate fails: {}",
+        String::from_utf8_lossy(&control.stderr)
+    );
+    for (name, ty) in [("impl_u8", "u8"), ("impl_local", "Local")] {
+        let src = format!(
+            "use ricemath_sections::Float;\n#[derive(Clone, Copy, PartialEq, PartialOrd, Debug, Default)]\n\
+             pub struct Local(f64);\nimpl Float for {ty} {{}}\n"
+        );
+        let out = build(name, &src);
+        let err = String::from_utf8_lossy(&out.stderr);
+        assert!(
+            !out.status.success(),
+            "{name}: impl Float for {ty} compiles"
+        );
+        assert!(
+            err.contains("Sealed") || err.contains("sealed"),
+            "{name}: {err}"
+        );
+    }
+}
+
+/// D2.1, D2.2, D2.4, D2.5, D2.6, D2.7, D2.8, D2.9, D2.10, D2.11, D3.7 at fresh points, f64.
 #[test]
 fn fresh_points_f64_agree_with_route_o() {
     let (n, fails) = replay_fresh::<f64>("f64");
