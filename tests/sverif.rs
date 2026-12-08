@@ -379,7 +379,10 @@ fn float_cannot_be_implemented_outside_the_crate() {
         );
         let out = build(name, &src);
         let err = String::from_utf8_lossy(&out.stderr);
-        assert!(!out.status.success(), "{name}: impl Float for {ty} compiles");
+        assert!(
+            !out.status.success(),
+            "{name}: impl Float for {ty} compiles"
+        );
         assert!(err.contains(why), "{name}: want {why}: {err}");
     }
 }
@@ -407,7 +410,10 @@ fn crate_rlib_and_lib_dirs() -> (std::path::PathBuf, Vec<std::path::PathBuf>) {
             let p = e.path();
             if p.is_dir() {
                 todo.push(p);
-            } else if p.extension().is_some_and(|x| x.eq_ignore_ascii_case("rlib")) {
+            } else if p
+                .extension()
+                .is_some_and(|x| x.eq_ignore_ascii_case("rlib"))
+            {
                 rlibs.push(p);
             }
         }
@@ -425,7 +431,10 @@ fn crate_rlib_and_lib_dirs() -> (std::path::PathBuf, Vec<std::path::PathBuf>) {
         .max_by_key(|p| std::fs::metadata(p).and_then(|m| m.modified()).ok())
         .expect("libricemath_sections rlib")
         .clone();
-    let lib_dirs = lib_dirs.into_iter().map(std::path::Path::to_path_buf).collect();
+    let lib_dirs = lib_dirs
+        .into_iter()
+        .map(std::path::Path::to_path_buf)
+        .collect();
     (rlib, lib_dirs)
 }
 
