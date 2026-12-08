@@ -207,7 +207,8 @@ fn regular_polygon_side_counts() {
         assert!(matches!(RegularPolygon::new(n, 1.0_f64), Err(Error::InvalidInput { .. })), "{n}");
     }
     assert!(RegularPolygon::new(3, 1.0_f64).and_then(|s| s.section()).is_ok());
-    let _ = RegularPolygon::new(u32::MAX, 1.0_f64).and_then(|s| s.section());
+    let big = RegularPolygon::new(u32::MAX, 1.0_f64).and_then(|s| s.section());
+    assert!(big.map_or(true, |s| s.area.is_finite()));
 }
 
 /// D3.13: f32 overflow and underflow are OutOfRange; f64 is finite.
