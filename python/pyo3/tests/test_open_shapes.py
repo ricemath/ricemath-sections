@@ -1,5 +1,5 @@
 # Copyright (c) 2026 Kevin J. Rice
-"""The pyo3 open shapes agree with tests/fixtures/sections.tsv within the fixture tolerance."""
+"""The six pyo3 open shapes agree with tests/fixtures/sections.tsv within its tolerance."""
 
 import math
 from pathlib import Path
@@ -27,7 +27,7 @@ HEADER, ROWS = first_value_rows()
 
 
 def tolerance(o: dict[str, float], field: str, k: float) -> float:
-    """Return the allowed difference of one field after the checks line of the fixture header."""
+    """Return the allowed difference of one field (the checks line of the header)."""
     if field == "cx":
         return k * EPS * (abs(o["cx"]) + o["c_left"] + o["c_right"])
     if field == "cy":
@@ -54,17 +54,21 @@ def mismatches(row: list[str], section: object) -> list[str]:
             continue
         if cells[field] == "*":
             continue
-        if field == "r2":
-            diff, limit = abs(y * y - o["r2"] ** 2), k * EPS * o["r1"] ** 2
-        elif field == "theta":
-            d = y - o["theta"]
-            diff = abs(d - math.pi * round(d / math.pi))
-            limit = k * EPS * (1 + (o["i1"] + o["i2"]) / (o["i1"] - o["i2"]))
-        else:
-            diff, limit = abs(y - o[field]), tolerance(o, field, k)
+        diff, limit = difference(o, field, y, k)
         if not diff <= limit:
             bad.append(f"{field}: {y} vs {o[field]} (limit {limit})")
     return bad
+
+
+def difference(o: dict[str, float], field: str, y: float, k: float) -> tuple[float, float]:
+    """Return the measured difference of one field and its limit."""
+    if field == "r2":
+        return abs(y * y - o["r2"] ** 2), k * EPS * o["r1"] ** 2
+    if field == "theta":
+        d = y - o["theta"]
+        diff = abs(d - math.pi * round(d / math.pi))
+        return diff, k * EPS * (1 + (o["i1"] + o["i2"]) / (o["i1"] - o["i2"]))
+    return abs(y - o[field]), tolerance(o, field, k)
 
 
 def test_each_shape_has_a_value_row() -> None:
