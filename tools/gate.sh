@@ -80,6 +80,55 @@ for (const file of existsSync(folder) ? readdirSync(folder).filter(f => f.endsWi
 }
 JS
 
+step "wheels.yml: py-v* trigger, publish job with trusted publishing"
+python3 -I <<'PY'
+import re
+from pathlib import Path
+
+path = Path(".github/workflows/wheels.yml")
+text = path.read_text(encoding="utf-8")
+
+
+def require(condition, message):
+    if not condition:
+        raise SystemExit(f"gate: ERROR: {path}: {message}")
+
+
+# Trigger: only py-v* tags (and workflow_dispatch); no v* tag trigger.
+require(re.search(r'^\s+tags: \["py-v\*"\]\s*$', text, re.MULTILINE), "tags trigger must be py-v*")
+require(not re.search(r'tags: \[?["\']?v\*', text), "a v* tag trigger must not start wheels.yml")
+require(re.search(r"^  workflow_dispatch:\s*$", text, re.MULTILINE), "workflow_dispatch trigger is missing")
+
+# Split the jobs by their top-level keys under "jobs:".
+jobs_text = text.split("\njobs:\n", 1)[1]
+blocks = dict(
+    (m.group(1), m.group(2))
+    for m in re.finditer(r"^  ([A-Za-z_][\w-]*):\n((?:(?:    .*|)\n)*)", jobs_text, re.MULTILINE)
+)
+require("publish" in blocks, "job publish is missing")
+publish = blocks["publish"]
+build_jobs = [name for name in blocks if name != "publish"]
+require(build_jobs, "the build jobs are missing")
+needs = re.search(r"^    needs: (.+)$", publish, re.MULTILINE)
+require(needs is not None, "job publish must have needs")
+needed = [item.strip() for item in re.sub(r"[\[\]]", "", needs.group(1)).split(",")]
+require(set(build_jobs) <= set(needed), "job publish must need the build jobs")
+require("startsWith(github.ref, 'refs/tags/py-v')" in publish, "publish must run only for refs/tags/py-v")
+require(re.search(r"^      url: https://pypi\.org/p/pyrmathsections$", publish, re.MULTILINE),
+        "publish environment url must be https://pypi.org/p/pyrmathsections")
+require(re.search(r"^      name: pypi$", publish, re.MULTILINE), "publish environment must be pypi")
+require("pypa/gh-action-pypi-publish@" in publish, "publish must use pypa/gh-action-pypi-publish")
+require("packages-dir: dist" in publish, "publish must set packages-dir: dist")
+require("pyproject.toml" in publish and "GITHUB_REF_NAME" in publish,
+        "publish must check the version against the tag")
+
+# id-token: write only in publish.
+for name, block in blocks.items():
+    has_id_token = "id-token: write" in block
+    require(has_id_token == (name == "publish"), f"job {name} must {'have' if name == 'publish' else 'not have'} id-token: write")
+print("wheels.yml: py-v* trigger and publish job as required")
+PY
+
 step "release files: CITATION.cff and .zenodo.json"
 python3 -I <<'PY'
 import json
