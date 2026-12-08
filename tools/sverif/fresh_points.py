@@ -61,7 +61,7 @@ def scaled(name: str, p: list[float], s: float) -> list[float]:
     return [v * s if m == "L" else v * s * s if m == "Q" else v for v, m in pairs]
 
 
-def candidates(name: str, rows: list[list[float]]) -> list[list[float]]:
+def candidates(name: str, rows: list[list[float]], kind: str = "f32") -> list[list[float]]:
     """3 to 6 new inputs per item: scaled fixture rows and the regime points."""
     good = [p for p in rows if p]
     picks = [good[0], good[len(good) // 2], good[-1]] if good else []
@@ -71,7 +71,7 @@ def candidates(name: str, rows: list[list[float]]) -> list[list[float]]:
         out += [[good[0][0] * FACTORS[0], a] for a in ANGLES[name]]
     if name == "hollow_circle":
         out.append([1.0, 1e-4])
-    if name in ("polygon", "composite") and good:
+    if name in ("polygon", "composite") and good and kind == "f64":  # f32 has no digits left at 1e6
         out += [far(name, scaled(name, p, FACTORS[0])) for p in (picks[0], picks[-1])]
     return out
 
@@ -209,7 +209,7 @@ def main() -> None:
         for name, it in G.ITEMS.items():
             seen: set[tuple[float, ...]] = set()
             n = 0
-            for p0 in candidates(name, fixture_rows(kind).get(name, [])):
+            for p0 in candidates(name, fixture_rows(kind).get(name, []), kind):
                 p = [G.rnd(v, kind) for v in p0]
                 key = tuple(p)
                 if key in known.get(name, set()) or key in seen:
