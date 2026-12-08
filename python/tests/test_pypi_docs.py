@@ -56,9 +56,8 @@ def test_relative_links_point_to_files(name: str) -> None:
 
 def test_pyproject_has_the_document_urls() -> None:
     """Given pyproject.toml, when read, then [project.urls] has the absolute https URLs."""
-    urls = tomllib.loads((PYTHON_DIR / "pyproject.toml").read_text(encoding="utf-8"))["project"][
-        "urls"
-    ]
+    pyproject = (PYTHON_DIR / "pyproject.toml").read_text(encoding="utf-8")
+    urls = tomllib.loads(pyproject)["project"]["urls"]
     for key, url in URLS.items():
         expect(urls.get(key) == url, key)
         expect(url.startswith("https://"))
