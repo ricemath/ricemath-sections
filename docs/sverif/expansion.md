@@ -72,8 +72,8 @@ Oracle routes are as in `spec/`: O (mpmath closed form at 60 digits), X (numpy p
 2. C3 `moments_about` (draft `proposed/moments_about.yaml`). Decide: the new module name `about` and its declaration in `src/lib.rs` by a seed-type row.
 3. A1 `polygon_cut` (draft `proposed/polygon_cut.yaml`). Decide: horizontal cut only, or a second function for a vertical cut; the result type `Cut`.
 4. C4 `moments_at_angle` (draft `proposed/moments_at_angle.yaml`). Decide: the sign of `angle` (axis turned, as `rotate`) and one row with C3.
-5. C2 `CircularSector::from_degrees` (draft `proposed/circular_sector_degrees.yaml`). Decide: whether a degree input breaks the "no units" rule.
-6. S1 `Channel::filleted` and `Tee::filleted` (draft `proposed/channel_filleted.yaml`). Decide: the tools row for the generator first; the tee in the same row or not.
+5. C2 `CircularSector::from_degrees` (no draft: the file budget of the row keeps 4 drafts). Decide: whether a degree input breaks the "no units" rule.
+6. S1 `Channel::filleted` and `Tee::filleted` (no draft: the file budget of the row keeps 4 drafts). Decide: the tools row for the generator first; the tee in the same row or not.
 7. C7 batch forms of the circle and hollow circle. Decide: whether `src/simd/` kernels are part of the row.
 8. C5 `Composite::from_parts`. Decide: the public `Part` type.
 9. A7 `polygons_plastic`. Decide: the weight rule for a hole and a second material.
