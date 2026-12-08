@@ -12,10 +12,9 @@ Usage: python3 tools/sverif/fresh_points.py --date YYYY-MM-DD [--upstream-src PA
 
 from __future__ import annotations
 
-from typing import Any
-
 import argparse
 import csv
+import importlib
 import math
 import pathlib
 import sys
@@ -23,8 +22,8 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parent.parent.parent
 sys.path.insert(0, str(ROOT / "tools" / "oracle"))
 
-import gen_fixtures as G  # noqa: E402
-import mpmath  # noqa: E402
+G = importlib.import_module("gen_fixtures")
+mpmath = importlib.import_module("mpmath")
 
 PLA = ["p_zpx", "p_zpy", "x_pna", "y_pna", "x_scale", "y_scale"]
 COLUMNS = ["item", "case", "kind", "params", "mask", "error", *G.FIELDS, "j", *PLA, "k", "upstream"]
@@ -42,7 +41,8 @@ def fixture_rows(kind: str) -> dict[str, list[list[float]]]:
     suffix = "" if kind == "f64" else "_f32"
     for base in ("sections", "torsion", "plastic"):
         path = ROOT / "tests" / "fixtures" / f"{base}{suffix}.tsv"
-        lines = [ln for ln in path.read_text(encoding="utf-8").splitlines() if not ln.startswith("#")]
+        text = path.read_text(encoding="utf-8")
+        lines = [ln for ln in text.splitlines() if not ln.startswith("#")]
         for r in csv.DictReader(lines, delimiter="\t"):
             p = [] if r["params"] == "-" else [float(v) for v in r["params"].split(",")]
             out.setdefault(r["item"], []).append(p if r["error"] == "-" else [])
@@ -50,9 +50,10 @@ def fixture_rows(kind: str) -> dict[str, list[list[float]]]:
 
 
 def scaled(name: str, p: list[float], s: float) -> list[float]:
-    """Inputs times s by their mask letter (L: s, Q: s^2, others unchanged)."""
+    """Scale the inputs by their mask letter (L: s, Q: s^2, others unchanged)."""
     mask = G.mask_of(name, p)
-    return [v * s if m == "L" else v * s * s if m == "Q" else v for v, m in zip(p, mask, strict=False)]
+    pairs = zip(p, mask, strict=False)
+    return [v * s if m == "L" else v * s * s if m == "Q" else v for v, m in pairs]
 
 
 def candidates(name: str, rows: list[list[float]]) -> list[list[float]]:
@@ -68,13 +69,13 @@ def candidates(name: str, rows: list[list[float]]) -> list[list[float]]:
     return out
 
 
-def fmt(v: Any) -> str:
+def fmt(v: object) -> str:
     """17 significant digits, '-' for none."""
     return "-" if v is None else f"{float(v):.17g}"
 
 
-def values(file: str, o: Any) -> list[str]:
-    """The value columns of one row."""
+def values(file: str, o: object) -> list[str]:
+    """Return the value columns of one row."""
     sec, j, pla = ["-"] * len(G.FIELDS), "-", ["-"] * len(PLA)
     if o is not None and file == "sections":
         sec = ["*" if (f == "theta" and o[f] is None) else fmt(o[f]) for f in G.FIELDS]
