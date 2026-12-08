@@ -172,17 +172,17 @@ and two oracle tools; no upstream module to call (`upstream none` in the tsv hea
   PLAN.md:45-46 and :54 say 0.1 has no warping constant, and CHANGELOG.md does not name it. The code is not
   changed in this row.
 
-- F6 (D6.5, D6.6, grade C): open, found in recheck 2, still open in recheck R2. Doc finding: no item doc states the f32 rule of D45
+- F6 (D6.5, D6.6, grade C): open, found in recheck 2. Doc finding: no item doc states the f32 rule of D45
   (grep of `src/*.rs` for "round once", "in f64 and", "caller type" prints nothing); `Float`, `Error`,
   `Section`, `Plastic` and `Shape` have no `# Examples` section of their own. Expected: dod.md D6.5, D6.6.
-- F7 (D7.3, grade C): open, found in recheck 2, still open in recheck R2. Ad-hoc absolute test tolerances not from a fixture header or
+- F7 (D7.3, grade C): open, found in recheck 2. Ad-hoc absolute test tolerances not from a fixture header or
   the route P eps factors 4, 8, 16, 64: `tests/doc_examples.rs:8-11` and `:76-143` (1e-12, 1e-9),
   `tests/sverif.rs:280` (1e-6) and `:284` (1e-5). Expected: dod.md D7.3.
-- F8 (D5.13, grade C): open, found in recheck 2, still open in recheck R2. `warping_constant` is public in Rust (F5 places) but no binding
+- F8 (D5.13, grade C): open, found in recheck 2. `warping_constant` is public in Rust (F5 places) but no binding
   (C header, wasm d.ts, Go, Python ctypes, pyo3) has it, and `docs/c-api.md`, `docs/python.md`, `docs/go.md`,
   `docs/wasm.md` do not list the gap. Expected: dod.md D5.13.
 
-Ignored-test run of recheck 1, history only (`cargo test --offline --test sverif -- --ignored`):
+Ignored-test run of recheck 1 (`cargo test --offline --test sverif -- --ignored`):
 
 ```
 ---- symmetric_shapes_have_exact_zero_ixy stdout ----
