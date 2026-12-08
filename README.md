@@ -253,7 +253,7 @@ The repository of this crate also contains a binding over the WebAssembly module
 
 ### Excel (XLL add-in)
 
-The repository of this crate also contains a binding over the C library for Excel (XLL add-in). Status: complete, not yet published. See [docs/excel-xll.md](docs/excel-xll.md).
+The repository of this crate also contains a binding over the C library for Excel (XLL add-in). Status: partial. See [docs/excel-xll.md](docs/excel-xll.md).
 
 ### MATLAB and Octave
 
