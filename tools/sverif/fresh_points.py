@@ -17,6 +17,7 @@ import csv
 import importlib
 import math
 import pathlib
+import random
 import sys
 from typing import SupportsFloat, cast
 
@@ -29,6 +30,9 @@ mpmath = importlib.import_module("mpmath")
 PLA = ["p_zpx", "p_zpy", "x_pna", "y_pna", "x_scale", "y_scale"]
 COLUMNS = ["item", "case", "kind", "params", "mask", "error", *G.FIELDS, "j", *PLA, "k", "upstream"]
 FACTORS = (1.13, 0.77)
+FAR = 1e6  # D2.11: distance from the origin in units of the shape size
+SEED = 20261208  # D2.12: the random moment sets
+K_MIN = 32  # the smallest k of the fixture rule (fixture header, "k" line)
 ANGLES = {
     "circular_sector": [1e-3, 1e-2, 0.3],
     "circular_segment": [0.05, 0.3, 1.0, math.nextafter(math.pi / 2, 0.0), math.pi / 2,
