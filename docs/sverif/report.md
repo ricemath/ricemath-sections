@@ -3,7 +3,7 @@
 Base: 33e1a5537424. Date: 2026-12-07. Fresh points: `tests/sverif/generated/fresh_points.tsv`, written by
 `python3 tools/sverif/fresh_points.py --date 2026-12-07` (route O of `tools/oracle/gen_fixtures.py`, mpmath
 1.3.0, 251 rows over 32 items, f64 and f32; 3 candidates dropped because they equal a fixture input or repeat
-after rounding). A second run gives the same bytes. Tests: `tests/sverif.rs` (9 run, 1 ignored).
+after rounding). A second run gives the same bytes. Tests: `tests/sverif.rs` (39 run, 2 ignored; the D3 and D4 rows were added by SVERIF-FIX-3).
 
 ## Statements
 
@@ -46,21 +46,43 @@ statements form finding F3.
 | D2.12 | SKIPPED | no random moment sets drawn for shift/rotate/principal |
 | D2.13 | yes | the f32 fresh points use the f32 fixture checks |
 | D2.14 | SKIPPED | beyond-0.1 methods not drawn |
-| D3.1 to D3.5 | SKIPPED | no error loop over the 19 constructors written in this row |
+| D3.1 | yes | `every_constructor_rejects_bad_lengths`: 19 constructors, every length at 0, -1, NaN, +inf, -inf, f32 and f64, `InvalidInput` with the input name |
+| D3.2 | yes | `every_constructor_answers_subnormal_and_max`: finite fields, `OutOfRange` or a relation error (I2, I3), f32 and f64 |
+| D3.3 | yes | `inner_not_less_than_outer_is_invalid`: HollowEllipse inner_width, inner_height; Angle thickness; Channel web_thickness |
+| D3.4 | yes | `wall_of_half_the_depth_is_invalid`: `2t = d` and `2t = d(1+eps)`; HollowCircle, HollowRectangle, IShape::symmetric, Channel, ZShape |
+| D3.5 | yes | `first_bad_input_names_the_error`: each pair of adjacent lengths of the 19 constructors |
 | D3.6 | yes | `half_angle_pi_gives_the_full_circle` |
 | D3.7 | yes | fresh segment rows at pi/2 - ulp, pi/2, pi/2 + ulp |
 | D3.8 | no | sides 0, 1, 2, 3: yes (`regular_polygon_side_counts`); `u32::MAX` gives no answer in 5 s: F1 |
-| D3.9 to D3.12 | SKIPPED | not written in this row |
+| D3.9 | yes | `triangle_apex_offset_range` |
+| D3.10 | yes | `polygon_input_errors` (`polygon` and `polygon_plastic`) |
+| D3.11 | yes | `composite_input_errors` (accumulator compared before and after) |
+| D3.12 | yes | `composite_hole_outside_the_solid` |
 | D3.13 | yes | `f32_range_is_an_error` |
-| D3.14 | SKIPPED | not written in this row |
+| D3.14 | yes | `torsion_input_errors`: 7 functions, every input at 0, -1, NaN, +inf, -inf; f32 results above MAX and below MIN_POSITIVE are `OutOfRange` |
 | D3.15 | yes | `thin_wall_empty_slice_is_an_error` |
-| D3.16 | SKIPPED | not written in this row |
+| D3.16 | yes | `torsion_rectangle_ends_at_any_aspect` (5 s limit) |
 | D3.17 | yes | `principal_with_zero_product` (bit compare, 3 cases); the 1000-set theta range not run |
 | D3.18 | yes | InvalidInput and OutOfRange in `tests/sverif.rs`; TooFewVertices and ZeroArea through the error rows of the fresh points (`error` column) |
-| D3.19 | SKIPPED | no `catch_unwind` loop written |
-| D4.1 to D4.7 | SKIPPED | properties not written in this row |
-| D4.8 | yes | only the IShape part: `symmetric_i_equals_general_i` (exact); the other three equalities SKIPPED |
-| D4.9 to D4.18 | SKIPPED | properties not written in this row |
+| D3.19 | yes | `special_values_never_panic`: constructors, polygon, polygon_plastic, torsion, shift, rotate, principal, Composite, warping constants and shear centres at NaN, +-inf, subnormal, MAX, -0.0, f32 and f64 (RegularPolygon sides = `u32::MAX`: F1) |
+| D4.1 | yes | `scale_by_two_for_every_item` (19 constructors, 7 torsion functions) |
+| D4.2 | yes | `internal_relations_of_every_section` (box sizes for the shapes with a simple box) |
+| D4.3 | yes | `plastic_modulus_at_least_elastic` |
+| D4.4 | yes | `rotation_invariants` |
+| D4.5 | yes | `parallel_axis_law` |
+| D4.6 | yes | `circle_relations` |
+| D4.7 | yes | `hollow_is_outer_minus_inner` |
+| D4.8 | yes | `symmetric_i_equals_general_i` (exact); `degenerate_equalities` (Trapezoid, RegularPolygon(4), CircularSector(pi/2)) |
+| D4.9 | yes | `complement_segments_and_semicircles` |
+| D4.10 | yes | `monotonic_and_bounded` |
+| D4.11 | no | `symmetry_relations` (torsion symmetry, RegularPolygon ixx = iyy): yes; exact ixy = 0: `symmetric_shapes_have_exact_zero_ixy` (ignored): F4 |
+| D4.12 | yes | `triangle_mirror` |
+| D4.13 | yes | `polygon_invariants` |
+| D4.14 | yes | `composite_properties` |
+| D4.15 | yes | `thin_wall_properties` |
+| D4.16 | yes | `channel_and_tee_are_rectangle_sums` |
+| D4.17 | yes | `box_corner_at_origin` |
+| D4.18 | yes | `warping_constants_scale_by_64` (IShape, Channel, ZShape; Angle has no warping constant) |
 | D5.1 | yes | `grep -o 'rm_sections_[a-z0-9_]*(' capi/include/ricemath_sections.h \| sort -u \| wc -l` gives 68 |
 | D5.2 | yes | the C tests name all four variants (name scan of `capi/tests`) |
 | D5.3 to D5.6 | SKIPPED | C, Node replays not run here |
@@ -95,17 +117,24 @@ and two oracle tools; no upstream module to call (`upstream none` in the tsv hea
 - F2 (D1.15, D5.9, D5.11, grade B). The batch functions have no spec file; the cgo tests reach no
   ZeroArea or OutOfRange; the pyo3 tests name six shapes nowhere. Proof: the commands in the table rows.
 - F3 (grade B). The SKIPPED statements of the table: D1.8, D1.16, D1.17, D2.4 (route X), D2.7 (route S),
-  D2.11, D2.12, D2.14, D3.1-D3.5, D3.9-D3.12, D3.14, D3.16, D3.19, D4.1-D4.7, D4.8 (three parts),
-  D4.9-D4.18, D5.3-D5.6, D5.8, D5.12, D5.13, D6.2-D6.9, D7.1, D7.3, D7.5-D7.7. Reason: no upstream module
-  (route X); the time limit of this row for the rest.
+  D2.11, D2.12, D2.14, D5.3-D5.6, D5.8, D5.12, D5.13, D6.2-D6.9, D7.1, D7.3, D7.5-D7.7. Reason: no upstream module
+  (route X); the time limit of this row for the rest. SVERIF-FIX-3 closed the D3 and D4 parts of F3.
+- F4 (D4.11, grade C). Input `HollowRectangle::new(2.0, 3.0, 0.2)`, `IShape::new(0.3, 0.2, 0.02, 0.15,
+  0.015, 0.01)`, `IShape::symmetric(0.3, 0.2, 0.02, 0.01)` in f64. Expected: ixy = 0 exactly (shape
+  symmetric about an axis; source: dod.md D4.11). Actual: ixy = -6.2e-32, -2.3e-36, -1.5e-36. Test:
+  `symmetric_shapes_have_exact_zero_ixy` (ignored).
 
 Ignored-test run (`cargo test --offline --test sverif -- --ignored`):
 
 ```
 ---- regular_polygon_max_sides_answers_in_5_s stdout ----
-thread 'regular_polygon_max_sides_answers_in_5_s' panicked at tests/sverif.rs:222:5:
+thread 'regular_polygon_max_sides_answers_in_5_s' panicked at tests/sverif.rs:268:5:
 Err(Timeout)
-test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 9 filtered out; finished in 5.00s
+---- symmetric_shapes_have_exact_zero_ixy stdout ----
+hollow_rectangle: ixy -6.162975822039155e-32 is not exactly 0
+i_shape: ixy -2.256949153578792e-36 is not exactly 0
+i_shape_symmetric: ixy -1.504632769052528e-36 is not exactly 0
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 39 filtered out; finished in 5.00s
 ```
 
 Missing tools: `cargo public-api` (not installed); upstream source for route X (none exists).
