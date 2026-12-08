@@ -1,5 +1,5 @@
 //! SVERIF-2: the crate checked against docs/sverif/dod.md at fresh oracle points
-//! (tests/sverif/generated/fresh_points.tsv, written by tools/sverif/fresh_points.py) and the
+//! (`tests/sverif/generated/fresh_points.tsv`, written by `tools/sverif/fresh_points.py`) and the
 //! statements of dod.md that had no test yet. The tolerances are the fixture-header checks.
 
 pub mod common;
@@ -28,7 +28,11 @@ fn section<T: Float>(item: &str, p: &[T]) -> Result<Section<T>, Error> {
         "hollow_ellipse" => HollowEllipse::new(u(0), u(1), u(2), u(3))?.section(),
         "triangle" => Triangle::new(u(0), u(1), u(2))?.section(),
         "trapezoid" => Trapezoid::new(u(0), u(1), u(2))?.section(),
-        "regular_polygon" => RegularPolygon::new(u(0).to_f64() as u32, u(1))?.section(),
+        "regular_polygon" => RegularPolygon::new(
+            u(0).to_f64().to_string().parse::<u32>().expect("sides"),
+            u(1),
+        )?
+        .section(),
         "circular_sector" => CircularSector::new(u(0), u(1))?.section(),
         "circular_segment" => CircularSegment::new(u(0), u(1))?.section(),
         "semicircle" => Semicircle::new(u(0))?.section(),
@@ -136,7 +140,7 @@ fn ratio_section(row: &Row, y: &[Option<f64>; 24], e: f64) -> Vec<String> {
             }
             _ => (yv - ov).abs() / (tol * ov.abs()),
         };
-        if !(err <= 1.0) {
+        if err.is_nan() || err > 1.0 {
             bad.push(format!(
                 "{name}: crate {yv:e} oracle {ov:e} ({err:.2} x tol, k {})",
                 row.k
@@ -170,7 +174,9 @@ fn replay_fresh<T: Float>(kind: &str) -> (usize, Vec<String>) {
                 let o: Vec<f64> = v[25..31].iter().map(|x| x.unwrap_or(f64::NAN)).collect();
                 let s = [o[0].abs(), o[1].abs(), o[4], o[5]];
                 (0..4)
-                    .filter(|&i| !((y[i] - o[i]).abs() <= row.k * e * s[i]))
+                    .filter(|&i| {
+                        (y[i] - o[i]).abs().is_nan() || (y[i] - o[i]).abs() > row.k * e * s[i]
+                    })
                     .map(|i| format!("plastic[{i}]: {:e} oracle {:e}", y[i], o[i]))
                     .collect()
             })
@@ -230,7 +236,7 @@ fn half_angle_pi_gives_the_full_circle() {
     assert!(CircularSector::new(2.0, pi * (1.0 + 2.0 * f64::EPSILON)).is_err());
 }
 
-/// D3.8: sides 0, 1, 2 are InvalidInput; 3 and u32::MAX do not panic.
+/// D3.8: sides 0, 1, 2 are `InvalidInput`; 3 does not panic (`u32::MAX`: F1).
 #[test]
 fn regular_polygon_side_counts() {
     for n in [0_u32, 1, 2] {
@@ -249,7 +255,7 @@ fn regular_polygon_side_counts() {
     );
 }
 
-/// D3.8, D3.16 style time limit: sides = u32::MAX must answer within 5 s (no hang).
+/// D3.8, D3.16 style time limit: sides = `u32::MAX` must answer within 5 s (no hang).
 #[test]
 #[ignore = "SVERIF F1: RegularPolygon::section with u32::MAX sides loops 4e9 times (no answer in 5 s)"]
 fn regular_polygon_max_sides_answers_in_5_s() {
@@ -258,11 +264,11 @@ fn regular_polygon_max_sides_answers_in_5_s() {
         let r = RegularPolygon::new(u32::MAX, 1.0_f64).and_then(|s| s.section());
         let _ = tx.send(r.map(|s| s.area.is_finite()));
     });
-    let got = rx.recv_timeout(std::time::Duration::from_secs(5));
-    assert!(matches!(got, Ok(Ok(true)) | Ok(Err(_))), "{got:?}");
+    let got = rx.recv_timeout(core::time::Duration::from_secs(5));
+    assert!(matches!(got, Ok(Ok(true) | Err(_))), "{got:?}");
 }
 
-/// D3.13: f32 overflow and underflow are OutOfRange; f64 is finite.
+/// D3.13: f32 overflow and underflow are `OutOfRange`; f64 is finite.
 #[test]
 fn f32_range_is_an_error() {
     let big = Rectangle::new(1e10_f32, 1e10).and_then(|r| r.section());
@@ -298,7 +304,7 @@ fn principal_with_zero_product() {
     }
 }
 
-/// D4.8: IShape::symmetric equals IShape::new with equal flanges exactly.
+/// D4.8: `IShape::symmetric` equals `IShape::new` with equal flanges exactly.
 #[test]
 fn symmetric_i_equals_general_i() {
     let a = IShape::symmetric(0.31_f64, 0.17, 0.013, 0.009)
