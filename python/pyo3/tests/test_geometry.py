@@ -6,8 +6,8 @@ import random
 from collections.abc import Callable
 
 import pytest
-from pyrmsections import _ctypes as ct
-from pyrmsections import _native_pyo3 as py
+from pyrmathsections import _ctypes as ct
+from pyrmathsections import _native_pyo3 as py
 
 SUFFIXES = ("", "_f32")
 FIELDS = {

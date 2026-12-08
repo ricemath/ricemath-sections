@@ -10,7 +10,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 
-import pyrmsections as sections
+import pyrmathsections as sections
 import pytest
 
 PART_WIDTH = 11

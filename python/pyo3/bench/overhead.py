@@ -9,8 +9,8 @@ import statistics
 import sys
 import timeit
 
-from pyrmsections import _ctypes as ctypes_package
-from pyrmsections import _native_pyo3 as pyo3_package
+from pyrmathsections import _ctypes as ctypes_package
+from pyrmathsections import _native_pyo3 as pyo3_package
 
 REPEATS = 5
 LANES = 10_000
