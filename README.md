@@ -143,7 +143,7 @@ Batch functions for many polygons or rectangles are in the module `batch`, not a
 
 The lower-left corner of the bounding box of a standard shape is at the origin.
 
-## Errors
+## Handle invalid dimensions and other errors
 
 A function that can fail returns `Result<_, Error>`.
 
