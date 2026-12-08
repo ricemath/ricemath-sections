@@ -211,7 +211,11 @@ pub(crate) fn symmetric<T: Float>(mut s: Section<T>) -> Section<T> {
         ixy: T::ZERO,
     });
     // With ixy = 0, i1 and i2 are ixx and iyy, so r1 and r2 are rx and ry.
-    let (r1, r2) = if p.i1 == s.ixx { (s.rx, s.ry) } else { (s.ry, s.rx) };
+    let (r1, r2) = if p.i1 == s.ixx {
+        (s.rx, s.ry)
+    } else {
+        (s.ry, s.rx)
+    };
     s.i1 = p.i1;
     s.i2 = p.i2;
     s.theta = p.theta;
