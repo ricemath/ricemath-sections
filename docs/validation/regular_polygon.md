@@ -10,7 +10,7 @@ pub fn new(sides: u32, circumradius: T) -> Result<Self, Error>
 Frame:
 
 ```text
-vertex k at the angle -pi/2 - pi/n + 2 pi k/n (k = 0..n-1) from the centre, then moved so that the bounding box starts at the origin (loop over the n vertices, no allocation)
+vertex k at the angle -pi/2 - pi/n + 2 pi k/n (k = 0..n-1) from the centre, then moved so that the bounding box starts at the origin (closed forms, no loop over the vertices: bottom edge at -R cos(pi/n); top at R for odd n and R cos(pi/n) for even n; half width R cos(pi m/(2n)) with q = (n + 2) mod 4, m = min(q, 4 - q))
 ```
 
 Formulas:
@@ -54,5 +54,5 @@ Property checks belong to route P and are not additional measured rows.
 
 | item | type | rows | error rows | largest error / tolerance |
 | --- | --- | --- | --- | --- |
-| regular_polygon | f64 | 22 | 8 | 9.375e-2 |
+| regular_polygon | f64 | 22 | 8 | 5.534e-2 |
 | regular_polygon | f32 | 22 | 10 | 4.901e-2 |
