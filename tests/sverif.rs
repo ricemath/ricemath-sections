@@ -338,7 +338,14 @@ fn float_cannot_be_implemented_outside_the_crate() {
         let file = dir.join(format!("{name}.rs"));
         std::fs::write(&file, src).expect("write scratch source");
         std::process::Command::new(&rustc)
-            .args(["--edition", "2021", "--crate-type", "lib", "--emit", "metadata"])
+            .args([
+                "--edition",
+                "2021",
+                "--crate-type",
+                "lib",
+                "--emit",
+                "metadata",
+            ])
             .arg("--out-dir")
             .arg(&dir)
             .args(
@@ -362,7 +369,10 @@ fn float_cannot_be_implemented_outside_the_crate() {
         String::from_utf8_lossy(&control.stderr)
     );
     // u8: refused by the orphan rule (E0117) before the seal is seen; Local: refused by the seal.
-    for (name, ty, why) in [("impl_u8", "u8", "E0117"), ("impl_local", "Local", "Sealed")] {
+    for (name, ty, why) in [
+        ("impl_u8", "u8", "E0117"),
+        ("impl_local", "Local", "Sealed"),
+    ] {
         let src = format!(
             "use ricemath_sections::Float;\n#[derive(Clone, Copy, PartialEq, PartialOrd, Debug, Default)]\n\
              pub struct Local(f64);\nimpl Float for {ty} {{}}\n"
@@ -410,64 +420,13 @@ fn crate_rlib_and_lib_dirs() -> (std::path::PathBuf, Vec<std::path::PathBuf>) {
         .filter(|p| {
             p.file_name()
                 .and_then(|n| n.to_str())
-                .is_some_and(|n| n.starts_with("libricemath_sections-") && n.ends_with(".rlib"))
+                .is_some_and(|n| n.starts_with("libricemath_sections-"))
         })
         .max_by_key(|p| std::fs::metadata(p).and_then(|m| m.modified()).ok())
-        .expect("libricemath_sections rlib");
-    let dir = std::path::PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join("sverif_d1_8");
-    std::fs::create_dir_all(&dir).expect("scratch dir");
-    let rustc = std::env::var("RUSTC").unwrap_or_else(|_| "rustc".into());
-    let build = |name: &str, src: &str| {
-        let file = dir.join(format!("{name}.rs"));
-        std::fs::write(&file, src).expect("write scratch source");
-        std::process::Command::new(&rustc)
-            .args([
-                "--edition",
-                "2021",
-                "--crate-type",
-                "lib",
-                "--emit",
-                "metadata",
-            ])
-            .arg("--out-dir")
-            .arg(&dir)
-            .args(
-                lib_dirs
-                    .iter()
-                    .flat_map(|d| ["-L".to_string(), format!("dependency={}", d.display())]),
-            )
-            .arg("--extern")
-            .arg(format!("ricemath_sections={}", rlib.display()))
-            .arg(&file)
-            .output()
-            .expect("run rustc")
-    };
-    let control = build(
-        "control",
-        "use ricemath_sections::Float;\npub fn twice<T: Float>(x: T) -> T { x + x }\n",
-    );
-    assert!(
-        control.status.success(),
-        "control crate fails: {}",
-        String::from_utf8_lossy(&control.stderr)
-    );
-    // u8: refused by the orphan rule (E0117) before the seal is seen; Local: refused by the seal.
-    for (name, ty, why) in [
-        ("impl_u8", "u8", "E0117"),
-        ("impl_local", "Local", "Sealed"),
-    ] {
-        let src = format!(
-            "use ricemath_sections::Float;\n#[derive(Clone, Copy, PartialEq, PartialOrd, Debug, Default)]\n\
-             pub struct Local(f64);\nimpl Float for {ty} {{}}\n"
-        );
-        let out = build(name, &src);
-        let err = String::from_utf8_lossy(&out.stderr);
-        assert!(
-            !out.status.success(),
-            "{name}: impl Float for {ty} compiles"
-        );
-        assert!(err.contains(why), "{name}: want {why}: {err}");
-    }
+        .expect("libricemath_sections rlib")
+        .clone();
+    let lib_dirs = lib_dirs.into_iter().map(std::path::Path::to_path_buf).collect();
+    (rlib, lib_dirs)
 }
 
 /// D2.1, D2.2, D2.4, D2.5, D2.6, D2.7, D2.8, D2.9, D2.10, D2.11, D3.7 at fresh points, f64.
