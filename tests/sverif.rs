@@ -4,14 +4,14 @@
 
 pub mod common;
 
-use common::{Row, FIELDS};
+use common::{FIELDS, Row};
 use ricemath_sections::{
-    polygon, polygon_plastic, principal, rotate, shift, torsion_circle, torsion_ellipse,
-    torsion_equilateral_triangle, torsion_hollow_circle, torsion_rectangle,
-    torsion_thin_wall_closed, torsion_thin_wall_open_approx, Angle, Channel, Circle,
-    CircularSector, CircularSegment, Composite, Ellipse, Error, Float, HollowCircle, HollowEllipse,
-    HollowRectangle, IShape, Moments, Rectangle, RegularPolygon, Section, Semicircle, Shape, Tee,
-    Trapezoid, Triangle, ZShape,
+    Angle, Channel, Circle, CircularSector, CircularSegment, Composite, Ellipse, Error, Float,
+    HollowCircle, HollowEllipse, HollowRectangle, IShape, Moments, Rectangle, RegularPolygon,
+    Section, Semicircle, Shape, Tee, Trapezoid, Triangle, ZShape, polygon, polygon_plastic,
+    principal, rotate, shift, torsion_circle, torsion_ellipse, torsion_equilateral_triangle,
+    torsion_hollow_circle, torsion_rectangle, torsion_thin_wall_closed,
+    torsion_thin_wall_open_approx,
 };
 
 fn idx(name: &str) -> usize {
@@ -463,9 +463,11 @@ fn regular_polygon_side_counts() {
             "{n}"
         );
     }
-    assert!(RegularPolygon::new(3, 1.0_f64)
-        .and_then(|s| s.section())
-        .is_ok());
+    assert!(
+        RegularPolygon::new(3, 1.0_f64)
+            .and_then(|s| s.section())
+            .is_ok()
+    );
 }
 
 /// D3.8, D3.16 style time limit: sides = `u32::MAX` must answer within 5 s (no hang).
