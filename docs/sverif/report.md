@@ -64,7 +64,7 @@ statements form finding F3.
 | D2.11 | yes | (FIX-R2-2) 2 polygon and 2 composite f64 rows moved by 1e6 times their size (`far` in the generator); `fresh_points_f64_agree_with_route_o` checks them with the fixture checks; `far_from_origin_points_are_present` checks they exist. f32 not drawn (1e6 leaves no f32 digits: the generator's k exceeds the fixture limit) |
 | D2.12 | yes | (FIX-R2-2) `random_moment_sets_agree_with_s6`: 20 random moment sets (seed 20261208) each for `shift`, `rotate`, `principal` against the S6 formulas in mpmath, k = 32; shift ixx, iyy relative, ixy k eps polar; rotate k eps polar; principal i1 relative, i2 k eps i1, theta the fixture check |
 | D2.13 | yes | the f32 fresh points use the f32 fixture checks |
-| D2.14 | no | (FIX-R2-2) part: `warping_and_shear_centre_agree_with_spec_formulas`: Channel `shear_centre_x`, `warping_constant` and IShape `shear_centre_y`, `warping_constant` at 3 new points each against the spec `formulas`: yes. Not drawn: annular sector (not in `src/`), `HollowRectangle::rounded`, filleted I and the ZShape/Angle shear centre (ZShape and Angle are covered by `tests/z_warping.rs` at its own points, not new ones) |
+| D2.14 | yes | (FIX-R2-2) `warping_and_shear_centre_agree_with_spec_formulas`: Channel `shear_centre_x`, `warping_constant` and IShape `shear_centre_y`, `warping_constant` at 3 new points each against the spec `formulas`. (FIX-R3-2) `spec_formula_points_agree_with_route_o`: `CircularSector::annular`, `HollowRectangle::rounded`, `IShape::symmetric_filleted` (area, cx, cy, ixx, iyy, ixy) and the `ZShape` and `Angle` `shear_centre` at 3 new points each (`spec_rows` of `tools/sverif/fresh_points.py`, route O from the spec `formulas` in mpmath), within 32 eps of the field scale: all pass, no wrong value found |
 | D3.1 | yes | `every_constructor_rejects_bad_lengths`: 19 constructors, every length at 0, -1, NaN, +inf, -inf, f32 and f64, `InvalidInput` with the input name |
 | D3.2 | yes | `every_constructor_answers_subnormal_and_max`: finite fields, `OutOfRange` or a relation error (I2, I3), f32 and f64 |
 | D3.3 | yes | `inner_not_less_than_outer_is_invalid`: HollowEllipse inner_width, inner_height; Angle thickness; Channel web_thickness |
@@ -126,7 +126,7 @@ statements form finding F3.
 | D6.9 | yes | (recheck R2) the statement asks that the outdated PLAN.md statements be listed as doc findings only, and they are: PLAN.md:43-46 and :54-55 (no fillet, rounded corner or warping constant in 0.1) against `pub fn warping_constant` at `src/i_shape.rs:90`, `src/channel_tee.rs:196`, `src/angle_z.rs:410` and the tests `tests/i_fillet.rs`, `tests/rounded_tube.rs`, `tests/annular_sector.rs`; CHANGELOG.md:6 names the warping constant as added after 0.1 (F5 closed). PLAN.md is not changed |
 | D7.1 | yes | (recheck 1) `python3 -I tools/check_fixtures.py` prints `check_fixtures: 8 files match tests/fixtures/MANIFEST`, exit 0; each header line 1 names `tools/oracle/gen_fixtures.py 1.0`, python, mpmath, numpy, date and `precision 60 digits` |
 | D7.2 | yes | the fresh-point script imports only `tools/oracle` and mpmath; no crate call |
-| D7.3 | no | (recheck 2) `grep -rnE '1e-(12\|4\|6\|9\|3\|10\|5)\b' tests/*.rs tests/common/*.rs`: ad-hoc absolute constants not from a header or the route P factors: `tests/doc_examples.rs:8-11` (1e-12, 1e-9 on ixx about 265, about 1.7e4 eps), `tests/doc_examples.rs:76-143` (1e-12), `tests/sverif.rs:280` (1e-6) and `:284` (1e-5) on `RegularPolygon` closed box; `tests/properties.rs:361` (1e-4, relative, with a reason: 512-gon to circle limit). The fixture replays use `k eps scale` of `tests/common`. Finding F7 |
+| D7.3 | yes | (FIX-R3-2) `grep -nE '1e-(3\|4\|5\|6\|9\|10\|12)' tests/doc_examples.rs tests/sverif.rs`: every hit is an input value with a comment that says so, or a tolerance with a comment that gives its reason. `tests/doc_examples.rs:8-11` now use 8 eps and 16 eps of the field scale. The `*_block_1` tests keep the 1e-12 of their docs/guide block (`guide_rust_blocks_match_their_executable_tests` requires an identical copy, and docs/guide is not a file of this row), with a reason comment, and `guide_block_bounds_in_eps` checks the same values within 4, 8 and 16 eps. The `RegularPolygon` closed-box limits of `regular_polygon_closed_box_continues_the_loop` are now the polygon-to-circle model error (1 - cos(pi/n) for a box side, pi x^2/6 with x = 2 pi/n for the area) plus 64 eps, and its 1e-15 checks are 8 eps of the scale. `tests/properties.rs:361` (1e-4) has a reason. Finding F7 closed |
 | D7.4 | yes | `grep -rn '#\[ignore\]\|t.Skip\|pytest.mark.skip' tests go python` prints nothing; (recheck R2) `tests/sverif.rs` has no `#[ignore]` left |
 | D7.5 | yes | (recheck 2) the 33 distinct (spec, `test:` path) pairs of the 30 `spec/*.yaml` files: every path exists and names the item (snake name, or the type name: `CircularSector` 8 times in `tests/annular_sector.rs`, `HollowRectangle` 4 times in `tests/rounded_tube.rs`) |
 | D7.6 | yes | (recheck 2) `head -1 tests/data/*.tsv`: the six files (annular_sector, channel_warping, i_fillet, i_warping, rounded_tube, z_warping) each name `tools/oracle/gen_<name>.py`, and the six generators exist |
@@ -175,7 +175,7 @@ and two oracle tools; no upstream module to call (`upstream none` in the tsv hea
 - F6 (D6.5, D6.6, grade C): open, found in recheck 2. Doc finding: no item doc states the f32 rule of D45
   (grep of `src/*.rs` for "round once", "in f64 and", "caller type" prints nothing); `Float`, `Error`,
   `Section`, `Plastic` and `Shape` have no `# Examples` section of their own. Expected: dod.md D6.5, D6.6.
-- F7 (D7.3, grade C): open, found in recheck 2. Ad-hoc absolute test tolerances not from a fixture header or
+- F7 (D7.3, grade C): closed by FIX-R3-2 (see the D7.3 row). Found in recheck 2. Ad-hoc absolute test tolerances not from a fixture header or
   the route P eps factors 4, 8, 16, 64: `tests/doc_examples.rs:8-11` and `:76-143` (1e-12, 1e-9),
   `tests/sverif.rs:280` (1e-6) and `:284` (1e-5). Expected: dod.md D7.3.
 - F8 (D5.13, grade C): open, found in recheck 2. `warping_constant` is public in Rust (F5 places) but no binding
@@ -200,3 +200,10 @@ Recheck at base c675ebee94e4 (all four R2 fix rows merged): `cargo test --offlin
 of the four binding documents still prints nothing, so F6, F7 and F8 stay open at grade C.
 
 SVERIF: C 2026-12-08 c675ebee94e4
+
+Fix R3-2 (tests only, no change to `src/`): D7.3 yes, F7 closed; D2.14 yes
+(`spec_formula_points_agree_with_route_o` and `warping_and_shear_centre_agree_with_spec_formulas`).
+`python3 -I tools/sverif/fresh_points.py --date 2026-12-08` writes 15 new rows (`spec_rows`: 3 each for
+annular sector, rounded hollow rectangle, filleted I, ZShape and Angle shear centre); two runs give the
+same bytes. `cargo test --offline --test doc_examples --test sverif`: 11 and 47 passed. Ignored tests it
+turns on: none.
