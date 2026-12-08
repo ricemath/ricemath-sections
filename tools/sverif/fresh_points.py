@@ -181,6 +181,79 @@ def warping_rows(kind: str) -> list[list[str]]:
     return out
 
 
+INNER = 0.37  # annular sector inner radius and fillet radius, in units of the outer length
+
+
+def walls(t: object, u: object, v: object, w: object) -> object:
+    """Second moment about the centre line at w of two walls 2u by t and two walls t by 2v."""
+    tt, uu, vv, ww = (mpmath.mpf(x) for x in (t, u, v, w))
+    flanges = 2 * (2 * uu * tt**3 / 12 + 2 * uu * tt * (ww - tt / 2) ** 2)
+    return flanges + 2 * tt * (2 * vv) ** 3 / 12
+
+
+def spec_rows(kind: str) -> list[list[str]]:
+    """D2.14 (rest): annular sector, HollowRectangle::rounded, filleted I, Z and Angle shear centre.
+
+    Three new points each (the first 3 scaled fixture rows of candidates of the base item), with
+    values from the spec `formulas` in mpmath. Columns used: area, cx, cy, ixx, iyy, ixy (the
+    three section items); cx, cy (the shear centre items).
+    """
+    out = []
+    mp, pi = mpmath.mpf, mpmath.pi
+    bases = (("annular_sector", "circular_sector"),
+             ("hollow_rectangle_rounded", "hollow_rectangle"),
+             ("i_shape_filleted", "i_shape_symmetric"), ("z_shape_shear_centre", "z_shape"),
+             ("angle_shear_centre", "angle"))
+    for item, base in bases:
+        for n, q in enumerate(candidates(base, fixture_rows(kind).get(base, []))[:3], 1):
+            vals: dict[str, object] = {}
+            if item == "annular_sector":
+                p = [G.rnd(v, kind) for v in (q[0], q[0] * INNER, q[1])]
+                big, r, a = (mp(v) for v in p)
+                dd, hh = (big - r) * (big + r), big**2 + big * r + r**2
+                area = a * dd
+                yb = 2 * mpmath.sin(a) * hh / (3 * a * (big + r))
+                ixx = dd * (big**2 + r**2) * (2 * a + mpmath.sin(2 * a)) / 8 - area * yb**2
+                iyy = dd * (big**2 + r**2) * (2 * a - mpmath.sin(2 * a)) / 8
+                ymin = r * mpmath.cos(a) if a <= pi / 2 else big * mpmath.cos(a)
+                cx = big if a >= pi / 2 else big * mpmath.sin(a)
+                vals = {"area": area, "cx": cx, "cy": yb - ymin, "ixx": ixx, "iyy": iyy, "ixy": 0}
+            elif item == "hollow_rectangle_rounded":
+                p = [G.rnd(v, kind) for v in (*q[:3], 2 * q[2])]
+                b, h, t, ro = (mp(v) for v in p)
+                ri, dx, dy = ro - t, b / 2 - ro, h / 2 - ro
+                ca = pi * t * (ro + ri) / 4
+                s1 = t * (ro**2 + ro * ri + ri**2) / 3
+                s2 = pi * t * (ro + ri) * (ro**2 + ri**2) / 16
+                vals = {"area": 4 * t * (dx + dy) + 4 * ca, "cx": b / 2, "cy": h / 2,
+                        "ixx": walls(t, dx, dy, h / 2) + 4 * (ca * dy**2 + 2 * dy * s1 + s2),
+                        "iyy": walls(t, dy, dx, b / 2) + 4 * (ca * dx**2 + 2 * dx * s1 + s2),
+                        "ixy": 0}
+            elif item == "i_shape_filleted":
+                p = [G.rnd(v, kind) for v in (*q[:4], q[3] * INNER)]
+                d, bf, tf, tw, r = (mp(v) for v in p)
+                ca, s1, s2 = (1 - pi / 4) * r**2, r**3 / 6, (mp(1) / 3 - pi / 16) * r**4
+                dy, dx, hw = d / 2 - tf - r, tw / 2 + r, d - 2 * tf
+                ixx = 2 * (bf * tf**3 / 12 + bf * tf * (d / 2 - tf / 2) ** 2) + tw * hw**3 / 12
+                iyy = 2 * tf * bf**3 / 12 + hw * tw**3 / 12
+                vals = {"area": 2 * bf * tf + tw * hw + 4 * ca, "cx": bf / 2, "cy": d / 2,
+                        "ixx": ixx + 4 * (ca * dy**2 + 2 * dy * s1 + s2),
+                        "iyy": iyy + 4 * (ca * dx**2 - 2 * dx * s1 + s2), "ixy": 0}
+            elif item == "z_shape_shear_centre":
+                p = [G.rnd(v, kind) for v in q]
+                d, bf, _tf, tw = (mp(v) for v in p)
+                vals = {"cx": bf - tw / 2, "cy": d / 2}
+            else:
+                p = [G.rnd(v, kind) for v in q]
+                t = mp(p[2])
+                vals = {"cx": t / 2, "cy": t / 2}
+            sec = [fmt(cast("SupportsFloat", vals[f])) if f in vals else "-" for f in G.FIELDS]
+            out.append([item, f"{item}-p{n:02d}", kind, G.params_text(p, kind),
+                        "L" * len(p) if item != "annular_sector" else "LLA", "-", *sec, "-",
+                        *["-"] * len(PLA), str(K_MIN), "-"])
+    return out
+
+
 def route_s_torsion_rectangle(p: list[float], o: object) -> None:
     """D2.7: route S (mpmath.nsum of the series) equals route O to the 17 tsv digits."""
     s, ref = G.s_torsion_rectangle([mpmath.mpf(v) for v in p]), cast("SupportsFloat", o)
@@ -277,7 +350,8 @@ def main() -> None:
                                         G.mask_of(name, p), err, *values(it["file"], o),
                                         "-" if k is None else str(k), "-"]))
         if kind == "f64":
-            lines += ["\t".join(r) for r in moment_rows(kind) + warping_rows(kind)]
+            extra = moment_rows(kind) + warping_rows(kind) + spec_rows(kind)
+            lines += ["\t".join(r) for r in extra]
     out = ROOT / "tests" / "sverif" / "generated" / "fresh_points.tsv"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text("\n".join(lines) + "\n", encoding="utf-8")
