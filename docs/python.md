@@ -4,20 +4,22 @@
 
 Parts 1 to 4 of the ctypes binding are done: package, functions, fixture replay, thread tests,
 and this checked example. The package `pyrmathsections` is built as platform wheels with the compiled
-pyo3 module inside; it is not published yet. Results
+pyo3 module inside. Results
 describe geometry only, with no material data or design code checks. Use one length unit throughout; areas are in L², moduli in L³, moments and torsion
 constants in L⁴, and angles in radians.
 
 ## Why ctypes
 
 `python/pyrmathsections` is pure Python over the C library, using only the Python standard
-library. Users who have the shared library need no compiler. The owner chose both this ctypes
+library. Users who have the shared library need no compiler. The repository has both this ctypes
 binding and a separate pyo3 package. This binding calls the Rust core through C and adds no
 geometry formulas.
 
 ## Install
 
-Install the platform wheel from PyPI and import the package:
+Install the platform wheel from PyPI and import the package. It needs Python 3.11 or later and has no
+runtime dependency. `.github/workflows/wheels.yml` builds the wheels for Linux (x86_64, aarch64),
+macOS (x86_64, arm64) and Windows (x64).
 
 ```sh
 pip install pyrmathsections
@@ -34,7 +36,9 @@ one per platform for Python 3.11 and later) holds the pyo3 module `pyrmathsectio
 module is absent (for example `PYTHONPATH=python` in a checkout), `import pyrmathsections` loads the
 ctypes layer instead, which takes the library from `RICEMATH_SECTIONS_LIB` if set, else from
 `target/release/` of the repository checkout. Both layers expose the same names, signatures and
-error classes. To build a wheel from the `python/` folder (this requires Rust and maturin):
+error classes.
+
+To build from source, install Rust and maturin, then build a wheel from the `python/` folder:
 
 ```sh
 cd python && maturin build --release --locked -o ../target/wheels
