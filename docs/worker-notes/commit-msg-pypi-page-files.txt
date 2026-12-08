@@ -1,0 +1,7 @@
+SECTIONS-PYPI-PAGE-FILES: Python install guide, wheel notes and Python notes for PyPI
+
+Add docs/python-install.md, docs/python-wheels.md and docs/python-notes.md, the
+Install, Wheels, Python notes and Changelog keys in [project.urls], one README
+sentence with links, and python/tests/test_pypi_docs.py. tools/gate.sh: GATE GREEN.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
