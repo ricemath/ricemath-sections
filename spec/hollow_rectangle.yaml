@@ -12,7 +12,7 @@ methods:
 summary: "A hollow rectangle with one wall thickness and sharp or rounded corners."
 fixture: "hollow_rectangle"
 frame: "[0, width] x [0, height]; centred hole with thickness t; rounded inner radius ri = ro - t"
-formulas: "Sharp: four positive rectangles via crate::rects::section_of_rects. Rounded: dx = b/2 - ro, dy = h/2 - ro; four walls (b - 2ro) by t and t by (h - 2ro), plus four quarter annuli. A = pi t (ro + ri)/4, S1 = t (ro^2 + ro ri + ri^2)/3, S2 = pi t (ro + ri)(ro^2 + ri^2)/16. Each corner adds A D^2 + 2 D S1 + S2 to the second moment, with D = dy for ixx and dx for iyy. Area = 4t(dx + dy) + 4A; centroid (b/2, h/2), ixy = 0."
+formulas: "Sharp: four positive rectangles via crate::rects::section_of_rects; the shape is symmetric, so ixy is set to exact 0 and the principal fields follow (no rounding residue, SVERIF F4). Rounded: dx = b/2 - ro, dy = h/2 - ro; four walls (b - 2ro) by t and t by (h - 2ro), plus four quarter annuli. A = pi t (ro + ri)/4, S1 = t (ro^2 + ro ri + ri^2)/3, S2 = pi t (ro + ri)(ro^2 + ri^2)/16. Each corner adds A D^2 + 2 D S1 + S2 to the second moment, with D = dy for ixx and dx for iyy. Area = 4t(dx + dy) + 4A; centroid (b/2, h/2), ixy = 0."
 plastic: "Sharp: zpx and zpy from crate::rects::section_of_rects. Rounded: zpx = 2(b - 2ro)t(h/2 - t/2) + 2t dy^2 + 4(A dy + S1); zpy exchanges b and h, dx and dy. Symmetry fixes both equal-area axes at the centroid."
 citations:
   - source: "Textbook mechanics of materials: closed forms of the area, centroid and second moments of plane shapes (for example Gere and Goodno, Mechanics of Materials; Pilkey, Formulas for Stress, Strain, and Structural Matrices)"
