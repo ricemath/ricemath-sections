@@ -1244,7 +1244,7 @@ fn symmetry_relations() {
 
 /// D4.11 (last part): a shape symmetric about an axis has ixy = 0 exactly.
 #[test]
-#[ignore = "SVERIF F4: HollowRectangle, IShape::new and IShape::symmetric give ixy about 1e-32 to 1e-36, not exactly 0"]
+
 fn symmetric_shapes_have_exact_zero_ixy() {
     let mut f = Vec::new();
     for (item, _, p) in CTORS {
