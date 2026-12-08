@@ -211,6 +211,9 @@ fi
 step "JavaScript lint v1"
 for f in $(find wasm js tools \( -name '*.js' -o -name '*.mjs' \) 2>/dev/null | sort); do node --check "$f"; done
 if [ -n "$(find wasm/js -name '*.js' 2>/dev/null)" ]; then tsc -p tools/lint/tsconfig.lint.json; fi
+step "Python: package name prefix is pyrmath"
+a='py''rm'; b='PY''RM'
+if git grep -n -I -P "${a}(?!ath)|${b}(?!ATH)" -- . ':!.git-msg'; then fail "old Python name prefix: rename to pyrmath"; fi
 step "Python lint v1"
 ruff check --config tools/lint/ruff-baseline.toml $(find tools tests -name '*.py' | sort)
 step "shell lint v1"
@@ -332,18 +335,18 @@ done
 rm -rf target/wheels target/wheel-venv target/wheel-run
 mkdir -p target/wheels target/wheel-run
 (cd python && CARGO_TARGET_DIR="$OLDPWD/target/pyo3" maturin build --offline --locked --release -i python3 -o "$OLDPWD/target/wheels")
-set -- target/wheels/pyrmsections-0.1.0-cp311-abi3-*.whl
-[ "$#" -eq 1 ] && [ -f "$1" ] || fail "expected exactly one pyrmsections-0.1.0-cp311-abi3-*.whl in target/wheels"
+set -- target/wheels/pyrmathsections-0.1.0-cp311-abi3-*.whl
+[ "$#" -eq 1 ] && [ -f "$1" ] || fail "expected exactly one pyrmathsections-0.1.0-cp311-abi3-*.whl in target/wheels"
 WHEEL="$PWD/$1"
-python3 -I -m zipfile -l "$WHEEL" | grep -Eq '^pyrmsections/_native_pyo3[^/ ]*\.(so|pyd) ' \
-  || fail "wheel $1 has no pyrmsections/_native_pyo3 extension module"
+python3 -I -m zipfile -l "$WHEEL" | grep -Eq '^pyrmathsections/_native_pyo3[^/ ]*\.(so|pyd) ' \
+  || fail "wheel $1 has no pyrmathsections/_native_pyo3 extension module"
 python3 -m venv --system-site-packages target/wheel-venv
 target/wheel-venv/bin/python -m pip install --quiet --no-deps --no-index "$WHEEL"
 (
   cd target/wheel-run
   unset RICEMATH_SECTIONS_LIB PYTHONPATH
   VENV_PY="$OLDPWD/target/wheel-venv/bin/python"
-  "$VENV_PY" -I -c 'import pathlib, sys, pyrmsections; from pyrmsections import _native_pyo3 as n; p = pathlib.Path(n.__file__); sys.exit(0 if pyrmsections._impl is n and "wheel-venv" in p.parts else f"pyrmsections uses {pyrmsections._impl!r} from {p}")'
+  "$VENV_PY" -I -c 'import pathlib, sys, pyrmathsections; from pyrmathsections import _native_pyo3 as n; p = pathlib.Path(n.__file__); sys.exit(0 if pyrmathsections._impl is n and "wheel-venv" in p.parts else f"pyrmathsections uses {pyrmathsections._impl!r} from {p}")'
   # The replay through the compiled module needs no C library.
   PYTHONDONTWRITEBYTECODE=1 RICEMATH_SECTIONS_RESULTS="$OLDPWD/target/python/fixture_results.tsv" \
     "$VENV_PY" -m pytest -q -p no:cacheprovider "$OLDPWD/python/tests/test_replay.py"

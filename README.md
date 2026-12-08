@@ -41,7 +41,7 @@ Find a task in the [guide index and function map](docs/guide/index.md).
 - [Principal axes and the parallel-axis theorem](docs/guide/principal-axes-and-parallel-axis-theorem.md): shift, rotate and principal second moments (Mohr's circle relations).
 - [St. Venant torsion constant](docs/guide/st-venant-torsion-constant.md): solid and hollow circle, ellipse, equilateral triangle, rectangle, closed and open thin-walled sections.
 
-The Python package is `pyrmsections` on PyPI (`pip install pyrmsections`); see [docs/python.md](docs/python.md).
+The Python package is `pyrmathsections` on PyPI (`pip install pyrmathsections`); see [docs/python.md](docs/python.md).
 
 ## Add the crate to a Cargo project
 

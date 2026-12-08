@@ -3,14 +3,14 @@
 ## Status
 
 Parts 1 to 4 of the ctypes binding are done: package, functions, fixture replay, thread tests,
-and this checked example. The package `pyrmsections` is built as platform wheels with the compiled
+and this checked example. The package `pyrmathsections` is built as platform wheels with the compiled
 pyo3 module inside; it is not published yet. Results
 describe geometry only, with no material data or design code checks. Use one length unit throughout; areas are in L², moduli in L³, moments and torsion
 constants in L⁴, and angles in radians.
 
 ## Why ctypes
 
-`python/pyrmsections` is pure Python over the C library, using only the Python standard
+`python/pyrmathsections` is pure Python over the C library, using only the Python standard
 library. Users who have the shared library need no compiler. The owner chose both this ctypes
 binding and a separate pyo3 package. This binding calls the Rust core through C and adds no
 geometry formulas.
@@ -20,18 +20,18 @@ geometry formulas.
 Install the platform wheel from PyPI and import the package:
 
 ```sh
-pip install pyrmsections
+pip install pyrmathsections
 ```
 
 ```python
-import pyrmsections as sections
+import pyrmathsections as sections
 ```
 
-The wheel uses the compiled module. Each wheel (`pyrmsections-<version>-cp311-abi3-<platform>.whl`,
-one per platform for Python 3.11 and later) holds the pyo3 module `pyrmsections._native_pyo3`, and
-`import pyrmsections` uses it, so no compiler and no C library are needed. The ctypes layer
-(`pyrmsections/_ctypes.py`) remains in the package for a self-built C library: when the compiled
-module is absent (for example `PYTHONPATH=python` in a checkout), `import pyrmsections` loads the
+The wheel uses the compiled module. Each wheel (`pyrmathsections-<version>-cp311-abi3-<platform>.whl`,
+one per platform for Python 3.11 and later) holds the pyo3 module `pyrmathsections._native_pyo3`, and
+`import pyrmathsections` uses it, so no compiler and no C library are needed. The ctypes layer
+(`pyrmathsections/_ctypes.py`) remains in the package for a self-built C library: when the compiled
+module is absent (for example `PYTHONPATH=python` in a checkout), `import pyrmathsections` loads the
 ctypes layer instead, which takes the library from `RICEMATH_SECTIONS_LIB` if set, else from
 `target/release/` of the repository checkout. Both layers expose the same names, signatures and
 error classes. To build a wheel from the `python/` folder (this requires Rust and maturin):
@@ -63,7 +63,7 @@ PYTHONPATH=python RICEMATH_SECTIONS_LIB=/path/to/libricemath_sections_capi.so py
 
 ## API
 
-Import with `import pyrmsections as sections`. Unsuffixed functions compute in f64;
+Import with `import pyrmathsections as sections`. Unsuffixed functions compute in f64;
 `_f32` functions round inputs to f32 and compute in f32. Both return Python floats, with f32
 results promoted exactly to Python's double precision. The table lists every public computing
 function and its C counterpart. C functions additionally receive output and detail pointers;
