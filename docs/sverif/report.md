@@ -10,6 +10,11 @@ FIX-3. `cargo test --offline --test sverif` gives `41 passed; 0 failed; 1 ignore
 `symmetric_shapes_have_exact_zero_ixy` (F4). The fresh points were not drawn again (the fix rows changed no
 formula of route O; the tsv replays unchanged). Rows changed by this recheck are marked "(recheck 1)".
 
+Recheck 2 (SECTIONS-SVERIF-FIX-R2-3, base b42d6d91, date 2026-12-08): binding replays, per-item docs and test
+quality (D5.3-D5.6, D5.8, D5.12, D5.13, D6.2-D6.9, D7.3, D7.5-D7.7). Evidence is one run of
+`nice -n 10 tools/gate.sh` (exit 0, last line `GATE GREEN`), greps and a scoped `cargo mutants` (27.1.0). Rows
+changed are marked "(recheck 2)". D2.4 route X stays SKIPPED: no upstream module exists.
+
 ## Statements
 
 "yes" means checked here with the named evidence. "SKIPPED" means not checked in this row; all SKIPPED
@@ -90,13 +95,17 @@ statements form finding F3.
 | D4.18 | yes | `warping_constants_scale_by_64` (IShape, Channel, ZShape; Angle has no warping constant) |
 | D5.1 | yes | `grep -o 'rm_sections_[a-z0-9_]*(' capi/include/ricemath_sections.h \| sort -u \| wc -l` gives 68 |
 | D5.2 | yes | the C tests name all four variants (name scan of `capi/tests`) |
-| D5.3 to D5.6 | SKIPPED | C, Node replays not run here |
+| D5.3 | yes | (recheck 2) `nice -n 10 tools/gate.sh` (base b42d6d91), step "cargo test": `capi/tests/replay.rs` `sections_replay_f64`, `sections_replay_f32`, `torsion_and_plastic_replay` ok, `test result: ok. 3 passed; 0 failed`; step "C library: C99 smoke test": `target/capi/smoke` prints `1592 checks`, exit 0 |
+| D5.4 | yes | (recheck 2) same gate run, step "WebAssembly ...": `node wasm/tests/check-types.mjs target/wasm/ricemath_sections_wasm.wasm` prints `types check: 3 exports, 10 declarations, 71 members match`; wasm crate test `each_function_matches_the_core_bits` ok |
+| D5.5 | yes | (recheck 2) same step: `tsc -p tools/lint/tsconfig.lint.json` passes in "JavaScript lint v1"; `node wasm/tests/replay.mjs` reports `17 wrapper checks` (status names); wasm tests `bad_calls_return_100_and_an_empty_result`, `core_errors_fill_the_record_and_clear_the_result` ok |
+| D5.6 | yes | (recheck 2) `node wasm/tests/replay.mjs target/wasm/ricemath_sections_wasm.wasm < target/wasm/fixture_results.tsv` prints `wasm replay: 1338 fixture rows with equal bits (f64 669, f32 669), 17 wrapper checks`, exit 0 |
 | D5.7 | yes | name scan of `go/*_test.go`: all 32 functions and four errors appear |
-| D5.8 | SKIPPED | Go not run |
+| D5.8 | yes | (recheck 2) gate step "Go: tests with the race detector": `(cd go && CGO_ENABLED=1 go test -race -count=1 ./...)` prints `ok github.com/ricemath/ricemath-sections-rust/go 1.377s` and `ok .../go/cgo 1.217s`; Go pure has an f32 form (`NewRectangle[float32]`, `docs/go.md:30`); `docs/go.md:79` names the six replayed files, f64 and f32 |
 | D5.9 | yes | (recheck 1) `go/cgo/sectionscgo_test.go:270` `TestZeroAreaAndOutOfRange` checks `errors.Is` for `ErrZeroArea` (lines 272-279) and `ErrOutOfRange` (lines 281-284) (SVERIF-FIX-2): F2 part closed |
 | D5.10 | yes | name scan of `python/tests`: 32 functions, four errors |
 | D5.11 | yes | (recheck 1) `python/pyo3/tests/test_open_shapes.py:11` names i_shape, i_shape_symmetric, channel, tee, angle_equal, z_shape; `test_shape_matches_fixture` (line 82) compares each with the fixture (SVERIF-FIX-2): F2 part closed |
-| D5.12, D5.13 | SKIPPED | bindings not run |
+| D5.12 | yes | (recheck 2) gate step "Python: package tests under pytest": `30 passed in 1.39s` (`python/tests/test_package.py:21` checks `__init__.pyi` names); step "Python: wheel build ... and replay": `2 passed` (`test_replay.py`) and `355 passed, 2 warnings` (pyo3 tests, `test_basic_shapes.py` checks the stub `_native_pyo3.pyi`); C, wasm and Go replays as D5.3, D5.6, D5.8. The gate ends `GATE GREEN`, exit 0 |
+| D5.13 | no | (recheck 2) `grep -rniE 'annular\|rounded\|fillet\|warping\|shear' capi/include/*.h wasm/js/sections.d.ts go/*.go go/cgo/*.go python/pyrmsections/*.py python/pyo3/src/*.rs`: no binding has a form (only comments `go/i_shape.go:3`, `go/sections.go:82`), but Rust has `warping_constant` (F5 places); the same grep of `docs/c-api.md docs/python.md docs/go.md docs/wasm.md` prints nothing, so the docs do not list the gap. Finding F8 |
 | D6.1 | yes | `python3 -I tools/lint/check_fn_docs.py` prints nothing and exits 0; the gate runs `tests/fn_docs.rs` |
 | D6.2 | yes | (recheck 2) `grep -ciE unit src/*.rs`: every module with a public shape or function states the unit (e.g. `src/lib.rs` 5, `src/basic.rs` 8, `src/torsion.rs` 12, `src/section.rs` 7); `src/float.rs`, `src/input.rs` and `src/rects.rs` have no length item (0 is correct) |
 | D6.3 | yes | (recheck 2) `grep -c '# Errors'` gives 1 or more in each module with a public constructor or function (`src/torsion.rs` 7 for 7 functions, `src/basic.rs` 3, `src/polygon.rs` 1); the gate step "public functions have Usage, Examples, See also and Result Errors rustdoc sections" passes |
@@ -112,7 +121,7 @@ statements form finding F3.
 | D7.4 | yes | `grep -rn '#\[ignore\]\|t.Skip\|pytest.mark.skip' tests go python` prints nothing; the one `#[ignore]` of `tests/sverif.rs` has a reason |
 | D7.5 | yes | (recheck 2) the 33 distinct (spec, `test:` path) pairs of the 30 `spec/*.yaml` files: every path exists and names the item (snake name, or the type name: `CircularSector` 8 times in `tests/annular_sector.rs`, `HollowRectangle` 4 times in `tests/rounded_tube.rs`) |
 | D7.6 | yes | (recheck 2) `head -1 tests/data/*.tsv`: the six files (annular_sector, channel_warping, i_fillet, i_warping, rounded_tube, z_warping) each name `tools/oracle/gen_<name>.py`, and the six generators exist |
-D7_7_ROW
+| D7.7 | yes | (recheck 2) scoped run, not the whole crate: `cargo mutants --list` gives 2786 mutants (too long for one row); `cargo mutants --file src/polygon.rs --timeout 120 -- --test polygon` gives `141 mutants tested in 7m: 5 missed, 118 caught, 18 unviable`. The 5 missed are equivalent: `src/polygon.rs:80,83,86,89` `<`/`>` to `<=`/`>=` in the min/max box update (equal value, same result) and `:102` `a < 0` to `a <= 0` (`a == 0` returned at `:99`). The other modules stay for a follow-up row (F3) |
 | D7.8 | yes | `tools/gate.sh` ends with `GATE GREEN` at the head of this row |
 
 Other checks. Stubs: `grep -rnE 'todo!|unimplemented!|panic!' src/` prints nothing. Unsafe under `src/simd/`:
@@ -137,7 +146,9 @@ and two oracle tools; no upstream module to call (`upstream none` in the tsv hea
   checked again by reading and by command; the rest was not: route X has no upstream module (`upstream none`); the other statements need new tests
   (compile_fail, far-from-origin and random moment sets, binding replays, per-item doc reads, tolerance scan,
   `cargo mutants`), which this row may not write beyond `tests/sverif.rs` in its time limit. They go to the
-  follow-up rows.
+  follow-up rows. Recheck 2: D5.3-D5.6, D5.8, D5.12, D6.2-D6.4, D6.7, D6.8, D7.5 and D7.6 are now yes;
+  D5.13, D6.5, D6.6, D6.9 and D7.3 are now no (F5-F8); D7.7 is yes for `src/polygon.rs` only, the other
+  modules of `cargo mutants` stay open. Still SKIPPED: D1.8, D2.4, D2.7, D2.11, D2.12, D2.14.
 - F4 (D4.11, grade C): open. Input `HollowRectangle::new(2.0, 3.0, 0.2)`, `IShape::new(0.3, 0.2, 0.02, 0.15,
   0.015, 0.01)`, `IShape::symmetric(0.3, 0.2, 0.02, 0.01)` in f64. Expected: ixy = 0 exactly (shape
   symmetric about an axis; source: dod.md D4.11). Actual (recheck 1, unchanged): ixy = -6.2e-32, -2.3e-36,
@@ -146,6 +157,16 @@ and two oracle tools; no upstream module to call (`upstream none` in the tsv hea
   (`src/angle_z.rs:410`), the channel (`src/channel_tee.rs:196`) and `IShape` (`src/i_shape.rs:90`), but
   PLAN.md:45-46 and :54 say 0.1 has no warping constant, and CHANGELOG.md does not name it. The code is not
   changed in this row.
+
+- F6 (D6.5, D6.6, grade C): open, found in recheck 2. Doc finding: no item doc states the f32 rule of D45
+  (grep of `src/*.rs` for "round once", "in f64 and", "caller type" prints nothing); `Float`, `Error`,
+  `Section`, `Plastic` and `Shape` have no `# Examples` section of their own. Expected: dod.md D6.5, D6.6.
+- F7 (D7.3, grade C): open, found in recheck 2. Ad-hoc absolute test tolerances not from a fixture header or
+  the route P eps factors 4, 8, 16, 64: `tests/doc_examples.rs:8-11` and `:76-143` (1e-12, 1e-9),
+  `tests/sverif.rs:280` (1e-6) and `:284` (1e-5). Expected: dod.md D7.3.
+- F8 (D5.13, grade C): open, found in recheck 2. `warping_constant` is public in Rust (F5 places) but no binding
+  (C header, wasm d.ts, Go, Python ctypes, pyo3) has it, and `docs/c-api.md`, `docs/python.md`, `docs/go.md`,
+  `docs/wasm.md` do not list the gap. Expected: dod.md D5.13.
 
 Ignored-test run of recheck 1 (`cargo test --offline --test sverif -- --ignored`):
 
