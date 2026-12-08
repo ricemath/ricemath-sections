@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 # Copyright (c) 2026 Kevin J. Rice
 """Given the PyPI page documents, when checked, then files, links, URLs and examples are right."""
 
