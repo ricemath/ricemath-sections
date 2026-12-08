@@ -1,11 +1,26 @@
 {
   "name": "@ricemath/sections",
   "version": "0.1.0",
-  "private": true,
-  "description": "JavaScript wrapper of the ricemath-sections WebAssembly module. Not published.",
+  "description": "Geometric cross-section properties as a WebAssembly module with a JavaScript wrapper.",
   "license": "MIT OR Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ricemath/ricemath-sections-rust.git",
+    "directory": "wasm/js"
+  },
   "type": "module",
   "main": "./sections.js",
   "types": "./sections.d.ts",
-  "exports": { ".": { "types": "./sections.d.ts", "default": "./sections.js" } }
+  "exports": { ".": { "types": "./sections.d.ts", "default": "./sections.js" } },
+  "files": [
+    "sections.js",
+    "sections.d.ts",
+    "sections.wasm",
+    "README.md",
+    "LICENSE-MIT",
+    "LICENSE-APACHE",
+    "NOTICE"
+  ],
+  "engines": { "node": ">=22" },
+  "publishConfig": { "access": "public" }
 }

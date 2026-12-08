@@ -24,7 +24,7 @@ assert.deepEqual(functions, Object.keys(m.f32).sort());
 const sections = members('Sections');
 assert.deepEqual(sections, Object.keys(m).sort());
 const pkg = JSON.parse(await readFile(new URL('../js/package.json', import.meta.url), 'utf8'));
-assert.equal(pkg.private, true);
+assert.equal(Object.hasOwn(pkg, 'private'), false);
 assert.equal(pkg.name, '@ricemath/sections');
 assert.equal(pkg.type, 'module');
 assert.equal(Object.hasOwn(pkg, 'dependencies'), false);

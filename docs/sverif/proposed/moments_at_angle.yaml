@@ -1,0 +1,27 @@
+# Draft spec (SVERIF-3 candidate C4); not checked by tools/check_specs.py.
+name: moments_at_angle
+kind: fn
+module: about
+status: proposed
+row: "proposed: MOMENTS-ABOUT-A-POINT-AND-AN-AXIS (not yet planned; with C3)"
+signature: "pub fn moments_at_angle<T: Float>(section: &Section<T>, angle: T) -> Moments<T>"
+summary: "Centroidal second moments and product of a section about axes turned by angle (counterclockwise, radians)."
+fixture: "-"
+frame: "centroidal axes of the section"
+formulas: "the seed rule rotate(m, angle) applied to (ixx, iyy, ixy) of the section"
+plastic: "-"
+citations:
+  - source: "Textbook mechanics of materials: the rotation of the second-moment tensor (for example Pilkey, Formulas for Stress, Strain, and Structural Matrices)"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "new fixture rows by tools/oracle (rectangle and angle shape at several angles, mpmath at 60 digits); needs a tools row"
+    test: tests/about.rs
+  - route: S
+    what: "mpmath polygon sums of the turned outline"
+    test: tests/about.rs
+  - route: P
+    what: "bit-equal to rotate of the centroidal moments; at angle = theta gives i1, i2 and a product near 0 within k eps (i1 + i2); ixx' + iyy' equals polar within k eps"
+    test: tests/about.rs
+types: [f32, f64]

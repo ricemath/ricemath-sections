@@ -1,0 +1,29 @@
+# Draft spec (SVERIF-3 candidate C1); not checked by tools/check_specs.py.
+name: HollowCircle
+kind: struct
+module: basic
+status: proposed
+row: "proposed: HOLLOW-CIRCLE-FROM-DIAMETERS (not yet planned)"
+signature: "pub struct HollowCircle<T>"
+methods:
+  - "pub fn from_diameters(diameter: T, inner_diameter: T) -> Result<Self, Error>"
+summary: "A hollow circle (pipe) from its outer and inner diameter, as pipe tables and drawings give it."
+fixture: "hollow_circle"
+frame: "[0, d] x [0, d]"
+formulas: "t = (d - di)/2; then the forms of HollowCircle::new (A = pi t (d - t); ixx = iyy = pi/16 t (d - t) (d^2 + di^2)); di is used as given in d^2 + di^2, not recomputed from t"
+plastic: "zpx = zpy = t (d^2 + d di + di^2)/3"
+citations:
+  - source: "Textbook mechanics of materials: closed forms of the hollow circle (for example Gere and Goodno, Mechanics of Materials)"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "the existing rows hollow_circle of tests/fixtures/sections.tsv and the _f32 file, called with di = d - 2t from the row inputs; no new fixture file"
+    test: tests/basic.rs
+  - route: S
+    what: "the route S of the existing hollow_circle rows (generator unchanged)"
+    test: tests/basic.rs
+  - route: P
+    what: "equal to HollowCircle::new(d, (d - di)/2) within k eps; error rows: di <= 0 and di >= d give InvalidInput with name inner_diameter"
+    test: tests/basic.rs
+types: [f32, f64]
