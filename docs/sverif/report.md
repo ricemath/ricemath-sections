@@ -195,4 +195,8 @@ test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 41 filtered out;
 Missing tools: `cargo public-api` (not installed). Recheck 1 grade: C 2026-12-07 c4ea6be4a489. Open after
 recheck R2: F3 (B), F6 (C), F7 (C), F8 (C); follow-up rows in docs/sverif/followups.md.
 
-SVERIF: C 2026-12-08 0d9f541a0cee
+Recheck at base c675ebee94e4 (all four R2 fix rows merged): `cargo test --offline --test sverif` gives
+`46 passed; 0 failed; 0 ignored`; the F6 grep of `src/*.rs` still prints nothing and `grep -li warping`
+of the four binding documents still prints nothing, so F6, F7 and F8 stay open at grade C.
+
+SVERIF: C 2026-12-08 c675ebee94e4
