@@ -297,7 +297,7 @@ fn principal_with_zero_product() {
         (2.0, 2.0, 0.0),
         (2.0, 3.0, core::f64::consts::FRAC_PI_2),
     ] {
-        let m = ricemath_sections::Moments { ixx, iyy, ixy: 0.0 };
+        let m = Moments { ixx, iyy, ixy: 0.0 };
         let p = principal(m);
         assert_eq!(p.theta.to_bits(), want.to_bits(), "{ixx} {iyy}");
         assert_eq!((p.i1, p.i2), (ixx.max(iyy), ixx.min(iyy)));
@@ -634,8 +634,13 @@ fn torsion_input_errors() {
                 }
             }
         }
-        let big: Vec<f32> = p.iter().map(|v| (*v * 1e12) as f32).collect();
-        let small: Vec<f32> = p.iter().map(|v| (*v * 1e-12) as f32).collect();
+        // Lengths scale by s; the enclosed area of the closed thin wall by s^2.
+        let at = |s: f64| -> Vec<f32> {
+            let area = *item == "torsion_thin_wall_closed";
+            let f = |i: usize, v: f64| if area && i == 0 { v * s * s } else { v * s };
+            p.iter().enumerate().map(|(i, v)| f(i, *v) as f32).collect()
+        };
+        let (big, small) = (at(1e12), at(1e-12));
         for q in [big, small] {
             let r = torsion::<f32>(item, &q);
             if !matches!(r, Err(Error::OutOfRange { .. })) {
@@ -653,7 +658,7 @@ fn torsion_rectangle_ends_at_any_aspect() {
     std::thread::spawn(move || {
         let r: Vec<_> = [(1.0, 1.0), (10.0, 1.0), (1e6, 1.0), (1e-6, 1.0)]
             .iter()
-            .map(|&(w, h)| torsion_rectangle(w, h_f(h)))
+            .map(|&(w, h)| torsion_rectangle(w, h))
             .collect();
         let _ = tx.send(r);
     });
@@ -661,10 +666,6 @@ fn torsion_rectangle_ends_at_any_aspect() {
     for r in got {
         assert!(r.expect("finite").is_finite());
     }
-}
-
-fn h_f(h: f64) -> f64 {
-    h
 }
 
 fn no_panic(label: &str, f: impl FnOnce()) -> Option<String> {
@@ -712,7 +713,8 @@ fn d3_19_specials<T: Float>() -> Vec<String> {
                 let mut q = [one, T::from_f64(0.1), one];
                 q[i] = v;
                 fails.extend(no_panic(&format!("{item} [{i}]={v:?}"), || {
-                    let _ = torsion::<T>(item, &q);
+                    let n = if item.ends_with("open_approx") { 2 } else { 3 };
+                    let _ = torsion::<T>(item, &q[..n]);
                 }));
             }
         }
