@@ -190,33 +190,23 @@ def route_s_torsion_rectangle(p: list[float], o: object) -> None:
 
 
 def route_x_polygon(p: list[float], o: object) -> float:
-    """D2.4: route X (numpy float64 sums) equals route O to 1e-9 relative; return the max."""
-    v = np.asarray(p, dtype=np.float64).reshape(-1, 2)
-    v = v - v[0]  # sums about the first vertex keep far-from-origin rows exact
-    x, y = v[:, 0], v[:, 1]
+    """D2.4: route X (numpy float64 sums about the first vertex) equals route O to 1e-9 relative."""
+    x, y = (np.asarray(p, dtype=np.float64).reshape(-1, 2) - p[:2]).T
     xn, yn = np.roll(x, -1), np.roll(y, -1)
     c = x * yn - xn * y
-    a = c.sum() / 2.0
-    sx, sy = ((y + yn) * c).sum() / 6.0, ((x + xn) * c).sum() / 6.0
-    ixx = ((y * y + y * yn + yn * yn) * c).sum() / 12.0
-    iyy = ((x * x + x * xn + xn * xn) * c).sum() / 12.0
-    ixy = ((x * yn + 2.0 * x * y + 2.0 * xn * yn + xn * y) * c).sum() / 24.0
-    cx, cy = sy / a, sx / a
+    a, sx, sy = c.sum() / 2.0, ((y + yn) * c).sum() / 6.0, ((x + xn) * c).sum() / 6.0
+    cx, cy, sg = sy / a, sx / a, 1.0 if a > 0 else -1.0
     got = {"area": abs(a), "cx": cx + p[0], "cy": cy + p[1],
-           "ixx": abs(ixx - a * cy * cy), "iyy": abs(iyy - a * cx * cx)}
-    got["ixy"] = (ixy - a * cx * cy) * (1.0 if a > 0 else -1.0)
+           "ixx": abs(((y * y + y * yn + yn * yn) * c).sum() / 12.0 - a * cy * cy),
+           "iyy": abs(((x * x + x * xn + xn * xn) * c).sum() / 12.0 - a * cx * cx),
+           "ixy": sg * (((x * yn + 2 * x * y + 2 * xn * yn + xn * y) * c).sum() / 24.0 - a * cx * cy)}
     d = cast("dict[str, SupportsFloat]", o)
-    polar = float(d["polar"])
-    worst = 0.0
-    for f, g in got.items():
-        ref = float(d[f])
-        scale = polar if f == "ixy" else abs(ref)
-        rel = abs(float(g) - ref) / scale
-        worst = max(worst, rel)
-        if rel > 1e-9:
-            msg = f"polygon {p}: route X {f} {float(g)!r} != route O {ref!r}"
-            raise SystemExit(msg)
-    return worst
+    rel = [abs(float(g) - float(d[f])) / (float(d["polar"]) if f == "ixy" else abs(float(d[f])))
+           for f, g in got.items()]
+    if max(rel) > 1e-9:
+        msg = f"polygon {p}: route X {got} != route O {d}"
+        raise SystemExit(msg)
+    return max(rel)
 
 
 def fmt(v: SupportsFloat | None) -> str:
@@ -257,7 +247,7 @@ def main() -> None:
              "\t".join(COLUMNS)]
     clashes = 0
     route_s = 0
-    route_x, route_x_max = 0, 0.0
+    route_x: list[float] = []
     for kind in ("f64", "f32"):
         known = {name: {tuple(p) for p in ps} for name, ps in fixture_rows(kind).items()}
         stats = {"s_rows": 0, "x_rows": 0, "x_max": 0.0, "near": 0, "naive": {}}
@@ -281,9 +271,7 @@ def main() -> None:
                     route_s += 1
                 if name == "polygon" and err == "-" and kind == "f64":
                     rev = [c for i in range(len(p) - 2, -1, -2) for c in p[i:i + 2]]
-                    worst = max(route_x_polygon(p, o), route_x_polygon(rev, o))
-                    route_x_max = max(route_x_max, worst)
-                    route_x += 1
+                    route_x += [route_x_polygon(p, o), route_x_polygon(rev, o)]
                 n += 1
                 lines.append("\t".join([name, f"{name}-s{n:02d}", kind, G.params_text(p, kind),
                                         G.mask_of(name, p), err, *values(it["file"], o),
@@ -296,8 +284,8 @@ def main() -> None:
     rel = out.relative_to(ROOT)
     print(f"{rel}: {len(lines) - 3} rows; {clashes} candidates dropped (fixture or repeat)")
     print(f"route S (mpmath.nsum) equals route O to 17 digits at {route_s} torsion_rectangle rows")
-    print(f"route X (numpy float64 polygon sums) equals route O to 1e-9 relative at {route_x} "
-          f"f64 polygon rows (max {route_x_max:.2g})")
+    print(f"route X (numpy float64 polygon sums) equals route O to 1e-9 relative at "
+          f"{len(route_x) // 2} f64 polygon rows (max {max(route_x, default=0.0):.2g})")
 
 
 if __name__ == "__main__":
