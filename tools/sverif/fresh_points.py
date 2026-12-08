@@ -279,7 +279,8 @@ def main() -> None:
                     route_s_torsion_rectangle(p, o)
                     route_s += 1
                 if name == "polygon" and err == "-" and kind == "f64":
-                    route_x_max = max(route_x_max, route_x_polygon(p, o))
+                    rev = [c for i in range(len(p) - 2, -1, -2) for c in p[i:i + 2]]
+                    route_x_max = max(route_x_max, route_x_polygon(p, o), route_x_polygon(rev, o))
                     route_x += 1
                 n += 1
                 lines.append("\t".join([name, f"{name}-s{n:02d}", kind, G.params_text(p, kind),
