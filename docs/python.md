@@ -136,6 +136,8 @@ Missing name or reason text is an empty string. `LibraryNotFoundError` uses the 
 `OSError` interface. Ordinary Python argument errors can also raise `TypeError` or `ValueError`.
 The package's `__version__` is the C library version.
 
+Not in the binding: the three Rust functions `ZShape::warping_constant`, `Channel::warping_constant` and `IShape::warping_constant` (the warping constant `Cw`) have no binding function; call them from Rust.
+
 ## Threads
 
 The C library has no state. A failure returns `kind + 256 * (position + 1)` when it identifies

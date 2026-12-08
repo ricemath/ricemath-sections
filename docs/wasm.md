@@ -109,6 +109,8 @@ Composite parts are 11 values: `shape`, six dimensions in the constructor order 
 | 30 | rotate | ixx, iyy, ixy, angle | ixx, iyy, ixy |
 | 31 | principal | ixx, iyy, ixy | i1, i2, theta |
 
+Not in the binding: the three Rust functions `ZShape::warping_constant`, `Channel::warping_constant` and `IShape::warping_constant` (the warping constant `Cw`) have no binding function; call them from Rust.
+
 ## JavaScript wrapper
 
 `wasm/js/sections.js` is an ES module for Node 22 and browsers, with hand-written
