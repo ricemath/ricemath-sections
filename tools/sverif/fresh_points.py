@@ -199,7 +199,7 @@ def route_x_polygon(p: list[float], o: object) -> float:
     got = {"area": abs(a), "cx": cx + p[0], "cy": cy + p[1],
            "ixx": abs(((y * y + y * yn + yn * yn) * c).sum() / 12.0 - a * cy * cy),
            "iyy": abs(((x * x + x * xn + xn * xn) * c).sum() / 12.0 - a * cx * cx),
-           "ixy": sg * (((x * yn + 2 * x * y + 2 * xn * yn + xn * y) * c).sum() / 24.0 - a * cx * cy)}
+           "ixy": sg * (((x * yn + 2 * x * y + 2 * xn * yn + xn * y) * c).sum() / 24 - a * cx * cy)}
     d = cast("dict[str, SupportsFloat]", o)
     rel = [abs(float(g) - float(d[f])) / (float(d["polar"]) if f == "ixy" else abs(float(d[f])))
            for f, g in got.items()]
