@@ -6,3 +6,4 @@ fix any gap, and run tools/gate.sh with local tmp/cache until GATE GREEN.
 - 02:40 prior run's 5 files meet DoD by inspection; running gate
 - 2026-12-08T02:41:16Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-cc488eef7614447eb5a25fcef99f9bfd.md.
 - 2026-12-08T02:42:17Z launcher: no commit for 60 s; 150 s elapsed. Files changed so far: docs/worker-notes/demand-cc488eef7614447eb5a25fcef99f9bfd.md.
+- 2026-12-08T02:43:17Z launcher: no commit for 60 s; 211 s elapsed. Files changed so far: docs/worker-notes/demand-cc488eef7614447eb5a25fcef99f9bfd.md.
