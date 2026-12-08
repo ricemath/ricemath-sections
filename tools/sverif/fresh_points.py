@@ -20,6 +20,8 @@ import pathlib
 import sys
 from typing import SupportsFloat, cast
 
+import numpy as np
+
 ROOT = pathlib.Path(__file__).resolve().parent.parent.parent
 sys.path.insert(0, str(ROOT / "tools" / "oracle"))
 
@@ -81,7 +83,7 @@ def far(name: str, p: list[float]) -> list[float]:
         size = max(max(p[0::2]) - min(p[0::2]), max(p[1::2]) - min(p[1::2]))
         return [v + FAR * size * (1.0 if i % 2 == 0 else 0.7) for i, v in enumerate(p)]
     size = max(max(abs(v) for v in p[i : i + 4]) for i in range(0, len(p), 6))
-    q = list(p)
+    q = p.copy()
     for i in range(0, len(p), 6):
         q[i + 2] += FAR * size
         q[i + 3] += 0.7 * FAR * size
@@ -181,10 +183,30 @@ def warping_rows(kind: str) -> list[list[str]]:
 
 def route_s_torsion_rectangle(p: list[float], o: object) -> None:
     """D2.7: route S (mpmath.nsum of the series) equals route O to the 17 tsv digits."""
-    s = G.s_torsion_rectangle([mpmath.mpf(v) for v in p])
-    if fmt(s) != fmt(cast("SupportsFloat", o)):
-        msg = f"torsion_rectangle {p}: route S {fmt(s)} != route O {fmt(o)}"
+    s, ref = G.s_torsion_rectangle([mpmath.mpf(v) for v in p]), cast("SupportsFloat", o)
+    if fmt(s) != fmt(ref):
+        msg = f"torsion_rectangle {p}: route S {fmt(s)} != route O {fmt(ref)}"
         raise SystemExit(msg)
+
+
+def route_x_polygon(p: list[float], o: object) -> float:
+    """D2.4: route X (numpy float64 sums about the first vertex) equals route O to 1e-9 relative."""
+    x, y = (np.asarray(p, dtype=np.float64).reshape(-1, 2) - p[:2]).T
+    xn, yn = np.roll(x, -1), np.roll(y, -1)
+    c = x * yn - xn * y
+    a, sx, sy = c.sum() / 2.0, ((y + yn) * c).sum() / 6.0, ((x + xn) * c).sum() / 6.0
+    cx, cy, sg = sy / a, sx / a, 1.0 if a > 0 else -1.0
+    got = {"area": abs(a), "cx": cx + p[0], "cy": cy + p[1],
+           "ixx": abs(((y * y + y * yn + yn * yn) * c).sum() / 12.0 - a * cy * cy),
+           "iyy": abs(((x * x + x * xn + xn * xn) * c).sum() / 12.0 - a * cx * cx),
+           "ixy": sg * (((x * yn + 2 * x * y + 2 * xn * yn + xn * y) * c).sum() / 24 - a * cx * cy)}
+    d = cast("dict[str, SupportsFloat]", o)
+    rel = [abs(float(g) - float(d[f])) / (float(d["polar"]) if f == "ixy" else abs(float(d[f])))
+           for f, g in got.items()]
+    if max(rel) > 1e-9:
+        msg = f"polygon {p}: route X {got} != route O {d}"
+        raise SystemExit(msg)
+    return max(rel)
 
 
 def fmt(v: SupportsFloat | None) -> str:
@@ -225,6 +247,7 @@ def main() -> None:
              "\t".join(COLUMNS)]
     clashes = 0
     route_s = 0
+    route_x: list[float] = []
     for kind in ("f64", "f32"):
         known = {name: {tuple(p) for p in ps} for name, ps in fixture_rows(kind).items()}
         stats = {"s_rows": 0, "x_rows": 0, "x_max": 0.0, "near": 0, "naive": {}}
@@ -246,6 +269,9 @@ def main() -> None:
                 if name == "torsion_rectangle" and err == "-":
                     route_s_torsion_rectangle(p, o)
                     route_s += 1
+                if name == "polygon" and err == "-" and kind == "f64":
+                    rev = [c for i in range(len(p) - 2, -1, -2) for c in p[i:i + 2]]
+                    route_x += [route_x_polygon(p, o), route_x_polygon(rev, o)]
                 n += 1
                 lines.append("\t".join([name, f"{name}-s{n:02d}", kind, G.params_text(p, kind),
                                         G.mask_of(name, p), err, *values(it["file"], o),
@@ -258,6 +284,8 @@ def main() -> None:
     rel = out.relative_to(ROOT)
     print(f"{rel}: {len(lines) - 3} rows; {clashes} candidates dropped (fixture or repeat)")
     print(f"route S (mpmath.nsum) equals route O to 17 digits at {route_s} torsion_rectangle rows")
+    print(f"route X (numpy float64 polygon sums) equals route O to 1e-9 relative at "
+          f"{len(route_x) // 2} f64 polygon rows (max {max(route_x, default=0.0):.2g})")
 
 
 if __name__ == "__main__":
