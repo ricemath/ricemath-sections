@@ -1,3 +1,4 @@
 Plan: prior run implemented exact-zero ixy; check gate failures (allow attribute in tests/sverif.rs, validation_pages every_item_has_a_page) and fix.
 - 2026-12-08T07:31:31Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-532bef6d81fc484aa681aebe973b18c5.md.
 Reverted spec formula wording: docs/validation pages (outside scope) must match spec text; rerunning gate.
+- 2026-12-08T07:33:02Z launcher: no commit for 60 s; 181 s elapsed. Files changed so far: docs/worker-notes/demand-532bef6d81fc484aa681aebe973b18c5.md, spec/hollow_rectangle.yaml, spec/i_shape.yaml.
