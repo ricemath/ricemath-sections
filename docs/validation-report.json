@@ -15,7 +15,7 @@
   {"item":"triangle","type":"f32","rows":27,"error_rows":14,"max_ratio":4.478e-2},
   {"item":"trapezoid","type":"f64","rows":28,"error_rows":14,"max_ratio":1.182e-1},
   {"item":"trapezoid","type":"f32","rows":28,"error_rows":16,"max_ratio":6.038e-2},
-  {"item":"regular_polygon","type":"f64","rows":22,"error_rows":8,"max_ratio":5.534e-2},
+  {"item":"regular_polygon","type":"f64","rows":22,"error_rows":8,"max_ratio":9.375e-2},
   {"item":"regular_polygon","type":"f32","rows":22,"error_rows":10,"max_ratio":4.901e-2},
   {"item":"circular_sector","type":"f64","rows":24,"error_rows":10,"max_ratio":1.623e-1},
   {"item":"circular_sector","type":"f32","rows":24,"error_rows":12,"max_ratio":1.045e-1},
