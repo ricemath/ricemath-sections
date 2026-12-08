@@ -82,7 +82,8 @@ def values(file: str, o: object) -> list[str]:
     elif o is not None and file == "torsion":
         j = fmt(o)
     elif o is not None:
-        pla = [fmt(o["y"][0]), fmt(o["x"][0]), fmt(o["x"][1]), fmt(o["y"][1]), fmt(o["x"][2]), fmt(o["y"][2])]
+        pla = [fmt(o["y"][0]), fmt(o["x"][0]), fmt(o["x"][1]),
+               fmt(o["y"][1]), fmt(o["x"][2]), fmt(o["y"][2])]
     return [*sec, j, *pla]
 
 
@@ -94,10 +95,13 @@ def main() -> None:
     args = ap.parse_args()
     upstream = "none"
     if args.upstream_src:
-        print("SKIPPED: route X upstream call (the upstream of PROVENANCE.md is a textbook and two oracle tools)")
-    lines = [f"# generator: tools/sverif/fresh_points.py {args.date} mpmath {mpmath.__version__} upstream {upstream}",
-             "# values: route O of tools/oracle/gen_fixtures.py row_of (mpmath 60 digits), 17 significant digits;"
-             " k: the fixture rule; upstream: '-' (no upstream module)",
+        print("SKIPPED: route X upstream call "
+              "(the upstream of PROVENANCE.md is a textbook and two oracle tools)")
+    gen = "tools/sverif/fresh_points.py"
+    note = ("# values: route O of tools/oracle/gen_fixtures.py row_of (mpmath 60 digits), "
+            "17 significant digits; k: the fixture rule; upstream: '-' (no upstream module)")
+    lines = [f"# generator: {gen} {args.date} mpmath {mpmath.__version__} upstream {upstream}",
+             note,
              "\t".join(COLUMNS)]
     clashes = 0
     for kind in ("f64", "f32"):
@@ -125,7 +129,8 @@ def main() -> None:
     out = ROOT / "tests" / "sverif" / "generated" / "fresh_points.tsv"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text("\n".join(lines) + "\n", encoding="utf-8")
-    print(f"{out.relative_to(ROOT)}: {len(lines) - 3} rows; {clashes} candidates dropped (fixture or repeat)")
+    rel = out.relative_to(ROOT)
+    print(f"{rel}: {len(lines) - 3} rows; {clashes} candidates dropped (fixture or repeat)")
 
 
 if __name__ == "__main__":
