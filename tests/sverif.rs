@@ -198,12 +198,17 @@ fn replay_fresh<T: Float>(kind: &str) -> (usize, Vec<String>) {
 }
 
 /// The rows of the fresh-point file that are not a section, torsion or plastic item (D2.12, D2.14).
-const EXTRA_ITEMS: [&str; 5] = [
+const EXTRA_ITEMS: [&str; 10] = [
     "shift",
     "rotate",
     "principal",
     "channel_warping",
     "i_shape_warping",
+    "annular_sector",
+    "hollow_rectangle_rounded",
+    "i_shape_filleted",
+    "z_shape_shear_centre",
+    "angle_shear_centre",
 ];
 
 /// `|y - o| <= k eps scale`, or a message.
@@ -277,7 +282,7 @@ fn warping_and_shear_centre_agree_with_spec_formulas() {
     let mut n = 0;
     for (row, v) in rows
         .iter()
-        .filter(|(r, _)| EXTRA_ITEMS[3..].contains(&r.item.as_str()))
+        .filter(|(r, _)| EXTRA_ITEMS[3..5].contains(&r.item.as_str()))
     {
         n += 1;
         let (p, k, at) = (&row.params, row.k, &row.case);
@@ -295,6 +300,69 @@ fn warping_and_shear_centre_agree_with_spec_formulas() {
         }
     }
     assert_eq!(n, 6, "warping rows");
+    check(&fails);
+}
+
+/// D2.14 (rest): `CircularSector::annular`, `HollowRectangle::rounded`,
+/// `IShape::symmetric_filleted`, `ZShape::shear_centre` and `Angle::shear_centre` at 3 new
+/// points each against the spec `formulas` (route O in mpmath, `spec_rows` of the generator).
+/// Area, ixx, iyy: k eps relative; cx, cy: k eps times the largest length; ixy: k eps polar.
+#[test]
+fn spec_formula_points_agree_with_route_o() {
+    let rows = fresh_rows("f64");
+    let mut fails = Vec::new();
+    let mut count = [0_usize; 5];
+    for (row, v) in rows
+        .iter()
+        .filter(|(r, _)| EXTRA_ITEMS[5..].contains(&r.item.as_str()))
+    {
+        let (p, k, at) = (&row.params, row.k, &row.case);
+        let o = |n: &str| v[idx(n)].expect("oracle value");
+        let len = p[..p.len().min(4)]
+            .iter()
+            .fold(0.0_f64, |m, x| m.max(x.abs()));
+        let i = EXTRA_ITEMS[5..]
+            .iter()
+            .position(|n| *n == row.item)
+            .expect("item");
+        count[i] += 1;
+        let s = match i {
+            0 => CircularSector::annular(p[0], p[1], p[2]).and_then(|c| c.section()),
+            1 => HollowRectangle::rounded(p[0], p[1], p[2], p[3]).and_then(|c| c.section()),
+            2 => IShape::symmetric_filleted(p[0], p[1], p[2], p[3], p[4]).and_then(|c| c.section()),
+            _ => {
+                let sc = if i == 3 {
+                    ZShape::new(p[0], p[1], p[2], p[3]).map(|z| z.shear_centre())
+                } else {
+                    Angle::new(p[0], p[1], p[2]).map(|a| a.shear_centre())
+                };
+                match sc {
+                    Ok([x, y]) => {
+                        fails.extend(within(at, "x_sc", x, o("cx"), k, len));
+                        fails.extend(within(at, "y_sc", y, o("cy"), k, len));
+                    }
+                    Err(e) => fails.push(format!("{at}: error {e}")),
+                }
+                continue;
+            }
+        };
+        match s {
+            Ok(s) => {
+                for (what, y, scale) in [
+                    ("area", s.area, o("area")),
+                    ("cx", s.cx, len),
+                    ("cy", s.cy, len),
+                    ("ixx", s.ixx, o("ixx")),
+                    ("iyy", s.iyy, o("iyy")),
+                    ("ixy", s.ixy, o("ixx") + o("iyy")),
+                ] {
+                    fails.extend(within(at, what, y, o(what), k, scale));
+                }
+            }
+            Err(e) => fails.push(format!("{at}: error {e}")),
+        }
+    }
+    assert_eq!(count, [3; 5], "rows per method");
     check(&fails);
 }
 
@@ -491,12 +559,23 @@ fn regular_polygon_closed_box_continues_the_loop() {
         let s = RegularPolygon::new(n, 1.0_f64)
             .and_then(|p| p.section())
             .expect("valid");
+        // The polygon is not the circle: the limits add its model error to 64 eps. A box side
+        // differs from the radius by at most 1 - cos(pi/n), and the area from pi by at most
+        // pi x^2/6 with x = 2 pi/n (sin(x)/x >= 1 - x^2/6).
+        let (pi, x) = (
+            core::f64::consts::PI,
+            2.0 * core::f64::consts::PI / f64::from(n),
+        );
+        let side = 1.0 - (x / 2.0).cos() + 64.0 * f64::EPSILON;
         for v in [s.cx, s.cy, s.c_left, s.c_right, s.c_bottom, s.c_top] {
-            assert!((v - 1.0).abs() < 1e-6, "{n}: {s:?}");
+            assert!((v - 1.0).abs() <= side, "{n}: {s:?}");
         }
-        assert!((s.c_left - s.c_right).abs() < 1e-15, "{n}: {s:?}");
         assert!(
-            (s.area - core::f64::consts::PI).abs() < 1e-5,
+            (s.c_left - s.c_right).abs() <= 8.0 * f64::EPSILON,
+            "{n}: {s:?}"
+        );
+        assert!(
+            (s.area - pi).abs() <= pi * x * x / 6.0 + 64.0 * f64::EPSILON * pi,
             "{n}: {}",
             s.area
         );
@@ -504,7 +583,10 @@ fn regular_polygon_closed_box_continues_the_loop() {
     let odd = RegularPolygon::new(4097, 2.0_f64)
         .and_then(|p| p.section())
         .expect("valid");
-    assert!((odd.c_top - 2.0).abs() < 1e-15, "{odd:?}");
+    assert!(
+        (odd.c_top - 2.0).abs() <= 8.0 * f64::EPSILON * 2.0,
+        "{odd:?}"
+    );
 }
 
 /// D3.13: f32 overflow and underflow are `OutOfRange`; f64 is finite.

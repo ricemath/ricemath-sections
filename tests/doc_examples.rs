@@ -1,14 +1,20 @@
 //! The Rust blocks of the documentation pages, one test per block.
+//!
+//! Tolerances are `k EPS` times the scale of the field, with k one of the route P eps factors
+//! 4, 8, 16, 64 (SVERIF D7.3).
+
+/// The machine epsilon of f64.
+const EPS: f64 = f64::EPSILON;
 
 #[test]
 fn readme_moment_of_inertia_of_an_i_beam_section() -> Result<(), ricemath_sections::Error> {
     use ricemath_sections::{IShape, Shape};
     // Depth 10, flange width 6, flange thickness 1, web thickness 0.5 (one length unit).
     let s = IShape::symmetric(10.0_f64, 6.0, 1.0, 0.5)?.section()?;
-    assert!((s.area - 16.0).abs() < 1e-12); // L^2
-    assert!((s.ixx - 3184.0 / 12.0).abs() < 1e-9); // L^4
-    assert!((s.zx_top - s.ixx / 5.0).abs() < 1e-9); // L^3
-    assert!(s.zpx.is_some_and(|z| (z - 62.0).abs() < 1e-9)); // L^3
+    assert!((s.area - 16.0).abs() <= 8.0 * EPS * 16.0); // L^2
+    assert!((s.ixx - 3184.0 / 12.0).abs() <= 16.0 * EPS * s.ixx); // L^4
+    assert!((s.zx_top - s.ixx / 5.0).abs() <= 16.0 * EPS * s.zx_top); // L^3
+    assert!(s.zpx.is_some_and(|z| (z - 62.0).abs() <= 16.0 * EPS * 62.0)); // L^3
     Ok(())
 }
 
@@ -73,7 +79,7 @@ fn area_centroid_and_moment_of_inertia_of_standard_shapes_block_1()
     let s = Rectangle::new(width, height)?.section()?;
     println!("A={} mm², centroid=({}, {}) mm", s.area, s.cx, s.cy);
     println!("Ixx={} mm⁴, Iyy={} mm⁴", s.ixx, s.iyy);
-    assert!((s.ixx - width * height.powi(3) / 12.0).abs() < 1e-12);
+    assert!((s.ixx - width * height.powi(3) / 12.0).abs() <= 4.0 * EPS * s.ixx);
     Ok(())
 }
 
@@ -92,8 +98,8 @@ fn moment_of_inertia_of_polygons_and_composite_sections_block_1()
         "A={} mm², centroid=({}, {}) mm, Ixx={} mm⁴",
         s.area, s.cx, s.cy, s.ixx
     );
-    assert!((s.area - (outer.area - hole.area)).abs() < 1e-12);
-    assert!((s.ixx - (outer.ixx - hole.ixx)).abs() < 1e-12);
+    assert!((s.area - (outer.area - hole.area)).abs() <= 16.0 * EPS * outer.area);
+    assert!((s.ixx - (outer.ixx - hole.ixx)).abs() <= 16.0 * EPS * outer.ixx);
     Ok(())
 }
 
@@ -113,8 +119,8 @@ fn principal_axes_and_parallel_axis_theorem_block_1() -> Result<(), ricemath_sec
         "Shifted Ixx={} mm⁴; I1={}, I2={} mm⁴; angle={} rad",
         moved.ixx, p.i1, p.i2, p.theta
     );
-    assert!((moved.ixx - (m.ixx + s.area * 3.0 * 3.0)).abs() < 1e-12);
-    assert!(aligned.ixy.abs() < 1e-12);
+    assert!((moved.ixx - (m.ixx + s.area * 3.0 * 3.0)).abs() <= 8.0 * EPS * moved.ixx);
+    assert!(aligned.ixy.abs() <= 16.0 * EPS * (m.ixx + m.iyy));
     Ok(())
 }
 
@@ -126,8 +132,11 @@ fn section_modulus_and_plastic_section_modulus_block_1() -> Result<(), ricemath_
     let p = polygon_plastic(&vertices)?;
     println!("Elastic top={} mm³, plastic x={:?} mm³", s.zx_top, s.zpx);
     println!("PNA=({}, {}) mm, Zpx={} mm³", p.x_pna, p.y_pna, p.zpx);
-    assert!(s.zpx.is_some_and(|z| (z - p.zpx).abs() < 1e-12));
-    assert!((p.y_pna - s.cy).abs() < 1e-12);
+    assert!(
+        s.zpx
+            .is_some_and(|z| (z - p.zpx).abs() <= 16.0 * EPS * p.zpx)
+    );
+    assert!((p.y_pna - s.cy).abs() <= 16.0 * EPS * s.c_top);
     Ok(())
 }
 
@@ -139,8 +148,8 @@ fn st_venant_torsion_constant_block_1() -> Result<(), ricemath_sections::Error> 
     let tube = torsion_thin_wall_closed(4.0 * 2.0, &segments)?; // mid-line area, mm²
     println!("Rectangle J={j} mm⁴; thin tube J={tube} mm⁴");
     assert!(j > 0.0);
-    assert!((j - torsion_rectangle(2.0, 4.0)?).abs() < 1e-12);
-    assert!((tube - 4.0 * 8.0 * 8.0 / (12.0 / 0.01)).abs() < 1e-12);
+    assert!((j - torsion_rectangle(2.0, 4.0)?).abs() <= 16.0 * EPS * j);
+    assert!((tube - 4.0 * 8.0 * 8.0 / (12.0 / 0.01)).abs() <= 16.0 * EPS * tube);
     Ok(())
 }
 
