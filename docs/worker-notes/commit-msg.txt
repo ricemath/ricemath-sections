@@ -1,0 +1,6 @@
+SVERIF-FIX-R2-2: fix clippy errors in tests/sverif.rs
+
+Backticks for IShape in a doc comment, split the D1.8 test so that it is
+under 80 lines, and compare the rlib extension without case.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>

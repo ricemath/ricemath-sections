@@ -162,7 +162,8 @@ def route_s_torsion_rectangle(p: list[float], o: object) -> None:
     """D2.7: route S (mpmath.nsum of the series) equals route O to the 17 tsv digits."""
     s = G.s_torsion_rectangle([mpmath.mpf(v) for v in p])
     if fmt(s) != fmt(cast("SupportsFloat", o)):
-        raise SystemExit(f"torsion_rectangle {p}: route S {fmt(s)} != route O {fmt(o)}")
+        msg = f"torsion_rectangle {p}: route S {fmt(s)} != route O {fmt(o)}"
+        raise SystemExit(msg)
 
 
 def fmt(v: SupportsFloat | None) -> str:
