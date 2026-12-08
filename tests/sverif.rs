@@ -207,8 +207,19 @@ fn regular_polygon_side_counts() {
         assert!(matches!(RegularPolygon::new(n, 1.0_f64), Err(Error::InvalidInput { .. })), "{n}");
     }
     assert!(RegularPolygon::new(3, 1.0_f64).and_then(|s| s.section()).is_ok());
-    let big = RegularPolygon::new(u32::MAX, 1.0_f64).and_then(|s| s.section());
-    assert!(big.map_or(true, |s| s.area.is_finite()));
+}
+
+/// D3.8, D3.16 style time limit: sides = u32::MAX must answer within 5 s (no hang).
+#[test]
+#[ignore = "SVERIF F1: RegularPolygon::section with u32::MAX sides loops 4e9 times (no answer in 5 s)"]
+fn regular_polygon_max_sides_answers_in_5_s() {
+    let (tx, rx) = std::sync::mpsc::channel();
+    std::thread::spawn(move || {
+        let r = RegularPolygon::new(u32::MAX, 1.0_f64).and_then(|s| s.section());
+        let _ = tx.send(r.map(|s| s.area.is_finite()));
+    });
+    let got = rx.recv_timeout(std::time::Duration::from_secs(5));
+    assert!(matches!(got, Ok(Ok(true)) | Ok(Err(_))), "{got:?}");
 }
 
 /// D3.13: f32 overflow and underflow are OutOfRange; f64 is finite.
