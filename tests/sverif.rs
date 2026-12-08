@@ -1261,8 +1261,15 @@ fn symmetric_shapes_have_exact_zero_ixy() {
     for (item, _, p) in CTORS {
         if matches!(*item, "hollow_rectangle" | "i_shape" | "i_shape_symmetric") {
             // The nearest f32 of each short decimal input is the f32 shape of F4.
-            #[allow(clippy::cast_possible_truncation)]
-            let p32: Vec<f32> = p.iter().map(|&v| v as f32).collect();
+            // Parse the shortest decimal text of each f64 input, so no lossy cast is needed.
+            let p32: Vec<f32> = p
+                .iter()
+                .map(|v| {
+                    v.to_string()
+                        .parse::<f32>()
+                        .unwrap_or_else(|e| panic!("{item} {v}: {e}"))
+                })
+                .collect();
             let s = section::<f32>(item, &p32).unwrap_or_else(|e| panic!("{item} {p32:?}: {e}"));
             if s.ixy != 0.0 {
                 f.push(format!("{item} f32: ixy {:e} is not exactly 0", s.ixy));

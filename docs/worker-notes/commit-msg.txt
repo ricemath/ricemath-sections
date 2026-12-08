@@ -1,0 +1,7 @@
+SECTIONS-SVERIF-FIX-R2-1: drop bare #[allow] in sverif f32 inputs
+
+Parse the decimal text of each f64 input as f32 instead of a lossy
+`as f32` cast, so tests/sverif.rs needs no #[allow] attribute and
+clippy (allow_attributes, allow_attributes_without_reason) passes.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
