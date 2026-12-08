@@ -98,10 +98,17 @@ statements form finding F3.
 | D5.11 | yes | (recheck 1) `python/pyo3/tests/test_open_shapes.py:11` names i_shape, i_shape_symmetric, channel, tee, angle_equal, z_shape; `test_shape_matches_fixture` (line 82) compares each with the fixture (SVERIF-FIX-2): F2 part closed |
 | D5.12, D5.13 | SKIPPED | bindings not run |
 | D6.1 | yes | `python3 -I tools/lint/check_fn_docs.py` prints nothing and exits 0; the gate runs `tests/fn_docs.rs` |
-| D6.2 to D6.9 | SKIPPED | per-item doc read not done in this row |
+| D6.2 | yes | (recheck 2) `grep -ciE unit src/*.rs`: every module with a public shape or function states the unit (e.g. `src/lib.rs` 5, `src/basic.rs` 8, `src/torsion.rs` 12, `src/section.rs` 7); `src/float.rs`, `src/input.rs` and `src/rects.rs` have no length item (0 is correct) |
+| D6.3 | yes | (recheck 2) `grep -c '# Errors'` gives 1 or more in each module with a public constructor or function (`src/torsion.rs` 7 for 7 functions, `src/basic.rs` 3, `src/polygon.rs` 1); the gate step "public functions have Usage, Examples, See also and Result Errors rustdoc sections" passes |
+| D6.4 | yes | (recheck 2) `grep -n locator spec/*.yaml`: 30 lines, all `locator: "missing"` (none written without a read); `grep -lE 'read: ?(direct\|via\|none)' src/*.rs` gives 12 files (e.g. `src/basic.rs:6` `read: none`) |
+| D6.5 | no | (recheck 2) `grep -rniE 'round(s\|ed)? once\|in f64 and\|caller.?s (float )?type' src/*.rs` prints nothing: no item doc states the D45 f32 rule (f64 closed form rounded once, or caller type). Finding F6 |
+| D6.6 | no | (recheck 2) `grep -c '# Examples' src/*.rs` gives 95 sections for 108 `pub fn\|struct\|enum\|trait\|const` lines; `src/float.rs`, `src/input.rs` and `src/section.rs` have 0, so `Float`, `Error` and `Section`/`Moments`/`Plastic` have no example of their own (they appear in the examples of other items). The doctests that exist run in the gate step "cargo test". Finding F6 |
+| D6.7 | yes | (recheck 2) `README.md:30-31` and `src/lib.rs:37-38` "geometry only ... not a design"; `README.md:126` and PLAN.md:75 (S11) call `torsion_thin_wall_open_approx` an approximation and `torsion_thin_wall_closed` the Bredt thin-wall formula |
+| D6.8 | yes | (recheck 2) `src/section.rs:64-71` (`zx_*`, `zy_*`: "elastic section modulus") and `src/section.rs:72-76` (`zpx`, `zpy`: "plastic section modulus ... equal-area axis") |
+| D6.9 | no | (recheck 2) doc finding only: PLAN.md:43-46 and :54-55 say 0.1 has no fillet, rounded corner or warping constant, but `pub fn warping_constant` is at `src/i_shape.rs:90`, `src/channel_tee.rs:196`, `src/angle_z.rs:410`, and `tests/i_fillet.rs`, `tests/rounded_tube.rs`, `tests/annular_sector.rs` test those forms. Same as F5 |
 | D7.1 | yes | (recheck 1) `python3 -I tools/check_fixtures.py` prints `check_fixtures: 8 files match tests/fixtures/MANIFEST`, exit 0; each header line 1 names `tools/oracle/gen_fixtures.py 1.0`, python, mpmath, numpy, date and `precision 60 digits` |
 | D7.2 | yes | the fresh-point script imports only `tools/oracle` and mpmath; no crate call |
-| D7.3 | SKIPPED | test tolerances not scanned |
+| D7.3 | no | (recheck 2) `grep -rnE '1e-(12\|4\|6\|9\|3\|10\|5)\b' tests/*.rs tests/common/*.rs`: ad-hoc absolute constants not from a header or the route P factors: `tests/doc_examples.rs:8-11` (1e-12, 1e-9 on ixx about 265, about 1.7e4 eps), `tests/doc_examples.rs:76-143` (1e-12), `tests/sverif.rs:280` (1e-6) and `:284` (1e-5) on `RegularPolygon` closed box; `tests/properties.rs:361` (1e-4, relative, with a reason: 512-gon to circle limit). The fixture replays use `k eps scale` of `tests/common`. Finding F7 |
 | D7.4 | yes | `grep -rn '#\[ignore\]\|t.Skip\|pytest.mark.skip' tests go python` prints nothing; the one `#[ignore]` of `tests/sverif.rs` has a reason |
 | D7.5 to D7.7 | SKIPPED | not checked; `cargo mutants` not run |
 | D7.8 | yes | `tools/gate.sh` ends with `GATE GREEN` at the head of this row |
