@@ -17,7 +17,6 @@ import csv
 import importlib
 import math
 import pathlib
-import random
 import sys
 from typing import SupportsFloat, cast
 
@@ -89,6 +88,28 @@ def far(name: str, p: list[float]) -> list[float]:
     return q
 
 
+class SplitMix64:
+    """A seeded splitmix64 stream for the D2.12 test points (reproducible, not for secrets)."""
+
+    MASK = (1 << 64) - 1
+
+    def __init__(self, seed: int) -> None:
+        """Start the stream at the seed."""
+        self.state = seed & self.MASK
+
+    def next_u64(self) -> int:
+        """Return the next 64-bit value."""
+        self.state = (self.state + 0x9E3779B97F4A7C15) & self.MASK
+        z = self.state
+        z = ((z ^ (z >> 30)) * 0xBF58476D1CE4E5B9) & self.MASK
+        z = ((z ^ (z >> 27)) * 0x94D049BB133111EB) & self.MASK
+        return z ^ (z >> 31)
+
+    def uniform(self, lo: float, hi: float) -> float:
+        """Return a value in [lo, hi) from the top 53 bits."""
+        return lo + (hi - lo) * ((self.next_u64() >> 11) / float(1 << 53))
+
+
 def moment_rows(kind: str) -> list[list[str]]:
     """D2.12: 20 random moment sets through the S6 formulas of shift, rotate, principal.
 
@@ -96,7 +117,7 @@ def moment_rows(kind: str) -> list[list[str]]:
     (principal). Params: shift ixx,iyy,ixy,area,dx,dy; rotate ixx,iyy,ixy,angle; principal
     ixx,iyy,ixy. k: the smallest k of the fixture rule.
     """
-    rng = random.Random(SEED)
+    rng = SplitMix64(SEED)
     out = []
     mp = mpmath.mpf
     for n in range(1, 21):
@@ -231,7 +252,7 @@ def main() -> None:
                                         "-" if k is None else str(k), "-"]))
         if kind == "f64":
             lines += ["\t".join(r) for r in moment_rows(kind) + warping_rows(kind)]
-    out =ROOT / "tests" / "sverif" / "generated" / "fresh_points.tsv"
+    out = ROOT / "tests" / "sverif" / "generated" / "fresh_points.tsv"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text("\n".join(lines) + "\n", encoding="utf-8")
     rel = out.relative_to(ROOT)
