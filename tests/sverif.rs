@@ -28,9 +28,7 @@ fn section<T: Float>(item: &str, p: &[T]) -> Result<Section<T>, Error> {
         "hollow_ellipse" => HollowEllipse::new(u(0), u(1), u(2), u(3))?.section(),
         "triangle" => Triangle::new(u(0), u(1), u(2))?.section(),
         "trapezoid" => Trapezoid::new(u(0), u(1), u(2))?.section(),
-        "regular_polygon" => {
-            RegularPolygon::new(u(0).to_f64() as u32, u(1))?.section()
-        }
+        "regular_polygon" => RegularPolygon::new(u(0).to_f64() as u32, u(1))?.section(),
         "circular_sector" => CircularSector::new(u(0), u(1))?.section(),
         "circular_segment" => CircularSegment::new(u(0), u(1))?.section(),
         "semicircle" => Semicircle::new(u(0))?.section(),
@@ -45,7 +43,13 @@ fn section<T: Float>(item: &str, p: &[T]) -> Result<Section<T>, Error> {
         "composite" => {
             let mut c = Composite::new();
             for q in p.chunks(6) {
-                c.add(&Rectangle::new(q[0], q[1])?.section()?, q[2], q[3], q[4], q[5])?;
+                c.add(
+                    &Rectangle::new(q[0], q[1])?.section()?,
+                    q[2],
+                    q[3],
+                    q[4],
+                    q[5],
+                )?;
             }
             c.section()
         }
@@ -68,7 +72,10 @@ fn torsion<T: Float>(item: &str, p: &[T]) -> Result<T, Error> {
 
 /// The rows of the fresh-point file for one float type (`kind` column).
 fn fresh_rows(kind: &str) -> Vec<(Row, Vec<Option<f64>>)> {
-    let path = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/sverif/generated/fresh_points.tsv");
+    let path = concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/tests/sverif/generated/fresh_points.tsv"
+    );
     let text = std::fs::read_to_string(path).expect("fresh_points.tsv");
     let mut lines = text.lines().filter(|l| !l.starts_with('#'));
     let head: Vec<&str> = lines.next().expect("column line").split('\t').collect();
@@ -130,7 +137,10 @@ fn ratio_section(row: &Row, y: &[Option<f64>; 24], e: f64) -> Vec<String> {
             _ => (yv - ov).abs() / (tol * ov.abs()),
         };
         if !(err <= 1.0) {
-            bad.push(format!("{name}: crate {yv:e} oracle {ov:e} ({err:.2} x tol, k {})", row.k));
+            bad.push(format!(
+                "{name}: crate {yv:e} oracle {ov:e} ({err:.2} x tol, k {})",
+                row.k
+            ));
         }
         let _ = g;
     }
@@ -148,7 +158,11 @@ fn replay_fresh<T: Float>(kind: &str) -> (usize, Vec<String>) {
             torsion(&row.item, &p).map(|y| {
                 let (y, o) = (y.to_f64(), v[24].unwrap_or(0.0));
                 let r = (y - o).abs() / (row.k * e * o);
-                if r <= 1.0 { vec![] } else { vec![format!("j: {y:e} oracle {o:e} ({r:.2} x tol)")] }
+                if r <= 1.0 {
+                    vec![]
+                } else {
+                    vec![format!("j: {y:e} oracle {o:e} ({r:.2} x tol)")]
+                }
             })
         } else if row.item == "polygon_plastic" {
             polygon_plastic(&common::pairs(&p)).map(|r| {
@@ -178,7 +192,12 @@ fn replay_fresh<T: Float>(kind: &str) -> (usize, Vec<String>) {
 fn fresh_points_f64_agree_with_route_o() {
     let (n, fails) = replay_fresh::<f64>("f64");
     assert!(n > 100, "{n} rows");
-    assert!(fails.is_empty(), "{} of {n} rows fail:\n{}", fails.len(), fails.join("\n"));
+    assert!(
+        fails.is_empty(),
+        "{} of {n} rows fail:\n{}",
+        fails.len(),
+        fails.join("\n")
+    );
 }
 
 /// D2.1 to D2.10, D2.13 at fresh points, f32.
@@ -186,16 +205,27 @@ fn fresh_points_f64_agree_with_route_o() {
 fn fresh_points_f32_agree_with_route_o() {
     let (n, fails) = replay_fresh::<f32>("f32");
     assert!(n > 100, "{n} rows");
-    assert!(fails.is_empty(), "{} of {n} rows fail:\n{}", fails.len(), fails.join("\n"));
+    assert!(
+        fails.is_empty(),
+        "{} of {n} rows fail:\n{}",
+        fails.len(),
+        fails.join("\n")
+    );
 }
 
 /// D3.6: a half angle of exactly pi is accepted and gives the full circle area.
 #[test]
 fn half_angle_pi_gives_the_full_circle() {
     let pi = core::f64::consts::PI;
-    for s in [CircularSector::new(2.0, pi).and_then(|s| s.section()), CircularSegment::new(2.0, pi).and_then(|s| s.section())] {
+    for s in [
+        CircularSector::new(2.0, pi).and_then(|s| s.section()),
+        CircularSegment::new(2.0, pi).and_then(|s| s.section()),
+    ] {
         let a = s.expect("pi accepted").area;
-        assert!((a - 4.0 * pi).abs() <= 64.0 * f64::EPSILON * 4.0 * pi, "{a}");
+        assert!(
+            (a - 4.0 * pi).abs() <= 64.0 * f64::EPSILON * 4.0 * pi,
+            "{a}"
+        );
     }
     assert!(CircularSector::new(2.0, pi * (1.0 + 2.0 * f64::EPSILON)).is_err());
 }
@@ -204,9 +234,19 @@ fn half_angle_pi_gives_the_full_circle() {
 #[test]
 fn regular_polygon_side_counts() {
     for n in [0_u32, 1, 2] {
-        assert!(matches!(RegularPolygon::new(n, 1.0_f64), Err(Error::InvalidInput { .. })), "{n}");
+        assert!(
+            matches!(
+                RegularPolygon::new(n, 1.0_f64),
+                Err(Error::InvalidInput { .. })
+            ),
+            "{n}"
+        );
     }
-    assert!(RegularPolygon::new(3, 1.0_f64).and_then(|s| s.section()).is_ok());
+    assert!(
+        RegularPolygon::new(3, 1.0_f64)
+            .and_then(|s| s.section())
+            .is_ok()
+    );
 }
 
 /// D3.8, D3.16 style time limit: sides = u32::MAX must answer within 5 s (no hang).
@@ -229,7 +269,9 @@ fn f32_range_is_an_error() {
     assert!(matches!(big, Err(Error::OutOfRange { .. })), "{big:?}");
     let small = Rectangle::new(1e-10_f32, 1e-10).and_then(|r| r.section());
     assert!(matches!(small, Err(Error::OutOfRange { .. })), "{small:?}");
-    let s = Rectangle::new(1e10_f64, 1e10).and_then(|r| r.section()).expect("f64");
+    let s = Rectangle::new(1e10_f64, 1e10)
+        .and_then(|r| r.section())
+        .expect("f64");
     assert!(s.ixx.is_finite());
 }
 
@@ -244,7 +286,11 @@ fn thin_wall_empty_slice_is_an_error() {
 /// D3.17: principal with ixy = 0.
 #[test]
 fn principal_with_zero_product() {
-    for (ixx, iyy, want) in [(3.0_f64, 2.0_f64, 0.0_f64), (2.0, 2.0, 0.0), (2.0, 3.0, core::f64::consts::FRAC_PI_2)] {
+    for (ixx, iyy, want) in [
+        (3.0_f64, 2.0_f64, 0.0_f64),
+        (2.0, 2.0, 0.0),
+        (2.0, 3.0, core::f64::consts::FRAC_PI_2),
+    ] {
         let m = ricemath_sections::Moments { ixx, iyy, ixy: 0.0 };
         let p = principal(m);
         assert_eq!(p.theta.to_bits(), want.to_bits(), "{ixx} {iyy}");
@@ -255,8 +301,12 @@ fn principal_with_zero_product() {
 /// D4.8: IShape::symmetric equals IShape::new with equal flanges exactly.
 #[test]
 fn symmetric_i_equals_general_i() {
-    let a = IShape::symmetric(0.31_f64, 0.17, 0.013, 0.009).and_then(|s| s.section()).expect("a");
-    let b = IShape::new(0.31_f64, 0.17, 0.013, 0.17, 0.013, 0.009).and_then(|s| s.section()).expect("b");
+    let a = IShape::symmetric(0.31_f64, 0.17, 0.013, 0.009)
+        .and_then(|s| s.section())
+        .expect("a");
+    let b = IShape::new(0.31_f64, 0.17, 0.013, 0.17, 0.013, 0.009)
+        .and_then(|s| s.section())
+        .expect("b");
     assert_eq!(common::fields(&a), common::fields(&b));
 }
 
