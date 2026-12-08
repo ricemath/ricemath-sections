@@ -194,7 +194,8 @@ i_shape_symmetric: ixy -1.504632769052528e-36 is not exactly 0
 test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 41 filtered out; finished in 0.00s
 ```
 
-Missing tools: `cargo public-api` (not installed); upstream source for route X (none exists).
+Missing tools: `cargo public-api` (not installed); no upstream module to call (`upstream none`). Recheck R2: route X of
+D2.4 (numpy float64 polygon sums) runs in `tools/sverif/fresh_points.py`; it needs no upstream module.
 
 Grade of recheck 1: C 2026-12-07 c4ea6be4a489.
 
