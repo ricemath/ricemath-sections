@@ -158,10 +158,8 @@ and two oracle tools; no upstream module to call (`upstream none` in the tsv hea
   follow-up rows. Recheck 2: D5.3-D5.6, D5.8, D5.12, D6.2-D6.4, D6.7, D6.8, D7.5 and D7.6 are now yes;
   D5.13, D6.5, D6.6, D6.9 and D7.3 are now no (F5-F8); D7.7 is yes for `src/polygon.rs` only, the other
   modules of `cargo mutants` stay open. Still SKIPPED: D1.8, D2.4, D2.7, D2.11, D2.12, D2.14.
-  Recheck R2: D1.8, D2.7, D2.11, D2.12 are yes (fix R2-2, tests named in the table); D2.4 is yes (route X
-  in `tools/sverif/fresh_points.py`, see the table). Still open: D2.14 (no new points for the annular sector,
-  `HollowRectangle::rounded`, the filleted I and the ZShape/Angle shear centre) and D7.7 (`cargo mutants`
-  run for `src/polygon.rs` only). Nothing is SKIPPED now.
+  Recheck R2: D1.8, D2.4 (route X), D2.7, D2.11, D2.12 are yes (see the table). Still open: D2.14 (annular
+  sector, rounded box, filleted I, Z/Angle shear centre) and D7.7 (`src/polygon.rs` only). Nothing is SKIPPED.
 - F4 (D4.11, grade C): closed in recheck R2. Input `HollowRectangle::new(2.0, 3.0, 0.2)`, `IShape::new(0.3,
   0.2, 0.02, 0.15, 0.015, 0.01)`, `IShape::symmetric(0.3, 0.2, 0.02, 0.01)`, f32 and f64. Expected: ixy = 0
   exactly. Evidence: fix R2-1 removed the `#[ignore]` of `symmetric_shapes_have_exact_zero_ixy`; it passes in
@@ -194,11 +192,7 @@ i_shape_symmetric: ixy -1.504632769052528e-36 is not exactly 0
 test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 41 filtered out; finished in 0.00s
 ```
 
-Missing tools: `cargo public-api` (not installed); no upstream module to call (`upstream none`). Recheck R2: route X of
-D2.4 (numpy float64 polygon sums) runs in `tools/sverif/fresh_points.py`; it needs no upstream module.
-
-Grade of recheck 1: C 2026-12-07 c4ea6be4a489.
-
-Open findings after recheck R2: F3 (B), F6 (C), F7 (C), F8 (C). Follow-up rows: docs/sverif/followups.md.
+Missing tools: `cargo public-api` (not installed). Recheck 1 grade: C 2026-12-07 c4ea6be4a489. Open after
+recheck R2: F3 (B), F6 (C), F7 (C), F8 (C); follow-up rows in docs/sverif/followups.md.
 
 SVERIF: C 2026-12-08 0d9f541a0cee
