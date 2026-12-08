@@ -267,6 +267,28 @@ func TestErrorsAndAbsentPlastic(t *testing.T) {
 	}
 }
 
+func TestZeroAreaAndOutOfRange(t *testing.T) {
+	line := [][2]float64{{0, 0}, {1, 1}, {2, 2}}
+	if _, err := Polygon(line); !errors.Is(err, sections.ErrZeroArea) || errors.Is(err, sections.ErrOutOfRange) {
+		t.Errorf("polygon on a line: %v, want ErrZeroArea", err)
+	}
+	if _, err := PolygonF32([][2]float32{{0, 0}, {1, 1}, {2, 2}}); !errors.Is(err, sections.ErrZeroArea) {
+		t.Errorf("polygon_f32 on a line: %v, want ErrZeroArea", err)
+	}
+	if _, err := sections.Polygon(line); !errors.Is(err, sections.ErrZeroArea) {
+		t.Errorf("Go polygon on a line: %v, want ErrZeroArea", err)
+	}
+	if _, err := Rectangle(1e200, 1e200); !errors.Is(err, sections.ErrOutOfRange) || errors.Is(err, sections.ErrZeroArea) {
+		t.Errorf("rectangle 1e200: %v, want ErrOutOfRange", err)
+	}
+	if _, err := Rectangle(1e-200, 1e-200); !errors.Is(err, sections.ErrOutOfRange) {
+		t.Errorf("rectangle 1e-200: %v, want ErrOutOfRange", err)
+	}
+	if _, err := RectangleF32(1e30, 1e30); !errors.Is(err, sections.ErrOutOfRange) {
+		t.Errorf("rectangle_f32 1e30: %v, want ErrOutOfRange", err)
+	}
+}
+
 var benchmarkSection sections.Section[float64]
 
 func benchmarkPolygon() [][2]float64 {
