@@ -184,6 +184,12 @@ def warping_rows(kind: str) -> list[list[str]]:
 INNER = 0.37  # annular sector inner radius and fillet radius, in units of the outer length
 
 
+def walls(t: object, u: object, v: object, w: object) -> object:
+    """Second moment about the centre line at w of the two walls 2u by t and the two walls t by 2v."""
+    tt, uu, vv, ww = (mpmath.mpf(x) for x in (t, u, v, w))
+    return 2 * (2 * uu * tt**3 / 12 + 2 * uu * tt * (ww - tt / 2) ** 2) + 2 * tt * (2 * vv) ** 3 / 12
+
+
 def spec_rows(kind: str) -> list[list[str]]:
     """D2.14 (rest): annular sector, HollowRectangle::rounded, filleted I, ZShape and Angle shear centre.
 
@@ -217,14 +223,9 @@ def spec_rows(kind: str) -> list[list[str]]:
                 ca = pi * t * (ro + ri) / 4
                 s1 = t * (ro**2 + ro * ri + ri**2) / 3
                 s2 = pi * t * (ro + ri) * (ro**2 + ri**2) / 16
-
-                def walls(u: object, v: object, w: object) -> object:
-                    """Second moment of the two walls along u and the two along v, about w."""
-                    return 2 * (2 * u * t**3 / 12 + 2 * u * t * (w - t / 2) ** 2) + 2 * t * (2 * v) ** 3 / 12
-
                 vals = {"area": 4 * t * (dx + dy) + 4 * ca, "cx": b / 2, "cy": h / 2,
-                        "ixx": walls(dx, dy, h / 2) + 4 * (ca * dy**2 + 2 * dy * s1 + s2),
-                        "iyy": walls(dy, dx, b / 2) + 4 * (ca * dx**2 + 2 * dx * s1 + s2), "ixy": 0}
+                        "ixx": walls(t, dx, dy, h / 2) + 4 * (ca * dy**2 + 2 * dy * s1 + s2),
+                        "iyy": walls(t, dy, dx, b / 2) + 4 * (ca * dx**2 + 2 * dx * s1 + s2), "ixy": 0}
             elif item == "i_shape_filleted":
                 p = [G.rnd(v, kind) for v in (*q[:4], q[3] * INNER)]
                 d, bf, tf, tw, r = (mp(v) for v in p)
