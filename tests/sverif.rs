@@ -594,6 +594,7 @@ fn regular_polygon_closed_box_continues_the_loop() {
 fn f32_range_is_an_error() {
     let big = Rectangle::new(1e10_f32, 1e10).and_then(|r| r.section());
     assert!(matches!(big, Err(Error::OutOfRange { .. })), "{big:?}");
+    // 1e-10: an input length (f32 underflow of L^4), not a tolerance.
     let small = Rectangle::new(1e-10_f32, 1e-10).and_then(|r| r.section());
     assert!(matches!(small, Err(Error::OutOfRange { .. })), "{small:?}");
     let s = Rectangle::new(1e10_f64, 1e10)
@@ -875,6 +876,7 @@ fn first_bad_input_names_the_error() {
 /// D3.9: any finite apex offset is accepted; NaN and inf are `InvalidInput`.
 #[test]
 fn triangle_apex_offset_range() {
+    // -1e-300: an input (a negative value next to zero), not a tolerance.
     for a in [-3.0, -1e-300, 0.0, 2.0, 4.0, 9.0] {
         let s = section::<f64>("triangle", &[4.0, 3.0, a]).expect("finite offset");
         assert!(all_finite(&s), "{a}");
@@ -1005,6 +1007,7 @@ fn torsion_input_errors() {
                 .map(|(i, v)| <f32 as Float>::from_f64(f(i, *v)))
                 .collect()
         };
+        // 1e12 and 1e-12: input scale factors, not tolerances.
         let (big, small) = (at(1e12), at(1e-12));
         for q in [big, small] {
             let r = torsion::<f32>(item, &q);
@@ -1016,11 +1019,13 @@ fn torsion_input_errors() {
     assert!(fails.is_empty(), "{}", fails.join("\n"));
 }
 
-/// D3.16: `torsion_rectangle` ends its series at aspect ratios 1, 10, 1e6 and 1e-6.
+/// D3.16: `torsion_rectangle` ends its series at aspect ratios 1, 10, 1e6 and 1e-6 (inputs,
+/// not tolerances).
 #[test]
 fn torsion_rectangle_ends_at_any_aspect() {
     let (tx, rx) = std::sync::mpsc::channel();
     std::thread::spawn(move || {
+        // 1e6 and 1e-6: input aspect ratios, not tolerances.
         let r: Vec<_> = [(1.0, 1.0), (10.0, 1.0), (1e6, 1.0), (1e-6, 1.0)]
             .iter()
             .map(|&(w, h)| torsion_rectangle(w, h))

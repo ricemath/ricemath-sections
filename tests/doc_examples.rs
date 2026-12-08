@@ -1,14 +1,22 @@
 //! The Rust blocks of the documentation pages, one test per block.
+//!
+//! Tolerances are `k EPS` times the scale of the field, with k one of the route P eps factors
+//! 4, 8, 16, 64 (SVERIF D7.3). The `*_block_N` tests are exempt: each is a copy of a block of
+//! docs/guide (whitespace aside, checked by `guide_rust_blocks_match_their_executable_tests`),
+//! so its absolute 1e-12 is the text of the guide page; see `guide_block_bounds_in_eps`.
+
+/// The machine epsilon of f64.
+const EPS: f64 = f64::EPSILON;
 
 #[test]
 fn readme_moment_of_inertia_of_an_i_beam_section() -> Result<(), ricemath_sections::Error> {
     use ricemath_sections::{IShape, Shape};
     // Depth 10, flange width 6, flange thickness 1, web thickness 0.5 (one length unit).
     let s = IShape::symmetric(10.0_f64, 6.0, 1.0, 0.5)?.section()?;
-    assert!((s.area - 16.0).abs() < 1e-12); // L^2
-    assert!((s.ixx - 3184.0 / 12.0).abs() < 1e-9); // L^4
-    assert!((s.zx_top - s.ixx / 5.0).abs() < 1e-9); // L^3
-    assert!(s.zpx.is_some_and(|z| (z - 62.0).abs() < 1e-9)); // L^3
+    assert!((s.area - 16.0).abs() <= 8.0 * EPS * 16.0); // L^2
+    assert!((s.ixx - 3184.0 / 12.0).abs() <= 16.0 * EPS * s.ixx); // L^4
+    assert!((s.zx_top - s.ixx / 5.0).abs() <= 16.0 * EPS * s.zx_top); // L^3
+    assert!(s.zpx.is_some_and(|z| (z - 62.0).abs() <= 16.0 * EPS * 62.0)); // L^3
     Ok(())
 }
 
@@ -65,6 +73,10 @@ fn guide_rust_blocks_match_their_executable_tests() -> Result<(), Box<dyn core::
     Ok(())
 }
 
+// Reason for the absolute 1e-12 below: this body is the verbatim block of the guide page
+// (the guide check needs an identical copy), and the page is not a file of this test. At the
+// sizes here (1 to 100) 1e-12 is a wider limit than 64 eps; `guide_block_bounds_in_eps` checks
+// the same values within route P eps factors.
 #[test]
 fn area_centroid_and_moment_of_inertia_of_standard_shapes_block_1()
 -> Result<(), ricemath_sections::Error> {
@@ -77,6 +89,10 @@ fn area_centroid_and_moment_of_inertia_of_standard_shapes_block_1()
     Ok(())
 }
 
+// Reason for the absolute 1e-12 below: this body is the verbatim block of the guide page
+// (the guide check needs an identical copy), and the page is not a file of this test. At the
+// sizes here (1 to 100) 1e-12 is a wider limit than 64 eps; `guide_block_bounds_in_eps` checks
+// the same values within route P eps factors.
 #[test]
 fn moment_of_inertia_of_polygons_and_composite_sections_block_1()
 -> Result<(), ricemath_sections::Error> {
@@ -97,6 +113,10 @@ fn moment_of_inertia_of_polygons_and_composite_sections_block_1()
     Ok(())
 }
 
+// Reason for the absolute 1e-12 below: this body is the verbatim block of the guide page
+// (the guide check needs an identical copy), and the page is not a file of this test. At the
+// sizes here (1 to 100) 1e-12 is a wider limit than 64 eps; `guide_block_bounds_in_eps` checks
+// the same values within route P eps factors.
 #[test]
 fn principal_axes_and_parallel_axis_theorem_block_1() -> Result<(), ricemath_sections::Error> {
     use ricemath_sections::{Moments, Rectangle, Shape, principal, rotate, shift};
@@ -118,6 +138,10 @@ fn principal_axes_and_parallel_axis_theorem_block_1() -> Result<(), ricemath_sec
     Ok(())
 }
 
+// Reason for the absolute 1e-12 below: this body is the verbatim block of the guide page
+// (the guide check needs an identical copy), and the page is not a file of this test. At the
+// sizes here (1 to 100) 1e-12 is a wider limit than 64 eps; `guide_block_bounds_in_eps` checks
+// the same values within route P eps factors.
 #[test]
 fn section_modulus_and_plastic_section_modulus_block_1() -> Result<(), ricemath_sections::Error> {
     use ricemath_sections::{Rectangle, Shape, polygon_plastic};
@@ -131,6 +155,10 @@ fn section_modulus_and_plastic_section_modulus_block_1() -> Result<(), ricemath_
     Ok(())
 }
 
+// Reason for the absolute 1e-12 below: this body is the verbatim block of the guide page
+// (the guide check needs an identical copy), and the page is not a file of this test. At the
+// sizes here (1 to 100) 1e-12 is a wider limit than 64 eps; `guide_block_bounds_in_eps` checks
+// the same values within route P eps factors.
 #[test]
 fn st_venant_torsion_constant_block_1() -> Result<(), ricemath_sections::Error> {
     use ricemath_sections::{torsion_rectangle, torsion_thin_wall_closed};
@@ -237,5 +265,45 @@ fn readme_and_guide_links_resolve() -> Result<(), Box<dyn core::error::Error>> {
             }
         }
     }
+    Ok(())
+}
+
+/// D7.3: the values of the guide blocks above, within route P eps factors (4, 8, 16) times
+/// the scale of the field.
+#[test]
+fn guide_block_bounds_in_eps() -> Result<(), ricemath_sections::Error> {
+    use ricemath_sections::{
+        Composite, Moments, Rectangle, Shape, polygon, polygon_plastic, principal, rotate, shift,
+        torsion_rectangle, torsion_thin_wall_closed,
+    };
+    let s = Rectangle::new(4.0_f64, 2.0)?.section()?;
+    assert!((s.ixx - 4.0 * 2.0_f64.powi(3) / 12.0).abs() <= 4.0 * EPS * s.ixx);
+    let outer = polygon(&[[0.0_f64, 0.0], [6.0, 0.0], [6.0, 4.0], [0.0, 4.0]])?;
+    let hole = Rectangle::new(2.0, 2.0)?.section()?;
+    let mut parts = Composite::new();
+    parts.add(&outer, 0.0, 0.0, 0.0, 1.0)?;
+    parts.add(&hole, 2.0, 1.0, 0.0, -1.0)?;
+    let c = parts.section()?;
+    assert!((c.area - (outer.area - hole.area)).abs() <= 16.0 * EPS * outer.area);
+    assert!((c.ixx - (outer.ixx - hole.ixx)).abs() <= 16.0 * EPS * outer.ixx);
+    let m = Moments {
+        ixx: s.ixx,
+        iyy: s.iyy,
+        ixy: s.ixy,
+    };
+    let moved = shift(m, s.area, 0.0, 3.0);
+    assert!((moved.ixx - (m.ixx + s.area * 9.0)).abs() <= 8.0 * EPS * moved.ixx);
+    assert!(rotate(m, principal(m).theta).ixy.abs() <= 16.0 * EPS * (m.ixx + m.iyy));
+    let p = polygon_plastic(&[[0.0_f64, 0.0], [4.0, 0.0], [4.0, 2.0], [0.0, 2.0]])?;
+    assert!(
+        s.zpx
+            .is_some_and(|z| (z - p.zpx).abs() <= 16.0 * EPS * p.zpx)
+    );
+    assert!((p.y_pna - s.cy).abs() <= 16.0 * EPS * s.c_top);
+    let j = torsion_rectangle(4.0_f64, 2.0)?;
+    assert!((j - torsion_rectangle(2.0, 4.0)?).abs() <= 16.0 * EPS * j);
+    let segments = [[4.0_f64, 0.01], [2.0, 0.01], [4.0, 0.01], [2.0, 0.01]];
+    let tube = torsion_thin_wall_closed(8.0, &segments)?;
+    assert!((tube - 4.0 * 8.0 * 8.0 / (12.0 / 0.01)).abs() <= 16.0 * EPS * tube);
     Ok(())
 }
