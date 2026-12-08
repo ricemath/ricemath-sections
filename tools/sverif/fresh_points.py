@@ -185,13 +185,14 @@ INNER = 0.37  # annular sector inner radius and fillet radius, in units of the o
 
 
 def walls(t: object, u: object, v: object, w: object) -> object:
-    """Second moment about the centre line at w of the two walls 2u by t and the two walls t by 2v."""
+    """Second moment about the centre line at w of two walls 2u by t and two walls t by 2v."""
     tt, uu, vv, ww = (mpmath.mpf(x) for x in (t, u, v, w))
-    return 2 * (2 * uu * tt**3 / 12 + 2 * uu * tt * (ww - tt / 2) ** 2) + 2 * tt * (2 * vv) ** 3 / 12
+    flanges = 2 * (2 * uu * tt**3 / 12 + 2 * uu * tt * (ww - tt / 2) ** 2)
+    return flanges + 2 * tt * (2 * vv) ** 3 / 12
 
 
 def spec_rows(kind: str) -> list[list[str]]:
-    """D2.14 (rest): annular sector, HollowRectangle::rounded, filleted I, ZShape and Angle shear centre.
+    """D2.14 (rest): annular sector, HollowRectangle::rounded, filleted I, Z and Angle shear centre.
 
     Three new points each (the first 3 scaled fixture rows of candidates of the base item), with
     values from the spec `formulas` in mpmath. Columns used: area, cx, cy, ixx, iyy, ixy (the
@@ -199,7 +200,8 @@ def spec_rows(kind: str) -> list[list[str]]:
     """
     out = []
     mp, pi = mpmath.mpf, mpmath.pi
-    bases = (("annular_sector", "circular_sector"), ("hollow_rectangle_rounded", "hollow_rectangle"),
+    bases = (("annular_sector", "circular_sector"),
+             ("hollow_rectangle_rounded", "hollow_rectangle"),
              ("i_shape_filleted", "i_shape_symmetric"), ("z_shape_shear_centre", "z_shape"),
              ("angle_shear_centre", "angle"))
     for item, base in bases:
@@ -225,7 +227,8 @@ def spec_rows(kind: str) -> list[list[str]]:
                 s2 = pi * t * (ro + ri) * (ro**2 + ri**2) / 16
                 vals = {"area": 4 * t * (dx + dy) + 4 * ca, "cx": b / 2, "cy": h / 2,
                         "ixx": walls(t, dx, dy, h / 2) + 4 * (ca * dy**2 + 2 * dy * s1 + s2),
-                        "iyy": walls(t, dy, dx, b / 2) + 4 * (ca * dx**2 + 2 * dx * s1 + s2), "ixy": 0}
+                        "iyy": walls(t, dy, dx, b / 2) + 4 * (ca * dx**2 + 2 * dx * s1 + s2),
+                        "ixy": 0}
             elif item == "i_shape_filleted":
                 p = [G.rnd(v, kind) for v in (*q[:4], q[3] * INNER)]
                 d, bf, tf, tw, r = (mp(v) for v in p)
@@ -347,7 +350,8 @@ def main() -> None:
                                         G.mask_of(name, p), err, *values(it["file"], o),
                                         "-" if k is None else str(k), "-"]))
         if kind == "f64":
-            lines += ["\t".join(r) for r in moment_rows(kind) + warping_rows(kind) + spec_rows(kind)]
+            extra = moment_rows(kind) + warping_rows(kind) + spec_rows(kind)
+            lines += ["\t".join(r) for r in extra]
     out = ROOT / "tests" / "sverif" / "generated" / "fresh_points.tsv"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text("\n".join(lines) + "\n", encoding="utf-8")
