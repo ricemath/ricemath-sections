@@ -6,6 +6,7 @@
 //! moduli use exact equal-area lines. Source: textbook closed forms (`read: none`); see `spec/i_shape.yaml`.
 
 use crate::float::Float;
+use crate::hollow_box_ellipse::symmetric;
 use crate::input::{Error, check_length, check_less, check_wall};
 use crate::rects::{Rect, section_of_rects};
 use crate::section::{Local, Section, Shape, finish};
@@ -514,6 +515,6 @@ impl<T: Float> Shape<T> for IShape<T> {
                 h: self.top_thickness,
             },
         ];
-        section_of_rects(&rects)
+        section_of_rects(&rects).map(symmetric)
     }
 }

@@ -1244,7 +1244,6 @@ fn symmetry_relations() {
 
 /// D4.11 (last part): a shape symmetric about an axis has ixy = 0 exactly.
 #[test]
-#[ignore = "SVERIF F4: HollowRectangle, IShape::new and IShape::symmetric give ixy about 1e-32 to 1e-36, not exactly 0"]
 fn symmetric_shapes_have_exact_zero_ixy() {
     let mut f = Vec::new();
     for (item, _, p) in CTORS {
@@ -1255,6 +1254,25 @@ fn symmetric_shapes_have_exact_zero_ixy() {
             let s = s64(item, p);
             if s.ixy != 0.0 {
                 f.push(format!("{item}: ixy {:e} is not exactly 0", s.ixy));
+            }
+        }
+    }
+    // The three shapes of F4 in f32 as well.
+    for (item, _, p) in CTORS {
+        if matches!(*item, "hollow_rectangle" | "i_shape" | "i_shape_symmetric") {
+            // The nearest f32 of each short decimal input is the f32 shape of F4.
+            // Parse the shortest decimal text of each f64 input, so no lossy cast is needed.
+            let p32: Vec<f32> = p
+                .iter()
+                .map(|v| {
+                    v.to_string()
+                        .parse::<f32>()
+                        .unwrap_or_else(|e| panic!("{item} {v}: {e}"))
+                })
+                .collect();
+            let s = section::<f32>(item, &p32).unwrap_or_else(|e| panic!("{item} {p32:?}: {e}"));
+            if s.ixy != 0.0 {
+                f.push(format!("{item} f32: ixy {:e} is not exactly 0", s.ixy));
             }
         }
     }
