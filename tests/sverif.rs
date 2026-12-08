@@ -1260,6 +1260,8 @@ fn symmetric_shapes_have_exact_zero_ixy() {
     // The three shapes of F4 in f32 as well.
     for (item, _, p) in CTORS {
         if matches!(*item, "hollow_rectangle" | "i_shape" | "i_shape_symmetric") {
+            // The nearest f32 of each short decimal input is the f32 shape of F4.
+            #[allow(clippy::cast_possible_truncation)]
             let p32: Vec<f32> = p.iter().map(|&v| v as f32).collect();
             let s = section::<f32>(item, &p32).unwrap_or_else(|e| panic!("{item} {p32:?}: {e}"));
             if s.ixy != 0.0 {
