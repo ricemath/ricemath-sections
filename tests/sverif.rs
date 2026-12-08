@@ -330,15 +330,36 @@ fn far_from_origin_points_are_present() {
 /// compile against this crate's rlib, and a control crate that only uses `Float` must compile.
 #[test]
 fn float_cannot_be_implemented_outside_the_crate() {
-    let deps = std::env::current_exe()
-        .expect("test exe")
-        .parent()
-        .expect("deps dir")
+    // The rlibs: `target/debug/deps` (classic layout) or `target/debug/build/<pkg>/<hash>/out`
+    // (build-dir layout); walk the profile directory for them.
+    let exe = std::env::current_exe().expect("test exe");
+    let profile = exe
+        .ancestors()
+        .find(|a| a.file_name().is_some_and(|n| n == "deps" || n == "build"))
+        .and_then(std::path::Path::parent)
+        .expect("profile dir")
         .to_path_buf();
-    let rlib = std::fs::read_dir(&deps)
-        .expect("read deps")
-        .filter_map(Result::ok)
-        .map(|e| e.path())
+    let mut rlibs = Vec::new();
+    let mut todo = vec![profile];
+    while let Some(d) = todo.pop() {
+        for e in std::fs::read_dir(&d)
+            .into_iter()
+            .flatten()
+            .filter_map(Result::ok)
+        {
+            let p = e.path();
+            if p.is_dir() {
+                todo.push(p);
+            } else if p.extension().is_some_and(|x| x == "rlib") {
+                rlibs.push(p);
+            }
+        }
+    }
+    let mut lib_dirs: Vec<_> = rlibs.iter().filter_map(|p| p.parent()).collect();
+    lib_dirs.sort();
+    lib_dirs.dedup();
+    let rlib = rlibs
+        .iter()
         .filter(|p| {
             p.file_name()
                 .and_then(|n| n.to_str())
@@ -363,8 +384,11 @@ fn float_cannot_be_implemented_outside_the_crate() {
             ])
             .arg("--out-dir")
             .arg(&dir)
-            .arg("-L")
-            .arg(format!("dependency={}", deps.display()))
+            .args(
+                lib_dirs
+                    .iter()
+                    .flat_map(|d| ["-L".to_string(), format!("dependency={}", d.display())]),
+            )
             .arg("--extern")
             .arg(format!("ricemath_sections={}", rlib.display()))
             .arg(&file)
@@ -380,7 +404,11 @@ fn float_cannot_be_implemented_outside_the_crate() {
         "control crate fails: {}",
         String::from_utf8_lossy(&control.stderr)
     );
-    for (name, ty) in [("impl_u8", "u8"), ("impl_local", "Local")] {
+    // u8: refused by the orphan rule (E0117) before the seal is seen; Local: refused by the seal.
+    for (name, ty, why) in [
+        ("impl_u8", "u8", "E0117"),
+        ("impl_local", "Local", "Sealed"),
+    ] {
         let src = format!(
             "use ricemath_sections::Float;\n#[derive(Clone, Copy, PartialEq, PartialOrd, Debug, Default)]\n\
              pub struct Local(f64);\nimpl Float for {ty} {{}}\n"
@@ -391,10 +419,7 @@ fn float_cannot_be_implemented_outside_the_crate() {
             !out.status.success(),
             "{name}: impl Float for {ty} compiles"
         );
-        assert!(
-            err.contains("Sealed") || err.contains("sealed"),
-            "{name}: {err}"
-        );
+        assert!(err.contains(why), "{name}: want {why}: {err}");
     }
 }
 
@@ -562,8 +587,6 @@ fn plastic_presence_follows_s9() {
 }
 
 // ---- SVERIF-FIX-3: the statements D3.1-D3.5, D3.9-D3.12, D3.14, D3.16, D3.19, D4.1-D4.18 ----
-
-use ricemath_sections::{Moments, rotate, shift};
 
 /// The 19 constructors: item, input names, a valid input set. "sides" is a count, not a length.
 const CTORS: &[(&str, &[&str], &[f64])] = &[
