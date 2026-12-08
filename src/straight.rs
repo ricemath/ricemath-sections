@@ -320,20 +320,10 @@ impl<T: Float> Shape<T> for RegularPolygon<T> {
         let r = self.circumradius;
         let nn = T::from_u32(self.sides);
         let two = T::TWO;
-        // Closed-form bounding box (no loop over the vertices). Vertex k is at
-        // phi_k = -pi/2 - pi/n + 2 pi k/n. The bottom edge (k = 0, 1) is at
-        // y = -R cos(pi/n). The top is a vertex (y = R) for odd n and an edge
-        // (y = R cos(pi/n)) for even n. The shape is symmetric about x = 0; the
-        // vertex closest to phi = 0 has |phi| = pi m/(2n), m = min(q, 4 - q),
-        // q = (n + 2) mod 4, so x_max = -x_min = R cos(pi m/(2n)).
-        let half_turn = T::PI / nn;
-        let apothem = r * half_turn.cos();
-        let top = if self.sides % 2 == 1 { r } else { apothem };
-        let q = (self.sides % 4 + 2) % 4;
-        let x_half = match q.min(4 - q) {
-            0 => r,
-            1 => r * (half_turn / two).cos(),
-            _ => apothem,
+        let (cx, cy, x_max, y_max) = if self.sides <= LOOP_SIDES {
+            vertex_box(self.sides, r)
+        } else {
+            closed_box(self.sides, r)
         };
         let turn = two * T::PI / nn;
         let s2 = turn.sin();
@@ -342,17 +332,65 @@ impl<T: Float> Shape<T> for RegularPolygon<T> {
             ox: T::ZERO,
             oy: T::ZERO,
             area: nn * r * r * s2 / two,
-            cx: x_half,
-            cy: apothem,
+            cx,
+            cy,
             ixx: i,
             iyy: i,
             ixy: T::ZERO,
             x_min: T::ZERO,
-            x_max: x_half + x_half,
+            x_max,
             y_min: T::ZERO,
-            y_max: apothem + top,
+            y_max,
             zpx: None,
             zpy: None,
         })
     }
+}
+
+/// Side counts up to this limit take the bounding box from a loop over the
+/// vertices; larger counts use the closed forms of [`closed_box`], so the time of
+/// [`RegularPolygon`]'s `section` stays bounded for every `u32` side count.
+const LOOP_SIDES: u32 = 4096;
+
+/// Bounding box `(cx, cy, width, height)` from the min and max of a loop over the
+/// vertices `phi_k = -pi/2 - pi/n + 2 pi k/n` (no allocation).
+fn vertex_box<T: Float>(sides: u32, r: T) -> (T, T, T, T) {
+    let nn = T::from_u32(sides);
+    let two = T::TWO;
+    let mut x_min = T::ZERO;
+    let mut x_max = T::ZERO;
+    let mut y_min = T::ZERO;
+    let mut y_max = T::ZERO;
+    for k in 0..sides {
+        let phi = (-T::PI / two) - (T::PI / nn) + (two * T::PI * T::from_u32(k) / nn);
+        let (x, y) = (r * phi.cos(), r * phi.sin());
+        if k == 0 {
+            (x_min, x_max, y_min, y_max) = (x, x, y, y);
+        } else {
+            x_min = if x < x_min { x } else { x_min };
+            x_max = if x > x_max { x } else { x_max };
+            y_min = if y < y_min { y } else { y_min };
+            y_max = if y > y_max { y } else { y_max };
+        }
+    }
+    (-x_min, -y_min, x_max - x_min, y_max - y_min)
+}
+
+/// Bounding box `(cx, cy, width, height)` from closed forms, with no loop over the
+/// vertices. The bottom edge (`k = 0, 1`) is at `y = -R cos(pi/n)`. The top is a
+/// vertex (`y = R`) for odd `n` and an edge (`y = R cos(pi/n)`) for even `n`. The
+/// shape is symmetric about `x = 0`; the vertex closest to `phi = 0` has
+/// `|phi| = pi m/(2n)` with `q = (n + 2) mod 4` and `m = min(q, 4 - q)`, so the
+/// half width is `R cos(pi m/(2n))`.
+fn closed_box<T: Float>(sides: u32, r: T) -> (T, T, T, T) {
+    let half_turn = T::PI / T::from_u32(sides);
+    let apothem = r * half_turn.cos();
+    let top = if sides % 2 == 1 { r } else { apothem };
+    let q = (sides % 4 + 2) % 4;
+    let x_half = match q.min(4 - q) {
+        0 => r,
+        1 => r * (half_turn / T::TWO).cos(),
+        _ => apothem,
+    };
+    (x_half, apothem, x_half + x_half, apothem + top)
 }
