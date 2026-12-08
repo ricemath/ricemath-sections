@@ -1,0 +1,30 @@
+# Draft spec (SVERIF-3 candidate A1); not checked by tools/check_specs.py.
+name: polygon_cut
+kind: fn
+module: cut
+status: proposed
+row: "proposed: POLYGON-FIRST-MOMENT-AT-A-CUT (not yet planned)"
+signature: "pub fn polygon_cut<T: Float>(vertices: &[[T; 2]], y: T) -> Result<Cut<T>, Error>"
+summary: "Area above the horizontal line y, its first moment Q about the centroidal x axis, and the width of the section on the line (for V Q/(I b))."
+fixture: "-"
+frame: "the frame of the caller"
+formulas: "area_above and first moment from boundary integrals over the parts of the edges above y (the method of polygon_plastic, design point S9), about a local origin (S5); Q = first moment of the part above about the line y = cy; width = sum of the lengths of the chords of the line inside the polygon"
+plastic: "-"
+citations:
+  - source: "Textbook mechanics of materials: the first moment of area and the shear formula (for example Gere and Goodno, Mechanics of Materials)"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "new fixture rows polygon_cut by tools/oracle: rectangle (Q = b (h^2/4 - (y - h/2)^2)/2), triangle, I outline, at several y; needs a tools row"
+    test: tests/cut.rs
+  - route: S
+    what: "mpmath quadrature of the width function above y"
+    test: tests/cut.rs
+  - route: X
+    what: "numpy float64 sums of the clipped outline, a coarse check inside the generator"
+    test: tests/cut.rs
+  - route: P
+    what: "Q is 0 at and beyond the extreme fibres; Q at y = cy equals zpx/2 for a section with a horizontal axis of symmetry; both vertex orders give the same result; I5 errors as polygon"
+    test: tests/cut.rs
+types: [f32, f64]

@@ -1,0 +1,30 @@
+# Draft spec (SVERIF-3 candidate S1); not checked by tools/check_specs.py.
+name: Channel
+kind: struct
+module: channel_tee
+status: proposed
+row: "proposed: CHANNEL-AND-TEE-ROOT-FILLETS (not yet planned; a tools row for the generator first)"
+signature: "pub struct Channel<T>"
+methods:
+  - "pub fn filleted(depth: T, flange_width: T, flange_thickness: T, web_thickness: T, root_radius: T) -> Result<Self, Error>"
+  - "pub fn root_radius(&self) -> T"
+summary: "A channel with sharp outer corners and two root fillets of radius r between the web and the flanges."
+fixture: "channel_filleted"
+frame: "[0, bf] x [0, d], web on the left"
+formulas: "the three rectangles of Channel::new plus two fillet parts, each a square r x r minus a quarter disc: area (1 - pi/4) r^2 and its centroid and second moments about its own centroid; summed as positive parts about the centroid (S8); plastic moduli from the equal-area line with the fillet parts in the width function"
+plastic: "zpx and zpy: Some, from the equal-area line"
+citations:
+  - source: "Textbook mechanics of materials: composite areas, the square minus a quarter disc (for example Pilkey, Formulas for Stress, Strain, and Structural Matrices)"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "a new generator tools/oracle/gen_channel_fillet.py on the pattern of gen_i_fillet.py (rectangles plus square-minus-disc parts at 60 digits); needs a tools row"
+    test: tests/channel_tee.rs
+  - route: S
+    what: "Green integrals of the curved outline, with no closed form of the fillet parts"
+    test: tests/channel_tee.rs
+  - route: P
+    what: "r -> 0 approaches Channel::new; r must be less than bf - tw and d/2 - tf (InvalidInput with name root_radius); scale check"
+    test: tests/channel_tee.rs
+types: [f32, f64]
