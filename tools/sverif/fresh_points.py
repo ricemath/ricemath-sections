@@ -18,6 +18,8 @@ import importlib
 import math
 import pathlib
 import sys
+from collections.abc import Mapping, Sequence
+from typing import SupportsFloat, cast
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent.parent
 sys.path.insert(0, str(ROOT / "tools" / "oracle"))
@@ -69,7 +71,7 @@ def candidates(name: str, rows: list[list[float]]) -> list[list[float]]:
     return out
 
 
-def fmt(v: object) -> str:
+def fmt(v: SupportsFloat | None) -> str:
     """17 significant digits, '-' for none."""
     return "-" if v is None else f"{float(v):.17g}"
 
@@ -78,12 +80,14 @@ def values(file: str, o: object) -> list[str]:
     """Return the value columns of one row."""
     sec, j, pla = ["-"] * len(G.FIELDS), "-", ["-"] * len(PLA)
     if o is not None and file == "sections":
-        sec = ["*" if (f == "theta" and o[f] is None) else fmt(o[f]) for f in G.FIELDS]
+        d = cast("Mapping[str, SupportsFloat | None]", o)
+        sec = ["*" if (f == "theta" and d[f] is None) else fmt(d[f]) for f in G.FIELDS]
     elif o is not None and file == "torsion":
-        j = fmt(o)
+        j = fmt(cast("SupportsFloat", o))
     elif o is not None:
-        pla = [fmt(o["y"][0]), fmt(o["x"][0]), fmt(o["x"][1]),
-               fmt(o["y"][1]), fmt(o["x"][2]), fmt(o["y"][2])]
+        p = cast("Mapping[str, Sequence[SupportsFloat]]", o)
+        pla = [fmt(p["y"][0]), fmt(p["x"][0]), fmt(p["x"][1]),
+               fmt(p["y"][1]), fmt(p["x"][2]), fmt(p["y"][2])]
     return [*sec, j, *pla]
 
 
