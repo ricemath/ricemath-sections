@@ -33,7 +33,7 @@ SHAPES = [
     "Z_SHAPE",
 ]
 ShapeKind = enum.IntEnum("ShapeKind", {name: number for number, name in enumerate(SHAPES)})
-ShapeKind.__module__ = "pyrmsections"
+ShapeKind.__module__ = "pyrmathsections"
 MAX_PARAMS = 6
 # C values that ctypes.byref and the C calls accept.
 Out = ct.Structure | ct.Array[ct.c_double] | ct.Array[ct.c_float] | ct.c_double | ct.c_float
@@ -88,7 +88,7 @@ class Principal:
 
 
 for _type in (Plastic, Part, Moments, Principal, ShapeKind):
-    _type.__module__ = "pyrmsections"
+    _type.__module__ = "pyrmathsections"
 
 
 def call(name: str, suffix: str, names: Sequence[str], args: Sequence[object], out: Out) -> None:

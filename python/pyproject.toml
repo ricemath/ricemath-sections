@@ -3,7 +3,7 @@ requires = ["maturin>=1.16,<2"]
 build-backend = "maturin"
 
 [project]
-name = "pyrmsections"
+name = "pyrmathsections"
 version = "0.1.0"
 description = "Cross section properties (area, moments of inertia, section and plastic moduli, torsion constants) from the ricemath-sections Rust library."
 readme = "README.md"
@@ -31,5 +31,5 @@ Repository = "https://github.com/ricemath/ricemath-sections-rust"
 # The wheel holds the compiled pyo3 module and the ctypes layer as fallback (abi3, Python 3.11+).
 bindings = "pyo3"
 manifest-path = "pyo3/Cargo.toml"
-module-name = "pyrmsections._native_pyo3"
+module-name = "pyrmathsections._native_pyo3"
 python-source = "."

@@ -8,7 +8,7 @@ import os
 import struct
 from pathlib import Path
 
-import pyrmsections as sections
+import pyrmathsections as sections
 import pytest
 
 # The 12 basic shapes of part 1; test_geometry.py replays the other shapes.

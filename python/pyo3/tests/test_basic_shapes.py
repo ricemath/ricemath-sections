@@ -9,8 +9,8 @@ import tomllib
 from pathlib import Path
 
 import pytest
-from pyrmsections import _ctypes as ct
-from pyrmsections import _native_pyo3 as py
+from pyrmathsections import _ctypes as ct
+from pyrmathsections import _native_pyo3 as py
 
 NAMES = {
     "rectangle": 2,
@@ -101,7 +101,7 @@ def test_invalid_inputs_match(name: str, suffix: str, bad: float) -> None:
 
 
 ROOT = Path(__file__).resolve().parents[1]
-STUB = ast.parse((ROOT.parent / "pyrmsections" / "_native_pyo3.pyi").read_text()).body
+STUB = ast.parse((ROOT.parent / "pyrmathsections" / "_native_pyo3.pyi").read_text()).body
 
 
 def test_every_function_has_a_stub_with_the_same_parameters() -> None:

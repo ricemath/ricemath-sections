@@ -228,6 +228,7 @@ See the [measured benchmarks](docs/benchmarks.md).
 ### Python
 
 The repository of this crate also contains a binding over the C library for Python. Status: partial. See [docs/python.md](docs/python.md).
+The Python package is `pyrmathsections` on PyPI (`pip install pyrmathsections`).
 
 ### C
 

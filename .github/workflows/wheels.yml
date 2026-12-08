@@ -1,4 +1,4 @@
-# Build the pyrmsections abi3 wheels with maturin (pyo3 module, ctypes layer as fallback).
+# Build the pyrmathsections abi3 wheels with maturin (pyo3 module, ctypes layer as fallback).
 # Wheels are uploaded as a workflow artifact only: no publish step and no secret.
 name: wheels
 
@@ -42,7 +42,7 @@ jobs:
           python -m pip install --no-deps --no-index wheelhouse/*.whl
           cargo run --release --locked -p ricemath-sections-wasm --example fixture_results > fixture_results.tsv
           cd wheelhouse
-          python -c "import pyrmsections, pyrmsections._native_pyo3 as n; assert pyrmsections._impl is n"
+          python -c "import pyrmathsections, pyrmathsections._native_pyo3 as n; assert pyrmathsections._impl is n"
           RICEMATH_SECTIONS_RESULTS=../fixture_results.tsv python -m pytest -q -p no:cacheprovider ../python/tests/test_replay.py
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:

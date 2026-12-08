@@ -3,10 +3,10 @@
 
 import inspect
 
-import pyrmsections
+import pyrmathsections
 import pytest
-from pyrmsections import _ctypes as ct
-from pyrmsections import _native_pyo3 as py
+from pyrmathsections import _ctypes as ct
+from pyrmathsections import _native_pyo3 as py
 
 ERRORS = [
     "SectionsError",
@@ -30,13 +30,13 @@ def package_bases(error: type, names: set[str]) -> list[str]:
 
 
 def test_package_uses_the_pyo3_module() -> None:
-    """Given the installed wheel, when pyrmsections is imported, then _native_pyo3 is in use."""
-    loaded = vars(pyrmsections)["_impl"]
+    """Given the installed wheel, when pyrmathsections is imported, then _native_pyo3 is in use."""
+    loaded = vars(pyrmathsections)["_impl"]
     if loaded is not py:
-        pytest.fail(f"pyrmsections uses {loaded!r}")
-    for name in pyrmsections.__all__:
-        if getattr(pyrmsections, name) is not getattr(py, name):
-            pytest.fail(f"pyrmsections.{name} is not the pyo3 object")
+        pytest.fail(f"pyrmathsections uses {loaded!r}")
+    for name in pyrmathsections.__all__:
+        if getattr(pyrmathsections, name) is not getattr(py, name):
+            pytest.fail(f"pyrmathsections.{name} is not the pyo3 object")
 
 
 @pytest.mark.parametrize("name", ct.__all__)
@@ -44,8 +44,8 @@ def test_name_exists_with_the_same_signature(name: str) -> None:
     """Given both layers, then each ctypes name exists in pyo3 with the same signature."""
     if not hasattr(py, name):
         pytest.fail(f"{name} is missing in the pyo3 module")
-    if name not in pyrmsections.__all__:
-        pytest.fail(f"{name} is missing in pyrmsections.__all__")
+    if name not in pyrmathsections.__all__:
+        pytest.fail(f"{name} is missing in pyrmathsections.__all__")
     ours, theirs = getattr(ct, name), getattr(py, name)
     if inspect.isclass(ours):
         if not inspect.isclass(theirs):

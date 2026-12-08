@@ -5,7 +5,7 @@ import math
 from pathlib import Path
 
 import pytest
-from pyrmsections import _native_pyo3 as py
+from pyrmathsections import _native_pyo3 as py
 
 FIXTURE = Path(__file__).resolve().parents[3] / "tests" / "fixtures" / "sections.tsv"
 SHAPES = ("i_shape", "i_shape_symmetric", "channel", "tee", "angle_equal", "z_shape")
