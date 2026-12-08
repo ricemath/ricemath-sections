@@ -43,7 +43,6 @@ SIZE: m
 DEPENDS_ON: none
 TEXT: Finding F5 (D1.16). warping_constant is public on ZShape (src/angle_z.rs), the channel (src/channel_tee.rs) and IShape (src/i_shape.rs), but PLAN.md says 0.1 has no warping constant and CHANGELOG.md does not name it. Name the three functions in CHANGELOG.md under Unreleased as added after 0.1 (the thin-wall midline model), and set D1.16 to yes in the statement table of docs/sverif/report.md with the line numbers. No test is turned on.
 Files it may change: CHANGELOG.md, docs/sverif/report.md.
-Limits: tests only.
 Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
 CRITERIA:
 1. Given CHANGELOG.md, when it is read, then the Unreleased part names warping_constant of ZShape, the channel and IShape as added after 0.1.
