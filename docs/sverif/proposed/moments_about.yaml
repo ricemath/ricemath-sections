@@ -1,0 +1,27 @@
+# Draft spec (SVERIF-3 candidate C3); not checked by tools/check_specs.py.
+name: moments_about
+kind: fn
+module: about
+status: proposed
+row: "proposed: MOMENTS-ABOUT-A-POINT-AND-AN-AXIS (not yet planned; with C4)"
+signature: "pub fn moments_about<T: Float>(section: &Section<T>, x: T, y: T) -> Moments<T>"
+summary: "Second moments and product of a section about axes parallel to x and y through the point (x, y) of its frame."
+fixture: "-"
+frame: "the frame of the section"
+formulas: "dx = cx - x, dy = cy - y; ixx' = ixx + A dy^2; iyy' = iyy + A dx^2; ixy' = ixy + A dx dy (the seed rule shift(m, area, dx, dy))"
+plastic: "-"
+citations:
+  - source: "Textbook mechanics of materials: the parallel-axis rule (for example Gere and Goodno, Mechanics of Materials)"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "a new fixture rows moments_about by tools/oracle (rectangle about its base: b h^3/3; circle about a tangent: 5 pi d^4/64); needs a tools row"
+    test: tests/about.rs
+  - route: S
+    what: "mpmath polygon sums of the outline about the point, without the parallel-axis rule"
+    test: tests/about.rs
+  - route: P
+    what: "bit-equal to shift(m, area, cx - x, cy - y); at (cx, cy) equal to the centroidal moments; non-finite x or y gives InvalidInput (then the signature returns Result: decide before the row)"
+    test: tests/about.rs
+types: [f32, f64]
