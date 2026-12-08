@@ -11,6 +11,8 @@ use crate::section::{Local, Section, Shape, finish};
 macro_rules! dim {
     ($name:ident: $ty:ty, $doc:literal) => {
         #[doc = $doc]
+        /// Precision (owner decision D45): it returns the stored input in the caller's type `T`; it computes nothing.
+        ///
         /// # Usage
         /// Read the stored input. Lengths retain the constructor's length unit.
         /// # See also
@@ -37,6 +39,8 @@ pub struct Triangle<T> {
 
 impl<T: Float> Triangle<T> {
     /// A triangle with checked dimensions.
+    ///
+    /// Precision (owner decision D45): it checks and stores the inputs in the caller's type `T`; it computes no property.
     ///
     /// # Usage
     /// Use for a triangle with a horizontal base; use [`Trapezoid::new`] for two
@@ -98,6 +102,8 @@ assert_eq!(shape.apex_offset(), 1.0);
 
 impl<T: Float> Shape<T> for Triangle<T> {
     /// Closed forms of `spec/triangle.yaml`, in the order of `formulas.py`.
+    ///
+    /// Precision (owner decision D45): a closed form. It computes in the caller's type `T`, not in f64; each f64 coefficient rounds once to `T`.
     fn section(&self) -> Result<Section<T>, Error> {
         let (b, h, a) = (self.base, self.height, self.apex_offset);
         let two = T::TWO;
@@ -145,6 +151,8 @@ pub struct Trapezoid<T> {
 
 impl<T: Float> Trapezoid<T> {
     /// A trapezoid with checked dimensions.
+    ///
+    /// Precision (owner decision D45): it checks and stores the inputs in the caller's type `T`; it computes no property.
     ///
     /// # Usage
     /// Use for an isosceles trapezoid; use [`Triangle::new`] for a pointed apex.
@@ -206,6 +214,8 @@ assert_eq!(shape.height(), 3.0);
 
 impl<T: Float> Shape<T> for Trapezoid<T> {
     /// Closed forms of `spec/trapezoid.yaml`, in the order of `formulas.py`.
+    ///
+    /// Precision (owner decision D45): a closed form. It computes in the caller's type `T`, not in f64; each f64 coefficient rounds once to `T`.
     fn section(&self) -> Result<Section<T>, Error> {
         let (b1, b2, h) = (self.bottom_width, self.top_width, self.height);
         let two = T::TWO;
@@ -256,6 +266,8 @@ pub struct RegularPolygon<T> {
 
 impl<T: Float> RegularPolygon<T> {
     /// A regular polygon with checked dimensions.
+    ///
+    /// Precision (owner decision D45): it checks and stores the inputs in the caller's type `T`; it computes no property.
     ///
     /// # Usage
     /// Use for equal sides and angles; use [`crate::polygon()`] for caller vertices.
@@ -317,6 +329,8 @@ assert_eq!(shape.circumradius(), 2.0);
 
 impl<T: Float> Shape<T> for RegularPolygon<T> {
     /// Closed forms of `spec/regular_polygon.yaml`, in the order of `formulas.py`.
+    ///
+    /// Precision (owner decision D45): a closed form. It computes in the caller's type `T`, not in f64; each f64 coefficient rounds once to `T`.
     fn section(&self) -> Result<Section<T>, Error> {
         let r = self.circumradius;
         let nn = T::from_u32(self.sides);

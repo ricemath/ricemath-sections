@@ -50,6 +50,8 @@ pub struct CircularSector<T> {
 impl<T: Float> CircularSector<T> {
     /// A sector with a checked radius and half angle.
     ///
+    /// Precision (owner decision D45): it checks and stores the inputs in the caller's type `T`; it computes no property.
+    ///
     /// # Usage
     /// Use for a pie slice; use [`Semicircle`] for a half disc, and
     /// [`CircularSegment`](crate::CircularSegment) for a cap cut off by a chord.
@@ -92,6 +94,8 @@ impl<T: Float> CircularSector<T> {
 
     /// A sector of a ring with checked outer and inner radii.
     ///
+    /// Precision (owner decision D45): it checks and stores the inputs in the caller's type `T`; it computes no property.
+    ///
     /// # Usage
     /// Use for a curved plate, or a half tube when `half_angle = pi/2`.
     /// Radii use one length unit; the half angle is in radians in `(0, pi]`; `zpx` is `None`.
@@ -125,6 +129,8 @@ impl<T: Float> CircularSector<T> {
 
     /// The inner radius; zero for a solid sector.
     ///
+    /// Precision (owner decision D45): it returns the stored input in the caller's type `T`; it computes nothing.
+    ///
     /// # Usage
     /// Read back the checked inner radius in the input length unit.
     ///
@@ -142,6 +148,8 @@ impl<T: Float> CircularSector<T> {
     }
 
     /// The radius.
+    ///
+    /// Precision (owner decision D45): it returns the stored input in the caller's type `T`; it computes nothing.
     ///
     /// # Usage
     /// Use to read back the checked radius, in the length unit you gave (not a diameter).
@@ -161,6 +169,8 @@ impl<T: Float> CircularSector<T> {
 
     /// The half angle, in radians: the angle between the axis of symmetry and one straight
     /// edge.
+    ///
+    /// Precision (owner decision D45): it returns the stored input in the caller's type `T`; it computes nothing.
     ///
     /// # Usage
     /// Use to read back the checked half angle. The full opening angle is two times this value;
@@ -184,6 +194,8 @@ impl<T: Float> Shape<T> for CircularSector<T> {
     /// Area `a R^2`, centroidal `ixx` and `iyy` as in the spec, `zpy = 4 R^3 sin^2(a/2) / 3`,
     /// `zpx` none. Annular sectors use the factored radial differences documented above.
     /// The solid order of operations is that of `circular_sector` in the oracle.
+    ///
+    /// Precision (owner decision D45): a closed form. It computes in the caller's type `T`, not in f64; each f64 coefficient rounds once to `T`.
     fn section(&self) -> Result<Section<T>, Error> {
         let (r, a) = (self.radius, self.half_angle);
         let two = T::TWO;
@@ -270,6 +282,8 @@ pub struct Semicircle<T> {
 impl<T: Float> Semicircle<T> {
     /// A semicircle with a checked diameter.
     ///
+    /// Precision (owner decision D45): it checks and stores the inputs in the caller's type `T`; it computes no property.
+    ///
     /// # Usage
     /// Use for a half disc, flat side down; use [`CircularSector`] for other opening angles.
     /// `diameter`: finite, greater than 0, any one length unit.
@@ -299,6 +313,8 @@ impl<T: Float> Semicircle<T> {
 
     /// The diameter of the flat side.
     ///
+    /// Precision (owner decision D45): it returns the stored input in the caller's type `T`; it computes nothing.
+    ///
     /// # Usage
     /// Use to read back the checked diameter, in the length unit you gave (not a radius).
     ///
@@ -320,6 +336,8 @@ impl<T: Float> Shape<T> for Semicircle<T> {
     /// Area `pi R^2 / 2`, `ixx = (pi/8 - 8/(9 pi)) R^4`, `iyy = pi R^4 / 8`,
     /// `zpy = 2 R^3 / 3`, `zpx` none. The order of operations is that of `semicircle` in
     /// the oracle.
+    ///
+    /// Precision (owner decision D45): a closed form. It computes in the caller's type `T`, not in f64; each f64 coefficient rounds once to `T`.
     fn section(&self) -> Result<Section<T>, Error> {
         let d = self.diameter;
         let r = d / T::TWO;

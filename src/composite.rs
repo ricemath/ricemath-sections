@@ -52,6 +52,8 @@ pub struct Composite<T> {
 impl<T: Float> Composite<T> {
     /// An empty accumulator in the caller's frame. Every sum is 0.
     ///
+    /// Precision (owner decision D45): a general algorithm. It computes in the caller's type `T`; no step computes in f64.
+    ///
     /// # Usage
     /// Use to build a section from parts, with holes or two materials; for one outline given as
     /// vertices use [`polygon()`](crate::polygon()). It takes no input; choose `f32` or `f64` by type.
@@ -95,6 +97,8 @@ impl<T: Float> Composite<T> {
     /// parallel-axis terms about the local origin. A part with `weight > 0` extends the
     /// bounding box by the four corners of
     /// `[cx - c_left, cx + c_right] x [cy - c_bottom, cy + c_top]`.
+    ///
+    /// Precision (owner decision D45): a general algorithm. It computes in the caller's type `T`; no step computes in f64.
     ///
     /// # Usage
     /// Use once for each part. `dx`, `dy`: finite, in the length unit of the parts. `angle`:
@@ -180,6 +184,8 @@ impl<T: Float> Composite<T> {
     /// Summed section in the caller's frame: centroid `S1 / S0`, moments `S2 - S0 c c^T`.
     ///
     /// `zpx` and `zpy` are `None`.
+    ///
+    /// Precision (owner decision D45): a general algorithm. It computes in the caller's type `T`; no step computes in f64.
     ///
     /// # Usage
     /// Use after [`Self::add`] to read the result; it does not change the accumulator. Results

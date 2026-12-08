@@ -16,6 +16,8 @@ macro_rules! accessors {
     () => {
         /// The depth (along y).
         ///
+        /// Precision (owner decision D45): it returns the stored input in the caller's type `T`; it computes nothing.
+        ///
         /// # Usage
         /// Use to read back this checked input of a channel or tee, in the length unit you gave.
         /// It is not a result field: [`Section`] (from `section()`) holds the computed properties.
@@ -34,6 +36,8 @@ macro_rules! accessors {
             self.depth
         }
         /// The flange width (along x).
+        ///
+        /// Precision (owner decision D45): it returns the stored input in the caller's type `T`; it computes nothing.
         ///
         /// # Usage
         /// Use to read back this checked input of a channel or tee, in the length unit you gave.
@@ -54,6 +58,8 @@ macro_rules! accessors {
         }
         /// The flange thickness.
         ///
+        /// Precision (owner decision D45): it returns the stored input in the caller's type `T`; it computes nothing.
+        ///
         /// # Usage
         /// Use to read back this checked input of a channel or tee, in the length unit you gave.
         /// It is not a result field: [`Section`] (from `section()`) holds the computed properties.
@@ -72,6 +78,8 @@ macro_rules! accessors {
             self.flange_thickness
         }
         /// The web (or stem) thickness.
+        ///
+        /// Precision (owner decision D45): it returns the stored input in the caller's type `T`; it computes nothing.
         ///
         /// # Usage
         /// Use to read back this checked input of a channel or tee, in the length unit you gave.
@@ -106,6 +114,8 @@ pub struct Channel<T> {
 
 impl<T: Float> Channel<T> {
     /// A channel with checked dimensions.
+    ///
+    /// Precision (owner decision D45): it checks and stores the inputs in the caller's type `T`; it computes no property.
     ///
     /// # Usage
     /// Use for a C shape with sharp corners (web on the left); use [`Tee`] for a flange on a stem.
@@ -153,6 +163,8 @@ impl<T: Float> Channel<T> {
 
     /// Thin-wall shear-centre x coordinate; y is `depth/2`.
     ///
+    /// Precision (owner decision D45): a closed form. It computes in the caller's type `T`, not in f64; each f64 coefficient rounds once to `T`.
+    ///
     /// # Usage
     /// Uses flange and web midlines with `b = bf - tw/2`, `h = d - tf`.
     /// Returns `tw/2 - 3 b² tf / (6 b tf + h tw)` in the input length unit.
@@ -177,6 +189,8 @@ impl<T: Float> Channel<T> {
     }
 
     /// Thin-wall warping constant, in the input length unit to the sixth power.
+    ///
+    /// Precision (owner decision D45): a closed form. It computes in the caller's type `T`, not in f64; each f64 coefficient rounds once to `T`.
     ///
     /// # Usage
     /// Uses the same midlines as [`Self::shear_centre_x`]. With `b = bf - tw/2`
@@ -213,6 +227,8 @@ impl<T: Float> Channel<T> {
 
 impl<T: Float> Shape<T> for Channel<T> {
     /// Area `2 bf tf + tw (d - 2 tf)`; centroid `y = d/2`; all fields from `section_of_rects`.
+    ///
+    /// Precision (owner decision D45): a closed form. It computes in the caller's type `T`, not in f64; each f64 coefficient rounds once to `T`.
     fn section(&self) -> Result<Section<T>, Error> {
         let (d, bf, tf, tw) = (
             self.depth,
@@ -260,6 +276,8 @@ pub struct Tee<T> {
 impl<T: Float> Tee<T> {
     /// A tee with checked dimensions.
     ///
+    /// Precision (owner decision D45): it checks and stores the inputs in the caller's type `T`; it computes no property.
+    ///
     /// # Usage
     /// Use for a flange on top of a central stem; use [`Channel`] for two flanges on a web.
     /// Lengths in one unit, finite and greater than 0: `depth` (total, along y), `flange_width`,
@@ -306,6 +324,8 @@ impl<T: Float> Tee<T> {
 
     /// Thin-wall shear-centre y coordinate at the meeting of the midlines.
     ///
+    /// Precision (owner decision D45): a closed form. It computes in the caller's type `T`, not in f64; each f64 coefficient rounds once to `T`.
+    ///
     /// # Usage
     /// Returns `depth - flange_thickness/2`; x is `flange_width/2`.
     /// In this midline model the tee has zero warping constant.
@@ -329,6 +349,8 @@ impl<T: Float> Tee<T> {
 
 impl<T: Float> Shape<T> for Tee<T> {
     /// Area `bf tf + tw (d - tf)`; centroid `x = bf/2`; all fields from `section_of_rects`.
+    ///
+    /// Precision (owner decision D45): a closed form. It computes in the caller's type `T`, not in f64; each f64 coefficient rounds once to `T`.
     fn section(&self) -> Result<Section<T>, Error> {
         let (d, bf, tf, tw) = (
             self.depth,

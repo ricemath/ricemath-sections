@@ -34,6 +34,8 @@ pub struct Principal<T> {
 /// rule).
 /// Nonfinite inputs propagate through unchecked arithmetic as NaN or infinite fields without panicking.
 ///
+/// Precision (owner decision D45): a closed form. It computes in the caller's type `T`, not in f64; each f64 coefficient rounds once to `T`.
+///
 /// # Usage
 ///
 /// Move centroidal moments to parallel axes; use [`rotate`] to turn axes instead.
@@ -87,6 +89,8 @@ pub fn shift<T: Float>(m: Moments<T>, area: T, dx: T, dy: T) -> Moments<T> {
 ///
 /// Nonfinite inputs propagate through unchecked arithmetic as NaN or infinite fields without panicking.
 ///
+/// Precision (owner decision D45): a closed form. It computes in the caller's type `T`, not in f64; each f64 coefficient rounds once to `T`.
+///
 /// # Usage
 ///
 /// Find moments about turned axes; use [`shift`] for a change of axis origin.
@@ -133,6 +137,8 @@ pub fn rotate<T: Float>(m: Moments<T>, angle: T) -> Moments<T> {
 /// point S7).
 ///
 /// Nonfinite inputs can produce NaN or infinite moments and a finite or NaN angle without panicking.
+///
+/// Precision (owner decision D45): a closed form. It computes in the caller's type `T`, not in f64; each f64 coefficient rounds once to `T`.
 ///
 /// # Usage
 ///

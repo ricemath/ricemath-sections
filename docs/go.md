@@ -59,6 +59,8 @@ Argument order and checks match Rust. Accessors and result fields use exported n
 
 Standard shapes start at the lower-left bounding-box corner. Polygon and composite retain the caller's frame. `Polygon` accepts `[][2]T` in either order, with implied closing edge; self-intersection is not checked. Thin-wall torsion takes length/thickness pairs. `Shift`, `Rotate`, `PrincipalOf` return values without input checks. `Rotate` turns axes counterclockwise; negate the angle to turn an area. `Composite.Add` turns about the part's origin, then moves it: weight 1 adds area, -1 removes a hole, another finite nonzero weight is a modular ratio. Composite plastic moduli are absent.
 
+Not in the binding: the three Rust functions `ZShape::warping_constant`, `Channel::warping_constant` and `IShape::warping_constant` (the warping constant `Cw`) have no binding function; call them from Rust.
+
 ## Errors
 
 Use `errors.Is` with the four sentinels and `errors.As` with pointers to the concrete types for details, including through wrapped errors. These types represent Rust `Error`; `Error()` matches Rust `Display`, substituting field values:

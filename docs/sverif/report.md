@@ -114,13 +114,13 @@ statements form finding F3.
 | D5.10 | yes | name scan of `python/tests`: 32 functions, four errors |
 | D5.11 | yes | (recheck 1) `python/pyo3/tests/test_open_shapes.py:11` names i_shape, i_shape_symmetric, channel, tee, angle_equal, z_shape; `test_shape_matches_fixture` (line 82) compares each with the fixture (SVERIF-FIX-2): F2 part closed |
 | D5.12 | yes | (recheck 2) gate step "Python: package tests under pytest": `30 passed in 1.39s` (`python/tests/test_package.py:21` checks `__init__.pyi` names); step "Python: wheel build ... and replay": `2 passed` (`test_replay.py`) and `355 passed, 2 warnings` (pyo3 tests, `test_basic_shapes.py` checks the stub `_native_pyo3.pyi`); C, wasm and Go replays as D5.3, D5.6, D5.8. The gate ends `GATE GREEN`, exit 0 |
-| D5.13 | no | (recheck 2) `grep -rniE 'annular\|rounded\|fillet\|warping\|shear' capi/include/*.h wasm/js/sections.d.ts go/*.go go/cgo/*.go python/pyrmsections/*.py python/pyo3/src/*.rs`: no binding has a form (only comments `go/i_shape.go:3`, `go/sections.go:82`), but Rust has `warping_constant` (F5 places); the same grep of `docs/c-api.md docs/python.md docs/go.md docs/wasm.md` prints nothing, so the docs do not list the gap. Finding F8 |
+| D5.13 | yes | (fix R3-1) `grep -li warping docs/c-api.md docs/python.md docs/go.md docs/wasm.md` prints all four files: each has one line "Not in the binding" that names `ZShape::warping_constant`, `Channel::warping_constant` and `IShape::warping_constant` (`docs/c-api.md:91`, `docs/python.md:139`, `docs/go.md:62`, `docs/wasm.md:112`). No binding function is added. Finding F8 closed |
 | D6.1 | yes | `python3 -I tools/lint/check_fn_docs.py` prints nothing and exits 0; the gate runs `tests/fn_docs.rs` |
 | D6.2 | yes | (recheck 2) `grep -ciE unit src/*.rs`: every module with a public shape or function states the unit (e.g. `src/lib.rs` 5, `src/basic.rs` 8, `src/torsion.rs` 12, `src/section.rs` 7); `src/float.rs`, `src/input.rs` and `src/rects.rs` have no length item (0 is correct) |
 | D6.3 | yes | (recheck 2) `grep -c '# Errors'` gives 1 or more in each module with a public constructor or function (`src/torsion.rs` 7 for 7 functions, `src/basic.rs` 3, `src/polygon.rs` 1); the gate step "public functions have Usage, Examples, See also and Result Errors rustdoc sections" passes |
 | D6.4 | yes | (recheck 2) `grep -n locator spec/*.yaml`: 30 lines, all `locator: "missing"` (none written without a read); `grep -lE 'read: ?(direct\|via\|none)' src/*.rs` gives 12 files (e.g. `src/basic.rs:6` `read: none`) |
-| D6.5 | no | (recheck 2) `grep -rniE 'round(s\|ed)? once\|in f64 and\|caller.?s (float )?type' src/*.rs` prints nothing: no item doc states the D45 f32 rule (f64 closed form rounded once, or caller type). Finding F6 |
-| D6.6 | no | (recheck 2) `grep -c '# Examples' src/*.rs` gives 95 sections for 108 `pub fn\|struct\|enum\|trait\|const` lines; `src/float.rs`, `src/input.rs` and `src/section.rs` have 0, so `Float` (`src/float.rs:52`), `Error` (`src/input.rs:13`), `Section` (`src/section.rs:20`), `Plastic` (`:84`) and `Shape` (`:96`) have no example of their own (they appear in the examples of other items). The doctests that exist run in the gate step "cargo test". Finding F6 |
+| D6.5 | yes | (fix R3-1) `grep -rniE 'round(s\|ed)? once\|in f64 and\|caller.?s (float )?type' src/*.rs` prints 99 lines: each `pub fn`, each `Shape::section` impl and the `Float` and `Shape` docs have a line "Precision (owner decision D45)" that says closed form or general algorithm. The code computes every result in the caller's type `T` (no closed form computes in f64), so each doc says so and says that each f64 coefficient rounds once to `T`. Finding F6 closed |
+| D6.6 | yes | (fix R3-1) `grep -c '# Examples'` gives `src/float.rs` 1, `src/input.rs` 1, `src/section.rs` 3: `Float`, `Error`, `Section`, `Plastic` and `Shape` each have one example of their own; `cargo test --doc --offline` gives `111 passed; 0 failed`. Finding F6 closed |
 | D6.7 | yes | (recheck 2) `README.md:30-31` and `src/lib.rs:37-38` "geometry only ... not a design"; `README.md:126` and PLAN.md:75 (S11) call `torsion_thin_wall_open_approx` an approximation and `torsion_thin_wall_closed` the Bredt thin-wall formula |
 | D6.8 | yes | (recheck 2) `src/section.rs:64-71` (`zx_*`, `zy_*`: "elastic section modulus") and `src/section.rs:72-76` (`zpx`, `zpy`: "plastic section modulus ... equal-area axis") |
 | D6.9 | yes | (recheck R2) the statement asks that the outdated PLAN.md statements be listed as doc findings only, and they are: PLAN.md:43-46 and :54-55 (no fillet, rounded corner or warping constant in 0.1) against `pub fn warping_constant` at `src/i_shape.rs:90`, `src/channel_tee.rs:196`, `src/angle_z.rs:410` and the tests `tests/i_fillet.rs`, `tests/rounded_tube.rs`, `tests/annular_sector.rs`; CHANGELOG.md:6 names the warping constant as added after 0.1 (F5 closed). PLAN.md is not changed |
@@ -172,13 +172,13 @@ and two oracle tools; no upstream module to call (`upstream none` in the tsv hea
   PLAN.md:45-46 and :54 say 0.1 has no warping constant, and CHANGELOG.md does not name it. The code is not
   changed in this row.
 
-- F6 (D6.5, D6.6, grade C): open, found in recheck 2. Doc finding: no item doc states the f32 rule of D45
+- F6 (D6.5, D6.6, grade C): closed in fix R3-1 (evidence in rows D6.5 and D6.6), found in recheck 2. Doc finding: no item doc states the f32 rule of D45
   (grep of `src/*.rs` for "round once", "in f64 and", "caller type" prints nothing); `Float`, `Error`,
   `Section`, `Plastic` and `Shape` have no `# Examples` section of their own. Expected: dod.md D6.5, D6.6.
 - F7 (D7.3, grade C): open, found in recheck 2. Ad-hoc absolute test tolerances not from a fixture header or
   the route P eps factors 4, 8, 16, 64: `tests/doc_examples.rs:8-11` and `:76-143` (1e-12, 1e-9),
   `tests/sverif.rs:280` (1e-6) and `:284` (1e-5). Expected: dod.md D7.3.
-- F8 (D5.13, grade C): open, found in recheck 2. `warping_constant` is public in Rust (F5 places) but no binding
+- F8 (D5.13, grade C): closed in fix R3-1 (evidence in row D5.13), found in recheck 2. `warping_constant` is public in Rust (F5 places) but no binding
   (C header, wasm d.ts, Go, Python ctypes, pyo3) has it, and `docs/c-api.md`, `docs/python.md`, `docs/go.md`,
   `docs/wasm.md` do not list the gap. Expected: dod.md D5.13.
 
@@ -198,5 +198,11 @@ recheck R2: F3 (B), F6 (C), F7 (C), F8 (C); follow-up rows in docs/sverif/follow
 Recheck at base c675ebee94e4 (all four R2 fix rows merged): `cargo test --offline --test sverif` gives
 `46 passed; 0 failed; 0 ignored`; the F6 grep of `src/*.rs` still prints nothing and `grep -li warping`
 of the four binding documents still prints nothing, so F6, F7 and F8 stay open at grade C.
+
+Fix R3-1 (SECTIONS-SVERIF-FIX-R3-1-F32-RULE-EXAMPLES-BINDING-GAP, base 53238220): rustdoc lines and the four
+binding documents only (only `///` and `//!` lines change in `src/`; `capi/`, `wasm/`, `go/`, `python/` are
+not changed). D5.13, D6.5 and D6.6 are yes; F6 and F8 are closed. Open: F3 (B), F7 (C). Note for the owner:
+D45 says closed forms compute in f64 and round once, but the code computes them in the caller's type `T`;
+the docs state what the code does.
 
 SVERIF: C 2026-12-08 c675ebee94e4
