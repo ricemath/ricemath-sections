@@ -4,7 +4,7 @@ Find Rust functions for area (L²), centroid (L), moment of inertia (L⁴), sect
 
 ## What you can compute
 
-These guides follow the task groups in the [README](../../README.md#what-you-can-compute).
+These guides follow the task groups in the [README](../../README.md#what-you-can-calculate).
 
 - [Area, centroid and moment of inertia of standard shapes](area-centroid-and-moment-of-inertia-of-standard-shapes.md): Choose a shape constructor and call `section()` for centroidal properties of solid and hollow sections.
 - [Elastic and plastic section modulus](section-modulus-and-plastic-section-modulus.md): Read elastic and plastic moduli from `Section`, or find a polygon's equal-area axes with `polygon_plastic`.

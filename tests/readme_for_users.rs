@@ -17,7 +17,13 @@ fn starts_with_the_crate_name_and_a_description() {
 
 #[test]
 fn install_comes_before_the_example_and_the_licence() {
-    let at = ["## Install", "## Example", "## Citations and licence"].map(heading);
+    let at = [
+        "## Install",
+        "## Example",
+        "## What you can calculate",
+        "## Citations and licence",
+    ]
+    .map(heading);
     assert!(at.iter().all(Option::is_some), "missing heading: {at:?}");
     assert!(at.is_sorted(), "wrong heading order: {at:?}");
     let add = README.find("cargo add ricemath-sections");
