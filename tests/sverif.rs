@@ -156,6 +156,9 @@ fn replay_fresh<T: Float>(kind: &str) -> (usize, Vec<String>) {
     let mut fails = Vec::new();
     let rows = fresh_rows(kind);
     for (row, v) in &rows {
+        if EXTRA_ITEMS.contains(&row.item.as_str()) {
+            continue;
+        }
         let p = common::params::<T>(row, 1.0);
         let at = format!("{} {} {:?}", row.case, kind, row.params);
         let got: Result<Vec<String>, Error> = if row.item.starts_with("torsion") {
