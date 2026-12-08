@@ -331,3 +331,428 @@ fn plastic_presence_follows_s9() {
     let p = s("polygon", &[0.0, 0.0, 2.0, 0.0, 2.0, 1.0, 0.0, 1.0]);
     assert!(p.zpx.is_none() && p.zpy.is_none());
 }
+
+// ---- SVERIF-FIX-3: the statements D3.1-D3.5, D3.9-D3.12, D3.14, D3.16, D3.19, D4.1-D4.18 ----
+
+use ricemath_sections::{Moments, rotate, shift};
+
+/// The 19 constructors: item, input names, a valid input set. "sides" is a count, not a length.
+const CTORS: &[(&str, &[&str], &[f64])] = &[
+    ("rectangle", &["width", "height"], &[2.0, 3.0]),
+    ("circle", &["diameter"], &[2.0]),
+    ("hollow_circle", &["diameter", "thickness"], &[2.0, 0.2]),
+    ("hollow_rectangle", &["width", "height", "thickness"], &[2.0, 3.0, 0.2]),
+    ("ellipse", &["width", "height"], &[2.0, 3.0]),
+    (
+        "hollow_ellipse",
+        &["width", "height", "inner_width", "inner_height"],
+        &[2.0, 3.0, 1.5, 2.5],
+    ),
+    ("triangle", &["base", "height", "apex_offset"], &[4.0, 3.0, 1.0]),
+    ("trapezoid", &["bottom_width", "top_width", "height"], &[4.0, 2.0, 3.0]),
+    ("regular_polygon", &["sides", "circumradius"], &[6.0, 1.5]),
+    ("circular_sector", &["radius", "half_angle"], &[2.0, 1.0]),
+    ("circular_segment", &["radius", "half_angle"], &[2.0, 1.0]),
+    ("semicircle", &["diameter"], &[2.0]),
+    (
+        "i_shape",
+        &[
+            "depth",
+            "top_width",
+            "top_thickness",
+            "bottom_width",
+            "bottom_thickness",
+            "web_thickness",
+        ],
+        &[0.3, 0.2, 0.02, 0.15, 0.015, 0.01],
+    ),
+    (
+        "i_shape_symmetric",
+        &["depth", "flange_width", "flange_thickness", "web_thickness"],
+        &[0.3, 0.2, 0.02, 0.01],
+    ),
+    (
+        "channel",
+        &["depth", "flange_width", "flange_thickness", "web_thickness"],
+        &[0.3, 0.1, 0.02, 0.01],
+    ),
+    (
+        "tee",
+        &["depth", "flange_width", "flange_thickness", "web_thickness"],
+        &[0.3, 0.2, 0.02, 0.01],
+    ),
+    ("angle", &["leg_x", "leg_y", "thickness"], &[0.1, 0.15, 0.01]),
+    ("angle_equal", &["leg", "thickness"], &[0.1, 0.01]),
+    (
+        "z_shape",
+        &["depth", "flange_width", "flange_thickness", "web_thickness"],
+        &[0.3, 0.1, 0.02, 0.01],
+    ),
+];
+
+/// True when input `name` of a constructor is a length (I1 applies).
+fn is_length(name: &str) -> bool {
+    !matches!(name, "sides" | "apex_offset")
+}
+
+fn with<T: Float>(p: &[f64], i: usize, v: T) -> Vec<T> {
+    let mut q: Vec<T> = p.iter().map(|&x| T::from_f64(x)).collect();
+    q[i] = v;
+    q
+}
+
+fn invalid_name(r: &Result<Section<impl Float>, Error>) -> Option<&'static str> {
+    match r {
+        Err(Error::InvalidInput { name, .. }) => Some(name),
+        _ => None,
+    }
+}
+
+fn all_finite<T: Float>(s: &Section<T>) -> bool {
+    common::fields(s).iter().flatten().all(|v| v.is_finite())
+}
+
+fn d3_1_bad_lengths<T: Float>() -> Vec<String> {
+    let bad = [0.0, -1.0, f64::NAN, f64::INFINITY, f64::NEG_INFINITY].map(T::from_f64);
+    let mut fails = Vec::new();
+    for (item, names, p) in CTORS {
+        for (i, name) in names.iter().enumerate().filter(|(_, n)| is_length(n)) {
+            for v in bad {
+                let r = section::<T>(item, &with(p, i, v));
+                if invalid_name(&r) != Some(name) {
+                    fails.push(format!("{item} {name}={v:?}: {r:?}"));
+                }
+            }
+        }
+    }
+    fails
+}
+
+/// D3.1: every length input at 0, -1, NaN, +inf, -inf is `InvalidInput` naming it, f32 and f64.
+#[test]
+fn every_constructor_rejects_bad_lengths() {
+    let mut fails = d3_1_bad_lengths::<f64>();
+    fails.extend(d3_1_bad_lengths::<f32>());
+    assert!(fails.is_empty(), "{}", fails.join("\n"));
+}
+
+fn d3_2_extremes<T: Float>() -> Vec<String> {
+    let mut fails = Vec::new();
+    for (item, names, p) in CTORS {
+        for (i, name) in names.iter().enumerate().filter(|(_, n)| is_length(n)) {
+            let half_angle = *name == "half_angle";
+            for v in [T::from_f64(T::MIN_POSITIVE.to_f64() / 2.0), T::MAX] {
+                if half_angle && v == T::MAX {
+                    continue; // above pi: D3.6
+                }
+                let r = section::<T>(item, &with(p, i, v));
+                let ok = match &r {
+                    Ok(s) => all_finite(s),
+                    Err(Error::OutOfRange { .. }) => true,
+                    // A relation rule (I2, I3) of another input: not the I1 reason.
+                    Err(Error::InvalidInput { reason, .. }) => {
+                        *reason != "must be finite and greater than 0"
+                    }
+                    Err(_) => false,
+                };
+                if !ok {
+                    fails.push(format!("{item} {name}={v:?}: {r:?}"));
+                }
+            }
+        }
+    }
+    fails
+}
+
+/// D3.2: a subnormal or MAX length gives finite values or `OutOfRange` (or a relation error).
+#[test]
+fn every_constructor_answers_subnormal_and_max() {
+    let mut fails = d3_2_extremes::<f64>();
+    fails.extend(d3_2_extremes::<f32>());
+    assert!(fails.is_empty(), "{}", fails.join("\n"));
+}
+
+/// D3.3: an inner dimension not less than its outer dimension names the inner dimension.
+#[test]
+fn inner_not_less_than_outer_is_invalid() {
+    let n = |item: &str, p: &[f64]| invalid_name(&section::<f64>(item, p));
+    assert_eq!(n("hollow_ellipse", &[2.0, 3.0, 2.0, 2.5]), Some("inner_width"));
+    assert_eq!(n("hollow_ellipse", &[2.0, 3.0, 1.5, 3.0]), Some("inner_height"));
+    assert_eq!(n("hollow_ellipse", &[2.0, 3.0, 2.5, 2.5]), Some("inner_width"));
+    assert_eq!(n("angle", &[0.1, 0.15, 0.1]), Some("thickness"));
+    assert_eq!(n("angle_equal", &[0.1, 0.2]), Some("thickness"));
+    assert_eq!(n("channel", &[0.3, 0.1, 0.02, 0.1]), Some("web_thickness"));
+}
+
+/// D3.4: a wall with 2 t = d or 2 t = d (1 + eps) names the thickness.
+#[test]
+fn wall_of_half_the_depth_is_invalid() {
+    let e = 1.0 + f64::EPSILON;
+    for k in [1.0, e] {
+        let n = |item: &str, p: &[f64]| invalid_name(&section::<f64>(item, p));
+        assert_eq!(n("hollow_circle", &[2.0, 1.0 * k]), Some("thickness"), "{k}");
+        assert_eq!(n("hollow_rectangle", &[2.0, 3.0, 1.0 * k]), Some("thickness"));
+        for item in ["i_shape_symmetric", "channel", "z_shape"] {
+            assert_eq!(
+                n(item, &[0.3, 0.2, 0.15 * k, 0.01]),
+                Some("flange_thickness"),
+                "{item} {k}"
+            );
+        }
+    }
+}
+
+/// D3.5: with two bad inputs the first one names the error.
+#[test]
+fn first_bad_input_names_the_error() {
+    let mut fails = Vec::new();
+    for (item, names, p) in CTORS {
+        let idx: Vec<usize> = (0..names.len()).filter(|&i| is_length(names[i])).collect();
+        for w in idx.windows(2) {
+            let mut q = p.to_vec();
+            q[w[0]] = f64::NAN;
+            q[w[1]] = -1.0;
+            let r = section::<f64>(item, &q);
+            if invalid_name(&r) != Some(names[w[0]]) {
+                fails.push(format!("{item}: {r:?}"));
+            }
+        }
+    }
+    assert!(fails.is_empty(), "{}", fails.join("\n"));
+}
+
+/// D3.9: any finite apex offset is accepted; NaN and inf are `InvalidInput`.
+#[test]
+fn triangle_apex_offset_range() {
+    for a in [-3.0, -1e-300, 0.0, 2.0, 4.0, 9.0] {
+        let s = section::<f64>("triangle", &[4.0, 3.0, a]).expect("finite offset");
+        assert!(all_finite(&s), "{a}");
+    }
+    for a in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
+        let r = section::<f64>("triangle", &[4.0, 3.0, a]);
+        assert_eq!(invalid_name(&r), Some("apex_offset"), "{a}");
+    }
+}
+
+/// D3.10: few vertices, collinear vertices and non-finite vertices.
+#[test]
+fn polygon_input_errors() {
+    let v = [[0.0, 0.0], [1.0, 0.0], [1.0, 1.0]];
+    for n in 0..3 {
+        assert_eq!(polygon(&v[..n]).err(), Some(Error::TooFewVertices { count: n }));
+        assert_eq!(
+            polygon_plastic(&v[..n]).err(),
+            Some(Error::TooFewVertices { count: n })
+        );
+    }
+    let line = [[0.0, 0.0], [1.0, 1.0], [2.0, 2.0], [3.0, 3.0]];
+    assert_eq!(polygon(&line).err(), Some(Error::ZeroArea));
+    assert_eq!(polygon_plastic(&line).err(), Some(Error::ZeroArea));
+    for bad in [f64::NAN, f64::INFINITY] {
+        let w = [[0.0, 0.0], [1.0, 0.0], [1.0, bad]];
+        assert!(matches!(polygon(&w), Err(Error::InvalidInput { .. })), "{bad}");
+        assert!(
+            matches!(polygon_plastic(&w), Err(Error::InvalidInput { .. })),
+            "{bad}"
+        );
+    }
+}
+
+fn rect(b: f64, h: f64) -> Section<f64> {
+    Rectangle::new(b, h).and_then(|r| r.section()).expect("rect")
+}
+
+/// D3.11: an empty or cancelled composite is `ZeroArea`; a bad `add` changes nothing.
+#[test]
+fn composite_input_errors() {
+    let mut c = Composite::<f64>::new();
+    assert_eq!(c.section().err(), Some(Error::ZeroArea));
+    let r = rect(2.0, 3.0);
+    c.add(&r, 0.0, 0.0, 0.0, 1.0).expect("add");
+    let before = c.section().expect("one part");
+    let nan = f64::NAN;
+    let inf = f64::INFINITY;
+    for (dx, dy, ang, w, name) in [
+        (0.0, 0.0, 0.0, 0.0, "weight"),
+        (0.0, 0.0, 0.0, nan, "weight"),
+        (0.0, 0.0, 0.0, inf, "weight"),
+        (nan, 0.0, 0.0, 1.0, "dx"),
+        (0.0, inf, 0.0, 1.0, "dy"),
+        (0.0, 0.0, nan, 1.0, "angle"),
+    ] {
+        let e = c.add(&r, dx, dy, ang, w);
+        assert!(
+            matches!(e, Err(Error::InvalidInput { name: n, .. }) if n == name),
+            "{name}: {e:?}"
+        );
+        assert_eq!(
+            common::fields(&c.section().expect("same")),
+            common::fields(&before)
+        );
+    }
+    c.add(&r, 0.0, 0.0, 0.0, -2.0).expect("negative weight");
+    assert_eq!(c.section().err(), Some(Error::ZeroArea));
+}
+
+/// D3.12: a hole outside the solid parts never gives a centroid outside the box silently.
+#[test]
+fn composite_hole_outside_the_solid() {
+    let mut c = Composite::<f64>::new();
+    c.add(&rect(2.0, 2.0), 0.0, 0.0, 0.0, 1.0).expect("solid");
+    c.add(&rect(1.0, 1.0), 10.0, 10.0, 0.0, -1.0).expect("hole");
+    match c.section() {
+        Ok(s) => {
+            let c4 = [s.c_left, s.c_right, s.c_bottom, s.c_top];
+            assert!(c4.iter().all(|v| *v >= 0.0), "centroid outside box: {s:?}");
+        }
+        Err(e) => assert!(matches!(e, Error::OutOfRange { .. } | Error::ZeroArea), "{e:?}"),
+    }
+}
+
+/// D3.14: each torsion function rejects bad inputs and reports an out-of-range result.
+#[test]
+fn torsion_input_errors() {
+    let good: &[(&str, &[f64])] = &[
+        ("torsion_circle", &[2.0]),
+        ("torsion_hollow_circle", &[2.0, 0.2]),
+        ("torsion_ellipse", &[2.0, 3.0]),
+        ("torsion_equilateral_triangle", &[2.0]),
+        ("torsion_rectangle", &[2.0, 3.0]),
+        ("torsion_thin_wall_closed", &[1.0, 4.0, 0.1]),
+        ("torsion_thin_wall_open_approx", &[4.0, 0.1]),
+    ];
+    let mut fails = Vec::new();
+    for (item, p) in good {
+        assert!(torsion::<f64>(item, p).is_ok(), "{item}");
+        for i in 0..p.len() {
+            for v in [0.0, -1.0, f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
+                let mut q = p.to_vec();
+                q[i] = v;
+                let r = torsion::<f64>(item, &q);
+                if !matches!(r, Err(Error::InvalidInput { .. })) {
+                    fails.push(format!("{item} [{i}]={v}: {r:?}"));
+                }
+            }
+        }
+        let big: Vec<f32> = p.iter().map(|v| (*v * 1e12) as f32).collect();
+        let small: Vec<f32> = p.iter().map(|v| (*v * 1e-12) as f32).collect();
+        for q in [big, small] {
+            let r = torsion::<f32>(item, &q);
+            if !matches!(r, Err(Error::OutOfRange { .. })) {
+                fails.push(format!("{item} f32 {q:?}: {r:?}"));
+            }
+        }
+    }
+    assert!(fails.is_empty(), "{}", fails.join("\n"));
+}
+
+/// D3.16: torsion_rectangle ends its series at aspect ratios 1, 10, 1e6 and 1e-6.
+#[test]
+fn torsion_rectangle_ends_at_any_aspect() {
+    let (tx, rx) = std::sync::mpsc::channel();
+    std::thread::spawn(move || {
+        let r: Vec<_> = [(1.0, 1.0), (10.0, 1.0), (1e6, 1.0), (1e-6, 1.0)]
+            .iter()
+            .map(|&(w, h)| torsion_rectangle(w, h_f(h)))
+            .collect();
+        let _ = tx.send(r);
+    });
+    let got = rx.recv_timeout(core::time::Duration::from_secs(5)).expect("no hang");
+    for r in got {
+        assert!(r.expect("finite").is_finite());
+    }
+}
+
+fn h_f(h: f64) -> f64 {
+    h
+}
+
+fn no_panic(label: &str, f: impl FnOnce()) -> Option<String> {
+    std::panic::catch_unwind(std::panic::AssertUnwindSafe(f))
+        .err()
+        .map(|_| label.to_string())
+}
+
+fn d3_19_specials<T: Float>() -> Vec<String> {
+    let sp = [
+        f64::NAN,
+        f64::INFINITY,
+        f64::NEG_INFINITY,
+        T::MIN_POSITIVE.to_f64() / 2.0,
+        T::MAX.to_f64(),
+        -0.0,
+    ]
+    .map(T::from_f64);
+    let one = T::ONE;
+    let mut fails = Vec::new();
+    for v in sp {
+        for (item, names, p) in CTORS {
+            for (i, name) in names.iter().enumerate().filter(|(_, n)| **n != "sides") {
+                let q = with(p, i, v);
+                fails.extend(no_panic(&format!("{item} {name}={v:?}"), || {
+                    let _ = section::<T>(item, &q);
+                }));
+            }
+        }
+        let poly = [[T::ZERO, T::ZERO], [one, T::ZERO], [one, v], [v, one]];
+        fails.extend(no_panic(&format!("polygon {v:?}"), || {
+            let _ = polygon(&poly);
+            let _ = polygon_plastic(&poly);
+        }));
+        for item in [
+            "torsion_circle",
+            "torsion_hollow_circle",
+            "torsion_ellipse",
+            "torsion_equilateral_triangle",
+            "torsion_rectangle",
+            "torsion_thin_wall_closed",
+            "torsion_thin_wall_open_approx",
+        ] {
+            for i in 0..3 {
+                let mut q = [one, T::from_f64(0.1), one];
+                q[i] = v;
+                fails.extend(no_panic(&format!("{item} [{i}]={v:?}"), || {
+                    let _ = torsion::<T>(item, &q);
+                }));
+            }
+        }
+        fails.extend(no_panic(&format!("transform {v:?}"), || {
+            let m = Moments { ixx: v, iyy: one, ixy: v };
+            let _ = shift(m, v, v, one);
+            let _ = rotate(m, v);
+            let _ = principal(m);
+        }));
+        fails.extend(no_panic(&format!("composite {v:?}"), || {
+            let mut c = Composite::<T>::new();
+            if let Ok(s) = Rectangle::new(one, one).and_then(|r| r.section()) {
+                let _ = c.add(&s, v, v, v, v);
+                let _ = c.add(&s, T::ZERO, T::ZERO, T::ZERO, one);
+                let _ = c.section();
+            }
+        }));
+        fails.extend(no_panic(&format!("warping {v:?}"), || {
+            let h = T::from_f64(0.02);
+            if let Ok(s) = IShape::symmetric(v, one, h, h) {
+                let _ = (s.warping_constant(), s.shear_centre_y());
+            }
+            if let Ok(s) = Channel::new(v, one, h, h) {
+                let _ = (s.warping_constant(), s.shear_centre_x());
+            }
+            if let Ok(s) = ZShape::new(v, one, h, h) {
+                let _ = (s.warping_constant(), s.shear_centre());
+            }
+            if let Ok(s) = Angle::new(v, one, h) {
+                let _ = s.shear_centre();
+            }
+        }));
+    }
+    fails
+}
+
+/// D3.19: no public call panics for NaN, inf, subnormal, MAX or -0.0 (f32 and f64).
+#[test]
+fn special_values_never_panic() {
+    let mut fails = d3_19_specials::<f64>();
+    fails.extend(d3_19_specials::<f32>());
+    assert!(fails.is_empty(), "panics:\n{}", fails.join("\n"));
+}
