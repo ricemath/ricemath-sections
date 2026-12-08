@@ -49,6 +49,21 @@ mod private {
 /// A binary floating-point type that the functions accept: `f32` or `f64`.
 ///
 /// The trait is sealed: other crates cannot implement it.
+///
+/// Precision (owner decision D45): every function of the crate computes in the caller's type
+/// `T` of this trait; `from_f64` rounds an f64 coefficient once to `T`.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_sections::Float;
+/// fn half_area<T: Float>(width: T, height: T) -> T {
+///     width * height / T::TWO
+/// }
+/// assert_eq!(half_area(3.0_f64, 4.0), 6.0);
+/// assert_eq!(half_area(3.0_f32, 4.0), 6.0);
+/// assert_eq!(<f32 as Float>::from_f64(0.1), 0.1_f32);
+/// ```
 pub trait Float:
     Copy
     + Debug
