@@ -109,7 +109,7 @@ def moment_rows(kind: str) -> list[list[str]]:
         sp = base + [G.rnd(v, kind) for v in (area, dx, dy)]
         ar, xr, yr = (mp(v) for v in sp[3:])
         sh = (a + ar * yr**2, b + ar * xr**2, c + ar * xr * yr)
-        rp = base + [G.rnd(angle, kind)]
+        rp = [*base, G.rnd(angle, kind)]
         t2 = 2 * mp(rp[3])
         mean, half = (a + b) / 2, (a - b) / 2
         ro = (mean + half * mpmath.cos(t2) - c * mpmath.sin(t2),
