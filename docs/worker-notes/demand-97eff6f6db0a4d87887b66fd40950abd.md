@@ -5,3 +5,6 @@ Keep the README-for-Rust-users text from this branch and the dev-002 changes (pa
 pyrmsections -> pyrmathsections). No git merge/commit by me; the launcher commits.
 
 - Started: listing the conflict hunks in README.md.
+- One hunk (Install). dev-002 changed only one line since the merge base: Python package name pyrmsections -> pyrmathsections.
+- Kept the HEAD rewritten Install block; put the dev-002 Python package sentence (new name) in the "### Python" section.
+- cargo test --test readme_for_users --test doc_examples: 15 passed. No conflict markers left. Done.
