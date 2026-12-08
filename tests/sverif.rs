@@ -681,7 +681,10 @@ fn torsion_input_errors() {
         let at = |s: f64| -> Vec<f32> {
             let area = *item == "torsion_thin_wall_closed";
             let f = |i: usize, v: f64| if area && i == 0 { v * s * s } else { v * s };
-            p.iter().enumerate().map(|(i, v)| f(i, *v) as f32).collect()
+            p.iter()
+                .enumerate()
+                .map(|(i, v)| <f32 as Float>::from_f64(f(i, *v)))
+                .collect()
         };
         let (big, small) = (at(1e12), at(1e-12));
         for q in [big, small] {
@@ -694,7 +697,7 @@ fn torsion_input_errors() {
     assert!(fails.is_empty(), "{}", fails.join("\n"));
 }
 
-/// D3.16: torsion_rectangle ends its series at aspect ratios 1, 10, 1e6 and 1e-6.
+/// D3.16: `torsion_rectangle` ends its series at aspect ratios 1, 10, 1e6 and 1e-6.
 #[test]
 fn torsion_rectangle_ends_at_any_aspect() {
     let (tx, rx) = std::sync::mpsc::channel();
@@ -714,7 +717,7 @@ fn torsion_rectangle_ends_at_any_aspect() {
 }
 
 fn no_panic(label: &str, f: impl FnOnce()) -> Option<String> {
-    std::panic::catch_unwind(std::panic::AssertUnwindSafe(f))
+    std::panic::catch_unwind(core::panic::AssertUnwindSafe(f))
         .err()
         .map(|_| label.to_string())
 }
@@ -824,7 +827,7 @@ fn near(what: &str, a: f64, b: f64, k: f64, scale: f64) -> Option<String> {
     })
 }
 
-fn check(fails: Vec<String>) {
+fn check(fails: &[String]) {
     assert!(fails.is_empty(), "{}", fails.join("\n"));
 }
 
@@ -906,7 +909,7 @@ fn scale_by_two_for_every_item() {
         let (a, b) = (j1.expect("j"), j2.expect("j"));
         f.extend(near(name, b, 16.0 * a, 8.0, 16.0 * a));
     }
-    check(f);
+    check(&f);
 }
 
 /// D4.2: the internal relations of every Section.
@@ -946,16 +949,15 @@ fn internal_relations_of_every_section() {
             s.zy_right,
         ));
         let boxed: Option<(f64, f64)> = match *item {
-            "rectangle" | "ellipse" | "hollow_rectangle" => Some((p[0], p[1])),
-            "hollow_ellipse" => Some((p[0], p[1])),
-            "circle" | "hollow_circle" => Some((p[0], p[0])),
+            "rectangle" | "ellipse" | "hollow_rectangle" | "hollow_ellipse" | "angle" => {
+                Some((p[0], p[1]))
+            }
+            "circle" | "hollow_circle" | "angle_equal" => Some((p[0], p[0])),
             "triangle" => Some((p[0].max(p[2]) - 0f64.min(p[2]), p[1])),
             "trapezoid" => Some((p[0].max(p[1]), p[2])),
             "semicircle" => Some((p[0], p[0] / 2.0)),
             "i_shape" => Some((p[1].max(p[3]), p[0])),
             "i_shape_symmetric" | "channel" | "tee" => Some((p[1], p[0])),
-            "angle" => Some((p[0], p[1])),
-            "angle_equal" => Some((p[0], p[0])),
             _ => None,
         };
         if let Some((w, h)) = boxed {
@@ -963,7 +965,7 @@ fn internal_relations_of_every_section() {
             f.extend(near(&n("box height"), s.c_bottom + s.c_top, h, 4.0, h));
         }
     }
-    check(f);
+    check(&f);
 }
 
 /// D4.3: a plastic modulus is at least the smaller elastic modulus.
@@ -1023,7 +1025,7 @@ fn rotation_invariants() {
             s.polar,
         ));
     }
-    check(f);
+    check(&f);
 }
 
 /// D4.5: two shifted halves of a Rectangle give the whole; a zero shift is the identity.
@@ -1038,7 +1040,7 @@ fn parallel_axis_law() {
     let t = s64("triangle", &[4.0, 3.0, 1.0]);
     let z = shift(moments(&t), t.area, 0.0, 0.0);
     assert_eq!((z.ixx, z.iyy, z.ixy), (t.ixx, t.iyy, t.ixy));
-    check(f);
+    check(&f);
 }
 
 /// D4.6: the circle relations.
@@ -1061,7 +1063,7 @@ fn circle_relations() {
         let je = torsion_ellipse(d, d).expect("je");
         f.extend(near(&format!("je {d}"), je, j, 8.0, j));
     }
-    check(f);
+    check(&f);
 }
 
 /// D4.7: a hollow shape is the outer shape minus the inner shape.
@@ -1092,10 +1094,10 @@ fn hollow_is_outer_minus_inner() {
     f.extend(near("he area", he.area, h.area, 64.0, o.area));
     f.extend(near("he ixx", he.ixx, h.ixx, 64.0, o.ixx));
     f.extend(near("he iyy", he.iyy, h.iyy, 64.0, o.iyy));
-    check(f);
+    check(&f);
 }
 
-/// D4.8: the degenerate equalities (the IShape part is `symmetric_i_equals_general_i`).
+/// D4.8: the degenerate equalities (the `IShape` part is `symmetric_i_equals_general_i`).
 #[test]
 fn degenerate_equalities() {
     let mut f = Vec::new();
@@ -1128,7 +1130,7 @@ fn degenerate_equalities() {
         &s64("semicircle", &[2.0 * r]),
         64.0,
     );
-    check(f);
+    check(&f);
 }
 
 /// D4.9: segments at a and pi - a make the circle; two semicircles make a circle.
@@ -1161,7 +1163,7 @@ fn complement_segments_and_semicircles() {
     f.extend(near("semi iyy", 2.0 * s.iyy, c.iyy, 8.0, c.iyy));
     let flat = s.ixx + s.area * s.cy * s.cy;
     f.extend(near("semi ixx", 2.0 * flat, c.ixx, 16.0, c.ixx));
-    check(f);
+    check(&f);
 }
 
 /// D4.10: monotonic segment area and torsion bounds.
@@ -1169,14 +1171,14 @@ fn complement_segments_and_semicircles() {
 fn monotonic_and_bounded() {
     let mut last = 0.0;
     for k in 1..=60 {
-        let a = s64("circular_segment", &[1.0, k as f64 * 0.05]).area;
+        let a = s64("circular_segment", &[1.0, f64::from(k) * 0.05]).area;
         assert!(a > last, "segment area at {k}");
         last = a;
     }
     let s = 0.3;
     let mut last = 0.0;
     for k in 1..=40 {
-        let l = s * k as f64 * 0.5 + s;
+        let l = s * f64::from(k) * 0.5 + s;
         let j = torsion_rectangle(l, s).expect("j");
         assert!(j > last && j < l * s * s * s / 3.0, "rectangle at {l}");
         last = j;
@@ -1204,7 +1206,7 @@ fn symmetry_relations() {
         f.extend(near(&format!("ellipse {w} {h}"), a, b, 4.0, a));
     }
     for n in 3..=12 {
-        let s = s64("regular_polygon", &[n as f64, 1.5]);
+        let s = s64("regular_polygon", &[f64::from(n), 1.5]);
         f.extend(near(
             &format!("polygon {n} ixx=iyy"),
             s.ixx,
@@ -1213,7 +1215,7 @@ fn symmetry_relations() {
             s.ixx,
         ));
     }
-    check(f);
+    check(&f);
 }
 
 /// D4.11 (last part): a shape symmetric about an axis has ixy = 0 exactly.
@@ -1232,7 +1234,7 @@ fn symmetric_shapes_have_exact_zero_ixy() {
             }
         }
     }
-    check(f);
+    check(&f);
 }
 
 /// D4.12: Triangle(b, h, a) mirrors Triangle(b, h, b - a).
@@ -1246,7 +1248,7 @@ fn triangle_mirror() {
         f.extend(near("iyy", s.iyy, t.iyy, 16.0, s.iyy));
         f.extend(near("ixy", s.ixy, -t.ixy, 16.0, s.polar));
     }
-    check(f);
+    check(&f);
 }
 
 /// D4.13: polygon translation, order and start invariance; rectangle outline; plastic.
@@ -1303,7 +1305,7 @@ fn polygon_invariants() {
     f.extend(near("zpy", pl.zpy, h * b * b / 4.0, 8.0, h * b * b / 4.0));
     f.extend(near("x_pna", pl.x_pna, b / 2.0, 8.0, b));
     f.extend(near("y_pna", pl.y_pna, h / 2.0, 8.0, h));
-    check(f);
+    check(&f);
 }
 
 /// D4.14: one part is the part; two halves give the whole; w and -w cancel.
@@ -1339,7 +1341,7 @@ fn composite_properties() {
     c.add(&t, 0.5, 0.5, 0.3, 2.5).expect("w");
     c.add(&t, 0.5, 0.5, 0.3, -2.5).expect("-w");
     assert_eq!(c.section().err(), Some(Error::ZeroArea));
-    check(f);
+    check(&f);
 }
 
 /// D4.15: thin-wall torsion closed forms and additivity.
@@ -1359,7 +1361,7 @@ fn thin_wall_properties() {
     let want = a[0] * a[1] * a[1] * a[1] / 3.0;
     f.extend(near("open", ja, want, 4.0, want));
     f.extend(near("additive", jab, ja + jb, 4.0, jab));
-    check(f);
+    check(&f);
 }
 
 /// D4.16: Channel and Tee are sums of rectangles.
@@ -1403,7 +1405,7 @@ fn channel_and_tee_are_rectangle_sums() {
     ));
     f.extend(near("tee area sum", t.area, a, 8.0, a));
     f.extend(near("tee ixx", t.ixx, i, 16.0, i));
-    check(f);
+    check(&f);
 }
 
 /// D4.17: every standard shape has its box corner at the origin.
@@ -1422,7 +1424,7 @@ fn box_corner_at_origin() {
             scale,
         ));
     }
-    check(f);
+    check(&f);
 }
 
 /// D4.18: warping constants are positive and scale by 64 when all lengths double.
@@ -1454,5 +1456,5 @@ fn warping_constants_scale_by_64() {
             64.0 * a[i],
         ));
     }
-    check(f);
+    check(&f);
 }
