@@ -71,12 +71,34 @@ const momentsOf = (values) => objectOf(["ixx", "iyy", "ixy"], values);
 /** @param {MomentsArg} m */
 const momentArgs = (m) => [m.ixx, m.iyy, m.ixy];
 
-/** Instantiate bytes or a compiled module without imports.
- * @param {BufferSource | WebAssembly.Module} source
+/** File name of the module packaged next to this file. */
+const packagedModule = "sections.wasm";
+
+/** Read the packaged module: node:fs in Node (file: URL), fetch in a browser.
+ * @returns {Promise<BufferSource>}
+ */
+async function packagedBytes() {
+  const url = new URL(packagedModule, import.meta.url);
+  if (url.protocol === "file:") {
+    // Names in variables keep browser bundlers and the DOM-only type check away from the Node modules.
+    const fsName = "node:fs/promises";
+    const urlName = "node:url";
+    const { readFile } = await import(fsName);
+    const { fileURLToPath } = await import(urlName);
+    return readFile(fileURLToPath(url));
+  }
+  const response = await fetch(url);
+  if (!response.ok) throw new Error(`cannot load ${url.href}: HTTP ${response.status}`);
+  return response.arrayBuffer();
+}
+
+/** Instantiate bytes or a compiled module without imports. With no argument, load the packaged
+ * sections.wasm next to this file.
+ * @param {BufferSource | WebAssembly.Module} [source]
  * @returns {Promise<import('./sections.js').Sections>} See sections.d.ts for result types.
  */
 export async function load(source) {
-  const made = await WebAssembly.instantiate(source, {});
+  const made = await WebAssembly.instantiate(source ?? await packagedBytes(), {});
   const instance = made instanceof WebAssembly.Instance ? made : made.instance;
   const exports = /** @type {RawExports} */ (/** @type {unknown} */ (instance.exports));
   const decoder = new TextDecoder();

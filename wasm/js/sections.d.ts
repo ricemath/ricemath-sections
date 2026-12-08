@@ -74,4 +74,5 @@ export interface Sections {
   f64: Functions;
   f32: Functions;
 }
-export declare function load(source: BufferSource | WebAssembly.Module): Promise<Sections>;
+/** With no argument, loads the sections.wasm file packaged next to sections.js. */
+export declare function load(source?: BufferSource | WebAssembly.Module): Promise<Sections>;
