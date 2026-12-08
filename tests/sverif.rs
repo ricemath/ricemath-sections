@@ -267,7 +267,7 @@ fn random_moment_sets_agree_with_s6() {
     check(&fails);
 }
 
-/// D2.14 (part): Channel `shear_centre_x` and `warping_constant`, IShape `shear_centre_y` and
+/// D2.14 (part): Channel `shear_centre_x` and `warping_constant`, `IShape` `shear_centre_y` and
 /// `warping_constant` at 3 new points each against the spec `formulas` (route O in mpmath).
 /// Shear centre: k eps (|o| + depth); warping constant: relative.
 #[test]
@@ -330,6 +330,53 @@ fn far_from_origin_points_are_present() {
 /// compile against this crate's rlib, and a control crate that only uses `Float` must compile.
 #[test]
 fn float_cannot_be_implemented_outside_the_crate() {
+    let (rlib, lib_dirs) = crate_rlib_and_lib_dirs();
+    let dir = std::path::PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join("sverif_d1_8");
+    std::fs::create_dir_all(&dir).expect("scratch dir");
+    let rustc = std::env::var("RUSTC").unwrap_or_else(|_| "rustc".into());
+    let build = |name: &str, src: &str| {
+        let file = dir.join(format!("{name}.rs"));
+        std::fs::write(&file, src).expect("write scratch source");
+        std::process::Command::new(&rustc)
+            .args(["--edition", "2021", "--crate-type", "lib", "--emit", "metadata"])
+            .arg("--out-dir")
+            .arg(&dir)
+            .args(
+                lib_dirs
+                    .iter()
+                    .flat_map(|d| ["-L".to_string(), format!("dependency={}", d.display())]),
+            )
+            .arg("--extern")
+            .arg(format!("ricemath_sections={}", rlib.display()))
+            .arg(&file)
+            .output()
+            .expect("run rustc")
+    };
+    let control = build(
+        "control",
+        "use ricemath_sections::Float;\npub fn twice<T: Float>(x: T) -> T { x + x }\n",
+    );
+    assert!(
+        control.status.success(),
+        "control crate fails: {}",
+        String::from_utf8_lossy(&control.stderr)
+    );
+    // u8: refused by the orphan rule (E0117) before the seal is seen; Local: refused by the seal.
+    for (name, ty, why) in [("impl_u8", "u8", "E0117"), ("impl_local", "Local", "Sealed")] {
+        let src = format!(
+            "use ricemath_sections::Float;\n#[derive(Clone, Copy, PartialEq, PartialOrd, Debug, Default)]\n\
+             pub struct Local(f64);\nimpl Float for {ty} {{}}\n"
+        );
+        let out = build(name, &src);
+        let err = String::from_utf8_lossy(&out.stderr);
+        assert!(!out.status.success(), "{name}: impl Float for {ty} compiles");
+        assert!(err.contains(why), "{name}: want {why}: {err}");
+    }
+}
+
+/// The newest `libricemath_sections-*.rlib` of the test profile and the directories of all
+/// rlibs, for `--extern` and `-L dependency=` of a scratch rustc run.
+fn crate_rlib_and_lib_dirs() -> (std::path::PathBuf, Vec<std::path::PathBuf>) {
     // The rlibs: `target/debug/deps` (classic layout) or `target/debug/build/<pkg>/<hash>/out`
     // (build-dir layout); walk the profile directory for them.
     let exe = std::env::current_exe().expect("test exe");
@@ -350,7 +397,7 @@ fn float_cannot_be_implemented_outside_the_crate() {
             let p = e.path();
             if p.is_dir() {
                 todo.push(p);
-            } else if p.extension().is_some_and(|x| x == "rlib") {
+            } else if p.extension().is_some_and(|x| x.eq_ignore_ascii_case("rlib")) {
                 rlibs.push(p);
             }
         }
