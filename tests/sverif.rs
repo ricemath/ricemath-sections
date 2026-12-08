@@ -4,14 +4,14 @@
 
 pub mod common;
 
-use common::{FIELDS, Row};
+use common::{Row, FIELDS};
 use ricemath_sections::{
-    Angle, Channel, Circle, CircularSector, CircularSegment, Composite, Ellipse, Error, Float,
-    HollowCircle, HollowEllipse, HollowRectangle, IShape, Moments, Rectangle, RegularPolygon,
-    Section, Semicircle, Shape, Tee, Trapezoid, Triangle, ZShape, polygon, polygon_plastic,
-    principal, rotate, shift, torsion_circle, torsion_ellipse, torsion_equilateral_triangle,
-    torsion_hollow_circle, torsion_rectangle, torsion_thin_wall_closed,
-    torsion_thin_wall_open_approx,
+    polygon, polygon_plastic, principal, rotate, shift, torsion_circle, torsion_ellipse,
+    torsion_equilateral_triangle, torsion_hollow_circle, torsion_rectangle,
+    torsion_thin_wall_closed, torsion_thin_wall_open_approx, Angle, Channel, Circle,
+    CircularSector, CircularSegment, Composite, Ellipse, Error, Float, HollowCircle, HollowEllipse,
+    HollowRectangle, IShape, Moments, Rectangle, RegularPolygon, Section, Semicircle, Shape, Tee,
+    Trapezoid, Triangle, ZShape,
 };
 
 fn idx(name: &str) -> usize {
@@ -343,7 +343,12 @@ fn float_cannot_be_implemented_outside_the_crate() {
         std::fs::write(&file, src).expect("write scratch source");
         let deps = rlibs.iter().filter_map(|p| p.parent());
         std::process::Command::new(&rustc)
-            .args(["--edition=2021", "--crate-type=lib", "--emit=metadata", "--out-dir"])
+            .args([
+                "--edition=2021",
+                "--crate-type=lib",
+                "--emit=metadata",
+                "--out-dir",
+            ])
             .arg(&dir)
             .args(deps.map(|d| format!("-Ldependency={}", d.display())))
             .arg(format!("--extern=ricemath_sections={}", rlib.display()))
@@ -352,16 +357,26 @@ fn float_cannot_be_implemented_outside_the_crate() {
             .expect("run rustc")
     };
     let use_float = "use ricemath_sections::Float;\n";
-    let control = build("control", &format!("{use_float}pub fn f<T: Float>(x: T) -> T {{ x + x }}"));
+    let control = build(
+        "control",
+        &format!("{use_float}pub fn f<T: Float>(x: T) -> T {{ x + x }}"),
+    );
     let err = String::from_utf8_lossy(&control.stderr);
     assert!(control.status.success(), "control crate fails: {err}");
     // u8: refused by the orphan rule (E0117) before the seal is seen; Local: refused by the seal.
-    for (name, ty, why) in [("impl_u8", "u8", "E0117"), ("impl_local", "Local", "Sealed")] {
+    for (name, ty, why) in [
+        ("impl_u8", "u8", "E0117"),
+        ("impl_local", "Local", "Sealed"),
+    ] {
         let derive = "#[derive(Clone, Copy, PartialEq, PartialOrd, Debug, Default)]";
-        let src = format!("{use_float}{derive}\npub struct Local(f64);\nimpl Float for {ty} {{}}\n");
+        let src =
+            format!("{use_float}{derive}\npub struct Local(f64);\nimpl Float for {ty} {{}}\n");
         let out = build(name, &src);
         let err = String::from_utf8_lossy(&out.stderr);
-        assert!(!out.status.success(), "{name}: impl Float for {ty} compiles");
+        assert!(
+            !out.status.success(),
+            "{name}: impl Float for {ty} compiles"
+        );
         assert!(err.contains(why), "{name}: want {why}: {err}");
     }
 }
@@ -370,12 +385,19 @@ fn float_cannot_be_implemented_outside_the_crate() {
 /// (build-dir layout).
 fn profile_rlibs() -> Vec<std::path::PathBuf> {
     let exe = std::env::current_exe().expect("test exe");
-    let deps = exe.ancestors().find(|a| a.ends_with("deps") || a.ends_with("build"));
+    let deps = exe
+        .ancestors()
+        .find(|a| a.ends_with("deps") || a.ends_with("build"));
     let profile = deps.and_then(std::path::Path::parent).expect("profile dir");
     let mut todo = vec![profile.to_path_buf()];
     let mut rlibs = Vec::new();
     while let Some(d) = todo.pop() {
-        for p in std::fs::read_dir(&d).into_iter().flatten().flatten().map(|e| e.path()) {
+        for p in std::fs::read_dir(&d)
+            .into_iter()
+            .flatten()
+            .flatten()
+            .map(|e| e.path())
+        {
             if p.is_dir() {
                 todo.push(p);
             } else if p.extension().is_some_and(|x| x == "rlib") {
@@ -441,11 +463,9 @@ fn regular_polygon_side_counts() {
             "{n}"
         );
     }
-    assert!(
-        RegularPolygon::new(3, 1.0_f64)
-            .and_then(|s| s.section())
-            .is_ok()
-    );
+    assert!(RegularPolygon::new(3, 1.0_f64)
+        .and_then(|s| s.section())
+        .is_ok());
 }
 
 /// D3.8, D3.16 style time limit: sides = `u32::MAX` must answer within 5 s (no hang).
