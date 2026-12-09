@@ -26,7 +26,7 @@ NPM_PIN = re.compile(r"npm@(\S+)")
 TAG_COND = "github.ref_type == 'tag'"
 
 
-def parse_jobs(lines):
+def parse_jobs(lines: list[str]) -> dict[str, dict]:
     """Return {job name: {'line', 'if', 'env', 'steps': [{'line', 'if', 'body'}]}}."""
     jobs = {}
     job = None
@@ -62,7 +62,7 @@ def parse_jobs(lines):
     return jobs
 
 
-def check(text):
+def check(text: str) -> list[tuple[int, str]]:
     """Return a list of (line number, message) faults for a workflow text."""
     lines = text.splitlines()
     faults = []
@@ -151,7 +151,7 @@ jobs:
 """
 
 
-def mutate(old, new):
+def mutate(old: str, new: str) -> str:
     assert old in GOOD, old
     return GOOD.replace(old, new, 1)
 
@@ -170,7 +170,7 @@ CASES = [
 ]
 
 
-def self_test():
+def self_test() -> None:
     good = check(GOOD)
     if good:
         raise SystemExit(f"self-test: good file has faults: {good}")
@@ -181,7 +181,7 @@ def self_test():
     print(f"check_npm_workflow self-test: {len(CASES)} failure cases and one good file pass")
 
 
-def main(argv):
+def main(argv: list[str]) -> int:
     if argv[1:] == ["--self-test"]:
         self_test()
         return 0
