@@ -58,9 +58,9 @@ def check_folder(folder: pathlib.Path) -> list[str]:
 def self_test() -> None:
     """Prove the check fails on the bad pin and on a short sha, and passes a correct file."""
     bad = f"      - uses: {BAD_PYPI_PIN} # v1.14.3\n"
-    assert fault_lines(bad) and fault_lines(bad)[0][0] == 1
+    assert fault_lines(bad)[0][0] == 1
     short = "      - uses: actions/checkout@1234abc\n"
-    assert fault_lines(short) and fault_lines(short)[0][0] == 1
+    assert fault_lines(short)[0][0] == 1
     good = (
         "      - uses: pypa/gh-action-pypi-publish@"
         "7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3\n"
