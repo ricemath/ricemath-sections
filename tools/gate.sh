@@ -383,6 +383,9 @@ step "WebAssembly: example of docs/wasm.md, output as in the document"
   test -s target/wasm/example.expected
   diff -u target/wasm/example.expected target/wasm/example.actual
 
+step "WebAssembly: npm README example, section order and links"
+  node --test wasm/tests/readme.mjs
+
 export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=
 
 what="Go: build, vet, standard library only (go/)"
