@@ -9,8 +9,8 @@ It uses `maturin build --release --locked` on each build machine.
 |---|---|---|---|
 | Linux | x86_64 | `ubuntu-24.04` | `cp311-abi3`, Linux platform tag for x86_64 |
 | Linux | aarch64 | `ubuntu-24.04-arm` | `cp311-abi3`, Linux platform tag for aarch64 |
-| macOS | x86_64 | `macos-13` | `cp311-abi3`, `macosx` tag for x86_64 |
-| macOS | arm64 | `macos-14` | `cp311-abi3`, `macosx` tag for arm64 |
+| macOS | x86_64 | `macos-15-intel` | `cp311-abi3`, `macosx` tag for x86_64 |
+| macOS | arm64 | `macos-15` | `cp311-abi3`, `macosx` tag for arm64 |
 | Windows | x64 | `windows-2022` | `cp311-abi3-win_amd64` |
 
 The `abi3` tag means that one wheel works with Python 3.11 and all later versions.

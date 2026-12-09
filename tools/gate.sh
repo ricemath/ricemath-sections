@@ -227,6 +227,38 @@ if size > LIMIT:
 print(f"crates.io package: {len(paths)} files, archive {size} bytes")
 PY
 
+step "python/pyproject.toml has the version of Cargo.toml (standard-library check, with its self-test)"
+python3 -I <<'PY'
+import tomllib
+from pathlib import Path
+
+
+def differs(cargo, pyproject):
+    crate = tomllib.loads(cargo)["package"]["version"]
+    python = tomllib.loads(pyproject)["project"]["version"]
+    if crate == python:
+        return None
+    return f"python/pyproject.toml version {python} differs from Cargo.toml version {crate}"
+
+
+# Self-test: equal versions pass, each difference fails.
+for version, bad in (("1.2.3", False), ("1.2.2", True), ("1.2.30", True)):
+    found = differs('[package]\nversion = "1.2.3"\n', f'[project]\nversion = "{version}"\n')
+    if (found is not None) != bad:
+        raise SystemExit(f"gate: ERROR: self-test of the version check failed for {version}")
+
+message = differs(
+    Path("Cargo.toml").read_text(encoding="utf-8"),
+    Path("python/pyproject.toml").read_text(encoding="utf-8"),
+)
+if message:
+    raise SystemExit(f"gate: ERROR: {message}")
+PY
+
+step "no retired macOS runner in a workflow file (standard-library check)"
+python3 -I tools/check_runners.py --self-test
+python3 -I tools/check_runners.py
+
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
 
@@ -384,8 +416,8 @@ done
 rm -rf target/wheels target/wheel-venv target/wheel-run
 mkdir -p target/wheels target/wheel-run
 (cd python && CARGO_TARGET_DIR="$OLDPWD/target/pyo3" maturin build --offline --locked --release -i python3 -o "$OLDPWD/target/wheels")
-set -- target/wheels/pyrmathsections-0.1.0-cp311-abi3-*.whl
-[ "$#" -eq 1 ] && [ -f "$1" ] || fail "expected exactly one pyrmathsections-0.1.0-cp311-abi3-*.whl in target/wheels"
+set -- target/wheels/pyrmathsections-0.1.1-cp311-abi3-*.whl
+[ "$#" -eq 1 ] && [ -f "$1" ] || fail "expected exactly one pyrmathsections-0.1.1-cp311-abi3-*.whl in target/wheels"
 WHEEL="$PWD/$1"
 python3 -I -m zipfile -l "$WHEEL" | grep -Eq '^pyrmathsections/_native_pyo3[^/ ]*\.(so|pyd) ' \
   || fail "wheel $1 has no pyrmathsections/_native_pyo3 extension module"
