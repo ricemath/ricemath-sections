@@ -2,7 +2,7 @@
 
 ## Status
 
-`Math::RiceMath::Sections` in `perl/` is version 0.1.0 and is not on CPAN.
+`Math::RiceMath::Sections` in `perl/` is version 0.1.1 and is not on CPAN.
 It computes geometry only: no units, material properties, shape database or design code checks.
 Use one length unit throughout. Areas have unit^2, section moduli unit^3, and second
 moments and torsion constants unit^4. Angles are in radians.
