@@ -30,7 +30,7 @@ try {
 `load(bytes)` still accepts module bytes or a compiled `WebAssembly.Module` that you built yourself.
 
 The full API, the error records and the f32 functions are described in
-[docs/wasm.md](https://github.com/ricemath/ricemath-sections-rust/blob/HEAD/docs/wasm.md).
+[docs/wasm.md](https://github.com/ricemath/ricemath-sections/blob/HEAD/docs/wasm.md).
 
 ## Licence
 
