@@ -237,6 +237,7 @@ The repository of this crate also contains a binding over the Rust crate for C. 
 ### WebAssembly and JavaScript
 
 The repository of this crate also contains a binding over the Rust crate for WebAssembly and JavaScript. Status: partial. See [docs/wasm.md](docs/wasm.md).
+Install it from npm with `npm install @ricemath/sections`. See [docs/wasm.md](docs/wasm.md).
 
 ### Go
 

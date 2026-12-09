@@ -11,6 +11,15 @@
 | 3 | Gate step: build, types check, fixture replay under Node with equal bits | done |
 | 4 | Document, Node example, README | done |
 
+## Install from npm
+
+```sh
+npm install @ricemath/sections
+```
+
+Use Node 22 or later. The npm page is <https://www.npmjs.com/package/@ricemath/sections>.
+The repository is <https://github.com/ricemath/ricemath-sections>.
+
 ## Build
 
 Owner step, the gate does not install it:
@@ -246,7 +255,7 @@ console.log(m.f64.rectangle(4, 6).area);
 - `zpx` and `zpy` are `null` where the crate has no closed form.
 - A Rust panic is a `WebAssembly.RuntimeError`.
 - The functions give geometry only, not a design.
-- `@ricemath/sections` in `wasm/js/package.json` is private and not published.
+- `@ricemath/sections` is the public npm package of `wasm/js/package.json`.
 - A browser example page is not made yet.
 
 ## Example
