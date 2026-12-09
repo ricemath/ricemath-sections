@@ -24,11 +24,24 @@ FULL_SHA = re.compile(r"[0-9a-f]{40}")
 TAG_TRIGGER = re.compile(r"^\s+tags:\s*(.*)$")
 NPM_PIN = re.compile(r"npm@(\S+)")
 TAG_COND = "github.ref_type == 'tag'"
+NO_DRY_RUN = "npm publish without --dry-run can run on workflow_dispatch"
+
+
+def record_key(job: dict, step: dict | None, line: str) -> None:
+    """Store a job-level if or environment key, or a step-level if key, from one line."""
+    if line.startswith("    if:"):
+        job["if"] = line.split("if:", 1)[1].strip()
+    elif line.startswith("    environment:"):
+        job["env"] = line.split("environment:", 1)[1].strip()
+    elif step is not None:
+        step["body"].append(line)
+        if line.startswith("        if:"):
+            step["if"] = line.split("if:", 1)[1].strip()
 
 
 def parse_jobs(lines: list[str]) -> dict[str, dict]:
     """Return {job name: {'line', 'if', 'env', 'steps': [{'line', 'if', 'body'}]}}."""
-    jobs = {}
+    jobs: dict[str, dict] = {}
     job = None
     step = None
     in_jobs = False
@@ -51,19 +64,12 @@ def parse_jobs(lines: list[str]) -> dict[str, dict]:
             step = {"line": number, "if": "", "body": [line]}
             job["steps"].append(step)
             continue
-        if line.startswith("    if:"):
-            job["if"] = line.split("if:", 1)[1].strip()
-        elif line.startswith("    environment:"):
-            job["env"] = line.split("environment:", 1)[1].strip()
-        elif step is not None:
-            step["body"].append(line)
-            if line.startswith("        if:"):
-                step["if"] = line.split("if:", 1)[1].strip()
+        record_key(job, step, line)
     return jobs
 
 
 def trigger_faults(lines: list[str]) -> list[tuple[int, str]]:
-    """The tag pattern must be npm-v*; a manual run must exist."""
+    """Report a tag pattern other than npm-v*, or a missing manual run."""
     faults = []
     for number, line in enumerate(lines, 1):
         found = TAG_TRIGGER.match(line)
@@ -75,7 +81,7 @@ def trigger_faults(lines: list[str]) -> list[tuple[int, str]]:
 
 
 def publish_faults(jobs: dict[str, dict]) -> list[tuple[int, str]]:
-    """Every npm publish without --dry-run needs a tag npm-v* condition and environment npm."""
+    """Report each npm publish without --dry-run that lacks a tag or environment guard."""
     faults = []
     for name, job in jobs.items():
         for step in job["steps"]:
@@ -85,14 +91,14 @@ def publish_faults(jobs: dict[str, dict]) -> list[tuple[int, str]]:
                 number = step["line"] + offset
                 condition = job["if"] + " " + step["if"]
                 if TAG_COND not in condition or "npm-v" not in condition:
-                    faults.append((number, "npm publish without --dry-run can run on workflow_dispatch"))
+                    faults.append((number, NO_DRY_RUN))
                 if job["env"] != "npm":
                     faults.append((number, f"job {name} publishes but has no environment: npm"))
     return faults
 
 
 def tag_check_faults(lines: list[str]) -> list[tuple[int, str]]:
-    """The tag/version check reads the tag, the npm- prefix and the package.json version."""
+    """Report a missing tag and version check."""
     for needle in ("GITHUB_REF_NAME", "npm-v", "package.json"):
         if not any(needle in line for line in lines):
             return [(1, "tag/version check is missing")]
@@ -100,14 +106,14 @@ def tag_check_faults(lines: list[str]) -> list[tuple[int, str]]:
 
 
 def npm_version_ok(version_text: str) -> bool:
-    """True for an exact npm 11.x version, 11.5.1 or later."""
+    """Return True for an exact npm 11.x version, 11.5.1 or later."""
     version = version_text.split(".")
     return (len(version) == 3 and version[0] == "11" and version[1].isdigit()
             and version[2].isdigit() and (int(version[1]), int(version[2])) >= (5, 1))
 
 
 def pin_faults(lines: list[str]) -> list[tuple[int, str]]:
-    """Every action needs a 40-character sha; npm needs a fixed 11.x version."""
+    """Report an action without a 40-character sha, or a bad fixed npm version."""
     faults = []
     for number, line in enumerate(lines, 1):
         found = USES.search(line)
@@ -168,36 +174,45 @@ jobs:
 
 
 def mutate(old: str, new: str) -> str:
+    """Return GOOD with one replacement, which must exist in GOOD."""
     assert old in GOOD, old
     return GOOD.replace(old, new, 1)
 
 
 CASES = [
-    ("publish without dry-run on dispatch", mutate("    if: github.ref_type == 'tag' && startsWith(github.ref_name, 'npm-v')",
-                                                   "    if: true"), "can run on workflow_dispatch"),
-    ("publish job without environment", mutate("    environment: npm\n", ""), "no environment: npm"),
-    ("wrong tag pattern", mutate("tags: ['npm-v*']", "tags: ['v*']"), "tag pattern is not npm-v*"),
+    ("publish without dry-run on dispatch",
+     mutate("    if: github.ref_type == 'tag' && startsWith(github.ref_name, 'npm-v')",
+            "    if: true"), "can run on workflow_dispatch"),
+    ("publish job without environment", mutate("    environment: npm\n", ""),
+     "no environment: npm"),
+    ("wrong tag pattern", mutate("tags: ['npm-v*']", "tags: ['v*']"),
+     "tag pattern is not npm-v*"),
     ("tag check missing", mutate('"$GITHUB_REF_NAME" != "$expected"', '"x" != "$expected"'),
      "tag/version check is missing"),
     ("unpinned action", mutate("actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
                                "actions/checkout@v4"), "not pinned by a 40-character sha"),
-    ("bare npm@11", mutate("npm install -g npm@11.5.1\n      - name: Dry", "npm install -g npm@11\n      - name: Dry"),
+    ("bare npm@11", mutate("npm install -g npm@11.5.1\n      - name: Dry",
+                           "npm install -g npm@11\n      - name: Dry"),
      "npm must be a fixed 11.x version"),
 ]
 
 
 def self_test() -> None:
+    """Check the good file, then check that each failure case is reported."""
     good = check(GOOD)
     if good:
-        raise SystemExit(f"self-test: good file has faults: {good}")
+        msg = f"self-test: good file has faults: {good}"
+        raise SystemExit(msg)
     for label, text, expected in CASES:
         found = check(text)
         if not any(expected in message for _, message in found):
-            raise SystemExit(f"self-test: case '{label}' did not report {expected!r}: {found}")
+            msg = f"self-test: case '{label}' did not report {expected!r}: {found}"
+            raise SystemExit(msg)
     print(f"check_npm_workflow self-test: {len(CASES)} failure cases and one good file pass")
 
 
 def main(argv: list[str]) -> int:
+    """Run the self-test, or check the given workflow file (default: npm.yml)."""
     if argv[1:] == ["--self-test"]:
         self_test()
         return 0
