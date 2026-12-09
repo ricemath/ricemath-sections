@@ -62,21 +62,21 @@ def parse_jobs(lines: list[str]) -> dict[str, dict]:
     return jobs
 
 
-def check(text: str) -> list[tuple[int, str]]:
-    """Return a list of (line number, message) faults for a workflow text."""
-    lines = text.splitlines()
+def trigger_faults(lines: list[str]) -> list[tuple[int, str]]:
+    """The tag pattern must be npm-v*; a manual run must exist."""
     faults = []
-
-    # Triggers: the tag pattern must be npm-v*; manual run must exist.
     for number, line in enumerate(lines, 1):
         found = TAG_TRIGGER.match(line)
         if found and found.group(1).strip() != "['npm-v*']":
             faults.append((number, "tag pattern is not npm-v*"))
     if not any(re.match(r"^  workflow_dispatch:\s*$", line) for line in lines):
         faults.append((1, "workflow_dispatch trigger is missing"))
+    return faults
 
-    jobs = parse_jobs(lines)
 
+def publish_faults(jobs: dict[str, dict]) -> list[tuple[int, str]]:
+    """Every npm publish without --dry-run needs a tag npm-v* condition and environment npm."""
+    faults = []
     for name, job in jobs.items():
         for step in job["steps"]:
             for offset, line in enumerate(step["body"]):
@@ -88,26 +88,42 @@ def check(text: str) -> list[tuple[int, str]]:
                     faults.append((number, "npm publish without --dry-run can run on workflow_dispatch"))
                 if job["env"] != "npm":
                     faults.append((number, f"job {name} publishes but has no environment: npm"))
+    return faults
 
-    # Tag and version check: the step must read the tag and the package version.
-    # The check reads the tag (GITHUB_REF_NAME), the npm- prefix and the package.json version.
+
+def tag_check_faults(lines: list[str]) -> list[tuple[int, str]]:
+    """The tag/version check reads the tag, the npm- prefix and the package.json version."""
     for needle in ("GITHUB_REF_NAME", "npm-v", "package.json"):
         if not any(needle in line for line in lines):
-            faults.append((1, "tag/version check is missing"))
-            break
+            return [(1, "tag/version check is missing")]
+    return []
 
+
+def npm_version_ok(version_text: str) -> bool:
+    """True for an exact npm 11.x version, 11.5.1 or later."""
+    version = version_text.split(".")
+    return (len(version) == 3 and version[0] == "11" and version[1].isdigit()
+            and version[2].isdigit() and (int(version[1]), int(version[2])) >= (5, 1))
+
+
+def pin_faults(lines: list[str]) -> list[tuple[int, str]]:
+    """Every action needs a 40-character sha; npm needs a fixed 11.x version."""
+    faults = []
     for number, line in enumerate(lines, 1):
         found = USES.search(line)
         if found and not FULL_SHA.fullmatch(found.group(1).split()[0]):
             faults.append((number, "action is not pinned by a 40-character sha"))
         npm = NPM_PIN.search(line)
-        if npm and "npm install" in line:
-            version = npm.group(1).split(".")
-            ok = (len(version) == 3 and version[0] == "11" and version[1].isdigit()
-                  and version[2].isdigit() and (int(version[1]), int(version[2])) >= (5, 1))
-            if not ok:
-                faults.append((number, "npm must be a fixed 11.x version, 11.5.1 or later"))
+        if npm and "npm install" in line and not npm_version_ok(npm.group(1)):
+            faults.append((number, "npm must be a fixed 11.x version, 11.5.1 or later"))
     return faults
+
+
+def check(text: str) -> list[tuple[int, str]]:
+    """Return a list of (line number, message) faults for a workflow text."""
+    lines = text.splitlines()
+    return (trigger_faults(lines) + publish_faults(parse_jobs(lines))
+            + tag_check_faults(lines) + pin_faults(lines))
 
 
 GOOD = """name: npm
