@@ -1,4 +1,6 @@
-"""Gate check of the GitHub Action pins (standard library only): python3 -I tools/check_action_pins.py.
+"""Gate check of the GitHub Action pins (standard library only).
+
+Run as: python3 -I tools/check_action_pins.py.
 
 A `uses: owner/repo@<ref>` line in a workflow must pin a full 40-character lowercase hex commit.
 A short sha is rejected. The pin of pypa/gh-action-pypi-publish at aef6c9b6... does not exist in
@@ -24,14 +26,17 @@ def fault_lines(text: str) -> list[tuple[int, str]]:
     faults = []
     for number, line in enumerate(text.splitlines(), 1):
         if BAD_PYPI_PIN in line:
-            faults.append((number, "pins pypa/gh-action-pypi-publish to a commit that does not exist"))
+            reason = "pins pypa/gh-action-pypi-publish to a commit that does not exist"
+            faults.append((number, reason))
             continue
         match = USES.search(line)
         if match:
             ref = match.group(2).split()[0]
-            # A hex-looking ref is a sha: it must be 40 lowercase hex characters. Tags such as v4 pass.
+            # A hex-looking ref is a sha: it must be 40 lowercase hex characters.
+            # Tags such as v4 pass.
             if HEX_REF.fullmatch(ref) and not FULL_SHA.fullmatch(ref):
-                faults.append((number, f"action ref {ref!r} is not a 40-character lowercase sha"))
+                reason = f"action ref {ref!r} is not a 40-character lowercase sha"
+                faults.append((number, reason))
     return faults
 
 
@@ -51,13 +56,14 @@ def check_folder(folder: pathlib.Path) -> list[str]:
 
 
 def self_test() -> None:
-    """Prove that the check fails on the bad pin and on a short sha, and passes on a correct file."""
+    """Prove the check fails on the bad pin and on a short sha, and passes a correct file."""
     bad = f"      - uses: {BAD_PYPI_PIN} # v1.14.3\n"
     assert fault_lines(bad) and fault_lines(bad)[0][0] == 1
     short = "      - uses: actions/checkout@1234abc\n"
     assert fault_lines(short) and fault_lines(short)[0][0] == 1
     good = (
-        "      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3\n"
+        "      - uses: pypa/gh-action-pypi-publish@"
+        "7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3\n"
         "      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4\n"
         "      - run: echo uses: x@y\n"
     )
