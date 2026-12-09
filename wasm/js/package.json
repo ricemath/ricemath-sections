@@ -5,9 +5,20 @@
   "license": "MIT OR Apache-2.0",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/ricemath/ricemath-sections-rust.git",
+    "url": "git+https://github.com/ricemath/ricemath-sections.git",
     "directory": "wasm/js"
   },
+  "homepage": "https://github.com/ricemath/ricemath-sections/blob/HEAD/docs/wasm.md",
+  "bugs": { "url": "https://github.com/ricemath/ricemath-sections/issues" },
+  "keywords": [
+    "section-properties",
+    "moment-of-inertia",
+    "section-modulus",
+    "torsion-constant",
+    "no-std",
+    "webassembly",
+    "wasm"
+  ],
   "type": "module",
   "main": "./sections.js",
   "types": "./sections.d.ts",
