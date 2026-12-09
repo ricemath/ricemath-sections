@@ -1,6 +1,7 @@
 """Gate check of the npm publish workflow (standard library only).
 
-Run as: python3 -I tools/check_npm_workflow.py [file]   or   python3 -I tools/check_npm_workflow.py --self-test
+Run as: python3 -I tools/check_npm_workflow.py [file]
+    or: python3 -I tools/check_npm_workflow.py --self-test
 
 The workflow file must:
   - run on a push of tags npm-v* and on workflow_dispatch;
