@@ -31,7 +31,7 @@ r = ricemath.sections.rectangle(3, 2);
 ```
 
 `build_pkg(out_dir, mex_file)` stages the wrappers, gateway, generated INDEX, DESCRIPTION
-and both licences under `out_dir`, then writes `ricemath-sections-0.1.0.tar.gz` there.
+and both licences under `out_dir`, then writes `ricemath-sections-0.1.1.tar.gz` there.
 It never writes into the source tree; choose an output directory outside the checkout.
 The archive contains the compiled MEX file and is specific to its Octave ABI and platform.
 After installation, only the installed package is needed; use `pkg unload ricemath-sections`
@@ -190,7 +190,7 @@ rectangle area 6 ixx 2
 circle area 3.14159265359 ixx 0.785398163397
 torsion_circle 1.57079632679
 principal i1 4.41421356237 i2 1.58578643763 theta -0.392699081699
-version 0.1.0
+version 0.1.1
 error empty 1 kind invalid_input code 257 field width
 message invalid input width: must be finite and greater than 0
 ```
