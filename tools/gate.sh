@@ -263,6 +263,10 @@ step "no bad GitHub Action pin in a workflow file (standard-library check)"
 python3 -I tools/check_action_pins.py --self-test
 python3 -I tools/check_action_pins.py
 
+step "workflow jobs that run pip install set up Python first (standard-library check)"
+python3 -I tools/check_setup_python.py --self-test
+python3 -I tools/check_setup_python.py
+
 step "npm workflow: publish only on tag npm-v*, manual run is a dry run (standard-library check)"
 python3 -I tools/check_npm_workflow.py --self-test
 python3 -I tools/check_npm_workflow.py .github/workflows/npm.yml
