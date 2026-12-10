@@ -26,6 +26,11 @@ jobs:
           - { os: windows-2022, target: x64 }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # Sets up its own Python: on macOS, python3 is the system package manager's Python, which
+      # refuses pip install (externally-managed-environment).
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
       # maturin from PyPI with the version range of python/pyproject.toml (maturin-action is not
       # used: the gate requires actions pinned by full commit hash, and no verified hash is recorded).
       - name: Build the abi3 wheel (pyo3 module and ctypes layer)
