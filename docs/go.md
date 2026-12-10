@@ -16,12 +16,13 @@
 
 ## Use
 
-Module `ricemath.com/sections`, package `sections`, requires Go 1.24 or newer and uses the standard library only. The module is not published. Use a clone with these lines in your application's `go.mod`, adjusting the local path:
+Module `ricemath.com/sections`, package `sections`, requires Go 1.24 or newer and uses the standard library only. Install it from the module proxy:
 
-```gomod
-require ricemath.com/sections v0.0.0
-replace ricemath.com/sections => ../ricemath-sections-rust/go
+```sh
+go get ricemath.com/sections@latest
 ```
+
+See [go/README.md](../go/README.md) for more.
 
 Import as `sections "ricemath.com/sections"`. Geometry only, unit-neutral: use one length unit L; area is L², moduli L³, second moments and torsion constants L⁴. Angles are radians. No shape database, material data or design code checks. Results are not a design; the caller is responsible for their use.
 
