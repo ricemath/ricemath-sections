@@ -10,3 +10,4 @@
 - 2026-12-10T04:12:59Z launcher: no commit for 60 s; 453 s elapsed. Files changed so far: .github/workflows/npm.yml, docs/worker-notes/demand-c47ab27ac2e34074bfde8576cc70b1e6.md.
 - 2026-12-10T04:13:59Z launcher: no commit for 60 s; 514 s elapsed. Files changed so far: .github/workflows/npm.yml, docs/worker-notes/demand-c47ab27ac2e34074bfde8576cc70b1e6.md.
 - 2026-12-10T04:15:00Z launcher: no commit for 60 s; 574 s elapsed. Files changed so far: .github/workflows/npm.yml, docs/worker-notes/demand-c47ab27ac2e34074bfde8576cc70b1e6.md.
+- Gate ran to GATE GREEN (exit 0). Workflow change committed. Stopping.
