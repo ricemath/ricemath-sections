@@ -158,7 +158,7 @@ func TestDocsReadmeExample(t *testing.T) {
 	if !ok || !ended {
 		t.Fatal("README.md: no text block")
 	}
-	_, outMarked, _ := strings.Cut(source, "\t// Output:\n")
+	_, outMarked, _ := strings.Cut(marked, "\t// Output:\n")
 	var want strings.Builder
 	for _, l := range strings.Split(outMarked, "\n") {
 		rest, found := strings.CutPrefix(l, "\t// ")
@@ -185,7 +185,7 @@ func TestDocsReadmeExample(t *testing.T) {
 
 func TestDocsLinks(t *testing.T) {
 	for _, name := range []string{"README.md", "INSTALL.md", "CONTRIBUTING.md"} {
-		for rest := readDocFile(t, name); ; {
+		for rest := stripFences(readDocFile(t, name)); ; {
 			_, after, ok := strings.Cut(rest, "](")
 			if !ok {
 				break
@@ -230,4 +230,14 @@ func TestDocsNoReplaceLine(t *testing.T) {
 			t.Errorf("%s: names a replace line or the old module path", e.Name())
 		}
 	}
+}
+
+// stripFences removes the fenced code blocks, which hold no links.
+func stripFences(text string) string {
+	parts := strings.Split(text, "```")
+	var b strings.Builder
+	for i := 0; i < len(parts); i += 2 {
+		b.WriteString(parts[i])
+	}
+	return b.String()
 }
