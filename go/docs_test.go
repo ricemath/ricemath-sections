@@ -30,7 +30,7 @@ func parseGoDoc(t *testing.T, path, source string) (*token.FileSet, *ast.File) {
 }
 
 func TestDocsGoHoldsTheExample(t *testing.T) {
-	guide := readDocFile(t, "../docs/go.md")
+	guide := string(repoFile(t, "docs/go.md"))
 	source := readDocFile(t, "example_test.go")
 	fs, file := parseGoDoc(t, "example_test.go", source)
 	var want strings.Builder
@@ -81,7 +81,7 @@ func TestDocsGoHoldsTheExample(t *testing.T) {
 }
 
 func TestDocsGoNamesEveryItem(t *testing.T) {
-	guide := readDocFile(t, "../docs/go.md")
+	guide := string(repoFile(t, "docs/go.md"))
 	_, file := parseGoDoc(t, "torsion_test.go", readDocFile(t, "torsion_test.go"))
 	count := 0
 	for _, decl := range file.Decls {

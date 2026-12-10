@@ -11,10 +11,7 @@ import (
 )
 
 func TestVersion(t *testing.T) {
-	b, err := os.ReadFile("../Cargo.toml")
-	if err != nil {
-		t.Fatal(err)
-	}
+	b := repoFile(t, "Cargo.toml")
 	if !strings.Contains(string(b), "\nversion = \""+Version+"\"\n") {
 		t.Errorf("Cargo.toml has no version line for %q", Version)
 	}
