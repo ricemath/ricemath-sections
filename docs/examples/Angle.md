@@ -269,7 +269,7 @@ package main
 import (
 	"fmt"
 
-	sections "github.com/ricemath/ricemath-sections-rust/go"
+	sections "ricemath.com/sections"
 )
 
 func main() {
@@ -304,7 +304,7 @@ import (
 	"errors"
 	"fmt"
 
-	sections "github.com/ricemath/ricemath-sections-rust/go"
+	sections "ricemath.com/sections"
 )
 
 func main() {
@@ -330,7 +330,7 @@ package main
 import (
 	"fmt"
 
-	sections "github.com/ricemath/ricemath-sections-rust/go"
+	sections "ricemath.com/sections"
 )
 
 func main() {
