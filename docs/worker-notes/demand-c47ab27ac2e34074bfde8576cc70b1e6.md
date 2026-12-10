@@ -2,3 +2,4 @@
 - Plan: add top-level env RUSTUP_TOOLCHAIN: 1.100.1 to .github/workflows/npm.yml before permissions; keep rustup lines.
 - Done: env block added.
 - 2026-12-10T04:06:55Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: .github/workflows/npm.yml, docs/worker-notes/demand-c47ab27ac2e34074bfde8576cc70b1e6.md.
+- 2026-12-10T04:07:56Z launcher: no commit for 60 s; 150 s elapsed. Files changed so far: .github/workflows/npm.yml, docs/worker-notes/demand-c47ab27ac2e34074bfde8576cc70b1e6.md.
