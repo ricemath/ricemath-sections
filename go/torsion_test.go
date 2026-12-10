@@ -2,7 +2,6 @@ package sections
 
 import (
 	"math"
-	"os"
 	"regexp"
 	"strings"
 	"testing"
