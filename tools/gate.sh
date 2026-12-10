@@ -259,6 +259,14 @@ step "no retired macOS runner in a workflow file (standard-library check)"
 python3 -I tools/check_runners.py --self-test
 python3 -I tools/check_runners.py
 
+step "no bad GitHub Action pin in a workflow file (standard-library check)"
+python3 -I tools/check_action_pins.py --self-test
+python3 -I tools/check_action_pins.py
+
+step "npm workflow: publish only on tag npm-v*, manual run is a dry run (standard-library check)"
+python3 -I tools/check_npm_workflow.py --self-test
+python3 -I tools/check_npm_workflow.py .github/workflows/npm.yml
+
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
 
@@ -374,6 +382,9 @@ step "WebAssembly: example of docs/wasm.md, output as in the document"
     f { print }' docs/wasm.md > target/wasm/example.expected
   test -s target/wasm/example.expected
   diff -u target/wasm/example.expected target/wasm/example.actual
+
+step "WebAssembly: npm README example, section order and links"
+  node --test wasm/tests/readme.mjs
 
 export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=
 

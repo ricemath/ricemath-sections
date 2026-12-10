@@ -46,6 +46,27 @@ test('tarball lists the .wasm file and nothing outside "files"', () => {
   assert.deepEqual(packed.files.map((f) => f.path).sort(), expectedFiles);
 });
 
+test('package.json repository, homepage, bugs and version match the root Cargo.toml', () => {
+  const pkg = JSON.parse(readFileSync(join(pkgDir, 'package.json'), 'utf8'));
+  const cargo = readFileSync(join(root, 'Cargo.toml'), 'utf8');
+  const repo = cargo.match(/^repository\s*=\s*"([^"]+)"/m);
+  assert.ok(repo, 'Cargo.toml has no repository field');
+  const crateVersion = cargo.match(/^version\s*=\s*"([^"]+)"/m);
+  assert.equal(pkg.repository?.url, `git+${repo[1]}.git`, 'field "repository.url" must be "git+" + Cargo.toml repository + ".git"');
+  assert.equal(pkg.repository?.directory, 'wasm/js', 'field "repository.directory" must be "wasm/js"');
+  assert.ok(pkg.homepage?.startsWith(repo[1]), 'field "homepage" must start with the Cargo.toml repository');
+  assert.ok(pkg.bugs?.url?.startsWith(repo[1]), 'field "bugs.url" must start with the Cargo.toml repository');
+  assert.equal(pkg.version, crateVersion[1], 'field "version" must equal the Cargo.toml version');
+});
+
+test('no file of the packed tarball names ricemath-sections-rust', () => {
+  const offenders = packed.files.map((f) => f.path).filter((p) => {
+    const text = readFileSync(join(pkgDir, p), 'utf8').includes('ricemath-sections-rust');
+    return text;
+  });
+  assert.deepEqual(offenders, [], 'no tarball file may contain the text "ricemath-sections-rust"');
+});
+
 test('installed package: load() with no argument and load(bytes) give the recorded result bits', () => {
   const app = join(tmp, 'app');
   mkdirSync(app);
