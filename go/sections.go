@@ -1,5 +1,3 @@
-// Package sections gives the geometry of plane cross sections. It is unit-neutral and is a
-// port of the Rust crate of this repository.
 package sections
 
 import "math"
