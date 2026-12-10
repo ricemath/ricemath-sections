@@ -33,11 +33,10 @@ import (
 )
 
 func main() {
-	s, _ := mustRect().Section()
+	r, _ := sections.NewRectangle(4.0, 6.0)
+	s, _ := r.Section()
 	fmt.Println(s.Area)
 }
-
-func mustRect() sections.Rectangle[float64] { r, _ := sections.NewRectangle(4.0, 6.0); return r }
 ```
 
 The program prints `24`.
