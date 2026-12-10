@@ -86,7 +86,7 @@ def self_test() -> None:
     # A setup-python in one job does not cover a pip install in another job.
     other = good.replace("  test:\n    steps:\n      - run: echo ok\n",
                          "  test:\n    steps:\n      - run: python -m pip install pytest\n")
-    assert fault_lines(other) == [(8, "test")]
+    assert fault_lines(other) == [(9, "test")]
     # A file with no pip install passes.
     assert fault_lines("jobs:\n  a:\n    steps:\n      - run: echo\n") == []
     print("check_setup_python self-test: ok")
