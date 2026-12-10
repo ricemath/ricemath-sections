@@ -1,4 +1,4 @@
-//go:build cgo
+//go:build cgo && ricemath_capi
 
 package sectionscgo
 
@@ -11,7 +11,7 @@ import (
 	"fmt"
 	"math"
 
-	sections "github.com/ricemath/ricemath-sections-rust/go"
+	sections "ricemath.com/sections"
 )
 
 func section[T sections.Float](v [24]T) sections.Section[T] {

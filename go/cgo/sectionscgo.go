@@ -1,4 +1,4 @@
-//go:build cgo
+//go:build cgo && ricemath_capi
 
 package sectionscgo
 
@@ -68,7 +68,7 @@ import "C"
 import (
 	"unsafe"
 
-	s "github.com/ricemath/ricemath-sections-rust/go"
+	s "ricemath.com/sections"
 )
 
 type (

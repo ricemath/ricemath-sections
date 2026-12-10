@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ricemath/ricemath-sections-rust/go/internal/fixture"
+	"ricemath.com/sections/internal/fixture"
 )
 
 func TestVersion(t *testing.T) {
@@ -105,7 +105,7 @@ func TestErrors(t *testing.T) {
 
 func TestFixtureReader(t *testing.T) {
 	for name, rows := range map[string]int{"sections": 544, "torsion": 110, "plastic": 15} {
-		tab, err := fixture.Read("../tests/fixtures/" + name + ".tsv")
+		tab, err := fixture.Read("testdata/fixtures/" + name + ".tsv")
 		if err != nil {
 			t.Fatal(err)
 		}
