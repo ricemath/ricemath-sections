@@ -4,7 +4,7 @@ import (
 	"errors"
 	"fmt"
 
-	sections "github.com/ricemath/ricemath-sections-rust/go"
+	sections "ricemath.com/sections"
 )
 
 func ExampleNewHollowCircle() {

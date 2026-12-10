@@ -1,3 +1,3 @@
-module github.com/ricemath/ricemath-sections-rust/go
+module ricemath.com/sections
 
 go 1.24
