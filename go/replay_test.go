@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ricemath/ricemath-sections-rust/go/internal/fixture"
+	"ricemath.com/sections/internal/fixture"
 )
 
 var (
@@ -49,7 +49,7 @@ func fileOf[T Float](base string) string {
 
 // rowsOf gives the rows of item in the fixture file.
 func rowsOf(t testing.TB, file string, columns []string, item string) (rows []row) {
-	tab, err := fixture.Read("../tests/fixtures/" + file)
+	tab, err := fixture.Read("testdata/fixtures/" + file)
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -1,4 +1,4 @@
-//go:build cgo
+//go:build cgo && ricemath_capi
 
 package sectionscgo
 
@@ -10,8 +10,8 @@ import (
 	"strings"
 	"testing"
 
-	sections "github.com/ricemath/ricemath-sections-rust/go"
-	"github.com/ricemath/ricemath-sections-rust/go/internal/fixture"
+	sections "ricemath.com/sections"
+	"ricemath.com/sections/internal/fixture"
 )
 
 func shape[T sections.Float, S sections.Shape[T]](s S, err error) (sections.Section[T], error) {
@@ -153,7 +153,7 @@ func TestAgreement(t *testing.T) {
 func agreement[T sections.Float](t *testing.T, suffix string, eps float64, precision int) {
 	calls := functions[T]()
 	for _, base := range []string{"sections", "torsion", "plastic"} {
-		tab, e := fixture.Read("../../tests/fixtures/" + base + suffix + ".tsv")
+		tab, e := fixture.Read("../testdata/fixtures/" + base + suffix + ".tsv")
 		if e != nil {
 			t.Fatal(e)
 		}

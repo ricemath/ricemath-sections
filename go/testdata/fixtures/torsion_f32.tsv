@@ -1,0 +1,124 @@
+# generator: tools/oracle/gen_fixtures.py 1.0; python 3.14.4; mpmath 1.3.0; numpy 2.3.5; date 2026-12-03; precision 60 digits
+# file: f32 St. Venant torsion constants; 110 rows
+# one row per case; params: the inputs in the order of the signature, comma-separated, as the nearest value of the file type (f32 file: rounded to binary32); mask: one letter per param (L length, Q area, A angle, N count, W weight) for the scale check of route P
+# error: '-' (the call gives a value) or the error the call must return: InvalidInput:<name>, TooFewVertices, ZeroArea, OutOfRange; the value columns of an error row are '-'
+# OutOfRange rule: the call returns Error::OutOfRange when a field of the exact result is not finite in the type, or when a positive field (all but cx, cy, ixy, theta, i2, r2) is below the smallest normal value of the type; every row is at least a factor 100 from those limits
+# values: route O (mpmath, 60 digits) rounded to the nearest binary64 value; zpx, zpy '-' = None (no closed form in this crate); theta '*' = the exact i1 equals i2 (any angle in range passes)
+# checks (y computed, o fixture, eps = 2^-52 or 2^-23): area ixx iyy polar i1 rx ry r1 c_* zx_* zy_* zpx zpy: |y - o| <= k eps |o|; cx: k eps (|o| + c_left + c_right); cy: k eps (|o| + c_bottom + c_top); ixy: k eps polar; i2: k eps i1; r2: |y^2 - o^2| <= k eps r1^2; theta: the difference reduced to (-pi/2, pi/2] is at most k eps (1 + (i1 + i2) / (i1 - i2))
+# k (per row and file): the smallest power of two >= 4 * (largest error of the float evaluation of the formulas of formulas.py in this type, numpy, in the units of the checks), at least 32; plastic file: at least 64 and >= 8 * vertices; circular sector and segment: the largest error of the row and of 16 half angles next to it; plastic file: the largest error of at most 8 start vertices and both vertex orders; k eps is at most 2^-4 on every row
+# a row may not change a fixture; the stable forms reach each tolerance; the naive forms (a difference of powers for a hollow shape, 2a - sin 2a as written for a sector, the closed forms of a segment at a small half angle, polygon sums about the origin of the frame) do not (the generator checks this, see the last header line)
+# route S (mpmath, an independent calculation, see the generator doc) agrees with route O to 1e-40 on every value row of the f64 files and of both plastic files (the other f32 rows use the same formulas at other inputs); the generator fails otherwise
+# route S rows checked: 11; route X (numpy float64 polygon sums, coarse check 1e-09): 0 rows, largest relative difference 0.000e+00; cases left out (within a factor 100 of a range limit of the type): 0
+# naive forms, largest error in units of the row tolerance (above 1 = refused): hollow_circle 1e+30, hollow_rectangle 3.48e+03, circular_sector 34.1, circular_segment 8.89e+11, polygon 1e+30, torsion_hollow_circle 3.48e+03
+# torsion check: |y - j| <= k eps j
+item	case	params	mask	error	j	k
+torsion_circle	torsion_circle-01	1.0	L	-	0.09817477042468103	32
+torsion_circle	torsion_circle-02	0.10000000149011612	L	-	9.817477627635348e-06	32
+torsion_circle	torsion_circle-03	3.0	L	-	7.952156404399164	32
+torsion_circle	torsion_circle-04	0.0010000000474974513	L	-	9.817478907688788e-14	32
+torsion_circle	torsion_circle-05	9.999999974752427e-07	L	-	9.817476943321117e-26	32
+torsion_circle	torsion_circle-06	9.999999960041972e-13	L	OutOfRange	-	-
+torsion_circle	torsion_circle-07	1.0000000036274937e-15	L	OutOfRange	-	-
+torsion_circle	torsion_circle-08	1000.0	L	-	98174770424.68105	32
+torsion_circle	torsion_circle-09	1000000.0	L	-	9.817477042468104e+22	32
+torsion_circle	torsion_circle-10	999999995904.0	L	OutOfRange	-	-
+torsion_circle	torsion_circle-11	999999986991104.0	L	OutOfRange	-	-
+torsion_circle	torsion_circle-12	0.0	L	InvalidInput:diameter	-	-
+torsion_circle	torsion_circle-13	-1.0	L	InvalidInput:diameter	-	-
+torsion_circle	torsion_circle-14	nan	L	InvalidInput:diameter	-	-
+torsion_circle	torsion_circle-15	inf	L	InvalidInput:diameter	-	-
+torsion_hollow_circle	torsion_hollow_circle-01	1.0,0.10000000149011612	LL	-	0.057962385057942926	32
+torsion_hollow_circle	torsion_hollow_circle-02	1.0,9.999999974752427e-07	LL	-	7.853958052231719e-07	32
+torsion_hollow_circle	torsion_hollow_circle-03	2.0,0.8999999761581421	LL	-	1.5706392470124142	32
+torsion_hollow_circle	torsion_hollow_circle-04	0.0010000000474974513,9.999999747378752e-05	LL	-	5.796239254515795e-14	32
+torsion_hollow_circle	torsion_hollow_circle-05	9.999999974752427e-07,1.0000000116860974e-07	LL	-	5.796238444482024e-26	32
+torsion_hollow_circle	torsion_hollow_circle-06	9.999999960041972e-13,9.9999998245167e-14	LL	OutOfRange	-	-
+torsion_hollow_circle	torsion_hollow_circle-07	1.0000000036274937e-15,1.0000000168623835e-16	LL	OutOfRange	-	-
+torsion_hollow_circle	torsion_hollow_circle-08	1000.0,100.0	LL	-	57962384458.73168	32
+torsion_hollow_circle	torsion_hollow_circle-09	1000000.0,100000.0	LL	-	5.796238445873169e+22	32
+torsion_hollow_circle	torsion_hollow_circle-10	999999995904.0,99999997952.0	LL	OutOfRange	-	-
+torsion_hollow_circle	torsion_hollow_circle-11	999999986991104.0,100000000376832.0	LL	OutOfRange	-	-
+torsion_hollow_circle	torsion_hollow_circle-12	0.0,0.10000000149011612	LL	InvalidInput:diameter	-	-
+torsion_hollow_circle	torsion_hollow_circle-13	-1.0,0.10000000149011612	LL	InvalidInput:diameter	-	-
+torsion_hollow_circle	torsion_hollow_circle-14	nan,0.10000000149011612	LL	InvalidInput:diameter	-	-
+torsion_hollow_circle	torsion_hollow_circle-15	inf,0.10000000149011612	LL	InvalidInput:diameter	-	-
+torsion_hollow_circle	torsion_hollow_circle-16	1.0,0.0	LL	InvalidInput:thickness	-	-
+torsion_hollow_circle	torsion_hollow_circle-17	1.0,-1.0	LL	InvalidInput:thickness	-	-
+torsion_hollow_circle	torsion_hollow_circle-18	1.0,nan	LL	InvalidInput:thickness	-	-
+torsion_hollow_circle	torsion_hollow_circle-19	1.0,inf	LL	InvalidInput:thickness	-	-
+torsion_hollow_circle	torsion_hollow_circle-20	1.0,0.5	LL	InvalidInput:thickness	-	-
+torsion_ellipse	torsion_ellipse-01	2.0,1.0	LL	-	0.3141592653589793	32
+torsion_ellipse	torsion_ellipse-02	1.0,1.0	LL	-	0.09817477042468103	32
+torsion_ellipse	torsion_ellipse-03	0.10000000149011612,3.0	LL	-	0.0005883948767758217	32
+torsion_ellipse	torsion_ellipse-04	0.0020000000949949026,0.0010000000474974513	LL	-	3.141593250460412e-13	32
+torsion_ellipse	torsion_ellipse-05	1.9999999949504854e-06,9.999999974752427e-07	LL	-	3.1415926218627575e-25	32
+torsion_ellipse	torsion_ellipse-06	1.9999999920083944e-12,9.999999960041972e-13	LL	OutOfRange	-	-
+torsion_ellipse	torsion_ellipse-07	2.0000000072549875e-15,1.0000000036274937e-15	LL	OutOfRange	-	-
+torsion_ellipse	torsion_ellipse-08	2000.0,1000.0	LL	-	314159265358.9793	32
+torsion_ellipse	torsion_ellipse-09	2000000.0,1000000.0	LL	-	3.141592653589793e+23	32
+torsion_ellipse	torsion_ellipse-10	1999999991808.0,999999995904.0	LL	OutOfRange	-	-
+torsion_ellipse	torsion_ellipse-11	1999999973982208.0,999999986991104.0	LL	OutOfRange	-	-
+torsion_ellipse	torsion_ellipse-12	0.0,1.0	LL	InvalidInput:width	-	-
+torsion_ellipse	torsion_ellipse-13	-1.0,1.0	LL	InvalidInput:width	-	-
+torsion_ellipse	torsion_ellipse-14	nan,1.0	LL	InvalidInput:width	-	-
+torsion_ellipse	torsion_ellipse-15	inf,1.0	LL	InvalidInput:width	-	-
+torsion_ellipse	torsion_ellipse-16	2.0,0.0	LL	InvalidInput:height	-	-
+torsion_ellipse	torsion_ellipse-17	2.0,-1.0	LL	InvalidInput:height	-	-
+torsion_ellipse	torsion_ellipse-18	2.0,nan	LL	InvalidInput:height	-	-
+torsion_ellipse	torsion_ellipse-19	2.0,inf	LL	InvalidInput:height	-	-
+torsion_equilateral_triangle	torsion_equilateral_triangle-01	1.0	L	-	0.021650635094610966	32
+torsion_equilateral_triangle	torsion_equilateral_triangle-02	0.20000000298023224	L	-	3.4641018216143054e-05	32
+torsion_equilateral_triangle	torsion_equilateral_triangle-03	5.0	L	-	13.531646934131853	32
+torsion_equilateral_triangle	torsion_equilateral_triangle-04	0.0010000000474974513	L	-	2.1650639208011204e-14	32
+torsion_equilateral_triangle	torsion_equilateral_triangle-05	9.999999974752427e-07	L	-	2.165063487596057e-26	32
+torsion_equilateral_triangle	torsion_equilateral_triangle-06	9.999999960041972e-13	L	OutOfRange	-	-
+torsion_equilateral_triangle	torsion_equilateral_triangle-07	1.0000000036274937e-15	L	OutOfRange	-	-
+torsion_equilateral_triangle	torsion_equilateral_triangle-08	1000.0	L	-	21650635094.610966	32
+torsion_equilateral_triangle	torsion_equilateral_triangle-09	1000000.0	L	-	2.1650635094610967e+22	32
+torsion_equilateral_triangle	torsion_equilateral_triangle-10	999999995904.0	L	OutOfRange	-	-
+torsion_equilateral_triangle	torsion_equilateral_triangle-11	999999986991104.0	L	OutOfRange	-	-
+torsion_equilateral_triangle	torsion_equilateral_triangle-12	0.0	L	InvalidInput:side	-	-
+torsion_equilateral_triangle	torsion_equilateral_triangle-13	-1.0	L	InvalidInput:side	-	-
+torsion_equilateral_triangle	torsion_equilateral_triangle-14	nan	L	InvalidInput:side	-	-
+torsion_equilateral_triangle	torsion_equilateral_triangle-15	inf	L	InvalidInput:side	-	-
+torsion_rectangle	torsion_rectangle-01	1.0,1.0	LL	-	0.1405770149551537	32
+torsion_rectangle	torsion_rectangle-02	2.0,1.0	LL	-	0.45736335423914154	32
+torsion_rectangle	torsion_rectangle-03	1.0,2.0	LL	-	0.45736335423914154	32
+torsion_rectangle	torsion_rectangle-04	1.0,1.100000023841858	LL	-	0.16938202006528522	32
+torsion_rectangle	torsion_rectangle-05	10.0,1.0	LL	-	3.123250374572054	32
+torsion_rectangle	torsion_rectangle-06	1.0,1000.0	LL	-	333.123250374572	32
+torsion_rectangle	torsion_rectangle-07	0.30000001192092896,0.05000000074505806	LL	-	1.11869825020037e-05	32
+torsion_rectangle	torsion_rectangle-08	0.0020000000949949026,0.0010000000474974513	LL	-	4.573634411335224e-13	32
+torsion_rectangle	torsion_rectangle-09	1.9999999949504854e-06,9.999999974752427e-07	LL	-	4.573633496202157e-25	32
+torsion_rectangle	torsion_rectangle-10	1.9999999920083944e-12,9.999999960041972e-13	LL	OutOfRange	-	-
+torsion_rectangle	torsion_rectangle-11	2.0000000072549875e-15,1.0000000036274937e-15	LL	OutOfRange	-	-
+torsion_rectangle	torsion_rectangle-12	2000.0,1000.0	LL	-	457363354239.14154	32
+torsion_rectangle	torsion_rectangle-13	2000000.0,1000000.0	LL	-	4.5736335423914155e+23	32
+torsion_rectangle	torsion_rectangle-14	1999999991808.0,999999995904.0	LL	OutOfRange	-	-
+torsion_rectangle	torsion_rectangle-15	1999999973982208.0,999999986991104.0	LL	OutOfRange	-	-
+torsion_rectangle	torsion_rectangle-16	0.0,1.0	LL	InvalidInput:width	-	-
+torsion_rectangle	torsion_rectangle-17	-1.0,1.0	LL	InvalidInput:width	-	-
+torsion_rectangle	torsion_rectangle-18	nan,1.0	LL	InvalidInput:width	-	-
+torsion_rectangle	torsion_rectangle-19	inf,1.0	LL	InvalidInput:width	-	-
+torsion_rectangle	torsion_rectangle-20	2.0,0.0	LL	InvalidInput:height	-	-
+torsion_rectangle	torsion_rectangle-21	2.0,-1.0	LL	InvalidInput:height	-	-
+torsion_rectangle	torsion_rectangle-22	2.0,nan	LL	InvalidInput:height	-	-
+torsion_rectangle	torsion_rectangle-23	2.0,inf	LL	InvalidInput:height	-	-
+torsion_thin_wall_closed	torsion_thin_wall_closed-01	0.02879999950528145,0.20000000298023224,0.009999999776482582,0.18000000715255737,0.00800000037997961,0.20000000298023224,0.009999999776482582,0.18000000715255737,0.00800000037997961	QLLLLLLLL	-	3.903246872336313e-05	32
+torsion_thin_wall_closed	torsion_thin_wall_closed-02	1.0,4.0,0.10000000149011612	QLL	-	0.10000000149011612	32
+torsion_thin_wall_closed	torsion_thin_wall_closed-03	0.5,3.0,0.019999999552965164	QLL	-	0.006666666517655055	32
+torsion_thin_wall_closed	torsion_thin_wall_closed-04	2.0,3.0,0.009999999776482582,9.999999974752427e-07,0.0010000000474974513	QLLLL	-	0.05333315436407209	32
+torsion_thin_wall_closed	torsion_thin_wall_closed-05	0.0,1.0,0.10000000149011612	QLL	InvalidInput:enclosed_area	-	-
+torsion_thin_wall_closed	torsion_thin_wall_closed-06	-1.0,1.0,0.10000000149011612	QLL	InvalidInput:enclosed_area	-	-
+torsion_thin_wall_closed	torsion_thin_wall_closed-07	nan,1.0,0.10000000149011612	QLL	InvalidInput:enclosed_area	-	-
+torsion_thin_wall_closed	torsion_thin_wall_closed-08	1.0	Q	InvalidInput:segments	-	-
+torsion_thin_wall_closed	torsion_thin_wall_closed-09	1.0,0.0,0.10000000149011612	QLL	InvalidInput:segments	-	-
+torsion_thin_wall_closed	torsion_thin_wall_closed-10	1.0,1.0,-0.10000000149011612	QLL	InvalidInput:segments	-	-
+torsion_thin_wall_closed	torsion_thin_wall_closed-11	1.0,1.0,inf	QLL	InvalidInput:segments	-	-
+torsion_thin_wall_open_approx	torsion_thin_wall_open_approx-01	0.20000000298023224,0.009999999776482582,0.2800000011920929,0.00800000037997961,0.20000000298023224,0.009999999776482582	LLLLLL	-	1.8112000005881034e-07	32
+torsion_thin_wall_open_approx	torsion_thin_wall_open_approx-02	1.0,0.10000000149011612	LL	-	0.00033333334823449474	32
+torsion_thin_wall_open_approx	torsion_thin_wall_open_approx-03	0.5,0.003000000026077032,0.25,0.0020000000949949026	LLLL	-	5.16666687900822e-09	32
+torsion_thin_wall_open_approx	torsion_thin_wall_open_approx-04	-	-	InvalidInput:segments	-	-
+torsion_thin_wall_open_approx	torsion_thin_wall_open_approx-05	0.0,0.10000000149011612	LL	InvalidInput:segments	-	-
+torsion_thin_wall_open_approx	torsion_thin_wall_open_approx-06	1.0,-1.0	LL	InvalidInput:segments	-	-
+torsion_thin_wall_open_approx	torsion_thin_wall_open_approx-07	1.0,nan	LL	InvalidInput:segments	-	-

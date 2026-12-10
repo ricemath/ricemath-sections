@@ -16,14 +16,14 @@
 
 ## Use
 
-Module `github.com/ricemath/ricemath-sections-rust/go`, package `sections`, requires Go 1.24 or newer and uses the standard library only. The module is not published. Use a clone with these lines in your application's `go.mod`, adjusting the local path:
+Module `ricemath.com/sections`, package `sections`, requires Go 1.24 or newer and uses the standard library only. The module is not published. Use a clone with these lines in your application's `go.mod`, adjusting the local path:
 
 ```gomod
-require github.com/ricemath/ricemath-sections-rust/go v0.0.0
-replace github.com/ricemath/ricemath-sections-rust/go => ../ricemath-sections-rust/go
+require ricemath.com/sections v0.0.0
+replace ricemath.com/sections => ../ricemath-sections-rust/go
 ```
 
-Import as `sections "github.com/ricemath/ricemath-sections-rust/go"`. Geometry only, unit-neutral: use one length unit L; area is L², moduli L³, second moments and torsion constants L⁴. Angles are radians. No shape database, material data or design code checks. Results are not a design; the caller is responsible for their use.
+Import as `sections "ricemath.com/sections"`. Geometry only, unit-neutral: use one length unit L; area is L², moduli L³, second moments and torsion constants L⁴. Angles are radians. No shape database, material data or design code checks. Results are not a design; the caller is responsible for their use.
 
 ## API
 
@@ -157,7 +157,7 @@ invalid input width: must be finite and greater than 0
 
 ## cgo package
 
-The optional package is `github.com/ricemath/ricemath-sections-rust/go/cgo`
+The optional package is `ricemath.com/sections/cgo`
 (package name `sectionscgo`). Build the Rust static library from the repository root first:
 
 ```sh
@@ -170,7 +170,7 @@ It needs cgo, a C compiler, and `target/release/libricemath_sections_capi.a` for
 host platform. Import it as:
 
 ```go
-import sectionscgo "github.com/ricemath/ricemath-sections-rust/go/cgo"
+import sectionscgo "ricemath.com/sections/cgo"
 ```
 
 Functions such as `Rectangle(w, h)` return `sections.Section[float64]` and an error;
