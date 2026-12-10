@@ -24,7 +24,7 @@ func repoPath(t *testing.T, rel string) string {
 // repoFile reads the file rel, a path from the repository root.
 func repoFile(t *testing.T, rel string) []byte {
 	t.Helper()
-	b, err := os.ReadFile(repoPath(t, rel)) //nolint:gosec // Callers supply only fixed repository test paths.
+	b, err := os.ReadFile(repoPath(t, rel))
 	if err != nil {
 		t.Fatal(err)
 	}
