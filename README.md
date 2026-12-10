@@ -243,6 +243,12 @@ Install it from npm with `npm install @ricemath/sections`. See [docs/wasm.md](do
 
 The repository of this crate also contains a port for Go. Status: partial. See [docs/go.md](docs/go.md).
 
+```sh
+go get ricemath.com/sections@latest
+```
+
+See https://pkg.go.dev/ricemath.com/sections.
+
 ### Perl
 
 The repository of this crate also contains a binding over the C library for Perl. Status: complete, not yet published. See [docs/perl.md](docs/perl.md).
