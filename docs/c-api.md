@@ -93,38 +93,38 @@ The `_f32` declaration is shown in the same section.
 
 | Function | Result |
 |---|---|
-| [rm_sections_rectangle](#rectangle) | `Section` |
-| [rm_sections_circle](#circle) | `Section` |
-| [rm_sections_hollow_circle](#hollow_circle) | `Section` |
-| [rm_sections_hollow_rectangle](#hollow_rectangle) | `Section` |
-| [rm_sections_ellipse](#ellipse) | `Section` |
-| [rm_sections_hollow_ellipse](#hollow_ellipse) | `Section` |
-| [rm_sections_triangle](#triangle) | `Section` |
-| [rm_sections_trapezoid](#trapezoid) | `Section` |
-| [rm_sections_regular_polygon](#regular_polygon) | `Section` |
-| [rm_sections_circular_sector](#circular_sector) | `Section` |
-| [rm_sections_circular_segment](#circular_segment) | `Section` |
-| [rm_sections_semicircle](#semicircle) | `Section` |
-| [rm_sections_i_shape](#i_shape) | `Section` |
-| [rm_sections_i_shape_symmetric](#i_shape_symmetric) | `Section` |
-| [rm_sections_channel](#channel) | `Section` |
-| [rm_sections_tee](#tee) | `Section` |
-| [rm_sections_angle](#angle) | `Section` |
-| [rm_sections_angle_equal](#angle_equal) | `Section` |
-| [rm_sections_z_shape](#z_shape) | `Section` |
-| [rm_sections_polygon](#polygon) | `Section` |
-| [rm_sections_composite](#rm_sections_composite) | `Section` |
-| [rm_sections_torsion_circle](#torsion_circle) | `number` |
-| [rm_sections_torsion_hollow_circle](#torsion_hollow_circle) | `number` |
-| [rm_sections_torsion_ellipse](#torsion_ellipse) | `number` |
-| [rm_sections_torsion_equilateral_triangle](#torsion_equilateral_triangle) | `number` |
-| [rm_sections_torsion_rectangle](#torsion_rectangle) | `number` |
-| [rm_sections_torsion_thin_wall_closed](#torsion_thin_wall_closed) | `number` |
-| [rm_sections_torsion_thin_wall_open_approx](#torsion_thin_wall_open_approx) | `number` |
-| [rm_sections_polygon_plastic](#polygon_plastic) | `Plastic` |
-| [rm_sections_shift](#shift) | `Moments` |
-| [rm_sections_rotate](#rotate) | `Moments` |
-| [rm_sections_principal](#principal) | `Principal` |
+| [rm_sections_rectangle](#rectangle) | `rm_sections_section` |
+| [rm_sections_circle](#circle) | `rm_sections_section` |
+| [rm_sections_hollow_circle](#hollow_circle) | `rm_sections_section` |
+| [rm_sections_hollow_rectangle](#hollow_rectangle) | `rm_sections_section` |
+| [rm_sections_ellipse](#ellipse) | `rm_sections_section` |
+| [rm_sections_hollow_ellipse](#hollow_ellipse) | `rm_sections_section` |
+| [rm_sections_triangle](#triangle) | `rm_sections_section` |
+| [rm_sections_trapezoid](#trapezoid) | `rm_sections_section` |
+| [rm_sections_regular_polygon](#regular_polygon) | `rm_sections_section` |
+| [rm_sections_circular_sector](#circular_sector) | `rm_sections_section` |
+| [rm_sections_circular_segment](#circular_segment) | `rm_sections_section` |
+| [rm_sections_semicircle](#semicircle) | `rm_sections_section` |
+| [rm_sections_i_shape](#i_shape) | `rm_sections_section` |
+| [rm_sections_i_shape_symmetric](#i_shape_symmetric) | `rm_sections_section` |
+| [rm_sections_channel](#channel) | `rm_sections_section` |
+| [rm_sections_tee](#tee) | `rm_sections_section` |
+| [rm_sections_angle](#angle) | `rm_sections_section` |
+| [rm_sections_angle_equal](#angle_equal) | `rm_sections_section` |
+| [rm_sections_z_shape](#z_shape) | `rm_sections_section` |
+| [rm_sections_polygon](#polygon) | `rm_sections_section` |
+| [rm_sections_composite](#rm_sections_composite) | `rm_sections_section` |
+| [rm_sections_torsion_circle](#torsion_circle) | `double` |
+| [rm_sections_torsion_hollow_circle](#torsion_hollow_circle) | `double` |
+| [rm_sections_torsion_ellipse](#torsion_ellipse) | `double` |
+| [rm_sections_torsion_equilateral_triangle](#torsion_equilateral_triangle) | `double` |
+| [rm_sections_torsion_rectangle](#torsion_rectangle) | `double` |
+| [rm_sections_torsion_thin_wall_closed](#torsion_thin_wall_closed) | `double` |
+| [rm_sections_torsion_thin_wall_open_approx](#torsion_thin_wall_open_approx) | `double` |
+| [rm_sections_polygon_plastic](#polygon_plastic) | `rm_sections_plastic` |
+| [rm_sections_shift](#shift) | `rm_sections_moments` |
+| [rm_sections_rotate](#rotate) | `rm_sections_moments` |
+| [rm_sections_principal](#principal) | `struct rm_sections_principal` |
 | [rm_sections_error_kind](#rm_sections_error_kind) | Kind number |
 | [rm_sections_error_kind_name](#rm_sections_error_kind_name) | Static string |
 | [rm_sections_status_name](#rm_sections_status_name) | Static string |

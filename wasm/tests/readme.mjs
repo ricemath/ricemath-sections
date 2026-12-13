@@ -57,6 +57,13 @@ test('Given each page, install, errors, releases, help and the footer are presen
     assert.ok(text.trimEnd().endsWith('<!-- user-page -->'));
     for (const m of text.matchAll(/\]\(([^)]*)\)/g)) assert.match(m[1], /^(https:\/\/|#)/);
     assert.ok(text.includes('https://github.com/ricemath/ricemath-sections/issues'));
+    const anchors = new Set([...text.matchAll(/<a id="([^"]+)">/g)].map((m) => m[1]));
+    for (const match of text.matchAll(/^#{1,6} (.+)$/gm)) {
+      anchors.add(match[1].replace(/[^\w -]/g, '').replaceAll(' ', '-').toLowerCase());
+    }
+    for (const match of text.matchAll(/\]\(#([^)]*)\)/g)) {
+      assert.ok(anchors.has(match[1]), `broken function link: ${match[1]}`);
+    }
   }
 });
 
