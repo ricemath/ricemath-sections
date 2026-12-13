@@ -983,10 +983,12 @@ Angles are in radians.
   ```python
   import pyrmathsections as sections
 
-  result = sections.composite([
-      sections.Part(sections.ShapeKind.RECTANGLE, [100.0, 20.0]),
-      sections.Part(sections.ShapeKind.RECTANGLE, [20.0, 100.0], dy=60.0),
-  ])
+  result = sections.composite(
+      [
+          sections.Part(sections.ShapeKind.RECTANGLE, [100.0, 20.0]),
+          sections.Part(sections.ShapeKind.RECTANGLE, [20.0, 100.0], dy=60.0),
+      ]
+  )
   print(f"area: {result.area:.2f}")
   print(f"ixx: {result.ixx:.2f}")
   ```
@@ -1029,7 +1031,9 @@ Angles are in radians.
   ```python
   import pyrmathsections as sections
 
-  result = sections.shift(sections.Moments(ixx=1000000.0, iyy=500000.0, ixy=200000.0), 2000.0, 10.0, 20.0)
+  result = sections.shift(
+      sections.Moments(ixx=1000000.0, iyy=500000.0, ixy=200000.0), 2000.0, 10.0, 20.0
+  )
   print(f"ixx: {result.ixx:.2f}")
   print(f"iyy: {result.iyy:.2f}")
   print(f"ixy: {result.ixy:.2f}")
