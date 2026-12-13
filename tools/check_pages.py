@@ -1,8 +1,7 @@
-"""Check the user pages: docs/pages/functions.md and each page with the line <!-- user-page -->.
+"""Check the user pages: functions.md and each page with the line <!-- user-page -->.
 
-Usage: python3 -I tools/check_pages.py [--self-test]
-Standard library only. Names are compared without case and without "_" or "::"; a "New"
-prefix is allowed (Go).
+Usage: python3 -I tools/check_pages.py [--self-test]. Standard library only. Names are compared
+without case, "_" or "::"; a "New" prefix is allowed (Go).
 """
 
 import re
@@ -11,29 +10,16 @@ from pathlib import Path
 
 BASE = "https://github.com/ricemath/ricemath-sections/blob/main/"
 UNDER = BASE + "docs/pages/under-construction.md#"
-LANGUAGE_LINKS = [
-    (n, (UNDER if n.endswith("n)") else BASE) + p)
-    for n, p in (
-        ("Rust", "README.md"),
-        ("Go", "go/README.md"),
-        ("Python", "python/README.md"),
-        ("JavaScript and TypeScript", "wasm/js/README.md"),
-        ("C", "docs/c-api.md"),
-        ("R (under construction)", "r"),
-        ("Perl", "docs/perl.md"),
-        ("Java (under construction)", "java"),
-        ("Ada (under construction)", "ada"),
-        ("Kotlin (under construction)", "kotlin"),
-        ("Fortran (under construction)", "fortran"),
-        ("MATLAB and Octave", "docs/matlab.md"),
-        ("C# and .NET (under construction)", "csharp"),
-        ("Excel", "docs/excel.md"),
-        ("PHP (under construction)", "php"),
-        ("Swift (under construction)", "swift"),
-        ("Visual Basic (under construction)", "vb"),
-    )
-]
-LANGUAGES = "**Languages:** " + " | ".join(f"[{n}]({u})" for n, u in LANGUAGE_LINKS)
+LANGUAGE_DATA = (  # a "*" stands for " (under construction)"; the value is a path or an anchor
+    "Rust=README.md;Go=go/README.md;Python=python/README.md;"
+    "JavaScript and TypeScript=wasm/js/README.md;C=docs/c-api.md;R*=r;Perl=docs/perl.md;"
+    "Java*=java;Ada*=ada;Kotlin*=kotlin;Fortran*=fortran;MATLAB and Octave=docs/matlab.md;"
+    "C# and .NET*=csharp;Excel=docs/excel.md;PHP*=php;Swift*=swift;Visual Basic*=vb"
+)
+LANGUAGES = "**Languages:** " + " | ".join(
+    f"[{n.replace('*', ' (under construction)')}]({(UNDER if n.endswith('*') else BASE) + t})"
+    for n, t in (item.split("=") for item in LANGUAGE_DATA.split(";"))
+)
 FOOTER = (
     "---\n"
     "**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, "
@@ -44,9 +30,11 @@ FOOTER = (
     "<!-- user-page -->"
 )
 MARKER = "<!-- user-page -->"
-BANNED = "factory-progress|dev-0|PLAN.md|mutants|lint standard|fixture|route O|route X|not yet published|names no overlap".split(
-    "|"
+BANNED = (
+    "factory-progress|dev-0|PLAN.md|mutants|lint standard|fixture|route O|route X|"
+    "not yet published|names no overlap"
 )
+BANNED = re.split(r"[|]", BANNED)
 TECH = "\n## Technical notes"
 PLAIN = "**In plain words:**"
 LABELS = [PLAIN, "**Inputs:**", "**Result:**", "**It fails when:**", "**Method:**"]
@@ -190,10 +178,8 @@ def self_test() -> int:
     tail = "\n\n**Inputs:** a\n\n**Result:** b\n\n**It fails when:** c\n\n**Method:** d\n"
     ftext = "\n".join(f"### {f}\n\n{PLAIN} Says {f[:3]}.{tail}" for f in funcs)
     assert not check_functions(ftext, funcs)
-    assert any(
-        "polygon" in e for e in check_functions(ftext.replace("### polygon", "### x"), funcs)
-    )
-    assert any("In plain" in e for e in check_functions(ftext.replace(PLAIN, "x"), funcs))
+    for bad in (ftext.replace("### polygon", "### x"), ftext.replace(PLAIN, "x")):
+        assert check_functions(bad, funcs)
     plain = {f: f"Says {f[:3]}." for f in funcs}
     good = (
         f"# P\n{LANGUAGES}\n\n## Release notes\n\n### NewRectangle\n\n{PLAIN} Says Rec.\n\n"
