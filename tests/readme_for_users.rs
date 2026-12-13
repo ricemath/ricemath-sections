@@ -69,8 +69,7 @@ fn has_no_text_about_work_on_the_repository() {
 fn has_release_notes_with_dates_and_the_footer() {
     let notes = README
         .split_once("\n## Release notes\n")
-        .map(|(_, rest)| rest.split("\n## ").next().unwrap_or(""))
-        .unwrap_or("");
+        .map_or("", |(_, rest)| rest.split("\n## ").next().unwrap_or(""));
     assert!(notes.contains("Rust 0.1.1 - 2026-12-08"));
     assert!(notes.contains("Rust 0.1.0 - 2026-12-08"));
     assert!(notes.find("0.1.1") < notes.find("0.1.0"), "newest first");

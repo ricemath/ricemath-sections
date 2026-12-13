@@ -256,7 +256,7 @@ fn readme_and_guide_links_resolve() -> Result<(), Box<dyn core::error::Error>> {
             };
             assert!(path.is_file(), "{}: missing {target}", page.display());
             // The fixed Languages line links to anchors of a page that the page check owns.
-            if !fragment.is_empty() && !(is_readme && !file.is_empty()) {
+            if !fragment.is_empty() && (!is_readme || file.is_empty()) {
                 let linked = std::fs::read_to_string(path)?;
                 let found = linked
                     .lines()
@@ -328,8 +328,24 @@ fn guide_block_bounds_in_eps() -> Result<(), ricemath_sections::Error> {
 
 // ---- README function examples (generated from the blocks of README.md) ----
 
+thread_local! {
+    /// What the example of the running test printed.
+    static PRINTED: core::cell::RefCell<String> = const { core::cell::RefCell::new(String::new()) };
+}
+
+/// Collect the printed lines of a README example instead of printing them.
+macro_rules! println {
+    ($($arg:tt)*) => {
+        use core::fmt::Write as _;
+        PRINTED.with(|p| {
+            let _ = writeln!(p.borrow_mut(), $($arg)*);
+        });
+    };
+}
+
 /// Compare the printed result of an example with the text block that README.md shows for it.
-fn check_example(name: &str, printed: &str) -> Result<(), Box<dyn std::error::Error>> {
+fn check_example(name: &str) -> Result<(), Box<dyn core::error::Error>> {
+    let printed = PRINTED.with(|p| p.borrow().clone());
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
     let readme = std::fs::read_to_string(root.join("README.md"))?;
     let heading = format!("\n### `{name}`\n");
@@ -356,7 +372,7 @@ fn check_example(name: &str, printed: &str) -> Result<(), Box<dyn std::error::Er
 }
 
 #[test]
-fn readme_function_examples_are_tested_copies() -> Result<(), Box<dyn std::error::Error>> {
+fn readme_function_examples_are_tested_copies() -> Result<(), Box<dyn core::error::Error>> {
     // Given the README function examples, when the test source is read, then each has a copy.
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
     let readme = std::fs::read_to_string(root.join("README.md"))?;
@@ -392,14 +408,7 @@ fn readme_function_examples_are_tested_copies() -> Result<(), Box<dyn std::error
 }
 
 #[test]
-fn readme_example_shape_section() -> Result<(), Box<dyn std::error::Error>> {
-    let mut printed = String::new();
-    macro_rules! println {
-        ($($arg:tt)*) => {{
-            use std::fmt::Write as _;
-            let _ = writeln!(printed, $($arg)*);
-        }};
-    }
+fn readme_example_shape_section() -> Result<(), Box<dyn core::error::Error>> {
     use ricemath_sections::{Rectangle, Shape};
 
     let s = Rectangle::new(4.0_f64, 2.0)?.section()?;
@@ -407,898 +416,506 @@ fn readme_example_shape_section() -> Result<(), Box<dyn std::error::Error>> {
         "area {:.4}, ixx {:.4}, zx_top {:.4}",
         s.area, s.ixx, s.zx_top
     );
-    check_example("Shape::section", &printed)
+    check_example("Shape::section")
 }
 
 #[test]
-fn readme_example_rectangle_new() -> Result<(), Box<dyn std::error::Error>> {
-    let mut printed = String::new();
-    macro_rules! println {
-        ($($arg:tt)*) => {{
-            use std::fmt::Write as _;
-            let _ = writeln!(printed, $($arg)*);
-        }};
-    }
+fn readme_example_rectangle_new() -> Result<(), Box<dyn core::error::Error>> {
     use ricemath_sections::{Rectangle, Shape};
 
     let s = Rectangle::new(4.0_f64, 2.0)?.section()?;
     println!("area {:.4}, ixx {:.4}", s.area, s.ixx);
-    check_example("Rectangle::new", &printed)
+    check_example("Rectangle::new")
 }
 
 #[test]
-fn readme_example_rectangle_width() -> Result<(), Box<dyn std::error::Error>> {
-    let mut printed = String::new();
-    macro_rules! println {
-        ($($arg:tt)*) => {{
-            use std::fmt::Write as _;
-            let _ = writeln!(printed, $($arg)*);
-        }};
-    }
+fn readme_example_rectangle_width() -> Result<(), Box<dyn core::error::Error>> {
     use ricemath_sections::Rectangle;
 
     let shape = Rectangle::new(4.0_f64, 2.0)?;
     println!("{:?}", shape.width());
-    check_example("Rectangle::width", &printed)
+    check_example("Rectangle::width")
 }
 
 #[test]
-fn readme_example_rectangle_height() -> Result<(), Box<dyn std::error::Error>> {
-    let mut printed = String::new();
-    macro_rules! println {
-        ($($arg:tt)*) => {{
-            use std::fmt::Write as _;
-            let _ = writeln!(printed, $($arg)*);
-        }};
-    }
+fn readme_example_rectangle_height() -> Result<(), Box<dyn core::error::Error>> {
     use ricemath_sections::Rectangle;
 
     let shape = Rectangle::new(4.0_f64, 2.0)?;
     println!("{:?}", shape.height());
-    check_example("Rectangle::height", &printed)
+    check_example("Rectangle::height")
 }
 
 #[test]
-fn readme_example_circle_new() -> Result<(), Box<dyn std::error::Error>> {
-    let mut printed = String::new();
-    macro_rules! println {
-        ($($arg:tt)*) => {{
-            use std::fmt::Write as _;
-            let _ = writeln!(printed, $($arg)*);
-        }};
-    }
+fn readme_example_circle_new() -> Result<(), Box<dyn core::error::Error>> {
     use ricemath_sections::{Circle, Shape};
 
     let s = Circle::new(10.0_f64)?.section()?;
     println!("area {:.4}, ixx {:.4}", s.area, s.ixx);
-    check_example("Circle::new", &printed)
+    check_example("Circle::new")
 }
 
 #[test]
-fn readme_example_circle_diameter() -> Result<(), Box<dyn std::error::Error>> {
-    let mut printed = String::new();
-    macro_rules! println {
-        ($($arg:tt)*) => {{
-            use std::fmt::Write as _;
-            let _ = writeln!(printed, $($arg)*);
-        }};
-    }
+fn readme_example_circle_diameter() -> Result<(), Box<dyn core::error::Error>> {
     use ricemath_sections::Circle;
 
     let shape = Circle::new(10.0_f64)?;
     println!("{:?}", shape.diameter());
-    check_example("Circle::diameter", &printed)
+    check_example("Circle::diameter")
 }
 
 #[test]
-fn readme_example_hollowcircle_new() -> Result<(), Box<dyn std::error::Error>> {
-    let mut printed = String::new();
-    macro_rules! println {
-        ($($arg:tt)*) => {{
-            use std::fmt::Write as _;
-            let _ = writeln!(printed, $($arg)*);
-        }};
-    }
+fn readme_example_hollowcircle_new() -> Result<(), Box<dyn core::error::Error>> {
     use ricemath_sections::{HollowCircle, Shape};
 
     let s = HollowCircle::new(10.0_f64, 1.0)?.section()?;
     println!("area {:.4}, ixx {:.4}", s.area, s.ixx);
-    check_example("HollowCircle::new", &printed)
+    check_example("HollowCircle::new")
 }
 
 #[test]
-fn readme_example_hollowcircle_diameter() -> Result<(), Box<dyn std::error::Error>> {
-    let mut printed = String::new();
-    macro_rules! println {
-        ($($arg:tt)*) => {{
-            use std::fmt::Write as _;
-            let _ = writeln!(printed, $($arg)*);
-        }};
-    }
+fn readme_example_hollowcircle_diameter() -> Result<(), Box<dyn core::error::Error>> {
     use ricemath_sections::HollowCircle;
 
     let shape = HollowCircle::new(10.0_f64, 1.0)?;
     println!("{:?}", shape.diameter());
-    check_example("HollowCircle::diameter", &printed)
+    check_example("HollowCircle::diameter")
 }
 
 #[test]
-fn readme_example_hollowcircle_thickness() -> Result<(), Box<dyn std::error::Error>> {
-    let mut printed = String::new();
-    macro_rules! println {
-        ($($arg:tt)*) => {{
-            use std::fmt::Write as _;
-            let _ = writeln!(printed, $($arg)*);
-        }};
-    }
+fn readme_example_hollowcircle_thickness() -> Result<(), Box<dyn core::error::Error>> {
     use ricemath_sections::HollowCircle;
 
     let shape = HollowCircle::new(10.0_f64, 1.0)?;
     println!("{:?}", shape.thickness());
-    check_example("HollowCircle::thickness", &printed)
+    check_example("HollowCircle::thickness")
 }
 
 #[test]
-fn readme_example_hollowrectangle_new() -> Result<(), Box<dyn std::error::Error>> {
-    let mut printed = String::new();
-    macro_rules! println {
-        ($($arg:tt)*) => {{
-            use std::fmt::Write as _;
-            let _ = writeln!(printed, $($arg)*);
-        }};
-    }
+fn readme_example_hollowrectangle_new() -> Result<(), Box<dyn core::error::Error>> {
     use ricemath_sections::{HollowRectangle, Shape};
 
     let s = HollowRectangle::new(10.0_f64, 6.0, 1.0)?.section()?;
     println!("area {:.4}, ixx {:.4}", s.area, s.ixx);
-    check_example("HollowRectangle::new", &printed)
+    check_example("HollowRectangle::new")
 }
 
 #[test]
-fn readme_example_hollowrectangle_rounded() -> Result<(), Box<dyn std::error::Error>> {
-    let mut printed = String::new();
-    macro_rules! println {
-        ($($arg:tt)*) => {{
-            use std::fmt::Write as _;
-            let _ = writeln!(printed, $($arg)*);
-        }};
-    }
+fn readme_example_hollowrectangle_rounded() -> Result<(), Box<dyn core::error::Error>> {
     use ricemath_sections::{HollowRectangle, Shape};
 
     let s = HollowRectangle::rounded(10.0_f64, 6.0, 1.0, 2.0)?.section()?;
     println!("area {:.4}, ixx {:.4}", s.area, s.ixx);
-    check_example("HollowRectangle::rounded", &printed)
+    check_example("HollowRectangle::rounded")
 }
 
 #[test]
-fn readme_example_ellipse_new() -> Result<(), Box<dyn std::error::Error>> {
-    let mut printed = String::new();
-    macro_rules! println {
-        ($($arg:tt)*) => {{
-            use std::fmt::Write as _;
-            let _ = writeln!(printed, $($arg)*);
-        }};
-    }
+fn readme_example_ellipse_new() -> Result<(), Box<dyn core::error::Error>> {
     use ricemath_sections::{Ellipse, Shape};
 
     let s = Ellipse::new(8.0_f64, 4.0)?.section()?;
     println!("area {:.4}, ixx {:.4}", s.area, s.ixx);
-    check_example("Ellipse::new", &printed)
+    check_example("Ellipse::new")
 }
 
 #[test]
-fn readme_example_hollowellipse_new() -> Result<(), Box<dyn std::error::Error>> {
-    let mut printed = String::new();
-    macro_rules! println {
-        ($($arg:tt)*) => {{
-            use std::fmt::Write as _;
-            let _ = writeln!(printed, $($arg)*);
-        }};
-    }
+fn readme_example_hollowellipse_new() -> Result<(), Box<dyn core::error::Error>> {
     use ricemath_sections::{HollowEllipse, Shape};
 
     let s = HollowEllipse::new(8.0_f64, 4.0, 6.0, 2.0)?.section()?;
     println!("area {:.4}, ixx {:.4}", s.area, s.ixx);
-    check_example("HollowEllipse::new", &printed)
+    check_example("HollowEllipse::new")
 }
 
 #[test]
-fn readme_example_triangle_new() -> Result<(), Box<dyn std::error::Error>> {
-    let mut printed = String::new();
-    macro_rules! println {
-        ($($arg:tt)*) => {{
-            use std::fmt::Write as _;
-            let _ = writeln!(printed, $($arg)*);
-        }};
-    }
+fn readme_example_triangle_new() -> Result<(), Box<dyn core::error::Error>> {
     use ricemath_sections::{Shape, Triangle};
 
     let s = Triangle::new(6.0_f64, 4.0, 1.0)?.section()?;
     println!("area {:.4}, ixx {:.4}", s.area, s.ixx);
-    check_example("Triangle::new", &printed)
+    check_example("Triangle::new")
 }
 
 #[test]
-fn readme_example_trapezoid_new() -> Result<(), Box<dyn std::error::Error>> {
-    let mut printed = String::new();
-    macro_rules! println {
-        ($($arg:tt)*) => {{
-            use std::fmt::Write as _;
-            let _ = writeln!(printed, $($arg)*);
-        }};
-    }
+fn readme_example_trapezoid_new() -> Result<(), Box<dyn core::error::Error>> {
     use ricemath_sections::{Shape, Trapezoid};
 
     let s = Trapezoid::new(8.0_f64, 4.0, 3.0)?.section()?;
     println!("area {:.4}, ixx {:.4}", s.area, s.ixx);
-    check_example("Trapezoid::new", &printed)
+    check_example("Trapezoid::new")
 }
 
 #[test]
-fn readme_example_regularpolygon_new() -> Result<(), Box<dyn std::error::Error>> {
-    let mut printed = String::new();
-    macro_rules! println {
-        ($($arg:tt)*) => {{
-            use std::fmt::Write as _;
-            let _ = writeln!(printed, $($arg)*);
-        }};
-    }
+fn readme_example_regularpolygon_new() -> Result<(), Box<dyn core::error::Error>> {
     use ricemath_sections::{RegularPolygon, Shape};
 
     let s = RegularPolygon::new(6, 2.0_f64)?.section()?;
     println!("area {:.4}, ixx {:.4}", s.area, s.ixx);
-    check_example("RegularPolygon::new", &printed)
+    check_example("RegularPolygon::new")
 }
 
 #[test]
-fn readme_example_circularsector_new() -> Result<(), Box<dyn std::error::Error>> {
-    let mut printed = String::new();
-    macro_rules! println {
-        ($($arg:tt)*) => {{
-            use std::fmt::Write as _;
-            let _ = writeln!(printed, $($arg)*);
-        }};
-    }
+fn readme_example_circularsector_new() -> Result<(), Box<dyn core::error::Error>> {
     use ricemath_sections::{CircularSector, Shape};
 
     let s = CircularSector::new(5.0_f64, 1.0)?.section()?;
     println!("area {:.4}, ixx {:.4}", s.area, s.ixx);
-    check_example("CircularSector::new", &printed)
+    check_example("CircularSector::new")
 }
 
 #[test]
-fn readme_example_circularsector_annular() -> Result<(), Box<dyn std::error::Error>> {
-    let mut printed = String::new();
-    macro_rules! println {
-        ($($arg:tt)*) => {{
-            use std::fmt::Write as _;
-            let _ = writeln!(printed, $($arg)*);
-        }};
-    }
+fn readme_example_circularsector_annular() -> Result<(), Box<dyn core::error::Error>> {
     use ricemath_sections::{CircularSector, Shape};
 
     let s = CircularSector::annular(5.0_f64, 3.0, 1.0)?.section()?;
     println!("area {:.4}, ixx {:.4}", s.area, s.ixx);
-    check_example("CircularSector::annular", &printed)
+    check_example("CircularSector::annular")
 }
 
 #[test]
-fn readme_example_circularsector_inner_radius() -> Result<(), Box<dyn std::error::Error>> {
-    let mut printed = String::new();
-    macro_rules! println {
-        ($($arg:tt)*) => {{
-            use std::fmt::Write as _;
-            let _ = writeln!(printed, $($arg)*);
-        }};
-    }
+fn readme_example_circularsector_inner_radius() -> Result<(), Box<dyn core::error::Error>> {
     use ricemath_sections::CircularSector;
 
     let shape = CircularSector::annular(5.0_f64, 3.0, 1.0)?;
     println!("{:?}", shape.inner_radius());
-    check_example("CircularSector::inner_radius", &printed)
+    check_example("CircularSector::inner_radius")
 }
 
 #[test]
-fn readme_example_circularsector_radius() -> Result<(), Box<dyn std::error::Error>> {
-    let mut printed = String::new();
-    macro_rules! println {
-        ($($arg:tt)*) => {{
-            use std::fmt::Write as _;
-            let _ = writeln!(printed, $($arg)*);
-        }};
-    }
+fn readme_example_circularsector_radius() -> Result<(), Box<dyn core::error::Error>> {
     use ricemath_sections::CircularSector;
 
     let shape = CircularSector::new(5.0_f64, 1.0)?;
     println!("{:?}", shape.radius());
-    check_example("CircularSector::radius", &printed)
+    check_example("CircularSector::radius")
 }
 
 #[test]
-fn readme_example_circularsector_half_angle() -> Result<(), Box<dyn std::error::Error>> {
-    let mut printed = String::new();
-    macro_rules! println {
-        ($($arg:tt)*) => {{
-            use std::fmt::Write as _;
-            let _ = writeln!(printed, $($arg)*);
-        }};
-    }
+fn readme_example_circularsector_half_angle() -> Result<(), Box<dyn core::error::Error>> {
     use ricemath_sections::CircularSector;
 
     let shape = CircularSector::new(5.0_f64, 1.0)?;
     println!("{:?}", shape.half_angle());
-    check_example("CircularSector::half_angle", &printed)
+    check_example("CircularSector::half_angle")
 }
 
 #[test]
-fn readme_example_semicircle_new() -> Result<(), Box<dyn std::error::Error>> {
-    let mut printed = String::new();
-    macro_rules! println {
-        ($($arg:tt)*) => {{
-            use std::fmt::Write as _;
-            let _ = writeln!(printed, $($arg)*);
-        }};
-    }
+fn readme_example_semicircle_new() -> Result<(), Box<dyn core::error::Error>> {
     use ricemath_sections::{Semicircle, Shape};
 
     let s = Semicircle::new(10.0_f64)?.section()?;
     println!("area {:.4}, ixx {:.4}", s.area, s.ixx);
-    check_example("Semicircle::new", &printed)
+    check_example("Semicircle::new")
 }
 
 #[test]
-fn readme_example_semicircle_diameter() -> Result<(), Box<dyn std::error::Error>> {
-    let mut printed = String::new();
-    macro_rules! println {
-        ($($arg:tt)*) => {{
-            use std::fmt::Write as _;
-            let _ = writeln!(printed, $($arg)*);
-        }};
-    }
+fn readme_example_semicircle_diameter() -> Result<(), Box<dyn core::error::Error>> {
     use ricemath_sections::Semicircle;
 
     let shape = Semicircle::new(10.0_f64)?;
     println!("{:?}", shape.diameter());
-    check_example("Semicircle::diameter", &printed)
+    check_example("Semicircle::diameter")
 }
 
 #[test]
-fn readme_example_circularsegment_new() -> Result<(), Box<dyn std::error::Error>> {
-    let mut printed = String::new();
-    macro_rules! println {
-        ($($arg:tt)*) => {{
-            use std::fmt::Write as _;
-            let _ = writeln!(printed, $($arg)*);
-        }};
-    }
+fn readme_example_circularsegment_new() -> Result<(), Box<dyn core::error::Error>> {
     use ricemath_sections::{CircularSegment, Shape};
 
     let s = CircularSegment::new(5.0_f64, 1.0)?.section()?;
     println!("area {:.4}, ixx {:.4}", s.area, s.ixx);
-    check_example("CircularSegment::new", &printed)
+    check_example("CircularSegment::new")
 }
 
 #[test]
-fn readme_example_circularsegment_radius() -> Result<(), Box<dyn std::error::Error>> {
-    let mut printed = String::new();
-    macro_rules! println {
-        ($($arg:tt)*) => {{
-            use std::fmt::Write as _;
-            let _ = writeln!(printed, $($arg)*);
-        }};
-    }
+fn readme_example_circularsegment_radius() -> Result<(), Box<dyn core::error::Error>> {
     use ricemath_sections::CircularSegment;
 
     let shape = CircularSegment::new(5.0_f64, 1.0)?;
     println!("{:?}", shape.radius());
-    check_example("CircularSegment::radius", &printed)
+    check_example("CircularSegment::radius")
 }
 
 #[test]
-fn readme_example_circularsegment_half_angle() -> Result<(), Box<dyn std::error::Error>> {
-    let mut printed = String::new();
-    macro_rules! println {
-        ($($arg:tt)*) => {{
-            use std::fmt::Write as _;
-            let _ = writeln!(printed, $($arg)*);
-        }};
-    }
+fn readme_example_circularsegment_half_angle() -> Result<(), Box<dyn core::error::Error>> {
     use ricemath_sections::CircularSegment;
 
     let shape = CircularSegment::new(5.0_f64, 1.0)?;
     println!("{:?}", shape.half_angle());
-    check_example("CircularSegment::half_angle", &printed)
+    check_example("CircularSegment::half_angle")
 }
 
 #[test]
-fn readme_example_ishape_new() -> Result<(), Box<dyn std::error::Error>> {
-    let mut printed = String::new();
-    macro_rules! println {
-        ($($arg:tt)*) => {{
-            use std::fmt::Write as _;
-            let _ = writeln!(printed, $($arg)*);
-        }};
-    }
+fn readme_example_ishape_new() -> Result<(), Box<dyn core::error::Error>> {
     use ricemath_sections::{IShape, Shape};
 
     let s = IShape::new(10.0_f64, 6.0, 1.0, 4.0, 1.0, 0.5)?.section()?;
     println!("area {:.4}, ixx {:.4}", s.area, s.ixx);
-    check_example("IShape::new", &printed)
+    check_example("IShape::new")
 }
 
 #[test]
-fn readme_example_ishape_symmetric() -> Result<(), Box<dyn std::error::Error>> {
-    let mut printed = String::new();
-    macro_rules! println {
-        ($($arg:tt)*) => {{
-            use std::fmt::Write as _;
-            let _ = writeln!(printed, $($arg)*);
-        }};
-    }
+fn readme_example_ishape_symmetric() -> Result<(), Box<dyn core::error::Error>> {
     use ricemath_sections::{IShape, Shape};
 
     let s = IShape::symmetric(10.0_f64, 6.0, 1.0, 0.5)?.section()?;
     println!("area {:.4}, ixx {:.4}", s.area, s.ixx);
-    check_example("IShape::symmetric", &printed)
+    check_example("IShape::symmetric")
 }
 
 #[test]
-fn readme_example_ishape_symmetric_filleted() -> Result<(), Box<dyn std::error::Error>> {
-    let mut printed = String::new();
-    macro_rules! println {
-        ($($arg:tt)*) => {{
-            use std::fmt::Write as _;
-            let _ = writeln!(printed, $($arg)*);
-        }};
-    }
+fn readme_example_ishape_symmetric_filleted() -> Result<(), Box<dyn core::error::Error>> {
     use ricemath_sections::{IShape, Shape};
 
     let s = IShape::symmetric_filleted(10.0_f64, 6.0, 1.0, 0.5, 0.4)?.section()?;
     println!("area {:.4}, ixx {:.4}", s.area, s.ixx);
-    check_example("IShape::symmetric_filleted", &printed)
+    check_example("IShape::symmetric_filleted")
 }
 
 #[test]
-fn readme_example_ishape_root_radius() -> Result<(), Box<dyn std::error::Error>> {
-    let mut printed = String::new();
-    macro_rules! println {
-        ($($arg:tt)*) => {{
-            use std::fmt::Write as _;
-            let _ = writeln!(printed, $($arg)*);
-        }};
-    }
+fn readme_example_ishape_root_radius() -> Result<(), Box<dyn core::error::Error>> {
     use ricemath_sections::IShape;
 
     let shape = IShape::symmetric_filleted(10.0_f64, 6.0, 1.0, 0.5, 0.4)?;
     println!("{:?}", shape.root_radius());
-    check_example("IShape::root_radius", &printed)
+    check_example("IShape::root_radius")
 }
 
 #[test]
-fn readme_example_ishape_depth() -> Result<(), Box<dyn std::error::Error>> {
-    let mut printed = String::new();
-    macro_rules! println {
-        ($($arg:tt)*) => {{
-            use std::fmt::Write as _;
-            let _ = writeln!(printed, $($arg)*);
-        }};
-    }
+fn readme_example_ishape_depth() -> Result<(), Box<dyn core::error::Error>> {
     use ricemath_sections::IShape;
 
     let shape = IShape::new(10.0_f64, 6.0, 1.0, 4.0, 1.0, 0.5)?;
     println!("{:?}", shape.depth());
-    check_example("IShape::depth", &printed)
+    check_example("IShape::depth")
 }
 
 #[test]
-fn readme_example_ishape_top_width() -> Result<(), Box<dyn std::error::Error>> {
-    let mut printed = String::new();
-    macro_rules! println {
-        ($($arg:tt)*) => {{
-            use std::fmt::Write as _;
-            let _ = writeln!(printed, $($arg)*);
-        }};
-    }
+fn readme_example_ishape_top_width() -> Result<(), Box<dyn core::error::Error>> {
     use ricemath_sections::IShape;
 
     let shape = IShape::new(10.0_f64, 6.0, 1.0, 4.0, 1.0, 0.5)?;
     println!("{:?}", shape.top_width());
-    check_example("IShape::top_width", &printed)
+    check_example("IShape::top_width")
 }
 
 #[test]
-fn readme_example_ishape_top_thickness() -> Result<(), Box<dyn std::error::Error>> {
-    let mut printed = String::new();
-    macro_rules! println {
-        ($($arg:tt)*) => {{
-            use std::fmt::Write as _;
-            let _ = writeln!(printed, $($arg)*);
-        }};
-    }
+fn readme_example_ishape_top_thickness() -> Result<(), Box<dyn core::error::Error>> {
     use ricemath_sections::IShape;
 
     let shape = IShape::new(10.0_f64, 6.0, 1.0, 4.0, 1.0, 0.5)?;
     println!("{:?}", shape.top_thickness());
-    check_example("IShape::top_thickness", &printed)
+    check_example("IShape::top_thickness")
 }
 
 #[test]
-fn readme_example_ishape_bottom_width() -> Result<(), Box<dyn std::error::Error>> {
-    let mut printed = String::new();
-    macro_rules! println {
-        ($($arg:tt)*) => {{
-            use std::fmt::Write as _;
-            let _ = writeln!(printed, $($arg)*);
-        }};
-    }
+fn readme_example_ishape_bottom_width() -> Result<(), Box<dyn core::error::Error>> {
     use ricemath_sections::IShape;
 
     let shape = IShape::new(10.0_f64, 6.0, 1.0, 4.0, 1.0, 0.5)?;
     println!("{:?}", shape.bottom_width());
-    check_example("IShape::bottom_width", &printed)
+    check_example("IShape::bottom_width")
 }
 
 #[test]
-fn readme_example_ishape_bottom_thickness() -> Result<(), Box<dyn std::error::Error>> {
-    let mut printed = String::new();
-    macro_rules! println {
-        ($($arg:tt)*) => {{
-            use std::fmt::Write as _;
-            let _ = writeln!(printed, $($arg)*);
-        }};
-    }
+fn readme_example_ishape_bottom_thickness() -> Result<(), Box<dyn core::error::Error>> {
     use ricemath_sections::IShape;
 
     let shape = IShape::new(10.0_f64, 6.0, 1.0, 4.0, 1.0, 0.5)?;
     println!("{:?}", shape.bottom_thickness());
-    check_example("IShape::bottom_thickness", &printed)
+    check_example("IShape::bottom_thickness")
 }
 
 #[test]
-fn readme_example_ishape_web_thickness() -> Result<(), Box<dyn std::error::Error>> {
-    let mut printed = String::new();
-    macro_rules! println {
-        ($($arg:tt)*) => {{
-            use std::fmt::Write as _;
-            let _ = writeln!(printed, $($arg)*);
-        }};
-    }
+fn readme_example_ishape_web_thickness() -> Result<(), Box<dyn core::error::Error>> {
     use ricemath_sections::IShape;
 
     let shape = IShape::new(10.0_f64, 6.0, 1.0, 4.0, 1.0, 0.5)?;
     println!("{:?}", shape.web_thickness());
-    check_example("IShape::web_thickness", &printed)
+    check_example("IShape::web_thickness")
 }
 
 #[test]
-fn readme_example_ishape_shear_centre_y() -> Result<(), Box<dyn std::error::Error>> {
-    let mut printed = String::new();
-    macro_rules! println {
-        ($($arg:tt)*) => {{
-            use std::fmt::Write as _;
-            let _ = writeln!(printed, $($arg)*);
-        }};
-    }
+fn readme_example_ishape_shear_centre_y() -> Result<(), Box<dyn core::error::Error>> {
     use ricemath_sections::IShape;
 
     let shape = IShape::new(10.0_f64, 6.0, 1.0, 4.0, 1.0, 0.5)?;
     println!("{:?}", shape.shear_centre_y());
-    check_example("IShape::shear_centre_y", &printed)
+    check_example("IShape::shear_centre_y")
 }
 
 #[test]
-fn readme_example_ishape_warping_constant() -> Result<(), Box<dyn std::error::Error>> {
-    let mut printed = String::new();
-    macro_rules! println {
-        ($($arg:tt)*) => {{
-            use std::fmt::Write as _;
-            let _ = writeln!(printed, $($arg)*);
-        }};
-    }
+fn readme_example_ishape_warping_constant() -> Result<(), Box<dyn core::error::Error>> {
     use ricemath_sections::IShape;
 
     let shape = IShape::new(10.0_f64, 6.0, 1.0, 4.0, 1.0, 0.5)?;
     println!("{:?}", shape.warping_constant());
-    check_example("IShape::warping_constant", &printed)
+    check_example("IShape::warping_constant")
 }
 
 #[test]
-fn readme_example_channel_new() -> Result<(), Box<dyn std::error::Error>> {
-    let mut printed = String::new();
-    macro_rules! println {
-        ($($arg:tt)*) => {{
-            use std::fmt::Write as _;
-            let _ = writeln!(printed, $($arg)*);
-        }};
-    }
+fn readme_example_channel_new() -> Result<(), Box<dyn core::error::Error>> {
     use ricemath_sections::{Channel, Shape};
 
     let s = Channel::new(10.0_f64, 4.0, 0.6, 0.4)?.section()?;
     println!("area {:.4}, ixx {:.4}", s.area, s.ixx);
-    check_example("Channel::new", &printed)
+    check_example("Channel::new")
 }
 
 #[test]
-fn readme_example_channel_shear_centre_x() -> Result<(), Box<dyn std::error::Error>> {
-    let mut printed = String::new();
-    macro_rules! println {
-        ($($arg:tt)*) => {{
-            use std::fmt::Write as _;
-            let _ = writeln!(printed, $($arg)*);
-        }};
-    }
+fn readme_example_channel_shear_centre_x() -> Result<(), Box<dyn core::error::Error>> {
     use ricemath_sections::Channel;
 
     let shape = Channel::new(10.0_f64, 4.0, 0.6, 0.4)?;
     println!("{:?}", shape.shear_centre_x());
-    check_example("Channel::shear_centre_x", &printed)
+    check_example("Channel::shear_centre_x")
 }
 
 #[test]
-fn readme_example_channel_warping_constant() -> Result<(), Box<dyn std::error::Error>> {
-    let mut printed = String::new();
-    macro_rules! println {
-        ($($arg:tt)*) => {{
-            use std::fmt::Write as _;
-            let _ = writeln!(printed, $($arg)*);
-        }};
-    }
+fn readme_example_channel_warping_constant() -> Result<(), Box<dyn core::error::Error>> {
     use ricemath_sections::Channel;
 
     let shape = Channel::new(10.0_f64, 4.0, 0.6, 0.4)?;
     println!("{:?}", shape.warping_constant());
-    check_example("Channel::warping_constant", &printed)
+    check_example("Channel::warping_constant")
 }
 
 #[test]
-fn readme_example_tee_new() -> Result<(), Box<dyn std::error::Error>> {
-    let mut printed = String::new();
-    macro_rules! println {
-        ($($arg:tt)*) => {{
-            use std::fmt::Write as _;
-            let _ = writeln!(printed, $($arg)*);
-        }};
-    }
+fn readme_example_tee_new() -> Result<(), Box<dyn core::error::Error>> {
     use ricemath_sections::{Shape, Tee};
 
     let s = Tee::new(8.0_f64, 6.0, 1.0, 0.5)?.section()?;
     println!("area {:.4}, ixx {:.4}", s.area, s.ixx);
-    check_example("Tee::new", &printed)
+    check_example("Tee::new")
 }
 
 #[test]
-fn readme_example_tee_shear_centre_y() -> Result<(), Box<dyn std::error::Error>> {
-    let mut printed = String::new();
-    macro_rules! println {
-        ($($arg:tt)*) => {{
-            use std::fmt::Write as _;
-            let _ = writeln!(printed, $($arg)*);
-        }};
-    }
+fn readme_example_tee_shear_centre_y() -> Result<(), Box<dyn core::error::Error>> {
     use ricemath_sections::Tee;
 
     let shape = Tee::new(8.0_f64, 6.0, 1.0, 0.5)?;
     println!("{:?}", shape.shear_centre_y());
-    check_example("Tee::shear_centre_y", &printed)
+    check_example("Tee::shear_centre_y")
 }
 
 #[test]
-fn readme_example_angle_new() -> Result<(), Box<dyn std::error::Error>> {
-    let mut printed = String::new();
-    macro_rules! println {
-        ($($arg:tt)*) => {{
-            use std::fmt::Write as _;
-            let _ = writeln!(printed, $($arg)*);
-        }};
-    }
+fn readme_example_angle_new() -> Result<(), Box<dyn core::error::Error>> {
     use ricemath_sections::{Angle, Shape};
 
     let s = Angle::new(6.0_f64, 4.0, 0.5)?.section()?;
     println!("area {:.4}, ixx {:.4}", s.area, s.ixx);
-    check_example("Angle::new", &printed)
+    check_example("Angle::new")
 }
 
 #[test]
-fn readme_example_angle_equal() -> Result<(), Box<dyn std::error::Error>> {
-    let mut printed = String::new();
-    macro_rules! println {
-        ($($arg:tt)*) => {{
-            use std::fmt::Write as _;
-            let _ = writeln!(printed, $($arg)*);
-        }};
-    }
+fn readme_example_angle_equal() -> Result<(), Box<dyn core::error::Error>> {
     use ricemath_sections::{Angle, Shape};
 
     let s = Angle::equal(4.0_f64, 0.5)?.section()?;
     println!("area {:.4}, ixx {:.4}", s.area, s.ixx);
-    check_example("Angle::equal", &printed)
+    check_example("Angle::equal")
 }
 
 #[test]
-fn readme_example_angle_leg_x() -> Result<(), Box<dyn std::error::Error>> {
-    let mut printed = String::new();
-    macro_rules! println {
-        ($($arg:tt)*) => {{
-            use std::fmt::Write as _;
-            let _ = writeln!(printed, $($arg)*);
-        }};
-    }
+fn readme_example_angle_leg_x() -> Result<(), Box<dyn core::error::Error>> {
     use ricemath_sections::Angle;
 
     let shape = Angle::new(6.0_f64, 4.0, 0.5)?;
     println!("{:?}", shape.leg_x());
-    check_example("Angle::leg_x", &printed)
+    check_example("Angle::leg_x")
 }
 
 #[test]
-fn readme_example_angle_leg_y() -> Result<(), Box<dyn std::error::Error>> {
-    let mut printed = String::new();
-    macro_rules! println {
-        ($($arg:tt)*) => {{
-            use std::fmt::Write as _;
-            let _ = writeln!(printed, $($arg)*);
-        }};
-    }
+fn readme_example_angle_leg_y() -> Result<(), Box<dyn core::error::Error>> {
     use ricemath_sections::Angle;
 
     let shape = Angle::new(6.0_f64, 4.0, 0.5)?;
     println!("{:?}", shape.leg_y());
-    check_example("Angle::leg_y", &printed)
+    check_example("Angle::leg_y")
 }
 
 #[test]
-fn readme_example_angle_thickness() -> Result<(), Box<dyn std::error::Error>> {
-    let mut printed = String::new();
-    macro_rules! println {
-        ($($arg:tt)*) => {{
-            use std::fmt::Write as _;
-            let _ = writeln!(printed, $($arg)*);
-        }};
-    }
+fn readme_example_angle_thickness() -> Result<(), Box<dyn core::error::Error>> {
     use ricemath_sections::Angle;
 
     let shape = Angle::new(6.0_f64, 4.0, 0.5)?;
     println!("{:?}", shape.thickness());
-    check_example("Angle::thickness", &printed)
+    check_example("Angle::thickness")
 }
 
 #[test]
-fn readme_example_angle_shear_centre() -> Result<(), Box<dyn std::error::Error>> {
-    let mut printed = String::new();
-    macro_rules! println {
-        ($($arg:tt)*) => {{
-            use std::fmt::Write as _;
-            let _ = writeln!(printed, $($arg)*);
-        }};
-    }
+fn readme_example_angle_shear_centre() -> Result<(), Box<dyn core::error::Error>> {
     use ricemath_sections::Angle;
 
     let shape = Angle::new(6.0_f64, 4.0, 0.5)?;
     println!("{:?}", shape.shear_centre());
-    check_example("Angle::shear_centre", &printed)
+    check_example("Angle::shear_centre")
 }
 
 #[test]
-fn readme_example_zshape_new() -> Result<(), Box<dyn std::error::Error>> {
-    let mut printed = String::new();
-    macro_rules! println {
-        ($($arg:tt)*) => {{
-            use std::fmt::Write as _;
-            let _ = writeln!(printed, $($arg)*);
-        }};
-    }
+fn readme_example_zshape_new() -> Result<(), Box<dyn core::error::Error>> {
     use ricemath_sections::{Shape, ZShape};
 
     let s = ZShape::new(10.0_f64, 4.0, 0.6, 0.4)?.section()?;
     println!("area {:.4}, ixx {:.4}", s.area, s.ixx);
-    check_example("ZShape::new", &printed)
+    check_example("ZShape::new")
 }
 
 #[test]
-fn readme_example_zshape_depth() -> Result<(), Box<dyn std::error::Error>> {
-    let mut printed = String::new();
-    macro_rules! println {
-        ($($arg:tt)*) => {{
-            use std::fmt::Write as _;
-            let _ = writeln!(printed, $($arg)*);
-        }};
-    }
+fn readme_example_zshape_depth() -> Result<(), Box<dyn core::error::Error>> {
     use ricemath_sections::ZShape;
 
     let shape = ZShape::new(10.0_f64, 4.0, 0.6, 0.4)?;
     println!("{:?}", shape.depth());
-    check_example("ZShape::depth", &printed)
+    check_example("ZShape::depth")
 }
 
 #[test]
-fn readme_example_zshape_flange_width() -> Result<(), Box<dyn std::error::Error>> {
-    let mut printed = String::new();
-    macro_rules! println {
-        ($($arg:tt)*) => {{
-            use std::fmt::Write as _;
-            let _ = writeln!(printed, $($arg)*);
-        }};
-    }
+fn readme_example_zshape_flange_width() -> Result<(), Box<dyn core::error::Error>> {
     use ricemath_sections::ZShape;
 
     let shape = ZShape::new(10.0_f64, 4.0, 0.6, 0.4)?;
     println!("{:?}", shape.flange_width());
-    check_example("ZShape::flange_width", &printed)
+    check_example("ZShape::flange_width")
 }
 
 #[test]
-fn readme_example_zshape_flange_thickness() -> Result<(), Box<dyn std::error::Error>> {
-    let mut printed = String::new();
-    macro_rules! println {
-        ($($arg:tt)*) => {{
-            use std::fmt::Write as _;
-            let _ = writeln!(printed, $($arg)*);
-        }};
-    }
+fn readme_example_zshape_flange_thickness() -> Result<(), Box<dyn core::error::Error>> {
     use ricemath_sections::ZShape;
 
     let shape = ZShape::new(10.0_f64, 4.0, 0.6, 0.4)?;
     println!("{:?}", shape.flange_thickness());
-    check_example("ZShape::flange_thickness", &printed)
+    check_example("ZShape::flange_thickness")
 }
 
 #[test]
-fn readme_example_zshape_web_thickness() -> Result<(), Box<dyn std::error::Error>> {
-    let mut printed = String::new();
-    macro_rules! println {
-        ($($arg:tt)*) => {{
-            use std::fmt::Write as _;
-            let _ = writeln!(printed, $($arg)*);
-        }};
-    }
+fn readme_example_zshape_web_thickness() -> Result<(), Box<dyn core::error::Error>> {
     use ricemath_sections::ZShape;
 
     let shape = ZShape::new(10.0_f64, 4.0, 0.6, 0.4)?;
     println!("{:?}", shape.web_thickness());
-    check_example("ZShape::web_thickness", &printed)
+    check_example("ZShape::web_thickness")
 }
 
 #[test]
-fn readme_example_zshape_shear_centre() -> Result<(), Box<dyn std::error::Error>> {
-    let mut printed = String::new();
-    macro_rules! println {
-        ($($arg:tt)*) => {{
-            use std::fmt::Write as _;
-            let _ = writeln!(printed, $($arg)*);
-        }};
-    }
+fn readme_example_zshape_shear_centre() -> Result<(), Box<dyn core::error::Error>> {
     use ricemath_sections::ZShape;
 
     let shape = ZShape::new(10.0_f64, 4.0, 0.6, 0.4)?;
     println!("{:?}", shape.shear_centre());
-    check_example("ZShape::shear_centre", &printed)
+    check_example("ZShape::shear_centre")
 }
 
 #[test]
-fn readme_example_zshape_warping_constant() -> Result<(), Box<dyn std::error::Error>> {
-    let mut printed = String::new();
-    macro_rules! println {
-        ($($arg:tt)*) => {{
-            use std::fmt::Write as _;
-            let _ = writeln!(printed, $($arg)*);
-        }};
-    }
+fn readme_example_zshape_warping_constant() -> Result<(), Box<dyn core::error::Error>> {
     use ricemath_sections::ZShape;
 
     let shape = ZShape::new(10.0_f64, 4.0, 0.6, 0.4)?;
     println!("{:?}", shape.warping_constant());
-    check_example("ZShape::warping_constant", &printed)
+    check_example("ZShape::warping_constant")
 }
 
 #[test]
-fn readme_example_polygon() -> Result<(), Box<dyn std::error::Error>> {
-    let mut printed = String::new();
-    macro_rules! println {
-        ($($arg:tt)*) => {{
-            use std::fmt::Write as _;
-            let _ = writeln!(printed, $($arg)*);
-        }};
-    }
+fn readme_example_polygon() -> Result<(), Box<dyn core::error::Error>> {
     use ricemath_sections::polygon;
 
     let s = polygon(&[[0.0_f64, 0.0], [4.0, 0.0], [4.0, 2.0], [0.0, 2.0]])?;
@@ -1306,18 +923,11 @@ fn readme_example_polygon() -> Result<(), Box<dyn std::error::Error>> {
         "area {:.4}, cx {:.4}, cy {:.4}, ixx {:.4}",
         s.area, s.cx, s.cy, s.ixx
     );
-    check_example("polygon", &printed)
+    check_example("polygon")
 }
 
 #[test]
-fn readme_example_polygon_plastic() -> Result<(), Box<dyn std::error::Error>> {
-    let mut printed = String::new();
-    macro_rules! println {
-        ($($arg:tt)*) => {{
-            use std::fmt::Write as _;
-            let _ = writeln!(printed, $($arg)*);
-        }};
-    }
+fn readme_example_polygon_plastic() -> Result<(), Box<dyn core::error::Error>> {
     use ricemath_sections::polygon_plastic;
 
     let p = polygon_plastic(&[[0.0_f64, 0.0], [4.0, 0.0], [4.0, 2.0], [0.0, 2.0]])?;
@@ -1325,34 +935,20 @@ fn readme_example_polygon_plastic() -> Result<(), Box<dyn std::error::Error>> {
         "zpx {:.4}, zpy {:.4}, x_pna {:.4}, y_pna {:.4}",
         p.zpx, p.zpy, p.x_pna, p.y_pna
     );
-    check_example("polygon_plastic", &printed)
+    check_example("polygon_plastic")
 }
 
 #[test]
-fn readme_example_composite_new() -> Result<(), Box<dyn std::error::Error>> {
-    let mut printed = String::new();
-    macro_rules! println {
-        ($($arg:tt)*) => {{
-            use std::fmt::Write as _;
-            let _ = writeln!(printed, $($arg)*);
-        }};
-    }
+fn readme_example_composite_new() -> Result<(), Box<dyn core::error::Error>> {
     use ricemath_sections::Composite;
 
     let c = Composite::<f64>::new();
     println!("{:?}", c.section().err());
-    check_example("Composite::new", &printed)
+    check_example("Composite::new")
 }
 
 #[test]
-fn readme_example_composite_add() -> Result<(), Box<dyn std::error::Error>> {
-    let mut printed = String::new();
-    macro_rules! println {
-        ($($arg:tt)*) => {{
-            use std::fmt::Write as _;
-            let _ = writeln!(printed, $($arg)*);
-        }};
-    }
+fn readme_example_composite_add() -> Result<(), Box<dyn core::error::Error>> {
     use ricemath_sections::{Circle, Composite, Rectangle, Shape};
 
     let plate = Rectangle::new(10.0_f64, 2.0)?.section()?;
@@ -1362,18 +958,11 @@ fn readme_example_composite_add() -> Result<(), Box<dyn std::error::Error>> {
     c.add(&hole, 4.0, 0.5, 0.0, -1.0)?;
     let s = c.section()?;
     println!("area {:.4}", s.area);
-    check_example("Composite::add", &printed)
+    check_example("Composite::add")
 }
 
 #[test]
-fn readme_example_composite_section() -> Result<(), Box<dyn std::error::Error>> {
-    let mut printed = String::new();
-    macro_rules! println {
-        ($($arg:tt)*) => {{
-            use std::fmt::Write as _;
-            let _ = writeln!(printed, $($arg)*);
-        }};
-    }
+fn readme_example_composite_section() -> Result<(), Box<dyn core::error::Error>> {
     use ricemath_sections::{Circle, Composite, Rectangle, Shape};
 
     let plate = Rectangle::new(10.0_f64, 2.0)?.section()?;
@@ -1383,18 +972,11 @@ fn readme_example_composite_section() -> Result<(), Box<dyn std::error::Error>> 
     c.add(&hole, 4.0, 0.5, 0.0, -1.0)?;
     let s = c.section()?;
     println!("cx {:.4}, cy {:.4}", s.cx, s.cy);
-    check_example("Composite::section", &printed)
+    check_example("Composite::section")
 }
 
 #[test]
-fn readme_example_shift() -> Result<(), Box<dyn std::error::Error>> {
-    let mut printed = String::new();
-    macro_rules! println {
-        ($($arg:tt)*) => {{
-            use std::fmt::Write as _;
-            let _ = writeln!(printed, $($arg)*);
-        }};
-    }
+fn readme_example_shift() -> Result<(), Box<dyn core::error::Error>> {
     use ricemath_sections::{Moments, shift};
 
     let m = Moments {
@@ -1404,18 +986,11 @@ fn readme_example_shift() -> Result<(), Box<dyn std::error::Error>> {
     };
     let n = shift(m, 5.0, 2.0, 1.0);
     println!("{:?}", n);
-    check_example("shift", &printed)
+    check_example("shift")
 }
 
 #[test]
-fn readme_example_rotate() -> Result<(), Box<dyn std::error::Error>> {
-    let mut printed = String::new();
-    macro_rules! println {
-        ($($arg:tt)*) => {{
-            use std::fmt::Write as _;
-            let _ = writeln!(printed, $($arg)*);
-        }};
-    }
+fn readme_example_rotate() -> Result<(), Box<dyn core::error::Error>> {
     use ricemath_sections::{Moments, rotate};
 
     let m = Moments {
@@ -1425,18 +1000,11 @@ fn readme_example_rotate() -> Result<(), Box<dyn std::error::Error>> {
     };
     let n = rotate(m, 0.5);
     println!("{:?}", n);
-    check_example("rotate", &printed)
+    check_example("rotate")
 }
 
 #[test]
-fn readme_example_principal() -> Result<(), Box<dyn std::error::Error>> {
-    let mut printed = String::new();
-    macro_rules! println {
-        ($($arg:tt)*) => {{
-            use std::fmt::Write as _;
-            let _ = writeln!(printed, $($arg)*);
-        }};
-    }
+fn readme_example_principal() -> Result<(), Box<dyn core::error::Error>> {
     use ricemath_sections::{Moments, principal};
 
     let m = Moments {
@@ -1446,98 +1014,56 @@ fn readme_example_principal() -> Result<(), Box<dyn std::error::Error>> {
     };
     let p = principal(m);
     println!("{:?}", p);
-    check_example("principal", &printed)
+    check_example("principal")
 }
 
 #[test]
-fn readme_example_torsion_circle() -> Result<(), Box<dyn std::error::Error>> {
-    let mut printed = String::new();
-    macro_rules! println {
-        ($($arg:tt)*) => {{
-            use std::fmt::Write as _;
-            let _ = writeln!(printed, $($arg)*);
-        }};
-    }
+fn readme_example_torsion_circle() -> Result<(), Box<dyn core::error::Error>> {
     use ricemath_sections::torsion_circle;
 
     let j = torsion_circle(10.0_f64)?;
     println!("J = {:.4}", j);
-    check_example("torsion_circle", &printed)
+    check_example("torsion_circle")
 }
 
 #[test]
-fn readme_example_torsion_hollow_circle() -> Result<(), Box<dyn std::error::Error>> {
-    let mut printed = String::new();
-    macro_rules! println {
-        ($($arg:tt)*) => {{
-            use std::fmt::Write as _;
-            let _ = writeln!(printed, $($arg)*);
-        }};
-    }
+fn readme_example_torsion_hollow_circle() -> Result<(), Box<dyn core::error::Error>> {
     use ricemath_sections::torsion_hollow_circle;
 
     let j = torsion_hollow_circle(10.0_f64, 1.0)?;
     println!("J = {:.4}", j);
-    check_example("torsion_hollow_circle", &printed)
+    check_example("torsion_hollow_circle")
 }
 
 #[test]
-fn readme_example_torsion_ellipse() -> Result<(), Box<dyn std::error::Error>> {
-    let mut printed = String::new();
-    macro_rules! println {
-        ($($arg:tt)*) => {{
-            use std::fmt::Write as _;
-            let _ = writeln!(printed, $($arg)*);
-        }};
-    }
+fn readme_example_torsion_ellipse() -> Result<(), Box<dyn core::error::Error>> {
     use ricemath_sections::torsion_ellipse;
 
     let j = torsion_ellipse(8.0_f64, 4.0)?;
     println!("J = {:.4}", j);
-    check_example("torsion_ellipse", &printed)
+    check_example("torsion_ellipse")
 }
 
 #[test]
-fn readme_example_torsion_equilateral_triangle() -> Result<(), Box<dyn std::error::Error>> {
-    let mut printed = String::new();
-    macro_rules! println {
-        ($($arg:tt)*) => {{
-            use std::fmt::Write as _;
-            let _ = writeln!(printed, $($arg)*);
-        }};
-    }
+fn readme_example_torsion_equilateral_triangle() -> Result<(), Box<dyn core::error::Error>> {
     use ricemath_sections::torsion_equilateral_triangle;
 
     let j = torsion_equilateral_triangle(6.0_f64)?;
     println!("J = {:.4}", j);
-    check_example("torsion_equilateral_triangle", &printed)
+    check_example("torsion_equilateral_triangle")
 }
 
 #[test]
-fn readme_example_torsion_rectangle() -> Result<(), Box<dyn std::error::Error>> {
-    let mut printed = String::new();
-    macro_rules! println {
-        ($($arg:tt)*) => {{
-            use std::fmt::Write as _;
-            let _ = writeln!(printed, $($arg)*);
-        }};
-    }
+fn readme_example_torsion_rectangle() -> Result<(), Box<dyn core::error::Error>> {
     use ricemath_sections::torsion_rectangle;
 
     let j = torsion_rectangle(4.0_f64, 2.0)?;
     println!("J = {:.4}", j);
-    check_example("torsion_rectangle", &printed)
+    check_example("torsion_rectangle")
 }
 
 #[test]
-fn readme_example_torsion_thin_wall_closed() -> Result<(), Box<dyn std::error::Error>> {
-    let mut printed = String::new();
-    macro_rules! println {
-        ($($arg:tt)*) => {{
-            use std::fmt::Write as _;
-            let _ = writeln!(printed, $($arg)*);
-        }};
-    }
+fn readme_example_torsion_thin_wall_closed() -> Result<(), Box<dyn core::error::Error>> {
     use ricemath_sections::torsion_thin_wall_closed;
 
     let j = torsion_thin_wall_closed(
@@ -1545,34 +1071,20 @@ fn readme_example_torsion_thin_wall_closed() -> Result<(), Box<dyn std::error::E
         &[[10.0, 0.5], [10.0, 0.5], [10.0, 0.5], [10.0, 0.5]],
     )?;
     println!("J = {:.4}", j);
-    check_example("torsion_thin_wall_closed", &printed)
+    check_example("torsion_thin_wall_closed")
 }
 
 #[test]
-fn readme_example_torsion_thin_wall_open_approx() -> Result<(), Box<dyn std::error::Error>> {
-    let mut printed = String::new();
-    macro_rules! println {
-        ($($arg:tt)*) => {{
-            use std::fmt::Write as _;
-            let _ = writeln!(printed, $($arg)*);
-        }};
-    }
+fn readme_example_torsion_thin_wall_open_approx() -> Result<(), Box<dyn core::error::Error>> {
     use ricemath_sections::torsion_thin_wall_open_approx;
 
     let j = torsion_thin_wall_open_approx(&[[10.0_f64, 1.0], [8.0, 0.5]])?;
     println!("J = {:.4}", j);
-    check_example("torsion_thin_wall_open_approx", &printed)
+    check_example("torsion_thin_wall_open_approx")
 }
 
 #[test]
-fn readme_example_polygon_batch() -> Result<(), Box<dyn std::error::Error>> {
-    let mut printed = String::new();
-    macro_rules! println {
-        ($($arg:tt)*) => {{
-            use std::fmt::Write as _;
-            let _ = writeln!(printed, $($arg)*);
-        }};
-    }
+fn readme_example_polygon_batch() -> Result<(), Box<dyn core::error::Error>> {
     use ricemath_sections::Error;
     use ricemath_sections::batch::polygon_batch;
 
@@ -1583,18 +1095,11 @@ fn readme_example_polygon_batch() -> Result<(), Box<dyn std::error::Error>> {
     for s in out.iter().flatten() {
         println!("area {:.4}", s.area);
     }
-    check_example("polygon_batch", &printed)
+    check_example("polygon_batch")
 }
 
 #[test]
-fn readme_example_rectangle_batch() -> Result<(), Box<dyn std::error::Error>> {
-    let mut printed = String::new();
-    macro_rules! println {
-        ($($arg:tt)*) => {{
-            use std::fmt::Write as _;
-            let _ = writeln!(printed, $($arg)*);
-        }};
-    }
+fn readme_example_rectangle_batch() -> Result<(), Box<dyn core::error::Error>> {
     use ricemath_sections::Error;
     use ricemath_sections::batch::rectangle_batch;
 
@@ -1603,21 +1108,14 @@ fn readme_example_rectangle_batch() -> Result<(), Box<dyn std::error::Error>> {
     for s in out.iter().flatten() {
         println!("area {:.4}", s.area);
     }
-    check_example("rectangle_batch", &printed)
+    check_example("rectangle_batch")
 }
 
 #[cfg(not(feature = "simd"))]
 #[test]
-fn readme_example_batch_kernel() -> Result<(), Box<dyn std::error::Error>> {
-    let mut printed = String::new();
-    macro_rules! println {
-        ($($arg:tt)*) => {{
-            use std::fmt::Write as _;
-            let _ = writeln!(printed, $($arg)*);
-        }};
-    }
+fn readme_example_batch_kernel() -> Result<(), Box<dyn core::error::Error>> {
     use ricemath_sections::batch::batch_kernel;
 
     println!("{}", batch_kernel());
-    check_example("batch_kernel", &printed)
+    check_example("batch_kernel")
 }
