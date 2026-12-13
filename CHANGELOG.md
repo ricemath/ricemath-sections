@@ -1,37 +1,33 @@
-# Changelog
+# Release notes
 
-## Unreleased
+This file lists what is new in each release, for a user of the library. Dates use the form year-month-day.
 
-- SIMD batch kernels now require the opt-in `simd` feature; the default scalar build forbids unsafe code.
-- Added after 0.1: the warping constant of the thin-wall midline model, `ZShape::warping_constant`, `Channel::warping_constant` and `IShape::warping_constant` (not part of 0.1; PLAN.md lists the warping constant as later work).
+## Python 0.1.1 - 2026-12-11
 
-- C library `capi/` (static and shared library, header `capi/include/ricemath_sections.h`, every function in f64 and f32, not published).
-- WebAssembly module `wasm/` and JavaScript wrapper `wasm/js/` (`@ricemath/sections`, private, not published); every fixture row replays under Node with the bits of the native build.
+- The Python package is `pyrmathsections` on PyPI. The module has the same name.
+- It gives every shape, the polygon functions, the composite section and the torsion constants of the Rust library.
 
-## 0.1.0 (not yet published)
+## JavaScript 0.1.1 - 2026-12-11
 
-Shared API:
+- The JavaScript and TypeScript package is `@ricemath/sections` on npm. It runs the library as a WebAssembly module.
+- The results have the same bits as the Rust build on the same inputs.
 
-- The sealed `Float` trait (f32, f64, libm), `Error`, the input checks, the result types `Section` and
-  `Plastic`, the trait `Shape`, the shared step that fills the derived fields with the range rule.
-- Every item below is public in its module and re-exported at the crate root.
+## Rust 0.1.1 - 2026-12-08
 
-Items:
+- Each function now says which number type it uses for its work. Closed-form shapes compute in your type (`f32` or `f64`), not in `f64`.
+- Better text in the documentation of the functions and in the README.
+- No change to the names or the inputs of the functions.
 
-- Transform rules: `shift` (parallel-axis rule), `rotate`, `principal`.
-- Shapes: `Rectangle`, `Circle`, `HollowCircle` (a factored form for a thin wall), `HollowRectangle`,
-  `Ellipse`, `HollowEllipse`, `Triangle`, `Trapezoid`, `RegularPolygon`, `CircularSector`, `Semicircle`,
-  `CircularSegment` (strip quadrature), `IShape`, `Channel`, `Tee`, `Angle`, `ZShape`.
-- Polygon sections: `polygon` (Green's theorem) and `polygon_plastic` (plastic neutral axes and moduli).
+## Rust 0.1.0 - 2026-12-08
+
+First release of the crate `ricemath-sections` on crates.io.
+
+- Types: the sealed `Float` trait (f32 and f64), `Error`, the result types `Section` and `Plastic`, and the trait `Shape`.
+- Transform rules: `shift` (parallel-axis rule), `rotate` and `principal`.
+- Shapes: `Rectangle`, `Circle`, `HollowCircle`, `HollowRectangle`, `Ellipse`, `HollowEllipse`, `Triangle`, `Trapezoid`, `RegularPolygon`, `CircularSector`, `Semicircle`, `CircularSegment`, `IShape`, `Channel`, `Tee`, `Angle` and `ZShape`.
+- Polygon sections: `polygon` (Green's theorem) and `polygon_plastic` (plastic moduli and equal-area axes).
 - Composite sections: the accumulator `Composite`.
-- Torsion constants: `torsion_circle`, `torsion_hollow_circle`, `torsion_ellipse`,
-  `torsion_equilateral_triangle`, `torsion_rectangle`, `torsion_thin_wall_closed`,
-  `torsion_thin_wall_open_approx`.
-
-Checks:
-
-- Fixtures with an mpmath oracle, a second mpmath route and a coarse numpy check; fixture and spec checks in
-  the gate.
-- A validation report: the example `validation_report` replays every fixture item with f64 and f32, and the
-  gate compares its output with the committed `docs/validation-report.json`.
-- Repository seeded from the ricemath-fluid-friction seed (gate, rules, licences).
+- Thin-wall results: the shear centre of `Angle`, `ZShape`, `Channel`, `Tee` and `IShape`, and the warping constant of `ZShape`, `Channel` and `IShape`.
+- Batch functions `polygon_batch` and `rectangle_batch`. The SIMD kernels need the opt-in `simd` feature. The default build forbids unsafe code and uses scalar kernels.
+- Torsion constants: `torsion_circle`, `torsion_hollow_circle`, `torsion_ellipse`, `torsion_equilateral_triangle`, `torsion_rectangle`, `torsion_thin_wall_closed` and `torsion_thin_wall_open_approx`.
+- Every function is checked against high-precision reference values, and a validation report in `docs/validation-report.json` lists the results.
