@@ -2802,7 +2802,10 @@ The functions from `polygon_plastic` to `principal` work on polygons, composite 
   ```rust
   use ricemath_sections::torsion_thin_wall_closed;
 
-  let j = torsion_thin_wall_closed(100.0_f64, &[[10.0, 0.5], [10.0, 0.5], [10.0, 0.5], [10.0, 0.5]])?;
+  let j = torsion_thin_wall_closed(
+      100.0_f64,
+      &[[10.0, 0.5], [10.0, 0.5], [10.0, 0.5], [10.0, 0.5]],
+  )?;
   println!("J = {:.4}", j);
   ```
 
