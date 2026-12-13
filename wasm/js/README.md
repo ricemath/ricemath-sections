@@ -259,7 +259,7 @@ Use the same call on `m.f32` for single precision. All returned numeric values a
 
 Unavailable plastic moduli are `null` (`number | null` in TypeScript).
 
-**Errors:** An input is not a finite number greater than 0 (`invalid_input`; the checks run in the order of the inputs: width, height). out_of_range: a result cannot fit the number type; change the scale or use double precision. Correct the named input and retry. The wrapper throws `SectionsError`. A malformed call gives `bad_call`; use the stated argument types and count. A trap gives `WebAssembly.RuntimeError`; report the call.
+**Errors:** An input is not a finite number greater than 0 (`invalid_input`; the checks run in the order of the inputs: width, height). out_of_range: a result cannot fit the number type; change the scale or use double precision. Correct the named input and retry. The wrapper throws `SectionsError`. A malformed call can give `bad_call` or a native `TypeError`; use the stated argument types and count. A trap gives `WebAssembly.RuntimeError`; report the call.
 
 **Example:**
 
@@ -306,7 +306,7 @@ Use the same call on `m.f32` for single precision. All returned numeric values a
 
 Unavailable plastic moduli are `null` (`number | null` in TypeScript).
 
-**Errors:** An input is not a finite number greater than 0 (`invalid_input`; the checks run in the order of the inputs: diameter). out_of_range: a result cannot fit the number type; change the scale or use double precision. Correct the named input and retry. The wrapper throws `SectionsError`. A malformed call gives `bad_call`; use the stated argument types and count. A trap gives `WebAssembly.RuntimeError`; report the call.
+**Errors:** An input is not a finite number greater than 0 (`invalid_input`; the checks run in the order of the inputs: diameter). out_of_range: a result cannot fit the number type; change the scale or use double precision. Correct the named input and retry. The wrapper throws `SectionsError`. A malformed call can give `bad_call` or a native `TypeError`; use the stated argument types and count. A trap gives `WebAssembly.RuntimeError`; report the call.
 
 **Example:**
 
@@ -356,7 +356,7 @@ Use the same call on `m.f32` for single precision. All returned numeric values a
 
 Unavailable plastic moduli are `null` (`number | null` in TypeScript).
 
-**Errors:** An input is not a finite number greater than 0 (`invalid_input`; the checks run in the order of the inputs: diameter, thickness). Also fails when `thickness` is not less than half of `diameter`. out_of_range: a result cannot fit the number type; change the scale or use double precision. Correct the named input and retry. The wrapper throws `SectionsError`. A malformed call gives `bad_call`; use the stated argument types and count. A trap gives `WebAssembly.RuntimeError`; report the call.
+**Errors:** An input is not a finite number greater than 0 (`invalid_input`; the checks run in the order of the inputs: diameter, thickness). Also fails when `thickness` is not less than half of `diameter`. out_of_range: a result cannot fit the number type; change the scale or use double precision. Correct the named input and retry. The wrapper throws `SectionsError`. A malformed call can give `bad_call` or a native `TypeError`; use the stated argument types and count. A trap gives `WebAssembly.RuntimeError`; report the call.
 
 **Example:**
 
@@ -407,7 +407,7 @@ Use the same call on `m.f32` for single precision. All returned numeric values a
 
 Unavailable plastic moduli are `null` (`number | null` in TypeScript).
 
-**Errors:** An input is not a finite number greater than 0 (`invalid_input`; the checks run in the order of the inputs: width, height, thickness). Also fails when the wall is not less than half of the width or half of the height. out_of_range: a result cannot fit the number type; change the scale or use double precision. Correct the named input and retry. The wrapper throws `SectionsError`. A malformed call gives `bad_call`; use the stated argument types and count. A trap gives `WebAssembly.RuntimeError`; report the call.
+**Errors:** An input is not a finite number greater than 0 (`invalid_input`; the checks run in the order of the inputs: width, height, thickness). Also fails when the wall is not less than half of the width or half of the height. out_of_range: a result cannot fit the number type; change the scale or use double precision. Correct the named input and retry. The wrapper throws `SectionsError`. A malformed call can give `bad_call` or a native `TypeError`; use the stated argument types and count. A trap gives `WebAssembly.RuntimeError`; report the call.
 
 **Example:**
 
@@ -455,7 +455,7 @@ Use the same call on `m.f32` for single precision. All returned numeric values a
 
 Unavailable plastic moduli are `null` (`number | null` in TypeScript).
 
-**Errors:** An input is not a finite number greater than 0 (`invalid_input`; the checks run in the order of the inputs: width, height). out_of_range: a result cannot fit the number type; change the scale or use double precision. Correct the named input and retry. The wrapper throws `SectionsError`. A malformed call gives `bad_call`; use the stated argument types and count. A trap gives `WebAssembly.RuntimeError`; report the call.
+**Errors:** An input is not a finite number greater than 0 (`invalid_input`; the checks run in the order of the inputs: width, height). out_of_range: a result cannot fit the number type; change the scale or use double precision. Correct the named input and retry. The wrapper throws `SectionsError`. A malformed call can give `bad_call` or a native `TypeError`; use the stated argument types and count. A trap gives `WebAssembly.RuntimeError`; report the call.
 
 **Example:**
 
@@ -505,7 +505,7 @@ Use the same call on `m.f32` for single precision. All returned numeric values a
 
 Unavailable plastic moduli are `null` (`number | null` in TypeScript).
 
-**Errors:** An input is not a finite number greater than 0 (`invalid_input`; the checks run in the order of the inputs: width, height, inner_width, inner_height). Also fails when an inner size is not less than its outer size. out_of_range: a result cannot fit the number type; change the scale or use double precision. Correct the named input and retry. The wrapper throws `SectionsError`. A malformed call gives `bad_call`; use the stated argument types and count. A trap gives `WebAssembly.RuntimeError`; report the call.
+**Errors:** An input is not a finite number greater than 0 (`invalid_input`; the checks run in the order of the inputs: width, height, inner_width, inner_height). Also fails when an inner size is not less than its outer size. out_of_range: a result cannot fit the number type; change the scale or use double precision. Correct the named input and retry. The wrapper throws `SectionsError`. A malformed call can give `bad_call` or a native `TypeError`; use the stated argument types and count. A trap gives `WebAssembly.RuntimeError`; report the call.
 
 **Example:**
 
@@ -554,7 +554,7 @@ Use the same call on `m.f32` for single precision. All returned numeric values a
 
 Unavailable plastic moduli are `null` (`number | null` in TypeScript).
 
-**Errors:** An input is not a finite number greater than 0 (`invalid_input`; the checks run in the order of the inputs: base, height). Also fails when `apex_offset` is NaN or infinite. out_of_range: a result cannot fit the number type; change the scale or use double precision. Correct the named input and retry. The wrapper throws `SectionsError`. A malformed call gives `bad_call`; use the stated argument types and count. A trap gives `WebAssembly.RuntimeError`; report the call.
+**Errors:** An input is not a finite number greater than 0 (`invalid_input`; the checks run in the order of the inputs: base, height). Also fails when `apex_offset` is NaN or infinite. out_of_range: a result cannot fit the number type; change the scale or use double precision. Correct the named input and retry. The wrapper throws `SectionsError`. A malformed call can give `bad_call` or a native `TypeError`; use the stated argument types and count. A trap gives `WebAssembly.RuntimeError`; report the call.
 
 **Example:**
 
@@ -603,7 +603,7 @@ Use the same call on `m.f32` for single precision. All returned numeric values a
 
 Unavailable plastic moduli are `null` (`number | null` in TypeScript).
 
-**Errors:** An input is not a finite number greater than 0 (`invalid_input`; the checks run in the order of the inputs: bottom_width, top_width, height). out_of_range: a result cannot fit the number type; change the scale or use double precision. Correct the named input and retry. The wrapper throws `SectionsError`. A malformed call gives `bad_call`; use the stated argument types and count. A trap gives `WebAssembly.RuntimeError`; report the call.
+**Errors:** An input is not a finite number greater than 0 (`invalid_input`; the checks run in the order of the inputs: bottom_width, top_width, height). out_of_range: a result cannot fit the number type; change the scale or use double precision. Correct the named input and retry. The wrapper throws `SectionsError`. A malformed call can give `bad_call` or a native `TypeError`; use the stated argument types and count. A trap gives `WebAssembly.RuntimeError`; report the call.
 
 **Example:**
 
@@ -651,7 +651,7 @@ Use the same call on `m.f32` for single precision. All returned numeric values a
 
 Unavailable plastic moduli are `null` (`number | null` in TypeScript).
 
-**Errors:** An input is not a finite number greater than 0 (`invalid_input`; the checks run in the order of the inputs: sides, circumradius). Also fails when `sides` is less than 3. out_of_range: a result cannot fit the number type; change the scale or use double precision. Correct the named input and retry. The wrapper throws `SectionsError`. A malformed call gives `bad_call`; use the stated argument types and count. A trap gives `WebAssembly.RuntimeError`; report the call.
+**Errors:** An input is not a finite number greater than 0 (`invalid_input`; the checks run in the order of the inputs: sides, circumradius). Also fails when `sides` is less than 3. out_of_range: a result cannot fit the number type; change the scale or use double precision. Correct the named input and retry. The wrapper throws `SectionsError`. A malformed call can give `bad_call` or a native `TypeError`; use the stated argument types and count. A trap gives `WebAssembly.RuntimeError`; report the call.
 
 **Example:**
 
@@ -699,7 +699,7 @@ Use the same call on `m.f32` for single precision. All returned numeric values a
 
 Unavailable plastic moduli are `null` (`number | null` in TypeScript).
 
-**Errors:** An input is not a finite number greater than 0 (`invalid_input`; the checks run in the order of the inputs: radius, half_angle). Also fails when `halfAngle` is not greater than 0 or is greater than pi. out_of_range: a result cannot fit the number type; change the scale or use double precision. Correct the named input and retry. The wrapper throws `SectionsError`. A malformed call gives `bad_call`; use the stated argument types and count. A trap gives `WebAssembly.RuntimeError`; report the call.
+**Errors:** An input is not a finite number greater than 0 (`invalid_input`; the checks run in the order of the inputs: radius, half_angle). Also fails when `halfAngle` is not greater than 0 or is greater than pi. out_of_range: a result cannot fit the number type; change the scale or use double precision. Correct the named input and retry. The wrapper throws `SectionsError`. A malformed call can give `bad_call` or a native `TypeError`; use the stated argument types and count. A trap gives `WebAssembly.RuntimeError`; report the call.
 
 **Example:**
 
@@ -747,7 +747,7 @@ Use the same call on `m.f32` for single precision. All returned numeric values a
 
 Unavailable plastic moduli are `null` (`number | null` in TypeScript).
 
-**Errors:** An input is not a finite number greater than 0 (`invalid_input`; the checks run in the order of the inputs: radius, half_angle). Also fails when `halfAngle` is not greater than 0 or is greater than pi. out_of_range: a result cannot fit the number type; change the scale or use double precision. Correct the named input and retry. The wrapper throws `SectionsError`. A malformed call gives `bad_call`; use the stated argument types and count. A trap gives `WebAssembly.RuntimeError`; report the call.
+**Errors:** An input is not a finite number greater than 0 (`invalid_input`; the checks run in the order of the inputs: radius, half_angle). Also fails when `halfAngle` is not greater than 0 or is greater than pi. out_of_range: a result cannot fit the number type; change the scale or use double precision. Correct the named input and retry. The wrapper throws `SectionsError`. A malformed call can give `bad_call` or a native `TypeError`; use the stated argument types and count. A trap gives `WebAssembly.RuntimeError`; report the call.
 
 **Example:**
 
@@ -794,7 +794,7 @@ Use the same call on `m.f32` for single precision. All returned numeric values a
 
 Unavailable plastic moduli are `null` (`number | null` in TypeScript).
 
-**Errors:** An input is not a finite number greater than 0 (`invalid_input`; the checks run in the order of the inputs: diameter). out_of_range: a result cannot fit the number type; change the scale or use double precision. Correct the named input and retry. The wrapper throws `SectionsError`. A malformed call gives `bad_call`; use the stated argument types and count. A trap gives `WebAssembly.RuntimeError`; report the call.
+**Errors:** An input is not a finite number greater than 0 (`invalid_input`; the checks run in the order of the inputs: diameter). out_of_range: a result cannot fit the number type; change the scale or use double precision. Correct the named input and retry. The wrapper throws `SectionsError`. A malformed call can give `bad_call` or a native `TypeError`; use the stated argument types and count. A trap gives `WebAssembly.RuntimeError`; report the call.
 
 **Example:**
 
@@ -848,7 +848,7 @@ The two flange thicknesses together must be less than `depth`, and `webThickness
 
 Unavailable plastic moduli are `null` (`number | null` in TypeScript).
 
-**Errors:** An input is not a finite number greater than 0 (`invalid_input`; the checks run in the order of the inputs: depth, top_width, top_thickness, bottom_width, bottom_thickness, web_thickness). Also fails when the flanges together are not less than `depth`, or when `webThickness` is not less than a flange width. out_of_range: a result cannot fit the number type; change the scale or use double precision. Correct the named input and retry. The wrapper throws `SectionsError`. A malformed call gives `bad_call`; use the stated argument types and count. A trap gives `WebAssembly.RuntimeError`; report the call.
+**Errors:** An input is not a finite number greater than 0 (`invalid_input`; the checks run in the order of the inputs: depth, top_width, top_thickness, bottom_width, bottom_thickness, web_thickness). Also fails when the flanges together are not less than `depth`, or when `webThickness` is not less than a flange width. out_of_range: a result cannot fit the number type; change the scale or use double precision. Correct the named input and retry. The wrapper throws `SectionsError`. A malformed call can give `bad_call` or a native `TypeError`; use the stated argument types and count. A trap gives `WebAssembly.RuntimeError`; report the call.
 
 **Example:**
 
@@ -898,7 +898,7 @@ Use the same call on `m.f32` for single precision. All returned numeric values a
 
 Unavailable plastic moduli are `null` (`number | null` in TypeScript).
 
-**Errors:** An input is not a finite number greater than 0 (`invalid_input`; the checks run in the order of the inputs: depth, flange_width, flange_thickness, web_thickness). Also fails when `flangeThickness` is not less than half of `depth`, or when `webThickness` is not less than `flangeWidth`. out_of_range: a result cannot fit the number type; change the scale or use double precision. Correct the named input and retry. The wrapper throws `SectionsError`. A malformed call gives `bad_call`; use the stated argument types and count. A trap gives `WebAssembly.RuntimeError`; report the call.
+**Errors:** An input is not a finite number greater than 0 (`invalid_input`; the checks run in the order of the inputs: depth, flange_width, flange_thickness, web_thickness). Also fails when `flangeThickness` is not less than half of `depth`, or when `webThickness` is not less than `flangeWidth`. out_of_range: a result cannot fit the number type; change the scale or use double precision. Correct the named input and retry. The wrapper throws `SectionsError`. A malformed call can give `bad_call` or a native `TypeError`; use the stated argument types and count. A trap gives `WebAssembly.RuntimeError`; report the call.
 
 **Example:**
 
@@ -948,7 +948,7 @@ Use the same call on `m.f32` for single precision. All returned numeric values a
 
 Unavailable plastic moduli are `null` (`number | null` in TypeScript).
 
-**Errors:** An input is not a finite number greater than 0 (`invalid_input`; the checks run in the order of the inputs: depth, flange_width, flange_thickness, web_thickness). Also fails when `flangeThickness` is not less than half of `depth`, or when `webThickness` is not less than `flangeWidth`. out_of_range: a result cannot fit the number type; change the scale or use double precision. Correct the named input and retry. The wrapper throws `SectionsError`. A malformed call gives `bad_call`; use the stated argument types and count. A trap gives `WebAssembly.RuntimeError`; report the call.
+**Errors:** An input is not a finite number greater than 0 (`invalid_input`; the checks run in the order of the inputs: depth, flange_width, flange_thickness, web_thickness). Also fails when `flangeThickness` is not less than half of `depth`, or when `webThickness` is not less than `flangeWidth`. out_of_range: a result cannot fit the number type; change the scale or use double precision. Correct the named input and retry. The wrapper throws `SectionsError`. A malformed call can give `bad_call` or a native `TypeError`; use the stated argument types and count. A trap gives `WebAssembly.RuntimeError`; report the call.
 
 **Example:**
 
@@ -998,7 +998,7 @@ Use the same call on `m.f32` for single precision. All returned numeric values a
 
 Unavailable plastic moduli are `null` (`number | null` in TypeScript).
 
-**Errors:** An input is not a finite number greater than 0 (`invalid_input`; the checks run in the order of the inputs: depth, flange_width, flange_thickness, web_thickness). Also fails when `flangeThickness` is not less than `depth`, or when `webThickness` is not less than `flangeWidth`. out_of_range: a result cannot fit the number type; change the scale or use double precision. Correct the named input and retry. The wrapper throws `SectionsError`. A malformed call gives `bad_call`; use the stated argument types and count. A trap gives `WebAssembly.RuntimeError`; report the call.
+**Errors:** An input is not a finite number greater than 0 (`invalid_input`; the checks run in the order of the inputs: depth, flange_width, flange_thickness, web_thickness). Also fails when `flangeThickness` is not less than `depth`, or when `webThickness` is not less than `flangeWidth`. out_of_range: a result cannot fit the number type; change the scale or use double precision. Correct the named input and retry. The wrapper throws `SectionsError`. A malformed call can give `bad_call` or a native `TypeError`; use the stated argument types and count. A trap gives `WebAssembly.RuntimeError`; report the call.
 
 **Example:**
 
@@ -1047,7 +1047,7 @@ Use the same call on `m.f32` for single precision. All returned numeric values a
 
 Unavailable plastic moduli are `null` (`number | null` in TypeScript).
 
-**Errors:** An input is not a finite number greater than 0 (`invalid_input`; the checks run in the order of the inputs: leg_x, leg_y, thickness). Also fails when `thickness` is not less than `leg_x` or `leg_y`. out_of_range: a result cannot fit the number type; change the scale or use double precision. Correct the named input and retry. The wrapper throws `SectionsError`. A malformed call gives `bad_call`; use the stated argument types and count. A trap gives `WebAssembly.RuntimeError`; report the call.
+**Errors:** An input is not a finite number greater than 0 (`invalid_input`; the checks run in the order of the inputs: leg_x, leg_y, thickness). Also fails when `thickness` is not less than `leg_x` or `leg_y`. out_of_range: a result cannot fit the number type; change the scale or use double precision. Correct the named input and retry. The wrapper throws `SectionsError`. A malformed call can give `bad_call` or a native `TypeError`; use the stated argument types and count. A trap gives `WebAssembly.RuntimeError`; report the call.
 
 **Example:**
 
@@ -1095,7 +1095,7 @@ Use the same call on `m.f32` for single precision. All returned numeric values a
 
 Unavailable plastic moduli are `null` (`number | null` in TypeScript).
 
-**Errors:** An input is not a finite number greater than 0 (`invalid_input`; the checks run in the order of the inputs: leg, thickness). Also fails when `thickness` is not less than `leg`. out_of_range: a result cannot fit the number type; change the scale or use double precision. Correct the named input and retry. The wrapper throws `SectionsError`. A malformed call gives `bad_call`; use the stated argument types and count. A trap gives `WebAssembly.RuntimeError`; report the call.
+**Errors:** An input is not a finite number greater than 0 (`invalid_input`; the checks run in the order of the inputs: leg, thickness). Also fails when `thickness` is not less than `leg`. out_of_range: a result cannot fit the number type; change the scale or use double precision. Correct the named input and retry. The wrapper throws `SectionsError`. A malformed call can give `bad_call` or a native `TypeError`; use the stated argument types and count. A trap gives `WebAssembly.RuntimeError`; report the call.
 
 **Example:**
 
@@ -1145,7 +1145,7 @@ Use the same call on `m.f32` for single precision. All returned numeric values a
 
 Unavailable plastic moduli are `null` (`number | null` in TypeScript).
 
-**Errors:** An input is not a finite number greater than 0 (`invalid_input`; the checks run in the order of the inputs: depth, flange_width, flange_thickness, web_thickness). Also fails when `flangeThickness` is not less than half of `depth`, or when `webThickness` is not less than `flangeWidth`. out_of_range: a result cannot fit the number type; change the scale or use double precision. Correct the named input and retry. The wrapper throws `SectionsError`. A malformed call gives `bad_call`; use the stated argument types and count. A trap gives `WebAssembly.RuntimeError`; report the call.
+**Errors:** An input is not a finite number greater than 0 (`invalid_input`; the checks run in the order of the inputs: depth, flange_width, flange_thickness, web_thickness). Also fails when `flangeThickness` is not less than half of `depth`, or when `webThickness` is not less than `flangeWidth`. out_of_range: a result cannot fit the number type; change the scale or use double precision. Correct the named input and retry. The wrapper throws `SectionsError`. A malformed call can give `bad_call` or a native `TypeError`; use the stated argument types and count. A trap gives `WebAssembly.RuntimeError`; report the call.
 
 **Example:**
 
@@ -1192,7 +1192,7 @@ Use the same call on `m.f32` for single precision. All returned numeric values a
 
 Unavailable plastic moduli are `null` (`number | null` in TypeScript).
 
-**Errors:** There are fewer than 3 points (`too_few_vertices`), a coordinate is NaN or infinite (`invalid_input`), the area is 0 (`zero_area`), or a result is out of range (`out_of_range`). The library does not check that the edges cross. Correct the named input and retry. The wrapper throws `SectionsError`. A malformed call gives `bad_call`; use the stated argument types and count. A trap gives `WebAssembly.RuntimeError`; report the call.
+**Errors:** There are fewer than 3 points (`too_few_vertices`), a coordinate is NaN or infinite (`invalid_input`), the area is 0 (`zero_area`), or a result is out of range (`out_of_range`). The library does not check that the edges cross. Correct the named input and retry. The wrapper throws `SectionsError`. A malformed call can give `bad_call` or a native `TypeError`; use the stated argument types and count. A trap gives `WebAssembly.RuntimeError`; report the call.
 
 **Example:**
 
@@ -1253,7 +1253,7 @@ Parts can overlap. The library sums them with their weights. It does not compute
 
 Unavailable plastic moduli are `null` (`number | null` in TypeScript).
 
-**Errors:** A part with a bad dimension, offset, angle or weight gives `invalid_input`; correct that part.  There is no part, or the weighted area is not greater than 0 (`zero_area`); or a result is out of range, or the centroid is outside the box of the parts (`out_of_range`). Correct the named input and retry. The wrapper throws `SectionsError`. A malformed call gives `bad_call`; use the stated argument types and count. A trap gives `WebAssembly.RuntimeError`; report the call.
+**Errors:** A part with a bad dimension, offset, angle or weight gives `invalid_input`; correct that part.  There is no part, or the weighted area is not greater than 0 (`zero_area`); or a result is out of range, or the centroid is outside the box of the parts (`out_of_range`). Correct the named input and retry. The wrapper throws `SectionsError`. A malformed call can give `bad_call` or a native `TypeError`; use the stated argument types and count. A trap gives `WebAssembly.RuntimeError`; report the call.
 
 **Example:**
 
@@ -1285,7 +1285,7 @@ Use the same call on `m.f32` for single precision. All returned numeric values a
 
 **Result:** `number` in L⁴: the St. Venant torsion constant, which measures resistance to twisting.
 
-**Errors:** `diameter` is not a finite number greater than 0 (`invalid_input`), or the result is out of range (`out_of_range`). Correct the named input and retry. The wrapper throws `SectionsError`. A malformed call gives `bad_call`; use the stated argument types and count. A trap gives `WebAssembly.RuntimeError`; report the call.
+**Errors:** `diameter` is not a finite number greater than 0 (`invalid_input`), or the result is out of range (`out_of_range`). Correct the named input and retry. The wrapper throws `SectionsError`. A malformed call can give `bad_call` or a native `TypeError`; use the stated argument types and count. A trap gives `WebAssembly.RuntimeError`; report the call.
 
 **Example:**
 
@@ -1318,7 +1318,7 @@ Use the same call on `m.f32` for single precision. All returned numeric values a
 
 **Result:** `number` in L⁴: the St. Venant torsion constant, which measures resistance to twisting.
 
-**Errors:** An input is not a finite number greater than 0, or `thickness` is not less than half of `diameter` (`invalid_input`), or the result is out of range (`out_of_range`). Correct the named input and retry. The wrapper throws `SectionsError`. A malformed call gives `bad_call`; use the stated argument types and count. A trap gives `WebAssembly.RuntimeError`; report the call.
+**Errors:** An input is not a finite number greater than 0, or `thickness` is not less than half of `diameter` (`invalid_input`), or the result is out of range (`out_of_range`). Correct the named input and retry. The wrapper throws `SectionsError`. A malformed call can give `bad_call` or a native `TypeError`; use the stated argument types and count. A trap gives `WebAssembly.RuntimeError`; report the call.
 
 **Example:**
 
@@ -1351,7 +1351,7 @@ Use the same call on `m.f32` for single precision. All returned numeric values a
 
 **Result:** `number` in L⁴: the St. Venant torsion constant, which measures resistance to twisting.
 
-**Errors:** An input is not a finite number greater than 0 (`invalid_input`), or the result is out of range (`out_of_range`). Correct the named input and retry. The wrapper throws `SectionsError`. A malformed call gives `bad_call`; use the stated argument types and count. A trap gives `WebAssembly.RuntimeError`; report the call.
+**Errors:** An input is not a finite number greater than 0 (`invalid_input`), or the result is out of range (`out_of_range`). Correct the named input and retry. The wrapper throws `SectionsError`. A malformed call can give `bad_call` or a native `TypeError`; use the stated argument types and count. A trap gives `WebAssembly.RuntimeError`; report the call.
 
 **Example:**
 
@@ -1383,7 +1383,7 @@ Use the same call on `m.f32` for single precision. All returned numeric values a
 
 **Result:** `number` in L⁴: the St. Venant torsion constant, which measures resistance to twisting.
 
-**Errors:** `side` is not a finite number greater than 0 (`invalid_input`), or the result is out of range (`out_of_range`). Correct the named input and retry. The wrapper throws `SectionsError`. A malformed call gives `bad_call`; use the stated argument types and count. A trap gives `WebAssembly.RuntimeError`; report the call.
+**Errors:** `side` is not a finite number greater than 0 (`invalid_input`), or the result is out of range (`out_of_range`). Correct the named input and retry. The wrapper throws `SectionsError`. A malformed call can give `bad_call` or a native `TypeError`; use the stated argument types and count. A trap gives `WebAssembly.RuntimeError`; report the call.
 
 **Example:**
 
@@ -1416,7 +1416,7 @@ Use the same call on `m.f32` for single precision. All returned numeric values a
 
 **Result:** `number` in L⁴: the St. Venant torsion constant, which measures resistance to twisting.
 
-**Errors:** An input is not a finite number greater than 0 (`invalid_input`), or the result is out of range (`out_of_range`). Correct the named input and retry. The wrapper throws `SectionsError`. A malformed call gives `bad_call`; use the stated argument types and count. A trap gives `WebAssembly.RuntimeError`; report the call.
+**Errors:** An input is not a finite number greater than 0 (`invalid_input`), or the result is out of range (`out_of_range`). Correct the named input and retry. The wrapper throws `SectionsError`. A malformed call can give `bad_call` or a native `TypeError`; use the stated argument types and count. A trap gives `WebAssembly.RuntimeError`; report the call.
 
 **Example:**
 
@@ -1449,7 +1449,7 @@ Use the same call on `m.f32` for single precision. All returned numeric values a
 
 **Result:** `number` in L⁴: the St. Venant torsion constant, which measures resistance to twisting.
 
-**Errors:** `enclosed_area` is not finite and greater than 0, or `segments` is empty or holds a bad number (`invalid_input`), or the result is not finite or is 0 (`out_of_range`). The library does not check that the wall is thin or closed. Correct the named input and retry. The wrapper throws `SectionsError`. A malformed call gives `bad_call`; use the stated argument types and count. A trap gives `WebAssembly.RuntimeError`; report the call.
+**Errors:** `enclosed_area` is not finite and greater than 0, or `segments` is empty or holds a bad number (`invalid_input`), or the result is not finite or is 0 (`out_of_range`). The library does not check that the wall is thin or closed. Correct the named input and retry. The wrapper throws `SectionsError`. A malformed call can give `bad_call` or a native `TypeError`; use the stated argument types and count. A trap gives `WebAssembly.RuntimeError`; report the call.
 
 **Example:**
 
@@ -1481,7 +1481,7 @@ Use the same call on `m.f32` for single precision. All returned numeric values a
 
 **Result:** `number` in L⁴: the St. Venant torsion constant, which measures resistance to twisting.
 
-**Errors:** `segments` is empty or holds a bad number (`invalid_input`), or the result is not finite or is 0 (`out_of_range`). The library does not check that the strips are thin. Correct the named input and retry. The wrapper throws `SectionsError`. A malformed call gives `bad_call`; use the stated argument types and count. A trap gives `WebAssembly.RuntimeError`; report the call.
+**Errors:** `segments` is empty or holds a bad number (`invalid_input`), or the result is not finite or is 0 (`out_of_range`). The library does not check that the strips are thin. Correct the named input and retry. The wrapper throws `SectionsError`. A malformed call can give `bad_call` or a native `TypeError`; use the stated argument types and count. A trap gives `WebAssembly.RuntimeError`; report the call.
 
 **Example:**
 
@@ -1518,7 +1518,7 @@ Use the same call on `m.f32` for single precision. All returned numeric values a
 | `zpx`, `zpy` | L³ | Plastic section moduli. |
 | `xPna`, `yPna` | L | Locations of the equal-area axes. |
 
-**Errors:** There are fewer than 3 points (`too_few_vertices`), a coordinate is NaN or infinite (`invalid_input`), the area is 0 (`zero_area`), or a result is out of range (`out_of_range`). Correct the named input and retry. The wrapper throws `SectionsError`. A malformed call gives `bad_call`; use the stated argument types and count. A trap gives `WebAssembly.RuntimeError`; report the call.
+**Errors:** There are fewer than 3 points (`too_few_vertices`), a coordinate is NaN or infinite (`invalid_input`), the area is 0 (`zero_area`), or a result is out of range (`out_of_range`). Correct the named input and retry. The wrapper throws `SectionsError`. A malformed call can give `bad_call` or a native `TypeError`; use the stated argument types and count. A trap gives `WebAssembly.RuntimeError`; report the call.
 
 **Example:**
 
@@ -1555,7 +1555,7 @@ Use the same call on `m.f32` for single precision. All returned numeric values a
 
 **Result:** `Moments`: `number` fields `ixx`, `iyy`, `ixy`, in L⁴. These are the second moments and product of inertia about the requested axes.
 
-**Errors:** No input value check. Nonfinite values can produce nonfinite results; supply finite physical moments. The wrapper throws `SectionsError`. A malformed call gives `bad_call`; use the stated argument types and count. A trap gives `WebAssembly.RuntimeError`; report the call.
+**Errors:** No input value check. Nonfinite values can produce nonfinite results; supply finite physical moments. The wrapper throws `SectionsError`. A malformed call can give `bad_call` or a native `TypeError`; use the stated argument types and count. A trap gives `WebAssembly.RuntimeError`; report the call.
 
 **Example:**
 
@@ -1588,7 +1588,7 @@ Use the same call on `m.f32` for single precision. All returned numeric values a
 
 **Result:** `Moments`: `number` fields `ixx`, `iyy`, `ixy`, in L⁴. These are the second moments and product of inertia about the requested axes.
 
-**Errors:** No input value check. Nonfinite values can produce nonfinite results; supply finite physical moments. The wrapper throws `SectionsError`. A malformed call gives `bad_call`; use the stated argument types and count. A trap gives `WebAssembly.RuntimeError`; report the call.
+**Errors:** No input value check. Nonfinite values can produce nonfinite results; supply finite physical moments. The wrapper throws `SectionsError`. A malformed call can give `bad_call` or a native `TypeError`; use the stated argument types and count. A trap gives `WebAssembly.RuntimeError`; report the call.
 
 **Example:**
 
@@ -1620,7 +1620,7 @@ Use the same call on `m.f32` for single precision. All returned numeric values a
 
 **Result:** `Principal`: `number` fields `i1`, `i2` in L⁴ (largest and smallest moments), and `theta` in radians (angle of the axis of `i1`).
 
-**Errors:** No input value check. Nonfinite values can produce nonfinite results; supply finite physical moments. The wrapper throws `SectionsError`. A malformed call gives `bad_call`; use the stated argument types and count. A trap gives `WebAssembly.RuntimeError`; report the call.
+**Errors:** No input value check. Nonfinite values can produce nonfinite results; supply finite physical moments. The wrapper throws `SectionsError`. A malformed call can give `bad_call` or a native `TypeError`; use the stated argument types and count. A trap gives `WebAssembly.RuntimeError`; report the call.
 
 **Example:**
 
