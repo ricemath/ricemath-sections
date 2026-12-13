@@ -65,7 +65,7 @@ int main(void) {
 ```
 
 ```text
-@@OUTPUT@@
+24 2 72
 ```
 
 This complete program reads the error detail.
@@ -83,7 +83,7 @@ int main(void) {
 ```
 
 ```text
-@@OUTPUT@@
+invalid_input width: must be finite and greater than 0
 ```
 
 ## Functions
@@ -125,6 +125,8 @@ The `_f32` declaration is shown in the same section.
 | [rm_sections_shift](#shift) | `Moments` |
 | [rm_sections_rotate](#rotate) | `Moments` |
 | [rm_sections_principal](#principal) | `Principal` |
+
+<a id="rectangle"></a>
 
 ### rectangle (rm_sections_rectangle)
 
@@ -183,10 +185,12 @@ int main(void) {
 ```
 
 ```text
-@@OUTPUT@@
+2400
 ```
 
 **Method:** It uses the rectangle area and moment formulas.
+
+<a id="circle"></a>
 
 ### circle (rm_sections_circle)
 
@@ -244,10 +248,12 @@ int main(void) {
 ```
 
 ```text
-@@OUTPUT@@
+7853.981633974483
 ```
 
 **Method:** It uses the circle area and moment formulas.
+
+<a id="hollow_circle"></a>
 
 ### hollow_circle (rm_sections_hollow_circle)
 
@@ -308,10 +314,12 @@ int main(void) {
 ```
 
 ```text
-@@OUTPUT@@
+1492.2565104551518
 ```
 
 **Method:** It uses factored differences for the ring.
+
+<a id="hollow_rectangle"></a>
 
 ### hollow_rectangle (rm_sections_hollow_rectangle)
 
@@ -373,10 +381,12 @@ int main(void) {
 ```
 
 ```text
-@@OUTPUT@@
+1500
 ```
 
 **Method:** It sums the four rectangular walls.
+
+<a id="ellipse"></a>
 
 ### ellipse (rm_sections_ellipse)
 
@@ -435,10 +445,12 @@ int main(void) {
 ```
 
 ```text
-@@OUTPUT@@
+1884.9555921538758
 ```
 
 **Method:** It uses the ellipse area and moment formulas.
+
+<a id="hollow_ellipse"></a>
 
 ### hollow_ellipse (rm_sections_hollow_ellipse)
 
@@ -499,10 +511,12 @@ int main(void) {
 ```
 
 ```text
-@@OUTPUT@@
+1178.0972450961724
 ```
 
 **Method:** It uses factored differences of two ellipses.
+
+<a id="triangle"></a>
 
 ### triangle (rm_sections_triangle)
 
@@ -562,10 +576,12 @@ int main(void) {
 ```
 
 ```text
-@@OUTPUT@@
+1200
 ```
 
 **Method:** It uses the triangle area and moment formulas.
+
+<a id="trapezoid"></a>
 
 ### trapezoid (rm_sections_trapezoid)
 
@@ -625,10 +641,12 @@ int main(void) {
 ```
 
 ```text
-@@OUTPUT@@
+1500
 ```
 
 **Method:** It uses the trapezoid area and moment formulas.
+
+<a id="regular_polygon"></a>
 
 ### regular_polygon (rm_sections_regular_polygon)
 
@@ -687,10 +705,12 @@ int main(void) {
 ```
 
 ```text
-@@OUTPUT@@
+1623.7976320958223
 ```
 
 **Method:** It uses regular-polygon trigonometric sums.
+
+<a id="circular_sector"></a>
 
 ### circular_sector (rm_sections_circular_sector)
 
@@ -749,10 +769,12 @@ int main(void) {
 ```
 
 ```text
-@@OUTPUT@@
+625
 ```
 
 **Method:** It uses the circular-sector formulas.
+
+<a id="circular_segment"></a>
 
 ### circular_segment (rm_sections_circular_segment)
 
@@ -811,10 +833,12 @@ int main(void) {
 ```
 
 ```text
-@@OUTPUT@@
+340.84455411697445
 ```
 
 **Method:** It integrates strips with Gauss-Legendre quadrature.
+
+<a id="semicircle"></a>
 
 ### semicircle (rm_sections_semicircle)
 
@@ -872,10 +896,12 @@ int main(void) {
 ```
 
 ```text
-@@OUTPUT@@
+3926.9908169872415
 ```
 
 **Method:** It uses the half-disc formulas.
+
+<a id="i_shape"></a>
 
 ### i_shape (rm_sections_i_shape)
 
@@ -940,10 +966,12 @@ int main(void) {
 ```
 
 ```text
-@@OUTPUT@@
+1330
 ```
 
 **Method:** It sums rectangles about their common centroid.
+
+<a id="i_shape_symmetric"></a>
 
 ### i_shape_symmetric (rm_sections_i_shape_symmetric)
 
@@ -1004,10 +1032,12 @@ int main(void) {
 ```
 
 ```text
-@@OUTPUT@@
+1600
 ```
 
 **Method:** It sums rectangles about their common centroid.
+
+<a id="channel"></a>
 
 ### channel (rm_sections_channel)
 
@@ -1068,10 +1098,12 @@ int main(void) {
 ```
 
 ```text
-@@OUTPUT@@
+1600
 ```
 
 **Method:** It sums rectangles about their common centroid.
+
+<a id="tee"></a>
 
 ### tee (rm_sections_tee)
 
@@ -1132,10 +1164,12 @@ int main(void) {
 ```
 
 ```text
-@@OUTPUT@@
+1050
 ```
 
 **Method:** It sums rectangles about their common centroid.
+
+<a id="angle"></a>
 
 ### angle (rm_sections_angle)
 
@@ -1195,10 +1229,12 @@ int main(void) {
 ```
 
 ```text
-@@OUTPUT@@
+475
 ```
 
 **Method:** It sums rectangles about their common centroid.
+
+<a id="angle_equal"></a>
 
 ### angle_equal (rm_sections_angle_equal)
 
@@ -1257,10 +1293,12 @@ int main(void) {
 ```
 
 ```text
-@@OUTPUT@@
+575
 ```
 
 **Method:** It sums rectangles about their common centroid.
+
+<a id="z_shape"></a>
 
 ### z_shape (rm_sections_z_shape)
 
@@ -1321,10 +1359,12 @@ int main(void) {
 ```
 
 ```text
-@@OUTPUT@@
+1600
 ```
 
 **Method:** It sums rectangles about their common centroid.
+
+<a id="polygon"></a>
 
 ### polygon (rm_sections_polygon)
 
@@ -1384,7 +1424,7 @@ int main(void) {
 ```
 
 ```text
-@@OUTPUT@@
+2400
 ```
 
 **Method:** It applies Green's theorem to the edges.
@@ -1470,10 +1510,12 @@ int main(void) {
 ```
 
 ```text
-@@OUTPUT@@
+2400
 ```
 
 **Method:** It sums the weighted areas and moments, then uses the parallel-axis rule about the new centroid.
+
+<a id="torsion_circle"></a>
 
 ### torsion_circle (rm_sections_torsion_circle)
 
@@ -1516,10 +1558,12 @@ int main(void) {
 ```
 
 ```text
-@@OUTPUT@@
+9817477.0424681045
 ```
 
 **Method:** It uses the exact formula for a circle.
+
+<a id="torsion_hollow_circle"></a>
 
 ### torsion_hollow_circle (rm_sections_torsion_hollow_circle)
 
@@ -1563,10 +1607,12 @@ int main(void) {
 ```
 
 ```text
-@@OUTPUT@@
+3376230.3549047811
 ```
 
 **Method:** It uses the exact formula for a ring.
+
+<a id="torsion_ellipse"></a>
 
 ### torsion_ellipse (rm_sections_torsion_ellipse)
 
@@ -1610,10 +1656,12 @@ int main(void) {
 ```
 
 ```text
-@@OUTPUT@@
+521987.70244261174
 ```
 
 **Method:** It uses the exact formula for an ellipse.
+
+<a id="torsion_equilateral_triangle"></a>
 
 ### torsion_equilateral_triangle (rm_sections_torsion_equilateral_triangle)
 
@@ -1656,10 +1704,12 @@ int main(void) {
 ```
 
 ```text
-@@OUTPUT@@
+55425.62584220407
 ```
 
 **Method:** It uses the exact formula for an equilateral triangle.
+
+<a id="torsion_rectangle"></a>
 
 ### torsion_rectangle (rm_sections_torsion_rectangle)
 
@@ -1703,10 +1753,12 @@ int main(void) {
 ```
 
 ```text
-@@OUTPUT@@
+751721.12208208896
 ```
 
 **Method:** It sums an exact series.
+
+<a id="torsion_thin_wall_closed"></a>
 
 ### torsion_thin_wall_closed (rm_sections_torsion_thin_wall_closed)
 
@@ -1752,10 +1804,12 @@ int main(void) {
 ```
 
 ```text
-@@OUTPUT@@
+82285.71428571429
 ```
 
 **Method:** It uses the Bredt formula: 4 times the area squared, divided by the sum of length over thickness.
+
+<a id="torsion_thin_wall_open_approx"></a>
 
 ### torsion_thin_wall_open_approx (rm_sections_torsion_thin_wall_open_approx)
 
@@ -1800,10 +1854,12 @@ int main(void) {
 ```
 
 ```text
-@@OUTPUT@@
+186.66666666666666
 ```
 
 **Method:** It sums length times thickness cubed over all strips, then divides by 3.
+
+<a id="polygon_plastic"></a>
 
 ### polygon_plastic (rm_sections_polygon_plastic)
 
@@ -1853,10 +1909,12 @@ int main(void) {
 ```
 
 ```text
-@@OUTPUT@@
+36000
 ```
 
 **Method:** It finds the equal-area lines, then takes the moment of each half about them.
+
+<a id="shift"></a>
 
 ### shift (rm_sections_shift)
 
@@ -1906,10 +1964,12 @@ int main(void) {
 ```
 
 ```text
-@@OUTPUT@@
+288
 ```
 
 **Method:** It applies the parallel-axis rule: add area times the distance squared.
+
+<a id="rotate"></a>
 
 ### rotate (rm_sections_rotate)
 
@@ -1955,10 +2015,12 @@ int main(void) {
 ```
 
 ```text
-@@OUTPUT@@
+62.806046117362797
 ```
 
 **Method:** It applies the tensor rotation formulas.
+
+<a id="principal"></a>
 
 ### principal (rm_sections_principal)
 
@@ -2003,7 +2065,7 @@ int main(void) {
 ```
 
 ```text
-@@OUTPUT@@
+72
 ```
 
 **Method:** It solves the eigenvalue problem of the 2 by 2 moment tensor.
@@ -2040,7 +2102,7 @@ int main(void) {
 ```
 
 ```text
-@@OUTPUT@@
+1
 ```
 
 **Method:** It returns the low byte of the code.
@@ -2077,7 +2139,7 @@ int main(void) {
 ```
 
 ```text
-@@OUTPUT@@
+invalid_input
 ```
 
 **Method:** It selects a static string.
@@ -2114,7 +2176,7 @@ int main(void) {
 ```
 
 ```text
-@@OUTPUT@@
+invalid_input
 ```
 
 **Method:** It selects a static string.
@@ -2151,7 +2213,7 @@ int main(void) {
 ```
 
 ```text
-@@OUTPUT@@
+0.1.1
 ```
 
 **Method:** It selects a static string.
