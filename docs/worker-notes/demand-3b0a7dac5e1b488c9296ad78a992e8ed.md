@@ -4,3 +4,4 @@ Read sources; writing generator /tmp/gen.py (README from functions.md + signatur
 examples captured via /tmp/cap scratch project; next: gen README+tests
 README+tests generated; running gate next
 - 2026-12-13T23:30:20Z launcher: no commit for 60 s; 457 s elapsed. Files changed so far: PROVENANCE.md, README.md, docs/worker-notes/demand-3b0a7dac5e1b488c9296ad78a992e8ed.md, tests/doc_examples.rs, tests/readme_for_users.rs.
+- 2026-12-13T23:31:22Z launcher: no commit for 61 s; 519 s elapsed. Files changed so far: PROVENANCE.md, README.md, docs/worker-notes/demand-3b0a7dac5e1b488c9296ad78a992e8ed.md, tests/doc_examples.rs, tests/readme_for_users.rs.
