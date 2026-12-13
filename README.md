@@ -723,7 +723,7 @@ To find a task, see the [guide index and function map](https://github.com/ricema
 - **Example:**
 
   ```rust
-  use ricemath_sections::{Triangle, Shape};
+  use ricemath_sections::{Shape, Triangle};
 
   let s = Triangle::new(6.0_f64, 4.0, 1.0)?.section()?;
   println!("area {:.4}, ixx {:.4}", s.area, s.ixx);
@@ -762,7 +762,7 @@ To find a task, see the [guide index and function map](https://github.com/ricema
 - **Example:**
 
   ```rust
-  use ricemath_sections::{Trapezoid, Shape};
+  use ricemath_sections::{Shape, Trapezoid};
 
   let s = Trapezoid::new(8.0_f64, 4.0, 3.0)?.section()?;
   println!("area {:.4}, ixx {:.4}", s.area, s.ixx);
@@ -1734,7 +1734,7 @@ To find a task, see the [guide index and function map](https://github.com/ricema
 - **Example:**
 
   ```rust
-  use ricemath_sections::{Tee, Shape};
+  use ricemath_sections::{Shape, Tee};
 
   let s = Tee::new(8.0_f64, 6.0, 1.0, 0.5)?.section()?;
   println!("area {:.4}, ixx {:.4}", s.area, s.ixx);
@@ -2021,7 +2021,7 @@ To find a task, see the [guide index and function map](https://github.com/ricema
 - **Example:**
 
   ```rust
-  use ricemath_sections::{ZShape, Shape};
+  use ricemath_sections::{Shape, ZShape};
 
   let s = ZShape::new(10.0_f64, 4.0, 0.6, 0.4)?.section()?;
   println!("area {:.4}, ixx {:.4}", s.area, s.ixx);
@@ -2482,7 +2482,11 @@ The functions from `polygon_plastic` to `principal` work on polygons, composite 
   ```rust
   use ricemath_sections::{Moments, shift};
 
-  let m = Moments { ixx: 10.0_f64, iyy: 4.0, ixy: 2.0 };
+  let m = Moments {
+      ixx: 10.0_f64,
+      iyy: 4.0,
+      ixy: 2.0,
+  };
   let n = shift(m, 5.0, 2.0, 1.0);
   println!("{:?}", n);
   ```
@@ -2519,7 +2523,11 @@ The functions from `polygon_plastic` to `principal` work on polygons, composite 
   ```rust
   use ricemath_sections::{Moments, rotate};
 
-  let m = Moments { ixx: 10.0_f64, iyy: 4.0, ixy: 2.0 };
+  let m = Moments {
+      ixx: 10.0_f64,
+      iyy: 4.0,
+      ixy: 2.0,
+  };
   let n = rotate(m, 0.5);
   println!("{:?}", n);
   ```
@@ -2563,7 +2571,11 @@ The functions from `polygon_plastic` to `principal` work on polygons, composite 
   ```rust
   use ricemath_sections::{Moments, principal};
 
-  let m = Moments { ixx: 10.0_f64, iyy: 4.0, ixy: 2.0 };
+  let m = Moments {
+      ixx: 10.0_f64,
+      iyy: 4.0,
+      ixy: 2.0,
+  };
   let p = principal(m);
   println!("{:?}", p);
   ```
