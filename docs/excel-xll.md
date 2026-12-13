@@ -1,5 +1,7 @@
 # Excel XLL
 
+This page is for the XLL add-in: it installs in 64-bit Excel for Windows desktop and calls the native library. For every function, with its inputs, result, errors and examples, read [the main Excel page](https://github.com/ricemath/ricemath-sections/blob/main/docs/excel.md). That page also tells you which add-in to choose. This page keeps the install steps and the technical text of the XLL.
+
 ## Status
 
 The XLL supports **64-bit Excel for Windows desktop only**. It uses double
