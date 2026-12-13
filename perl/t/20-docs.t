@@ -3,8 +3,9 @@ use 5.020;
 use strict;
 use warnings;
 use autodie qw(open close);
-use Cwd     qw(abs_path);
-use FindBin qw($Bin);
+use Cwd        qw(abs_path);
+use File::Temp qw(tempfile);
+use FindBin    qw($Bin);
 use Test2::V0;
 use Math::RiceMath::Sections ();
 
@@ -36,6 +37,21 @@ is( scalar @actual, scalar @expected, 'example output line count' );
 for my $i ( 0 .. $#expected ) {
     is( $actual[$i], $expected[$i], 'example output line ' . ( $i + 1 ) );
 }
+
+# Given each example block of the guide, when it runs, then its output equals the text block after it.
+my $count = 0;
+while ( $doc =~ / ^ ```perl \n (.*?) ^ ``` \n \n ```text \n (.*?) ^ ``` $ /xmsg ) {
+    my ( $code, $want ) = ( $1, $2 );
+    $count++;
+    my ( $fh, $file ) = tempfile( 'example-XXXXXX', SUFFIX => '.pl', TMPDIR => 1, UNLINK => 1 );
+    print {$fh} $code;
+    close $fh;
+    open my $out, '-|', $^X, '-I', "$root/perl/lib", $file;
+    my $got = do { local $/ = undef; <$out> };
+    close $out;
+    is( $got, $want, "guide example $count output" );
+}
+cmp_ok( $count, '>=', 30, 'guide has an example for each function' );
 
 # Given the export list, when the guide is read, then every public name appears.
 for my $name (@Math::RiceMath::Sections::EXPORT_OK) {
