@@ -189,6 +189,8 @@ The root also has the types `Section`, `Plastic`, `Moments`, `Principal` and `Er
 It has the traits `Shape` and `Float`, and the constant `VERSION`.
 Shape types also have read functions with the names of their dimensions. They are in the index above.
 
+To find a task, see the [guide index and function map](https://github.com/ricemath/ricemath-sections/blob/main/docs/guide/index.md).
+
 ### What you can calculate
 
 - [Area, centroid and moment of inertia of standard shapes](https://github.com/ricemath/ricemath-sections/blob/main/docs/guide/area-centroid-and-moment-of-inertia-of-standard-shapes.md): rectangle, circle, pipe, box, ellipse, triangle, trapezoid, regular polygon, sector, segment, I, channel, tee, angle, Z.
@@ -196,8 +198,6 @@ Shape types also have read functions with the names of their dimensions. They ar
 - [Moment of inertia of a polygon or a composite section](https://github.com/ricemath/ricemath-sections/blob/main/docs/guide/moment-of-inertia-of-polygons-and-composite-sections.md): any simple polygon, holes, and parts weighted by a modular ratio.
 - [Principal axes and the parallel-axis theorem](https://github.com/ricemath/ricemath-sections/blob/main/docs/guide/principal-axes-and-parallel-axis-theorem.md): shift, rotate and principal second moments (Mohr's circle relations).
 - [St. Venant torsion constant](https://github.com/ricemath/ricemath-sections/blob/main/docs/guide/st-venant-torsion-constant.md): solid and hollow circle, ellipse, equilateral triangle, rectangle, closed and open thin-walled sections.
-
-To find a task, see the [guide index and function map](https://github.com/ricemath/ricemath-sections/blob/main/docs/guide/index.md).
 
 ### `Shape::section`
 
