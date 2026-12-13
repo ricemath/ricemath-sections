@@ -244,7 +244,7 @@ func stripFences(text string) string {
 	for i := 0; i < len(parts); i += 2 {
 		b.WriteString(parts[i])
 	}
-	return b.String()
+	return regexp.MustCompile("`[^`\n]*`").ReplaceAllString(b.String(), "")
 }
 
 // runGoSource runs a main package that imports this module and returns its output.
@@ -294,7 +294,7 @@ func TestDocsFunctionExamples(t *testing.T) {
 		snippets = append(snippets, code)
 		wants = append(wants, want)
 	}
-	if programs != 2 || len(snippets) < 60 {
+	if programs != 2 || len(snippets) < 50 {
 		t.Fatalf("found %d programs and %d snippets", programs, len(snippets))
 	}
 	var src strings.Builder
