@@ -1,11 +1,16 @@
 package sections
 
 import (
+	"fmt"
 	"go/ast"
 	"go/doc"
 	"go/parser"
 	"go/token"
 	"os"
+	"os/exec"
+	"path/filepath"
+	"regexp"
+	"runtime"
 	"strings"
 	"testing"
 )
@@ -121,9 +126,9 @@ func TestDocsGoNamesEveryItem(t *testing.T) {
 func TestDocsReadmeSections(t *testing.T) {
 	readme := readDocFile(t, "README.md")
 	heads := []string{
-		"# sections",
+		"# sections, for Go",
 		"[![Go Reference](https://pkg.go.dev/badge/ricemath.com/sections.svg)](https://pkg.go.dev/ricemath.com/sections)",
-		"## Install", "## Example", "## Functions", "## Errors", "## Accuracy", "## Versions", "## Documentation", "## Licence",
+		"## Install", "## Quick start", "## Functions", "## Errors", "## Number types", "## Accuracy", "## Release notes", "## Help", "## Technical notes",
 	}
 	pos := 0
 	for _, h := range heads {
@@ -192,7 +197,7 @@ func TestDocsLinks(t *testing.T) {
 			}
 			link, next, _ := strings.Cut(after, ")")
 			rest = next
-			if strings.HasPrefix(link, "https://") {
+			if strings.HasPrefix(link, "https://") || strings.HasPrefix(link, "#") {
 				continue
 			}
 			if _, err := os.Stat(link); err != nil {
@@ -240,4 +245,73 @@ func stripFences(text string) string {
 		b.WriteString(parts[i])
 	}
 	return b.String()
+}
+
+// runGoSource runs a main package that imports this module and returns its output.
+func runGoSource(t *testing.T, source string) string {
+	t.Helper()
+	here, err := filepath.Abs(".")
+	if err != nil {
+		t.Fatal(err)
+	}
+	dir := t.TempDir()
+	mod := "module docsrun\n\ngo 1.24\n\nrequire ricemath.com/sections v0.0.0\n\n" + "replace " + "ricemath.com/sections => " + here + "\n"
+	for name, text := range map[string]string{"go.mod": mod, "main.go": source} {
+		if err := os.WriteFile(filepath.Join(dir, name), []byte(text), 0o600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	goTool, err := exec.LookPath("go")
+	if err != nil {
+		goTool = filepath.Join(runtime.GOROOT(), "bin", "go")
+	}
+	cmd := exec.Command(goTool, "run", ".")
+	cmd.Dir = dir
+	cmd.Env = append(os.Environ(), "GOFLAGS=-mod=mod", "GOPROXY=off", "GOWORK=off", "GOTOOLCHAIN=local", "CGO_ENABLED=0")
+	out, err := cmd.CombinedOutput()
+	if err != nil {
+		t.Fatalf("go run failed: %v\n%s", err, out)
+	}
+	return strings.TrimRight(string(out), "\n")
+}
+
+// TestDocsFunctionExamples runs each go block of the page that a text block follows and compares the
+// output with the page. A block with "package main" runs alone; the other blocks run in one program.
+func TestDocsFunctionExamples(t *testing.T) {
+	readme := readDocFile(t, "README.md")
+	pairs := regexp.MustCompile("(?s)```go\n(.*?)```\n\n```text\n(.*?)```").FindAllStringSubmatch(readme, -1)
+	var snippets, wants []string
+	programs := 0
+	for _, p := range pairs {
+		code, want := p[1], strings.TrimRight(p[2], "\n")
+		if strings.Contains(code, "package main") {
+			programs++
+			if got := runGoSource(t, code); got != want {
+				t.Errorf("README.md program %d: output %q, page has %q", programs, got, want)
+			}
+			continue
+		}
+		snippets = append(snippets, code)
+		wants = append(wants, want)
+	}
+	if programs != 2 || len(snippets) < 60 {
+		t.Fatalf("found %d programs and %d snippets", programs, len(snippets))
+	}
+	var src strings.Builder
+	src.WriteString("package main\n\nimport (\n\t\"errors\"\n\t\"fmt\"\n\t\"math\"\n\n\tsections \"ricemath.com/sections\"\n)\n\nvar _, _ = errors.Is, math.Pi\n\n")
+	var calls strings.Builder
+	for i, code := range snippets {
+		fmt.Fprintf(&src, "func ex%d() {\n%s\n}\n\n", i, code)
+		fmt.Fprintf(&calls, "\tfmt.Println(\"=== %d\")\n\tex%d()\n", i, i)
+	}
+	src.WriteString("func main() {\n" + calls.String() + "}\n")
+	got := regexp.MustCompile(`(?m)^=== \d+\n`).Split(runGoSource(t, src.String())+"\n", -1)[1:]
+	if len(got) != len(wants) {
+		t.Fatalf("ran %d snippets, want %d", len(got), len(wants))
+	}
+	for i := range wants {
+		if g := strings.TrimRight(got[i], "\n"); g != wants[i] {
+			t.Errorf("README.md example %d: output %q, page has %q", i, g, wants[i])
+		}
+	}
 }
