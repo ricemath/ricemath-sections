@@ -91,7 +91,7 @@ invalid_input width: must be finite and greater than 0
 The table links to each double-precision function. Each calculation also has an `_f32` form.
 The `_f32` declaration is shown in the same section.
 
-| Function | Result in out |
+| Function | Result |
 |---|---|
 | [rm_sections_rectangle](#rectangle) | `Section` |
 | [rm_sections_circle](#circle) | `Section` |
@@ -125,6 +125,10 @@ The `_f32` declaration is shown in the same section.
 | [rm_sections_shift](#shift) | `Moments` |
 | [rm_sections_rotate](#rotate) | `Moments` |
 | [rm_sections_principal](#principal) | `Principal` |
+| [rm_sections_error_kind](#rm_sections_error_kind) | Kind number |
+| [rm_sections_error_kind_name](#rm_sections_error_kind_name) | Static string |
+| [rm_sections_status_name](#rm_sections_status_name) | Static string |
+| [rm_sections_version](#rm_sections_version) | Static string |
 
 <a id="rectangle"></a>
 
@@ -166,7 +170,8 @@ int32_t rm_sections_rectangle_f32(float width, float height, rm_sections_section
 | `zpx`, `zpy` | L³ | Plastic section moduli about x and y. |
 
 Unavailable plastic moduli are NaN; test with `isnan`.
-The `_f32` form uses `float` fields and `_f32` structs, with the same units and meanings.
+In the `_f32` form, each `double` input and result becomes `float`. Use the `_f32` structs.
+`uint32_t`, `size_t` and the error-detail struct stay the same. Units and meanings stay the same.
 
 **Errors:** An input is not a finite number greater than 0 (`invalid_input`; the checks run in the order of the inputs: width, height). out_of_range: a result cannot fit the number type; change the scale or use double precision. Correct the named input and retry. A null required pointer gives `null_pointer`; supply valid memory. A caught panic gives `panic`; report the call. A future unknown core error gives `unknown_error`; report it. Decode the return code as described in Errors.
 
@@ -229,7 +234,8 @@ int32_t rm_sections_circle_f32(float diameter, rm_sections_section_f32 *out, rm_
 | `zpx`, `zpy` | L³ | Plastic section moduli about x and y. |
 
 Unavailable plastic moduli are NaN; test with `isnan`.
-The `_f32` form uses `float` fields and `_f32` structs, with the same units and meanings.
+In the `_f32` form, each `double` input and result becomes `float`. Use the `_f32` structs.
+`uint32_t`, `size_t` and the error-detail struct stay the same. Units and meanings stay the same.
 
 **Errors:** An input is not a finite number greater than 0 (`invalid_input`; the checks run in the order of the inputs: diameter). out_of_range: a result cannot fit the number type; change the scale or use double precision. Correct the named input and retry. A null required pointer gives `null_pointer`; supply valid memory. A caught panic gives `panic`; report the call. A future unknown core error gives `unknown_error`; report it. Decode the return code as described in Errors.
 
@@ -295,7 +301,8 @@ int32_t rm_sections_hollow_circle_f32(float diameter, float thickness, rm_sectio
 | `zpx`, `zpy` | L³ | Plastic section moduli about x and y. |
 
 Unavailable plastic moduli are NaN; test with `isnan`.
-The `_f32` form uses `float` fields and `_f32` structs, with the same units and meanings.
+In the `_f32` form, each `double` input and result becomes `float`. Use the `_f32` structs.
+`uint32_t`, `size_t` and the error-detail struct stay the same. Units and meanings stay the same.
 
 **Errors:** An input is not a finite number greater than 0 (`invalid_input`; the checks run in the order of the inputs: diameter, thickness). Also fails when `thickness` is not less than half of `diameter`. out_of_range: a result cannot fit the number type; change the scale or use double precision. Correct the named input and retry. A null required pointer gives `null_pointer`; supply valid memory. A caught panic gives `panic`; report the call. A future unknown core error gives `unknown_error`; report it. Decode the return code as described in Errors.
 
@@ -362,7 +369,8 @@ int32_t rm_sections_hollow_rectangle_f32(float width, float height, float thickn
 | `zpx`, `zpy` | L³ | Plastic section moduli about x and y. |
 
 Unavailable plastic moduli are NaN; test with `isnan`.
-The `_f32` form uses `float` fields and `_f32` structs, with the same units and meanings.
+In the `_f32` form, each `double` input and result becomes `float`. Use the `_f32` structs.
+`uint32_t`, `size_t` and the error-detail struct stay the same. Units and meanings stay the same.
 
 **Errors:** An input is not a finite number greater than 0 (`invalid_input`; the checks run in the order of the inputs: width, height, thickness). Also fails when the wall is not less than half of the width or half of the height. out_of_range: a result cannot fit the number type; change the scale or use double precision. Correct the named input and retry. A null required pointer gives `null_pointer`; supply valid memory. A caught panic gives `panic`; report the call. A future unknown core error gives `unknown_error`; report it. Decode the return code as described in Errors.
 
@@ -426,7 +434,8 @@ int32_t rm_sections_ellipse_f32(float width, float height, rm_sections_section_f
 | `zpx`, `zpy` | L³ | Plastic section moduli about x and y. |
 
 Unavailable plastic moduli are NaN; test with `isnan`.
-The `_f32` form uses `float` fields and `_f32` structs, with the same units and meanings.
+In the `_f32` form, each `double` input and result becomes `float`. Use the `_f32` structs.
+`uint32_t`, `size_t` and the error-detail struct stay the same. Units and meanings stay the same.
 
 **Errors:** An input is not a finite number greater than 0 (`invalid_input`; the checks run in the order of the inputs: width, height). out_of_range: a result cannot fit the number type; change the scale or use double precision. Correct the named input and retry. A null required pointer gives `null_pointer`; supply valid memory. A caught panic gives `panic`; report the call. A future unknown core error gives `unknown_error`; report it. Decode the return code as described in Errors.
 
@@ -492,7 +501,8 @@ int32_t rm_sections_hollow_ellipse_f32(float width, float height, float inner_wi
 | `zpx`, `zpy` | L³ | Plastic section moduli about x and y. |
 
 Unavailable plastic moduli are NaN; test with `isnan`.
-The `_f32` form uses `float` fields and `_f32` structs, with the same units and meanings.
+In the `_f32` form, each `double` input and result becomes `float`. Use the `_f32` structs.
+`uint32_t`, `size_t` and the error-detail struct stay the same. Units and meanings stay the same.
 
 **Errors:** An input is not a finite number greater than 0 (`invalid_input`; the checks run in the order of the inputs: width, height, inner_width, inner_height). Also fails when an inner size is not less than its outer size. out_of_range: a result cannot fit the number type; change the scale or use double precision. Correct the named input and retry. A null required pointer gives `null_pointer`; supply valid memory. A caught panic gives `panic`; report the call. A future unknown core error gives `unknown_error`; report it. Decode the return code as described in Errors.
 
@@ -557,7 +567,8 @@ int32_t rm_sections_triangle_f32(float base, float height, float apex_offset, rm
 | `zpx`, `zpy` | L³ | Plastic section moduli about x and y. |
 
 Unavailable plastic moduli are NaN; test with `isnan`.
-The `_f32` form uses `float` fields and `_f32` structs, with the same units and meanings.
+In the `_f32` form, each `double` input and result becomes `float`. Use the `_f32` structs.
+`uint32_t`, `size_t` and the error-detail struct stay the same. Units and meanings stay the same.
 
 **Errors:** An input is not a finite number greater than 0 (`invalid_input`; the checks run in the order of the inputs: base, height). Also fails when `apex_offset` is NaN or infinite. out_of_range: a result cannot fit the number type; change the scale or use double precision. Correct the named input and retry. A null required pointer gives `null_pointer`; supply valid memory. A caught panic gives `panic`; report the call. A future unknown core error gives `unknown_error`; report it. Decode the return code as described in Errors.
 
@@ -622,7 +633,8 @@ int32_t rm_sections_trapezoid_f32(float bottom_width, float top_width, float hei
 | `zpx`, `zpy` | L³ | Plastic section moduli about x and y. |
 
 Unavailable plastic moduli are NaN; test with `isnan`.
-The `_f32` form uses `float` fields and `_f32` structs, with the same units and meanings.
+In the `_f32` form, each `double` input and result becomes `float`. Use the `_f32` structs.
+`uint32_t`, `size_t` and the error-detail struct stay the same. Units and meanings stay the same.
 
 **Errors:** An input is not a finite number greater than 0 (`invalid_input`; the checks run in the order of the inputs: bottom_width, top_width, height). out_of_range: a result cannot fit the number type; change the scale or use double precision. Correct the named input and retry. A null required pointer gives `null_pointer`; supply valid memory. A caught panic gives `panic`; report the call. A future unknown core error gives `unknown_error`; report it. Decode the return code as described in Errors.
 
@@ -686,7 +698,8 @@ int32_t rm_sections_regular_polygon_f32(uint32_t sides, float circumradius, rm_s
 | `zpx`, `zpy` | L³ | Plastic section moduli about x and y. |
 
 Unavailable plastic moduli are NaN; test with `isnan`.
-The `_f32` form uses `float` fields and `_f32` structs, with the same units and meanings.
+In the `_f32` form, each `double` input and result becomes `float`. Use the `_f32` structs.
+`uint32_t`, `size_t` and the error-detail struct stay the same. Units and meanings stay the same.
 
 **Errors:** An input is not a finite number greater than 0 (`invalid_input`; the checks run in the order of the inputs: sides, circumradius). Also fails when `sides` is less than 3. out_of_range: a result cannot fit the number type; change the scale or use double precision. Correct the named input and retry. A null required pointer gives `null_pointer`; supply valid memory. A caught panic gives `panic`; report the call. A future unknown core error gives `unknown_error`; report it. Decode the return code as described in Errors.
 
@@ -750,7 +763,8 @@ int32_t rm_sections_circular_sector_f32(float radius, float half_angle, rm_secti
 | `zpx`, `zpy` | L³ | Plastic section moduli about x and y. |
 
 Unavailable plastic moduli are NaN; test with `isnan`.
-The `_f32` form uses `float` fields and `_f32` structs, with the same units and meanings.
+In the `_f32` form, each `double` input and result becomes `float`. Use the `_f32` structs.
+`uint32_t`, `size_t` and the error-detail struct stay the same. Units and meanings stay the same.
 
 **Errors:** An input is not a finite number greater than 0 (`invalid_input`; the checks run in the order of the inputs: radius, half_angle). Also fails when `half_angle` is not greater than 0 or is greater than pi. out_of_range: a result cannot fit the number type; change the scale or use double precision. Correct the named input and retry. A null required pointer gives `null_pointer`; supply valid memory. A caught panic gives `panic`; report the call. A future unknown core error gives `unknown_error`; report it. Decode the return code as described in Errors.
 
@@ -814,7 +828,8 @@ int32_t rm_sections_circular_segment_f32(float radius, float half_angle, rm_sect
 | `zpx`, `zpy` | L³ | Plastic section moduli about x and y. |
 
 Unavailable plastic moduli are NaN; test with `isnan`.
-The `_f32` form uses `float` fields and `_f32` structs, with the same units and meanings.
+In the `_f32` form, each `double` input and result becomes `float`. Use the `_f32` structs.
+`uint32_t`, `size_t` and the error-detail struct stay the same. Units and meanings stay the same.
 
 **Errors:** An input is not a finite number greater than 0 (`invalid_input`; the checks run in the order of the inputs: radius, half_angle). Also fails when `half_angle` is not greater than 0 or is greater than pi. out_of_range: a result cannot fit the number type; change the scale or use double precision. Correct the named input and retry. A null required pointer gives `null_pointer`; supply valid memory. A caught panic gives `panic`; report the call. A future unknown core error gives `unknown_error`; report it. Decode the return code as described in Errors.
 
@@ -877,7 +892,8 @@ int32_t rm_sections_semicircle_f32(float diameter, rm_sections_section_f32 *out,
 | `zpx`, `zpy` | L³ | Plastic section moduli about x and y. |
 
 Unavailable plastic moduli are NaN; test with `isnan`.
-The `_f32` form uses `float` fields and `_f32` structs, with the same units and meanings.
+In the `_f32` form, each `double` input and result becomes `float`. Use the `_f32` structs.
+`uint32_t`, `size_t` and the error-detail struct stay the same. Units and meanings stay the same.
 
 **Errors:** An input is not a finite number greater than 0 (`invalid_input`; the checks run in the order of the inputs: diameter). out_of_range: a result cannot fit the number type; change the scale or use double precision. Correct the named input and retry. A null required pointer gives `null_pointer`; supply valid memory. A caught panic gives `panic`; report the call. A future unknown core error gives `unknown_error`; report it. Decode the return code as described in Errors.
 
@@ -947,7 +963,8 @@ The two flange thicknesses together must be less than `depth`, and `web_thicknes
 | `zpx`, `zpy` | L³ | Plastic section moduli about x and y. |
 
 Unavailable plastic moduli are NaN; test with `isnan`.
-The `_f32` form uses `float` fields and `_f32` structs, with the same units and meanings.
+In the `_f32` form, each `double` input and result becomes `float`. Use the `_f32` structs.
+`uint32_t`, `size_t` and the error-detail struct stay the same. Units and meanings stay the same.
 
 **Errors:** An input is not a finite number greater than 0 (`invalid_input`; the checks run in the order of the inputs: depth, top_width, top_thickness, bottom_width, bottom_thickness, web_thickness). Also fails when the flanges together are not less than `depth`, or when `web_thickness` is not less than a flange width. out_of_range: a result cannot fit the number type; change the scale or use double precision. Correct the named input and retry. A null required pointer gives `null_pointer`; supply valid memory. A caught panic gives `panic`; report the call. A future unknown core error gives `unknown_error`; report it. Decode the return code as described in Errors.
 
@@ -1013,7 +1030,8 @@ int32_t rm_sections_i_shape_symmetric_f32(float depth, float flange_width, float
 | `zpx`, `zpy` | L³ | Plastic section moduli about x and y. |
 
 Unavailable plastic moduli are NaN; test with `isnan`.
-The `_f32` form uses `float` fields and `_f32` structs, with the same units and meanings.
+In the `_f32` form, each `double` input and result becomes `float`. Use the `_f32` structs.
+`uint32_t`, `size_t` and the error-detail struct stay the same. Units and meanings stay the same.
 
 **Errors:** An input is not a finite number greater than 0 (`invalid_input`; the checks run in the order of the inputs: depth, flange_width, flange_thickness, web_thickness). Also fails when `flange_thickness` is not less than half of `depth`, or when `web_thickness` is not less than `flange_width`. out_of_range: a result cannot fit the number type; change the scale or use double precision. Correct the named input and retry. A null required pointer gives `null_pointer`; supply valid memory. A caught panic gives `panic`; report the call. A future unknown core error gives `unknown_error`; report it. Decode the return code as described in Errors.
 
@@ -1079,7 +1097,8 @@ int32_t rm_sections_channel_f32(float depth, float flange_width, float flange_th
 | `zpx`, `zpy` | L³ | Plastic section moduli about x and y. |
 
 Unavailable plastic moduli are NaN; test with `isnan`.
-The `_f32` form uses `float` fields and `_f32` structs, with the same units and meanings.
+In the `_f32` form, each `double` input and result becomes `float`. Use the `_f32` structs.
+`uint32_t`, `size_t` and the error-detail struct stay the same. Units and meanings stay the same.
 
 **Errors:** An input is not a finite number greater than 0 (`invalid_input`; the checks run in the order of the inputs: depth, flange_width, flange_thickness, web_thickness). Also fails when `flange_thickness` is not less than half of `depth`, or when `web_thickness` is not less than `flange_width`. out_of_range: a result cannot fit the number type; change the scale or use double precision. Correct the named input and retry. A null required pointer gives `null_pointer`; supply valid memory. A caught panic gives `panic`; report the call. A future unknown core error gives `unknown_error`; report it. Decode the return code as described in Errors.
 
@@ -1122,7 +1141,7 @@ int32_t rm_sections_tee_f32(float depth, float flange_width, float flange_thickn
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `depth` | `double` | L | the total height, with both flanges; a length. It must be a finite number greater than 0. | Finite and greater than 0. |
+| `depth` | `double` | L | the total height, including the top flange; a length. It must be a finite number greater than 0. | Finite and greater than 0. |
 | `flange_width` | `double` | L | the width of the flange, with the web; a length. It must be a finite number greater than 0. | Finite and greater than 0. |
 | `flange_thickness` | `double` | L | the thickness of a flange; less than `depth`; a length. It must be a finite number greater than 0. | Finite and greater than 0. |
 | `web_thickness` | `double` | L | the thickness of the web; less than `flange_width`; a length. It must be a finite number greater than 0. | Finite and greater than 0. |
@@ -1145,7 +1164,8 @@ int32_t rm_sections_tee_f32(float depth, float flange_width, float flange_thickn
 | `zpx`, `zpy` | L³ | Plastic section moduli about x and y. |
 
 Unavailable plastic moduli are NaN; test with `isnan`.
-The `_f32` form uses `float` fields and `_f32` structs, with the same units and meanings.
+In the `_f32` form, each `double` input and result becomes `float`. Use the `_f32` structs.
+`uint32_t`, `size_t` and the error-detail struct stay the same. Units and meanings stay the same.
 
 **Errors:** An input is not a finite number greater than 0 (`invalid_input`; the checks run in the order of the inputs: depth, flange_width, flange_thickness, web_thickness). Also fails when `flange_thickness` is not less than `depth`, or when `web_thickness` is not less than `flange_width`. out_of_range: a result cannot fit the number type; change the scale or use double precision. Correct the named input and retry. A null required pointer gives `null_pointer`; supply valid memory. A caught panic gives `panic`; report the call. A future unknown core error gives `unknown_error`; report it. Decode the return code as described in Errors.
 
@@ -1210,7 +1230,8 @@ int32_t rm_sections_angle_f32(float leg_x, float leg_y, float thickness, rm_sect
 | `zpx`, `zpy` | L³ | Plastic section moduli about x and y. |
 
 Unavailable plastic moduli are NaN; test with `isnan`.
-The `_f32` form uses `float` fields and `_f32` structs, with the same units and meanings.
+In the `_f32` form, each `double` input and result becomes `float`. Use the `_f32` structs.
+`uint32_t`, `size_t` and the error-detail struct stay the same. Units and meanings stay the same.
 
 **Errors:** An input is not a finite number greater than 0 (`invalid_input`; the checks run in the order of the inputs: leg_x, leg_y, thickness). Also fails when `thickness` is not less than `leg_x` or `leg_y`. out_of_range: a result cannot fit the number type; change the scale or use double precision. Correct the named input and retry. A null required pointer gives `null_pointer`; supply valid memory. A caught panic gives `panic`; report the call. A future unknown core error gives `unknown_error`; report it. Decode the return code as described in Errors.
 
@@ -1274,7 +1295,8 @@ int32_t rm_sections_angle_equal_f32(float leg, float thickness, rm_sections_sect
 | `zpx`, `zpy` | L³ | Plastic section moduli about x and y. |
 
 Unavailable plastic moduli are NaN; test with `isnan`.
-The `_f32` form uses `float` fields and `_f32` structs, with the same units and meanings.
+In the `_f32` form, each `double` input and result becomes `float`. Use the `_f32` structs.
+`uint32_t`, `size_t` and the error-detail struct stay the same. Units and meanings stay the same.
 
 **Errors:** An input is not a finite number greater than 0 (`invalid_input`; the checks run in the order of the inputs: leg, thickness). Also fails when `thickness` is not less than `leg`. out_of_range: a result cannot fit the number type; change the scale or use double precision. Correct the named input and retry. A null required pointer gives `null_pointer`; supply valid memory. A caught panic gives `panic`; report the call. A future unknown core error gives `unknown_error`; report it. Decode the return code as described in Errors.
 
@@ -1340,7 +1362,8 @@ int32_t rm_sections_z_shape_f32(float depth, float flange_width, float flange_th
 | `zpx`, `zpy` | L³ | Plastic section moduli about x and y. |
 
 Unavailable plastic moduli are NaN; test with `isnan`.
-The `_f32` form uses `float` fields and `_f32` structs, with the same units and meanings.
+In the `_f32` form, each `double` input and result becomes `float`. Use the `_f32` structs.
+`uint32_t`, `size_t` and the error-detail struct stay the same. Units and meanings stay the same.
 
 **Errors:** An input is not a finite number greater than 0 (`invalid_input`; the checks run in the order of the inputs: depth, flange_width, flange_thickness, web_thickness). Also fails when `flange_thickness` is not less than half of `depth`, or when `web_thickness` is not less than `flange_width`. out_of_range: a result cannot fit the number type; change the scale or use double precision. Correct the named input and retry. A null required pointer gives `null_pointer`; supply valid memory. A caught panic gives `panic`; report the call. A future unknown core error gives `unknown_error`; report it. Decode the return code as described in Errors.
 
@@ -1404,7 +1427,8 @@ int32_t rm_sections_polygon_f32(const float *xy, size_t count, rm_sections_secti
 | `zpx`, `zpy` | L³ | Plastic section moduli about x and y. |
 
 Unavailable plastic moduli are NaN; test with `isnan`.
-The `_f32` form uses `float` fields and `_f32` structs, with the same units and meanings.
+In the `_f32` form, each `double` input and result becomes `float`. Use the `_f32` structs.
+`uint32_t`, `size_t` and the error-detail struct stay the same. Units and meanings stay the same.
 
 **Errors:** There are fewer than 3 points (`too_few_vertices`), a coordinate is NaN or infinite (`invalid_input`), the area is 0 (`zero_area`), or a result is out of range (`out_of_range`). The library does not check that the edges cross. Correct the named input and retry. A null required pointer gives `null_pointer`; supply valid memory. A caught panic gives `panic`; report the call. A future unknown core error gives `unknown_error`; report it. Decode the return code as described in Errors.
 
@@ -1490,9 +1514,10 @@ For `REGULAR_POLYGON`, `params[0]` is the number of sides and must be a whole nu
 | `zpx`, `zpy` | L³ | Plastic section moduli about x and y. |
 
 Unavailable plastic moduli are NaN; test with `isnan`.
-The `_f32` form uses `float` fields and `_f32` structs, with the same units and meanings.
+In the `_f32` form, each `double` input and result becomes `float`. Use the `_f32` structs.
+`uint32_t`, `size_t` and the error-detail struct stay the same. Units and meanings stay the same.
 
-**Errors:** There is no part, or the weighted area is not greater than 0 (`zero_area`); or a result is out of range, or the centroid is outside the box of the parts (`out_of_range`). Correct the named input and retry. A null required pointer gives `null_pointer`; supply valid memory. A caught panic gives `panic`; report the call. A future unknown core error gives `unknown_error`; report it. Decode the return code as described in Errors.
+**Errors:** A part with a bad dimension, offset, angle or weight gives `invalid_input`; correct that part.  There is no part, or the weighted area is not greater than 0 (`zero_area`); or a result is out of range, or the centroid is outside the box of the parts (`out_of_range`). Correct the named input and retry. A null required pointer gives `null_pointer`; supply valid memory. A caught panic gives `panic`; report the call. A future unknown core error gives `unknown_error`; report it. Decode the return code as described in Errors.
 
 **Example:**
 
@@ -1539,7 +1564,8 @@ int32_t rm_sections_torsion_circle_f32(float diameter, float *out, rm_sections_e
 | `detail` | `rm_sections_error_detail *` | 1 | Caller-owned error detail. | NULL allowed; otherwise aligned, writable, disjoint; one per call. |
 
 **Result:** `int32_t` return code; 0 means success. `double` in `*out` in L⁴: the St. Venant torsion constant, which measures resistance to twisting.
-The `_f32` form uses `float` fields and `_f32` structs, with the same units and meanings.
+In the `_f32` form, each `double` input and result becomes `float`. Use the `_f32` structs.
+`uint32_t`, `size_t` and the error-detail struct stay the same. Units and meanings stay the same.
 
 **Errors:** `diameter` is not a finite number greater than 0 (`invalid_input`), or the result is out of range (`out_of_range`). Correct the named input and retry. A null required pointer gives `null_pointer`; supply valid memory. A caught panic gives `panic`; report the call. A future unknown core error gives `unknown_error`; report it. Decode the return code as described in Errors.
 
@@ -1588,7 +1614,8 @@ int32_t rm_sections_torsion_hollow_circle_f32(float diameter, float thickness, f
 | `detail` | `rm_sections_error_detail *` | 1 | Caller-owned error detail. | NULL allowed; otherwise aligned, writable, disjoint; one per call. |
 
 **Result:** `int32_t` return code; 0 means success. `double` in `*out` in L⁴: the St. Venant torsion constant, which measures resistance to twisting.
-The `_f32` form uses `float` fields and `_f32` structs, with the same units and meanings.
+In the `_f32` form, each `double` input and result becomes `float`. Use the `_f32` structs.
+`uint32_t`, `size_t` and the error-detail struct stay the same. Units and meanings stay the same.
 
 **Errors:** An input is not a finite number greater than 0, or `thickness` is not less than half of `diameter` (`invalid_input`), or the result is out of range (`out_of_range`). Correct the named input and retry. A null required pointer gives `null_pointer`; supply valid memory. A caught panic gives `panic`; report the call. A future unknown core error gives `unknown_error`; report it. Decode the return code as described in Errors.
 
@@ -1637,7 +1664,8 @@ int32_t rm_sections_torsion_ellipse_f32(float width, float height, float *out, r
 | `detail` | `rm_sections_error_detail *` | 1 | Caller-owned error detail. | NULL allowed; otherwise aligned, writable, disjoint; one per call. |
 
 **Result:** `int32_t` return code; 0 means success. `double` in `*out` in L⁴: the St. Venant torsion constant, which measures resistance to twisting.
-The `_f32` form uses `float` fields and `_f32` structs, with the same units and meanings.
+In the `_f32` form, each `double` input and result becomes `float`. Use the `_f32` structs.
+`uint32_t`, `size_t` and the error-detail struct stay the same. Units and meanings stay the same.
 
 **Errors:** An input is not a finite number greater than 0 (`invalid_input`), or the result is out of range (`out_of_range`). Correct the named input and retry. A null required pointer gives `null_pointer`; supply valid memory. A caught panic gives `panic`; report the call. A future unknown core error gives `unknown_error`; report it. Decode the return code as described in Errors.
 
@@ -1685,7 +1713,8 @@ int32_t rm_sections_torsion_equilateral_triangle_f32(float side, float *out, rm_
 | `detail` | `rm_sections_error_detail *` | 1 | Caller-owned error detail. | NULL allowed; otherwise aligned, writable, disjoint; one per call. |
 
 **Result:** `int32_t` return code; 0 means success. `double` in `*out` in L⁴: the St. Venant torsion constant, which measures resistance to twisting.
-The `_f32` form uses `float` fields and `_f32` structs, with the same units and meanings.
+In the `_f32` form, each `double` input and result becomes `float`. Use the `_f32` structs.
+`uint32_t`, `size_t` and the error-detail struct stay the same. Units and meanings stay the same.
 
 **Errors:** `side` is not a finite number greater than 0 (`invalid_input`), or the result is out of range (`out_of_range`). Correct the named input and retry. A null required pointer gives `null_pointer`; supply valid memory. A caught panic gives `panic`; report the call. A future unknown core error gives `unknown_error`; report it. Decode the return code as described in Errors.
 
@@ -1734,7 +1763,8 @@ int32_t rm_sections_torsion_rectangle_f32(float width, float height, float *out,
 | `detail` | `rm_sections_error_detail *` | 1 | Caller-owned error detail. | NULL allowed; otherwise aligned, writable, disjoint; one per call. |
 
 **Result:** `int32_t` return code; 0 means success. `double` in `*out` in L⁴: the St. Venant torsion constant, which measures resistance to twisting.
-The `_f32` form uses `float` fields and `_f32` structs, with the same units and meanings.
+In the `_f32` form, each `double` input and result becomes `float`. Use the `_f32` structs.
+`uint32_t`, `size_t` and the error-detail struct stay the same. Units and meanings stay the same.
 
 **Errors:** An input is not a finite number greater than 0 (`invalid_input`), or the result is out of range (`out_of_range`). Correct the named input and retry. A null required pointer gives `null_pointer`; supply valid memory. A caught panic gives `panic`; report the call. A future unknown core error gives `unknown_error`; report it. Decode the return code as described in Errors.
 
@@ -1784,7 +1814,8 @@ int32_t rm_sections_torsion_thin_wall_closed_f32(float enclosed_area, const floa
 | `detail` | `rm_sections_error_detail *` | 1 | Caller-owned error detail. | NULL allowed; otherwise aligned, writable, disjoint; one per call. |
 
 **Result:** `int32_t` return code; 0 means success. `double` in `*out` in L⁴: the St. Venant torsion constant, which measures resistance to twisting.
-The `_f32` form uses `float` fields and `_f32` structs, with the same units and meanings.
+In the `_f32` form, each `double` input and result becomes `float`. Use the `_f32` structs.
+`uint32_t`, `size_t` and the error-detail struct stay the same. Units and meanings stay the same.
 
 **Errors:** `enclosed_area` is not finite and greater than 0, or `segments` is empty or holds a bad number (`invalid_input`), or the result is not finite or is 0 (`out_of_range`). The library does not check that the wall is thin or closed. Correct the named input and retry. A null required pointer gives `null_pointer`; supply valid memory. A caught panic gives `panic`; report the call. A future unknown core error gives `unknown_error`; report it. Decode the return code as described in Errors.
 
@@ -1834,7 +1865,8 @@ int32_t rm_sections_torsion_thin_wall_open_approx_f32(const float *segments, siz
 | `detail` | `rm_sections_error_detail *` | 1 | Caller-owned error detail. | NULL allowed; otherwise aligned, writable, disjoint; one per call. |
 
 **Result:** `int32_t` return code; 0 means success. `double` in `*out` in L⁴: the St. Venant torsion constant, which measures resistance to twisting.
-The `_f32` form uses `float` fields and `_f32` structs, with the same units and meanings.
+In the `_f32` form, each `double` input and result becomes `float`. Use the `_f32` structs.
+`uint32_t`, `size_t` and the error-detail struct stay the same. Units and meanings stay the same.
 
 **Errors:** `segments` is empty or holds a bad number (`invalid_input`), or the result is not finite or is 0 (`out_of_range`). The library does not check that the strips are thin. Correct the named input and retry. A null required pointer gives `null_pointer`; supply valid memory. A caught panic gives `panic`; report the call. A future unknown core error gives `unknown_error`; report it. Decode the return code as described in Errors.
 
@@ -1889,7 +1921,8 @@ int32_t rm_sections_polygon_plastic_f32(const float *xy, size_t count, rm_sectio
 |---|---|---|
 | `zpx`, `zpy` | L³ | Plastic section moduli. |
 | `x_pna`, `y_pna` | L | Locations of the equal-area axes. |
-The `_f32` form uses `float` fields and `_f32` structs, with the same units and meanings.
+In the `_f32` form, each `double` input and result becomes `float`. Use the `_f32` structs.
+`uint32_t`, `size_t` and the error-detail struct stay the same. Units and meanings stay the same.
 
 **Errors:** There are fewer than 3 points (`too_few_vertices`), a coordinate is NaN or infinite (`invalid_input`), the area is 0 (`zero_area`), or a result is out of range (`out_of_range`). Correct the named input and retry. A null required pointer gives `null_pointer`; supply valid memory. A caught panic gives `panic`; report the call. A future unknown core error gives `unknown_error`; report it. Decode the return code as described in Errors.
 
@@ -1936,7 +1969,7 @@ int32_t rm_sections_shift_f32(float ixx, float iyy, float ixy, float area, float
 | `ixx` | `double` | L⁴ | ixx. | No value check; use finite physical moments. |
 | `iyy` | `double` | L⁴ | iyy. | No value check; use finite physical moments. |
 | `ixy` | `double` | L⁴ | ixy. | No value check; use finite physical moments. |
-| `area` | `double` | L² | the area of the shape, in unit^2. | Finite and greater than 0. |
+| `area` | `double` | L² | the area of the shape, in unit^2. | No value check; use a finite nonnegative area. |
 | `dx` | `double` | L | dx. | Finite; can be negative. |
 | `dy` | `double` | L | dy. | Finite; can be negative. |
 | `out` | `rm_sections_moments *` | as below | Caller-owned result memory. | Required; aligned, writable, disjoint; unchanged on failure. |
@@ -1945,7 +1978,8 @@ int32_t rm_sections_shift_f32(float ixx, float iyy, float ixy, float area, float
 `dx`, `dy`: the distance between the new axes and the centroid, in your length unit.
 
 **Result:** `int32_t` return code; 0 means success. `rm_sections_moments` in `*out`: `double` fields `ixx`, `iyy`, `ixy`, in L⁴. These are the second moments and product of inertia about the requested axes.
-The `_f32` form uses `float` fields and `_f32` structs, with the same units and meanings.
+In the `_f32` form, each `double` input and result becomes `float`. Use the `_f32` structs.
+`uint32_t`, `size_t` and the error-detail struct stay the same. Units and meanings stay the same.
 
 **Errors:** No input value check. Nonfinite values can produce nonfinite results; supply finite physical moments. A null required pointer gives `null_pointer`; supply valid memory. A caught panic gives `panic`; report the call. A future unknown core error gives `unknown_error`; report it. Decode the return code as described in Errors.
 
@@ -1996,7 +2030,8 @@ int32_t rm_sections_rotate_f32(float ixx, float iyy, float ixy, float angle, rm_
 | `detail` | `rm_sections_error_detail *` | 1 | Caller-owned error detail. | NULL allowed; otherwise aligned, writable, disjoint; one per call. |
 
 **Result:** `int32_t` return code; 0 means success. `rm_sections_moments` in `*out`: `double` fields `ixx`, `iyy`, `ixy`, in L⁴. These are the second moments and product of inertia about the requested axes.
-The `_f32` form uses `float` fields and `_f32` structs, with the same units and meanings.
+In the `_f32` form, each `double` input and result becomes `float`. Use the `_f32` structs.
+`uint32_t`, `size_t` and the error-detail struct stay the same. Units and meanings stay the same.
 
 **Errors:** No input value check. Nonfinite values can produce nonfinite results; supply finite physical moments. A null required pointer gives `null_pointer`; supply valid memory. A caught panic gives `panic`; report the call. A future unknown core error gives `unknown_error`; report it. Decode the return code as described in Errors.
 
@@ -2046,7 +2081,8 @@ int32_t rm_sections_principal_f32(float ixx, float iyy, float ixy, struct rm_sec
 | `detail` | `rm_sections_error_detail *` | 1 | Caller-owned error detail. | NULL allowed; otherwise aligned, writable, disjoint; one per call. |
 
 **Result:** `int32_t` return code; 0 means success. `struct rm_sections_principal` in `*out`: `double` fields `i1`, `i2` in L⁴ (largest and smallest moments), and `theta` in radians (angle of the axis of `i1`).
-The `_f32` form uses `float` fields and `_f32` structs, with the same units and meanings.
+In the `_f32` form, each `double` input and result becomes `float`. Use the `_f32` structs.
+`uint32_t`, `size_t` and the error-detail struct stay the same. Units and meanings stay the same.
 
 **Errors:** No input value check. Nonfinite values can produce nonfinite results; supply finite physical moments. A null required pointer gives `null_pointer`; supply valid memory. A caught panic gives `panic`; report the call. A future unknown core error gives `unknown_error`; report it. Decode the return code as described in Errors.
 
@@ -2199,7 +2235,7 @@ const char *rm_sections_version(void);
 
 **Result:** Static UTF-8 core version string. Do not free or change the string.
 
-**Errors:** Never fails. Unknown codes give no error; there are no inputs.
+**Errors:** Never fails. It has no inputs.
 
 **Example:**
 
@@ -2217,10 +2253,6 @@ int main(void) {
 ```
 
 **Method:** It selects a static string.
-
-Not in this language: Composite::new, Shape::section, Angle::leg_x, Angle::leg_y, Angle::thickness, Angle::shear_centre, ZShape::depth, ZShape::flange_width, ZShape::flange_thickness, ZShape::web_thickness, ZShape::shear_centre, ZShape::warping_constant, Circle::diameter, HollowCircle::diameter, HollowCircle::thickness, Rectangle::width, Rectangle::height, Channel::shear_centre_x, Channel::warping_constant, Tee::shear_centre_y, CircularSector::annular, CircularSector::inner_radius, CircularSector::radius, CircularSector::half_angle, Semicircle::diameter, Composite::add, Composite::section, HollowRectangle::rounded, IShape::shear_centre_y, IShape::warping_constant, IShape::symmetric_filleted, IShape::root_radius, IShape::depth, IShape::top_width, IShape::top_thickness, IShape::bottom_width, IShape::bottom_thickness, IShape::web_thickness, CircularSegment::radius, CircularSegment::half_angle, polygon_batch, rectangle_batch, batch_kernel
-
-These Rust-only methods are not exposed by this binding. Shape calculations return their section directly.
 
 ## Errors
 
@@ -2347,6 +2379,10 @@ See the [full release notes](https://github.com/ricemath/ricemath-sections/blob/
 Report a problem on the [issues page](https://github.com/ricemath/ricemath-sections/issues).
 
 ## Technical notes
+
+Not in this language: Composite::new, Shape::section, Angle::leg_x, Angle::leg_y, Angle::thickness, Angle::shear_centre, ZShape::depth, ZShape::flange_width, ZShape::flange_thickness, ZShape::web_thickness, ZShape::shear_centre, ZShape::warping_constant, Circle::diameter, HollowCircle::diameter, HollowCircle::thickness, Rectangle::width, Rectangle::height, Channel::shear_centre_x, Channel::warping_constant, Tee::shear_centre_y, CircularSector::annular, CircularSector::inner_radius, CircularSector::radius, CircularSector::half_angle, Semicircle::diameter, Composite::add, Composite::section, HollowRectangle::rounded, IShape::shear_centre_y, IShape::warping_constant, IShape::symmetric_filleted, IShape::root_radius, IShape::depth, IShape::top_width, IShape::top_thickness, IShape::bottom_width, IShape::bottom_thickness, IShape::web_thickness, CircularSegment::radius, CircularSegment::half_angle, polygon_batch, rectangle_batch, batch_kernel
+
+These Rust-only methods are not exposed by this binding. Shape calculations return their section directly.
 
 The C library is a thin layer over the Rust crate. It has no formula of its own.
 The header is [ricemath_sections.h](https://github.com/ricemath/ricemath-sections/blob/main/capi/include/ricemath_sections.h).

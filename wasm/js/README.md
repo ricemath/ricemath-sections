@@ -232,7 +232,7 @@ console.log(m.f64.call("rectangle", [4, 6])[0]);
 
 **In plain words:** Makes a solid rectangle. Use it for a plank, a bar or a slab.
 
-**Call:** `m.f64.rectangle(width: number, height: number): Section`.
+**Call:** `m.f64.rectangle(width, height)` returns `Section`.
 Use the same call on `m.f32` for single precision. All returned numeric values are JavaScript numbers.
 
 **Inputs:**
@@ -280,7 +280,7 @@ console.log(s.area);
 
 **In plain words:** Makes a solid round bar. Use it for a rod or a shaft.
 
-**Call:** `m.f64.circle(diameter: number): Section`.
+**Call:** `m.f64.circle(diameter)` returns `Section`.
 Use the same call on `m.f32` for single precision. All returned numeric values are JavaScript numbers.
 
 **Inputs:**
@@ -327,7 +327,7 @@ console.log(s.area);
 
 **In plain words:** Makes a round pipe. Use it when you know the outer diameter and the wall.
 
-**Call:** `m.f64.hollowCircle(diameter: number, thickness: number): Section`.
+**Call:** `m.f64.hollowCircle(diameter, thickness)` returns `Section`.
 Use the same call on `m.f32` for single precision. All returned numeric values are JavaScript numbers.
 
 **Inputs:**
@@ -377,7 +377,7 @@ console.log(s.area);
 
 **In plain words:** Makes a rectangular tube with sharp corners. Use it for a box beam.
 
-**Call:** `m.f64.hollowRectangle(width: number, height: number, thickness: number): Section`.
+**Call:** `m.f64.hollowRectangle(width, height, thickness)` returns `Section`.
 Use the same call on `m.f32` for single precision. All returned numeric values are JavaScript numbers.
 
 **Inputs:**
@@ -428,7 +428,7 @@ console.log(s.area);
 
 **In plain words:** Makes a solid oval. Use it for an oval bar.
 
-**Call:** `m.f64.ellipse(width: number, height: number): Section`.
+**Call:** `m.f64.ellipse(width, height)` returns `Section`.
 Use the same call on `m.f32` for single precision. All returned numeric values are JavaScript numbers.
 
 **Inputs:**
@@ -476,7 +476,7 @@ console.log(s.area);
 
 **In plain words:** Makes an oval tube. Use it when you know the outer and the inner oval sizes.
 
-**Call:** `m.f64.hollowEllipse(width: number, height: number, innerWidth: number, innerHeight: number): Section`.
+**Call:** `m.f64.hollowEllipse(width, height, innerWidth, innerHeight)` returns `Section`.
 Use the same call on `m.f32` for single precision. All returned numeric values are JavaScript numbers.
 
 **Inputs:**
@@ -526,7 +526,7 @@ console.log(s.area);
 
 **In plain words:** Makes a triangle. Use it for a gusset or a wedge.
 
-**Call:** `m.f64.triangle(base: number, height: number, apexOffset: number): Section`.
+**Call:** `m.f64.triangle(base, height, apexOffset)` returns `Section`.
 Use the same call on `m.f32` for single precision. All returned numeric values are JavaScript numbers.
 
 **Inputs:**
@@ -575,7 +575,7 @@ console.log(s.area);
 
 **In plain words:** Makes a trapezoid with two parallel edges. Use it for a sloped bank or a tapered bar.
 
-**Call:** `m.f64.trapezoid(bottomWidth: number, topWidth: number, height: number): Section`.
+**Call:** `m.f64.trapezoid(bottomWidth, topWidth, height)` returns `Section`.
 Use the same call on `m.f32` for single precision. All returned numeric values are JavaScript numbers.
 
 **Inputs:**
@@ -624,7 +624,7 @@ console.log(s.area);
 
 **In plain words:** Makes a shape with equal sides and equal angles, such as a hexagon. Use it for a hex bar or a nut.
 
-**Call:** `m.f64.regularPolygon(sides: number, circumradius: number): Section`.
+**Call:** `m.f64.regularPolygon(sides, circumradius)` returns `Section`.
 Use the same call on `m.f32` for single precision. All returned numeric values are JavaScript numbers.
 
 **Inputs:**
@@ -672,7 +672,7 @@ console.log(s.area);
 
 **In plain words:** Makes a pie slice of a disc. Use it for a wedge of a round part.
 
-**Call:** `m.f64.circularSector(radius: number, halfAngle: number): Section`.
+**Call:** `m.f64.circularSector(radius, halfAngle)` returns `Section`.
 Use the same call on `m.f32` for single precision. All returned numeric values are JavaScript numbers.
 
 **Inputs:**
@@ -699,7 +699,7 @@ Use the same call on `m.f32` for single precision. All returned numeric values a
 
 Unavailable plastic moduli are `null` (`number | null` in TypeScript).
 
-**Errors:** An input is not a finite number greater than 0 (`invalid_input`; the checks run in the order of the inputs: radius, half_angle). Also fails when `half_angle` is not greater than 0 or is greater than pi. out_of_range: a result cannot fit the number type; change the scale or use double precision. Correct the named input and retry. The wrapper throws `SectionsError`. A malformed call gives `bad_call`; use the stated argument types and count. A trap gives `WebAssembly.RuntimeError`; report the call.
+**Errors:** An input is not a finite number greater than 0 (`invalid_input`; the checks run in the order of the inputs: radius, half_angle). Also fails when `halfAngle` is not greater than 0 or is greater than pi. out_of_range: a result cannot fit the number type; change the scale or use double precision. Correct the named input and retry. The wrapper throws `SectionsError`. A malformed call gives `bad_call`; use the stated argument types and count. A trap gives `WebAssembly.RuntimeError`; report the call.
 
 **Example:**
 
@@ -720,7 +720,7 @@ console.log(s.area);
 
 **In plain words:** Makes the cap of a disc that a straight cut leaves. Use it for the filled part of a part-full pipe.
 
-**Call:** `m.f64.circularSegment(radius: number, halfAngle: number): Section`.
+**Call:** `m.f64.circularSegment(radius, halfAngle)` returns `Section`.
 Use the same call on `m.f32` for single precision. All returned numeric values are JavaScript numbers.
 
 **Inputs:**
@@ -747,7 +747,7 @@ Use the same call on `m.f32` for single precision. All returned numeric values a
 
 Unavailable plastic moduli are `null` (`number | null` in TypeScript).
 
-**Errors:** An input is not a finite number greater than 0 (`invalid_input`; the checks run in the order of the inputs: radius, half_angle). Also fails when `half_angle` is not greater than 0 or is greater than pi. out_of_range: a result cannot fit the number type; change the scale or use double precision. Correct the named input and retry. The wrapper throws `SectionsError`. A malformed call gives `bad_call`; use the stated argument types and count. A trap gives `WebAssembly.RuntimeError`; report the call.
+**Errors:** An input is not a finite number greater than 0 (`invalid_input`; the checks run in the order of the inputs: radius, half_angle). Also fails when `halfAngle` is not greater than 0 or is greater than pi. out_of_range: a result cannot fit the number type; change the scale or use double precision. Correct the named input and retry. The wrapper throws `SectionsError`. A malformed call gives `bad_call`; use the stated argument types and count. A trap gives `WebAssembly.RuntimeError`; report the call.
 
 **Example:**
 
@@ -768,7 +768,7 @@ console.log(s.area);
 
 **In plain words:** Makes a half disc. Use it for half of a round bar.
 
-**Call:** `m.f64.semicircle(diameter: number): Section`.
+**Call:** `m.f64.semicircle(diameter)` returns `Section`.
 Use the same call on `m.f32` for single precision. All returned numeric values are JavaScript numbers.
 
 **Inputs:**
@@ -815,7 +815,7 @@ console.log(s.area);
 
 **In plain words:** Makes an I beam whose top and bottom flanges can differ. Use it for a built-up girder.
 
-**Call:** `m.f64.iShape(depth: number, topWidth: number, topThickness: number, bottomWidth: number, bottomThickness: number, webThickness: number): Section`.
+**Call:** `m.f64.iShape(depth, topWidth, topThickness, bottomWidth, bottomThickness, webThickness)` returns `Section`.
 Use the same call on `m.f32` for single precision. All returned numeric values are JavaScript numbers.
 
 **Inputs:**
@@ -829,7 +829,7 @@ Use the same call on `m.f32` for single precision. All returned numeric values a
 | `bottomThickness` | `number` | L | the bottom flange thickness; a length. It must be a finite number greater than 0. | Finite and greater than 0. |
 | `webThickness` | `number` | L | the web thickness; a length. It must be a finite number greater than 0. | Finite and greater than 0. |
 
-The two flange thicknesses together must be less than `depth`, and `web_thickness` must be less than each flange width.
+The two flange thicknesses together must be less than `depth`, and `webThickness` must be less than each flange width.
 
 **Result:** A frozen `Section` object. Each field is `number`.
 
@@ -848,7 +848,7 @@ The two flange thicknesses together must be less than `depth`, and `web_thicknes
 
 Unavailable plastic moduli are `null` (`number | null` in TypeScript).
 
-**Errors:** An input is not a finite number greater than 0 (`invalid_input`; the checks run in the order of the inputs: depth, top_width, top_thickness, bottom_width, bottom_thickness, web_thickness). Also fails when the flanges together are not less than `depth`, or when `web_thickness` is not less than a flange width. out_of_range: a result cannot fit the number type; change the scale or use double precision. Correct the named input and retry. The wrapper throws `SectionsError`. A malformed call gives `bad_call`; use the stated argument types and count. A trap gives `WebAssembly.RuntimeError`; report the call.
+**Errors:** An input is not a finite number greater than 0 (`invalid_input`; the checks run in the order of the inputs: depth, top_width, top_thickness, bottom_width, bottom_thickness, web_thickness). Also fails when the flanges together are not less than `depth`, or when `webThickness` is not less than a flange width. out_of_range: a result cannot fit the number type; change the scale or use double precision. Correct the named input and retry. The wrapper throws `SectionsError`. A malformed call gives `bad_call`; use the stated argument types and count. A trap gives `WebAssembly.RuntimeError`; report the call.
 
 **Example:**
 
@@ -869,7 +869,7 @@ console.log(s.area);
 
 **In plain words:** Makes an I beam with two equal flanges. Use it for a rolled I beam with sharp corners.
 
-**Call:** `m.f64.iShapeSymmetric(depth: number, flangeWidth: number, flangeThickness: number, webThickness: number): Section`.
+**Call:** `m.f64.iShapeSymmetric(depth, flangeWidth, flangeThickness, webThickness)` returns `Section`.
 Use the same call on `m.f32` for single precision. All returned numeric values are JavaScript numbers.
 
 **Inputs:**
@@ -879,7 +879,7 @@ Use the same call on `m.f32` for single precision. All returned numeric values a
 | `depth` | `number` | L | the total height, with both flanges; a length. It must be a finite number greater than 0. | Finite and greater than 0. |
 | `flangeWidth` | `number` | L | the width of the flange, with the web; a length. It must be a finite number greater than 0. | Finite and greater than 0. |
 | `flangeThickness` | `number` | L | the thickness of a flange; less than half of `depth`; a length. It must be a finite number greater than 0. | Finite and greater than 0. |
-| `webThickness` | `number` | L | the thickness of the web; less than `flange_width`; a length. It must be a finite number greater than 0. | Finite and greater than 0. |
+| `webThickness` | `number` | L | the thickness of the web; less than `flangeWidth`; a length. It must be a finite number greater than 0. | Finite and greater than 0. |
 
 **Result:** A frozen `Section` object. Each field is `number`.
 
@@ -898,7 +898,7 @@ Use the same call on `m.f32` for single precision. All returned numeric values a
 
 Unavailable plastic moduli are `null` (`number | null` in TypeScript).
 
-**Errors:** An input is not a finite number greater than 0 (`invalid_input`; the checks run in the order of the inputs: depth, flange_width, flange_thickness, web_thickness). Also fails when `flange_thickness` is not less than half of `depth`, or when `web_thickness` is not less than `flange_width`. out_of_range: a result cannot fit the number type; change the scale or use double precision. Correct the named input and retry. The wrapper throws `SectionsError`. A malformed call gives `bad_call`; use the stated argument types and count. A trap gives `WebAssembly.RuntimeError`; report the call.
+**Errors:** An input is not a finite number greater than 0 (`invalid_input`; the checks run in the order of the inputs: depth, flange_width, flange_thickness, web_thickness). Also fails when `flangeThickness` is not less than half of `depth`, or when `webThickness` is not less than `flangeWidth`. out_of_range: a result cannot fit the number type; change the scale or use double precision. Correct the named input and retry. The wrapper throws `SectionsError`. A malformed call gives `bad_call`; use the stated argument types and count. A trap gives `WebAssembly.RuntimeError`; report the call.
 
 **Example:**
 
@@ -919,7 +919,7 @@ console.log(s.area);
 
 **In plain words:** Makes a C-shaped channel with two flanges on one side of the web. Use it for a purlin or a rail.
 
-**Call:** `m.f64.channel(depth: number, flangeWidth: number, flangeThickness: number, webThickness: number): Section`.
+**Call:** `m.f64.channel(depth, flangeWidth, flangeThickness, webThickness)` returns `Section`.
 Use the same call on `m.f32` for single precision. All returned numeric values are JavaScript numbers.
 
 **Inputs:**
@@ -929,7 +929,7 @@ Use the same call on `m.f32` for single precision. All returned numeric values a
 | `depth` | `number` | L | the total height, with both flanges; a length. It must be a finite number greater than 0. | Finite and greater than 0. |
 | `flangeWidth` | `number` | L | the width of the flange, with the web; a length. It must be a finite number greater than 0. | Finite and greater than 0. |
 | `flangeThickness` | `number` | L | the thickness of a flange; less than half of `depth`; a length. It must be a finite number greater than 0. | Finite and greater than 0. |
-| `webThickness` | `number` | L | the thickness of the web; less than `flange_width`; a length. It must be a finite number greater than 0. | Finite and greater than 0. |
+| `webThickness` | `number` | L | the thickness of the web; less than `flangeWidth`; a length. It must be a finite number greater than 0. | Finite and greater than 0. |
 
 **Result:** A frozen `Section` object. Each field is `number`.
 
@@ -948,7 +948,7 @@ Use the same call on `m.f32` for single precision. All returned numeric values a
 
 Unavailable plastic moduli are `null` (`number | null` in TypeScript).
 
-**Errors:** An input is not a finite number greater than 0 (`invalid_input`; the checks run in the order of the inputs: depth, flange_width, flange_thickness, web_thickness). Also fails when `flange_thickness` is not less than half of `depth`, or when `web_thickness` is not less than `flange_width`. out_of_range: a result cannot fit the number type; change the scale or use double precision. Correct the named input and retry. The wrapper throws `SectionsError`. A malformed call gives `bad_call`; use the stated argument types and count. A trap gives `WebAssembly.RuntimeError`; report the call.
+**Errors:** An input is not a finite number greater than 0 (`invalid_input`; the checks run in the order of the inputs: depth, flange_width, flange_thickness, web_thickness). Also fails when `flangeThickness` is not less than half of `depth`, or when `webThickness` is not less than `flangeWidth`. out_of_range: a result cannot fit the number type; change the scale or use double precision. Correct the named input and retry. The wrapper throws `SectionsError`. A malformed call gives `bad_call`; use the stated argument types and count. A trap gives `WebAssembly.RuntimeError`; report the call.
 
 **Example:**
 
@@ -969,17 +969,17 @@ console.log(s.area);
 
 **In plain words:** Makes a T shape: one flange on top of a stem. Use it for a cut beam or a rib.
 
-**Call:** `m.f64.tee(depth: number, flangeWidth: number, flangeThickness: number, webThickness: number): Section`.
+**Call:** `m.f64.tee(depth, flangeWidth, flangeThickness, webThickness)` returns `Section`.
 Use the same call on `m.f32` for single precision. All returned numeric values are JavaScript numbers.
 
 **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `depth` | `number` | L | the total height, with both flanges; a length. It must be a finite number greater than 0. | Finite and greater than 0. |
+| `depth` | `number` | L | the total height, including the top flange; a length. It must be a finite number greater than 0. | Finite and greater than 0. |
 | `flangeWidth` | `number` | L | the width of the flange, with the web; a length. It must be a finite number greater than 0. | Finite and greater than 0. |
 | `flangeThickness` | `number` | L | the thickness of a flange; less than `depth`; a length. It must be a finite number greater than 0. | Finite and greater than 0. |
-| `webThickness` | `number` | L | the thickness of the web; less than `flange_width`; a length. It must be a finite number greater than 0. | Finite and greater than 0. |
+| `webThickness` | `number` | L | the thickness of the web; less than `flangeWidth`; a length. It must be a finite number greater than 0. | Finite and greater than 0. |
 
 **Result:** A frozen `Section` object. Each field is `number`.
 
@@ -998,7 +998,7 @@ Use the same call on `m.f32` for single precision. All returned numeric values a
 
 Unavailable plastic moduli are `null` (`number | null` in TypeScript).
 
-**Errors:** An input is not a finite number greater than 0 (`invalid_input`; the checks run in the order of the inputs: depth, flange_width, flange_thickness, web_thickness). Also fails when `flange_thickness` is not less than `depth`, or when `web_thickness` is not less than `flange_width`. out_of_range: a result cannot fit the number type; change the scale or use double precision. Correct the named input and retry. The wrapper throws `SectionsError`. A malformed call gives `bad_call`; use the stated argument types and count. A trap gives `WebAssembly.RuntimeError`; report the call.
+**Errors:** An input is not a finite number greater than 0 (`invalid_input`; the checks run in the order of the inputs: depth, flange_width, flange_thickness, web_thickness). Also fails when `flangeThickness` is not less than `depth`, or when `webThickness` is not less than `flangeWidth`. out_of_range: a result cannot fit the number type; change the scale or use double precision. Correct the named input and retry. The wrapper throws `SectionsError`. A malformed call gives `bad_call`; use the stated argument types and count. A trap gives `WebAssembly.RuntimeError`; report the call.
 
 **Example:**
 
@@ -1019,7 +1019,7 @@ console.log(s.area);
 
 **In plain words:** Makes an L-shaped angle with two legs that can differ. Use it for an angle iron.
 
-**Call:** `m.f64.angle(legX: number, legY: number, thickness: number): Section`.
+**Call:** `m.f64.angle(legX, legY, thickness)` returns `Section`.
 Use the same call on `m.f32` for single precision. All returned numeric values are JavaScript numbers.
 
 **Inputs:**
@@ -1068,7 +1068,7 @@ console.log(s.area);
 
 **In plain words:** Makes an L-shaped angle with two equal legs.
 
-**Call:** `m.f64.angleEqual(leg: number, thickness: number): Section`.
+**Call:** `m.f64.angleEqual(leg, thickness)` returns `Section`.
 Use the same call on `m.f32` for single precision. All returned numeric values are JavaScript numbers.
 
 **Inputs:**
@@ -1116,7 +1116,7 @@ console.log(s.area);
 
 **In plain words:** Makes a Z shape: two flanges that point to opposite sides of the web. Use it for a Z purlin.
 
-**Call:** `m.f64.zShape(depth: number, flangeWidth: number, flangeThickness: number, webThickness: number): Section`.
+**Call:** `m.f64.zShape(depth, flangeWidth, flangeThickness, webThickness)` returns `Section`.
 Use the same call on `m.f32` for single precision. All returned numeric values are JavaScript numbers.
 
 **Inputs:**
@@ -1126,7 +1126,7 @@ Use the same call on `m.f32` for single precision. All returned numeric values a
 | `depth` | `number` | L | the total height, with both flanges; a length. It must be a finite number greater than 0. | Finite and greater than 0. |
 | `flangeWidth` | `number` | L | the width of the flange, with the web; a length. It must be a finite number greater than 0. | Finite and greater than 0. |
 | `flangeThickness` | `number` | L | the thickness of a flange; less than half of `depth`; a length. It must be a finite number greater than 0. | Finite and greater than 0. |
-| `webThickness` | `number` | L | the thickness of the web; less than `flange_width`; a length. It must be a finite number greater than 0. | Finite and greater than 0. |
+| `webThickness` | `number` | L | the thickness of the web; less than `flangeWidth`; a length. It must be a finite number greater than 0. | Finite and greater than 0. |
 
 **Result:** A frozen `Section` object. Each field is `number`.
 
@@ -1145,7 +1145,7 @@ Use the same call on `m.f32` for single precision. All returned numeric values a
 
 Unavailable plastic moduli are `null` (`number | null` in TypeScript).
 
-**Errors:** An input is not a finite number greater than 0 (`invalid_input`; the checks run in the order of the inputs: depth, flange_width, flange_thickness, web_thickness). Also fails when `flange_thickness` is not less than half of `depth`, or when `web_thickness` is not less than `flange_width`. out_of_range: a result cannot fit the number type; change the scale or use double precision. Correct the named input and retry. The wrapper throws `SectionsError`. A malformed call gives `bad_call`; use the stated argument types and count. A trap gives `WebAssembly.RuntimeError`; report the call.
+**Errors:** An input is not a finite number greater than 0 (`invalid_input`; the checks run in the order of the inputs: depth, flange_width, flange_thickness, web_thickness). Also fails when `flangeThickness` is not less than half of `depth`, or when `webThickness` is not less than `flangeWidth`. out_of_range: a result cannot fit the number type; change the scale or use double precision. Correct the named input and retry. The wrapper throws `SectionsError`. A malformed call gives `bad_call`; use the stated argument types and count. A trap gives `WebAssembly.RuntimeError`; report the call.
 
 **Example:**
 
@@ -1166,7 +1166,7 @@ console.log(s.area);
 
 **In plain words:** Gives the section numbers of any flat shape that you describe by its corner points. Use it when no standard shape fits.
 
-**Call:** `m.f64.polygon(vertices: [number, number][]): Section`.
+**Call:** `m.f64.polygon(vertices)` returns `Section`.
 Use the same call on `m.f32` for single precision. All returned numeric values are JavaScript numbers.
 
 **Inputs:**
@@ -1213,7 +1213,7 @@ console.log(s.area);
 
 **In plain words:** Gives the section numbers of all parts together.
 
-**Call:** `m.f64.composite(parts: Part[]): Section`.
+**Call:** `m.f64.composite(parts)` returns `Section`.
 Use the same call on `m.f32` for single precision. All returned numeric values are JavaScript numbers.
 
 **Inputs:**
@@ -1253,7 +1253,7 @@ Parts can overlap. The library sums them with their weights. It does not compute
 
 Unavailable plastic moduli are `null` (`number | null` in TypeScript).
 
-**Errors:** There is no part, or the weighted area is not greater than 0 (`zero_area`); or a result is out of range, or the centroid is outside the box of the parts (`out_of_range`). Correct the named input and retry. The wrapper throws `SectionsError`. A malformed call gives `bad_call`; use the stated argument types and count. A trap gives `WebAssembly.RuntimeError`; report the call.
+**Errors:** A part with a bad dimension, offset, angle or weight gives `invalid_input`; correct that part.  There is no part, or the weighted area is not greater than 0 (`zero_area`); or a result is out of range, or the centroid is outside the box of the parts (`out_of_range`). Correct the named input and retry. The wrapper throws `SectionsError`. A malformed call gives `bad_call`; use the stated argument types and count. A trap gives `WebAssembly.RuntimeError`; report the call.
 
 **Example:**
 
@@ -1274,7 +1274,7 @@ console.log(s.area);
 
 **In plain words:** Tells you how well a solid round bar resists twisting.
 
-**Call:** `m.f64.torsionCircle(diameter: number): number`.
+**Call:** `m.f64.torsionCircle(diameter)` returns `number`.
 Use the same call on `m.f32` for single precision. All returned numeric values are JavaScript numbers.
 
 **Inputs:**
@@ -1306,7 +1306,7 @@ console.log(s);
 
 **In plain words:** Tells you how well a round pipe resists twisting.
 
-**Call:** `m.f64.torsionHollowCircle(diameter: number, thickness: number): number`.
+**Call:** `m.f64.torsionHollowCircle(diameter, thickness)` returns `number`.
 Use the same call on `m.f32` for single precision. All returned numeric values are JavaScript numbers.
 
 **Inputs:**
@@ -1339,7 +1339,7 @@ console.log(s);
 
 **In plain words:** Tells you how well a solid oval bar resists twisting.
 
-**Call:** `m.f64.torsionEllipse(width: number, height: number): number`.
+**Call:** `m.f64.torsionEllipse(width, height)` returns `number`.
 Use the same call on `m.f32` for single precision. All returned numeric values are JavaScript numbers.
 
 **Inputs:**
@@ -1372,7 +1372,7 @@ console.log(s);
 
 **In plain words:** Tells you how well a bar with an equal-sided triangle section resists twisting.
 
-**Call:** `m.f64.torsionEquilateralTriangle(side: number): number`.
+**Call:** `m.f64.torsionEquilateralTriangle(side)` returns `number`.
 Use the same call on `m.f32` for single precision. All returned numeric values are JavaScript numbers.
 
 **Inputs:**
@@ -1404,7 +1404,7 @@ console.log(s);
 
 **In plain words:** Tells you how well a solid rectangular bar resists twisting.
 
-**Call:** `m.f64.torsionRectangle(width: number, height: number): number`.
+**Call:** `m.f64.torsionRectangle(width, height)` returns `number`.
 Use the same call on `m.f32` for single precision. All returned numeric values are JavaScript numbers.
 
 **Inputs:**
@@ -1437,7 +1437,7 @@ console.log(s);
 
 **In plain words:** Tells you how well a thin closed tube of any shape resists twisting. Use it for a box or a hull that is not round.
 
-**Call:** `m.f64.torsionThinWallClosed(enclosedArea: number, segments: [number, number][]): number`.
+**Call:** `m.f64.torsionThinWallClosed(enclosedArea, segments)` returns `number`.
 Use the same call on `m.f32` for single precision. All returned numeric values are JavaScript numbers.
 
 **Inputs:**
@@ -1470,7 +1470,7 @@ console.log(s);
 
 **In plain words:** Gives a close value for how well a thin open section resists twisting. Use it for an angle, a channel or an I shape made of thin strips.
 
-**Call:** `m.f64.torsionThinWallOpenApprox(segments: [number, number][]): number`.
+**Call:** `m.f64.torsionThinWallOpenApprox(segments)` returns `number`.
 Use the same call on `m.f32` for single precision. All returned numeric values are JavaScript numbers.
 
 **Inputs:**
@@ -1502,7 +1502,7 @@ console.log(s);
 
 **In plain words:** Gives the plastic section moduli and the two lines that split the area into equal halves. Use it when you design for full yield of the section.
 
-**Call:** `m.f64.polygonPlastic(vertices: [number, number][]): Plastic`.
+**Call:** `m.f64.polygonPlastic(vertices)` returns `Plastic`.
 Use the same call on `m.f32` for single precision. All returned numeric values are JavaScript numbers.
 
 **Inputs:**
@@ -1539,7 +1539,7 @@ console.log(s.zpx);
 
 **In plain words:** Moves second moments from the centroid to a parallel axis. Use it when you need the moment about an axis that is not through the centroid.
 
-**Call:** `m.f64.shift(moments: Moments, area: number, dx: number, dy: number): Moments`.
+**Call:** `m.f64.shift(moments, area, dx, dy)` returns `Moments`.
 Use the same call on `m.f32` for single precision. All returned numeric values are JavaScript numbers.
 
 **Inputs:**
@@ -1547,7 +1547,7 @@ Use the same call on `m.f32` for single precision. All returned numeric values a
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `moments` | `Moments` | L⁴ | Fields ixx, iyy, ixy: second moments and product of inertia. | No value check; use finite physical moments. |
-| `area` | `number` | L² | the area of the shape, in unit^2. | Finite and greater than 0. |
+| `area` | `number` | L² | the area of the shape, in unit^2. | No value check; use a finite nonnegative area. |
 | `dx` | `number` | L | dx. | Finite; can be negative. |
 | `dy` | `number` | L | dy. | Finite; can be negative. |
 
@@ -1576,7 +1576,7 @@ console.log(s.ixx);
 
 **In plain words:** Turns the axes by an angle and gives the new second moments. Use it when your load is not along the axes of the shape.
 
-**Call:** `m.f64.rotate(moments: Moments, angle: number): Moments`.
+**Call:** `m.f64.rotate(moments, angle)` returns `Moments`.
 Use the same call on `m.f32` for single precision. All returned numeric values are JavaScript numbers.
 
 **Inputs:**
@@ -1609,7 +1609,7 @@ console.log(s.ixx);
 
 **In plain words:** Finds the largest and smallest second moments and the angle of the largest. Use it to find the weak and the strong direction of a shape.
 
-**Call:** `m.f64.principal(moments: Moments): Principal`.
+**Call:** `m.f64.principal(moments)` returns `Principal`.
 Use the same call on `m.f32` for single precision. All returned numeric values are JavaScript numbers.
 
 **Inputs:**
@@ -1634,10 +1634,6 @@ console.log(s.i1);
 ```
 
 **Method:** It solves the eigenvalue problem of the 2 by 2 moment tensor.
-
-Not in this language: Composite::new, Shape::section, Angle::leg_x, Angle::leg_y, Angle::thickness, Angle::shear_centre, ZShape::depth, ZShape::flange_width, ZShape::flange_thickness, ZShape::web_thickness, ZShape::shear_centre, ZShape::warping_constant, Circle::diameter, HollowCircle::diameter, HollowCircle::thickness, Rectangle::width, Rectangle::height, Channel::shear_centre_x, Channel::warping_constant, Tee::shear_centre_y, CircularSector::annular, CircularSector::inner_radius, CircularSector::radius, CircularSector::half_angle, Semicircle::diameter, Composite::add, Composite::section, HollowRectangle::rounded, IShape::shear_centre_y, IShape::warping_constant, IShape::symmetric_filleted, IShape::root_radius, IShape::depth, IShape::top_width, IShape::top_thickness, IShape::bottom_width, IShape::bottom_thickness, IShape::web_thickness, CircularSegment::radius, CircularSegment::half_angle, polygon_batch, rectangle_batch, batch_kernel
-
-These Rust-only methods are not exposed by this binding. Shape calculations return their section directly.
 
 ## Errors
 
@@ -1692,6 +1688,10 @@ See the [full release notes](https://github.com/ricemath/ricemath-sections/blob/
 Report a problem on the [issues page](https://github.com/ricemath/ricemath-sections/issues).
 
 ## Technical notes
+
+Not in this language: Composite::new, Shape::section, Angle::leg_x, Angle::leg_y, Angle::thickness, Angle::shear_centre, ZShape::depth, ZShape::flange_width, ZShape::flange_thickness, ZShape::web_thickness, ZShape::shear_centre, ZShape::warping_constant, Circle::diameter, HollowCircle::diameter, HollowCircle::thickness, Rectangle::width, Rectangle::height, Channel::shear_centre_x, Channel::warping_constant, Tee::shear_centre_y, CircularSector::annular, CircularSector::inner_radius, CircularSector::radius, CircularSector::half_angle, Semicircle::diameter, Composite::add, Composite::section, HollowRectangle::rounded, IShape::shear_centre_y, IShape::warping_constant, IShape::symmetric_filleted, IShape::root_radius, IShape::depth, IShape::top_width, IShape::top_thickness, IShape::bottom_width, IShape::bottom_thickness, IShape::web_thickness, CircularSegment::radius, CircularSegment::half_angle, polygon_batch, rectangle_batch, batch_kernel
+
+These Rust-only methods are not exposed by this binding. Shape calculations return their section directly.
 
 Every calculation runs in `sections.wasm`. The wrapper moves numbers in and out; it uses no FFI.
 Use one instance per thread. The type declarations are in `sections.d.ts`.
