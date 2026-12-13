@@ -1,66 +1,76 @@
-// Checks wasm/js/README.md: the Node example runs on the built module and prints what its comments say,
-// the sections are in order, every link is absolute https, and no line names the old repository.
-// Run: node --test wasm/tests/readme.mjs (after the gate has built target/wasm/ricemath_sections_wasm.wasm).
+// Given both user pages, check their contract and run every displayed example through its binding.
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
-import { copyFileSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { fileURLToPath } from 'node:url';
+import { load, SectionsError } from '../js/sections.js';
+import { checkCExamples } from '../../capi/tests/user-page.mjs';
 
 const root = fileURLToPath(new URL('../..', import.meta.url));
-const readme = readFileSync(join(root, 'wasm', 'js', 'README.md'), 'utf8');
-const lines = readme.split('\n');
-const sections = ['# @ricemath/sections', '## Install', '## Example (Node)', '## Example (browser)', '## Functions',
-  '## Errors', '## Numbers and accuracy', '## Documentation', '## Licence'];
+const page = readFileSync(new URL('../js/README.md', import.meta.url), 'utf8');
+const cpage = readFileSync(new URL('../../docs/c-api.md', import.meta.url), 'utf8');
+const words = readFileSync(new URL('../../docs/pages/functions.md', import.meta.url), 'utf8');
+const bytes = readFileSync(new URL('../../target/wasm/ricemath_sections_wasm.wasm', import.meta.url));
+const declarations = readFileSync(new URL('../js/sections.d.ts', import.meta.url), 'utf8');
 
-test('sections are in the order of the row', () => {
-  let fence = false;
-  const found = [];
-  for (const l of lines) {
-    if (l.startsWith('```')) fence = !fence;
-    else if (!fence && /^#{1,2} /.test(l)) found.push(l);
+function body(text, name) {
+  const start = text.indexOf(`### ${name}\n`);
+  assert.ok(start >= 0, `missing function ${name}`);
+  return text.slice(start).split(/\n#{1,3} /)[0];
+}
+
+test('Given the language APIs, every function has a complete section', () => {
+  const functions = declarations.split('export interface Functions {')[1].split('\n}')[0];
+  const names = [...functions.matchAll(/^  (\w+)\(/gm)].map((m) => m[1]);
+  for (const name of ['load', 'SectionsError', ...names]) {
+    for (const label of ['In plain words', 'Call', 'Inputs', 'Result', 'Errors', 'Example', 'Method']) {
+      assert.ok(body(page, name).includes(`**${label}:**`), `${name}: ${label}`);
+    }
   }
-  assert.deepEqual(found, sections);
+  const header = readFileSync(new URL('../../capi/include/ricemath_sections.h', import.meta.url), 'utf8');
+  const cNames = [...header.matchAll(/\b(rm_sections_\w+)\(/g)].map((m) => m[1]).filter((n) => !n.endsWith('_f32'));
+  for (const name of new Set(cNames)) {
+    for (const label of ['In plain words', 'Call', 'Inputs', 'Result', 'Errors', 'Example', 'Method']) {
+      assert.ok(body(cpage, name).includes(`**${label}:**`), `${name}: ${label}`);
+    }
+  }
+  const plains = [...words.matchAll(/\*\*In plain words:\*\* ([^\n]+)/g)].map((m) => m[1]);
+  for (const text of [page, cpage]) {
+    for (const match of text.matchAll(/<!-- shared: ([^ ]+) -->\n\n\*\*In plain words:\*\* ([^\n]+)/g)) {
+      assert.ok(plains.includes(match[2]), `changed shared text: ${match[1]}`);
+    }
+  }
 });
 
-test('every link starts with https:// and no line names ricemath-sections-rust', () => {
-  lines.forEach((line, i) => {
-    assert.ok(!line.includes('ricemath-sections-rust'), `line ${i + 1} names ricemath-sections-rust: ${line}`);
-    for (const m of line.matchAll(/\]\(([^)]*)\)/g)) {
-      assert.ok(m[1].startsWith('https://'), `line ${i + 1}: link ${m[1]} does not start with https://`);
-    }
-    for (const m of line.matchAll(/<(\w+:\/\/[^>]*)>/g)) {
-      assert.ok(m[1].startsWith('https://'), `line ${i + 1}: link ${m[1]} does not start with https://`);
-    }
-  });
+test('Given each page, install, errors, releases, help and the footer are present in order', () => {
+  for (const text of [page, cpage]) {
+    const headings = ['**Languages:**', '## Install', '## Quick start', '## Functions', '## Errors',
+      '## Number types', '## Accuracy', '## Release notes', '## Help', '## Technical notes'];
+    const positions = headings.map((h) => text.indexOf(h));
+    assert.ok(positions.every((p) => p >= 0));
+    assert.deepEqual(positions, [...positions].sort((a, b) => a - b));
+    assert.ok(text.trimEnd().endsWith('<!-- user-page -->'));
+    for (const m of text.matchAll(/\]\(([^)]*)\)/g)) assert.match(m[1], /^(https:\/\/|#)/);
+    assert.ok(text.includes('https://github.com/ricemath/ricemath-sections/issues'));
+  }
 });
 
-test('first Node example prints the output of its comments', () => {
-  const start = lines.indexOf('## Example (Node)');
-  const open = lines.findIndex((l, i) => i > start && l === '```js');
-  const close = lines.findIndex((l, i) => i > open && l === '```');
-  assert.ok(open > start && close > open, 'no js block in "## Example (Node)"');
-  const code = lines.slice(open + 1, close);
-  // Expected output: the comment after each console.log call.
-  const expected = code.filter((l) => l.includes('console.log(') && /\/\/ \S/.test(l))
-    .map((l) => l.slice(l.lastIndexOf('// ') + 3));
-  assert.ok(expected.length >= 2, 'the example needs expected output in comments');
-
-  const built = join(root, 'target', 'wasm', 'ricemath_sections_wasm.wasm');
-  if (!existsSync(built)) execFileSync('bash', [join(root, 'wasm', 'build-npm.sh'), '--offline', '--quiet'], { cwd: root });
-  const tmp = mkdtempSync(join(tmpdir(), 'ricemath-readme-'));
-  try {
-    copyFileSync(join(root, 'wasm', 'js', 'sections.js'), join(tmp, 'sections.js'));
-    copyFileSync(existsSync(built) ? built : join(root, 'wasm', 'js', 'sections.wasm'), join(tmp, 'sections.wasm'));
-    const source = code.join('\n');
-    const program = source.replace('"@ricemath/sections"', JSON.stringify(pathToFileURL(join(tmp, 'sections.js')).href));
-    assert.notEqual(program, source, 'the example must import "@ricemath/sections"');
-    writeFileSync(join(tmp, 'example.mjs'), program);
-    const out = execFileSync('node', [join(tmp, 'example.mjs')], { encoding: 'utf8' });
-    assert.deepEqual(out.trimEnd().split('\n'), expected);
-  } finally {
-    rmSync(tmp, { recursive: true, force: true });
+test('Given JavaScript examples, each printed result matches the following block', async () => {
+  const examples = [...page.matchAll(/```js\n([\s\S]*?)```\s*```text\n([\s\S]*?)```/g)];
+  assert.ok(examples.length >= 36);
+  assert.equal((page.match(/^```js$/gm) || []).length, examples.length);
+  for (const [i, example] of examples.entries()) {
+    const output = [];
+    const console = { log: (...args) => output.push(args.join(' ')) };
+    const source = example[1].replace(/^import .* from "@ricemath\/sections";\n/gm, '');
+    const run = new Function('m', 'load', 'SectionsError', 'console', 'fetch', `return (async () => {${source}})();`);
+    // Replay the browser program with the same module bytes. No network is needed.
+    await run(await load(bytes), () => load(bytes), SectionsError, console,
+      async () => ({ arrayBuffer: async () => bytes }));
+    assert.equal(`${output.join('\n')}\n`, example[2], `example ${i + 1}`);
   }
+});
+
+test('Given C examples, their compiled output matches the following blocks', () => {
+  checkCExamples(root);
 });
