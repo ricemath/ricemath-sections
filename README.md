@@ -106,7 +106,7 @@ You can use each function below from the crate root, except the batch functions:
 - **f32 and f64:** two number types of the computer. `f64` is more exact. `f32` is smaller.
 - **Unit:** the library has no units. Use one length unit for all inputs. Then the area is in unit^2, the moduli are in unit^3 and the second moments are in unit^4. Angles are in radians.
 
-### Index
+### Function index
 
 | Function | What it does |
 |---|---|
@@ -2276,6 +2276,10 @@ To find a task, see the [guide index and function map](https://github.com/ricema
 
 - **Method:** It applies Green's theorem to the edges.
 
+### Polygon, torsion and transform functions
+
+The functions from `polygon_plastic` to `principal` work on polygons, composite sections, torsion constants and second moments.
+
 ### `polygon_plastic`
 
 - **In plain words:** Gives the plastic section moduli and the two lines that split the area into equal halves. Use it when you design for full yield of the section.
@@ -2957,6 +2961,8 @@ To find a task, see the [guide index and function map](https://github.com/ricema
 - **Method:** It returns the name of the kernel that was chosen at build time.
 
 ## Errors
+
+### Handle invalid dimensions and other errors
 
 A function that can fail returns `Result<_, Error>`.
 
