@@ -30,15 +30,19 @@ test('Given the language APIs, every function has a complete section', () => {
   }
   const header = readFileSync(new URL('../../capi/include/ricemath_sections.h', import.meta.url), 'utf8');
   const cNames = [...header.matchAll(/\b(rm_sections_\w+)\(/g)].map((m) => m[1]).filter((n) => !n.endsWith('_f32'));
+  for (const declaration of header.split('\n').filter((line) => /^(int32_t|const char \*)/.test(line))) {
+    assert.ok(cpage.includes(declaration), `missing declaration: ${declaration}`);
+  }
   for (const name of new Set(cNames)) {
     for (const label of ['In plain words', 'Call', 'Inputs', 'Result', 'Errors', 'Example', 'Method']) {
       assert.ok(body(cpage, name).includes(`**${label}:**`), `${name}: ${label}`);
     }
   }
-  const plains = [...words.matchAll(/\*\*In plain words:\*\* ([^\n]+)/g)].map((m) => m[1]);
+  const shared = new Map([...words.matchAll(/^### (.+)\n[\s\S]*?\*\*In plain words:\*\* ([^\n]+)/gm)]
+    .map((m) => [m[1], m[2]]));
   for (const text of [page, cpage]) {
     for (const match of text.matchAll(/<!-- shared: ([^ ]+) -->\n\n\*\*In plain words:\*\* ([^\n]+)/g)) {
-      assert.ok(plains.includes(match[2]), `changed shared text: ${match[1]}`);
+      assert.equal(match[2], shared.get(match[1]), `changed shared text: ${match[1]}`);
     }
   }
 });
@@ -67,7 +71,10 @@ test('Given JavaScript examples, each printed result matches the following block
     const run = new Function('m', 'load', 'SectionsError', 'console', 'fetch', `return (async () => {${source}})();`);
     // Replay the browser program with the same module bytes. No network is needed.
     await run(await load(bytes), () => load(bytes), SectionsError, console,
-      async () => ({ arrayBuffer: async () => bytes }));
+      async (url) => {
+        assert.equal(url, '/assets/sections.wasm');
+        return { arrayBuffer: async () => bytes };
+      });
     assert.equal(`${output.join('\n')}\n`, example[2], `example ${i + 1}`);
   }
 });
