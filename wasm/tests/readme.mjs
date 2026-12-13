@@ -14,7 +14,7 @@ const bytes = readFileSync(new URL('../../target/wasm/ricemath_sections_wasm.was
 const declarations = readFileSync(new URL('../js/sections.d.ts', import.meta.url), 'utf8');
 
 function body(text, name) {
-  const header = text.split("\n").find((line) => line === `### ${name}` || line.endsWith(`(${name})`));
+  const header = text.split("\n").find((line) => line === `### ${name}` || line === `### m.f64.${name}` || line.endsWith(`(${name})`));
   const start = header ? text.indexOf(header) : -1;
   assert.ok(start >= 0, `missing function ${name}`);
   return text.slice(start).split(/\n#{1,3} /)[0];

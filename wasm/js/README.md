@@ -47,7 +47,8 @@ console.log(m.f64.torsionRectangle(4, 6) > 0);
 ```
 
 ```text
-@@OUTPUT@@
+24 2 72
+true
 ```
 
 This complete Node program shows an input error.
@@ -64,7 +65,7 @@ try {
 ```
 
 ```text
-@@OUTPUT@@
+invalid_input
 ```
 
 For a browser, use a module script with an import map or a bundler that resolves the package name.
@@ -79,7 +80,7 @@ console.log(m.f64.circle(10).area);
 ```
 
 ```text
-@@OUTPUT@@
+78.53981633974483
 ```
 
 ## Functions
@@ -111,7 +112,7 @@ Both `m.f64` and `m.f32` have the same members. The examples below use `m` from 
 | [angleEqual](#angleequal) | `Section` |
 | [zShape](#zshape) | `Section` |
 | [polygon](#polygon) | `Section` |
-| [composite](#composite) | `Section` |
+| [composite](#mf64composite) | `Section` |
 | [torsionCircle](#torsioncircle) | `number` |
 | [torsionHollowCircle](#torsionhollowcircle) | `number` |
 | [torsionEllipse](#torsionellipse) | `number` |
@@ -148,7 +149,7 @@ console.log(module.functionNames.length);
 ```
 
 ```text
-@@OUTPUT@@
+32
 ```
 
 **Method:** It instantiates WebAssembly bytes or a compiled module without imports.
@@ -180,7 +181,7 @@ console.log(error.name, error.code, error.input);
 ```
 
 ```text
-@@OUTPUT@@
+SectionsError invalid_input width
 ```
 
 **Method:** It copies the diagnostic fields and builds the message.
@@ -220,7 +221,7 @@ console.log(m.f64.call("rectangle", [4, 6])[0]);
 ```
 
 ```text
-@@OUTPUT@@
+24
 ```
 
 **Method:** It passes the flat input list to the named WebAssembly calculation.
@@ -268,7 +269,7 @@ console.log(s.area);
 ```
 
 ```text
-@@OUTPUT@@
+2400
 ```
 
 **Method:** It uses the rectangle area and moment formulas.
@@ -315,7 +316,7 @@ console.log(s.area);
 ```
 
 ```text
-@@OUTPUT@@
+7853.981633974483
 ```
 
 **Method:** It uses the circle area and moment formulas.
@@ -365,7 +366,7 @@ console.log(s.area);
 ```
 
 ```text
-@@OUTPUT@@
+1492.2565104551518
 ```
 
 **Method:** It uses factored differences for the ring.
@@ -416,7 +417,7 @@ console.log(s.area);
 ```
 
 ```text
-@@OUTPUT@@
+1500
 ```
 
 **Method:** It sums the four rectangular walls.
@@ -464,7 +465,7 @@ console.log(s.area);
 ```
 
 ```text
-@@OUTPUT@@
+1884.9555921538758
 ```
 
 **Method:** It uses the ellipse area and moment formulas.
@@ -514,7 +515,7 @@ console.log(s.area);
 ```
 
 ```text
-@@OUTPUT@@
+1178.0972450961724
 ```
 
 **Method:** It uses factored differences of two ellipses.
@@ -563,7 +564,7 @@ console.log(s.area);
 ```
 
 ```text
-@@OUTPUT@@
+1200
 ```
 
 **Method:** It uses the triangle area and moment formulas.
@@ -612,7 +613,7 @@ console.log(s.area);
 ```
 
 ```text
-@@OUTPUT@@
+1500
 ```
 
 **Method:** It uses the trapezoid area and moment formulas.
@@ -660,7 +661,7 @@ console.log(s.area);
 ```
 
 ```text
-@@OUTPUT@@
+1623.7976320958223
 ```
 
 **Method:** It uses regular-polygon trigonometric sums.
@@ -708,7 +709,7 @@ console.log(s.area);
 ```
 
 ```text
-@@OUTPUT@@
+625
 ```
 
 **Method:** It uses the circular-sector formulas.
@@ -756,7 +757,7 @@ console.log(s.area);
 ```
 
 ```text
-@@OUTPUT@@
+340.84455411697445
 ```
 
 **Method:** It integrates strips with Gauss-Legendre quadrature.
@@ -803,7 +804,7 @@ console.log(s.area);
 ```
 
 ```text
-@@OUTPUT@@
+3926.9908169872415
 ```
 
 **Method:** It uses the half-disc formulas.
@@ -857,7 +858,7 @@ console.log(s.area);
 ```
 
 ```text
-@@OUTPUT@@
+1330
 ```
 
 **Method:** It sums rectangles about their common centroid.
@@ -907,7 +908,7 @@ console.log(s.area);
 ```
 
 ```text
-@@OUTPUT@@
+1600
 ```
 
 **Method:** It sums rectangles about their common centroid.
@@ -957,7 +958,7 @@ console.log(s.area);
 ```
 
 ```text
-@@OUTPUT@@
+1600
 ```
 
 **Method:** It sums rectangles about their common centroid.
@@ -1007,7 +1008,7 @@ console.log(s.area);
 ```
 
 ```text
-@@OUTPUT@@
+1050
 ```
 
 **Method:** It sums rectangles about their common centroid.
@@ -1056,7 +1057,7 @@ console.log(s.area);
 ```
 
 ```text
-@@OUTPUT@@
+475
 ```
 
 **Method:** It sums rectangles about their common centroid.
@@ -1104,7 +1105,7 @@ console.log(s.area);
 ```
 
 ```text
-@@OUTPUT@@
+575
 ```
 
 **Method:** It sums rectangles about their common centroid.
@@ -1154,7 +1155,7 @@ console.log(s.area);
 ```
 
 ```text
-@@OUTPUT@@
+1600
 ```
 
 **Method:** It sums rectangles about their common centroid.
@@ -1201,12 +1202,12 @@ console.log(s.area);
 ```
 
 ```text
-@@OUTPUT@@
+2400
 ```
 
 **Method:** It applies Green's theorem to the edges.
 
-### composite
+### m.f64.composite
 
 <!-- shared: Composite::section -->
 
@@ -1262,7 +1263,7 @@ console.log(s.area);
 ```
 
 ```text
-@@OUTPUT@@
+2400
 ```
 
 **Method:** It sums the weighted areas and moments, then uses the parallel-axis rule about the new centroid.
@@ -1294,7 +1295,7 @@ console.log(s);
 ```
 
 ```text
-@@OUTPUT@@
+9817477.042468105
 ```
 
 **Method:** It uses the exact formula for a circle.
@@ -1327,7 +1328,7 @@ console.log(s);
 ```
 
 ```text
-@@OUTPUT@@
+3376230.354904781
 ```
 
 **Method:** It uses the exact formula for a ring.
@@ -1360,7 +1361,7 @@ console.log(s);
 ```
 
 ```text
-@@OUTPUT@@
+521987.70244261174
 ```
 
 **Method:** It uses the exact formula for an ellipse.
@@ -1392,7 +1393,7 @@ console.log(s);
 ```
 
 ```text
-@@OUTPUT@@
+55425.62584220407
 ```
 
 **Method:** It uses the exact formula for an equilateral triangle.
@@ -1425,7 +1426,7 @@ console.log(s);
 ```
 
 ```text
-@@OUTPUT@@
+751721.122082089
 ```
 
 **Method:** It sums an exact series.
@@ -1458,7 +1459,7 @@ console.log(s);
 ```
 
 ```text
-@@OUTPUT@@
+82285.71428571429
 ```
 
 **Method:** It uses the Bredt formula: 4 times the area squared, divided by the sum of length over thickness.
@@ -1490,7 +1491,7 @@ console.log(s);
 ```
 
 ```text
-@@OUTPUT@@
+186.66666666666666
 ```
 
 **Method:** It sums length times thickness cubed over all strips, then divides by 3.
@@ -1527,7 +1528,7 @@ console.log(s.zpx);
 ```
 
 ```text
-@@OUTPUT@@
+36000
 ```
 
 **Method:** It finds the equal-area lines, then takes the moment of each half about them.
@@ -1564,7 +1565,7 @@ console.log(s.ixx);
 ```
 
 ```text
-@@OUTPUT@@
+288
 ```
 
 **Method:** It applies the parallel-axis rule: add area times the distance squared.
@@ -1597,7 +1598,7 @@ console.log(s.ixx);
 ```
 
 ```text
-@@OUTPUT@@
+62.8060461173628
 ```
 
 **Method:** It applies the tensor rotation formulas.
@@ -1629,12 +1630,12 @@ console.log(s.i1);
 ```
 
 ```text
-@@OUTPUT@@
+72
 ```
 
 **Method:** It solves the eigenvalue problem of the 2 by 2 moment tensor.
 
-Not in this language: Shape::section, Angle::leg_x, Angle::leg_y, Angle::thickness, Angle::shear_centre, ZShape::depth, ZShape::flange_width, ZShape::flange_thickness, ZShape::web_thickness, ZShape::shear_centre, ZShape::warping_constant, Circle::diameter, HollowCircle::diameter, HollowCircle::thickness, Rectangle::width, Rectangle::height, Channel::shear_centre_x, Channel::warping_constant, Tee::shear_centre_y, CircularSector::annular, CircularSector::inner_radius, CircularSector::radius, CircularSector::half_angle, Semicircle::diameter, Composite::add, Composite::section, HollowRectangle::rounded, IShape::shear_centre_y, IShape::warping_constant, IShape::symmetric_filleted, IShape::root_radius, IShape::depth, IShape::top_width, IShape::top_thickness, IShape::bottom_width, IShape::bottom_thickness, IShape::web_thickness, CircularSegment::radius, CircularSegment::half_angle, polygon_batch, rectangle_batch, batch_kernel
+Not in this language: Composite::new, Shape::section, Angle::leg_x, Angle::leg_y, Angle::thickness, Angle::shear_centre, ZShape::depth, ZShape::flange_width, ZShape::flange_thickness, ZShape::web_thickness, ZShape::shear_centre, ZShape::warping_constant, Circle::diameter, HollowCircle::diameter, HollowCircle::thickness, Rectangle::width, Rectangle::height, Channel::shear_centre_x, Channel::warping_constant, Tee::shear_centre_y, CircularSector::annular, CircularSector::inner_radius, CircularSector::radius, CircularSector::half_angle, Semicircle::diameter, Composite::add, Composite::section, HollowRectangle::rounded, IShape::shear_centre_y, IShape::warping_constant, IShape::symmetric_filleted, IShape::root_radius, IShape::depth, IShape::top_width, IShape::top_thickness, IShape::bottom_width, IShape::bottom_thickness, IShape::web_thickness, CircularSegment::radius, CircularSegment::half_angle, polygon_batch, rectangle_batch, batch_kernel
 
 These Rust-only methods are not exposed by this binding. Shape calculations return their section directly.
 

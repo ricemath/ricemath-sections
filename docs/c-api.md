@@ -113,7 +113,7 @@ The `_f32` declaration is shown in the same section.
 | [rm_sections_angle_equal](#angle_equal) | `Section` |
 | [rm_sections_z_shape](#z_shape) | `Section` |
 | [rm_sections_polygon](#polygon) | `Section` |
-| [rm_sections_composite](#composite) | `Section` |
+| [rm_sections_composite](#rm_sections_composite) | `Section` |
 | [rm_sections_torsion_circle](#torsion_circle) | `number` |
 | [rm_sections_torsion_hollow_circle](#torsion_hollow_circle) | `number` |
 | [rm_sections_torsion_ellipse](#torsion_ellipse) | `number` |
@@ -1389,7 +1389,7 @@ int main(void) {
 
 **Method:** It applies Green's theorem to the edges.
 
-### composite (rm_sections_composite)
+### rm_sections_composite
 
 <!-- shared: Composite::section -->
 
@@ -2156,7 +2156,7 @@ int main(void) {
 
 **Method:** It selects a static string.
 
-Not in this language: Shape::section, Angle::leg_x, Angle::leg_y, Angle::thickness, Angle::shear_centre, ZShape::depth, ZShape::flange_width, ZShape::flange_thickness, ZShape::web_thickness, ZShape::shear_centre, ZShape::warping_constant, Circle::diameter, HollowCircle::diameter, HollowCircle::thickness, Rectangle::width, Rectangle::height, Channel::shear_centre_x, Channel::warping_constant, Tee::shear_centre_y, CircularSector::annular, CircularSector::inner_radius, CircularSector::radius, CircularSector::half_angle, Semicircle::diameter, Composite::add, Composite::section, HollowRectangle::rounded, IShape::shear_centre_y, IShape::warping_constant, IShape::symmetric_filleted, IShape::root_radius, IShape::depth, IShape::top_width, IShape::top_thickness, IShape::bottom_width, IShape::bottom_thickness, IShape::web_thickness, CircularSegment::radius, CircularSegment::half_angle, polygon_batch, rectangle_batch, batch_kernel
+Not in this language: Composite::new, Shape::section, Angle::leg_x, Angle::leg_y, Angle::thickness, Angle::shear_centre, ZShape::depth, ZShape::flange_width, ZShape::flange_thickness, ZShape::web_thickness, ZShape::shear_centre, ZShape::warping_constant, Circle::diameter, HollowCircle::diameter, HollowCircle::thickness, Rectangle::width, Rectangle::height, Channel::shear_centre_x, Channel::warping_constant, Tee::shear_centre_y, CircularSector::annular, CircularSector::inner_radius, CircularSector::radius, CircularSector::half_angle, Semicircle::diameter, Composite::add, Composite::section, HollowRectangle::rounded, IShape::shear_centre_y, IShape::warping_constant, IShape::symmetric_filleted, IShape::root_radius, IShape::depth, IShape::top_width, IShape::top_thickness, IShape::bottom_width, IShape::bottom_thickness, IShape::web_thickness, CircularSegment::radius, CircularSegment::half_angle, polygon_batch, rectangle_batch, batch_kernel
 
 These Rust-only methods are not exposed by this binding. Shape calculations return their section directly.
 
