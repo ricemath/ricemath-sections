@@ -12,9 +12,17 @@ fn starts_with_the_name_the_languages_line_and_a_plain_description() {
     let mut lines = README.lines();
     assert_eq!(lines.next(), Some("# ricemath-sections"));
     assert_eq!(lines.next(), Some(""));
-    assert!(lines.next().is_some_and(|l| l.starts_with("**Languages:**")));
+    assert!(
+        lines
+            .next()
+            .is_some_and(|l| l.starts_with("**Languages:**"))
+    );
     assert_eq!(lines.next(), Some(""));
-    assert!(lines.next().is_some_and(|l| l.contains("is a library that")));
+    assert!(
+        lines
+            .next()
+            .is_some_and(|l| l.contains("is a library that"))
+    );
     assert!(README.find("is a library that") < heading("## Install"));
 }
 

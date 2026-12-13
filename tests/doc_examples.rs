@@ -189,7 +189,10 @@ fn readme_task_groups_have_indexed_guides() -> Result<(), Box<dyn core::error::E
         .next()
         .ok_or("missing groups")?;
     let mut count = 0;
-    for link in groups.split("](https://github.com/ricemath/ricemath-sections/blob/main/docs/guide/").skip(1) {
+    for link in groups
+        .split("](https://github.com/ricemath/ricemath-sections/blob/main/docs/guide/")
+        .skip(1)
+    {
         let (page, _) = link.split_once(')').ok_or("unclosed guide link")?;
         assert!(root.join("docs/guide").join(page).is_file(), "{page}");
         assert!(index.contains(&format!("]({page})")), "unindexed: {page}");
@@ -238,7 +241,10 @@ fn readme_and_guide_links_resolve() -> Result<(), Box<dyn core::error::Error>> {
             if is_readme && target.starts_with("https://") && !target.starts_with(BASE) {
                 continue;
             }
-            assert!(is_readme || !target.contains("://"), "non-repository link: {target}");
+            assert!(
+                is_readme || !target.contains("://"),
+                "non-repository link: {target}"
+            );
             let local = target.strip_prefix(BASE).unwrap_or(target);
             let (file, fragment) = local.split_once('#').unwrap_or((local, ""));
             let path = if file.is_empty() {
@@ -377,11 +383,13 @@ fn readme_function_examples_are_tested_copies() -> Result<(), Box<dyn std::error
         assert!(source.contains(&compact), "no tested copy of: {code}");
         count += 1;
     }
-    assert_eq!(count, source.matches(concat!("fnreadme_", "example_")).count());
+    assert_eq!(
+        count,
+        source.matches(concat!("fnreadme_", "example_")).count()
+    );
     assert!(count > 70, "too few examples: {count}");
     Ok(())
 }
-
 
 #[test]
 fn readme_example_shape_section() -> Result<(), Box<dyn std::error::Error>> {
@@ -395,7 +403,10 @@ fn readme_example_shape_section() -> Result<(), Box<dyn std::error::Error>> {
     use ricemath_sections::{Rectangle, Shape};
 
     let s = Rectangle::new(4.0_f64, 2.0)?.section()?;
-    println!("area {:.4}, ixx {:.4}, zx_top {:.4}", s.area, s.ixx, s.zx_top);
+    println!(
+        "area {:.4}, ixx {:.4}, zx_top {:.4}",
+        s.area, s.ixx, s.zx_top
+    );
     check_example("Shape::section", &printed)
 }
 
@@ -600,7 +611,7 @@ fn readme_example_triangle_new() -> Result<(), Box<dyn std::error::Error>> {
             let _ = writeln!(printed, $($arg)*);
         }};
     }
-    use ricemath_sections::{Triangle, Shape};
+    use ricemath_sections::{Shape, Triangle};
 
     let s = Triangle::new(6.0_f64, 4.0, 1.0)?.section()?;
     println!("area {:.4}, ixx {:.4}", s.area, s.ixx);
@@ -616,7 +627,7 @@ fn readme_example_trapezoid_new() -> Result<(), Box<dyn std::error::Error>> {
             let _ = writeln!(printed, $($arg)*);
         }};
     }
-    use ricemath_sections::{Trapezoid, Shape};
+    use ricemath_sections::{Shape, Trapezoid};
 
     let s = Trapezoid::new(8.0_f64, 4.0, 3.0)?.section()?;
     println!("area {:.4}, ixx {:.4}", s.area, s.ixx);
@@ -1048,7 +1059,7 @@ fn readme_example_tee_new() -> Result<(), Box<dyn std::error::Error>> {
             let _ = writeln!(printed, $($arg)*);
         }};
     }
-    use ricemath_sections::{Tee, Shape};
+    use ricemath_sections::{Shape, Tee};
 
     let s = Tee::new(8.0_f64, 6.0, 1.0, 0.5)?.section()?;
     println!("area {:.4}, ixx {:.4}", s.area, s.ixx);
@@ -1176,7 +1187,7 @@ fn readme_example_zshape_new() -> Result<(), Box<dyn std::error::Error>> {
             let _ = writeln!(printed, $($arg)*);
         }};
     }
-    use ricemath_sections::{ZShape, Shape};
+    use ricemath_sections::{Shape, ZShape};
 
     let s = ZShape::new(10.0_f64, 4.0, 0.6, 0.4)?.section()?;
     println!("area {:.4}, ixx {:.4}", s.area, s.ixx);
@@ -1291,7 +1302,10 @@ fn readme_example_polygon() -> Result<(), Box<dyn std::error::Error>> {
     use ricemath_sections::polygon;
 
     let s = polygon(&[[0.0_f64, 0.0], [4.0, 0.0], [4.0, 2.0], [0.0, 2.0]])?;
-    println!("area {:.4}, cx {:.4}, cy {:.4}, ixx {:.4}", s.area, s.cx, s.cy, s.ixx);
+    println!(
+        "area {:.4}, cx {:.4}, cy {:.4}, ixx {:.4}",
+        s.area, s.cx, s.cy, s.ixx
+    );
     check_example("polygon", &printed)
 }
 
@@ -1307,7 +1321,10 @@ fn readme_example_polygon_plastic() -> Result<(), Box<dyn std::error::Error>> {
     use ricemath_sections::polygon_plastic;
 
     let p = polygon_plastic(&[[0.0_f64, 0.0], [4.0, 0.0], [4.0, 2.0], [0.0, 2.0]])?;
-    println!("zpx {:.4}, zpy {:.4}, x_pna {:.4}, y_pna {:.4}", p.zpx, p.zpy, p.x_pna, p.y_pna);
+    println!(
+        "zpx {:.4}, zpy {:.4}, x_pna {:.4}, y_pna {:.4}",
+        p.zpx, p.zpy, p.x_pna, p.y_pna
+    );
     check_example("polygon_plastic", &printed)
 }
 
@@ -1380,7 +1397,11 @@ fn readme_example_shift() -> Result<(), Box<dyn std::error::Error>> {
     }
     use ricemath_sections::{Moments, shift};
 
-    let m = Moments { ixx: 10.0_f64, iyy: 4.0, ixy: 2.0 };
+    let m = Moments {
+        ixx: 10.0_f64,
+        iyy: 4.0,
+        ixy: 2.0,
+    };
     let n = shift(m, 5.0, 2.0, 1.0);
     println!("{:?}", n);
     check_example("shift", &printed)
@@ -1397,7 +1418,11 @@ fn readme_example_rotate() -> Result<(), Box<dyn std::error::Error>> {
     }
     use ricemath_sections::{Moments, rotate};
 
-    let m = Moments { ixx: 10.0_f64, iyy: 4.0, ixy: 2.0 };
+    let m = Moments {
+        ixx: 10.0_f64,
+        iyy: 4.0,
+        ixy: 2.0,
+    };
     let n = rotate(m, 0.5);
     println!("{:?}", n);
     check_example("rotate", &printed)
@@ -1414,7 +1439,11 @@ fn readme_example_principal() -> Result<(), Box<dyn std::error::Error>> {
     }
     use ricemath_sections::{Moments, principal};
 
-    let m = Moments { ixx: 10.0_f64, iyy: 4.0, ixy: 2.0 };
+    let m = Moments {
+        ixx: 10.0_f64,
+        iyy: 4.0,
+        ixy: 2.0,
+    };
     let p = principal(m);
     println!("{:?}", p);
     check_example("principal", &printed)
@@ -1511,7 +1540,10 @@ fn readme_example_torsion_thin_wall_closed() -> Result<(), Box<dyn std::error::E
     }
     use ricemath_sections::torsion_thin_wall_closed;
 
-    let j = torsion_thin_wall_closed(100.0_f64, &[[10.0, 0.5], [10.0, 0.5], [10.0, 0.5], [10.0, 0.5]])?;
+    let j = torsion_thin_wall_closed(
+        100.0_f64,
+        &[[10.0, 0.5], [10.0, 0.5], [10.0, 0.5], [10.0, 0.5]],
+    )?;
     println!("J = {:.4}", j);
     check_example("torsion_thin_wall_closed", &printed)
 }
