@@ -10,3 +10,4 @@ Plan: generate python/README.md with a script (kept outside repo) from docs/page
 - 2026-12-13T23:33:02Z launcher: no commit for 61 s; 616 s elapsed. Files changed so far: docs/worker-notes/demand-df18fc9edcbd4fc0b08bd53883343f91.md, python/README.md, python/pyproject.toml, python/tests/test_readme.py.
 - 2026-12-13T23:34:04Z launcher: no commit for 60 s; 677 s elapsed. Files changed so far: docs/worker-notes/demand-df18fc9edcbd4fc0b08bd53883343f91.md, python/README.md, python/pyproject.toml, python/tests/test_readme.py.
 - 2026-12-13T23:35:08Z launcher: no commit for 62 s; 742 s elapsed. Files changed so far: docs/worker-notes/demand-df18fc9edcbd4fc0b08bd53883343f91.md, python/README.md, python/pyproject.toml, python/tests/test_readme.py.
+- 2026-12-13T23:36:12Z launcher: no commit for 60 s; 805 s elapsed. Files changed so far: docs/worker-notes/demand-df18fc9edcbd4fc0b08bd53883343f91.md, python/README.md, python/pyproject.toml, python/tests/test_readme.py.
