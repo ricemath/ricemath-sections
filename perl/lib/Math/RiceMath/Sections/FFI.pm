@@ -96,10 +96,6 @@ Math::RiceMath::Sections::FFI - Internal FFI::Platypus plumbing for Math::RiceMa
 
 =head1 DESCRIPTION
 
-Internal library discovery, FFI function cache and C record layouts for
-L<Math::RiceMath::Sections>. Discovery uses C<RICEMATH_SECTIONS_LIB>, optional
-Alien::RiceMath, installed share directories, optional FFI::CheckLib, system
-library paths, then the repository's C<target/release/> directory.
-It selects C<.so>, C<.dylib> or C<.dll> names for the host platform.
+Internal FFI function cache and C record layouts for L<Math::RiceMath::Sections>.
 
 =cut
