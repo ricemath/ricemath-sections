@@ -1072,9 +1072,12 @@ Wrong Python argument types can raise `TypeError`; use the types in the call.
 ```python
 import pyrmathsections as sections
 
-result = sections.composite([sections.Part(sections.ShapeKind.RECTANGLE, [100.0, 200.0]),
-    sections.Part(sections.ShapeKind.RECTANGLE, [80.0, 180.0],
-                  dx=10.0, dy=10.0, weight=-1.0)])
+result = sections.composite(
+    [
+        sections.Part(sections.ShapeKind.RECTANGLE, [100.0, 200.0]),
+        sections.Part(sections.ShapeKind.RECTANGLE, [80.0, 180.0], dx=10.0, dy=10.0, weight=-1.0),
+    ]
+)
 print(f"area: {result.area:.3f}")
 ```
 
@@ -1306,7 +1309,9 @@ Wrong Python argument types can raise `TypeError`; use the types in the call.
 ```python
 import pyrmathsections as sections
 
-result = sections.torsion_thin_wall_closed(6000.0, [(100.0, 2.0), (60.0, 2.0), (100.0, 2.0), (60.0, 2.0)])
+result = sections.torsion_thin_wall_closed(
+    6000.0, [(100.0, 2.0), (60.0, 2.0), (100.0, 2.0), (60.0, 2.0)]
+)
 print(f"torsion: {result:.3f}")
 ```
 

@@ -31,3 +31,4 @@ The third gate run uses writable caches and system git for the read-only archive
 The third gate run has passed the page check and standard Rust suite again. No source failures; remaining validation is repeating platform checks and continuing beyond the archive step.
 The third run passed the remaining Rust configurations and reached ARM emulation again. The archive fallback remains limited to read-only git archive; no gate source changed.
 ARM emulation remains in the two long NEON comparisons, which passed on earlier runs. No new failures; waiting for the full gate to proceed.
+The archive fallback passed. The gate then found two Markdown Python blocks needing ruff formatting; formatted the README and rechecked all Python lint/format plus focused documentation tests and the page check. Rerunning the full gate on the formatted final page.
