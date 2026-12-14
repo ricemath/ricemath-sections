@@ -66,7 +66,7 @@ sub read_text {
 }
 
 SKIP: {
-    skip 'repository checkout required', 9 if !-e "$dist/../.git";
+    skip 'repository checkout required', 11 if !-e "$dist/../.git";
 
     # Given the CPAN workflow, when read, then it triggers on tags and dispatch only.
     my $wf = read_text("$dist/../.github/workflows/cpan.yml");
@@ -75,14 +75,14 @@ SKIP: {
 
     # Given the CPAN workflow, when read, then it uploads only from the cpan environment.
     like( $wf, qr/environment:\s*cpan\b/xms, 'publish job uses environment cpan' );
-    my ($test_job)    = $wf =~ /^  test:\n(.*?)^  publish:/xms;
-    my ($publish_job) = $wf =~ /^  publish:\n(.*)\z/xms;
+    my ($test_job)    = $wf =~ /^[ ]{2}test:\n(.*?)^[ ]{2}publish:/xms;
+    my ($publish_job) = $wf =~ /^[ ]{2}publish:\n(.*)\z/xms;
     ok( defined $test_job && defined $publish_job, 'workflow has test and publish jobs' );
     unlike( $test_job // q{}, qr/cpan-upload/xms, 'test job never uploads' );
     like( $publish_job // q{}, qr/cpan-upload\s+-u\s+"\$PAUSE_USER"/xms, 'publish job runs cpan-upload' );
     like(
         $publish_job // q{},
-        qr/if:\s*github\.event_name == 'push' && \(startsWith\(github\.ref, 'refs\/tags\/v'\) \|\| startsWith\(github\.ref, 'refs\/tags\/perl-v'\)\)/xms,
+        qr/if:\s*github\.event_name\s*==\s*'push'\s*&&\s*\(startsWith\(github\.ref,\s*'refs\/tags\/v'\)\s*\|\|\s*startsWith\(github\.ref,\s*'refs\/tags\/perl-v'\)\)/xms,
         'publish job runs only on tag pushes'
     );
 
@@ -92,7 +92,7 @@ SKIP: {
     # Given the CPAN workflow, when read, then it tests the unpacked tarball against the C library.
     like( $wf, qr/RICEMATH_SECTIONS_LIB:/xms, 'workflow sets RICEMATH_SECTIONS_LIB' );
     like( $wf, qr/tar\s+-xzf/xms, 'workflow unpacks the tarball' );
-    like( $wf, qr/cargo build --locked --release -p ricemath-sections-capi/xms, 'workflow builds the C library' );
+    like( $wf, qr/cargo\s+build\s+--locked\s+--release\s+-p\s+ricemath-sections-capi/xms, 'workflow builds the C library' );
 }
 
 done_testing;

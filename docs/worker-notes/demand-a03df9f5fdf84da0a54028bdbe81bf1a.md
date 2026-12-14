@@ -1,2 +1,3 @@
 - Task: add .github/workflows/cpan.yml, docs/perl.md Install section, README cpanm line, perl/t/00-dist.t workflow test.
 - Plan: read gate.sh perl steps, docs/perl.md Install, README, 00-dist.t, wheels.yml pins; then edit.
+- Edited cpan.yml, docs/perl.md Install, README lines, 00-dist.t. Next: perl gate steps and prove.
