@@ -8,6 +8,8 @@ use FindBin qw($Bin);
 use Test2::V0;
 use Math::RiceMath::Sections ();
 
+skip_all('repository checkout required') if !-e "$Bin/../../.git";
+
 my $root = abs_path("$Bin/../..");
 
 sub read_text {

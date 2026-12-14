@@ -8,6 +8,9 @@ use Test2::V0;
 use Replay                   ();
 use Math::RiceMath::Sections ();
 
+skip_all('repository checkout required without RICEMATH_SECTIONS_RESULTS')
+    if !-e "$Bin/../../.git" && !$ENV{RICEMATH_SECTIONS_RESULTS};
+
 # Given the native stream, when replayed, then all public results and errors agree.
 my ( $rows, $end ) = Replay::read_records();
 my ( @differences, %seen, %counts );
