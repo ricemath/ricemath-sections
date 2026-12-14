@@ -57,6 +57,44 @@ if ( -f "$dist/../Cargo.toml" ) {
 }
 ok( Math::RiceMath::Sections->can('VERSION'), 'module loads' );
 
+sub read_text {
+    my ($path) = @_;
+    open my $in, '<', $path;
+    my $text = do { local $/ = undef; <$in> };
+    close $in;
+    return $text;
+}
+
+SKIP: {
+    skip 'repository checkout required', 9 if !-e "$dist/../.git";
+
+    # Given the CPAN workflow, when read, then it triggers on tags and dispatch only.
+    my $wf = read_text("$dist/../.github/workflows/cpan.yml");
+    like( $wf, qr/tags:\s*\[\s*"v\*",\s*"perl-v\*"\s*\]/xms, 'workflow triggers on v* and perl-v* tags' );
+    like( $wf, qr/^\s*workflow_dispatch:/xms, 'workflow has workflow_dispatch' );
+
+    # Given the CPAN workflow, when read, then it uploads only from the cpan environment.
+    like( $wf, qr/environment:\s*cpan\b/xms, 'publish job uses environment cpan' );
+    my ($test_job)    = $wf =~ /^  test:\n(.*?)^  publish:/xms;
+    my ($publish_job) = $wf =~ /^  publish:\n(.*)\z/xms;
+    ok( defined $test_job && defined $publish_job, 'workflow has test and publish jobs' );
+    unlike( $test_job // q{}, qr/cpan-upload/xms, 'test job never uploads' );
+    like( $publish_job // q{}, qr/cpan-upload\s+-u\s+"\$PAUSE_USER"/xms, 'publish job runs cpan-upload' );
+    like(
+        $publish_job // q{},
+        qr/if:\s*github\.event_name == 'push' && \(startsWith\(github\.ref, 'refs\/tags\/v'\) \|\| startsWith\(github\.ref, 'refs\/tags\/perl-v'\)\)/xms,
+        'publish job runs only on tag pushes'
+    );
+
+    # Given the CPAN workflow, when read, then it checks MetaCPAN for a duplicate release.
+    like( $wf, qr{fastapi\.metacpan\.org/v1/release/Math-RiceMath-Sections-}xms, 'workflow checks MetaCPAN for duplicates' );
+
+    # Given the CPAN workflow, when read, then it tests the unpacked tarball against the C library.
+    like( $wf, qr/RICEMATH_SECTIONS_LIB:/xms, 'workflow sets RICEMATH_SECTIONS_LIB' );
+    like( $wf, qr/tar\s+-xzf/xms, 'workflow unpacks the tarball' );
+    like( $wf, qr/cargo build --locked --release -p ricemath-sections-capi/xms, 'workflow builds the C library' );
+}
+
 done_testing;
 
 1;

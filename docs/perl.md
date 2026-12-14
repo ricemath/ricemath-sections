@@ -8,7 +8,20 @@ The Perl module `Math::RiceMath::Sections` calls the C library of this repositor
 
 ## Install
 
-The Perl module is in this repository only. It is in no package registry (not on CPAN). Build the C library and run the example from a checkout:
+Install the Perl module from CPAN with this command:
+
+```sh
+cpanm Math::RiceMath::Sections
+```
+
+The module is on MetaCPAN: [https://metacpan.org/pod/Math::RiceMath::Sections](https://metacpan.org/pod/Math::RiceMath::Sections).
+
+The module needs the C library, `libricemath_sections_capi`. Use one of these ways to get it:
+
+1. Download a prebuilt C library from [https://github.com/ricemath/ricemath-sections/releases](https://github.com/ricemath/ricemath-sections/releases). Set `RICEMATH_SECTIONS_LIB` to the full path of the file.
+2. Install the C library in a system folder. The module then finds it without `RICEMATH_SECTIONS_LIB`.
+
+To build the C library and the module from source, use the steps below. They need a checkout of this repository. The Perl module is in the `perl/` folder.
 
 ```sh
 git clone https://github.com/ricemath/ricemath-sections

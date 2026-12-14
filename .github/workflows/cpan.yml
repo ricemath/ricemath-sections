@@ -1,0 +1,110 @@
+# Builds ricemath-sections-capi, tests the unpacked Math::RiceMath::Sections CPAN tarball against it,
+# and uploads the tarball to CPAN on a v* or perl-v* tag push (environment cpan, PAUSE secrets).
+# The test job runs on every trigger. The publish job runs only for a tag push, never for workflow_dispatch.
+name: cpan
+
+on:
+  push:
+    tags: ["v*", "perl-v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: test CPAN tarball
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Build C library
+        run: cargo build --locked --release -p ricemath-sections-capi
+
+      - name: Install Perl test dependencies
+        run: cpanm --notest FFI::Platypus Test2::V0
+
+      - name: Build CPAN tarball
+        working-directory: perl
+        run: perl Makefile.PL && make distcheck && make dist
+
+      - name: Upload CPAN tarball
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: cpan-tarball
+          path: perl/Math-RiceMath-Sections-*.tar.gz
+          if-no-files-found: error
+
+      - name: Test unpacked tarball against C library
+        env:
+          RICEMATH_SECTIONS_LIB: ${{ github.workspace }}/target/release/libricemath_sections_capi.so
+        run: |
+          set -euo pipefail
+          tarball=$(ls "$GITHUB_WORKSPACE"/perl/Math-RiceMath-Sections-*.tar.gz)
+          unpack_dir=$(mktemp -d "${RUNNER_TEMP}/cpan-unpack.XXXXXX")
+          tar -xzf "$tarball" -C "$unpack_dir"
+          cd "$unpack_dir/$(basename "$tarball" .tar.gz)"
+          perl Makefile.PL
+          make test
+
+  publish:
+    name: publish CPAN tarball
+    needs: test
+    if: github.event_name == 'push' && (startsWith(github.ref, 'refs/tags/v') || startsWith(github.ref, 'refs/tags/perl-v'))
+    runs-on: ubuntu-24.04
+    environment: cpan
+    steps:
+      - name: Download CPAN tarball
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: cpan-tarball
+          path: dist
+
+      - name: Verify tag version matches tarball version
+        env:
+          REF_NAME: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          tag_version="${REF_NAME#perl-}"
+          tag_version="${tag_version#v}"
+          tarball=$(ls dist/Math-RiceMath-Sections-*.tar.gz)
+          base=$(basename "$tarball" .tar.gz)
+          tarball_version="${base#Math-RiceMath-Sections-}"
+          if [ "$tag_version" != "$tarball_version" ]; then
+            echo "Tag version $tag_version does not match tarball version $tarball_version" >&2
+            exit 1
+          fi
+          echo "Version $tarball_version"
+
+      - name: Check MetaCPAN for this release
+        id: metacpan
+        run: |
+          set -euo pipefail
+          tarball=$(ls dist/Math-RiceMath-Sections-*.tar.gz)
+          base=$(basename "$tarball" .tar.gz)
+          version="${base#Math-RiceMath-Sections-}"
+          url="https://fastapi.metacpan.org/v1/release/Math-RiceMath-Sections-${version}"
+          code=$(curl -s -o /dev/null -w '%{http_code}' "$url")
+          if [ "$code" = "200" ]; then
+            echo "Release $version is already on MetaCPAN. Skipping upload."
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          elif [ "$code" = "404" ]; then
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "MetaCPAN answered HTTP $code. Stopping." >&2
+            exit 1
+          fi
+
+      - name: Install CPAN::Uploader
+        if: steps.metacpan.outputs.exists == 'false'
+        run: cpanm --notest CPAN::Uploader
+
+      - name: Upload to CPAN
+        if: steps.metacpan.outputs.exists == 'false'
+        env:
+          PAUSE_USER: ${{ secrets.PAUSE_USER }}
+          PAUSE_PASSWORD: ${{ secrets.PAUSE_PASSWORD }}
+        run: |
+          set -euo pipefail
+          tarball=$(ls dist/Math-RiceMath-Sections-*.tar.gz)
+          cpan-upload -u "$PAUSE_USER" -p "$PAUSE_PASSWORD" "$tarball"
