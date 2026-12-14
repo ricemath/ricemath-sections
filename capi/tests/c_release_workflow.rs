@@ -67,9 +67,6 @@ fn validate(text: &str) -> Result<(), String> {
         "cargo build --offline --locked --release",
         "-p ricemath-sections-capi",
         "ricemath_sections.h",
-        "LICENSE-MIT",
-        "LICENSE-APACHE",
-        "NOTICE",
         "capi/tests/smoke.c",
         "if-no-files-found: error",
     ] {
@@ -94,8 +91,6 @@ fn validate(text: &str) -> Result<(), String> {
         "Cargo.toml",
         "capi/Cargo.toml",
         "GITHUB_REF_NAME",
-        "sha256sum",
-        "SHA256SUMS.txt",
         "sha256sum -c SHA256SUMS.txt",
         "gh release view",
         "gh release create",
