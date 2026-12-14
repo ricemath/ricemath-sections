@@ -2,10 +2,10 @@ package Math::RiceMath::Sections;
 use 5.020;
 use strict;
 use warnings;
-use Carp ();
+use Carp           ();
 use File::Basename ();
-use File::Spec ();
-use Config ();
+use File::Spec     ();
+use Config         ();
 use Exporter 'import';
 use Math::RiceMath::Sections::Error ();
 use Math::RiceMath::Sections::FFI   ();
@@ -16,7 +16,7 @@ our @EXPORT_OK = ();
 sub _library_names {
     my ($os) = @_;
     return qw(ricemath_sections_capi.dll libricemath_sections_capi.dll) if $os eq 'MSWin32';
-    return 'libricemath_sections_capi.dylib' if $os eq 'darwin';
+    return 'libricemath_sections_capi.dylib'                            if $os eq 'darwin';
     return 'libricemath_sections_capi.so';
 }
 
@@ -36,7 +36,8 @@ sub _library_missing {
     my ($reason) = @_;
     return Math::RiceMath::Sections::Error::LibraryNotFound->throw(
         kind_name => 'library_not_found',
-        reason => $reason . '; set RICEMATH_SECTIONS_LIB to '
+        reason    => $reason
+            . '; set RICEMATH_SECTIONS_LIB to '
             . join( ' or ', _library_names($^O) )
             . '; get native archives at https://github.com/ricemath/ricemath-sections/releases',
     );
@@ -64,7 +65,7 @@ sub _library_path {
     return $checked if defined $checked && -f $checked;
     my @variables = $^O eq 'MSWin32' ? ('PATH') : qw(LD_LIBRARY_PATH DYLD_LIBRARY_PATH);
     my $separator = $Config::Config{path_sep};
-    my @dirs = map { split /\Q$separator\E/xms, $ENV{$_} // q{} } @variables;
+    my @dirs      = map { split /\Q$separator\E/xms, $ENV{$_} // q{} } @variables;
     $file = _find_library( \@names, @dirs, qw(/usr/local/lib /usr/lib /opt/homebrew/lib) );
     return $file if defined $file;
     my $here = File::Basename::dirname( File::Spec->rel2abs(__FILE__) );

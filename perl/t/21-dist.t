@@ -4,6 +4,7 @@ use strict;
 use warnings;
 use autodie    qw(open close chdir);
 use Carp       ();
+use CPAN::Meta ();
 use Cwd        qw(abs_path);
 use File::Copy qw(copy);
 use File::Path qw(make_path);
@@ -57,6 +58,25 @@ is( \@archives, ['Math-RiceMath-Sections-v0.1.1.tar.gz'], 'versioned distributio
 if (@archives) {
     my $tar = Archive::Tar->new;
     ok( $tar->read( $archives[0], 1 ), 'tarball can be read' );
+    my ($meta_file) = grep {m{/META\.json\z}xms} $tar->list_files;
+    my $meta = CPAN::Meta->load_json_string( $tar->get_content($meta_file) );
+    ok( $meta, 'META.json validates as CPAN metadata' );
+    my $data = $meta->as_struct;
+    is( $data->{'meta-spec'}{version}, 2,                        'meta-spec 2' );
+    is( $data->{version},              'v0.1.1',                 'strict metadata version' );
+    is( $data->{author},  ['Kevin J. Rice <info@ricemath.com>'], 'metadata author' );
+    is( $data->{license}, [qw(mit apache_2_0)],                  'dual license metadata' );
+    is( $data->{resources},
+        {   homepage   => 'https://github.com/ricemath/ricemath-sections/blob/HEAD/docs/perl.md',
+            repository => {
+                type => 'git',
+                url  => 'https://github.com/ricemath/ricemath-sections.git',
+                web  => 'https://github.com/ricemath/ricemath-sections',
+            },
+            bugtracker => { web => 'https://github.com/ricemath/ricemath-sections/issues' },
+        },
+        'metadata resource links'
+    );
     my @files = map { $_->full_path } grep { $_->is_file } $tar->get_files;
     s{\A [^/]+ /}{}xms for @files;
     is( [ sort @files ],

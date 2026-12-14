@@ -14,13 +14,13 @@ WriteMakefile(
     LICENSE          => 'mit',
     META_MERGE       => {
         'meta-spec' => { version => 2 },
-        license => [qw(mit apache_2_0)],
-        resources => {
-            homepage => 'https://github.com/ricemath/ricemath-sections/blob/HEAD/docs/perl.md',
+        license     => [qw(mit apache_2_0)],
+        resources   => {
+            homepage   => 'https://github.com/ricemath/ricemath-sections/blob/HEAD/docs/perl.md',
             repository => {
                 type => 'git',
-                url => 'https://github.com/ricemath/ricemath-sections.git',
-                web => 'https://github.com/ricemath/ricemath-sections',
+                url  => 'https://github.com/ricemath/ricemath-sections.git',
+                web  => 'https://github.com/ricemath/ricemath-sections',
             },
             bugtracker => { web => 'https://github.com/ricemath/ricemath-sections/issues' },
         },

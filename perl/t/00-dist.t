@@ -18,7 +18,9 @@ find(
         wanted   => sub {
             return if !-f $File::Find::name;
             my $relative = substr $File::Find::name, length($dist) + 1;
-            return if $relative =~ /\A(?:META\.(?:yml|json)|MYMETA\.[^\/]+|Makefile(?:\.old)?|pm_to_blib)\z/xms;
+            return
+                if $relative
+                =~ /\A(?:META\.(?:yml|json)|MYMETA\.[^\/]+|Makefile(?:\.old)?|pm_to_blib)\z/xms;
             return if $relative =~ m{\Ablib/}xms;
             push @files, substr $File::Find::name, length($dist) + 1;
         },
@@ -30,25 +32,26 @@ open my $manifest, '<', "$dist/MANIFEST";
 my @listed = <$manifest>;
 close $manifest;
 chomp @listed;
+@listed = grep { !/\A(?:META\.(?:yml|json)|MYMETA\.[^\/]+)\z/xms } @listed;
 is( [ sort @listed ], [ sort @files ], 'MANIFEST lists every distribution file exactly once' );
 for my $file (@listed) {
     ok( -f "$dist/$file", "MANIFEST entry exists: $file" );
 }
 
 if ( -f "$dist/../Cargo.toml" ) {
-open my $cargo, '<', "$dist/../Cargo.toml";
-my $version;
-while ( my $line = <$cargo> ) {
-    if ( $line =~ /\A version \s* = \s* " ([^"]+) " /xms ) {
-        $version = $1;
-        last;
+    open my $cargo, '<', "$dist/../Cargo.toml";
+    my $version;
+    while ( my $line = <$cargo> ) {
+        if ( $line =~ /\A version \s* = \s* " ([^"]+) " /xms ) {
+            $version = $1;
+            last;
+        }
     }
-}
-close $cargo;
-ok( defined $version, 'Cargo.toml declares a version' );
-my $perl_version = Math::RiceMath::Sections->VERSION;
-$perl_version =~ s/\Av//xms;
-is( $perl_version, $version, 'Perl and Cargo versions agree' );
+    close $cargo;
+    ok( defined $version, 'Cargo.toml declares a version' );
+    my $perl_version = Math::RiceMath::Sections->VERSION;
+    $perl_version =~ s/\Av//xms;
+    is( $perl_version, $version, 'Perl and Cargo versions agree' );
 }
 ok( Math::RiceMath::Sections->can('VERSION'), 'module loads' );
 

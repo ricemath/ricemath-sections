@@ -510,6 +510,32 @@ mkdir -p target/perl
 cargo run --offline --locked $J --quiet -p ricemath-sections-wasm --example fixture_results > target/perl/fixture_results.tsv
 RICEMATH_SECTIONS_LIB="$PWD/target/release/libricemath_sections_capi.so" RICEMATH_SECTIONS_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
 
+step "Perl: standalone CPAN tarball outside the repository"
+python3 -I <<'PYTHON'
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import tempfile
+
+repo = Path.cwd()
+env = os.environ.copy()
+env["RICEMATH_SECTIONS_LIB"] = str(repo / "target/release/libricemath_sections_capi.so")
+env.pop("RICEMATH_SECTIONS_RESULTS", None)
+with tempfile.TemporaryDirectory(prefix="ricemath-cpan-build-") as build, \
+     tempfile.TemporaryDirectory(prefix="ricemath-cpan-test-") as unpack:
+    source = Path(build) / "perl"
+    shutil.copytree(repo / "perl", source)
+    for command in (["perl", "Makefile.PL"], ["make", "-j", "2", "distcheck"],
+                    ["make", "-j", "2", "dist"]):
+        subprocess.run(command, cwd=source, env=env, check=True)
+    archive = source / "Math-RiceMath-Sections-v0.1.1.tar.gz"
+    subprocess.run(["tar", "-xzf", str(archive), "-C", unpack], check=True)
+    dist = Path(unpack) / "Math-RiceMath-Sections-v0.1.1"
+    for command in (["perl", "Makefile.PL"], ["make", "-j", "2", "test"]):
+        subprocess.run(command, cwd=dist, env=env, check=True)
+PYTHON
+
 step "MATLAB: generated files match the C header"
 python3 -I tools/matlab/gen_mex.py --check
 
