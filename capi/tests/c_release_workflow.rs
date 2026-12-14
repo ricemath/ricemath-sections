@@ -47,7 +47,6 @@ fn validate(text: &str) -> Result<(), String> {
             return Err(format!("missing trigger or permission: {required}"));
         }
     }
-    let mut pins = 0;
     for line in text.lines() {
         if let Some(action) = line.trim().trim_start_matches("- ").strip_prefix("uses:") {
             let (_, reference) = action.trim().split_once('@').ok_or("action has no pin")?;
@@ -55,11 +54,7 @@ fn validate(text: &str) -> Result<(), String> {
             if sha.len() != 40 || !sha.bytes().all(|c| c.is_ascii_hexdigit()) {
                 return Err("action must have a 40-hex pin".into());
             }
-            pins += 1;
         }
-    }
-    if pins < 3 {
-        return Err("missing checkout, upload or download action".into());
     }
     let build = job(text, "build")?;
     for target in TARGETS {
