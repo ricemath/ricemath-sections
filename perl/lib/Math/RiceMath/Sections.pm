@@ -12,6 +12,8 @@ use Math::RiceMath::Sections::FFI   ();
 our $VERSION   = 'v0.1.1';
 our @EXPORT_OK = ();
 
+my $LIBRARY_HERE = File::Basename::dirname( File::Spec->rel2abs(__FILE__) );
+
 # Discovery is lazy: loading the Perl API does not need an installed C library.
 sub library_names {
     my ($os) = @_;
@@ -68,8 +70,7 @@ sub library_path {
     my @dirs      = map { split /\Q$separator\E/xms, $ENV{$_} // q{} } @variables;
     $file = _find_library( \@names, @dirs, qw(/usr/local/lib /usr/lib /opt/homebrew/lib) );
     return $file if defined $file;
-    my $here = File::Basename::dirname( File::Spec->rel2abs(__FILE__) );
-    my $root = File::Spec->catdir( $here, ( File::Spec->updir ) x 4 );
+    my $root = File::Spec->catdir( $LIBRARY_HERE, ( File::Spec->updir ) x 4 );
     $file = _find_library( \@names, File::Spec->catdir( $root, qw(target release) ) );
     return $file if defined $file;
     return _library_missing('native library not found');

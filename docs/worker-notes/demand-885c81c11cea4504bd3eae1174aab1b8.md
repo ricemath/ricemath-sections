@@ -7,3 +7,4 @@ Implemented lazy ordered discovery, strict versions, metadata, license/readme/ch
 Focused discovery tests passed. Lint found private-helper naming and one complex regex; adjusted internal helper names and split generated-file filters without lint exceptions.
 The Rust-backed Perl replay passes. MakeMaker duplicated the MIT license during metadata merge; added a metadata base override and reran distribution tests. The full project gate is now running.
 Standalone extraction exposed MakeMaker comments in MANIFEST metadata entries; parse those filenames before filtering generated metadata. Keep the requested MakeMaker license declarations and test the distinct license set, since MakeMaker appends the MIT value.
+All Perl tests and extracted-tarball tests now pass. Added optional-provider and system-path cases; the full gate has passed prerequisite checks and Rust lint so far.

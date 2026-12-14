@@ -38,6 +38,8 @@ my $temp = tempdir( TMPDIR => 1, CLEANUP => 1 );
     my $error = dies { Math::RiceMath::Sections::FFI::library_path() };
     isa_ok( $error, "${S}::Error::LibraryNotFound" );
     like( "$error", qr/RICEMATH_SECTIONS_LIB/xms, 'missing override is fatal' );
+    my ($filename) = Math::RiceMath::Sections::library_names($^O);
+    like( "$error", qr/\Q$filename\E/xms, 'error names the platform library' );
     like(
         "$error",
         qr{https://github.com/ricemath/ricemath-sections/releases}xms,
