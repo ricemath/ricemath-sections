@@ -50,7 +50,7 @@ sub _records {
 
 sub library_path {
     require Math::RiceMath::Sections;
-    return Math::RiceMath::Sections::_library_path();
+    return Math::RiceMath::Sections::library_path();
 }
 
 sub ffi {

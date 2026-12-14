@@ -5,7 +5,7 @@ use warnings;
 use Carp           ();
 use File::Basename ();
 use File::Spec     ();
-use Config         ();
+use Config         qw(%Config);
 use Exporter 'import';
 use Math::RiceMath::Sections::Error ();
 use Math::RiceMath::Sections::FFI   ();
@@ -13,7 +13,7 @@ our $VERSION   = 'v0.1.1';
 our @EXPORT_OK = ();
 
 # Discovery is lazy: loading the Perl API does not need an installed C library.
-sub _library_names {
+sub library_names {
     my ($os) = @_;
     return qw(ricemath_sections_capi.dll libricemath_sections_capi.dll) if $os eq 'MSWin32';
     return 'libricemath_sections_capi.dylib'                            if $os eq 'darwin';
@@ -38,18 +38,18 @@ sub _library_missing {
         kind_name => 'library_not_found',
         reason    => $reason
             . '; set RICEMATH_SECTIONS_LIB to '
-            . join( ' or ', _library_names($^O) )
+            . join( ' or ', library_names($^O) )
             . '; get native archives at https://github.com/ricemath/ricemath-sections/releases',
     );
 }
 
-sub _library_path {
+sub library_path {
     my $env = $ENV{RICEMATH_SECTIONS_LIB};
     if ( defined $env && length $env ) {
         return $env if -f $env;
         return _library_missing("RICEMATH_SECTIONS_LIB=$env does not name a file");
     }
-    my @names = _library_names($^O);
+    my @names = library_names($^O);
     my @alien = eval { require Alien::RiceMath; Alien::RiceMath->dynamic_libs };
     for my $file (@alien) {
         return $file if defined $file && -f $file;
@@ -64,7 +64,7 @@ sub _library_path {
     };
     return $checked if defined $checked && -f $checked;
     my @variables = $^O eq 'MSWin32' ? ('PATH') : qw(LD_LIBRARY_PATH DYLD_LIBRARY_PATH);
-    my $separator = $Config::Config{path_sep};
+    my $separator = $Config{path_sep};
     my @dirs      = map { split /\Q$separator\E/xms, $ENV{$_} // q{} } @variables;
     $file = _find_library( \@names, @dirs, qw(/usr/local/lib /usr/lib /opt/homebrew/lib) );
     return $file if defined $file;

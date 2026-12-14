@@ -18,9 +18,10 @@ find(
         wanted   => sub {
             return if !-f $File::Find::name;
             my $relative = substr $File::Find::name, length($dist) + 1;
-            return
-                if $relative
-                =~ /\A(?:META\.(?:yml|json)|MYMETA\.[^\/]+|Makefile(?:\.old)?|pm_to_blib)\z/xms;
+            return if $relative =~ /\AMETA\.(?:yml|json)\z/xms;
+            return if $relative =~ /\AMYMETA\.[^\/]+\z/xms;
+            return if $relative =~ /\AMakefile(?:\.old)?\z/xms;
+            return if $relative eq 'pm_to_blib';
             return if $relative =~ m{\Ablib/}xms;
             push @files, substr $File::Find::name, length($dist) + 1;
         },

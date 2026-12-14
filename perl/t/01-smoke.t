@@ -19,15 +19,15 @@ for my $module ( $S, "${S}::FFI", "${S}::Error" ) {
 }
 
 # Given each platform, when names are selected, then its native suffix is used.
-is( [ Math::RiceMath::Sections::_library_names('MSWin32') ],
+is( [ Math::RiceMath::Sections::library_names('MSWin32') ],
     [qw(ricemath_sections_capi.dll libricemath_sections_capi.dll)],
     'Windows names'
 );
-is( [ Math::RiceMath::Sections::_library_names('darwin') ],
+is( [ Math::RiceMath::Sections::library_names('darwin') ],
     ['libricemath_sections_capi.dylib'],
     'macOS name'
 );
-is( [ Math::RiceMath::Sections::_library_names('linux') ],
+is( [ Math::RiceMath::Sections::library_names('linux') ],
     ['libricemath_sections_capi.so'],
     'Linux name'
 );
@@ -53,7 +53,7 @@ sub touch_file {
 }
 
 # Given competing existing files, when discovered, then override and share order hold.
-my ($name) = Math::RiceMath::Sections::_library_names($^O);
+my ($name) = Math::RiceMath::Sections::library_names($^O);
 my $share = "$temp/auto/share/dist/Math-RiceMath-Sections";
 make_path($share);
 my $shared   = touch_file("$share/$name");
@@ -70,6 +70,22 @@ my $override = touch_file("$temp/override");
     is( Math::RiceMath::Sections::FFI::library_path(), $shared, 'installed share directory' );
     local *Alien::RiceMath::dynamic_libs = sub { return $override };
     is( Math::RiceMath::Sections::FFI::library_path(), $override, 'Alien precedes share' );
+}
+
+# Given optional providers, when a file is absent, then discovery continues.
+{
+    local $ENV{RICEMATH_SECTIONS_LIB}    = q{};
+    local $INC{'Alien/RiceMath.pm'}      = __FILE__;
+    local $INC{'FFI/CheckLib.pm'}        = __FILE__;
+    local *Alien::RiceMath::dynamic_libs = sub { return "$temp/missing" };
+    local *FFI::CheckLib::find_lib       = sub { return $override };
+    is( Math::RiceMath::Sections::FFI::library_path(), $override, 'CheckLib existing file' );
+    local *FFI::CheckLib::find_lib = sub { return "$temp/missing" };
+    my $system = touch_file("$temp/$name");
+    local $ENV{LD_LIBRARY_PATH}   = $temp;
+    local $ENV{DYLD_LIBRARY_PATH} = $temp;
+    local $ENV{PATH}              = $temp;
+    is( Math::RiceMath::Sections::FFI::library_path(), $system, 'core system path scan' );
 }
 
 # Given a native library, when core calls run, then exact elementary results agree.
