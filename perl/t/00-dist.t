@@ -17,6 +17,9 @@ find(
     {   no_chdir => 1,
         wanted   => sub {
             return if !-f $File::Find::name;
+            my $relative = substr $File::Find::name, length($dist) + 1;
+            return if $relative =~ /\A(?:META\.(?:yml|json)|MYMETA\.[^\/]+|Makefile(?:\.old)?|pm_to_blib)\z/xms;
+            return if $relative =~ m{\Ablib/}xms;
             push @files, substr $File::Find::name, length($dist) + 1;
         },
     },
@@ -32,6 +35,7 @@ for my $file (@listed) {
     ok( -f "$dist/$file", "MANIFEST entry exists: $file" );
 }
 
+if ( -f "$dist/../Cargo.toml" ) {
 open my $cargo, '<', "$dist/../Cargo.toml";
 my $version;
 while ( my $line = <$cargo> ) {
@@ -42,7 +46,10 @@ while ( my $line = <$cargo> ) {
 }
 close $cargo;
 ok( defined $version, 'Cargo.toml declares a version' );
-is( Math::RiceMath::Sections->VERSION, $version, 'Perl and Cargo versions agree' );
+my $perl_version = Math::RiceMath::Sections->VERSION;
+$perl_version =~ s/\Av//xms;
+is( $perl_version, $version, 'Perl and Cargo versions agree' );
+}
 ok( Math::RiceMath::Sections->can('VERSION'), 'module loads' );
 
 done_testing;

@@ -13,6 +13,8 @@ use FindBin    qw($Bin);
 use Test2::V0;
 use Archive::Tar ();
 
+skip_all('repository checkout required') if !-e "$Bin/../../.git";
+
 my $make  = 'make';
 my @dirs  = File::Spec->path;
 my ($exe) = grep { -f $_ && -x _ } map { File::Spec->catfile( $_, $make ) } @dirs;
@@ -50,7 +52,7 @@ my $check = run( $exe, 'distcheck' );
 unlike( $check, qr/(?:Not[ ]in[ ]MANIFEST|No[ ]such[ ]file)/xms, 'distcheck has no missing files' );
 run( $exe, 'dist' );
 my @archives = glob '*.tar.gz';
-is( scalar @archives, 1, 'one distribution tarball' );
+is( \@archives, ['Math-RiceMath-Sections-v0.1.1.tar.gz'], 'versioned distribution tarball' );
 
 if (@archives) {
     my $tar = Archive::Tar->new;
