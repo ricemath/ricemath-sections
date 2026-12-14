@@ -27,3 +27,5 @@ ARM, C and WebAssembly checks passed again. The rerun reached Go staticcheck and
 Writable caches resolved the Go failure: static analysis reports 0 issues, and race tests passed. The gate is running Go cross-platform builds.
 Go cross-platform builds passed. The gate then stopped because git archive through the checkout shim did not produce a tar archive; checking read-only git support before choosing a validation fallback.
 Confirmed the checkout git shim corrupts archive output, while /usr/bin/git produces the valid 62-entry Go archive. Rerunning the unchanged gate with a shell function that uses system git only for archive; all other git commands still use the shim.
+The third gate run uses writable caches and system git for the read-only archive operation. Waiting for it to pass the repeated platform checks and reach Python packaging.
+The third gate run has passed the page check and standard Rust suite again. No source failures; remaining validation is repeating platform checks and continuing beyond the archive step.
