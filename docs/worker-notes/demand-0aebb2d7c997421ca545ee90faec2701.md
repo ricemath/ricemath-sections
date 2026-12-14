@@ -38,3 +38,4 @@ Final run passed all Rust configurations and is in ARM comparisons. The README c
 Still waiting for ARM emulation in the final gate; no new failures. All requested changes are complete on disk, and the focused documentation suites remain green.
 Final gate passed ARM, C, WebAssembly, Go including the standalone archive, and all Python lint/format checks. All 89 Python package tests passed in 1.28 seconds. The wheel build and replay are running.
 - 2026-12-14T00:55:41Z launcher: no commit for 61 s; 1985 s elapsed. Files changed so far: docs/worker-notes/demand-0aebb2d7c997421ca545ee90faec2701.md, python/README.md, python/pyproject.toml, python/tests/test_readme.py.
+Wheel build succeeded for Python >=3.11. Installed-wheel replay passed (2 tests), and all 355 native Python extension tests passed. The gate is checking extension fmt/clippy/build before the remaining language bindings.
