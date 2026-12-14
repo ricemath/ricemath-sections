@@ -73,12 +73,14 @@ def test_pyproject_uses_the_readme_file_and_has_the_urls() -> None:
     project = tomllib.loads(text)["project"]
     expect(isinstance(project["readme"], str))
     expect(len(project["description"]) <= MAX_DESCRIPTION)
+    expect(bool(project["keywords"]))
+    expect(not any(c.startswith("License ::") for c in project["classifiers"]))
     for key in ("Homepage", "Documentation", "Repository", "Issues", "Changelog"):
         expect(project["urls"][key].startswith("https://"))
 
 
 def test_every_link_is_absolute() -> None:
-    """Given the readme, when its links are read, then every target is absolute or names a page heading."""
+    """Given page links, when checked, then each is absolute or names a page heading."""
     targets = re.findall(r"\]\(([^)]*)\)", README)
     expect(bool(targets))
     expect(all(target.startswith(("https://", "#")) for target in targets))
