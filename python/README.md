@@ -12,8 +12,8 @@ It is for Python users who do structural and mechanical engineering and science 
 pip install pyrmathsections
 ```
 
-- Python 3.11 or later is required (`requires-python = ">=3.11"`).
-- The wheel is one abi3 file for each platform: Linux (x86_64 and aarch64), macOS (x86_64 and arm64) and Windows (x64).
+- Python 3.11 or later is required.
+- A wheel is a prebuilt package. Wheels are available for these platforms: Linux (x86_64 and aarch64), macOS (x86_64 and arm64) and Windows (x64).
 - The wheel has no runtime dependency.
 
 Read the [install guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/python-install.md), the [wheel notes](https://github.com/ricemath/ricemath-sections/blob/main/docs/python-wheels.md) and the [notes for Python users](https://github.com/ricemath/ricemath-sections/blob/main/docs/python-notes.md).
@@ -83,6 +83,9 @@ A radian is a unit of angle: pi radians is 180 degrees.
 Standard shapes have sharp corners. Their origin is the lower-left corner of the bounding box.
 The bounding box is the smallest rectangle around the shape, along the input axes.
 A flange is a wide plate of a beam. The web joins the flanges.
+
+A finite number is neither NaN (not a number) nor infinity.
+A closed form is a formula that does not need repeated numerical steps.
 
 Words used in the results:
 
@@ -226,7 +229,7 @@ hollow_circle_f32(diameter: float, thickness: float) -> Section
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `diameter` | `float` | L | the outer width. | Finite and greater than 0. |
-| `thickness` | `float` | L | the wall. | Finite and greater than 0. |
+| `thickness` | `float` | L | the wall. | Finite and greater than 0. Less than diameter / 2. |
 
 `thickness` must be less than half of `diameter`.
 
@@ -269,7 +272,7 @@ hollow_rectangle_f32(width: float, height: float, thickness: float) -> Section
 |---|---|---|---|---|
 | `width` | `float` | L | the outer size along x. | Finite and greater than 0. |
 | `height` | `float` | L | the outer size along y. | Finite and greater than 0. |
-| `thickness` | `float` | L | the wall. | Finite and greater than 0. |
+| `thickness` | `float` | L | the wall. | Finite and greater than 0. Less than width / 2 and height / 2. |
 
 `thickness` must be less than half of `width` and less than half of `height`.
 
@@ -352,8 +355,8 @@ hollow_ellipse_f32(width: float, height: float, inner_width: float, inner_height
 |---|---|---|---|---|
 | `width` | `float` | L | the outer size along x. | Finite and greater than 0. |
 | `height` | `float` | L | the outer size along y. | Finite and greater than 0. |
-| `inner_width` | `float` | L | the inner size along x; less than `width`. | Finite and greater than 0. |
-| `inner_height` | `float` | L | the inner size along y; less than `height`. | Finite and greater than 0. |
+| `inner_width` | `float` | L | the inner size along x; less than `width`. | Finite and greater than 0. Less than width. |
+| `inner_height` | `float` | L | the inner size along y; less than `height`. | Finite and greater than 0. Less than height. |
 
 **Result:** A `Section` with area in L², distances in L, moduli in L³ and moments in L⁴.
 See the [Section fields](#rectangle).
@@ -394,7 +397,7 @@ triangle_f32(base: float, height: float, apex_offset: float) -> Section
 |---|---|---|---|---|
 | `base` | `float` | L | the bottom edge. | Finite and greater than 0. |
 | `height` | `float` | L | the height. | Finite and greater than 0. |
-| `apex_offset` | `float` | L | the sideways position of the top point; any finite number. | Any finite number. |
+| `apex_offset` | `float` | L | Position of the apex along x, measured from the left base point. | Any finite number. |
 
 **Result:** A `Section` with area in L², distances in L, moduli in L³ and moments in L⁴.
 See the [Section fields](#rectangle).
@@ -457,7 +460,7 @@ print(f"area: {result.area:.3f}")
 area: 6000.000
 ```
 
-**Method:** It integrates strips across the height of the isosceles trapezoid.
+**Method:** It uses the exact area and moment formulas for an isosceles trapezoid, whose sloped sides are equal.
 
 ### `regular_polygon`
 
@@ -636,10 +639,10 @@ i_shape_f32(depth: float, top_width: float, top_thickness: float, bottom_width: 
 |---|---|---|---|---|
 | `depth` | `float` | L | the total height. | Finite and greater than 0. |
 | `top_width` | `float` | L | the top flange width. | Finite and greater than 0. |
-| `top_thickness` | `float` | L | the top flange thickness. | Finite and greater than 0. |
+| `top_thickness` | `float` | L | the top flange thickness. | Finite and greater than 0. Together with bottom_thickness, less than depth. |
 | `bottom_width` | `float` | L | the bottom flange width. | Finite and greater than 0. |
-| `bottom_thickness` | `float` | L | the bottom flange thickness. | Finite and greater than 0. |
-| `web_thickness` | `float` | L | the web thickness. | Finite and greater than 0. |
+| `bottom_thickness` | `float` | L | the bottom flange thickness. | Finite and greater than 0. Together with top_thickness, less than depth. |
+| `web_thickness` | `float` | L | the web thickness. | Finite and greater than 0. Less than both flange widths. |
 
 The two flange thicknesses together must be less than `depth`, and `web_thickness` must be less than each flange width.
 
@@ -682,8 +685,8 @@ i_shape_symmetric_f32(depth: float, flange_width: float, flange_thickness: float
 |---|---|---|---|---|
 | `depth` | `float` | L | the total height, with both flanges. | Finite and greater than 0. |
 | `flange_width` | `float` | L | the width of the flange, with the web. | Finite and greater than 0. |
-| `flange_thickness` | `float` | L | the thickness of a flange; less than half of `depth`. | Finite and greater than 0. |
-| `web_thickness` | `float` | L | the thickness of the web; less than `flange_width`. | Finite and greater than 0. |
+| `flange_thickness` | `float` | L | the thickness of a flange; less than half of `depth`. | Finite and greater than 0. Less than depth / 2. |
+| `web_thickness` | `float` | L | the thickness of the web; less than `flange_width`. | Finite and greater than 0. Less than flange_width. |
 
 **Result:** A `Section` with area in L², distances in L, moduli in L³ and moments in L⁴.
 See the [Section fields](#rectangle).
@@ -724,8 +727,8 @@ channel_f32(depth: float, flange_width: float, flange_thickness: float, web_thic
 |---|---|---|---|---|
 | `depth` | `float` | L | the total height, with both flanges. | Finite and greater than 0. |
 | `flange_width` | `float` | L | the width of the flange, with the web. | Finite and greater than 0. |
-| `flange_thickness` | `float` | L | the thickness of a flange; less than half of `depth`. | Finite and greater than 0. |
-| `web_thickness` | `float` | L | the thickness of the web; less than `flange_width`. | Finite and greater than 0. |
+| `flange_thickness` | `float` | L | the thickness of a flange; less than half of `depth`. | Finite and greater than 0. Less than depth / 2. |
+| `web_thickness` | `float` | L | the thickness of the web; less than `flange_width`. | Finite and greater than 0. Less than flange_width. |
 
 **Result:** A `Section` with area in L², distances in L, moduli in L³ and moments in L⁴.
 See the [Section fields](#rectangle).
@@ -766,8 +769,8 @@ tee_f32(depth: float, flange_width: float, flange_thickness: float, web_thicknes
 |---|---|---|---|---|
 | `depth` | `float` | L | the total height, including the top flange. | Finite and greater than 0. |
 | `flange_width` | `float` | L | the width of the flange, with the web. | Finite and greater than 0. |
-| `flange_thickness` | `float` | L | the thickness of a flange; less than `depth`. | Finite and greater than 0. |
-| `web_thickness` | `float` | L | the thickness of the web; less than `flange_width`. | Finite and greater than 0. |
+| `flange_thickness` | `float` | L | the thickness of a flange; less than `depth`. | Finite and greater than 0. Less than depth. |
+| `web_thickness` | `float` | L | the thickness of the web; less than `flange_width`. | Finite and greater than 0. Less than flange_width. |
 
 **Result:** A `Section` with area in L², distances in L, moduli in L³ and moments in L⁴.
 See the [Section fields](#rectangle).
@@ -808,8 +811,8 @@ z_shape_f32(depth: float, flange_width: float, flange_thickness: float, web_thic
 |---|---|---|---|---|
 | `depth` | `float` | L | the total height, with both flanges. | Finite and greater than 0. |
 | `flange_width` | `float` | L | the width of the flange, with the web. | Finite and greater than 0. |
-| `flange_thickness` | `float` | L | the thickness of a flange; less than half of `depth`. | Finite and greater than 0. |
-| `web_thickness` | `float` | L | the thickness of the web; less than `flange_width`. | Finite and greater than 0. |
+| `flange_thickness` | `float` | L | the thickness of a flange; less than half of `depth`. | Finite and greater than 0. Less than depth / 2. |
+| `web_thickness` | `float` | L | the thickness of the web; less than `flange_width`. | Finite and greater than 0. Less than flange_width. |
 
 **Result:** A `Section` with area in L², distances in L, moduli in L³ and moments in L⁴.
 See the [Section fields](#rectangle).
@@ -850,7 +853,7 @@ angle_f32(leg_x: float, leg_y: float, thickness: float) -> Section
 |---|---|---|---|---|
 | `leg_x` | `float` | L | the length of the leg along x, with the corner. | Finite and greater than 0. |
 | `leg_y` | `float` | L | the length of the leg along y, with the corner. | Finite and greater than 0. |
-| `thickness` | `float` | L | the thickness of both legs; less than both legs. | Finite and greater than 0. |
+| `thickness` | `float` | L | the thickness of both legs; less than both legs. | Finite and greater than 0. Less than leg_x and leg_y. |
 
 **Result:** A `Section` with area in L², distances in L, moduli in L³ and moments in L⁴.
 See the [Section fields](#rectangle).
@@ -890,7 +893,7 @@ angle_equal_f32(leg: float, thickness: float) -> Section
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `leg` | `float` | L | the length of each leg, with the corner. | Finite and greater than 0. |
-| `thickness` | `float` | L | the thickness; less than `leg`. | Finite and greater than 0. |
+| `thickness` | `float` | L | the thickness; less than `leg`. | Finite and greater than 0. Less than leg. |
 
 **Result:** A `Section` with area in L², distances in L, moduli in L³ and moments in L⁴.
 See the [Section fields](#rectangle).
@@ -1134,7 +1137,7 @@ torsion_hollow_circle_f32(diameter: float, thickness: float) -> float
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `diameter` | `float` | L | the outer width. | Finite and greater than 0. |
-| `thickness` | `float` | L | the wall; less than half of `diameter`. | Finite and greater than 0. |
+| `thickness` | `float` | L | the wall; less than half of `diameter`. | Finite and greater than 0. Less than diameter / 2. |
 
 **Result:** A `float`: the torsion constant, in L⁴.
 
@@ -1439,7 +1442,7 @@ print(f"ixx: {result.ixx:.3f}, iyy: {result.iyy:.3f}, ixy: {result.ixy:.3f}")
 ixx: 2285269.265, iyy: 4514730.735, ixy: -1147769.745
 ```
 
-**Method:** It applies the tensor rotation formulas.
+**Method:** It uses the second-moment rotation formulas with sine and cosine of twice the angle.
 
 ### `principal`
 
@@ -1483,7 +1486,7 @@ print(f"i1: {result.i1:.3f}, i2: {result.i2:.3f}, theta: {result.theta:.6f}")
 i1: 5049242.250, i2: 1750757.750, theta: -1.448307
 ```
 
-**Method:** It solves the eigenvalue problem of the 2 by 2 moment tensor.
+**Method:** It finds the two eigenvalues (principal moments) and eigenvector direction of the 2 by 2 moment matrix.
 
 These Rust-only operations have no Python function. Standard Python calls above return section results directly.
 Not in this language: Shape::section, Angle::leg_x, Angle::leg_y, Angle::thickness, Angle::shear_centre, ZShape::depth, ZShape::flange_width, ZShape::flange_thickness, ZShape::web_thickness, ZShape::shear_centre, ZShape::warping_constant, Circle::diameter, HollowCircle::diameter, HollowCircle::thickness, Rectangle::width, Rectangle::height, Channel::shear_centre_x, Channel::warping_constant, Tee::shear_centre_y, CircularSector::annular, CircularSector::inner_radius, CircularSector::radius, CircularSector::half_angle, Semicircle::diameter, Composite::add, Composite::section, Composite::section, HollowRectangle::rounded, IShape::shear_centre_y, IShape::warping_constant, IShape::symmetric_filleted, IShape::root_radius, IShape::depth, IShape::top_width, IShape::top_thickness, IShape::bottom_width, IShape::bottom_thickness, IShape::web_thickness, CircularSegment::radius, CircularSegment::half_angle, polygon_batch, rectangle_batch, batch_kernel
