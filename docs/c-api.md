@@ -58,7 +58,8 @@ sha256sum -c SHA256SUMS.txt
 ```
 
 Download all five archives to check the full list.
-If you download one archive, select its line from `SHA256SUMS.txt` and pass that line to `sha256sum -c -`.
+To check one archive, select its line from `SHA256SUMS.txt`.
+Pass that line to `sha256sum -c -`.
 Each checked archive must report `OK`.
 
 Tags `v<version>` and `c-v<version>` start archive builds and release uploads.
