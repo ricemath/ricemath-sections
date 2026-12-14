@@ -6,3 +6,4 @@ Reviewed loader, metadata, smoke tests and tarball gate; reducing repeated test 
 Focused checks caught shared-directory precedence leaking between merged test scopes; reset the local search path and reran the Perl suite.
 Consolidated tarball extraction and make test into the existing distribution test; gate uses that test through prove. Full Perl suite passes.
 Budget is 393 net added lines including notes; license words match exactly. All 332 Perl assertions and unpacked tarball tests pass; full gate is running.
+- 2026-12-14T21:15:00Z launcher: no commit for 60 s; 275 s elapsed. Files changed so far: docs/worker-notes/demand-885c81c11cea4504bd3eae1174aab1b8.md, perl/Changes, perl/LICENSE, perl/MANIFEST, perl/Makefile.PL, perl/README.md, perl/lib/Math/RiceMath/Sections.pm, perl/lib/Math/RiceMath/Sections/Error.pm, perl/lib/Math/RiceMath/Sections/FFI.pm, perl/t/00-dist.t, perl/t/01-smoke.t, perl/t/10-replay.t.
