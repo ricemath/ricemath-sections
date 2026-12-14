@@ -1,119 +1,1656 @@
-# C library
+# C library of ricemath-sections, for C
 
-The C library in `capi/` is a thin layer over the Rust crate. It has no formula of its own: each result has
-the bits of the Rust result. The header is `capi/include/ricemath_sections.h`. The library is not published.
+**Languages:** [Rust](https://github.com/ricemath/ricemath-sections/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-sections/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-sections/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-sections/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-sections/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-sections/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-sections/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-sections/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-sections/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-sections/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-sections/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-sections/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-sections/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-sections/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-sections/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-sections/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-sections/blob/main/docs/pages/under-construction.md#vb)
 
-The results are geometry only. There is no design code check, and a result is not a design. The user is
-responsible for the use of a result. A `no_std` C library for microcontrollers is not made yet.
+`ricemath-sections` is a library that measures the shape of a cross section. A cross section is the flat face that you see when you cut a beam, a pipe or a bar straight across. The library tells you the area of that face, where its middle is, and how well the shape resists bending and twisting. An engineer, a maker or a student uses these numbers to choose a beam size or to check a part. For example, you give it a pipe with an outside width of 100 mm and a wall of 5 mm. It returns the area, the position of the middle, and the numbers that say how stiff the pipe is in bending. The library only does geometry. It has no table of standard beams, no design rules and no units. You must check your own design.
 
-## Build
+The C library in `capi/` gives the same results as the Rust library, bit for bit. It has one header, `capi/include/ricemath_sections.h`. The header also works in C++.
+
+## Install
+
+The C library is in this repository. It is in no package registry. Build it from a checkout of the repository with Cargo:
 
 ```sh
 cargo build --release -p ricemath-sections-capi
 ```
 
-This makes the static library `target/release/libricemath_sections_capi.a` and the shared library (on Linux
-`target/release/libricemath_sections_capi.so`).
+- This makes the static library `target/release/libricemath_sections_capi.a` and the shared library (on Linux `target/release/libricemath_sections_capi.so`).
+- The build needs a Rust toolchain (version 1.85 or later) and a C compiler. The examples use C99. The tests run on Linux.
+- The include line is `#include "ricemath_sections.h"`. Add `-I capi/include` to the compiler command.
 
-## Compile and link on Linux
-
-Static library:
+Link the static library on Linux:
 
 ```sh
 cc -std=c99 -I capi/include prog.c target/release/libricemath_sections_capi.a -ldl -lpthread -lm
 ```
 
-Shared library, then run the program with `LD_LIBRARY_PATH`:
+Or link the shared library, then run the program with `LD_LIBRARY_PATH`:
 
 ```sh
 cc -std=c99 -I capi/include prog.c -L target/release -lricemath_sections_capi -lm
 LD_LIBRARY_PATH=target/release ./a.out
 ```
 
-## Names
+## Quick start
 
-The f64 function is `rm_sections_<function>`. The f32 function has the ending `_f32`. The arguments are in the
-order of the Rust function, then `out`, then `rm_sections_error_detail *detail`. The f32 function takes `float` values and the `_f32` structs.
+### Get a result
+
+This program makes a rectangle of width 100 and height 200 and prints three numbers. Use one length unit for all inputs.
+
+```c
+#include <stdio.h>
+#include "ricemath_sections.h"
+
+int main(void) {
+    rm_sections_section s;
+    int32_t status = rm_sections_rectangle(100.0, 200.0, &s, NULL); /* width 100, height 200 */
+    if (status != 0) {
+        printf("error: %s\n", rm_sections_error_kind_name(status));
+        return 1;
+    }
+    printf("area=%.10g\n", s.area);
+    printf("ixx=%.10g\n", s.ixx);
+    printf("zpx=%.10g\n", s.zpx);
+    return 0;
+}
+```
+
+The program prints:
+
+```text
+area=20000
+ixx=66666666.67
+zpx=1000000
+```
+
+### Show an error
+
+A width of 0 is not valid. The function returns an error code, and `detail` says which input is wrong.
+
+```c
+#include <stdio.h>
+#include "ricemath_sections.h"
+
+int main(void) {
+    rm_sections_section s;
+    rm_sections_error_detail detail;
+    int32_t code = rm_sections_rectangle(0.0, 200.0, &s, &detail); /* a width of 0 is not valid */
+    printf("code=%d\n", (int)code);
+    printf("kind=%s\n", rm_sections_error_kind_name(code));
+    printf("argument=%d\n", (code >> 8) - 1);
+    printf("field=%s\n", detail.field);
+    printf("reason=%s\n", detail.reason);
+    return 0;
+}
+```
+
+The program prints:
+
+```text
+code=257
+kind=invalid_input
+argument=0
+field=width
+reason=must be finite and greater than 0
+```
+
+### A longer program
+
+The program `capi/examples/example.c` ([link](https://github.com/ricemath/ricemath-sections/blob/main/capi/examples/example.c)) uses several shapes. The gate builds it with the static and the shared library, runs both, and compares each output with this block.
+
+<!-- expected output of capi/examples/example.c -->
+```text
+pipe: area=1492.2565104551518 ixx=1688115.1774523905 zx_top=33762.303549047814 zpx=45166.666666666664
+i_shape f32: area=16 ixx=265.333313 zpx=62
+polygon: area=24 cx=2 cy=3 zpx=none
+composite: area=20 cy=3 ixx=70.666666666666671
+torsion rectangle: j=75.172112208208901
+principal: i1=4.08113883008419 i2=0.91886116991581024 theta=-0.16087527719832109
+bad rectangle: status=1 invalid_input name=width reason=must be finite and greater than 0
+```
 
 ## Functions
 
-The 32 functions, by module. The table gives the f64 form. Each has an f32 form. Each returns an `int32_t`
-status. "section" is `rm_sections_section *out`. Every row ends with `rm_sections_error_detail *detail`.
+The f64 function is `rm_sections_<function>`. The f32 function has the ending `_f32` and takes `float` values and the `_f32` structs. Each calculation takes its inputs in the order of the Rust function, then `out`, then `rm_sections_error_detail *detail`. Each returns an `int32_t` status: 0 for success, otherwise an error code. A calculation writes `*out` only when it returns 0. In the examples below, the header and `stdio.h` are included and the code is inside a function.
 
-| Module | Function (`rm_sections_` +) | C arguments |
-|---|---|---|
-| `basic` | `rectangle` | `double width, double height`, section |
-| `basic` | `circle` | `double diameter`, section |
-| `basic` | `hollow_circle` | `double diameter, double thickness`, section |
-| `hollow_box_ellipse` | `hollow_rectangle` | `double width, double height, double thickness`, section |
-| `hollow_box_ellipse` | `ellipse` | `double width, double height`, section |
-| `hollow_box_ellipse` | `hollow_ellipse` | `double width, double height, double inner_width, double inner_height`, section |
-| `straight` | `triangle` | `double base, double height, double apex_offset`, section |
-| `straight` | `trapezoid` | `double bottom_width, double top_width, double height`, section |
-| `straight` | `regular_polygon` | `uint32_t sides, double circumradius`, section |
-| `circular` | `circular_sector` | `double radius, double half_angle`, section |
-| `segment` | `circular_segment` | `double radius, double half_angle`, section |
-| `circular` | `semicircle` | `double diameter`, section |
-| `i_shape` | `i_shape` | `double depth, double top_width, double top_thickness, double bottom_width, double bottom_thickness, double web_thickness`, section |
-| `i_shape` | `i_shape_symmetric` | `double depth, double flange_width, double flange_thickness, double web_thickness`, section |
-| `channel_tee` | `channel` | `double depth, double flange_width, double flange_thickness, double web_thickness`, section |
-| `channel_tee` | `tee` | `double depth, double flange_width, double flange_thickness, double web_thickness`, section |
-| `angle_z` | `angle` | `double leg_x, double leg_y, double thickness`, section |
-| `angle_z` | `angle_equal` | `double leg, double thickness`, section |
-| `angle_z` | `z_shape` | `double depth, double flange_width, double flange_thickness, double web_thickness`, section |
-| `polygon` | `polygon` | `const double *xy, size_t count`, section |
-| `plastic` | `polygon_plastic` | `const double *xy, size_t count, rm_sections_plastic *out` |
-| `composite` | `composite` | `const rm_sections_part *parts, size_t count`, section |
-| `torsion` | `torsion_circle` | `double diameter, double *out` |
-| `torsion` | `torsion_hollow_circle` | `double diameter, double thickness, double *out` |
-| `torsion` | `torsion_ellipse` | `double width, double height, double *out` |
-| `torsion` | `torsion_equilateral_triangle` | `double side, double *out` |
-| `torsion` | `torsion_rectangle` | `double width, double height, double *out` |
-| `torsion` | `torsion_thin_wall_closed` | `double enclosed_area, const double *segments, size_t count, double *out` |
-| `torsion` | `torsion_thin_wall_open_approx` | `const double *segments, size_t count, double *out` |
-| `transform` | `shift` | `double ixx, double iyy, double ixy, double area, double dx, double dy, rm_sections_moments *out` |
-| `transform` | `rotate` | `double ixx, double iyy, double ixy, double angle, rm_sections_moments *out` |
-| `transform` | `principal` | `double ixx, double iyy, double ixy, struct rm_sections_principal *out` |
-
-`rm_sections_plastic` holds `zpx, zpy, x_pna, y_pna`. `rm_sections_moments` holds `ixx, iyy, ixy`.
-`struct rm_sections_principal` holds `i1, i2, theta`. Write the `struct` keyword for it, because a function
-has the same name. As in the crate, the three `transform` functions do not check their input values.
-
-Four more functions are not calculations:
-
-- `int32_t rm_sections_error_kind(int32_t code)`
-- `const char *rm_sections_error_kind_name(int32_t code)`
-- `const char *rm_sections_status_name(int32_t status)`
-- `const char *rm_sections_version(void)`
-
-The returned strings are static. Do not free them.
-
-Not in the binding: the three Rust functions `ZShape::warping_constant`, `Channel::warping_constant` and `IShape::warping_constant` (the warping constant `Cw`) have no binding function; call them from Rust.
-
-## The section struct
-
-`rm_sections_section` (and `rm_sections_section_f32`) has 24 fields, in this order:
-
-| Fields | Content |
+| Function | What it does |
 |---|---|
-| `area` | Area |
-| `cx`, `cy` | Centroid, in the frame of the input |
-| `ixx`, `iyy`, `ixy` | Second moments and product of inertia about the centroidal axes |
-| `polar` | `ixx + iyy` (not the torsion constant) |
-| `i1`, `i2`, `theta` | Principal second moments (`i2 <= i1`) and the angle of the axis of `i1` |
-| `rx`, `ry`, `r1`, `r2` | Radii of gyration about the x, y and principal axes |
-| `c_left`, `c_right`, `c_bottom`, `c_top` | Distances from the centroid to the edges of the bounding box |
-| `zx_bottom`, `zx_top`, `zy_left`, `zy_right` | Elastic section moduli |
-| `zpx`, `zpy` | Plastic section moduli |
+| [`rm_sections_rectangle`](#rectangle-rm_sections_rectangle) | Makes a solid rectangle. |
+| [`rm_sections_circle`](#circle-rm_sections_circle) | Makes a solid round bar. |
+| [`rm_sections_hollow_circle`](#hollow_circle-rm_sections_hollow_circle) | Makes a round pipe. |
+| [`rm_sections_hollow_rectangle`](#hollow_rectangle-rm_sections_hollow_rectangle) | Makes a rectangular tube with sharp corners. |
+| [`rm_sections_ellipse`](#ellipse-rm_sections_ellipse) | Makes a solid oval. |
+| [`rm_sections_hollow_ellipse`](#hollow_ellipse-rm_sections_hollow_ellipse) | Makes an oval tube. |
+| [`rm_sections_triangle`](#triangle-rm_sections_triangle) | Makes a triangle. |
+| [`rm_sections_trapezoid`](#trapezoid-rm_sections_trapezoid) | Makes a trapezoid with two parallel edges. |
+| [`rm_sections_regular_polygon`](#regular_polygon-rm_sections_regular_polygon) | Makes a shape with equal sides and equal angles, such as a hexagon. |
+| [`rm_sections_circular_sector`](#circular_sector-rm_sections_circular_sector) | Makes a pie slice of a disc. |
+| [`rm_sections_circular_segment`](#circular_segment-rm_sections_circular_segment) | Makes the cap of a disc that a straight cut leaves. |
+| [`rm_sections_semicircle`](#semicircle-rm_sections_semicircle) | Makes a half disc. |
+| [`rm_sections_i_shape`](#i_shape-rm_sections_i_shape) | Makes an I beam whose top and bottom flanges can differ. |
+| [`rm_sections_i_shape_symmetric`](#i_shape_symmetric-rm_sections_i_shape_symmetric) | Makes an I beam with two equal flanges. |
+| [`rm_sections_channel`](#channel-rm_sections_channel) | Makes a C-shaped channel with two flanges on one side of the web. |
+| [`rm_sections_tee`](#tee-rm_sections_tee) | Makes a T shape: one flange on top of a stem. |
+| [`rm_sections_angle`](#angle-rm_sections_angle) | Makes an L-shaped angle with two legs that can differ. |
+| [`rm_sections_angle_equal`](#angle_equal-rm_sections_angle_equal) | Makes an L-shaped angle with two equal legs. |
+| [`rm_sections_z_shape`](#z_shape-rm_sections_z_shape) | Makes a Z shape: two flanges that point to opposite sides of the web. |
+| [`rm_sections_polygon`](#polygon-rm_sections_polygon) | Gives the section numbers of any flat shape that you describe by its corner points. |
+| [`rm_sections_polygon_plastic`](#polygon_plastic-rm_sections_polygon_plastic) | Gives the plastic section moduli and the two lines that split the area into equal halves. |
+| [`rm_sections_composite`](#parts-composite-rm_sections_composite) | Gives the section numbers of all parts together. |
+| [`rm_sections_torsion_circle`](#torsion_circle-rm_sections_torsion_circle) | Tells you how well a solid round bar resists twisting. |
+| [`rm_sections_torsion_hollow_circle`](#torsion_hollow_circle-rm_sections_torsion_hollow_circle) | Tells you how well a round pipe resists twisting. |
+| [`rm_sections_torsion_ellipse`](#torsion_ellipse-rm_sections_torsion_ellipse) | Tells you how well a solid oval bar resists twisting. |
+| [`rm_sections_torsion_equilateral_triangle`](#torsion_equilateral_triangle-rm_sections_torsion_equilateral_triangle) | Tells you how well a bar with an equal-sided triangle section resists twisting. |
+| [`rm_sections_torsion_rectangle`](#torsion_rectangle-rm_sections_torsion_rectangle) | Tells you how well a solid rectangular bar resists twisting. |
+| [`rm_sections_torsion_thin_wall_closed`](#torsion_thin_wall_closed-rm_sections_torsion_thin_wall_closed) | Tells you how well a thin closed tube of any shape resists twisting. |
+| [`rm_sections_torsion_thin_wall_open_approx`](#torsion_thin_wall_open_approx-rm_sections_torsion_thin_wall_open_approx) | Gives a close value for how well a thin open section resists twisting. |
+| [`rm_sections_shift`](#shift-rm_sections_shift) | Moves second moments from the centroid to a parallel axis. |
+| [`rm_sections_rotate`](#rotate-rm_sections_rotate) | Turns the axes by an angle and gives the new second moments. |
+| [`rm_sections_principal`](#principal-rm_sections_principal) | Finds the largest and smallest second moments and the angle of the largest. |
+| [`rm_sections_error_kind`](#error_kind-rm_sections_error_kind) | Gives the kind (1 to 7) that is in an error code. |
+| [`rm_sections_error_kind_name`](#error_kind_name-rm_sections_error_kind_name) | Gives the name of the kind that is in an error code. |
+| [`rm_sections_status_name`](#status_name-rm_sections_status_name) | Gives the name of a status kind. |
+| [`rm_sections_version`](#version-rm_sections_version) | Gives the version of the library as text. |
 
-`zpx` and `zpy` are NaN where the crate has no closed form (`None` in Rust). Test them with `isnan`.
+Some items of the Rust library have no C function. The list is in the Technical notes at the end of the page.
 
-## Shapes and parts
+### `rectangle` (`rm_sections_rectangle`)
 
-`rm_sections_part` (and `rm_sections_part_f32`) is one part of a composite section:
-`uint32_t shape; double params[6]; double dx, dy, angle, weight;`. The part is turned by `angle` about its own
-origin, then moved by `(dx, dy)`. `weight` is finite and not 0; a negative weight is a hole. `params` holds the
-arguments of the shape function in their order. The other slots are not used.
+- **In plain words:** Makes a solid rectangle. Use it for a plank, a bar or a slab.
+
+- **Call:**
+
+  ```c
+  int32_t rm_sections_rectangle(double width, double height, rm_sections_section *out, rm_sections_error_detail *detail);
+  int32_t rm_sections_rectangle_f32(float width, float height, rm_sections_section_f32 *out, rm_sections_error_detail *detail);
+  ```
+
+  The `_f32` form takes `float` values and the `_f32` struct. It is the same in all other ways.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `width` | double | length | the size along x | a length. It must be a finite number greater than 0 |
+  | `height` | double | length | the size along y | a length. It must be a finite number greater than 0 |
+  | `out` | rm_sections_section * | see Result | The result. Not NULL. You own the memory. Written only when the status is 0. | Must not overlap an input array |
+  | `detail` | rm_sections_error_detail * | none | The error record. The caller owns it. The library writes all of it once. | May be NULL |
+
+- **Result:** The `int32_t` status: 0 for success, otherwise an error code. On success `*out` is a `rm_sections_section` with the `double` fields `area`, `cx`, `cy`, `ixx`, `iyy`, `ixy`, `polar`, `i1`, `i2`, `theta`, `rx`, `ry`, `r1`, `r2`, `c_left`, `c_right`, `c_bottom`, `c_top`, `zx_bottom`, `zx_top`, `zy_left`, `zy_right`, `zpx`, `zpy`. `area` is in length^2. `cx` and `cy` are lengths. `ixx`, `iyy`, `ixy`, `polar`, `i1` and `i2` are in length^4. `theta` is in radians. `rx`, `ry`, `r1`, `r2`, `c_left`, `c_right`, `c_bottom` and `c_top` are lengths. `zx_bottom`, `zx_top`, `zy_left`, `zy_right`, `zpx` and `zpy` are in length^3. `zpx` and `zpy` are NaN where the library has no closed form; test them with `isnan`.
+
+- **Errors:** An input is not a finite number greater than 0 (`RM_SECTIONS_INVALID_INPUT`; the checks run in the order of the inputs: width, height). A NULL pointer gives `RM_SECTIONS_NULL_POINTER`. A fault inside the library gives `RM_SECTIONS_PANIC`. The function returns `kind + 256 * (position + 1)`, so decode it with `rm_sections_error_kind`. Correct the input that `detail->field` names. `*out` does not change.
+
+- **Example:**
+
+  ```c
+  rm_sections_section s;
+  int32_t status = rm_sections_rectangle(100.0, 200.0, &s, NULL);
+  printf("status=%d area=%.10g ixx=%.10g zx_top=%.10g\n", (int)status, s.area, s.ixx, s.zx_top);
+  ```
+
+  ```text
+  status=0 area=20000 ixx=66666666.67 zx_top=666666.6667
+  ```
+
+- **Method:** It checks the inputs and stores them.
+
+### `circle` (`rm_sections_circle`)
+
+- **In plain words:** Makes a solid round bar. Use it for a rod or a shaft.
+
+- **Call:**
+
+  ```c
+  int32_t rm_sections_circle(double diameter, rm_sections_section *out, rm_sections_error_detail *detail);
+  int32_t rm_sections_circle_f32(float diameter, rm_sections_section_f32 *out, rm_sections_error_detail *detail);
+  ```
+
+  The `_f32` form takes `float` values and the `_f32` struct. It is the same in all other ways.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `diameter` | double | length | the width of the circle | a length. It must be a finite number greater than 0 |
+  | `out` | rm_sections_section * | see Result | The result. Not NULL. You own the memory. Written only when the status is 0. | Must not overlap an input array |
+  | `detail` | rm_sections_error_detail * | none | The error record. The caller owns it. The library writes all of it once. | May be NULL |
+
+- **Result:** The `int32_t` status: 0 for success, otherwise an error code. On success `*out` is a `rm_sections_section` with the `double` fields `area`, `cx`, `cy`, `ixx`, `iyy`, `ixy`, `polar`, `i1`, `i2`, `theta`, `rx`, `ry`, `r1`, `r2`, `c_left`, `c_right`, `c_bottom`, `c_top`, `zx_bottom`, `zx_top`, `zy_left`, `zy_right`, `zpx`, `zpy`. `area` is in length^2. `cx` and `cy` are lengths. `ixx`, `iyy`, `ixy`, `polar`, `i1` and `i2` are in length^4. `theta` is in radians. `rx`, `ry`, `r1`, `r2`, `c_left`, `c_right`, `c_bottom` and `c_top` are lengths. `zx_bottom`, `zx_top`, `zy_left`, `zy_right`, `zpx` and `zpy` are in length^3. `zpx` and `zpy` are NaN where the library has no closed form; test them with `isnan`.
+
+- **Errors:** An input is not a finite number greater than 0 (`RM_SECTIONS_INVALID_INPUT`; the checks run in the order of the inputs: diameter). A NULL pointer gives `RM_SECTIONS_NULL_POINTER`. A fault inside the library gives `RM_SECTIONS_PANIC`. The function returns `kind + 256 * (position + 1)`, so decode it with `rm_sections_error_kind`. Correct the input that `detail->field` names. `*out` does not change.
+
+- **Example:**
+
+  ```c
+  rm_sections_section s;
+  int32_t status = rm_sections_circle(100.0, &s, NULL);
+  printf("status=%d area=%.10g ixx=%.10g zx_top=%.10g\n", (int)status, s.area, s.ixx, s.zx_top);
+  ```
+
+  ```text
+  status=0 area=7853.981634 ixx=4908738.521 zx_top=98174.77042
+  ```
+
+- **Method:** It checks the input and stores it.
+
+### `hollow_circle` (`rm_sections_hollow_circle`)
+
+- **In plain words:** Makes a round pipe. Use it when you know the outer diameter and the wall.
+
+- **Call:**
+
+  ```c
+  int32_t rm_sections_hollow_circle(double diameter, double thickness, rm_sections_section *out, rm_sections_error_detail *detail);
+  int32_t rm_sections_hollow_circle_f32(float diameter, float thickness, rm_sections_section_f32 *out, rm_sections_error_detail *detail);
+  ```
+
+  The `_f32` form takes `float` values and the `_f32` struct. It is the same in all other ways.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `diameter` | double | length | the outer width | a length. It must be a finite number greater than 0 |
+  | `thickness` | double | length | the wall | a length. It must be a finite number greater than 0 |
+  | `out` | rm_sections_section * | see Result | The result. Not NULL. You own the memory. Written only when the status is 0. | Must not overlap an input array |
+  | `detail` | rm_sections_error_detail * | none | The error record. The caller owns it. The library writes all of it once. | May be NULL |
+
+- **Result:** The `int32_t` status: 0 for success, otherwise an error code. On success `*out` is a `rm_sections_section` with the `double` fields `area`, `cx`, `cy`, `ixx`, `iyy`, `ixy`, `polar`, `i1`, `i2`, `theta`, `rx`, `ry`, `r1`, `r2`, `c_left`, `c_right`, `c_bottom`, `c_top`, `zx_bottom`, `zx_top`, `zy_left`, `zy_right`, `zpx`, `zpy`. `area` is in length^2. `cx` and `cy` are lengths. `ixx`, `iyy`, `ixy`, `polar`, `i1` and `i2` are in length^4. `theta` is in radians. `rx`, `ry`, `r1`, `r2`, `c_left`, `c_right`, `c_bottom` and `c_top` are lengths. `zx_bottom`, `zx_top`, `zy_left`, `zy_right`, `zpx` and `zpy` are in length^3. `zpx` and `zpy` are NaN where the library has no closed form; test them with `isnan`.
+
+- **Errors:** An input is not a finite number greater than 0 (`RM_SECTIONS_INVALID_INPUT`; the checks run in the order of the inputs: diameter, thickness). Also fails when `thickness` is not less than half of `diameter`. A NULL pointer gives `RM_SECTIONS_NULL_POINTER`. A fault inside the library gives `RM_SECTIONS_PANIC`. The function returns `kind + 256 * (position + 1)`, so decode it with `rm_sections_error_kind`. Correct the input that `detail->field` names. `*out` does not change.
+
+- **Example:**
+
+  ```c
+  rm_sections_section s;
+  int32_t status = rm_sections_hollow_circle(100.0, 5.0, &s, NULL);
+  printf("status=%d area=%.10g ixx=%.10g zx_top=%.10g\n", (int)status, s.area, s.ixx, s.zx_top);
+  ```
+
+  ```text
+  status=0 area=1492.25651 ixx=1688115.177 zx_top=33762.30355
+  ```
+
+- **Method:** It checks the inputs and stores them.
+
+### `hollow_rectangle` (`rm_sections_hollow_rectangle`)
+
+- **In plain words:** Makes a rectangular tube with sharp corners. Use it for a box beam.
+
+- **Call:**
+
+  ```c
+  int32_t rm_sections_hollow_rectangle(double width, double height, double thickness, rm_sections_section *out, rm_sections_error_detail *detail);
+  int32_t rm_sections_hollow_rectangle_f32(float width, float height, float thickness, rm_sections_section_f32 *out, rm_sections_error_detail *detail);
+  ```
+
+  The `_f32` form takes `float` values and the `_f32` struct. It is the same in all other ways.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `width` | double | length | the outer size along x | a length. It must be a finite number greater than 0 |
+  | `height` | double | length | the outer size along y | a length. It must be a finite number greater than 0 |
+  | `thickness` | double | length | the wall | a length. It must be a finite number greater than 0 |
+  | `out` | rm_sections_section * | see Result | The result. Not NULL. You own the memory. Written only when the status is 0. | Must not overlap an input array |
+  | `detail` | rm_sections_error_detail * | none | The error record. The caller owns it. The library writes all of it once. | May be NULL |
+
+- **Result:** The `int32_t` status: 0 for success, otherwise an error code. On success `*out` is a `rm_sections_section` with the `double` fields `area`, `cx`, `cy`, `ixx`, `iyy`, `ixy`, `polar`, `i1`, `i2`, `theta`, `rx`, `ry`, `r1`, `r2`, `c_left`, `c_right`, `c_bottom`, `c_top`, `zx_bottom`, `zx_top`, `zy_left`, `zy_right`, `zpx`, `zpy`. `area` is in length^2. `cx` and `cy` are lengths. `ixx`, `iyy`, `ixy`, `polar`, `i1` and `i2` are in length^4. `theta` is in radians. `rx`, `ry`, `r1`, `r2`, `c_left`, `c_right`, `c_bottom` and `c_top` are lengths. `zx_bottom`, `zx_top`, `zy_left`, `zy_right`, `zpx` and `zpy` are in length^3. `zpx` and `zpy` are NaN where the library has no closed form; test them with `isnan`.
+
+- **Errors:** An input is not a finite number greater than 0 (`RM_SECTIONS_INVALID_INPUT`; the checks run in the order of the inputs: width, height, thickness). Also fails when the wall is not less than half of the width or half of the height. A NULL pointer gives `RM_SECTIONS_NULL_POINTER`. A fault inside the library gives `RM_SECTIONS_PANIC`. The function returns `kind + 256 * (position + 1)`, so decode it with `rm_sections_error_kind`. Correct the input that `detail->field` names. `*out` does not change.
+
+- **Example:**
+
+  ```c
+  rm_sections_section s;
+  int32_t status = rm_sections_hollow_rectangle(100.0, 200.0, 10.0, &s, NULL);
+  printf("status=%d area=%.10g ixx=%.10g zx_top=%.10g\n", (int)status, s.area, s.ixx, s.zx_top);
+  ```
+
+  ```text
+  status=0 area=5600 ixx=27786666.67 zx_top=277866.6667
+  ```
+
+- **Method:** It checks the inputs and stores them.
+
+### `ellipse` (`rm_sections_ellipse`)
+
+- **In plain words:** Makes a solid oval. Use it for an oval bar.
+
+- **Call:**
+
+  ```c
+  int32_t rm_sections_ellipse(double width, double height, rm_sections_section *out, rm_sections_error_detail *detail);
+  int32_t rm_sections_ellipse_f32(float width, float height, rm_sections_section_f32 *out, rm_sections_error_detail *detail);
+  ```
+
+  The `_f32` form takes `float` values and the `_f32` struct. It is the same in all other ways.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `width` | double | length | the full size along x | a length. It must be a finite number greater than 0 |
+  | `height` | double | length | the full size along y | a length. It must be a finite number greater than 0 |
+  | `out` | rm_sections_section * | see Result | The result. Not NULL. You own the memory. Written only when the status is 0. | Must not overlap an input array |
+  | `detail` | rm_sections_error_detail * | none | The error record. The caller owns it. The library writes all of it once. | May be NULL |
+
+- **Result:** The `int32_t` status: 0 for success, otherwise an error code. On success `*out` is a `rm_sections_section` with the `double` fields `area`, `cx`, `cy`, `ixx`, `iyy`, `ixy`, `polar`, `i1`, `i2`, `theta`, `rx`, `ry`, `r1`, `r2`, `c_left`, `c_right`, `c_bottom`, `c_top`, `zx_bottom`, `zx_top`, `zy_left`, `zy_right`, `zpx`, `zpy`. `area` is in length^2. `cx` and `cy` are lengths. `ixx`, `iyy`, `ixy`, `polar`, `i1` and `i2` are in length^4. `theta` is in radians. `rx`, `ry`, `r1`, `r2`, `c_left`, `c_right`, `c_bottom` and `c_top` are lengths. `zx_bottom`, `zx_top`, `zy_left`, `zy_right`, `zpx` and `zpy` are in length^3. `zpx` and `zpy` are NaN where the library has no closed form; test them with `isnan`.
+
+- **Errors:** An input is not a finite number greater than 0 (`RM_SECTIONS_INVALID_INPUT`; the checks run in the order of the inputs: width, height). A NULL pointer gives `RM_SECTIONS_NULL_POINTER`. A fault inside the library gives `RM_SECTIONS_PANIC`. The function returns `kind + 256 * (position + 1)`, so decode it with `rm_sections_error_kind`. Correct the input that `detail->field` names. `*out` does not change.
+
+- **Example:**
+
+  ```c
+  rm_sections_section s;
+  int32_t status = rm_sections_ellipse(100.0, 60.0, &s, NULL);
+  printf("status=%d area=%.10g ixx=%.10g zx_top=%.10g\n", (int)status, s.area, s.ixx, s.zx_top);
+  ```
+
+  ```text
+  status=0 area=4712.38898 ixx=1060287.521 zx_top=35342.91735
+  ```
+
+- **Method:** It checks the inputs and stores them.
+
+### `hollow_ellipse` (`rm_sections_hollow_ellipse`)
+
+- **In plain words:** Makes an oval tube. Use it when you know the outer and the inner oval sizes.
+
+- **Call:**
+
+  ```c
+  int32_t rm_sections_hollow_ellipse(double width, double height, double inner_width, double inner_height, rm_sections_section *out, rm_sections_error_detail *detail);
+  int32_t rm_sections_hollow_ellipse_f32(float width, float height, float inner_width, float inner_height, rm_sections_section_f32 *out, rm_sections_error_detail *detail);
+  ```
+
+  The `_f32` form takes `float` values and the `_f32` struct. It is the same in all other ways.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `width` | double | length | the outer size along x | a length. It must be a finite number greater than 0 |
+  | `height` | double | length | the outer size along y | a length. It must be a finite number greater than 0 |
+  | `inner_width` | double | length | the inner size along x | less than `width`; a length. It must be a finite number greater than 0 |
+  | `inner_height` | double | length | the inner size along y | less than `height`; a length. It must be a finite number greater than 0 |
+  | `out` | rm_sections_section * | see Result | The result. Not NULL. You own the memory. Written only when the status is 0. | Must not overlap an input array |
+  | `detail` | rm_sections_error_detail * | none | The error record. The caller owns it. The library writes all of it once. | May be NULL |
+
+- **Result:** The `int32_t` status: 0 for success, otherwise an error code. On success `*out` is a `rm_sections_section` with the `double` fields `area`, `cx`, `cy`, `ixx`, `iyy`, `ixy`, `polar`, `i1`, `i2`, `theta`, `rx`, `ry`, `r1`, `r2`, `c_left`, `c_right`, `c_bottom`, `c_top`, `zx_bottom`, `zx_top`, `zy_left`, `zy_right`, `zpx`, `zpy`. `area` is in length^2. `cx` and `cy` are lengths. `ixx`, `iyy`, `ixy`, `polar`, `i1` and `i2` are in length^4. `theta` is in radians. `rx`, `ry`, `r1`, `r2`, `c_left`, `c_right`, `c_bottom` and `c_top` are lengths. `zx_bottom`, `zx_top`, `zy_left`, `zy_right`, `zpx` and `zpy` are in length^3. `zpx` and `zpy` are NaN where the library has no closed form; test them with `isnan`.
+
+- **Errors:** An input is not a finite number greater than 0 (`RM_SECTIONS_INVALID_INPUT`; the checks run in the order of the inputs: width, height, inner_width, inner_height). Also fails when an inner size is not less than its outer size. A NULL pointer gives `RM_SECTIONS_NULL_POINTER`. A fault inside the library gives `RM_SECTIONS_PANIC`. The function returns `kind + 256 * (position + 1)`, so decode it with `rm_sections_error_kind`. Correct the input that `detail->field` names. `*out` does not change.
+
+- **Example:**
+
+  ```c
+  rm_sections_section s;
+  int32_t status = rm_sections_hollow_ellipse(100.0, 60.0, 80.0, 40.0, &s, NULL);
+  printf("status=%d area=%.10g ixx=%.10g zx_top=%.10g\n", (int)status, s.area, s.ixx, s.zx_top);
+  ```
+
+  ```text
+  status=0 area=2199.114858 ixx=808960.1083 zx_top=26965.33694
+  ```
+
+- **Method:** It checks the inputs and stores them.
+
+### `triangle` (`rm_sections_triangle`)
+
+- **In plain words:** Makes a triangle. Use it for a gusset or a wedge.
+
+- **Call:**
+
+  ```c
+  int32_t rm_sections_triangle(double base, double height, double apex_offset, rm_sections_section *out, rm_sections_error_detail *detail);
+  int32_t rm_sections_triangle_f32(float base, float height, float apex_offset, rm_sections_section_f32 *out, rm_sections_error_detail *detail);
+  ```
+
+  The `_f32` form takes `float` values and the `_f32` struct. It is the same in all other ways.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `base` | double | length | the bottom edge | a length. It must be a finite number greater than 0 |
+  | `height` | double | length | the height | a length. It must be a finite number greater than 0 |
+  | `apex_offset` | double | none | the sideways position of the top point | any finite number |
+  | `out` | rm_sections_section * | see Result | The result. Not NULL. You own the memory. Written only when the status is 0. | Must not overlap an input array |
+  | `detail` | rm_sections_error_detail * | none | The error record. The caller owns it. The library writes all of it once. | May be NULL |
+
+- **Result:** The `int32_t` status: 0 for success, otherwise an error code. On success `*out` is a `rm_sections_section` with the `double` fields `area`, `cx`, `cy`, `ixx`, `iyy`, `ixy`, `polar`, `i1`, `i2`, `theta`, `rx`, `ry`, `r1`, `r2`, `c_left`, `c_right`, `c_bottom`, `c_top`, `zx_bottom`, `zx_top`, `zy_left`, `zy_right`, `zpx`, `zpy`. `area` is in length^2. `cx` and `cy` are lengths. `ixx`, `iyy`, `ixy`, `polar`, `i1` and `i2` are in length^4. `theta` is in radians. `rx`, `ry`, `r1`, `r2`, `c_left`, `c_right`, `c_bottom` and `c_top` are lengths. `zx_bottom`, `zx_top`, `zy_left`, `zy_right`, `zpx` and `zpy` are in length^3. `zpx` and `zpy` are NaN where the library has no closed form; test them with `isnan`.
+
+- **Errors:** An input is not a finite number greater than 0 (`RM_SECTIONS_INVALID_INPUT`; the checks run in the order of the inputs: base, height). Also fails when `apex_offset` is NaN or infinite. A NULL pointer gives `RM_SECTIONS_NULL_POINTER`. A fault inside the library gives `RM_SECTIONS_PANIC`. The function returns `kind + 256 * (position + 1)`, so decode it with `rm_sections_error_kind`. Correct the input that `detail->field` names. `*out` does not change.
+
+- **Example:**
+
+  ```c
+  rm_sections_section s;
+  int32_t status = rm_sections_triangle(60.0, 80.0, 10.0, &s, NULL);
+  printf("status=%d area=%.10g ixx=%.10g zx_top=%.10g\n", (int)status, s.area, s.ixx, s.zx_top);
+  ```
+
+  ```text
+  status=0 area=2400 ixx=853333.3333 zx_top=16000
+  ```
+
+- **Method:** It checks the inputs and stores them.
+
+### `trapezoid` (`rm_sections_trapezoid`)
+
+- **In plain words:** Makes a trapezoid with two parallel edges. Use it for a sloped bank or a tapered bar.
+
+- **Call:**
+
+  ```c
+  int32_t rm_sections_trapezoid(double bottom_width, double top_width, double height, rm_sections_section *out, rm_sections_error_detail *detail);
+  int32_t rm_sections_trapezoid_f32(float bottom_width, float top_width, float height, rm_sections_section_f32 *out, rm_sections_error_detail *detail);
+  ```
+
+  The `_f32` form takes `float` values and the `_f32` struct. It is the same in all other ways.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `bottom_width` | double | length | the bottom edge | a length. It must be a finite number greater than 0 |
+  | `top_width` | double | length | the top edge | a length. It must be a finite number greater than 0 |
+  | `height` | double | length | the height | a length. It must be a finite number greater than 0 |
+  | `out` | rm_sections_section * | see Result | The result. Not NULL. You own the memory. Written only when the status is 0. | Must not overlap an input array |
+  | `detail` | rm_sections_error_detail * | none | The error record. The caller owns it. The library writes all of it once. | May be NULL |
+
+- **Result:** The `int32_t` status: 0 for success, otherwise an error code. On success `*out` is a `rm_sections_section` with the `double` fields `area`, `cx`, `cy`, `ixx`, `iyy`, `ixy`, `polar`, `i1`, `i2`, `theta`, `rx`, `ry`, `r1`, `r2`, `c_left`, `c_right`, `c_bottom`, `c_top`, `zx_bottom`, `zx_top`, `zy_left`, `zy_right`, `zpx`, `zpy`. `area` is in length^2. `cx` and `cy` are lengths. `ixx`, `iyy`, `ixy`, `polar`, `i1` and `i2` are in length^4. `theta` is in radians. `rx`, `ry`, `r1`, `r2`, `c_left`, `c_right`, `c_bottom` and `c_top` are lengths. `zx_bottom`, `zx_top`, `zy_left`, `zy_right`, `zpx` and `zpy` are in length^3. `zpx` and `zpy` are NaN where the library has no closed form; test them with `isnan`.
+
+- **Errors:** An input is not a finite number greater than 0 (`RM_SECTIONS_INVALID_INPUT`; the checks run in the order of the inputs: bottom_width, top_width, height). A NULL pointer gives `RM_SECTIONS_NULL_POINTER`. A fault inside the library gives `RM_SECTIONS_PANIC`. The function returns `kind + 256 * (position + 1)`, so decode it with `rm_sections_error_kind`. Correct the input that `detail->field` names. `*out` does not change.
+
+- **Example:**
+
+  ```c
+  rm_sections_section s;
+  int32_t status = rm_sections_trapezoid(100.0, 60.0, 50.0, &s, NULL);
+  printf("status=%d area=%.10g ixx=%.10g zx_top=%.10g\n", (int)status, s.area, s.ixx, s.zx_top);
+  ```
+
+  ```text
+  status=0 area=4000 ixx=815972.2222 zx_top=30128.20513
+  ```
+
+- **Method:** It checks the inputs and stores them.
+
+### `regular_polygon` (`rm_sections_regular_polygon`)
+
+- **In plain words:** Makes a shape with equal sides and equal angles, such as a hexagon. Use it for a hex bar or a nut.
+
+- **Call:**
+
+  ```c
+  int32_t rm_sections_regular_polygon(uint32_t sides, double circumradius, rm_sections_section *out, rm_sections_error_detail *detail);
+  int32_t rm_sections_regular_polygon_f32(uint32_t sides, float circumradius, rm_sections_section_f32 *out, rm_sections_error_detail *detail);
+  ```
+
+  The `_f32` form takes `float` values and the `_f32` struct. It is the same in all other ways.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `sides` | uint32_t | none | the number of sides, a whole number of 3 or more | none stated |
+  | `circumradius` | double | length | the distance from the middle to a corner | a length. It must be a finite number greater than 0 |
+  | `out` | rm_sections_section * | see Result | The result. Not NULL. You own the memory. Written only when the status is 0. | Must not overlap an input array |
+  | `detail` | rm_sections_error_detail * | none | The error record. The caller owns it. The library writes all of it once. | May be NULL |
+
+- **Result:** The `int32_t` status: 0 for success, otherwise an error code. On success `*out` is a `rm_sections_section` with the `double` fields `area`, `cx`, `cy`, `ixx`, `iyy`, `ixy`, `polar`, `i1`, `i2`, `theta`, `rx`, `ry`, `r1`, `r2`, `c_left`, `c_right`, `c_bottom`, `c_top`, `zx_bottom`, `zx_top`, `zy_left`, `zy_right`, `zpx`, `zpy`. `area` is in length^2. `cx` and `cy` are lengths. `ixx`, `iyy`, `ixy`, `polar`, `i1` and `i2` are in length^4. `theta` is in radians. `rx`, `ry`, `r1`, `r2`, `c_left`, `c_right`, `c_bottom` and `c_top` are lengths. `zx_bottom`, `zx_top`, `zy_left`, `zy_right`, `zpx` and `zpy` are in length^3. `zpx` and `zpy` are NaN where the library has no closed form; test them with `isnan`.
+
+- **Errors:** An input is not a finite number greater than 0 (`RM_SECTIONS_INVALID_INPUT`; the checks run in the order of the inputs: sides, circumradius). Also fails when `sides` is less than 3. A NULL pointer gives `RM_SECTIONS_NULL_POINTER`. A fault inside the library gives `RM_SECTIONS_PANIC`. The function returns `kind + 256 * (position + 1)`, so decode it with `rm_sections_error_kind`. Correct the input that `detail->field` names. `*out` does not change.
+
+- **Example:**
+
+  ```c
+  rm_sections_section s;
+  int32_t status = rm_sections_regular_polygon(6, 50.0, &s, NULL);
+  printf("status=%d area=%.10g ixx=%.10g zx_top=%.10g\n", (int)status, s.area, s.ixx, s.zx_top);
+  ```
+
+  ```text
+  status=0 area=6495.190528 ixx=3382911.734 zx_top=78125
+  ```
+
+- **Method:** It checks the inputs and stores them. For a large side count it uses closed forms.
+
+### `circular_sector` (`rm_sections_circular_sector`)
+
+- **In plain words:** Makes a pie slice of a disc. Use it for a wedge of a round part.
+
+- **Call:**
+
+  ```c
+  int32_t rm_sections_circular_sector(double radius, double half_angle, rm_sections_section *out, rm_sections_error_detail *detail);
+  int32_t rm_sections_circular_sector_f32(float radius, float half_angle, rm_sections_section_f32 *out, rm_sections_error_detail *detail);
+  ```
+
+  The `_f32` form takes `float` values and the `_f32` struct. It is the same in all other ways.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `radius` | double | length | the radius | a length. It must be a finite number greater than 0 |
+  | `half_angle` | double | radians | half of the opening angle, in radians | greater than 0 and not more than pi |
+  | `out` | rm_sections_section * | see Result | The result. Not NULL. You own the memory. Written only when the status is 0. | Must not overlap an input array |
+  | `detail` | rm_sections_error_detail * | none | The error record. The caller owns it. The library writes all of it once. | May be NULL |
+
+- **Result:** The `int32_t` status: 0 for success, otherwise an error code. On success `*out` is a `rm_sections_section` with the `double` fields `area`, `cx`, `cy`, `ixx`, `iyy`, `ixy`, `polar`, `i1`, `i2`, `theta`, `rx`, `ry`, `r1`, `r2`, `c_left`, `c_right`, `c_bottom`, `c_top`, `zx_bottom`, `zx_top`, `zy_left`, `zy_right`, `zpx`, `zpy`. `area` is in length^2. `cx` and `cy` are lengths. `ixx`, `iyy`, `ixy`, `polar`, `i1` and `i2` are in length^4. `theta` is in radians. `rx`, `ry`, `r1`, `r2`, `c_left`, `c_right`, `c_bottom` and `c_top` are lengths. `zx_bottom`, `zx_top`, `zy_left`, `zy_right`, `zpx` and `zpy` are in length^3. `zpx` and `zpy` are NaN where the library has no closed form; test them with `isnan`.
+
+- **Errors:** An input is not a finite number greater than 0 (`RM_SECTIONS_INVALID_INPUT`; the checks run in the order of the inputs: radius, half_angle). Also fails when `half_angle` is not greater than 0 or is greater than pi. A NULL pointer gives `RM_SECTIONS_NULL_POINTER`. A fault inside the library gives `RM_SECTIONS_PANIC`. The function returns `kind + 256 * (position + 1)`, so decode it with `rm_sections_error_kind`. Correct the input that `detail->field` names. `*out` does not change.
+
+- **Example:**
+
+  ```c
+  rm_sections_section s;
+  int32_t status = rm_sections_circular_sector(50.0, 0.5, &s, NULL);
+  printf("status=%d area=%.10g ixx=%.10g zx_top=%.10g\n", (int)status, s.area, s.ixx, s.zx_top);
+  ```
+
+  ```text
+  status=0 area=1250 ixx=161711.1676 zx_top=8964.879767
+  ```
+
+- **Method:** It checks the inputs and stores them.
+
+### `circular_segment` (`rm_sections_circular_segment`)
+
+- **In plain words:** Makes the cap of a disc that a straight cut leaves. Use it for the filled part of a part-full pipe.
+
+- **Call:**
+
+  ```c
+  int32_t rm_sections_circular_segment(double radius, double half_angle, rm_sections_section *out, rm_sections_error_detail *detail);
+  int32_t rm_sections_circular_segment_f32(float radius, float half_angle, rm_sections_section_f32 *out, rm_sections_error_detail *detail);
+  ```
+
+  The `_f32` form takes `float` values and the `_f32` struct. It is the same in all other ways.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `radius` | double | length | the radius | a length. It must be a finite number greater than 0 |
+  | `half_angle` | double | radians | half of the angle that the cut spans, in radians | greater than 0 and not more than pi |
+  | `out` | rm_sections_section * | see Result | The result. Not NULL. You own the memory. Written only when the status is 0. | Must not overlap an input array |
+  | `detail` | rm_sections_error_detail * | none | The error record. The caller owns it. The library writes all of it once. | May be NULL |
+
+- **Result:** The `int32_t` status: 0 for success, otherwise an error code. On success `*out` is a `rm_sections_section` with the `double` fields `area`, `cx`, `cy`, `ixx`, `iyy`, `ixy`, `polar`, `i1`, `i2`, `theta`, `rx`, `ry`, `r1`, `r2`, `c_left`, `c_right`, `c_bottom`, `c_top`, `zx_bottom`, `zx_top`, `zy_left`, `zy_right`, `zpx`, `zpy`. `area` is in length^2. `cx` and `cy` are lengths. `ixx`, `iyy`, `ixy`, `polar`, `i1` and `i2` are in length^4. `theta` is in radians. `rx`, `ry`, `r1`, `r2`, `c_left`, `c_right`, `c_bottom` and `c_top` are lengths. `zx_bottom`, `zx_top`, `zy_left`, `zy_right`, `zpx` and `zpy` are in length^3. `zpx` and `zpy` are NaN where the library has no closed form; test them with `isnan`.
+
+- **Errors:** An input is not a finite number greater than 0 (`RM_SECTIONS_INVALID_INPUT`; the checks run in the order of the inputs: radius, half_angle). Also fails when `half_angle` is not greater than 0 or is greater than pi. A NULL pointer gives `RM_SECTIONS_NULL_POINTER`. A fault inside the library gives `RM_SECTIONS_PANIC`. The function returns `kind + 256 * (position + 1)`, so decode it with `rm_sections_error_kind`. Correct the input that `detail->field` names. `*out` does not change.
+
+- **Example:**
+
+  ```c
+  rm_sections_section s;
+  int32_t status = rm_sections_circular_segment(50.0, 0.5, &s, NULL);
+  printf("status=%d area=%.10g ixx=%.10g zx_top=%.10g\n", (int)status, s.area, s.ixx, s.zx_top);
+  ```
+
+  ```text
+  status=0 area=198.161269 ixx=510.4672442 zx_top=139.5022004
+  ```
+
+- **Method:** It checks the inputs and stores them. The section step uses strip quadrature.
+
+### `semicircle` (`rm_sections_semicircle`)
+
+- **In plain words:** Makes a half disc. Use it for half of a round bar.
+
+- **Call:**
+
+  ```c
+  int32_t rm_sections_semicircle(double diameter, rm_sections_section *out, rm_sections_error_detail *detail);
+  int32_t rm_sections_semicircle_f32(float diameter, rm_sections_section_f32 *out, rm_sections_error_detail *detail);
+  ```
+
+  The `_f32` form takes `float` values and the `_f32` struct. It is the same in all other ways.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `diameter` | double | length | the width of the full circle | a length. It must be a finite number greater than 0 |
+  | `out` | rm_sections_section * | see Result | The result. Not NULL. You own the memory. Written only when the status is 0. | Must not overlap an input array |
+  | `detail` | rm_sections_error_detail * | none | The error record. The caller owns it. The library writes all of it once. | May be NULL |
+
+- **Result:** The `int32_t` status: 0 for success, otherwise an error code. On success `*out` is a `rm_sections_section` with the `double` fields `area`, `cx`, `cy`, `ixx`, `iyy`, `ixy`, `polar`, `i1`, `i2`, `theta`, `rx`, `ry`, `r1`, `r2`, `c_left`, `c_right`, `c_bottom`, `c_top`, `zx_bottom`, `zx_top`, `zy_left`, `zy_right`, `zpx`, `zpy`. `area` is in length^2. `cx` and `cy` are lengths. `ixx`, `iyy`, `ixy`, `polar`, `i1` and `i2` are in length^4. `theta` is in radians. `rx`, `ry`, `r1`, `r2`, `c_left`, `c_right`, `c_bottom` and `c_top` are lengths. `zx_bottom`, `zx_top`, `zy_left`, `zy_right`, `zpx` and `zpy` are in length^3. `zpx` and `zpy` are NaN where the library has no closed form; test them with `isnan`.
+
+- **Errors:** An input is not a finite number greater than 0 (`RM_SECTIONS_INVALID_INPUT`; the checks run in the order of the inputs: diameter). A NULL pointer gives `RM_SECTIONS_NULL_POINTER`. A fault inside the library gives `RM_SECTIONS_PANIC`. The function returns `kind + 256 * (position + 1)`, so decode it with `rm_sections_error_kind`. Correct the input that `detail->field` names. `*out` does not change.
+
+- **Example:**
+
+  ```c
+  rm_sections_section s;
+  int32_t status = rm_sections_semicircle(100.0, &s, NULL);
+  printf("status=%d area=%.10g ixx=%.10g zx_top=%.10g\n", (int)status, s.area, s.ixx, s.zx_top);
+  ```
+
+  ```text
+  status=0 area=3926.990817 ixx=685981.004 zx_top=23835.88304
+  ```
+
+- **Method:** It checks the input and stores it.
+
+### `i_shape` (`rm_sections_i_shape`)
+
+- **In plain words:** Makes an I beam whose top and bottom flanges can differ. Use it for a built-up girder.
+
+- **Call:**
+
+  ```c
+  int32_t rm_sections_i_shape(double depth, double top_width, double top_thickness, double bottom_width, double bottom_thickness, double web_thickness, rm_sections_section *out, rm_sections_error_detail *detail);
+  int32_t rm_sections_i_shape_f32(float depth, float top_width, float top_thickness, float bottom_width, float bottom_thickness, float web_thickness, rm_sections_section_f32 *out, rm_sections_error_detail *detail);
+  ```
+
+  The `_f32` form takes `float` values and the `_f32` struct. It is the same in all other ways.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `depth` | double | length | the total height | a length. It must be a finite number greater than 0 |
+  | `top_width` | double | length | the top flange width | a length. It must be a finite number greater than 0 |
+  | `top_thickness` | double | length | the top flange thickness | a length. It must be a finite number greater than 0 |
+  | `bottom_width` | double | length | the bottom flange width | a length. It must be a finite number greater than 0 |
+  | `bottom_thickness` | double | length | the bottom flange thickness | a length. It must be a finite number greater than 0 |
+  | `web_thickness` | double | length | the web thickness | a length. It must be a finite number greater than 0 |
+  | `out` | rm_sections_section * | see Result | The result. Not NULL. You own the memory. Written only when the status is 0. | Must not overlap an input array |
+  | `detail` | rm_sections_error_detail * | none | The error record. The caller owns it. The library writes all of it once. | May be NULL |
+
+- **Result:** The `int32_t` status: 0 for success, otherwise an error code. On success `*out` is a `rm_sections_section` with the `double` fields `area`, `cx`, `cy`, `ixx`, `iyy`, `ixy`, `polar`, `i1`, `i2`, `theta`, `rx`, `ry`, `r1`, `r2`, `c_left`, `c_right`, `c_bottom`, `c_top`, `zx_bottom`, `zx_top`, `zy_left`, `zy_right`, `zpx`, `zpy`. `area` is in length^2. `cx` and `cy` are lengths. `ixx`, `iyy`, `ixy`, `polar`, `i1` and `i2` are in length^4. `theta` is in radians. `rx`, `ry`, `r1`, `r2`, `c_left`, `c_right`, `c_bottom` and `c_top` are lengths. `zx_bottom`, `zx_top`, `zy_left`, `zy_right`, `zpx` and `zpy` are in length^3. `zpx` and `zpy` are NaN where the library has no closed form; test them with `isnan`.
+
+- **Errors:** An input is not a finite number greater than 0 (`RM_SECTIONS_INVALID_INPUT`; the checks run in the order of the inputs: depth, top_width, top_thickness, bottom_width, bottom_thickness, web_thickness). Also fails when the flanges together are not less than `depth`, or when `web_thickness` is not less than a flange width. A NULL pointer gives `RM_SECTIONS_NULL_POINTER`. A fault inside the library gives `RM_SECTIONS_PANIC`. The function returns `kind + 256 * (position + 1)`, so decode it with `rm_sections_error_kind`. Correct the input that `detail->field` names. `*out` does not change.
+
+- **Example:**
+
+  ```c
+  rm_sections_section s;
+  int32_t status = rm_sections_i_shape(300.0, 150.0, 15.0, 100.0, 10.0, 8.0, &s, NULL);
+  printf("status=%d area=%.10g ixx=%.10g zx_top=%.10g\n", (int)status, s.area, s.ixx, s.zx_top);
+  ```
+
+  ```text
+  status=0 area=5450 ixx=75332363.34 zx_top=634194.061
+  ```
+
+- **Method:** It checks the inputs and stores them.
+
+### `i_shape_symmetric` (`rm_sections_i_shape_symmetric`)
+
+- **In plain words:** Makes an I beam with two equal flanges. Use it for a rolled I beam with sharp corners.
+
+- **Call:**
+
+  ```c
+  int32_t rm_sections_i_shape_symmetric(double depth, double flange_width, double flange_thickness, double web_thickness, rm_sections_section *out, rm_sections_error_detail *detail);
+  int32_t rm_sections_i_shape_symmetric_f32(float depth, float flange_width, float flange_thickness, float web_thickness, rm_sections_section_f32 *out, rm_sections_error_detail *detail);
+  ```
+
+  The `_f32` form takes `float` values and the `_f32` struct. It is the same in all other ways.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `depth` | double | length | the total height, with both flanges | a length. It must be a finite number greater than 0 |
+  | `flange_width` | double | length | the width of the flange, with the web | a length. It must be a finite number greater than 0 |
+  | `flange_thickness` | double | length | the thickness of a flange | less than half of `depth`; a length. It must be a finite number greater than 0 |
+  | `web_thickness` | double | length | the thickness of the web | less than `flange_width`; a length. It must be a finite number greater than 0 |
+  | `out` | rm_sections_section * | see Result | The result. Not NULL. You own the memory. Written only when the status is 0. | Must not overlap an input array |
+  | `detail` | rm_sections_error_detail * | none | The error record. The caller owns it. The library writes all of it once. | May be NULL |
+
+- **Result:** The `int32_t` status: 0 for success, otherwise an error code. On success `*out` is a `rm_sections_section` with the `double` fields `area`, `cx`, `cy`, `ixx`, `iyy`, `ixy`, `polar`, `i1`, `i2`, `theta`, `rx`, `ry`, `r1`, `r2`, `c_left`, `c_right`, `c_bottom`, `c_top`, `zx_bottom`, `zx_top`, `zy_left`, `zy_right`, `zpx`, `zpy`. `area` is in length^2. `cx` and `cy` are lengths. `ixx`, `iyy`, `ixy`, `polar`, `i1` and `i2` are in length^4. `theta` is in radians. `rx`, `ry`, `r1`, `r2`, `c_left`, `c_right`, `c_bottom` and `c_top` are lengths. `zx_bottom`, `zx_top`, `zy_left`, `zy_right`, `zpx` and `zpy` are in length^3. `zpx` and `zpy` are NaN where the library has no closed form; test them with `isnan`.
+
+- **Errors:** An input is not a finite number greater than 0 (`RM_SECTIONS_INVALID_INPUT`; the checks run in the order of the inputs: depth, flange_width, flange_thickness, web_thickness). Also fails when `flange_thickness` is not less than half of `depth`, or when `web_thickness` is not less than `flange_width`. A NULL pointer gives `RM_SECTIONS_NULL_POINTER`. A fault inside the library gives `RM_SECTIONS_PANIC`. The function returns `kind + 256 * (position + 1)`, so decode it with `rm_sections_error_kind`. Correct the input that `detail->field` names. `*out` does not change.
+
+- **Example:**
+
+  ```c
+  rm_sections_section s;
+  int32_t status = rm_sections_i_shape_symmetric(300.0, 150.0, 15.0, 8.0, &s, NULL);
+  printf("status=%d area=%.10g ixx=%.10g zx_top=%.10g\n", (int)status, s.area, s.ixx, s.zx_top);
+  ```
+
+  ```text
+  status=0 area=6660 ixx=104584500 zx_top=697230
+  ```
+
+- **Method:** It checks the inputs and stores them.
+
+### `channel` (`rm_sections_channel`)
+
+- **In plain words:** Makes a C-shaped channel with two flanges on one side of the web. Use it for a purlin or a rail.
+
+- **Call:**
+
+  ```c
+  int32_t rm_sections_channel(double depth, double flange_width, double flange_thickness, double web_thickness, rm_sections_section *out, rm_sections_error_detail *detail);
+  int32_t rm_sections_channel_f32(float depth, float flange_width, float flange_thickness, float web_thickness, rm_sections_section_f32 *out, rm_sections_error_detail *detail);
+  ```
+
+  The `_f32` form takes `float` values and the `_f32` struct. It is the same in all other ways.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `depth` | double | length | the total height, with both flanges | a length. It must be a finite number greater than 0 |
+  | `flange_width` | double | length | the width of the flange, with the web | a length. It must be a finite number greater than 0 |
+  | `flange_thickness` | double | length | the thickness of a flange | less than half of `depth`; a length. It must be a finite number greater than 0 |
+  | `web_thickness` | double | length | the thickness of the web | less than `flange_width`; a length. It must be a finite number greater than 0 |
+  | `out` | rm_sections_section * | see Result | The result. Not NULL. You own the memory. Written only when the status is 0. | Must not overlap an input array |
+  | `detail` | rm_sections_error_detail * | none | The error record. The caller owns it. The library writes all of it once. | May be NULL |
+
+- **Result:** The `int32_t` status: 0 for success, otherwise an error code. On success `*out` is a `rm_sections_section` with the `double` fields `area`, `cx`, `cy`, `ixx`, `iyy`, `ixy`, `polar`, `i1`, `i2`, `theta`, `rx`, `ry`, `r1`, `r2`, `c_left`, `c_right`, `c_bottom`, `c_top`, `zx_bottom`, `zx_top`, `zy_left`, `zy_right`, `zpx`, `zpy`. `area` is in length^2. `cx` and `cy` are lengths. `ixx`, `iyy`, `ixy`, `polar`, `i1` and `i2` are in length^4. `theta` is in radians. `rx`, `ry`, `r1`, `r2`, `c_left`, `c_right`, `c_bottom` and `c_top` are lengths. `zx_bottom`, `zx_top`, `zy_left`, `zy_right`, `zpx` and `zpy` are in length^3. `zpx` and `zpy` are NaN where the library has no closed form; test them with `isnan`.
+
+- **Errors:** An input is not a finite number greater than 0 (`RM_SECTIONS_INVALID_INPUT`; the checks run in the order of the inputs: depth, flange_width, flange_thickness, web_thickness). Also fails when `flange_thickness` is not less than half of `depth`, or when `web_thickness` is not less than `flange_width`. A NULL pointer gives `RM_SECTIONS_NULL_POINTER`. A fault inside the library gives `RM_SECTIONS_PANIC`. The function returns `kind + 256 * (position + 1)`, so decode it with `rm_sections_error_kind`. Correct the input that `detail->field` names. `*out` does not change.
+
+- **Example:**
+
+  ```c
+  rm_sections_section s;
+  int32_t status = rm_sections_channel(200.0, 80.0, 12.0, 7.0, &s, NULL);
+  printf("status=%d area=%.10g ixx=%.10g zx_top=%.10g\n", (int)status, s.area, s.ixx, s.zx_top);
+  ```
+
+  ```text
+  status=0 area=3152 ixx=20168362.67 zx_top=201683.6267
+  ```
+
+- **Method:** It checks the inputs and stores them.
+
+### `tee` (`rm_sections_tee`)
+
+- **In plain words:** Makes a T shape: one flange on top of a stem. Use it for a cut beam or a rib.
+
+- **Call:**
+
+  ```c
+  int32_t rm_sections_tee(double depth, double flange_width, double flange_thickness, double web_thickness, rm_sections_section *out, rm_sections_error_detail *detail);
+  int32_t rm_sections_tee_f32(float depth, float flange_width, float flange_thickness, float web_thickness, rm_sections_section_f32 *out, rm_sections_error_detail *detail);
+  ```
+
+  The `_f32` form takes `float` values and the `_f32` struct. It is the same in all other ways.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `depth` | double | length | the total height, with both flanges | a length. It must be a finite number greater than 0 |
+  | `flange_width` | double | length | the width of the flange, with the web | a length. It must be a finite number greater than 0 |
+  | `flange_thickness` | double | length | the thickness of a flange | less than `depth`; a length. It must be a finite number greater than 0 |
+  | `web_thickness` | double | length | the thickness of the web | less than `flange_width`; a length. It must be a finite number greater than 0 |
+  | `out` | rm_sections_section * | see Result | The result. Not NULL. You own the memory. Written only when the status is 0. | Must not overlap an input array |
+  | `detail` | rm_sections_error_detail * | none | The error record. The caller owns it. The library writes all of it once. | May be NULL |
+
+- **Result:** The `int32_t` status: 0 for success, otherwise an error code. On success `*out` is a `rm_sections_section` with the `double` fields `area`, `cx`, `cy`, `ixx`, `iyy`, `ixy`, `polar`, `i1`, `i2`, `theta`, `rx`, `ry`, `r1`, `r2`, `c_left`, `c_right`, `c_bottom`, `c_top`, `zx_bottom`, `zx_top`, `zy_left`, `zy_right`, `zpx`, `zpy`. `area` is in length^2. `cx` and `cy` are lengths. `ixx`, `iyy`, `ixy`, `polar`, `i1` and `i2` are in length^4. `theta` is in radians. `rx`, `ry`, `r1`, `r2`, `c_left`, `c_right`, `c_bottom` and `c_top` are lengths. `zx_bottom`, `zx_top`, `zy_left`, `zy_right`, `zpx` and `zpy` are in length^3. `zpx` and `zpy` are NaN where the library has no closed form; test them with `isnan`.
+
+- **Errors:** An input is not a finite number greater than 0 (`RM_SECTIONS_INVALID_INPUT`; the checks run in the order of the inputs: depth, flange_width, flange_thickness, web_thickness). Also fails when `flange_thickness` is not less than `depth`, or when `web_thickness` is not less than `flange_width`. A NULL pointer gives `RM_SECTIONS_NULL_POINTER`. A fault inside the library gives `RM_SECTIONS_PANIC`. The function returns `kind + 256 * (position + 1)`, so decode it with `rm_sections_error_kind`. Correct the input that `detail->field` names. `*out` does not change.
+
+- **Example:**
+
+  ```c
+  rm_sections_section s;
+  int32_t status = rm_sections_tee(200.0, 80.0, 12.0, 7.0, &s, NULL);
+  printf("status=%d area=%.10g ixx=%.10g zx_top=%.10g\n", (int)status, s.area, s.ixx, s.zx_top);
+  ```
+
+  ```text
+  status=0 area=2276 ixx=9438369.528 zx_top=147888.7553
+  ```
+
+- **Method:** It checks the inputs and stores them. The depth includes the flange.
+
+### `angle` (`rm_sections_angle`)
+
+- **In plain words:** Makes an L-shaped angle with two legs that can differ. Use it for an angle iron.
+
+- **Call:**
+
+  ```c
+  int32_t rm_sections_angle(double leg_x, double leg_y, double thickness, rm_sections_section *out, rm_sections_error_detail *detail);
+  int32_t rm_sections_angle_f32(float leg_x, float leg_y, float thickness, rm_sections_section_f32 *out, rm_sections_error_detail *detail);
+  ```
+
+  The `_f32` form takes `float` values and the `_f32` struct. It is the same in all other ways.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `leg_x` | double | length | the length of the leg along x, with the corner | a length. It must be a finite number greater than 0 |
+  | `leg_y` | double | length | the length of the leg along y, with the corner | a length. It must be a finite number greater than 0 |
+  | `thickness` | double | length | the thickness of both legs | less than both legs; a length. It must be a finite number greater than 0 |
+  | `out` | rm_sections_section * | see Result | The result. Not NULL. You own the memory. Written only when the status is 0. | Must not overlap an input array |
+  | `detail` | rm_sections_error_detail * | none | The error record. The caller owns it. The library writes all of it once. | May be NULL |
+
+- **Result:** The `int32_t` status: 0 for success, otherwise an error code. On success `*out` is a `rm_sections_section` with the `double` fields `area`, `cx`, `cy`, `ixx`, `iyy`, `ixy`, `polar`, `i1`, `i2`, `theta`, `rx`, `ry`, `r1`, `r2`, `c_left`, `c_right`, `c_bottom`, `c_top`, `zx_bottom`, `zx_top`, `zy_left`, `zy_right`, `zpx`, `zpy`. `area` is in length^2. `cx` and `cy` are lengths. `ixx`, `iyy`, `ixy`, `polar`, `i1` and `i2` are in length^4. `theta` is in radians. `rx`, `ry`, `r1`, `r2`, `c_left`, `c_right`, `c_bottom` and `c_top` are lengths. `zx_bottom`, `zx_top`, `zy_left`, `zy_right`, `zpx` and `zpy` are in length^3. `zpx` and `zpy` are NaN where the library has no closed form; test them with `isnan`.
+
+- **Errors:** An input is not a finite number greater than 0 (`RM_SECTIONS_INVALID_INPUT`; the checks run in the order of the inputs: leg_x, leg_y, thickness). Also fails when `thickness` is not less than `leg_x` or `leg_y`. A NULL pointer gives `RM_SECTIONS_NULL_POINTER`. A fault inside the library gives `RM_SECTIONS_PANIC`. The function returns `kind + 256 * (position + 1)`, so decode it with `rm_sections_error_kind`. Correct the input that `detail->field` names. `*out` does not change.
+
+- **Example:**
+
+  ```c
+  rm_sections_section s;
+  int32_t status = rm_sections_angle(100.0, 75.0, 8.0, &s, NULL);
+  printf("status=%d area=%.10g ixx=%.10g zx_top=%.10g\n", (int)status, s.area, s.ixx, s.zx_top);
+  ```
+
+  ```text
+  status=0 area=1336 ixx=656122.6387 zx_top=11725.87947
+  ```
+
+- **Method:** It checks the inputs and stores them.
+
+### `angle_equal` (`rm_sections_angle_equal`)
+
+- **In plain words:** Makes an L-shaped angle with two equal legs.
+
+- **Call:**
+
+  ```c
+  int32_t rm_sections_angle_equal(double leg, double thickness, rm_sections_section *out, rm_sections_error_detail *detail);
+  int32_t rm_sections_angle_equal_f32(float leg, float thickness, rm_sections_section_f32 *out, rm_sections_error_detail *detail);
+  ```
+
+  The `_f32` form takes `float` values and the `_f32` struct. It is the same in all other ways.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `leg` | double | length | the length of each leg, with the corner | a length. It must be a finite number greater than 0 |
+  | `thickness` | double | length | the thickness | less than `leg`; a length. It must be a finite number greater than 0 |
+  | `out` | rm_sections_section * | see Result | The result. Not NULL. You own the memory. Written only when the status is 0. | Must not overlap an input array |
+  | `detail` | rm_sections_error_detail * | none | The error record. The caller owns it. The library writes all of it once. | May be NULL |
+
+- **Result:** The `int32_t` status: 0 for success, otherwise an error code. On success `*out` is a `rm_sections_section` with the `double` fields `area`, `cx`, `cy`, `ixx`, `iyy`, `ixy`, `polar`, `i1`, `i2`, `theta`, `rx`, `ry`, `r1`, `r2`, `c_left`, `c_right`, `c_bottom`, `c_top`, `zx_bottom`, `zx_top`, `zy_left`, `zy_right`, `zpx`, `zpy`. `area` is in length^2. `cx` and `cy` are lengths. `ixx`, `iyy`, `ixy`, `polar`, `i1` and `i2` are in length^4. `theta` is in radians. `rx`, `ry`, `r1`, `r2`, `c_left`, `c_right`, `c_bottom` and `c_top` are lengths. `zx_bottom`, `zx_top`, `zy_left`, `zy_right`, `zpx` and `zpy` are in length^3. `zpx` and `zpy` are NaN where the library has no closed form; test them with `isnan`.
+
+- **Errors:** An input is not a finite number greater than 0 (`RM_SECTIONS_INVALID_INPUT`; the checks run in the order of the inputs: leg, thickness). Also fails when `thickness` is not less than `leg`. A NULL pointer gives `RM_SECTIONS_NULL_POINTER`. A fault inside the library gives `RM_SECTIONS_PANIC`. The function returns `kind + 256 * (position + 1)`, so decode it with `rm_sections_error_kind`. Correct the input that `detail->field` names. `*out` does not change.
+
+- **Example:**
+
+  ```c
+  rm_sections_section s;
+  int32_t status = rm_sections_angle_equal(80.0, 8.0, &s, NULL);
+  printf("status=%d area=%.10g ixx=%.10g zx_top=%.10g\n", (int)status, s.area, s.ixx, s.zx_top);
+  ```
+
+  ```text
+  status=0 area=1216 ixx=737297.9649 zx_top=12923.11931
+  ```
+
+- **Method:** It checks the inputs and stores them.
+
+### `z_shape` (`rm_sections_z_shape`)
+
+- **In plain words:** Makes a Z shape: two flanges that point to opposite sides of the web. Use it for a Z purlin.
+
+- **Call:**
+
+  ```c
+  int32_t rm_sections_z_shape(double depth, double flange_width, double flange_thickness, double web_thickness, rm_sections_section *out, rm_sections_error_detail *detail);
+  int32_t rm_sections_z_shape_f32(float depth, float flange_width, float flange_thickness, float web_thickness, rm_sections_section_f32 *out, rm_sections_error_detail *detail);
+  ```
+
+  The `_f32` form takes `float` values and the `_f32` struct. It is the same in all other ways.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `depth` | double | length | the total height, with both flanges | a length. It must be a finite number greater than 0 |
+  | `flange_width` | double | length | the width of the flange, with the web | a length. It must be a finite number greater than 0 |
+  | `flange_thickness` | double | length | the thickness of a flange | less than half of `depth`; a length. It must be a finite number greater than 0 |
+  | `web_thickness` | double | length | the thickness of the web | less than `flange_width`; a length. It must be a finite number greater than 0 |
+  | `out` | rm_sections_section * | see Result | The result. Not NULL. You own the memory. Written only when the status is 0. | Must not overlap an input array |
+  | `detail` | rm_sections_error_detail * | none | The error record. The caller owns it. The library writes all of it once. | May be NULL |
+
+- **Result:** The `int32_t` status: 0 for success, otherwise an error code. On success `*out` is a `rm_sections_section` with the `double` fields `area`, `cx`, `cy`, `ixx`, `iyy`, `ixy`, `polar`, `i1`, `i2`, `theta`, `rx`, `ry`, `r1`, `r2`, `c_left`, `c_right`, `c_bottom`, `c_top`, `zx_bottom`, `zx_top`, `zy_left`, `zy_right`, `zpx`, `zpy`. `area` is in length^2. `cx` and `cy` are lengths. `ixx`, `iyy`, `ixy`, `polar`, `i1` and `i2` are in length^4. `theta` is in radians. `rx`, `ry`, `r1`, `r2`, `c_left`, `c_right`, `c_bottom` and `c_top` are lengths. `zx_bottom`, `zx_top`, `zy_left`, `zy_right`, `zpx` and `zpy` are in length^3. `zpx` and `zpy` are NaN where the library has no closed form; test them with `isnan`.
+
+- **Errors:** An input is not a finite number greater than 0 (`RM_SECTIONS_INVALID_INPUT`; the checks run in the order of the inputs: depth, flange_width, flange_thickness, web_thickness). Also fails when `flange_thickness` is not less than half of `depth`, or when `web_thickness` is not less than `flange_width`. A NULL pointer gives `RM_SECTIONS_NULL_POINTER`. A fault inside the library gives `RM_SECTIONS_PANIC`. The function returns `kind + 256 * (position + 1)`, so decode it with `rm_sections_error_kind`. Correct the input that `detail->field` names. `*out` does not change.
+
+- **Example:**
+
+  ```c
+  rm_sections_section s;
+  int32_t status = rm_sections_z_shape(200.0, 80.0, 12.0, 7.0, &s, NULL);
+  printf("status=%d area=%.10g ixx=%.10g zx_top=%.10g\n", (int)status, s.area, s.ixx, s.zx_top);
+  ```
+
+  ```text
+  status=0 area=3152 ixx=20168362.67 zx_top=201683.6267
+  ```
+
+- **Method:** It checks the inputs and stores them.
+
+### `polygon` (`rm_sections_polygon`)
+
+- **In plain words:** Gives the section numbers of any flat shape that you describe by its corner points. Use it when no standard shape fits.
+
+- **Call:**
+
+  ```c
+  int32_t rm_sections_polygon(const double *xy, size_t count, rm_sections_section *out, rm_sections_error_detail *detail);
+  int32_t rm_sections_polygon_f32(const float *xy, size_t count, rm_sections_section_f32 *out, rm_sections_error_detail *detail);
+  ```
+
+  The `_f32` form takes `float` values and the `_f32` struct. It is the same in all other ways.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `xy` | const double * | length | The corner points as `x, y` pairs: `2 * count` values. The caller owns the array. | Not NULL. Each value finite. The last point joins the first by itself |
+  | `count` | size_t | none | The number of points, pairs or parts in the array. | At least 3 for points; at least 1 for parts and segments |
+  | `out` | rm_sections_section * | see Result | The result. Not NULL. You own the memory. Written only when the status is 0. | Must not overlap an input array |
+  | `detail` | rm_sections_error_detail * | none | The error record. The caller owns it. The library writes all of it once. | May be NULL |
+
+  A NULL pointer in an input or in `out` gives `RM_SECTIONS_NULL_POINTER`, also when `count` is 0.
+
+- **Result:** The `int32_t` status: 0 for success, otherwise an error code. On success `*out` is a `rm_sections_section` with the `double` fields `area`, `cx`, `cy`, `ixx`, `iyy`, `ixy`, `polar`, `i1`, `i2`, `theta`, `rx`, `ry`, `r1`, `r2`, `c_left`, `c_right`, `c_bottom`, `c_top`, `zx_bottom`, `zx_top`, `zy_left`, `zy_right`, `zpx`, `zpy`. `area` is in length^2. `cx` and `cy` are lengths. `ixx`, `iyy`, `ixy`, `polar`, `i1` and `i2` are in length^4. `theta` is in radians. `rx`, `ry`, `r1`, `r2`, `c_left`, `c_right`, `c_bottom` and `c_top` are lengths. `zx_bottom`, `zx_top`, `zy_left`, `zy_right`, `zpx` and `zpy` are in length^3. `zpx` and `zpy` are NaN where the library has no closed form; test them with `isnan`.
+
+- **Errors:** There are fewer than 3 points (`RM_SECTIONS_TOO_FEW_VERTICES`), a coordinate is NaN or infinite (`RM_SECTIONS_INVALID_INPUT`), the area is 0 (`RM_SECTIONS_ZERO_AREA`), or a result is out of range (`RM_SECTIONS_OUT_OF_RANGE`). The library does not check that the edges cross. A NULL pointer gives `RM_SECTIONS_NULL_POINTER`. A fault inside the library gives `RM_SECTIONS_PANIC`. The function returns `kind + 256 * (position + 1)`, so decode it with `rm_sections_error_kind`. Correct the input that `detail->field` names. `*out` does not change.
+
+- **Example:**
+
+  ```c
+  const double xy[] = {0.0, 0.0, 4.0, 0.0, 4.0, 6.0, 0.0, 6.0};
+  rm_sections_section s;
+  int32_t status = rm_sections_polygon(xy, 4, &s, NULL);
+  printf("status=%d area=%.10g ixx=%.10g zx_top=%.10g\n", (int)status, s.area, s.ixx, s.zx_top);
+  ```
+
+  ```text
+  status=0 area=24 ixx=72 zx_top=24
+  ```
+
+- **Method:** It applies Green's theorem to the edges.
+
+### `polygon_plastic` (`rm_sections_polygon_plastic`)
+
+- **In plain words:** Gives the plastic section moduli and the two lines that split the area into equal halves. Use it when you design for full yield of the section.
+
+- **Call:**
+
+  ```c
+  int32_t rm_sections_polygon_plastic(const double *xy, size_t count, rm_sections_plastic *out, rm_sections_error_detail *detail);
+  int32_t rm_sections_polygon_plastic_f32(const float *xy, size_t count, rm_sections_plastic_f32 *out, rm_sections_error_detail *detail);
+  ```
+
+  The `_f32` form takes `float` values and the `_f32` struct. It is the same in all other ways.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `xy` | const double * | length | The corner points as `x, y` pairs: `2 * count` values. The caller owns the array. | Not NULL. Each value finite. The last point joins the first by itself |
+  | `count` | size_t | none | The number of points, pairs or parts in the array. | At least 3 for points; at least 1 for parts and segments |
+  | `out` | rm_sections_plastic * | see Result | The result. Not NULL. You own the memory. Written only when the status is 0. | Must not overlap an input array |
+  | `detail` | rm_sections_error_detail * | none | The error record. The caller owns it. The library writes all of it once. | May be NULL |
+
+  A NULL pointer in an input or in `out` gives `RM_SECTIONS_NULL_POINTER`, also when `count` is 0.
+
+- **Result:** The `int32_t` status. On success `*out` is a `rm_sections_plastic` with `zpx` and `zpy` (plastic section moduli, length^3) and `x_pna` and `y_pna` (the plastic neutral axis, length).
+
+- **Errors:** There are fewer than 3 points (`RM_SECTIONS_TOO_FEW_VERTICES`), a coordinate is NaN or infinite (`RM_SECTIONS_INVALID_INPUT`), the area is 0 (`RM_SECTIONS_ZERO_AREA`), or a result is out of range (`RM_SECTIONS_OUT_OF_RANGE`). A NULL pointer gives `RM_SECTIONS_NULL_POINTER`. A fault inside the library gives `RM_SECTIONS_PANIC`. The function returns `kind + 256 * (position + 1)`, so decode it with `rm_sections_error_kind`. Correct the input that `detail->field` names. `*out` does not change.
+
+- **Example:**
+
+  ```c
+  const double xy[] = {0.0, 0.0, 4.0, 0.0, 4.0, 6.0, 0.0, 6.0};
+  rm_sections_plastic p;
+  int32_t status = rm_sections_polygon_plastic(xy, 4, &p, NULL);
+  printf("status=%d zpx=%.10g zpy=%.10g x_pna=%.10g y_pna=%.10g\n", (int)status, p.zpx, p.zpy, p.x_pna, p.y_pna);
+  ```
+
+  ```text
+  status=0 zpx=36 zpy=24 x_pna=2 y_pna=3
+  ```
+
+- **Method:** It finds the equal-area lines, then takes the moment of each half about them.
+
+### Parts: `composite` (`rm_sections_composite`)
+
+- **In plain words:** Gives the section numbers of all parts together.
+
+- **Call:**
+
+  ```c
+  int32_t rm_sections_composite(const rm_sections_part *parts, size_t count, rm_sections_section *out, rm_sections_error_detail *detail);
+  int32_t rm_sections_composite_f32(const rm_sections_part_f32 *parts, size_t count, rm_sections_section_f32 *out, rm_sections_error_detail *detail);
+  ```
+
+  The `_f32` form takes `float` values and the `_f32` struct. It is the same in all other ways.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `parts` | const rm_sections_part * | see Number types | The parts, as `count` structs. The caller owns the array. | Not NULL. `weight` finite and not 0; a negative weight is a hole |
+  | `count` | size_t | none | The number of points, pairs or parts in the array. | At least 3 for points; at least 1 for parts and segments |
+  | `out` | rm_sections_section * | see Result | The result. Not NULL. You own the memory. Written only when the status is 0. | Must not overlap an input array |
+  | `detail` | rm_sections_error_detail * | none | The error record. The caller owns it. The library writes all of it once. | May be NULL |
+
+  A NULL pointer in an input or in `out` gives `RM_SECTIONS_NULL_POINTER`, also when `count` is 0.
+
+- **Result:** The `int32_t` status: 0 for success, otherwise an error code. On success `*out` is a `rm_sections_section` with the `double` fields `area`, `cx`, `cy`, `ixx`, `iyy`, `ixy`, `polar`, `i1`, `i2`, `theta`, `rx`, `ry`, `r1`, `r2`, `c_left`, `c_right`, `c_bottom`, `c_top`, `zx_bottom`, `zx_top`, `zy_left`, `zy_right`, `zpx`, `zpy`. `area` is in length^2. `cx` and `cy` are lengths. `ixx`, `iyy`, `ixy`, `polar`, `i1` and `i2` are in length^4. `theta` is in radians. `rx`, `ry`, `r1`, `r2`, `c_left`, `c_right`, `c_bottom` and `c_top` are lengths. `zx_bottom`, `zx_top`, `zy_left`, `zy_right`, `zpx` and `zpy` are in length^3. `zpx` and `zpy` are NaN where the library has no closed form; test them with `isnan`.
+
+- **Errors:** There is no part, or the weighted area is not greater than 0 (`RM_SECTIONS_ZERO_AREA`); or a result is out of range, or the centroid is outside the box of the parts (`RM_SECTIONS_OUT_OF_RANGE`). A part with a `dx`, `dy` or `angle` that is NaN or infinite, or a `weight` that is NaN, infinite or 0, gives `RM_SECTIONS_INVALID_INPUT`. A NULL pointer gives `RM_SECTIONS_NULL_POINTER`. A fault inside the library gives `RM_SECTIONS_PANIC`. The function returns `kind + 256 * (position + 1)`, so decode it with `rm_sections_error_kind`. Correct the input that `detail->field` names. `*out` does not change.
+
+- **Example:**
+
+  ```c
+  rm_sections_part parts[2] = {
+      {RM_SECTIONS_SHAPE_RECTANGLE, {100.0, 10.0}, 0.0, 0.0, 0.0, 1.0},
+      {RM_SECTIONS_SHAPE_CIRCLE, {4.0}, 50.0, 5.0, 0.0, -1.0},
+  };
+  rm_sections_section s;
+  int32_t status = rm_sections_composite(parts, 2, &s, NULL);
+  printf("status=%d area=%.10g ixx=%.10g zx_top=%.10g\n", (int)status, s.area, s.ixx, s.zx_top);
+  ```
+
+  ```text
+  status=0 area=987.4336294 ixx=8269.861787 zx_top=1645.595425
+  ```
+
+- **Method:** It sums the weighted areas and moments, then uses the parallel-axis rule about the new centroid.
+
+### `torsion_circle` (`rm_sections_torsion_circle`)
+
+- **In plain words:** Tells you how well a solid round bar resists twisting.
+
+- **Call:**
+
+  ```c
+  int32_t rm_sections_torsion_circle(double diameter, double *out, rm_sections_error_detail *detail);
+  int32_t rm_sections_torsion_circle_f32(float diameter, float *out, rm_sections_error_detail *detail);
+  ```
+
+  The `_f32` form takes `float` values and the `_f32` struct. It is the same in all other ways.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `diameter` | double | length | the width of the bar | a length. It must be a finite number greater than 0 |
+  | `out` | double * | see Result | The result. Not NULL. You own the memory. Written only when the status is 0. | Must not overlap an input array |
+  | `detail` | rm_sections_error_detail * | none | The error record. The caller owns it. The library writes all of it once. | May be NULL |
+
+- **Result:** The `int32_t` status: 0 for success, otherwise an error code. On success `*out` is a `double`: the torsion constant, in length^4.
+
+- **Errors:** `diameter` is not a finite number greater than 0 (`RM_SECTIONS_INVALID_INPUT`), or the result is out of range (`RM_SECTIONS_OUT_OF_RANGE`). A NULL pointer gives `RM_SECTIONS_NULL_POINTER`. A fault inside the library gives `RM_SECTIONS_PANIC`. The function returns `kind + 256 * (position + 1)`, so decode it with `rm_sections_error_kind`. Correct the input that `detail->field` names. `*out` does not change.
+
+- **Example:**
+
+  ```c
+  double j;
+  int32_t status = rm_sections_torsion_circle(100.0, &j, NULL);
+  printf("status=%d j=%.10g\n", (int)status, j);
+  ```
+
+  ```text
+  status=0 j=9817477.042
+  ```
+
+- **Method:** It uses the exact formula for a circle.
+
+### `torsion_hollow_circle` (`rm_sections_torsion_hollow_circle`)
+
+- **In plain words:** Tells you how well a round pipe resists twisting.
+
+- **Call:**
+
+  ```c
+  int32_t rm_sections_torsion_hollow_circle(double diameter, double thickness, double *out, rm_sections_error_detail *detail);
+  int32_t rm_sections_torsion_hollow_circle_f32(float diameter, float thickness, float *out, rm_sections_error_detail *detail);
+  ```
+
+  The `_f32` form takes `float` values and the `_f32` struct. It is the same in all other ways.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `diameter` | double | length | the outer width | a length. It must be a finite number greater than 0 |
+  | `thickness` | double | length | the wall | less than half of `diameter`; a length. It must be a finite number greater than 0 |
+  | `out` | double * | see Result | The result. Not NULL. You own the memory. Written only when the status is 0. | Must not overlap an input array |
+  | `detail` | rm_sections_error_detail * | none | The error record. The caller owns it. The library writes all of it once. | May be NULL |
+
+- **Result:** The `int32_t` status: 0 for success, otherwise an error code. On success `*out` is a `double`: the torsion constant, in length^4.
+
+- **Errors:** An input is not a finite number greater than 0, or `thickness` is not less than half of `diameter` (`RM_SECTIONS_INVALID_INPUT`), or the result is out of range (`RM_SECTIONS_OUT_OF_RANGE`). A NULL pointer gives `RM_SECTIONS_NULL_POINTER`. A fault inside the library gives `RM_SECTIONS_PANIC`. The function returns `kind + 256 * (position + 1)`, so decode it with `rm_sections_error_kind`. Correct the input that `detail->field` names. `*out` does not change.
+
+- **Example:**
+
+  ```c
+  double j;
+  int32_t status = rm_sections_torsion_hollow_circle(100.0, 5.0, &j, NULL);
+  printf("status=%d j=%.10g\n", (int)status, j);
+  ```
+
+  ```text
+  status=0 j=3376230.355
+  ```
+
+- **Method:** It uses the exact formula for a ring.
+
+### `torsion_ellipse` (`rm_sections_torsion_ellipse`)
+
+- **In plain words:** Tells you how well a solid oval bar resists twisting.
+
+- **Call:**
+
+  ```c
+  int32_t rm_sections_torsion_ellipse(double width, double height, double *out, rm_sections_error_detail *detail);
+  int32_t rm_sections_torsion_ellipse_f32(float width, float height, float *out, rm_sections_error_detail *detail);
+  ```
+
+  The `_f32` form takes `float` values and the `_f32` struct. It is the same in all other ways.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `width` | double | length | the full size along x | a length. It must be a finite number greater than 0 |
+  | `height` | double | length | the full size along y | a length. It must be a finite number greater than 0 |
+  | `out` | double * | see Result | The result. Not NULL. You own the memory. Written only when the status is 0. | Must not overlap an input array |
+  | `detail` | rm_sections_error_detail * | none | The error record. The caller owns it. The library writes all of it once. | May be NULL |
+
+- **Result:** The `int32_t` status: 0 for success, otherwise an error code. On success `*out` is a `double`: the torsion constant, in length^4.
+
+- **Errors:** An input is not a finite number greater than 0 (`RM_SECTIONS_INVALID_INPUT`), or the result is out of range (`RM_SECTIONS_OUT_OF_RANGE`). A NULL pointer gives `RM_SECTIONS_NULL_POINTER`. A fault inside the library gives `RM_SECTIONS_PANIC`. The function returns `kind + 256 * (position + 1)`, so decode it with `rm_sections_error_kind`. Correct the input that `detail->field` names. `*out` does not change.
+
+- **Example:**
+
+  ```c
+  double j;
+  int32_t status = rm_sections_torsion_ellipse(100.0, 60.0, &j, NULL);
+  printf("status=%d j=%.10g\n", (int)status, j);
+  ```
+
+  ```text
+  status=0 j=3118492.708
+  ```
+
+- **Method:** It uses the exact formula for an ellipse.
+
+### `torsion_equilateral_triangle` (`rm_sections_torsion_equilateral_triangle`)
+
+- **In plain words:** Tells you how well a bar with an equal-sided triangle section resists twisting.
+
+- **Call:**
+
+  ```c
+  int32_t rm_sections_torsion_equilateral_triangle(double side, double *out, rm_sections_error_detail *detail);
+  int32_t rm_sections_torsion_equilateral_triangle_f32(float side, float *out, rm_sections_error_detail *detail);
+  ```
+
+  The `_f32` form takes `float` values and the `_f32` struct. It is the same in all other ways.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `side` | double | length | the length of one side | a length. It must be a finite number greater than 0 |
+  | `out` | double * | see Result | The result. Not NULL. You own the memory. Written only when the status is 0. | Must not overlap an input array |
+  | `detail` | rm_sections_error_detail * | none | The error record. The caller owns it. The library writes all of it once. | May be NULL |
+
+- **Result:** The `int32_t` status: 0 for success, otherwise an error code. On success `*out` is a `double`: the torsion constant, in length^4.
+
+- **Errors:** `side` is not a finite number greater than 0 (`RM_SECTIONS_INVALID_INPUT`), or the result is out of range (`RM_SECTIONS_OUT_OF_RANGE`). A NULL pointer gives `RM_SECTIONS_NULL_POINTER`. A fault inside the library gives `RM_SECTIONS_PANIC`. The function returns `kind + 256 * (position + 1)`, so decode it with `rm_sections_error_kind`. Correct the input that `detail->field` names. `*out` does not change.
+
+- **Example:**
+
+  ```c
+  double j;
+  int32_t status = rm_sections_torsion_equilateral_triangle(60.0, &j, NULL);
+  printf("status=%d j=%.10g\n", (int)status, j);
+  ```
+
+  ```text
+  status=0 j=280592.2308
+  ```
+
+- **Method:** It uses the exact formula for an equilateral triangle.
+
+### `torsion_rectangle` (`rm_sections_torsion_rectangle`)
+
+- **In plain words:** Tells you how well a solid rectangular bar resists twisting.
+
+- **Call:**
+
+  ```c
+  int32_t rm_sections_torsion_rectangle(double width, double height, double *out, rm_sections_error_detail *detail);
+  int32_t rm_sections_torsion_rectangle_f32(float width, float height, float *out, rm_sections_error_detail *detail);
+  ```
+
+  The `_f32` form takes `float` values and the `_f32` struct. It is the same in all other ways.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `width` | double | length | one side | a length. It must be a finite number greater than 0 |
+  | `height` | double | length | the other side | a length. It must be a finite number greater than 0 |
+  | `out` | double * | see Result | The result. Not NULL. You own the memory. Written only when the status is 0. | Must not overlap an input array |
+  | `detail` | rm_sections_error_detail * | none | The error record. The caller owns it. The library writes all of it once. | May be NULL |
+
+- **Result:** The `int32_t` status: 0 for success, otherwise an error code. On success `*out` is a `double`: the torsion constant, in length^4.
+
+- **Errors:** An input is not a finite number greater than 0 (`RM_SECTIONS_INVALID_INPUT`), or the result is out of range (`RM_SECTIONS_OUT_OF_RANGE`). A NULL pointer gives `RM_SECTIONS_NULL_POINTER`. A fault inside the library gives `RM_SECTIONS_PANIC`. The function returns `kind + 256 * (position + 1)`, so decode it with `rm_sections_error_kind`. Correct the input that `detail->field` names. `*out` does not change.
+
+- **Example:**
+
+  ```c
+  double j;
+  int32_t status = rm_sections_torsion_rectangle(100.0, 20.0, &j, NULL);
+  printf("status=%d j=%.10g\n", (int)status, j);
+  ```
+
+  ```text
+  status=0 j=233053.4034
+  ```
+
+- **Method:** It sums an exact series.
+
+### `torsion_thin_wall_closed` (`rm_sections_torsion_thin_wall_closed`)
+
+- **In plain words:** Tells you how well a thin closed tube of any shape resists twisting. Use it for a box or a hull that is not round.
+
+- **Call:**
+
+  ```c
+  int32_t rm_sections_torsion_thin_wall_closed(double enclosed_area, const double *segments, size_t count, double *out, rm_sections_error_detail *detail);
+  int32_t rm_sections_torsion_thin_wall_closed_f32(float enclosed_area, const float *segments, size_t count, float *out, rm_sections_error_detail *detail);
+  ```
+
+  The `_f32` form takes `float` values and the `_f32` struct. It is the same in all other ways.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `enclosed_area` | double | length^2 | the area inside the wall midline, in unit^2 | finite and greater than 0 |
+  | `segments` | const double * | length | Pairs `length, thickness`: `2 * count` values. The caller owns the array. | Not NULL. The list must not be empty. Each number is finite and greater than 0 |
+  | `count` | size_t | none | The number of points, pairs or parts in the array. | At least 3 for points; at least 1 for parts and segments |
+  | `out` | double * | see Result | The result. Not NULL. You own the memory. Written only when the status is 0. | Must not overlap an input array |
+  | `detail` | rm_sections_error_detail * | none | The error record. The caller owns it. The library writes all of it once. | May be NULL |
+
+  A NULL pointer in an input or in `out` gives `RM_SECTIONS_NULL_POINTER`, also when `count` is 0.
+
+- **Result:** The `int32_t` status: 0 for success, otherwise an error code. On success `*out` is a `double`: the torsion constant, in length^4.
+
+- **Errors:** `enclosed_area` is not finite and greater than 0, or `segments` is empty or holds a bad number (`RM_SECTIONS_INVALID_INPUT`), or the result is not finite or is 0 (`RM_SECTIONS_OUT_OF_RANGE`). The library does not check that the wall is thin or closed. A NULL pointer gives `RM_SECTIONS_NULL_POINTER`. A fault inside the library gives `RM_SECTIONS_PANIC`. The function returns `kind + 256 * (position + 1)`, so decode it with `rm_sections_error_kind`. Correct the input that `detail->field` names. `*out` does not change.
+
+- **Example:**
+
+  ```c
+  const double segments[] = {400.0, 5.0};
+  double j;
+  int32_t status = rm_sections_torsion_thin_wall_closed(10000.0, segments, 1, &j, NULL);
+  printf("status=%d j=%.10g\n", (int)status, j);
+  ```
+
+  ```text
+  status=0 j=5000000
+  ```
+
+- **Method:** It uses the Bredt formula: 4 times the area squared, divided by the sum of length over thickness.
+
+### `torsion_thin_wall_open_approx` (`rm_sections_torsion_thin_wall_open_approx`)
+
+- **In plain words:** Gives a close value for how well a thin open section resists twisting. Use it for an angle, a channel or an I shape made of thin strips.
+
+- **Call:**
+
+  ```c
+  int32_t rm_sections_torsion_thin_wall_open_approx(const double *segments, size_t count, double *out, rm_sections_error_detail *detail);
+  int32_t rm_sections_torsion_thin_wall_open_approx_f32(const float *segments, size_t count, float *out, rm_sections_error_detail *detail);
+  ```
+
+  The `_f32` form takes `float` values and the `_f32` struct. It is the same in all other ways.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `segments` | const double * | length | Pairs `length, thickness`: `2 * count` values. The caller owns the array. | Not NULL. The list must not be empty. Each number is finite and greater than 0 |
+  | `count` | size_t | none | The number of points, pairs or parts in the array. | At least 3 for points; at least 1 for parts and segments |
+  | `out` | double * | see Result | The result. Not NULL. You own the memory. Written only when the status is 0. | Must not overlap an input array |
+  | `detail` | rm_sections_error_detail * | none | The error record. The caller owns it. The library writes all of it once. | May be NULL |
+
+  A NULL pointer in an input or in `out` gives `RM_SECTIONS_NULL_POINTER`, also when `count` is 0.
+
+- **Result:** The `int32_t` status: 0 for success, otherwise an error code. On success `*out` is a `double`: the torsion constant, in length^4.
+
+- **Errors:** `segments` is empty or holds a bad number (`RM_SECTIONS_INVALID_INPUT`), or the result is not finite or is 0 (`RM_SECTIONS_OUT_OF_RANGE`). The library does not check that the strips are thin. A NULL pointer gives `RM_SECTIONS_NULL_POINTER`. A fault inside the library gives `RM_SECTIONS_PANIC`. The function returns `kind + 256 * (position + 1)`, so decode it with `rm_sections_error_kind`. Correct the input that `detail->field` names. `*out` does not change.
+
+- **Example:**
+
+  ```c
+  const double segments[] = {100.0, 5.0, 50.0, 5.0};
+  double j;
+  int32_t status = rm_sections_torsion_thin_wall_open_approx(segments, 2, &j, NULL);
+  printf("status=%d j=%.10g\n", (int)status, j);
+  ```
+
+  ```text
+  status=0 j=6250
+  ```
+
+- **Method:** It sums length times thickness cubed over all strips, then divides by 3.
+
+### `shift` (`rm_sections_shift`)
+
+- **In plain words:** Moves second moments from the centroid to a parallel axis. Use it when you need the moment about an axis that is not through the centroid.
+
+- **Call:**
+
+  ```c
+  int32_t rm_sections_shift(double ixx, double iyy, double ixy, double area, double dx, double dy, rm_sections_moments *out, rm_sections_error_detail *detail);
+  int32_t rm_sections_shift_f32(float ixx, float iyy, float ixy, float area, float dx, float dy, rm_sections_moments_f32 *out, rm_sections_error_detail *detail);
+  ```
+
+  The `_f32` form takes `float` values and the `_f32` struct. It is the same in all other ways.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `ixx` | double | length^4 | The second moment about the x axis. | Finite; not checked |
+  | `iyy` | double | length^4 | The second moment about the y axis. | Finite; not checked |
+  | `ixy` | double | length^4 | The second moment about the axes (product of inertia). | Finite; not checked |
+  | `area` | double | length^2 | the area of the shape, in unit^2 | none stated |
+  | `dx` | double | length | the distance between the new axes and the centroid, in your length unit | none stated |
+  | `dy` | double | length | the distance between the new axes and the centroid, in your length unit | none stated |
+  | `out` | rm_sections_moments * | see Result | The result. Not NULL. You own the memory. Written only when the status is 0. | Must not overlap an input array |
+  | `detail` | rm_sections_error_detail * | none | The error record. The caller owns it. The library writes all of it once. | May be NULL |
+
+- **Result:** The `int32_t` status. On success `*out` is a `rm_sections_moments` with `ixx`, `iyy` and `ixy`, in length^4.
+
+- **Errors:** It does not check its inputs. A NaN or infinite input gives a NaN or infinite field. A NULL pointer gives `RM_SECTIONS_NULL_POINTER`. A fault inside the library gives `RM_SECTIONS_PANIC`. The function returns `kind + 256 * (position + 1)`, so decode it with `rm_sections_error_kind`. Correct the input that `detail->field` names. `*out` does not change.
+
+- **Example:**
+
+  ```c
+  rm_sections_moments r;
+  int32_t status = rm_sections_shift(1000.0, 2000.0, 300.0, 100.0, 3.0, 4.0, &r, NULL);
+  printf("status=%d ixx=%.10g iyy=%.10g ixy=%.10g\n", (int)status, r.ixx, r.iyy, r.ixy);
+  ```
+
+  ```text
+  status=0 ixx=2600 iyy=2900 ixy=1500
+  ```
+
+- **Method:** It applies the parallel-axis rule: add area times the distance squared.
+
+### `rotate` (`rm_sections_rotate`)
+
+- **In plain words:** Turns the axes by an angle and gives the new second moments. Use it when your load is not along the axes of the shape.
+
+- **Call:**
+
+  ```c
+  int32_t rm_sections_rotate(double ixx, double iyy, double ixy, double angle, rm_sections_moments *out, rm_sections_error_detail *detail);
+  int32_t rm_sections_rotate_f32(float ixx, float iyy, float ixy, float angle, rm_sections_moments_f32 *out, rm_sections_error_detail *detail);
+  ```
+
+  The `_f32` form takes `float` values and the `_f32` struct. It is the same in all other ways.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `ixx` | double | length^4 | The second moment about the x axis. | Finite; not checked |
+  | `iyy` | double | length^4 | The second moment about the y axis. | Finite; not checked |
+  | `ixy` | double | length^4 | The second moment about the axes (product of inertia). | Finite; not checked |
+  | `angle` | double | radians | the turn of the axes, in radians, counterclockwise | none stated |
+  | `out` | rm_sections_moments * | see Result | The result. Not NULL. You own the memory. Written only when the status is 0. | Must not overlap an input array |
+  | `detail` | rm_sections_error_detail * | none | The error record. The caller owns it. The library writes all of it once. | May be NULL |
+
+- **Result:** The `int32_t` status. On success `*out` is a `rm_sections_moments` with `ixx`, `iyy` and `ixy`, in length^4.
+
+- **Errors:** It does not check its inputs. A NaN or infinite input gives a NaN or infinite field. A NULL pointer gives `RM_SECTIONS_NULL_POINTER`. A fault inside the library gives `RM_SECTIONS_PANIC`. The function returns `kind + 256 * (position + 1)`, so decode it with `rm_sections_error_kind`. Correct the input that `detail->field` names. `*out` does not change.
+
+- **Example:**
+
+  ```c
+  rm_sections_moments r;
+  int32_t status = rm_sections_rotate(1000.0, 2000.0, 300.0, 0.5, &r, NULL);
+  printf("status=%d ixx=%.10g iyy=%.10g ixy=%.10g\n", (int)status, r.ixx, r.iyy, r.ixy);
+  ```
+
+  ```text
+  status=0 ixx=977.4075516 iyy=2022.592448 ixy=-258.6448006
+  ```
+
+- **Method:** It applies the tensor rotation formulas.
+
+### `principal` (`rm_sections_principal`)
+
+- **In plain words:** Finds the largest and smallest second moments and the angle of the largest. Use it to find the weak and the strong direction of a shape.
+
+- **Call:**
+
+  ```c
+  int32_t rm_sections_principal(double ixx, double iyy, double ixy, struct rm_sections_principal *out, rm_sections_error_detail *detail);
+  int32_t rm_sections_principal_f32(float ixx, float iyy, float ixy, struct rm_sections_principal_f32 *out, rm_sections_error_detail *detail);
+  ```
+
+  The `_f32` form takes `float` values and the `_f32` struct. It is the same in all other ways.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `ixx` | double | length^4 | The second moment about the x axis. | Finite; not checked |
+  | `iyy` | double | length^4 | The second moment about the y axis. | Finite; not checked |
+  | `ixy` | double | length^4 | The second moment about the axes (product of inertia). | Finite; not checked |
+  | `out` | struct rm_sections_principal * | see Result | The result. Not NULL. You own the memory. Written only when the status is 0. | Must not overlap an input array |
+  | `detail` | rm_sections_error_detail * | none | The error record. The caller owns it. The library writes all of it once. | May be NULL |
+
+- **Result:** The `int32_t` status. On success `*out` is a `struct rm_sections_principal` with `i1` and `i2` (principal second moments, length^4) and `theta` (the angle of the axis of `i1`, radians). Write the word `struct`, because a function has the same name.
+
+- **Errors:** It does not check its inputs. A NaN or infinite input gives a NaN or infinite field. A NULL pointer gives `RM_SECTIONS_NULL_POINTER`. A fault inside the library gives `RM_SECTIONS_PANIC`. The function returns `kind + 256 * (position + 1)`, so decode it with `rm_sections_error_kind`. Correct the input that `detail->field` names. `*out` does not change.
+
+- **Example:**
+
+  ```c
+  struct rm_sections_principal r;
+  int32_t status = rm_sections_principal(1000.0, 2000.0, 300.0, &r, NULL);
+  printf("status=%d i1=%.10g i2=%.10g theta=%.10g\n", (int)status, r.i1, r.i2, r.theta);
+  ```
+
+  ```text
+  status=0 i1=2083.095189 i2=916.9048105 theta=-1.300586577
+  ```
+
+- **Method:** It solves the eigenvalue problem of the 2 by 2 moment tensor.
+
+### `error_kind` (`rm_sections_error_kind`)
+
+- **In plain words:** Gives the kind (1 to 7) that is in an error code.
+
+- **Call:**
+
+  ```c
+  int32_t rm_sections_error_kind(int32_t code);
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `code` | `int32_t` | none | An error code that a calculation returned. | Any value |
+
+- **Result:** the kind, that is `code & 255`. It is 0 for a code of 0.
+
+- **Errors:** It never fails. It takes no `detail` and never gives an error code.
+
+- **Example:**
+
+  ```c
+  printf("%d\n", rm_sections_error_kind(257));
+  ```
+
+  ```text
+  1
+  ```
+
+- **Method:** It masks the low 8 bits of the code.
+
+### `error_kind_name` (`rm_sections_error_kind_name`)
+
+- **In plain words:** Gives the name of the kind that is in an error code.
+
+- **Call:**
+
+  ```c
+  const char *rm_sections_error_kind_name(int32_t code);
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `code` | `int32_t` | none | An error code that a calculation returned. | Any value |
+
+- **Result:** a static, zero-terminated string such as `invalid_input`. The library owns it. Do not free it.
+
+- **Errors:** It never fails. A number with no name gives `unknown`. It takes no `detail` and never gives an error code.
+
+- **Example:**
+
+  ```c
+  printf("%s\n", rm_sections_error_kind_name(257));
+  ```
+
+  ```text
+  invalid_input
+  ```
+
+- **Method:** It reads the kind from the code, then looks up its name.
+
+### `status_name` (`rm_sections_status_name`)
+
+- **In plain words:** Gives the name of a status kind.
+
+- **Call:**
+
+  ```c
+  const char *rm_sections_status_name(int32_t status);
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `status` | `int32_t` | none | A kind from 0 to 7. It is not an encoded code. | Any value |
+
+- **Result:** a static, zero-terminated string such as `out_of_range`. The library owns it. Do not free it.
+
+- **Errors:** It never fails. A number with no name gives `unknown`. It takes no `detail` and never gives an error code.
+
+- **Example:**
+
+  ```c
+  printf("%s\n", rm_sections_status_name(RM_SECTIONS_OUT_OF_RANGE));
+  ```
+
+  ```text
+  out_of_range
+  ```
+
+- **Method:** It looks the number up in a fixed table.
+
+### `version` (`rm_sections_version`)
+
+- **In plain words:** Gives the version of the library as text.
+
+- **Call:**
+
+  ```c
+  const char *rm_sections_version(void);
+  ```
+
+- **Inputs:**
+
+  None.
+
+- **Result:** a static, zero-terminated string. The library owns it. Do not free it.
+
+- **Errors:** It never fails. It takes no `detail` and never gives an error code.
+
+- **Example:**
+
+  ```c
+  printf("%s\n", rm_sections_version());
+  ```
+
+  ```text
+  0.1.1
+  ```
+
+- **Method:** It returns the version of the crate at build time.
+
+## Errors
+
+Every calculation returns 0 on success. On failure it returns `kind + 256 * (position + 1)`. The kinds are:
+
+| Kind | Constant | Name | Cause |
+|---|---|---|---|
+| 1 | `RM_SECTIONS_INVALID_INPUT` | `invalid_input` | An input is NaN, infinite, not positive or out of its limits. |
+| 2 | `RM_SECTIONS_TOO_FEW_VERTICES` | `too_few_vertices` | A polygon has fewer than 3 points. |
+| 3 | `RM_SECTIONS_ZERO_AREA` | `zero_area` | The area is 0, or a composite has no area. |
+| 4 | `RM_SECTIONS_OUT_OF_RANGE` | `out_of_range` | A result is not finite, or too small for the number type. |
+| 5 | `RM_SECTIONS_NULL_POINTER` | `null_pointer` | An input or output pointer is NULL (not `detail`). |
+| 6 | `RM_SECTIONS_PANIC` | `panic` | A panic in the Rust code. The C boundary catches it. |
+| 7 | `RM_SECTIONS_UNKNOWN_ERROR` | `unknown_error` | An error that has no name. |
+
+For another number the name is `unknown`. The kind 0 is `RM_SECTIONS_OK`.
+
+- Read the kind with `rm_sections_error_kind(code)` (that is `code & 255`) and its name with `rm_sections_error_kind_name(code)`.
+- The position of the wrong argument is `(code >> 8) - 1`. It counts all C arguments, including `out`. A negative number means that the error has no position. The kinds `out_of_range`, `too_few_vertices`, `zero_area`, panic and unknown have no position.
+- There is no stored error state. You can keep a code and decode it later, on any thread.
+- A null pointer gives kind 5, also when `count` is 0. The library checks `out` before the input arrays.
+- Calls can run at the same time with separate outputs.
+
+### The error detail
+
+The last argument of each calculation is `rm_sections_error_detail *detail`. You own it. It may be NULL: then the return code and `*out` are the same. A non-NULL `detail` must be aligned, valid for one write and must not overlap another argument. Use one struct for each call in progress. The library never reads it. It writes all of it once: all zero on success, the fault on failure. The layout is the same on 32-bit and 64-bit targets (208 bytes).
+
+| Field | C type | Byte offset | Meaning |
+|---|---|---|---|
+| `code` | `int32_t` | 0 | The same code that the function returned. |
+| `set` | `uint32_t` | 4 | Bits that say which number fields are valid. |
+| `expected` | `uint64_t` | 8 | The expected count. Valid when the `EXPECTED` bit is set. |
+| `found` | `uint64_t` | 16 | The count that was found. Valid with `FOUND`. A vertex count of 0 still sets it. |
+| `index` | `uint64_t` | 24 | The index of the item that is wrong. Valid with `INDEX`. |
+| `expected_value` | `double` | 32 | The expected value. Valid with `EXPECTED_VALUE`. |
+| `found_value` | `double` | 40 | The value that was found. Valid with `FOUND_VALUE`. |
+| `field` | `char[32]` | 48 | The name of the wrong input, for example `width`, `vertices`, `dx` or a result name such as `ixx`. |
+| `reason` | `char[128]` | 80 | The text that says what is wrong. |
+
+The `RM_SECTIONS_DETAIL_` bits are `EXPECTED` = 1, `FOUND` = 2, `INDEX` = 4, `EXPECTED_VALUE` = 8 and `FOUND_VALUE` = 16. Test a bit before you read the field. A number field is 0 when its bit is not set. The two texts are UTF-8, cut at a character boundary to at most 31 (`field`) or 127 (`reason`) bytes, and always end with a zero byte. An empty text means none. The library copies the reason from the core error and does not invent a text.
+
+The four query functions do not take `detail`. A panic in a calculation is caught at the C boundary and gives kind 6. The three functions `shift`, `rotate` and `principal` do not check their input values.
+
+## Number types
+
+- Use `double` for the f64 functions and `float` for the `_f32` functions. The f32 functions use the structs with the ending `_f32`.
+- Use one length unit. Areas are in unit^2, moduli in unit^3, second moments and torsion constants in unit^4. Angles are in radians.
+- Output pointers: you own the memory. Arrays (`xy`, `segments`, `parts`) are yours too: the library reads them during the call and keeps nothing. Pointers must be aligned and valid. Only `detail` may be NULL.
+- `xy` holds `count` pairs `x, y` (`2 * count` values). `segments` holds `count` pairs `length, thickness`. `parts` holds `count` structs.
+- `rm_sections_section` has 24 `double` fields in this order: `area`, `cx`, `cy`, `ixx`, `iyy`, `ixy`, `polar`, `i1`, `i2`, `theta`, `rx`, `ry`, `r1`, `r2`, `c_left`, `c_right`, `c_bottom`, `c_top`, `zx_bottom`, `zx_top`, `zy_left`, `zy_right`, `zpx`, `zpy`. `polar` is `ixx + iyy`; it is not the torsion constant. `i2 <= i1`. `zpx` and `zpy` are NaN where the library has no closed form.
+- `rm_sections_plastic` holds `zpx, zpy, x_pna, y_pna`. `rm_sections_moments` holds `ixx, iyy, ixy`. `struct rm_sections_principal` holds `i1, i2, theta`.
+- `rm_sections_part` is `uint32_t shape; double params[6]; double dx, dy, angle, weight;`. The part is turned by `angle` about its own origin, then moved by `(dx, dy)`. `params` holds the arguments of the shape function in their order. The other slots are not used. For `REGULAR_POLYGON`, `params[0]` is the number of sides and must be a whole number.
 
 | Number | `RM_SECTIONS_SHAPE_` + | Number | `RM_SECTIONS_SHAPE_` + |
 |---|---|---|---|
@@ -126,120 +1663,48 @@ arguments of the shape function in their order. The other slots are not used.
 | 6 | `TRIANGLE` | 16 | `ANGLE` |
 | 7 | `TRAPEZOID` | 17 | `ANGLE_EQUAL` |
 | 8 | `REGULAR_POLYGON` | 18 | `Z_SHAPE` |
-| 9 | `CIRCULAR_SECTOR` | | |
+| 9 | `CIRCULAR_SECTOR` |  |  |
 
-For `REGULAR_POLYGON`, `params[0]` is the number of sides and must be a whole number.
+## Accuracy
 
-## Arrays
+The results were compared with reference values that were calculated with 60 digits. The comparison has 669 rows for `f64` and 669 rows for `f32`, in 29 sets. The largest error is 0.1788 of the allowed error for `f64` and 0.2115 for `f32`. An error of 1 would be at the limit.
 
-`xy` holds `count` pairs `x, y`, so `2 * count` values. `segments` holds `count` pairs `length, thickness`,
-so `2 * count` values. `parts` holds `count` structs. Pointers must be aligned and valid for the call.
+Each C result has the same bits as the Rust result. The library gives geometry only, not a design. You are responsible for the use of a result.
 
-## Status
+## Release notes
 
-| Value | Constant (`RM_SECTIONS_` +) | `rm_sections_status_name` |
-|---|---|---|
-| 0 | `OK` | `ok` |
-| 1 | `INVALID_INPUT` | `invalid_input` |
-| 2 | `TOO_FEW_VERTICES` | `too_few_vertices` |
-| 3 | `ZERO_AREA` | `zero_area` |
-| 4 | `OUT_OF_RANGE` | `out_of_range` |
-| 5 | `NULL_POINTER` | `null_pointer` |
-| 6 | `PANIC` | `panic` |
-| 7 | `UNKNOWN_ERROR` | `unknown_error` |
+Newest first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-sections/blob/main/CHANGELOG.md).
 
-For another number the name is `unknown`.
+The C library has no release of its own yet. It is in this repository and in no package registry. It gives the shapes, polygon and composite sections, torsion constants and the transform functions of the Rust library, and no change to its functions is listed in the changelog.
 
-## Output, null pointers and panics
+## Help
 
-- Output: a calculation writes `*out` only when it returns 0. With another status, `*out` does not change.
-  `out` must not overlap an input array, and no other thread may use it during the call.
-- Null: a null input or output pointer gives kind 5 with its argument position, also when `count` is 0.
-- Panic: a panic in a calculation is caught at the C boundary and gives status 6.
+Ask a question or report a fault on the [issues page](https://github.com/ricemath/ricemath-sections/issues).
 
-## Error codes and threads
+## Technical notes
 
-A calculation returns 0 on success, otherwise `kind + 256 * (position + 1)`. The kind numbers
-above are unchanged. `position` is the zero-based place among **all** C arguments, including output
-pointers. Without an applicable argument, the position part is zero and the code is the kind alone.
-`out_of_range`, `too_few_vertices`, `zero_area`, panic and unknown core errors have no position.
-Null checks retain their order: `out` is checked before input arrays, even for an empty array.
+- The C library is a thin layer over the Rust crate. It has no formula of its own. A `no_std` C library for microcontrollers is not made yet.
+- Not in the binding: the three Rust functions `ZShape::warping_constant`, `Channel::warping_constant` and `IShape::warping_constant` (the warping constant `Cw`). Call them from Rust.
+- Python exceptions that come from this library keep their class, `status` (the kind), `status_name`, the core field `name`, `reason` and `count`.
+- Argument positions (counted from 0, including `out`):
 
-| Function group | Argument positions (starting at 0) and aliases |
+| Function group | Positions |
 |---|---|
-| Shapes and scalar torsion | Constructor arguments in the Functions table, then `out` |
-| `polygon`, `polygon_plastic` | `xy`, `count`, `out`; core `vertices` aliases `xy` |
-| `composite` | `parts`, `count`, `out`; all item fields (shape, sides, dimensions, dx, dy, angle, weight) alias `parts` |
+| Shapes and scalar torsion | The arguments in the declaration, then `out` |
+| `polygon`, `polygon_plastic` | `xy`, `count`, `out`; the core name `vertices` stands for `xy` |
+| `composite` | `parts`, `count`, `out`; every part field stands for `parts` |
 | `torsion_thin_wall_closed` | `enclosed_area`, `segments`, `count`, `out` |
 | `torsion_thin_wall_open_approx` | `segments`, `count`, `out` |
 | `shift` | `ixx`, `iyy`, `ixy`, `area`, `dx`, `dy`, `out` |
 | `rotate` | `ixx`, `iyy`, `ixy`, `angle`, `out` |
 | `principal` | `ixx`, `iyy`, `ixy`, `out` |
 
-The `_f32` functions have the same table. Any other unmatched name has no position.
+The `_f32` functions have the same positions. The code leaves out the bad part field, the vertex count, the result name of `out_of_range` and the reason text; they are in `detail`.
+Not in this language: Shape::section, Angle::leg_x, Angle::leg_y, Angle::thickness, Angle::shear_centre, ZShape::depth, ZShape::flange_width, ZShape::flange_thickness, ZShape::web_thickness, ZShape::shear_centre, ZShape::warping_constant, Circle::diameter, HollowCircle::diameter, HollowCircle::thickness, Rectangle::width, Rectangle::height, Channel::shear_centre_x, Channel::warping_constant, Tee::shear_centre_y, CircularSector::annular, CircularSector::inner_radius, CircularSector::radius, CircularSector::half_angle, Semicircle::diameter, Composite::new, Composite::add, Composite::section, HollowRectangle::rounded, IShape::shear_centre_y, IShape::warping_constant, IShape::symmetric_filleted, IShape::root_radius, IShape::depth, IShape::top_width, IShape::top_thickness, IShape::bottom_width, IShape::bottom_thickness, IShape::web_thickness, CircularSegment::radius, CircularSegment::half_angle, polygon_batch, rectangle_batch, batch_kernel
 
-Decode a code with `rm_sections_error_kind(code)` (`code & 255`),
-`rm_sections_error_kind_name(code)` and `(code >> 8) - 1` for the position (negative means absent).
-`rm_sections_status_name` still takes a kind, rather than an encoded code.
-There is no stored error state. A code can be saved and decoded on any thread, including after
-another calculation or after the original thread ends. Calls can run concurrently with separate outputs.
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
-The code omits the bad `parts` item field, vertex `count` (supplied by the caller), result name of `out_of_range`, and reason text.
-Python exceptions retain their class, `status` (kind), `status_name`, core field `name`, `reason`,
-and `count` (the observed count when present, otherwise 0).
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-sections/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-sections/blob/main/LICENSE-APACHE), at your option.
 
-## Error details
-
-The caller owns `rm_sections_error_detail`; f64 and f32 use the same 208-byte layout
-on 32-bit and 64-bit targets. Every computing function takes `rm_sections_error_detail *detail`
-as its last argument. NULL is allowed and changes neither the return code nor output rules.
-The four query functions listed above do not take it.
-
-A non-null `detail` must be aligned and valid for one write, with no overlap with another argument.
-Use one struct per call in progress. The library never reads it and stores no error state.
-After null checks, conversions and the core call, success writes `out`; then the library writes
-all of `detail` once, all zero on success or the fault on failure, and returns the code.
-`field` is the core name (`vertices`, a part field, or an `out_of_range` result), while the code
-identifies the C argument. Text is zero-terminated, with every remaining byte zero.
-
-| Field | C type | Byte offset |
-|---|---|---|
-| `code` | `int32_t` | 0 |
-| `set` | `uint32_t` | 4 |
-| `expected` | `uint64_t` | 8 |
-| `found` | `uint64_t` | 16 |
-| `index` | `uint64_t` | 24 |
-| `expected_value` | `double` | 32 |
-| `found_value` | `double` | 40 |
-| `field` | `char[32]` | 48 |
-| `reason` | `char[128]` | 80 |
-
-A numeric field is valid only when its `set` bit is set; otherwise it is zero.
-The `RM_SECTIONS_DETAIL_` bits are `EXPECTED` = 1, `FOUND` = 2, `INDEX` = 4,
-`EXPECTED_VALUE` = 8 and `FOUND_VALUE` = 16. A vertex count of zero still sets `FOUND`.
-Texts are UTF-8, cut at a character boundary to at most 31 (`field`) or 127 (`reason`)
-bytes, with zero in every remaining byte and always at the end. Empty means none.
-`field` is the core name: `vertices`, a part field such as `dx`, `width` or `shape`,
-or the result name of `out_of_range` such as `ixx`. The code identifies the C argument.
-The reason is copied from the core error; no reason text is invented.
-
-## Units
-
-Use one length unit for all inputs. The area is in unit^2, the moduli in unit^3, the second moments and the
-torsion constants in unit^4. Angles are in radians.
-
-## Example
-
-The path of the program is `capi/examples/example.c`. The gate builds it with the static and the shared
-library, runs both, and compares each output with this block.
-
-<!-- expected output of capi/examples/example.c -->
-```text
-pipe: area=1492.2565104551518 ixx=1688115.1774523905 zx_top=33762.303549047814 zpx=45166.666666666664
-i_shape f32: area=16 ixx=265.333313 zpx=62
-polygon: area=24 cx=2 cy=3 zpx=none
-composite: area=20 cy=3 ixx=70.666666666666671
-torsion rectangle: j=75.172112208208901
-principal: i1=4.08113883008419 i2=0.91886116991581024 theta=-0.16087527719832109
-bad rectangle: status=1 invalid_input name=width reason=must be finite and greater than 0
-```
+<!-- user-page -->
