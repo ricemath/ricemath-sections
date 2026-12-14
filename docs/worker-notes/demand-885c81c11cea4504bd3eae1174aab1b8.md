@@ -8,3 +8,5 @@ Focused discovery tests passed. Lint found private-helper naming and one complex
 The Rust-backed Perl replay passes. MakeMaker duplicated the MIT license during metadata merge; added a metadata base override and reran distribution tests. The full project gate is now running.
 Standalone extraction exposed MakeMaker comments in MANIFEST metadata entries; parse those filenames before filtering generated metadata. Keep the requested MakeMaker license declarations and test the distinct license set, since MakeMaker appends the MIT value.
 All Perl tests and extracted-tarball tests now pass. Added optional-provider and system-path cases; the full gate has passed prerequisite checks and Rust lint so far.
+The extracted tarball passes make test (40 checks, clean repository-only skips). Corrected the license-set assertion after formatting prevented its first replacement; rerunning the repository Perl suite.
+Perl lint is green without added exceptions. Native discovery checks cover Windows/macOS/Linux names, override errors, Alien/share precedence, CheckLib, system paths and three live FFI calls. Waiting for the full gate.
