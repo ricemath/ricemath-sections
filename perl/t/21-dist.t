@@ -62,10 +62,11 @@ if (@archives) {
     my $meta = CPAN::Meta->load_json_string( $tar->get_content($meta_file) );
     ok( $meta, 'META.json validates as CPAN metadata' );
     my $data = $meta->as_struct;
-    is( $data->{'meta-spec'}{version},  2,        'meta-spec 2' );
-    is( $data->{version},               'v0.1.1', 'strict metadata version' );
-    is( $data->{author},                ['Kevin J. Rice <info@ricemath.com>'], 'metadata author' );
-    is( [ sort @{ $data->{license} } ], [qw(apache_2_0 mit)], 'dual license metadata' );
+    is( $data->{'meta-spec'}{version}, 2,        'meta-spec 2' );
+    is( $data->{version},              'v0.1.1', 'strict metadata version' );
+    is( $data->{author},               ['Kevin J. Rice <info@ricemath.com>'], 'metadata author' );
+    my %licenses = map { $_ => 1 } @{ $data->{license} };
+    is( [ sort keys %licenses ], [qw(apache_2_0 mit)], 'dual license metadata' );
     my $url = 'https://github.com/ricemath/ricemath-sections';
     is( $data->{resources},
         {   homepage   => "$url/blob/HEAD/docs/perl.md",

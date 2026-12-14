@@ -18,3 +18,4 @@ The Git shim corrupts piped archive output; /usr/bin/git emits a valid archive. 
 Gate continues with system Git and writable caches; no test failures reported.
 Gate continues with system Git and writable caches; no test failures reported.
 Gate continues with system Git and writable caches; no test failures reported.
+Restored license deduplication required by MakeMaker META_MERGE; focused suite passes again. Starting final full gate run.
