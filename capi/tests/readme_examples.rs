@@ -3,7 +3,7 @@
 #![allow(
     clippy::expect_used,
     clippy::indexing_slicing,
-    clippy::format_push_string,,
+    clippy::format_push_string,
     clippy::doc_markdown,
     reason = "test code: a failed check must panic"
 )]
