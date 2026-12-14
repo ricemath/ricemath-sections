@@ -26,3 +26,4 @@ Final gate run is active after the metadata test correction.
 Final gate run is active after the metadata test correction.
 Final gate run is active after the metadata test correction.
 Gate passed Perl, MATLAB and Excel; Wine stopped because XDG_RUNTIME_DIR points to a read-only system directory. Set a writable runtime directory for the final retry.
+Gate retry uses writable cache and Wine runtime directories plus system Git; waiting for the complete result.
