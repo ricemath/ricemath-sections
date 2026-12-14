@@ -1,72 +1,27 @@
-# Excel Office.js add-in
+# ricemath-sections, for Excel
 
-## Status
+**Languages:** [Rust](https://github.com/ricemath/ricemath-sections/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-sections/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-sections/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-sections/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-sections/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-sections/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-sections/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-sections/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-sections/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-sections/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-sections/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-sections/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-sections/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-sections/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-sections/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-sections/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-sections/blob/main/docs/pages/under-construction.md#vb)
 
-Nothing is published: no AppSource listing or npm release. The Office.js add-in, metadata, shared runtime, build, and checked Node example are present. The native XLL chain follows separately. Node checks need no Excel host and do not prove installation or operation inside Excel.
+`ricemath-sections` is a library that measures the shape of a cross section. A cross section is the flat face that you see when you cut a beam, a pipe or a bar straight across. The library tells you the area of that face, where its middle is, and how well the shape resists bending and twisting. An engineer, a maker or a student uses these numbers to choose a beam size or to check a part. For example, you give it a pipe with an outside width of 100 mm and a wall of 5 mm. It returns the area, the position of the middle, and the numbers that say how stiff the pipe is in bending. The library only does geometry. It has no table of standard beams, no design rules and no units. You must check your own design.
 
-## Functions
+In Excel you use the library as worksheet functions with the prefix `SECTIONS.`, for example `=SECTIONS.TORSION_CIRCLE(2)`. Excel has 12 of the functions: the torsion constants, the moment changes, and the numbers of a polygon section.
 
-Use the `SECTIONS` namespace, for example `=SECTIONS.TORSION_CIRCLE(2)`. Calculations use double precision (`f64`) only, through the same Rust geometry as the [WebAssembly wrapper](wasm.md). There is no runtime npm dependency. Standard shape constructors and composites are deferred.
+## Install
 
-Give all lengths in one unit `L`: areas use L², moduli L³, second moments and torsion constants L⁴, and angles radians. No unit conversion occurs. Unless stated otherwise, dimensions must be finite and positive. Ranges are numeric matrices; array constants below use commas for columns and semicolons for rows. Formula separators depend on locale.
+Nothing is published: there is no AppSource listing and no package registry entry. You build the add-in from a checkout of the repository. There are two add-ins. Both give the same `SECTIONS.<NAME>` functions.
 
-| Excel name / ID | Arguments, units, and ranges | Rust function |
+| | Office add-in (this page) | XLL add-in |
 |---|---|---|
-| `SECTIONS.TORSION_CIRCLE` | `diameter` (L), positive; returns J (L⁴). | `torsion::torsion_circle` |
-| `SECTIONS.TORSION_HOLLOW_CIRCLE` | `diameter`, `thickness` (L), positive; `thickness < diameter/2`; returns J (L⁴). | `torsion::torsion_hollow_circle` |
-| `SECTIONS.TORSION_ELLIPSE` | `width`, `height` (L), positive full axes; returns J (L⁴). | `torsion::torsion_ellipse` |
-| `SECTIONS.TORSION_EQUILATERAL_TRIANGLE` | `side` (L), positive; returns J (L⁴). | `torsion::torsion_equilateral_triangle` |
-| `SECTIONS.TORSION_RECTANGLE` | `width`, `height` (L), positive; exact series, returns J (L⁴). | `torsion::torsion_rectangle` |
-| `SECTIONS.TORSION_THIN_WALL_CLOSED` | `enclosed_area` (L²), positive wall mid-line area; `segments`, nonempty two-column rows `[length, thickness]` (L), finite and positive; returns J (L⁴). Thinness and closure are assumed. | `torsion::torsion_thin_wall_closed` |
-| `SECTIONS.TORSION_THIN_WALL_OPEN_APPROX` | `segments`, nonempty two-column rows `[length, thickness]` (L), finite and positive; returns approximate J (L⁴). Thinness is assumed. | `torsion::torsion_thin_wall_open_approx` |
-| `SECTIONS.SHIFT` | `m`, exactly one row `[ixx, iyy, ixy]` (L⁴); `area` (L²), positive recommended; signed `dx`, `dy` (L). Finite values recommended; numerical ranges unchecked. Returns one row `[ixx, iyy, ixy]` (L⁴). | `transform::shift` |
-| `SECTIONS.ROTATE` | `m`, exactly one row `[ixx, iyy, ixy]` (L⁴); `angle` (rad), counterclockwise axis turn. Finite values recommended; numerical ranges unchecked. Returns one row `[ixx, iyy, ixy]` (L⁴). | `transform::rotate` |
-| `SECTIONS.PRINCIPAL` | `m`, exactly one row `[ixx, iyy, ixy]` (L⁴). Finite values recommended; numerical ranges unchecked. Returns one row `[i1, i2, theta]`: moments (L⁴) and angle (rad), `theta` in (-pi/2, pi/2]. | `transform::principal` |
-| `SECTIONS.POLYGON_PLASTIC` | `vertices`, at least three finite two-column `[x, y]` rows (L), a simple boundary with nonzero area; either winding. Returns one row `[zpx, zpy, x_pna, y_pna]`: moduli (L³), equal-area axes (L). | `plastic::polygon_plastic` |
-| `SECTIONS.POLYGON` | `vertices`, at least three finite two-column `[x, y]` rows (L), a simple boundary with nonzero area; either winding. Returns the 24-field row below. | `polygon::polygon` |
+| Works in | Excel on the web, on Mac and on Windows, with custom functions and a shared runtime | 64-bit Excel for Windows desktop only |
+| Needs | a web server for its files, on HTTPS | no web server |
+| How it calculates | WebAssembly, in double precision | the native C library, in double precision |
+| Install steps | below | [the XLL page](https://github.com/ricemath/ricemath-sections/blob/main/docs/excel-xll.md) |
 
+**Which one to choose.** Use the Office add-in if you use Excel on the web or on a Mac. Use the XLL if you use 64-bit Windows desktop Excel and want no web server. **Load only one of them** in an Excel session, because both register the same names. Neither add-in is signed.
 
-Polygon closing edges are implied; either winding is accepted and self-intersection is unchecked. Array results spill horizontally. `POLYGON` returns these 24 fields in order:
+**Office add-in steps.** Owner steps, not run by the gate as an Excel installation procedure. Run the commands from the repository root. The gate checks the local build but never serves HTTPS, opens Excel, uploads manifests, or runs the online validator.
 
-| Fields | Unit |
-|---|---|
-| `area` | L² |
-| `cx`, `cy` | L |
-| `ixx`, `iyy`, `ixy`, `polar`, `i1`, `i2` | L⁴ |
-| `theta` | rad |
-| `rx`, `ry`, `r1`, `r2`, `c_left`, `c_right`, `c_bottom`, `c_top` | L |
-| `zx_bottom`, `zx_top`, `zy_left`, `zy_right` | L³ |
-| `zpx`, `zpy` | blank strings; use `POLYGON_PLASTIC` for plastic moduli |
-
-`polar` is `ixx + iyy`, not the torsion constant. Results give geometry only: no shape catalogue, material data, or design check.
-
-## Errors
-
-The adapter maps wasm `SectionsError` to an Office.js cell error. Hover over the cell for its message, which retains status, input name, and reason when available. A negative diameter gives `#NUM!` with a message naming `diameter`; the Node example prints the code and message together.
-
-| Wrapper fault | Excel cell |
-|---|---|
-| `invalid_input` (status 1): invalid dimension or relation | `#NUM!` |
-| Code `no_value`: requested numeric value unavailable | `#NUM!` |
-| `too_few_vertices`, `zero_area`, `out_of_range` | `#VALUE!` |
-| `bad_call`, including wrong matrix column count | `#VALUE!` |
-| Any other `SectionsError` | `#VALUE!` |
-
-The adapter defines `#N/A`, but dispatch currently selects only `#NUM!` and `#VALUE!`. Unrelated JavaScript exceptions and wasm traps pass through. Transform matrix dimensions are checked; Rust leaves transform numerical inputs unchecked.
-
-## How it works
-
-`excel/manifest.xml` declares namespace `SECTIONS` and the long-lived shared runtime page `excel/src/functions.html`. The page loads Office.js and `register.js`. On Office readiness, registration fetches wasm, loads the JavaScript wrapper, calls `setEngine`, installs the Office.js error factory, and associates every metadata ID with its TypeScript function.
-
-`excel/tools/addin.mjs` generates `excel/generated/functions.json` from `@customfunction`, `@param`, and result declarations in `excel/src/functions.ts`. The manifest points to this metadata, the script, and the shared page. The build checks metadata and manifest, compiles erasable TypeScript, and copies runtime assets and wrapper. It copies wasm when already built; otherwise it prints an explicit skip, so build wasm before sideloading.
-
-Calls use `engine().f64` in `wasm/js/sections.js`, then the plain wasm ABI in `wasm/`, the C boundary in `capi/`, and Rust geometry in `src/`. See the [wasm guide](wasm.md) for ABI and native-versus-wasm bit checks.
-
-## Build and sideload
-
-Owner steps, not run by the gate as an Excel installation procedure. Use a host supporting custom functions and shared runtimes. Run commands from the repository root. The gate checks the local build but never serves HTTPS, opens Excel, uploads manifests, or runs the online validator.
-
-1. Install the wasm target and host tools if needed:
+1. Install the wasm target and the host tools, if needed. You need Rust and Node.
 
    ```sh
    rustup target add wasm32-unknown-unknown
@@ -83,11 +38,406 @@ Owner steps, not run by the gate as an Excel installation procedure. Use a host 
    node excel/tools/addin.mjs build target/excel/dist
    ```
 
-3. Serve `target/excel/dist` over HTTPS on `localhost:3000`, using your own server and a certificate trusted by Excel. Verify `https://localhost:3000/excel/src/functions.html` and its adjacent wasm and JavaScript modules load. Manifest URLs are placeholders for local sideloading, not a deployed service.
-4. In Excel, use **Insert > Add-ins > Upload My Add-in**, selecting `target/excel/dist/excel/manifest.xml`. If the menu differs, use that host's supported sideload procedure. Allow runtime initialization, then enter `=SECTIONS.TORSION_CIRCLE(2)`.
-5. Separately, run the online `office-addin-manifest validate` command on `target/excel/dist/excel/manifest.xml` when installed. This owner check differs from the gate's offline manifest check.
+3. Serve `target/excel/dist` over HTTPS on `localhost:3000`, with your own server and a certificate that Excel trusts. Check that `https://localhost:3000/excel/src/functions.html` and the wasm and JavaScript files next to it load. The URLs in the manifest are placeholders for local sideloading, not a deployed service.
+4. In Excel, use **Insert > Add-ins > Upload My Add-in**, and select `target/excel/dist/excel/manifest.xml`. If the menu differs, use the sideload steps of your Excel. Wait for the runtime to start, then enter `=SECTIONS.TORSION_CIRCLE(2)`.
+5. Optional: run `office-addin-manifest validate` on `target/excel/dist/excel/manifest.xml`. This online check differs from the offline manifest check of the gate.
 
-## Lint and tests
+**Import.** Excel has no import line. After step 4, the `SECTIONS.` functions are in every worksheet.
+
+## Quick start
+
+Type each formula in a cell. A cell with an array result spills to the right. Comma-separated results below stand for adjacent cells. The last two lines show an error: the cell shows the error code, and a hover shows the message.
+
+The program `excel/examples/example.ts` runs the same formulas without Excel. After you stage wasm, run `node --experimental-strip-types excel/examples/example.ts target/wasm/ricemath_sections_wasm.wasm`. Its full source is in the technical notes.
+
+<!-- expected output of excel/examples/example.ts -->
+
+```text
+Formula | Result (12 significant digits)
+=SECTIONS.TORSION_CIRCLE(2) | 1.57079632679
+=SECTIONS.TORSION_RECTANGLE(4,6) | 75.1721122082
+=SECTIONS.SHIFT({72,32,0},24,2,3) | 288.000000000, 128.000000000, 144.000000000
+=SECTIONS.PRINCIPAL({72,32,0}) | 72.0000000000, 32.0000000000, 0.00000000000
+=SECTIONS.POLYGON_PLASTIC({0,0;4,0;4,6;0,6}) | 36.0000000000, 24.0000000000, 2.00000000000, 3.00000000000
+=SECTIONS.TORSION_CIRCLE(-1) | #NUM!: invalid_input (status 1): diameter must be finite and greater than 0
+=SECTIONS.POLYGON_PLASTIC({0,0;1,0}) | #VALUE!: too_few_vertices (status 2)
+```
+
+## Functions
+
+Units: use one length unit L for all lengths. Areas are in L², moduli in L³, second moments and torsion constants in L⁴, and angles in radians. Excel does no unit conversion. The library has no shape database, no material data and no design code check.
+
+Limits of the cells: a range is a block of numbers, with no blanks, text or Boolean cells. In an array constant, a comma starts a new column and a semicolon starts a new row. Your Excel can use other separators. Dimensions must be finite and greater than 0, unless the section says otherwise.
+
+| Excel name | Section | Arguments | Result |
+|---|---|---|---|
+| `SECTIONS.TORSION_CIRCLE` | [TORSION_CIRCLE](#torsion_circle) | diameter | one number |
+| `SECTIONS.TORSION_HOLLOW_CIRCLE` | [TORSION_HOLLOW_CIRCLE](#torsion_hollow_circle) | diameter, thickness | one number |
+| `SECTIONS.TORSION_ELLIPSE` | [TORSION_ELLIPSE](#torsion_ellipse) | width, height | one number |
+| `SECTIONS.TORSION_EQUILATERAL_TRIANGLE` | [TORSION_EQUILATERAL_TRIANGLE](#torsion_equilateral_triangle) | side | one number |
+| `SECTIONS.TORSION_RECTANGLE` | [TORSION_RECTANGLE](#torsion_rectangle) | width, height | one number |
+| `SECTIONS.TORSION_THIN_WALL_CLOSED` | [TORSION_THIN_WALL_CLOSED](#torsion_thin_wall_closed) | enclosed_area, segments | one number |
+| `SECTIONS.TORSION_THIN_WALL_OPEN_APPROX` | [TORSION_THIN_WALL_OPEN_APPROX](#torsion_thin_wall_open_approx) | segments | one number |
+| `SECTIONS.SHIFT` | [SHIFT](#shift) | m, area, dx, dy | a row of cells |
+| `SECTIONS.ROTATE` | [ROTATE](#rotate) | m, angle | a row of cells |
+| `SECTIONS.PRINCIPAL` | [PRINCIPAL](#principal) | m | a row of cells |
+| `SECTIONS.POLYGON_PLASTIC` | [POLYGON_PLASTIC](#polygon_plastic) | vertices | a row of cells |
+| `SECTIONS.POLYGON` | [POLYGON](#polygon) | vertices | a row of cells |
+
+Not in this language: Shape::section, Angle::new, Angle::equal, Angle::leg_x, Angle::leg_y, Angle::thickness, Angle::shear_centre, ZShape::new, ZShape::depth, ZShape::flange_width, ZShape::flange_thickness, ZShape::web_thickness, ZShape::shear_centre, ZShape::warping_constant, Circle::new, Circle::diameter, HollowCircle::new, HollowCircle::diameter, HollowCircle::thickness, Rectangle::new, Rectangle::width, Rectangle::height, Channel::new, Channel::shear_centre_x, Channel::warping_constant, Tee::new, Tee::shear_centre_y, CircularSector::new, CircularSector::annular, CircularSector::inner_radius, CircularSector::radius, CircularSector::half_angle, Semicircle::new, Semicircle::diameter, Composite::new, Composite::add, Composite::section, Ellipse::new, HollowEllipse::new, HollowRectangle::new, HollowRectangle::rounded, IShape::shear_centre_y, IShape::warping_constant, IShape::new, IShape::symmetric, IShape::symmetric_filleted, IShape::root_radius, IShape::depth, IShape::top_width, IShape::top_thickness, IShape::bottom_width, IShape::bottom_thickness, IShape::web_thickness, CircularSegment::new, CircularSegment::radius, CircularSegment::half_angle, RegularPolygon::new, Trapezoid::new, Triangle::new, polygon_batch, rectangle_batch, batch_kernel.
+
+The Excel functions give torsion constants, moment changes, and the section of a polygon. The standard shapes (such as `Rectangle` or `IShape`) and the composite section are not in Excel. Use `POLYGON` with the corner points of the shape instead.
+
+### `TORSION_CIRCLE`
+
+- **In plain words:** Tells you how well a solid round bar resists twisting.
+
+- **Call:** type `=SECTIONS.TORSION_CIRCLE(diameter)` in a cell. Use a cell address or a range for each argument, for example `=SECTIONS.TORSION_CIRCLE(A1)`. Excel uses double precision (`f64`) only. Your list separator can be `;` in some locales.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `diameter` | number (cell or value) | L | the width of the bar | must be a finite number greater than 0. |
+
+- **Result:** One number: the torsion constant, in L⁴.
+
+- **Errors:** `diameter` is not a finite number greater than 0 (`#NUM!` (invalid_input)), or the result is out of range (`#VALUE!` (out_of_range)). The cell shows the error. Point at the cell to read the message. A range with the wrong number of columns or rows gives `#VALUE!` (bad_call).
+
+- **Example:** type the formula in a cell. The cell shows the result.
+
+```text
+=SECTIONS.TORSION_CIRCLE(2) | 1.57079632679
+```
+
+- **Method:** It uses the exact formula for a circle.
+
+### `TORSION_HOLLOW_CIRCLE`
+
+- **In plain words:** Tells you how well a round pipe resists twisting.
+
+- **Call:** type `=SECTIONS.TORSION_HOLLOW_CIRCLE(diameter, thickness)` in a cell. Use a cell address or a range for each argument, for example `=SECTIONS.TORSION_HOLLOW_CIRCLE(A1, A2)`. Excel uses double precision (`f64`) only. Your list separator can be `;` in some locales.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `diameter` | number (cell or value) | L | the outer width | must be a finite number greater than 0. |
+  | `thickness` | number (cell or value) | L | the wall | less than half of `diameter`; must be a finite number greater than 0. |
+
+- **Result:** One number: the torsion constant, in L⁴.
+
+- **Errors:** An input is not a finite number greater than 0, or `thickness` is not less than half of `diameter` (`#NUM!` (invalid_input)), or the result is out of range (`#VALUE!` (out_of_range)). The cell shows the error. Point at the cell to read the message. A range with the wrong number of columns or rows gives `#VALUE!` (bad_call).
+
+- **Example:** type the formula in a cell. The cell shows the result.
+
+```text
+=SECTIONS.TORSION_HOLLOW_CIRCLE(100,5) | 3376230.35490
+```
+
+- **Method:** It uses the exact formula for a ring.
+
+### `TORSION_ELLIPSE`
+
+- **In plain words:** Tells you how well a solid oval bar resists twisting.
+
+- **Call:** type `=SECTIONS.TORSION_ELLIPSE(width, height)` in a cell. Use a cell address or a range for each argument, for example `=SECTIONS.TORSION_ELLIPSE(A1, A2)`. Excel uses double precision (`f64`) only. Your list separator can be `;` in some locales.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `width` | number (cell or value) | L | the full size along x | must be a finite number greater than 0. |
+  | `height` | number (cell or value) | L | the full size along y | must be a finite number greater than 0. |
+
+- **Result:** One number: the torsion constant, in L⁴.
+
+- **Errors:** An input is not a finite number greater than 0 (`#NUM!` (invalid_input)), or the result is out of range (`#VALUE!` (out_of_range)). The cell shows the error. Point at the cell to read the message. A range with the wrong number of columns or rows gives `#VALUE!` (bad_call).
+
+- **Example:** type the formula in a cell. The cell shows the result.
+
+```text
+=SECTIONS.TORSION_ELLIPSE(60,40) | 521987.702443
+```
+
+- **Method:** It uses the exact formula for an ellipse.
+
+### `TORSION_EQUILATERAL_TRIANGLE`
+
+- **In plain words:** Tells you how well a bar with an equal-sided triangle section resists twisting.
+
+- **Call:** type `=SECTIONS.TORSION_EQUILATERAL_TRIANGLE(side)` in a cell. Use a cell address or a range for each argument, for example `=SECTIONS.TORSION_EQUILATERAL_TRIANGLE(A1)`. Excel uses double precision (`f64`) only. Your list separator can be `;` in some locales.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `side` | number (cell or value) | L | the length of one side | must be a finite number greater than 0. |
+
+- **Result:** One number: the torsion constant, in L⁴.
+
+- **Errors:** `side` is not a finite number greater than 0 (`#NUM!` (invalid_input)), or the result is out of range (`#VALUE!` (out_of_range)). The cell shows the error. Point at the cell to read the message. A range with the wrong number of columns or rows gives `#VALUE!` (bad_call).
+
+- **Example:** type the formula in a cell. The cell shows the result.
+
+```text
+=SECTIONS.TORSION_EQUILATERAL_TRIANGLE(10) | 216.506350946
+```
+
+- **Method:** It uses the exact formula for an equilateral triangle.
+
+### `TORSION_RECTANGLE`
+
+- **In plain words:** Tells you how well a solid rectangular bar resists twisting.
+
+- **Call:** type `=SECTIONS.TORSION_RECTANGLE(width, height)` in a cell. Use a cell address or a range for each argument, for example `=SECTIONS.TORSION_RECTANGLE(A1, A2)`. Excel uses double precision (`f64`) only. Your list separator can be `;` in some locales.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `width` | number (cell or value) | L | one side | must be a finite number greater than 0. |
+  | `height` | number (cell or value) | L | the other side | must be a finite number greater than 0. |
+
+- **Result:** One number: the torsion constant, in L⁴.
+
+- **Errors:** An input is not a finite number greater than 0 (`#NUM!` (invalid_input)), or the result is out of range (`#VALUE!` (out_of_range)). The cell shows the error. Point at the cell to read the message. A range with the wrong number of columns or rows gives `#VALUE!` (bad_call).
+
+- **Example:** type the formula in a cell. The cell shows the result.
+
+```text
+=SECTIONS.TORSION_RECTANGLE(4,6) | 75.1721122082
+```
+
+- **Method:** It sums an exact series.
+
+### `TORSION_THIN_WALL_CLOSED`
+
+- **In plain words:** Tells you how well a thin closed tube of any shape resists twisting. Use it for a box or a hull that is not round.
+
+- **Call:** type `=SECTIONS.TORSION_THIN_WALL_CLOSED(enclosed_area, segments)` in a cell. Use a cell address or a range for each argument, for example `=SECTIONS.TORSION_THIN_WALL_CLOSED(A1, A2)`. Excel uses double precision (`f64`) only. Your list separator can be `;` in some locales.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `enclosed_area` | number (cell or value) | L² | the area inside the wall midline, in unit^2 | finite and greater than 0. none |
+  | `segments` | range, 1 or more rows by 2 columns | L | the wall pieces `[length, thickness]`, one per row | not empty; every number finite and greater than 0 |
+
+- **Result:** One number: the torsion constant, in L⁴.
+
+- **Errors:** `enclosed_area` is not finite and greater than 0, or `segments` is empty or holds a bad number (`#NUM!` (invalid_input)), or the result is not finite or is 0 (`#VALUE!` (out_of_range)). The library does not check that the wall is thin or closed. The cell shows the error. Point at the cell to read the message. A range with the wrong number of columns or rows gives `#VALUE!` (bad_call).
+
+- **Example:** type the formula in a cell. The cell shows the result.
+
+```text
+=SECTIONS.TORSION_THIN_WALL_CLOSED(2500,{50,4;50,4;50,4;50,4}) | 500000.000000
+```
+
+- **Method:** It uses the Bredt formula: 4 times the area squared, divided by the sum of length over thickness.
+
+### `TORSION_THIN_WALL_OPEN_APPROX`
+
+- **In plain words:** Gives a close value for how well a thin open section resists twisting. Use it for an angle, a channel or an I shape made of thin strips.
+
+- **Call:** type `=SECTIONS.TORSION_THIN_WALL_OPEN_APPROX(segments)` in a cell. Use a cell address or a range for each argument, for example `=SECTIONS.TORSION_THIN_WALL_OPEN_APPROX(A1)`. Excel uses double precision (`f64`) only. Your list separator can be `;` in some locales.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `segments` | range, 1 or more rows by 2 columns | L | the wall pieces `[length, thickness]`, one per row | not empty; every number finite and greater than 0 |
+
+- **Result:** One number: the torsion constant, in L⁴.
+
+- **Errors:** `segments` is empty or holds a bad number (`#NUM!` (invalid_input)), or the result is not finite or is 0 (`#VALUE!` (out_of_range)). The library does not check that the strips are thin. The cell shows the error. Point at the cell to read the message. A range with the wrong number of columns or rows gives `#VALUE!` (bad_call).
+
+- **Example:** type the formula in a cell. The cell shows the result.
+
+```text
+=SECTIONS.TORSION_THIN_WALL_OPEN_APPROX({100,10;50,5}) | 35416.6666667
+```
+
+- **Method:** It sums length times thickness cubed over all strips, then divides by 3.
+
+### `SHIFT`
+
+- **In plain words:** Moves second moments from the centroid to a parallel axis. Use it when you need the moment about an axis that is not through the centroid.
+
+- **Call:** type `=SECTIONS.SHIFT(m, area, dx, dy)` in a cell. Use a cell address or a range for each argument, for example `=SECTIONS.SHIFT(A1, A2, A3, A4)`. Excel uses double precision (`f64`) only. Your list separator can be `;` in some locales.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `m` | range, 1 row by 3 columns | L⁴ | `[ixx, iyy, ixy]`: the second moments and the product of inertia | 3 numbers in one row |
+  | `area` | number (cell or value) | L² | area of the shape | greater than 0 is expected |
+  | `dx` | number (cell or value) | L | shift along x (signed) | finite |
+  | `dy` | number (cell or value) | L | shift along y (signed) | finite |
+
+- **Result:** One row of 3 cells `[ixx, iyy, ixy]` (L⁴). It spills to the right into 3 cells.
+
+- **Errors:** It does not check its inputs. A NaN or infinite input gives a NaN or infinite field. The cell shows the error. Point at the cell to read the message. A range with the wrong number of columns or rows gives `#VALUE!` (bad_call).
+
+- **Example:** type the formula in a cell. The cell shows the result.
+
+```text
+=SECTIONS.SHIFT({72,32,0},24,2,3) | 288.000000000, 128.000000000, 144.000000000
+```
+
+- **Method:** It applies the parallel-axis rule: add area times the distance squared.
+
+### `ROTATE`
+
+- **In plain words:** Turns the axes by an angle and gives the new second moments. Use it when your load is not along the axes of the shape.
+
+- **Call:** type `=SECTIONS.ROTATE(m, angle)` in a cell. Use a cell address or a range for each argument, for example `=SECTIONS.ROTATE(A1, A2)`. Excel uses double precision (`f64`) only. Your list separator can be `;` in some locales.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `m` | range, 1 row by 3 columns | L⁴ | `[ixx, iyy, ixy]`: the second moments and the product of inertia | 3 numbers in one row |
+  | `angle` | number (cell or value) | rad | turn of the axes, counterclockwise | finite |
+
+- **Result:** One row of 3 cells `[ixx, iyy, ixy]` (L⁴). It spills to the right into 3 cells.
+
+- **Errors:** It does not check its inputs. A NaN or infinite input gives a NaN or infinite field. The cell shows the error. Point at the cell to read the message. A range with the wrong number of columns or rows gives `#VALUE!` (bad_call).
+
+- **Example:** type the formula in a cell. The cell shows the result.
+
+```text
+=SECTIONS.ROTATE({72,32,0},0.5) | 62.8060461174, 41.1939538826, 16.8294196962
+```
+
+- **Method:** It applies the tensor rotation formulas.
+
+### `PRINCIPAL`
+
+- **In plain words:** Finds the largest and smallest second moments and the angle of the largest. Use it to find the weak and the strong direction of a shape.
+
+- **Call:** type `=SECTIONS.PRINCIPAL(m)` in a cell. Use a cell address or a range for each argument, for example `=SECTIONS.PRINCIPAL(A1)`. Excel uses double precision (`f64`) only. Your list separator can be `;` in some locales.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `m` | range, 1 row by 3 columns | L⁴ | `[ixx, iyy, ixy]`: the second moments and the product of inertia | 3 numbers in one row |
+
+- **Result:** One row of 3 cells `[i1, i2, theta]`: the larger and smaller moments (L⁴) and the angle in rad, in (-pi/2, pi/2].
+
+- **Errors:** It does not check its inputs. A NaN or infinite input gives a NaN or infinite field. The cell shows the error. Point at the cell to read the message. A range with the wrong number of columns or rows gives `#VALUE!` (bad_call).
+
+- **Example:** type the formula in a cell. The cell shows the result.
+
+```text
+=SECTIONS.PRINCIPAL({72,32,10}) | 74.3606797750, 29.6393202250, -0.231823804500
+```
+
+- **Method:** It solves the eigenvalue problem of the 2 by 2 moment tensor.
+
+### `POLYGON_PLASTIC`
+
+- **In plain words:** Gives the plastic section moduli and the two lines that split the area into equal halves. Use it when you design for full yield of the section.
+
+- **Call:** type `=SECTIONS.POLYGON_PLASTIC(vertices)` in a cell. Use a cell address or a range for each argument, for example `=SECTIONS.POLYGON_PLASTIC(A1)`. Excel uses double precision (`f64`) only. Your list separator can be `;` in some locales.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `vertices` | range, 3 or more rows by 2 columns | L | the corners `[x, y]`, one per row, in order along the edge | finite numbers; either direction; the closing edge is implied; crossing edges are not checked |
+
+- **Result:** One row of 4 cells `[zpx, zpy, x_pna, y_pna]`: the plastic moduli (L³) and the equal-area axes (L).
+
+- **Errors:** There are fewer than 3 points (`#VALUE!` (too_few_vertices)), a coordinate is NaN or infinite (`#NUM!` (invalid_input)), the area is 0 (`#VALUE!` (zero_area)), or a result is out of range (`#VALUE!` (out_of_range)). The cell shows the error. Point at the cell to read the message. A range with the wrong number of columns or rows gives `#VALUE!` (bad_call).
+
+- **Example:** type the formula in a cell. The cell shows the result.
+
+```text
+=SECTIONS.POLYGON_PLASTIC({0,0;4,0;4,6;0,6}) | 36.0000000000, 24.0000000000, 2.00000000000, 3.00000000000
+```
+
+- **Method:** It finds the equal-area lines, then takes the moment of each half about them.
+
+### `POLYGON`
+
+- **In plain words:** Gives the section numbers of any flat shape that you describe by its corner points. Use it when no standard shape fits.
+
+- **Call:** type `=SECTIONS.POLYGON(vertices)` in a cell. Use a cell address or a range for each argument, for example `=SECTIONS.POLYGON(A1)`. Excel uses double precision (`f64`) only. Your list separator can be `;` in some locales.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `vertices` | range, 3 or more rows by 2 columns | L | the corners `[x, y]`, one per row, in order along the edge | finite numbers; either direction; the closing edge is implied; crossing edges are not checked |
+
+- **Result:** One row of 24 cells. The order and units are: `area` (L²); `cx`, `cy` (L); `ixx`, `iyy`, `ixy`, `polar`, `i1`, `i2` (L⁴; `polar` is `ixx + iyy`, not the torsion constant); `theta` (rad); `rx`, `ry`, `r1`, `r2`, `c_left`, `c_right`, `c_bottom`, `c_top` (L); `zx_bottom`, `zx_top`, `zy_left`, `zy_right` (L³); `zpx`, `zpy` (empty text: use `POLYGON_PLASTIC` for the plastic moduli).
+
+- **Errors:** There are fewer than 3 points (`#VALUE!` (too_few_vertices)), a coordinate is NaN or infinite (`#NUM!` (invalid_input)), the area is 0 (`#VALUE!` (zero_area)), or a result is out of range (`#VALUE!` (out_of_range)). The library does not check that the edges cross. The cell shows the error. Point at the cell to read the message. A range with the wrong number of columns or rows gives `#VALUE!` (bad_call).
+
+- **Example:** type the formula in a cell. The cell shows the result.
+
+```text
+=SECTIONS.POLYGON({0,0;4,0;4,6;0,6}) | 24.0000000000, 2.00000000000, 3.00000000000, 72.0000000000, 32.0000000000, 0.00000000000, 104.000000000, 72.0000000000, 32.0000000000, 0.00000000000, 1.73205080757, 1.15470053838, 1.73205080757, 1.15470053838, 2.00000000000, 2.00000000000, 3.00000000000, 3.00000000000, 24.0000000000, 24.0000000000, 16.0000000000, 16.0000000000, , 
+```
+
+- **Method:** It applies Green's theorem to the edges.
+
+## Errors
+
+The add-in gives an Excel cell error. Point at the cell to read the message. The message has the status, the name of the input and the reason.
+
+| Cause | Library error | Excel cell |
+|---|---|---|
+| A bad dimension or a bad relation, for example a negative diameter | `invalid_input` (status 1) | `#NUM!` |
+| A value that is not available | `no_value` | `#NUM!` |
+| Fewer than 3 corners, an area of 0, or a result out of range | `too_few_vertices`, `zero_area`, `out_of_range` | `#VALUE!` |
+| A wrong number of columns or rows | `bad_call` | `#VALUE!` |
+| Any other library error | - | `#VALUE!` |
+
+This is the error example. A hollow circle needs a wall thinner than half the diameter:
+
+```text
+=SECTIONS.TORSION_HOLLOW_CIRCLE(100,60) | #NUM!: invalid_input (status 1): thickness must be less than half of the dimension it sits in
+=SECTIONS.POLYGON({0,0;1,0}) | #VALUE!: too_few_vertices (status 2)
+```
+
+The XLL gives `#NUM!` for invalid dimensions, too few vertices, an area of 0 and an out-of-range result. It gives `#VALUE!` for a wrong range width, a wrong moment row size and a cell that is not a number. See [the XLL page](https://github.com/ricemath/ricemath-sections/blob/main/docs/excel-xll.md).
+
+The add-in does not check the numbers for `SHIFT`, `ROTATE` and `PRINCIPAL`. It checks only the size of the matrix. A NaN or infinite number gives a NaN or infinite result.
+
+## Number types
+
+- Excel uses double precision (`f64`) only. There is no single precision (`f32`) in Excel.
+- Each number in a cell is a double number.
+- A function that gives many numbers spills them to the right, into adjacent cells.
+
+## Accuracy
+
+The library was compared with a reference calculation at 60 digits, and with a second calculation that does not use the closed form. It has 669 test cases in double precision. The largest error is 0.1788 of the allowed limit, where 1 is the limit. The Excel functions give the same bits as the Rust library for every case. The numbers in this page have 12 significant digits.
+
+## Release notes
+
+The Excel add-ins have no release yet. They are in this repository and in no package registry. The shared geometry is the Rust library; its releases are 0.1.0 and 0.1.1, both on 2026-12-08. See the [full CHANGELOG.md](https://github.com/ricemath/ricemath-sections/blob/main/CHANGELOG.md).
+
+## Help
+
+Ask a question or report a fault on the [issues page](https://github.com/ricemath/ricemath-sections/issues).
+
+## Technical notes
+
+The XLL has its own technical page: [docs/excel-xll.md](https://github.com/ricemath/ricemath-sections/blob/main/docs/excel-xll.md).
+
+### How it works
+
+`excel/manifest.xml` declares namespace `SECTIONS` and the long-lived shared runtime page `excel/src/functions.html`. The page loads Office.js and `register.js`. On Office readiness, registration fetches wasm, loads the JavaScript wrapper, calls `setEngine`, installs the Office.js error factory, and associates every metadata ID with its TypeScript function.
+
+`excel/tools/addin.mjs` generates `excel/generated/functions.json` from `@customfunction`, `@param`, and result declarations in `excel/src/functions.ts`. The manifest points to this metadata, the script, and the shared page. The build checks metadata and manifest, compiles erasable TypeScript, and copies runtime assets and wrapper. It copies wasm when already built; otherwise it prints an explicit skip, so build wasm before sideloading.
+
+Calls use `engine().f64` in `wasm/js/sections.js`, then the plain wasm ABI in `wasm/`, the C boundary in `capi/`, and Rust geometry in `src/`. See the [wasm guide](wasm.md) for ABI and native-versus-wasm bit checks.
+
+### Lint and tests
 
 `nice -n 10 tools/gate.sh` installs no npm packages. Install host tools with `npm install --prefix ~/.local/share/ricemath-js-tools typescript eslint typescript-eslint prettier @types/node`. `RICEMATH_JS_TOOLS` overrides this prefix; the gate adds its `node_modules/.bin` to `PATH`.
 
@@ -104,28 +454,9 @@ Lint exceptions use `// eslint-disable-next-line <rule> -- <reason>` with a name
 
 Node tests cover dispatch, errors, registration, metadata and manifest rejection, and f64 fixture replay against native results. Documentation tests compare output line by line with line diagnostics, require exact example source, and check every metadata ID. Missing host tools or wasm target produce explicit `SKIPPED` messages; skips do not prove omitted checks. A full successful gate ends with `GATE GREEN`.
 
-## Example
+The test `excel/tests/docs.test.ts` also replays every formula that this page shows, through the same code as the add-in, and compares the cell text with the page.
 
-After staging wasm, run without Excel:
-
-```sh
-node --experimental-strip-types excel/examples/example.ts target/wasm/ricemath_sections_wasm.wasm
-```
-
-Numbers have 12 significant digits. Comma-separated results represent adjacent spilled cells. Error messages appear beside their codes here and on hover in Excel.
-
-<!-- expected output of excel/examples/example.ts -->
-
-```text
-Formula | Result (12 significant digits)
-=SECTIONS.TORSION_CIRCLE(2) | 1.57079632679
-=SECTIONS.TORSION_RECTANGLE(4,6) | 75.1721122082
-=SECTIONS.SHIFT({72,32,0},24,2,3) | 288.000000000, 128.000000000, 144.000000000
-=SECTIONS.PRINCIPAL({72,32,0}) | 72.0000000000, 32.0000000000, 0.00000000000
-=SECTIONS.POLYGON_PLASTIC({0,0;4,0;4,6;0,6}) | 36.0000000000, 24.0000000000, 2.00000000000, 3.00000000000
-=SECTIONS.TORSION_CIRCLE(-1) | #NUM!: invalid_input (status 1): diameter must be finite and greater than 0
-=SECTIONS.POLYGON_PLASTIC({0,0;1,0}) | #VALUE!: too_few_vertices (status 2)
-```
+### The example program
 
 The complete source of `excel/examples/example.ts` is:
 
@@ -193,3 +524,10 @@ async function main(): Promise<void> {
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) await main();
 ```
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-sections/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-sections/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->
