@@ -32,3 +32,6 @@ Running the gate's remaining Python-through-examples checks with the original ch
 The remaining gate checks passed 89 Python ctypes tests and 355 compiled-module tests. Python build lint is running before the Perl distribution step.
 The remaining gate run reached Perl syntax/POD checks after Python lint and release builds passed. Monitoring Perl lint, replay and the new standalone tarball gate step.
 All declared Perl gate steps passed: syntax, POD, perlcritic, perltidy, 330 repository checks, and 41 extracted-tarball checks. Remaining gate run continues through MATLAB and Excel.
+MATLAB replay and Excel tests passed. Remaining checks are the Windows XLL build, Wine harness and documentation examples. Full gate limitation is still the invalid tar stream from the environment git shim.
+XLL cross build and lint passed. Wine could not write its default runtime directory, so retrying the harness and final examples with XDG_RUNTIME_DIR under target/.
+Retried the final Wine/example checks with a writable runtime directory. The sole unresolved full-gate route is the unrelated Go git-archive extraction check.
