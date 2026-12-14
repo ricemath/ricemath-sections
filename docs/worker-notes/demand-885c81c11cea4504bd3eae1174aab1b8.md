@@ -31,3 +31,4 @@ Confirmed the environment-provided git archive command returns a bad-checksum ta
 Running the gate's remaining Python-through-examples checks with the original checks intact and a distinct completion marker. Full GATE GREEN remains unavailable because git archive produced invalid tar data.
 The remaining gate checks passed 89 Python ctypes tests and 355 compiled-module tests. Python build lint is running before the Perl distribution step.
 The remaining gate run reached Perl syntax/POD checks after Python lint and release builds passed. Monitoring Perl lint, replay and the new standalone tarball gate step.
+All declared Perl gate steps passed: syntax, POD, perlcritic, perltidy, 330 repository checks, and 41 extracted-tarball checks. Remaining gate run continues through MATLAB and Excel.
