@@ -10,3 +10,4 @@ Focused examples and section checks passed (40 tests). First gate reached the pa
 Both documentation suites passed (59 tests in under one second); the page checker passed. Added checks that fragment links name real headings and made geometry limits explicit in table limit columns. Full gate is running beyond the page checks.
 Final focused run passed all 59 documentation tests; ruff check and format pass. The full gate has passed page checks and Rust lint, and is continuing through the language bindings. No package code, versions or build settings changed.
 Verified 32 function sections, 35 runnable examples, the exact footer at page end and a 98-character description. The gate is compiling the project test targets; no remaining documentation failures.
+The full gate remains in compilation of cargo test targets. Focused documentation and lint checks are green; waiting for the mandatory gate result.
