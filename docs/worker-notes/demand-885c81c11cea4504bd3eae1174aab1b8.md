@@ -12,3 +12,5 @@ Full gate has passed workflow, formatting, lint and host Rust checks; cross-targ
 Full gate stopped at staticcheck because its default cache is read-only; rerun with XDG_CACHE_HOME in target.
 Gate rerun remains active with writable caches; no code failures reported.
 Gate rerun remains active with writable caches; no code failures reported.
+Writable caches fixed Go lint; gate now stops in the existing standalone Go tar pipeline with an invalid archive. Investigating the environment before retrying.
+Archive retry succeeds with both Git binaries; checking pipeline behavior before the final gate run.
