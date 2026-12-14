@@ -167,3 +167,85 @@ fn documents_prebuilt_archives_and_checksum_verification() {
         assert!(text.contains(required), "missing documentation: {required}");
     }
 }
+
+// Given staged files, when packed twice, then ZIP and tar preserve contents with stable metadata.
+#[test]
+fn archive_script_preserves_contents_and_normalizes_metadata() {
+    let text = workflow();
+    let (_, rest) = text
+        .split_once("          import gzip\n")
+        .expect("archive Python");
+    let (body, _) = rest.split_once("          PY\n").expect("Python end");
+    let script = format!(
+        "import gzip\n{}",
+        body.lines()
+            .map(|line| line.strip_prefix("          ").unwrap_or(line))
+            .collect::<Vec<_>>()
+            .join("\n")
+    );
+    let dir = std::env::temp_dir().join(format!("sections-c-release-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).expect("temporary directory");
+    let python = if cfg!(windows) { "python" } else { "python3" };
+    // Run both packaging branches. No compiler, network or installed YAML parser is needed.
+    let check = r#"
+import hashlib
+import io
+from pathlib import Path
+import tarfile
+import zipfile
+
+package = 'ricemath-sections-capi-test-target'
+contents = {
+    'include/ricemath_sections.h': b'header\n',
+    'lib/library': b'library\n',
+    'LICENSE-MIT': b'license\n',
+    'LICENSE-APACHE': b'license\n',
+    'NOTICE': b'notice\n',
+}
+for name, data in contents.items():
+    path = Path('stage') / package / name
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(data)
+Path('dist').mkdir(exist_ok=True)
+os.environ['PACKAGE'] = package
+for platform, extension in [('Linux', 'tar.gz'), ('Windows', 'zip')]:
+    os.environ['RUNNER_OS'] = platform
+    exec(compile(pack_script, '<archive script>', 'exec'))
+    output = Path('dist') / f'{package}.{extension}'
+    first = output.read_bytes()
+    # Alter input timestamps and permissions: neither may affect the output.
+    for name in contents:
+        path = Path('stage') / package / name
+        os.utime(path, (1700000000, 1700000000))
+        path.chmod(0o600)
+    exec(compile(pack_script, '<archive script>', 'exec'))
+    assert first == output.read_bytes(), 'archive differs on a second run'
+    expected = {f'{package}/{name}': data for name, data in contents.items()}
+    if platform == 'Windows':
+        with zipfile.ZipFile(io.BytesIO(first)) as archive:
+            assert archive.namelist() == sorted(expected)
+            assert {name: archive.read(name) for name in archive.namelist()} == expected
+            assert all(item.date_time == (1980, 1, 1, 0, 0, 0) for item in archive.infolist())
+    else:
+        with tarfile.open(fileobj=io.BytesIO(first), mode='r:gz') as archive:
+            assert archive.getnames() == sorted(expected)
+            assert {item.name: archive.extractfile(item).read() for item in archive} == expected
+            assert all(item.mtime == item.uid == item.gid == 0 and item.mode == 0o644 for item in archive)
+"#;
+    let output = std::process::Command::new(python)
+        .args([
+            "-c",
+            "import os, sys; pack_script = sys.argv[1]; exec(sys.argv[2])",
+            &script,
+            check,
+        ])
+        .current_dir(&dir)
+        .output()
+        .expect("Python runs archive check");
+    std::fs::remove_dir_all(&dir).expect("remove temporary archive check files");
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+}
