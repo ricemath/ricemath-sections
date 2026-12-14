@@ -23,3 +23,4 @@ Full gate stopped in Go staticcheck because its default cache is read-only in th
 The full gate rerun uses XDG_CACHE_HOME and GOLANGCI_LINT_CACHE under target/. Monitoring the unchanged implementation through all required checks again.
 The rerun passed host tests and is repeating ARM checks with writable cache overrides. The Perl implementation has not changed since focused validation.
 Waiting through the existing ARM emulation tests in the full rerun. Standalone CPAN extraction, strict versions and metadata have already passed focused checks.
+ARM checks passed again. The rerun reached Go staticcheck and golangci-lint with writable cache directories, resolving the first run's environment issue.
