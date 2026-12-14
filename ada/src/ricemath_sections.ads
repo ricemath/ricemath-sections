@@ -11,11 +11,14 @@ is
    type Status_Kind is
      (Success, Invalid_Input, Too_Few_Vertices, Zero_Area, Out_Of_Range);
 
+   --  Core field names and reasons fit in 128 characters.
+   subtype Diagnostic_Length is Natural range 0 .. 128;
+
    --  Strings are stored in the value. No pointer or allocation is needed.
    type Error
      (Kind          : Status_Kind := Success;
-      Name_Length   : Natural := 0;
-      Reason_Length : Natural := 0)
+      Name_Length   : Diagnostic_Length := 0;
+      Reason_Length : Diagnostic_Length := 0)
    is record
       case Kind is
          when Invalid_Input =>
@@ -37,8 +40,8 @@ is
 
    type Batch_Status_Kind is (Length_Mismatch, Vertex_Layout);
    type Batch_Error
-     (Kind            : Batch_Status_Kind;
-      Argument_Length : Natural := 0)
+     (Kind            : Batch_Status_Kind := Length_Mismatch;
+      Argument_Length : Diagnostic_Length := 0)
    is record
       case Kind is
          when Length_Mismatch =>
