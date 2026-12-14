@@ -286,3 +286,13 @@ test('Given the tag release workflow, when inspected, then it publishes only by 
   assert.match(publish, /if: steps\.exists\.outputs\.found == 'false'\n\s+run: cargo publish --locked\n\s+env:\n\s+CARGO_REGISTRY_TOKEN: \$\{\{ steps\.auth\.outputs\.token \}\}/);
   assert.match(workflow, /never run/);
 });
+
+test('Given the Excel sources, when setup selects Prettier, then it uses the passing version', () => {
+  const setup = readFileSync(new URL('./gate-setup.sh', import.meta.url), 'utf8');
+  assert.match(setup, /\bprettier@3\.10\.1\b/, 'prettier must match the checked Excel format');
+});
+test('Given wheel installation, when setup provisions Python, then venv and pip are installed', () => {
+  const setup = readFileSync(new URL('./gate-setup.sh', import.meta.url), 'utf8');
+  assert.match(setup, /\bpython3-venv\b/, 'python3-venv is required by the wheel gate');
+  assert.match(setup, /\bpython3-pip\b/, 'python3-pip is required to install gate tools');
+});
