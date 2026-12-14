@@ -16,6 +16,7 @@ fn root() -> PathBuf {
 
 fn workflow() -> std::io::Result<String> {
     std::fs::read_to_string(root().join(".github/workflows/c-release.yml"))
+        .map(|text| text.replace("\r\n", "\n"))
 }
 
 // Check the deliberately small block-style job layout without a YAML dependency.
