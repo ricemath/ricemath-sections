@@ -1,5 +1,6 @@
 function test_docs()
     % TEST_DOCS Keep docs/matlab.md equal to matlab/examples/example.m and its output.
+    % Every matlab block that a text block follows is run, and its output must equal the text block.
     %
     % Copyright (c) 2026 Kevin J. Rice
 
@@ -46,7 +47,7 @@ end
 
 %!test
 %! lines = doc_lines();
-%! marker = find(strcmp(strtrim(lines), '## Example'));
+%! marker = find(strcmp(strtrim(lines), '## Quick start'));
 %! assert(numel(marker), 1);
 %! block = fenced_after(lines, marker, 'matlab');
 %! script = strtrim(fileread(fullfile('matlab', 'examples', 'example.m')));
@@ -60,3 +61,35 @@ end
 %! for k = 1:numel(names)
 %!   assert(~isempty(strfind(text, ['`' names{k} '`'])), ['not in docs/matlab.md: ' names{k}]);
 %! end
+
+%!test
+%! % Run each matlab block that is followed by a text block, and compare the output.
+%! lines = doc_lines();
+%! warning('off', 'Octave:shadowed-function', 'local');
+%! count = 0;
+%! k = 1;
+%! while k <= numel(lines)
+%!   if strcmp(strtrim(lines{k}), '```matlab')
+%!     last = k + 1;
+%!     while ~strcmp(strtrim(lines{last}), '```')
+%!       last = last + 1;
+%!     end
+%!     next = last + 1;
+%!     while next <= numel(lines) && isempty(strtrim(lines{next}))
+%!       next = next + 1;
+%!     end
+%!     if next <= numel(lines) && strcmp(strtrim(lines{next}), '```text')
+%!       code = strjoin(lines(k + 1:last - 1), "\n");
+%!       rest = strcmp(strtrim(lines(next + 1:end)), '```');
+%!       stop = next + find(rest, 1) - 1;
+%!       expected = strjoin(lines(next + 1:stop), "\n");
+%!       output = evalc(code);
+%!       message = sprintf('docs/matlab.md example at line %d differs', k);
+%!       assert(strtrim(output), strtrim(expected), message);
+%!       count = count + 1;
+%!     end
+%!     k = last;
+%!   end
+%!   k = k + 1;
+%! end
+%! assert(count >= 32, 'every function and the error example need a checked example');
