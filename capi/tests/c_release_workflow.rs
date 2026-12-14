@@ -14,9 +14,8 @@ fn root() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("..")
 }
 
-fn workflow() -> String {
+fn workflow() -> std::io::Result<String> {
     std::fs::read_to_string(root().join(".github/workflows/c-release.yml"))
-        .unwrap_or_else(|error| panic!("C release workflow must exist: {error}"))
 }
 
 // Check the deliberately small block-style job layout without a YAML dependency.
@@ -122,13 +121,13 @@ fn validate(text: &str) -> Result<(), String> {
 // Given the workflow, when checked, then all five archives and tag-only uploads are required.
 #[test]
 fn workflow_builds_archives_and_releases_only_on_tag_pushes() {
-    validate(&workflow()).expect("valid C release workflow");
+    validate(&workflow().expect("C release workflow exists")).expect("valid C release workflow");
 }
 
 // Given weakened release guards or action pins, when checked, then validation fails.
 #[test]
 fn rejects_manual_release_and_unpinned_actions() {
-    let text = workflow();
+    let text = workflow().expect("C release workflow exists");
     validate(&text).expect("unmodified workflow passes");
     for replacement in [
         "    if: startsWith(github.ref, 'refs/tags/v')",
@@ -171,7 +170,7 @@ fn documents_prebuilt_archives_and_checksum_verification() {
 // Given staged files, when packed twice, then ZIP and tar preserve contents with stable metadata.
 #[test]
 fn archive_script_preserves_contents_and_normalizes_metadata() {
-    let text = workflow();
+    let text = workflow().expect("C release workflow exists");
     let (_, rest) = text
         .split_once("          import gzip\n")
         .expect("archive Python");
