@@ -11,3 +11,4 @@ Both documentation suites passed (59 tests in under one second); the page checke
 Final focused run passed all 59 documentation tests; ruff check and format pass. The full gate has passed page checks and Rust lint, and is continuing through the language bindings. No package code, versions or build settings changed.
 Verified 32 function sections, 35 runnable examples, the exact footer at page end and a 98-character description. The gate is compiling the project test targets; no remaining documentation failures.
 The full gate remains in compilation of cargo test targets. Focused documentation and lint checks are green; waiting for the mandatory gate result.
+The gate passed the Rust test suite, all 111 Rust documentation tests and the validation-report comparison. It is now compiling the no_std test configuration before checking bindings.
