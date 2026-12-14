@@ -24,3 +24,4 @@ Rerunning the full gate with writable tool caches. The first run had passed Rust
 The cache-adjusted gate rerun passed page checks and the Rust suites again. It is repeating ARM checks before returning to Go lint.
 The gate rerun is still in ARM emulation tests, with no new failures. Focused documentation tests completed in 0.32 seconds; all requested page changes are written.
 ARM, C and WebAssembly checks passed again. The rerun reached Go staticcheck and golangci-lint with writable caches configured.
+Writable caches resolved the Go failure: static analysis reports 0 issues, and race tests passed. The gate is running Go cross-platform builds.
