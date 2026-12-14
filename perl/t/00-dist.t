@@ -33,6 +33,7 @@ open my $manifest, '<', "$dist/MANIFEST";
 my @listed = <$manifest>;
 close $manifest;
 chomp @listed;
+s/\s+.*\z//xms for @listed;
 @listed = grep { !/\A(?:META\.(?:yml|json)|MYMETA\.[^\/]+)\z/xms } @listed;
 is( [ sort @listed ], [ sort @files ], 'MANIFEST lists every distribution file exactly once' );
 for my $file (@listed) {
