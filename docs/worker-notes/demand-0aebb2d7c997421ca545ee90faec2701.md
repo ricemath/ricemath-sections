@@ -17,3 +17,4 @@ The gate passed no_std host tests, Rust documentation build and the microcontrol
 SIMD clippy passed; the gate is compiling SIMD test binaries. All documentation work and focused verification are finished; waiting for the remaining gate checks.
 SIMD tests and forced-scalar comparisons passed. The gate moved to aarch64 NEON cross-platform checks; no failures so far.
 ARM lint and no_std build passed. The gate is compiling ARM batch tests for qemu; implementation and focused checks remain complete.
+ARM tests are running under qemu and have reported no failures. Waiting for the full gate to reach the binding checks.
