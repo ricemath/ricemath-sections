@@ -17,3 +17,4 @@ Gate validation continues through the existing build modes. Implementation and f
 The gate passed no_std tests, rustdoc and the microcontroller build. SIMD lint passed and SIMD tests are compiling. No code changes are pending.
 Continued monitoring the full gate; no implementation changes during validation.
 The full gate passed x86 SIMD tests and started aarch64 emulation checks. Focused Perl and extracted distribution tests remain green.
+The two existing ARM SIMD comparison tests are taking over one minute under qemu. They have not reported failures. Waiting for the required gate rather than changing existing checks.
