@@ -31,6 +31,41 @@ cc -std=c99 -I capi/include prog.c -L target/release -lricemath_sections_capi -l
 LD_LIBRARY_PATH=target/release ./a.out
 ```
 
+## Prebuilt archives
+
+Get the archives from [GitHub Releases](https://github.com/ricemath/ricemath-sections/releases).
+Each archive contains the C99 header in `include/` and the libraries in `lib/`.
+It also contains `LICENSE-MIT`, `LICENSE-APACHE` and `NOTICE`.
+
+The name is `ricemath-sections-capi-<version>-<target>.tar.gz`.
+Windows archives use `ricemath-sections-capi-<version>-<target>.zip`.
+Select a target from this table.
+
+| Target | Shared library | Static library or import library |
+|---|---|---|
+| `x86_64-unknown-linux-gnu` | `.so` | `.a` |
+| `aarch64-unknown-linux-gnu` | `.so` | `.a` |
+| `x86_64-apple-darwin` | `.dylib` | `.a` |
+| `aarch64-apple-darwin` | `.dylib` | `.a` |
+| `x86_64-pc-windows-msvc` | `.dll` | `.lib` and `.dll.lib` |
+
+Download `SHA256SUMS.txt` from the same release.
+Put it in the directory with the archives.
+Run this command to verify all archives before you extract them:
+
+```sh
+sha256sum -c SHA256SUMS.txt
+```
+
+Download all five archives to check the full list.
+If you download one archive, select its line from `SHA256SUMS.txt` and pass that line to `sha256sum -c -`.
+Each checked archive must report `OK`.
+
+Tags `v<version>` and `c-v<version>` start archive builds and release uploads.
+The tag version must equal the version in `Cargo.toml` and `capi/Cargo.toml`.
+A manual workflow run builds archives as workflow artifacts.
+It does not create a release or upload release assets.
+
 ## Quick start
 
 ### Get a result

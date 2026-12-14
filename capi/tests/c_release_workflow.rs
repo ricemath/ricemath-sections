@@ -32,14 +32,21 @@ fn job<'a>(text: &'a str, name: &str) -> Result<&'a str, String> {
             *offset += line.len() + 1;
             Some((current, line))
         })
-        .find(|(_, line)| line.starts_with("  ") && !line.starts_with("   ") && !line.trim().is_empty())
+        .find(|(_, line)| {
+            line.starts_with("  ") && !line.starts_with("   ") && !line.trim().is_empty()
+        })
         .map_or(rest.len(), |(offset, _)| offset);
     Ok(&rest[..end])
 }
 
 fn validate(text: &str) -> Result<(), String> {
     let (header, _) = text.split_once("\njobs:\n").ok_or("missing jobs")?;
-    for required in ["  push:", "    tags: ['v*', 'c-v*']", "  workflow_dispatch:", "permissions:\n  contents: read"] {
+    for required in [
+        "  push:",
+        "    tags: ['v*', 'c-v*']",
+        "  workflow_dispatch:",
+        "permissions:\n  contents: read",
+    ] {
         if !header.contains(required) {
             return Err(format!("missing trigger or permission: {required}"));
         }
@@ -64,7 +71,17 @@ fn validate(text: &str) -> Result<(), String> {
             return Err(format!("missing target {target}"));
         }
     }
-    for required in ["fail-fast: false", "cargo build --offline --locked --release", "-p ricemath-sections-capi", "ricemath_sections.h", "LICENSE-MIT", "LICENSE-APACHE", "NOTICE", "capi/tests/smoke.c", "if-no-files-found: error"] {
+    for required in [
+        "fail-fast: false",
+        "cargo build --offline --locked --release",
+        "-p ricemath-sections-capi",
+        "ricemath_sections.h",
+        "LICENSE-MIT",
+        "LICENSE-APACHE",
+        "NOTICE",
+        "capi/tests/smoke.c",
+        "if-no-files-found: error",
+    ] {
         if !build.contains(required) {
             return Err(format!("missing build requirement {required}"));
         }
@@ -73,11 +90,28 @@ fn validate(text: &str) -> Result<(), String> {
         return Err("build must not publish".into());
     }
     let release = job(text, "release")?;
-    let conditions: Vec<_> = release.lines().filter(|line| line.starts_with("    if:")).collect();
+    let conditions: Vec<_> = release
+        .lines()
+        .filter(|line| line.starts_with("    if:"))
+        .collect();
     if conditions != [RELEASE_IF] {
         return Err("release must require a tag push".into());
     }
-    for required in ["needs: build", "contents: write", "Cargo.toml", "capi/Cargo.toml", "GITHUB_REF_NAME", "sha256sum", "SHA256SUMS.txt", "sha256sum -c SHA256SUMS.txt", "gh release view", "gh release create", "gh release upload", "--clobber", "GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}"] {
+    for required in [
+        "needs: build",
+        "contents: write",
+        "Cargo.toml",
+        "capi/Cargo.toml",
+        "GITHUB_REF_NAME",
+        "sha256sum",
+        "SHA256SUMS.txt",
+        "sha256sum -c SHA256SUMS.txt",
+        "gh release view",
+        "gh release create",
+        "gh release upload",
+        "--clobber",
+        "GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}",
+    ] {
         if !release.contains(required) {
             return Err(format!("missing release requirement {required}"));
         }
@@ -104,7 +138,10 @@ fn rejects_manual_release_and_unpinned_actions() {
     ] {
         assert!(validate(&text.replace(RELEASE_IF, replacement)).is_err());
     }
-    for line in text.lines().filter(|line| line.trim_start().starts_with("- uses:")) {
+    for line in text
+        .lines()
+        .filter(|line| line.trim_start().starts_with("- uses:"))
+    {
         let (action, _) = line.split_once('@').expect("pinned action");
         for bad in [format!("{action}@v7"), action.to_string()] {
             assert!(validate(&text.replacen(line, &bad, 1)).is_err());
@@ -123,7 +160,10 @@ fn documents_prebuilt_archives_and_checksum_verification() {
         ".tar.gz",
         ".zip",
         "sha256sum -c SHA256SUMS.txt",
-    ].into_iter().chain(TARGETS) {
+    ]
+    .into_iter()
+    .chain(TARGETS)
+    {
         assert!(text.contains(required), "missing documentation: {required}");
     }
 }
