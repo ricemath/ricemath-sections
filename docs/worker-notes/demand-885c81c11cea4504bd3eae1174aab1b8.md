@@ -22,3 +22,4 @@ ARM emulation, C smoke (1592 checks), and WebAssembly replay passed. The full ga
 Full gate stopped in Go staticcheck because its default cache is read-only in this sandbox. No test failed. Rerunning the complete declared gate with cache paths under target/.
 The full gate rerun uses XDG_CACHE_HOME and GOLANGCI_LINT_CACHE under target/. Monitoring the unchanged implementation through all required checks again.
 The rerun passed host tests and is repeating ARM checks with writable cache overrides. The Perl implementation has not changed since focused validation.
+Waiting through the existing ARM emulation tests in the full rerun. Standalone CPAN extraction, strict versions and metadata have already passed focused checks.
