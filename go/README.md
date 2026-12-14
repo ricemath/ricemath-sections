@@ -183,6 +183,752 @@ import (
 
 Not in this language: `Angle::shear_centre`, `ZShape::shear_centre`, `ZShape::warping_constant`, `Channel::shear_centre_x`, `Channel::warping_constant`, `Tee::shear_centre_y`, `CircularSector::annular`, `CircularSector::inner_radius`, `HollowRectangle::rounded`, `IShape::shear_centre_y`, `IShape::warping_constant`, `IShape::symmetric_filleted`, `IShape::root_radius`, `polygon_batch`, `rectangle_batch`, `batch_kernel`.
 
+### `Shape.Section`
+
+**In plain words:** Gives all the section numbers of a shape that you made. Use it when you want the area, the centroid, the moments and the moduli.
+
+- **Call:** `shape.Section() (Section[T], error)`
+- **Inputs:** none.
+- **Result:** Go type `(Section[T], error)`. A `Section`: a record of the area, the centroid, the second moments, the section moduli and more. The area uses unit^2, the moduli unit^3, the moments unit^4. Some plastic fields are `None` when this crate has no closed form for the shape.
+- **Errors:** It fails with `OutOfRange` when a result is not a finite number, or is too small for the number type (for example, very large or very small sizes in `f32`). Test the error with `errors.Is(err, sections.ErrOutOfRange)`, or get the fields with `errors.As`. Correct the input that the error names.
+- **Method:** Each shape type uses its own closed formula, then a shared step fills the derived fields (principal moments, radii, moduli).
+
+## Basic shapes
+
+### `NewRectangle`
+
+**In plain words:** Makes a solid rectangle. Use it for a plank, a bar or a slab.
+
+- **Call:** `sections.NewRectangle(width, height T) (Rectangle[T], error)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `width` | `T` | length unit | the size along x; a length | It must be a finite number greater than 0. |
+  | `height` | `T` | length unit | the size along y; a length | It must be a finite number greater than 0. |
+
+- **Result:** Go type `(Rectangle[T], error)`. A shape value. Call `Shape::section` on it to get the numbers.
+- **Errors:** An input is not a finite number greater than 0 (`InvalidInput`; the checks run in the order of the inputs: width, height). Test the error with `errors.Is(err, sections.ErrInvalidInput)`, or get the fields with `errors.As`. Correct the input that the error names.
+- **Method:** It checks the inputs and stores them.
+
+### `NewCircle`
+
+**In plain words:** Makes a solid round bar. Use it for a rod or a shaft.
+
+- **Call:** `sections.NewCircle(diameter T) (Circle[T], error)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `diameter` | `T` | length unit | the width of the circle; a length | It must be a finite number greater than 0. |
+
+- **Result:** Go type `(Circle[T], error)`. A shape value. Call `Shape::section` on it to get the numbers.
+- **Errors:** An input is not a finite number greater than 0 (`InvalidInput`; the checks run in the order of the inputs: diameter). Test the error with `errors.Is(err, sections.ErrInvalidInput)`, or get the fields with `errors.As`. Correct the input that the error names.
+- **Method:** It checks the input and stores it.
+
+### `NewHollowCircle`
+
+**In plain words:** Makes a round pipe. Use it when you know the outer diameter and the wall.
+
+- **Call:** `sections.NewHollowCircle(diameter, thickness T) (HollowCircle[T], error)`
+- **Inputs:** none.
+- **Result:** Go type `(HollowCircle[T], error)`. A shape value. Call `Shape::section` on it to get the numbers.
+- **Errors:** An input is not a finite number greater than 0 (`InvalidInput`; the checks run in the order of the inputs: diameter, thickness). Also fails when `thickness` is not less than half of `diameter`. Test the error with `errors.Is(err, sections.ErrInvalidInput)`, or get the fields with `errors.As`. Correct the input that the error names.
+- **Method:** It checks the inputs and stores them.
+
+### `NewHollowRectangle`
+
+**In plain words:** Makes a rectangular tube with sharp corners. Use it for a box beam.
+
+- **Call:** `sections.NewHollowRectangle(width, height, thickness T) (HollowRectangle[T], error)`
+- **Inputs:** none.
+- **Result:** Go type `(HollowRectangle[T], error)`. A shape value. Call `Shape::section` on it to get the numbers.
+- **Errors:** An input is not a finite number greater than 0 (`InvalidInput`; the checks run in the order of the inputs: width, height, thickness). Also fails when the wall is not less than half of the width or half of the height. Test the error with `errors.Is(err, sections.ErrInvalidInput)`, or get the fields with `errors.As`. Correct the input that the error names.
+- **Method:** It checks the inputs and stores them.
+
+### `NewEllipse`
+
+**In plain words:** Makes a solid oval. Use it for an oval bar.
+
+- **Call:** `sections.NewEllipse(width, height T) (Ellipse[T], error)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `width` | `T` | length unit | the full size along x; a length | It must be a finite number greater than 0. |
+  | `height` | `T` | length unit | the full size along y; a length | It must be a finite number greater than 0. |
+
+- **Result:** Go type `(Ellipse[T], error)`. A shape value. Call `Shape::section` on it to get the numbers.
+- **Errors:** An input is not a finite number greater than 0 (`InvalidInput`; the checks run in the order of the inputs: width, height). Test the error with `errors.Is(err, sections.ErrInvalidInput)`, or get the fields with `errors.As`. Correct the input that the error names.
+- **Method:** It checks the inputs and stores them.
+
+### `NewHollowEllipse`
+
+**In plain words:** Makes an oval tube. Use it when you know the outer and the inner oval sizes.
+
+- **Call:** `sections.NewHollowEllipse(width, height, innerWidth, innerHeight T) (HollowEllipse[T], error)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `width` | `T` | length unit | the outer size along x; a length | It must be a finite number greater than 0. |
+  | `height` | `T` | length unit | the outer size along y; a length | It must be a finite number greater than 0. |
+  | `inner_width` | `T` | length unit | the inner size along x; less than `width`; a length | It must be a finite number greater than 0. |
+  | `inner_height` | `T` | length unit | the inner size along y; less than `height`; a length | It must be a finite number greater than 0. |
+
+- **Result:** Go type `(HollowEllipse[T], error)`. A shape value. Call `Shape::section` on it to get the numbers.
+- **Errors:** An input is not a finite number greater than 0 (`InvalidInput`; the checks run in the order of the inputs: width, height, inner_width, inner_height). Also fails when an inner size is not less than its outer size. Test the error with `errors.Is(err, sections.ErrInvalidInput)`, or get the fields with `errors.As`. Correct the input that the error names.
+- **Method:** It checks the inputs and stores them.
+
+## Straight-edged shapes
+
+### `NewTriangle`
+
+**In plain words:** Makes a triangle. Use it for a gusset or a wedge.
+
+- **Call:** `sections.NewTriangle(base, height, apexOffset T) (Triangle[T], error)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `base` | `T` | length unit | the bottom edge; a length | It must be a finite number greater than 0. |
+  | `height` | `T` | length unit | the height; a length | It must be a finite number greater than 0. |
+  | `apex_offset` | `T` | none | the sideways position of the top point | any finite number. |
+
+- **Result:** Go type `(Triangle[T], error)`. A shape value. Call `Shape::section` on it to get the numbers.
+- **Errors:** An input is not a finite number greater than 0 (`InvalidInput`; the checks run in the order of the inputs: base, height). Also fails when `apex_offset` is NaN or infinite. Test the error with `errors.Is(err, sections.ErrInvalidInput)`, or get the fields with `errors.As`. Correct the input that the error names.
+- **Method:** It checks the inputs and stores them.
+
+### `NewTrapezoid`
+
+**In plain words:** Makes a trapezoid with two parallel edges. Use it for a sloped bank or a tapered bar.
+
+- **Call:** `sections.NewTrapezoid(bottomWidth, topWidth, height T) (Trapezoid[T], error)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `bottom_width` | `T` | length unit | the bottom edge; a length | It must be a finite number greater than 0. |
+  | `top_width` | `T` | length unit | the top edge; a length | It must be a finite number greater than 0. |
+  | `height` | `T` | length unit | the height; a length | It must be a finite number greater than 0. |
+
+- **Result:** Go type `(Trapezoid[T], error)`. A shape value. Call `Shape::section` on it to get the numbers.
+- **Errors:** An input is not a finite number greater than 0 (`InvalidInput`; the checks run in the order of the inputs: bottom_width, top_width, height). Test the error with `errors.Is(err, sections.ErrInvalidInput)`, or get the fields with `errors.As`. Correct the input that the error names.
+- **Method:** It checks the inputs and stores them.
+
+### `NewRegularPolygon`
+
+**In plain words:** Makes a shape with equal sides and equal angles, such as a hexagon. Use it for a hex bar or a nut.
+
+- **Call:** `sections.NewRegularPolygon(sides uint32, circumradius T) (RegularPolygon[T], error)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `sides` | `int` | none | the number of sides, a whole number of 3 or more | see meaning |
+  | `circumradius` | `T` | length unit | the distance from the middle to a corner; a length | It must be a finite number greater than 0. |
+
+- **Result:** Go type `(RegularPolygon[T], error)`. A shape value. Call `Shape::section` on it to get the numbers.
+- **Errors:** An input is not a finite number greater than 0 (`InvalidInput`; the checks run in the order of the inputs: sides, circumradius). Also fails when `sides` is less than 3. Test the error with `errors.Is(err, sections.ErrInvalidInput)`, or get the fields with `errors.As`. Correct the input that the error names.
+- **Method:** It checks the inputs and stores them. For a large side count it uses closed forms.
+
+## Circular parts
+
+### `NewCircularSector`
+
+**In plain words:** Makes a pie slice of a disc. Use it for a wedge of a round part.
+
+- **Call:** `sections.NewCircularSector(radius, halfAngle T) (CircularSector[T], error)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `radius` | `T` | length unit | the radius; a length | It must be a finite number greater than 0. |
+  | `half_angle` | `T` | radian | half of the opening angle, in radians | greater than 0 and not more than pi. |
+
+- **Result:** Go type `(CircularSector[T], error)`. A shape value. Call `Shape::section` on it to get the numbers.
+- **Errors:** An input is not a finite number greater than 0 (`InvalidInput`; the checks run in the order of the inputs: radius, half_angle). Also fails when `half_angle` is not greater than 0 or is greater than pi. Test the error with `errors.Is(err, sections.ErrInvalidInput)`, or get the fields with `errors.As`. Correct the input that the error names.
+- **Method:** It checks the inputs and stores them.
+
+### `NewSemicircle`
+
+**In plain words:** Makes a half disc. Use it for half of a round bar.
+
+- **Call:** `sections.NewSemicircle(diameter T) (Semicircle[T], error)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `diameter` | `T` | length unit | the width of the full circle; a length | It must be a finite number greater than 0. |
+
+- **Result:** Go type `(Semicircle[T], error)`. A shape value. Call `Shape::section` on it to get the numbers.
+- **Errors:** An input is not a finite number greater than 0 (`InvalidInput`; the checks run in the order of the inputs: diameter). Test the error with `errors.Is(err, sections.ErrInvalidInput)`, or get the fields with `errors.As`. Correct the input that the error names.
+- **Method:** It checks the input and stores it.
+
+### `NewCircularSegment`
+
+**In plain words:** Makes the cap of a disc that a straight cut leaves. Use it for the filled part of a part-full pipe.
+
+- **Call:** `sections.NewCircularSegment(radius, halfAngle T) (CircularSegment[T], error)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `radius` | `T` | length unit | the radius; a length | It must be a finite number greater than 0. |
+  | `half_angle` | `T` | radian | half of the angle that the cut spans, in radians | greater than 0 and not more than pi. |
+
+- **Result:** Go type `(CircularSegment[T], error)`. A shape value. Call `Shape::section` on it to get the numbers.
+- **Errors:** An input is not a finite number greater than 0 (`InvalidInput`; the checks run in the order of the inputs: radius, half_angle). Also fails when `half_angle` is not greater than 0 or is greater than pi. Test the error with `errors.Is(err, sections.ErrInvalidInput)`, or get the fields with `errors.As`. Correct the input that the error names.
+- **Method:** It checks the inputs and stores them. The section step uses strip quadrature.
+
+### `NewIShape`
+
+**In plain words:** Makes an I beam whose top and bottom flanges can differ. Use it for a built-up girder.
+
+- **Call:** `sections.NewIShape(depth, topWidth, topThickness, bottomWidth, bottomThickness, webThickness T) (IShape[T], error)`
+- **Inputs:** none.
+- **Result:** Go type `(IShape[T], error)`. A shape value. Call `Shape::section` on it to get the numbers.
+- **Errors:** An input is not a finite number greater than 0 (`InvalidInput`; the checks run in the order of the inputs: depth, top_width, top_thickness, bottom_width, bottom_thickness, web_thickness). Also fails when the flanges together are not less than `depth`, or when `web_thickness` is not less than a flange width. Test the error with `errors.Is(err, sections.ErrInvalidInput)`, or get the fields with `errors.As`. Correct the input that the error names.
+- **Method:** It checks the inputs and stores them.
+
+### `NewIShapeSymmetric`
+
+**In plain words:** Makes an I beam with two equal flanges. Use it for a rolled I beam with sharp corners.
+
+- **Call:** `sections.NewIShapeSymmetric(depth, flangeWidth, flangeThickness, webThickness T) (IShape[T], error)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `depth` | `T` | length unit | the total height, with both flanges; a length | It must be a finite number greater than 0. |
+  | `flange_width` | `T` | length unit | the width of the flange, with the web; a length | It must be a finite number greater than 0. |
+  | `flange_thickness` | `T` | length unit | the thickness of a flange; less than half of `depth`; a length | It must be a finite number greater than 0. |
+  | `web_thickness` | `T` | length unit | the thickness of the web; less than `flange_width`; a length | It must be a finite number greater than 0. |
+
+- **Result:** Go type `(IShape[T], error)`. A shape value. Call `Shape::section` on it to get the numbers.
+- **Errors:** An input is not a finite number greater than 0 (`InvalidInput`; the checks run in the order of the inputs: depth, flange_width, flange_thickness, web_thickness). Also fails when `flange_thickness` is not less than half of `depth`, or when `web_thickness` is not less than `flange_width`. Test the error with `errors.Is(err, sections.ErrInvalidInput)`, or get the fields with `errors.As`. Correct the input that the error names.
+- **Method:** It checks the inputs and stores them.
+
+### `NewChannel`
+
+**In plain words:** Makes a C-shaped channel with two flanges on one side of the web. Use it for a purlin or a rail.
+
+- **Call:** `sections.NewChannel(depth, flangeWidth, flangeThickness, webThickness T) (Channel[T], error)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `depth` | `T` | length unit | the total height, with both flanges; a length | It must be a finite number greater than 0. |
+  | `flange_width` | `T` | length unit | the width of the flange, with the web; a length | It must be a finite number greater than 0. |
+  | `flange_thickness` | `T` | length unit | the thickness of a flange; less than half of `depth`; a length | It must be a finite number greater than 0. |
+  | `web_thickness` | `T` | length unit | the thickness of the web; less than `flange_width`; a length | It must be a finite number greater than 0. |
+
+- **Result:** Go type `(Channel[T], error)`. A shape value. Call `Shape::section` on it to get the numbers.
+- **Errors:** An input is not a finite number greater than 0 (`InvalidInput`; the checks run in the order of the inputs: depth, flange_width, flange_thickness, web_thickness). Also fails when `flange_thickness` is not less than half of `depth`, or when `web_thickness` is not less than `flange_width`. Test the error with `errors.Is(err, sections.ErrInvalidInput)`, or get the fields with `errors.As`. Correct the input that the error names.
+- **Method:** It checks the inputs and stores them.
+
+### `NewTee`
+
+**In plain words:** Makes a T shape: one flange on top of a stem. Use it for a cut beam or a rib.
+
+- **Call:** `sections.NewTee(depth, flangeWidth, flangeThickness, webThickness T) (Tee[T], error)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `depth` | `T` | length unit | the total height, with both flanges; a length | It must be a finite number greater than 0. |
+  | `flange_width` | `T` | length unit | the width of the flange, with the web; a length | It must be a finite number greater than 0. |
+  | `flange_thickness` | `T` | length unit | the thickness of a flange; less than `depth`; a length | It must be a finite number greater than 0. |
+  | `web_thickness` | `T` | length unit | the thickness of the web; less than `flange_width`; a length | It must be a finite number greater than 0. |
+
+- **Result:** Go type `(Tee[T], error)`. A shape value. Call `Shape::section` on it to get the numbers.
+- **Errors:** An input is not a finite number greater than 0 (`InvalidInput`; the checks run in the order of the inputs: depth, flange_width, flange_thickness, web_thickness). Also fails when `flange_thickness` is not less than `depth`, or when `web_thickness` is not less than `flange_width`. Test the error with `errors.Is(err, sections.ErrInvalidInput)`, or get the fields with `errors.As`. Correct the input that the error names.
+- **Method:** It checks the inputs and stores them. The depth includes the flange.
+
+### `NewAngle`
+
+**In plain words:** Makes an L-shaped angle with two legs that can differ. Use it for an angle iron.
+
+- **Call:** `sections.NewAngle(legX, legY, thickness T) (Angle[T], error)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `leg_x` | `T` | length unit | the length of the leg along x, with the corner; a length | It must be a finite number greater than 0. |
+  | `leg_y` | `T` | length unit | the length of the leg along y, with the corner; a length | It must be a finite number greater than 0. |
+  | `thickness` | `T` | length unit | the thickness of both legs; less than both legs; a length | It must be a finite number greater than 0. |
+
+- **Result:** Go type `(Angle[T], error)`. A shape value. Call `Shape::section` on it to get the numbers.
+- **Errors:** An input is not a finite number greater than 0 (`InvalidInput`; the checks run in the order of the inputs: leg_x, leg_y, thickness). Also fails when `thickness` is not less than `leg_x` or `leg_y`. Test the error with `errors.Is(err, sections.ErrInvalidInput)`, or get the fields with `errors.As`. Correct the input that the error names.
+- **Method:** It checks the inputs and stores them.
+
+### `NewAngleEqual`
+
+**In plain words:** Makes an L-shaped angle with two equal legs.
+
+- **Call:** `sections.NewAngleEqual(leg, thickness T) (Angle[T], error)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `leg` | `T` | length unit | the length of each leg, with the corner; a length | It must be a finite number greater than 0. |
+  | `thickness` | `T` | length unit | the thickness; less than `leg`; a length | It must be a finite number greater than 0. |
+
+- **Result:** Go type `(Angle[T], error)`. A shape value. Call `Shape::section` on it to get the numbers.
+- **Errors:** An input is not a finite number greater than 0 (`InvalidInput`; the checks run in the order of the inputs: leg, thickness). Also fails when `thickness` is not less than `leg`. Test the error with `errors.Is(err, sections.ErrInvalidInput)`, or get the fields with `errors.As`. Correct the input that the error names.
+- **Method:** It checks the inputs and stores them.
+
+### `NewZShape`
+
+**In plain words:** Makes a Z shape: two flanges that point to opposite sides of the web. Use it for a Z purlin.
+
+- **Call:** `sections.NewZShape(depth, flangeWidth, flangeThickness, webThickness T) (ZShape[T], error)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `depth` | `T` | length unit | the total height, with both flanges; a length | It must be a finite number greater than 0. |
+  | `flange_width` | `T` | length unit | the width of the flange, with the web; a length | It must be a finite number greater than 0. |
+  | `flange_thickness` | `T` | length unit | the thickness of a flange; less than half of `depth`; a length | It must be a finite number greater than 0. |
+  | `web_thickness` | `T` | length unit | the thickness of the web; less than `flange_width`; a length | It must be a finite number greater than 0. |
+
+- **Result:** Go type `(ZShape[T], error)`. A shape value. Call `Shape::section` on it to get the numbers.
+- **Errors:** An input is not a finite number greater than 0 (`InvalidInput`; the checks run in the order of the inputs: depth, flange_width, flange_thickness, web_thickness). Also fails when `flange_thickness` is not less than half of `depth`, or when `web_thickness` is not less than `flange_width`. Test the error with `errors.Is(err, sections.ErrInvalidInput)`, or get the fields with `errors.As`. Correct the input that the error names.
+- **Method:** It checks the inputs and stores them.
+
+### `Rectangle.Width`
+
+**In plain words:** Tells you the width that the shape stores. Use it to check a shape that you made.
+
+- **Call:** `x.Width(...) (?)` where `x` is a `Rectangle[T]`
+- **Inputs:** none.
+- **Result:** Go type `(Section[T], error)`. The width, in the length unit that you used.
+- **Errors:** none. The function never fails.
+- **Method:** It returns the stored value.
+
+### `Rectangle.Height`
+
+**In plain words:** Tells you the height that the shape stores. Use it to check a shape that you made.
+
+- **Call:** `x.Height(...) (?)` where `x` is a `Rectangle[T]`
+- **Inputs:** none.
+- **Result:** Go type `(Section[T], error)`. The height, in the length unit that you used.
+- **Errors:** none. The function never fails.
+- **Method:** It returns the stored value.
+
+### `Circle.Diameter`
+
+**In plain words:** Tells you the diameter that the shape stores. Use it to check a shape that you made.
+
+- **Call:** `x.Diameter(...) (?)` where `x` is a `Circle[T]`
+- **Inputs:** none.
+- **Result:** Go type `(Section[T], error)`. The diameter, in the length unit that you used.
+- **Errors:** none. The function never fails.
+- **Method:** It returns the stored value.
+
+### `HollowCircle.Diameter`
+
+**In plain words:** Tells you the outer diameter that the shape stores. Use it to check a shape that you made.
+
+- **Call:** `x.Diameter(...) (?)` where `x` is a `HollowCircle[T]`
+- **Inputs:** none.
+- **Result:** Go type `(Section[T], error)`. The outer diameter, in the length unit that you used.
+- **Errors:** none. The function never fails.
+- **Method:** It returns the stored value.
+
+### `HollowCircle.Thickness`
+
+**In plain words:** Tells you the wall thickness that the shape stores. Use it to check a shape that you made.
+
+- **Call:** `x.Thickness(...) (?)` where `x` is a `HollowCircle[T]`
+- **Inputs:** none.
+- **Result:** Go type `(Section[T], error)`. The wall thickness, in the length unit that you used.
+- **Errors:** none. The function never fails.
+- **Method:** It returns the stored value.
+
+## Hollow boxes and ellipses
+
+### `CircularSector.Radius`
+
+**In plain words:** Tells you the radius that the shape stores. Use it to check a shape that you made.
+
+- **Call:** `x.Radius(...) (?)` where `x` is a `CircularSector[T]`
+- **Inputs:** none.
+- **Result:** Go type `(Section[T], error)`. The radius, in the length unit that you used.
+- **Errors:** none. The function never fails.
+- **Method:** It returns the stored value.
+
+### `CircularSector.HalfAngle`
+
+**In plain words:** Tells you the half angle that the shape stores. Use it to check a shape that you made.
+
+- **Call:** `x.HalfAngle(...) (?)` where `x` is a `CircularSector[T]`
+- **Inputs:** none.
+- **Result:** Go type `(Section[T], error)`. The half angle, in the length unit that you used. It is in radians.
+- **Errors:** none. The function never fails.
+- **Method:** It returns the stored value.
+
+### `Semicircle.Diameter`
+
+**In plain words:** Tells you the diameter that the shape stores. Use it to check a shape that you made.
+
+- **Call:** `x.Diameter(...) (?)` where `x` is a `Semicircle[T]`
+- **Inputs:** none.
+- **Result:** Go type `(Section[T], error)`. The diameter, in the length unit that you used.
+- **Errors:** none. The function never fails.
+- **Method:** It returns the stored value.
+
+### `CircularSegment.Radius`
+
+**In plain words:** Tells you the radius that the shape stores. Use it to check a shape that you made.
+
+- **Call:** `x.Radius(...) (?)` where `x` is a `CircularSegment[T]`
+- **Inputs:** none.
+- **Result:** Go type `(Section[T], error)`. The radius, in the length unit that you used.
+- **Errors:** none. The function never fails.
+- **Method:** It returns the stored value.
+
+### `CircularSegment.HalfAngle`
+
+**In plain words:** Tells you the half angle that the shape stores. Use it to check a shape that you made.
+
+- **Call:** `x.HalfAngle(...) (?)` where `x` is a `CircularSegment[T]`
+- **Inputs:** none.
+- **Result:** Go type `(Section[T], error)`. The half angle, in the length unit that you used. It is in radians.
+- **Errors:** none. The function never fails.
+- **Method:** It returns the stored value.
+
+## I, channel, tee, angle and Z shapes
+
+### `IShape.Depth`
+
+**In plain words:** Tells you the total depth that the shape stores. Use it to check a shape that you made.
+
+- **Call:** `x.Depth(...) (?)` where `x` is a `IShape[T]`
+- **Inputs:** none.
+- **Result:** Go type `(Section[T], error)`. The total depth, in the length unit that you used.
+- **Errors:** none. The function never fails.
+- **Method:** It returns the stored value.
+
+### `IShape.TopWidth`
+
+**In plain words:** Tells you the top flange width that the shape stores. Use it to check a shape that you made.
+
+- **Call:** `x.TopWidth(...) (?)` where `x` is a `IShape[T]`
+- **Inputs:** none.
+- **Result:** Go type `(Section[T], error)`. The top flange width, in the length unit that you used.
+- **Errors:** none. The function never fails.
+- **Method:** It returns the stored value.
+
+### `IShape.TopThickness`
+
+**In plain words:** Tells you the top flange thickness that the shape stores. Use it to check a shape that you made.
+
+- **Call:** `x.TopThickness(...) (?)` where `x` is a `IShape[T]`
+- **Inputs:** none.
+- **Result:** Go type `(Section[T], error)`. The top flange thickness, in the length unit that you used.
+- **Errors:** none. The function never fails.
+- **Method:** It returns the stored value.
+
+### `IShape.BottomWidth`
+
+**In plain words:** Tells you the bottom flange width that the shape stores. Use it to check a shape that you made.
+
+- **Call:** `x.BottomWidth(...) (?)` where `x` is a `IShape[T]`
+- **Inputs:** none.
+- **Result:** Go type `(Section[T], error)`. The bottom flange width, in the length unit that you used.
+- **Errors:** none. The function never fails.
+- **Method:** It returns the stored value.
+
+### `IShape.BottomThickness`
+
+**In plain words:** Tells you the bottom flange thickness that the shape stores. Use it to check a shape that you made.
+
+- **Call:** `x.BottomThickness(...) (?)` where `x` is a `IShape[T]`
+- **Inputs:** none.
+- **Result:** Go type `(Section[T], error)`. The bottom flange thickness, in the length unit that you used.
+- **Errors:** none. The function never fails.
+- **Method:** It returns the stored value.
+
+### `IShape.WebThickness`
+
+**In plain words:** Tells you the web thickness that the shape stores. Use it to check a shape that you made.
+
+- **Call:** `x.WebThickness(...) (?)` where `x` is a `IShape[T]`
+- **Inputs:** none.
+- **Result:** Go type `(Section[T], error)`. The web thickness, in the length unit that you used.
+- **Errors:** none. The function never fails.
+- **Method:** It returns the stored value.
+
+### `Angle.LegX`
+
+**In plain words:** Tells you the leg length along x that the shape stores. Use it to check a shape that you made.
+
+- **Call:** `x.LegX(...) (?)` where `x` is a `Angle[T]`
+- **Inputs:** none.
+- **Result:** Go type `(Section[T], error)`. The leg length along x, in the length unit that you used.
+- **Errors:** none. The function never fails.
+- **Method:** It returns the stored value.
+
+### `Angle.LegY`
+
+**In plain words:** Tells you the leg length along y that the shape stores. Use it to check a shape that you made.
+
+- **Call:** `x.LegY(...) (?)` where `x` is a `Angle[T]`
+- **Inputs:** none.
+- **Result:** Go type `(Section[T], error)`. The leg length along y, in the length unit that you used.
+- **Errors:** none. The function never fails.
+- **Method:** It returns the stored value.
+
+### `Angle.Thickness`
+
+**In plain words:** Tells you the thickness that the shape stores. Use it to check a shape that you made.
+
+- **Call:** `x.Thickness(...) (?)` where `x` is a `Angle[T]`
+- **Inputs:** none.
+- **Result:** Go type `(Section[T], error)`. The thickness, in the length unit that you used.
+- **Errors:** none. The function never fails.
+- **Method:** It returns the stored value.
+
+### `ZShape.Depth`
+
+**In plain words:** Tells you the total depth that the shape stores. Use it to check a shape that you made.
+
+- **Call:** `x.Depth(...) (?)` where `x` is a `ZShape[T]`
+- **Inputs:** none.
+- **Result:** Go type `(Section[T], error)`. The total depth, in the length unit that you used.
+- **Errors:** none. The function never fails.
+- **Method:** It returns the stored value.
+
+### `ZShape.FlangeWidth`
+
+**In plain words:** Tells you the flange width that the shape stores. Use it to check a shape that you made.
+
+- **Call:** `x.FlangeWidth(...) (?)` where `x` is a `ZShape[T]`
+- **Inputs:** none.
+- **Result:** Go type `(Section[T], error)`. The flange width, in the length unit that you used.
+- **Errors:** none. The function never fails.
+- **Method:** It returns the stored value.
+
+### `ZShape.FlangeThickness`
+
+**In plain words:** Tells you the flange thickness that the shape stores. Use it to check a shape that you made.
+
+- **Call:** `x.FlangeThickness(...) (?)` where `x` is a `ZShape[T]`
+- **Inputs:** none.
+- **Result:** Go type `(Section[T], error)`. The flange thickness, in the length unit that you used.
+- **Errors:** none. The function never fails.
+- **Method:** It returns the stored value.
+
+### `ZShape.WebThickness`
+
+**In plain words:** Tells you the web thickness that the shape stores. Use it to check a shape that you made.
+
+- **Call:** `x.WebThickness(...) (?)` where `x` is a `ZShape[T]`
+- **Inputs:** none.
+- **Result:** Go type `(Section[T], error)`. The web thickness, in the length unit that you used.
+- **Errors:** none. The function never fails.
+- **Method:** It returns the stored value.
+
+### `Polygon`
+
+**In plain words:** Gives the section numbers of any flat shape that you describe by its corner points. Use it when no standard shape fits.
+
+- **Call:** `sections.Polygon(vertices [][2]T) (Section[T], error)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `vertices` | `[][2]T` | length unit | a list of at least 3 corner points `[x, y]`, in one length unit | List them in order along the edge. Either direction is allowed. The last point joins to the first point by itself. Each coordinate must be finite. |
+
+- **Result:** Go type `(Section[T], error)`. A `Section`: a record of the area, the centroid, the second moments, the section moduli and more. The area uses unit^2, the moduli unit^3, the moments unit^4. The plastic fields are `None`.
+- **Errors:** There are fewer than 3 points (`TooFewVertices`), a coordinate is NaN or infinite (`InvalidInput`), the area is 0 (`ZeroArea`), or a result is out of range (`OutOfRange`). The library does not check that the edges cross. Test the error with `errors.Is(err, sections.ErrInvalidInput)` `errors.Is(err, sections.ErrTooFewVertices)` `errors.Is(err, sections.ErrZeroArea)` `errors.Is(err, sections.ErrOutOfRange)`, or get the fields with `errors.As`. Correct the input that the error names.
+- **Method:** It applies Green's theorem to the edges.
+
+### `PolygonPlastic`
+
+**In plain words:** Gives the plastic section moduli and the two lines that split the area into equal halves. Use it when you design for full yield of the section.
+
+- **Call:** `sections.PolygonPlastic(vertices [][2]T) (Plastic[T], error)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `vertices` | `[][2]T` | length unit | a list of at least 3 corner points `[x, y]`, in one length unit | List them in order along the edge. Either direction is allowed. The last point joins to the first point by itself. Each coordinate must be finite. |
+
+- **Result:** Go type `(Plastic[T], error)`. A `Plastic` record: `zpx` and `zpy` (unit^3) and the equal-area lines `x_pna` and `y_pna` (unit).
+- **Errors:** There are fewer than 3 points (`TooFewVertices`), a coordinate is NaN or infinite (`InvalidInput`), the area is 0 (`ZeroArea`), or a result is out of range (`OutOfRange`). Test the error with `errors.Is(err, sections.ErrInvalidInput)` `errors.Is(err, sections.ErrTooFewVertices)` `errors.Is(err, sections.ErrZeroArea)` `errors.Is(err, sections.ErrOutOfRange)`, or get the fields with `errors.As`. Correct the input that the error names.
+- **Method:** It finds the equal-area lines, then takes the moment of each half about them.
+
+### `TorsionCircle`
+
+**In plain words:** Tells you how well a solid round bar resists twisting.
+
+- **Call:** `sections.TorsionCircle(diameter T) (T, error)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `diameter` | `T` | length unit | the width of the bar; a length | It must be a finite number greater than 0. |
+
+- **Result:** Go type `(T, error)`. The the torsion constant, in unit^4.
+- **Errors:** `diameter` is not a finite number greater than 0 (`InvalidInput`), or the result is out of range (`OutOfRange`). Test the error with `errors.Is(err, sections.ErrInvalidInput)` `errors.Is(err, sections.ErrOutOfRange)`, or get the fields with `errors.As`. Correct the input that the error names.
+- **Method:** It uses the exact formula for a circle.
+
+### `TorsionEllipse`
+
+**In plain words:** Tells you how well a solid oval bar resists twisting.
+
+- **Call:** `sections.TorsionEllipse(width, height T) (T, error)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `width` | `T` | length unit | the full size along x; a length | It must be a finite number greater than 0. |
+  | `height` | `T` | length unit | the full size along y; a length | It must be a finite number greater than 0. |
+
+- **Result:** Go type `(T, error)`. The the torsion constant, in unit^4.
+- **Errors:** An input is not a finite number greater than 0 (`InvalidInput`), or the result is out of range (`OutOfRange`). Test the error with `errors.Is(err, sections.ErrInvalidInput)` `errors.Is(err, sections.ErrOutOfRange)`, or get the fields with `errors.As`. Correct the input that the error names.
+- **Method:** It uses the exact formula for an ellipse.
+
+### `TorsionEquilateralTriangle`
+
+**In plain words:** Tells you how well a bar with an equal-sided triangle section resists twisting.
+
+- **Call:** `sections.TorsionEquilateralTriangle(side T) (T, error)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `side` | `T` | length unit | the length of one side; a length | It must be a finite number greater than 0. |
+
+- **Result:** Go type `(T, error)`. The the torsion constant, in unit^4.
+- **Errors:** `side` is not a finite number greater than 0 (`InvalidInput`), or the result is out of range (`OutOfRange`). Test the error with `errors.Is(err, sections.ErrInvalidInput)` `errors.Is(err, sections.ErrOutOfRange)`, or get the fields with `errors.As`. Correct the input that the error names.
+- **Method:** It uses the exact formula for an equilateral triangle.
+
+### `TorsionHollowCircle`
+
+**In plain words:** Tells you how well a round pipe resists twisting.
+
+- **Call:** `sections.TorsionHollowCircle(diameter, thickness T) (T, error)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `diameter` | `T` | length unit | the outer width; a length | It must be a finite number greater than 0. |
+  | `thickness` | `T` | length unit | the wall; less than half of `diameter`; a length | It must be a finite number greater than 0. |
+
+- **Result:** Go type `(T, error)`. The the torsion constant, in unit^4.
+- **Errors:** An input is not a finite number greater than 0, or `thickness` is not less than half of `diameter` (`InvalidInput`), or the result is out of range (`OutOfRange`). Test the error with `errors.Is(err, sections.ErrInvalidInput)` `errors.Is(err, sections.ErrOutOfRange)`, or get the fields with `errors.As`. Correct the input that the error names.
+- **Method:** It uses the exact formula for a ring.
+
+### `TorsionRectangle`
+
+**In plain words:** Tells you how well a solid rectangular bar resists twisting.
+
+- **Call:** `sections.TorsionRectangle(width, height T) (T, error)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `width` | `T` | length unit | one side; a length | It must be a finite number greater than 0. |
+  | `height` | `T` | length unit | the other side; a length | It must be a finite number greater than 0. |
+
+- **Result:** Go type `(T, error)`. The the torsion constant, in unit^4.
+- **Errors:** An input is not a finite number greater than 0 (`InvalidInput`), or the result is out of range (`OutOfRange`). Test the error with `errors.Is(err, sections.ErrInvalidInput)` `errors.Is(err, sections.ErrOutOfRange)`, or get the fields with `errors.As`. Correct the input that the error names.
+- **Method:** It sums an exact series.
+
+### `TorsionThinWallClosed`
+
+**In plain words:** Tells you how well a thin closed tube of any shape resists twisting. Use it for a box or a hull that is not round.
+
+- **Call:** `sections.TorsionThinWallClosed(enclosedArea T, segments [][2]T) (T, error)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `enclosed_area` | `T` | none | the area inside the wall midline, in unit^2 | finite and greater than 0. |
+  | `segments` | `[][2]T` | length unit | a list of `[length, thickness]` pairs for the wall pieces, in your length unit | The list must not be empty. Each number is finite and greater than 0. |
+
+- **Result:** Go type `(T, error)`. The the torsion constant, in unit^4.
+- **Errors:** `enclosed_area` is not finite and greater than 0, or `segments` is empty or holds a bad number (`InvalidInput`), or the result is not finite or is 0 (`OutOfRange`). The library does not check that the wall is thin or closed. Test the error with `errors.Is(err, sections.ErrInvalidInput)` `errors.Is(err, sections.ErrOutOfRange)`, or get the fields with `errors.As`. Correct the input that the error names.
+- **Method:** It uses the Bredt formula: 4 times the area squared, divided by the sum of length over thickness.
+
+### `TorsionThinWallOpenApprox`
+
+**In plain words:** Gives a close value for how well a thin open section resists twisting. Use it for an angle, a channel or an I shape made of thin strips.
+
+- **Call:** `sections.TorsionThinWallOpenApprox(segments [][2]T) (T, error)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `segments` | `[][2]T` | length unit | a list of `[length, thickness]` pairs for the strips, in your length unit | The list must not be empty. Each number is finite and greater than 0. |
+
+- **Result:** Go type `(T, error)`. The the torsion constant, in unit^4.
+- **Errors:** `segments` is empty or holds a bad number (`InvalidInput`), or the result is not finite or is 0 (`OutOfRange`). The library does not check that the strips are thin. Test the error with `errors.Is(err, sections.ErrInvalidInput)` `errors.Is(err, sections.ErrOutOfRange)`, or get the fields with `errors.As`. Correct the input that the error names.
+- **Method:** It sums length times thickness cubed over all strips, then divides by 3.
+
+## Batch
+
+### `Shift`
+
+**In plain words:** Moves second moments from the centroid to a parallel axis. Use it when you need the moment about an axis that is not through the centroid.
+
+- **Call:** `sections.Shift(m Moments[T], area, dx, dy T) Moments[T]`
+- **Inputs:** none.
+- **Result:** Go type `Moments[T]`. A `Moments` record about the new axes.
+- **Errors:** It does not check its inputs. A NaN or infinite input gives a NaN or infinite field. Test the error with `errors.Is` or `errors.As`.
+- **Method:** It applies the parallel-axis rule: add area times the distance squared.
+
+### `Rotate`
+
+**In plain words:** Turns the axes by an angle and gives the new second moments. Use it when your load is not along the axes of the shape.
+
+- **Call:** `sections.Rotate(m Moments[T], angle T) Moments[T]`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `m` | `T` | none | a `Moments` record with `ixx`, `iyy` and `ixy`, in unit^4 | Use finite numbers. |
+  | `angle` | `int` | radian | the turn of the axes, in radians, counterclockwise | see meaning |
+
+- **Result:** Go type `Moments[T]`. A `Moments` record about the turned axes.
+- **Errors:** It does not check its inputs. A NaN or infinite input gives a NaN or infinite field. Test the error with `errors.Is` or `errors.As`.
+- **Method:** It applies the tensor rotation formulas.
+
+### `NewComposite`
+
+**In plain words:** Starts an empty composite section. Use it before you add the parts of a built-up shape.
+
+- **Call:** `sections.NewComposite() Composite[T]`
+- **Inputs:** none.
+- **Result:** Go type `Composite[T]`. An empty `Composite`.
+- **Errors:** none. The function never fails.
+- **Method:** It sets all sums to 0.
+
+### `Composite.Add`
+
+**In plain words:** Adds one part to a composite section, in a place that you choose. Use it once for each part. Give a hole a weight of -1.
+
+- **Call:** `x.Add(...) (?)` where `x` is a `Composite[T]`
+- **Inputs:** none.
+- **Result:** Go type `(Section[T], error)`. Nothing. The part is added to the sum.
+- **Errors:** `dx`, `dy` or `angle` is NaN or infinite, or `weight` is NaN, infinite or 0 (`InvalidInput`). A refused part changes nothing. Test the error with `errors.Is(err, sections.ErrInvalidInput)`, or get the fields with `errors.As`. Correct the input that the error names.
+- **Method:** It moves the part, then adds its weighted area and moments to the sums.
+
+### `Composite.Section`
+
+**In plain words:** Gives the section numbers of all parts together.
+
+- **Call:** `x.Section(...) (?)` where `x` is a `Composite[T]`
+- **Inputs:** none.
+- **Result:** Go type `(Section[T], error)`. A `Section`: a record of the area, the centroid, the second moments, the section moduli and more. The area uses unit^2, the moduli unit^3, the moments unit^4.
+- **Errors:** There is no part, or the weighted area is not greater than 0 (`ZeroArea`); or a result is out of range, or the centroid is outside the box of the parts (`OutOfRange`). Test the error with `errors.Is(err, sections.ErrZeroArea)` `errors.Is(err, sections.ErrOutOfRange)`, or get the fields with `errors.As`. Correct the input that the error names.
+- **Method:** It sums the weighted areas and moments, then uses the parallel-axis rule about the new centroid.
+
+## Moments and axes
+
 ## Errors
 
 Each error has a sentinel value for `errors.Is` and a pointer type for `errors.As`. Both work through wrapped errors.

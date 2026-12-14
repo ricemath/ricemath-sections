@@ -130,6 +130,501 @@ Each function returns one value and throws an exception object when it fails. Ar
 
 Not in this language: `Shape::section`, `Angle::leg_x`, `Angle::leg_y`, `Angle::thickness`, `Angle::shear_centre`, `ZShape::depth`, `ZShape::flange_width`, `ZShape::flange_thickness`, `ZShape::web_thickness`, `ZShape::shear_centre`, `ZShape::warping_constant`, `Circle::diameter`, `HollowCircle::diameter`, `HollowCircle::thickness`, `Rectangle::width`, `Rectangle::height`, `Channel::shear_centre_x`, `Channel::warping_constant`, `Tee::shear_centre_y`, `CircularSector::annular`, `CircularSector::inner_radius`, `CircularSector::radius`, `CircularSector::half_angle`, `Semicircle::diameter`, `Composite::add`, `Composite::section`, `HollowRectangle::rounded`, `IShape::shear_centre_y`, `IShape::warping_constant`, `IShape::symmetric_filleted`, `IShape::root_radius`, `IShape::depth`, `IShape::top_width`, `IShape::top_thickness`, `IShape::bottom_width`, `IShape::bottom_thickness`, `IShape::web_thickness`, `CircularSegment::radius`, `CircularSegment::half_angle`, `polygon_batch`, `rectangle_batch`, `batch_kernel`.
 
+### `rectangle`
+
+**In plain words:** Makes a solid rectangle. Use it for a plank, a bar or a slab.
+
+- **Call:** `Math::RiceMath::Sections::rectangle($width, $height)`. Single precision: `rectangle_f32`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `width` | number | length unit | the size along x; a length | It must be a finite number greater than 0. |
+  | `height` | number | length unit | the size along y; a length | It must be a finite number greater than 0. |
+
+- **Result:** A shape value. Call `Shape::section` on it to get the numbers. Perl gives a number or a hash ref. Fields use the lower case names of the Rust result.
+- **Errors:** An input is not a finite number greater than 0 (`InvalidInput`; the checks run in the order of the inputs: width, height). The function throws `Math::RiceMath::Sections::Error::InvalidInput`. Catch it with `eval` and read `$@->field` and `$@->reason`. Correct the input that `field` names.
+- **Method:** It checks the inputs and stores them.
+
+### `circle`
+
+**In plain words:** Makes a solid round bar. Use it for a rod or a shaft.
+
+- **Call:** `Math::RiceMath::Sections::circle($diameter)`. Single precision: `circle_f32`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `diameter` | number | length unit | the width of the circle; a length | It must be a finite number greater than 0. |
+
+- **Result:** A shape value. Call `Shape::section` on it to get the numbers. Perl gives a number or a hash ref. Fields use the lower case names of the Rust result.
+- **Errors:** An input is not a finite number greater than 0 (`InvalidInput`; the checks run in the order of the inputs: diameter). The function throws `Math::RiceMath::Sections::Error::InvalidInput`. Catch it with `eval` and read `$@->field` and `$@->reason`. Correct the input that `field` names.
+- **Method:** It checks the input and stores it.
+
+### `hollow_circle`
+
+**In plain words:** Makes a round pipe. Use it when you know the outer diameter and the wall.
+
+- **Call:** `Math::RiceMath::Sections::hollow_circle($diameter, $thickness, $thickness)`. Single precision: `hollow_circle_f32`.
+- **Inputs:** none.
+- **Result:** A shape value. Call `Shape::section` on it to get the numbers. Perl gives a number or a hash ref. Fields use the lower case names of the Rust result.
+- **Errors:** An input is not a finite number greater than 0 (`InvalidInput`; the checks run in the order of the inputs: diameter, thickness). Also fails when `thickness` is not less than half of `diameter`. The function throws `Math::RiceMath::Sections::Error::InvalidInput`. Catch it with `eval` and read `$@->field` and `$@->reason`. Correct the input that `field` names.
+- **Method:** It checks the inputs and stores them.
+
+### `hollow_rectangle`
+
+**In plain words:** Makes a rectangular tube with sharp corners. Use it for a box beam.
+
+- **Call:** `Math::RiceMath::Sections::hollow_rectangle($width, $height, $thickness, $thickness)`. Single precision: `hollow_rectangle_f32`.
+- **Inputs:** none.
+- **Result:** A shape value. Call `Shape::section` on it to get the numbers. Perl gives a number or a hash ref. Fields use the lower case names of the Rust result.
+- **Errors:** An input is not a finite number greater than 0 (`InvalidInput`; the checks run in the order of the inputs: width, height, thickness). Also fails when the wall is not less than half of the width or half of the height. The function throws `Math::RiceMath::Sections::Error::InvalidInput`. Catch it with `eval` and read `$@->field` and `$@->reason`. Correct the input that `field` names.
+- **Method:** It checks the inputs and stores them.
+
+### `ellipse`
+
+**In plain words:** Makes a solid oval. Use it for an oval bar.
+
+- **Call:** `Math::RiceMath::Sections::ellipse($width, $height)`. Single precision: `ellipse_f32`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `width` | number | length unit | the full size along x; a length | It must be a finite number greater than 0. |
+  | `height` | number | length unit | the full size along y; a length | It must be a finite number greater than 0. |
+
+- **Result:** A shape value. Call `Shape::section` on it to get the numbers. Perl gives a number or a hash ref. Fields use the lower case names of the Rust result.
+- **Errors:** An input is not a finite number greater than 0 (`InvalidInput`; the checks run in the order of the inputs: width, height). The function throws `Math::RiceMath::Sections::Error::InvalidInput`. Catch it with `eval` and read `$@->field` and `$@->reason`. Correct the input that `field` names.
+- **Method:** It checks the inputs and stores them.
+
+### `hollow_ellipse`
+
+**In plain words:** Makes an oval tube. Use it when you know the outer and the inner oval sizes.
+
+- **Call:** `Math::RiceMath::Sections::hollow_ellipse($width, $height, $inner_width, $inner_height)`. Single precision: `hollow_ellipse_f32`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `width` | number | length unit | the outer size along x; a length | It must be a finite number greater than 0. |
+  | `height` | number | length unit | the outer size along y; a length | It must be a finite number greater than 0. |
+  | `inner_width` | number | length unit | the inner size along x; less than `width`; a length | It must be a finite number greater than 0. |
+  | `inner_height` | number | length unit | the inner size along y; less than `height`; a length | It must be a finite number greater than 0. |
+
+- **Result:** A shape value. Call `Shape::section` on it to get the numbers. Perl gives a number or a hash ref. Fields use the lower case names of the Rust result.
+- **Errors:** An input is not a finite number greater than 0 (`InvalidInput`; the checks run in the order of the inputs: width, height, inner_width, inner_height). Also fails when an inner size is not less than its outer size. The function throws `Math::RiceMath::Sections::Error::InvalidInput`. Catch it with `eval` and read `$@->field` and `$@->reason`. Correct the input that `field` names.
+- **Method:** It checks the inputs and stores them.
+
+## Straight-edged shapes
+
+### `triangle`
+
+**In plain words:** Makes a triangle. Use it for a gusset or a wedge.
+
+- **Call:** `Math::RiceMath::Sections::triangle($base, $height, $apex_offset)`. Single precision: `triangle_f32`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `base` | number | length unit | the bottom edge; a length | It must be a finite number greater than 0. |
+  | `height` | number | length unit | the height; a length | It must be a finite number greater than 0. |
+  | `apex_offset` | number | none | the sideways position of the top point | any finite number. |
+
+- **Result:** A shape value. Call `Shape::section` on it to get the numbers. Perl gives a number or a hash ref. Fields use the lower case names of the Rust result.
+- **Errors:** An input is not a finite number greater than 0 (`InvalidInput`; the checks run in the order of the inputs: base, height). Also fails when `apex_offset` is NaN or infinite. The function throws `Math::RiceMath::Sections::Error::InvalidInput`. Catch it with `eval` and read `$@->field` and `$@->reason`. Correct the input that `field` names.
+- **Method:** It checks the inputs and stores them.
+
+### `trapezoid`
+
+**In plain words:** Makes a trapezoid with two parallel edges. Use it for a sloped bank or a tapered bar.
+
+- **Call:** `Math::RiceMath::Sections::trapezoid($bottom_width, $top_width, $height)`. Single precision: `trapezoid_f32`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `bottom_width` | number | length unit | the bottom edge; a length | It must be a finite number greater than 0. |
+  | `top_width` | number | length unit | the top edge; a length | It must be a finite number greater than 0. |
+  | `height` | number | length unit | the height; a length | It must be a finite number greater than 0. |
+
+- **Result:** A shape value. Call `Shape::section` on it to get the numbers. Perl gives a number or a hash ref. Fields use the lower case names of the Rust result.
+- **Errors:** An input is not a finite number greater than 0 (`InvalidInput`; the checks run in the order of the inputs: bottom_width, top_width, height). The function throws `Math::RiceMath::Sections::Error::InvalidInput`. Catch it with `eval` and read `$@->field` and `$@->reason`. Correct the input that `field` names.
+- **Method:** It checks the inputs and stores them.
+
+### `regular_polygon`
+
+**In plain words:** Makes a shape with equal sides and equal angles, such as a hexagon. Use it for a hex bar or a nut.
+
+- **Call:** `Math::RiceMath::Sections::regular_polygon($sides, $circumradius)`. Single precision: `regular_polygon_f32`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `sides` | number | none | the number of sides, a whole number of 3 or more | see meaning |
+  | `circumradius` | number | length unit | the distance from the middle to a corner; a length | It must be a finite number greater than 0. |
+
+- **Result:** A shape value. Call `Shape::section` on it to get the numbers. Perl gives a number or a hash ref. Fields use the lower case names of the Rust result.
+- **Errors:** An input is not a finite number greater than 0 (`InvalidInput`; the checks run in the order of the inputs: sides, circumradius). Also fails when `sides` is less than 3. The function throws `Math::RiceMath::Sections::Error::InvalidInput`. Catch it with `eval` and read `$@->field` and `$@->reason`. Correct the input that `field` names.
+- **Method:** It checks the inputs and stores them. For a large side count it uses closed forms.
+
+## Circular parts
+
+### `circular_sector`
+
+**In plain words:** Makes a pie slice of a disc. Use it for a wedge of a round part.
+
+- **Call:** `Math::RiceMath::Sections::circular_sector($radius, $half_angle)`. Single precision: `circular_sector_f32`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `radius` | number | length unit | the radius; a length | It must be a finite number greater than 0. |
+  | `half_angle` | number | radian | half of the opening angle, in radians | greater than 0 and not more than pi. |
+
+- **Result:** A shape value. Call `Shape::section` on it to get the numbers. Perl gives a number or a hash ref. Fields use the lower case names of the Rust result.
+- **Errors:** An input is not a finite number greater than 0 (`InvalidInput`; the checks run in the order of the inputs: radius, half_angle). Also fails when `half_angle` is not greater than 0 or is greater than pi. The function throws `Math::RiceMath::Sections::Error::InvalidInput`. Catch it with `eval` and read `$@->field` and `$@->reason`. Correct the input that `field` names.
+- **Method:** It checks the inputs and stores them.
+
+### `semicircle`
+
+**In plain words:** Makes a half disc. Use it for half of a round bar.
+
+- **Call:** `Math::RiceMath::Sections::semicircle($diameter)`. Single precision: `semicircle_f32`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `diameter` | number | length unit | the width of the full circle; a length | It must be a finite number greater than 0. |
+
+- **Result:** A shape value. Call `Shape::section` on it to get the numbers. Perl gives a number or a hash ref. Fields use the lower case names of the Rust result.
+- **Errors:** An input is not a finite number greater than 0 (`InvalidInput`; the checks run in the order of the inputs: diameter). The function throws `Math::RiceMath::Sections::Error::InvalidInput`. Catch it with `eval` and read `$@->field` and `$@->reason`. Correct the input that `field` names.
+- **Method:** It checks the input and stores it.
+
+### `circular_segment`
+
+**In plain words:** Makes the cap of a disc that a straight cut leaves. Use it for the filled part of a part-full pipe.
+
+- **Call:** `Math::RiceMath::Sections::circular_segment($radius, $half_angle)`. Single precision: `circular_segment_f32`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `radius` | number | length unit | the radius; a length | It must be a finite number greater than 0. |
+  | `half_angle` | number | radian | half of the angle that the cut spans, in radians | greater than 0 and not more than pi. |
+
+- **Result:** A shape value. Call `Shape::section` on it to get the numbers. Perl gives a number or a hash ref. Fields use the lower case names of the Rust result.
+- **Errors:** An input is not a finite number greater than 0 (`InvalidInput`; the checks run in the order of the inputs: radius, half_angle). Also fails when `half_angle` is not greater than 0 or is greater than pi. The function throws `Math::RiceMath::Sections::Error::InvalidInput`. Catch it with `eval` and read `$@->field` and `$@->reason`. Correct the input that `field` names.
+- **Method:** It checks the inputs and stores them. The section step uses strip quadrature.
+
+### `i_shape`
+
+**In plain words:** Makes an I beam whose top and bottom flanges can differ. Use it for a built-up girder.
+
+- **Call:** `Math::RiceMath::Sections::i_shape($depth, $top_width, $top_thickness, $bottom_width, $bottom_thickness, $web_thickness)`. Single precision: `i_shape_f32`.
+- **Inputs:** none.
+- **Result:** A shape value. Call `Shape::section` on it to get the numbers. Perl gives a number or a hash ref. Fields use the lower case names of the Rust result.
+- **Errors:** An input is not a finite number greater than 0 (`InvalidInput`; the checks run in the order of the inputs: depth, top_width, top_thickness, bottom_width, bottom_thickness, web_thickness). Also fails when the flanges together are not less than `depth`, or when `web_thickness` is not less than a flange width. The function throws `Math::RiceMath::Sections::Error::InvalidInput`. Catch it with `eval` and read `$@->field` and `$@->reason`. Correct the input that `field` names.
+- **Method:** It checks the inputs and stores them.
+
+### `i_shape_symmetric`
+
+**In plain words:** Makes an I beam with two equal flanges. Use it for a rolled I beam with sharp corners.
+
+- **Call:** `Math::RiceMath::Sections::i_shape_symmetric($depth, $flange_width, $flange_thickness, $web_thickness)`. Single precision: `i_shape_symmetric_f32`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `depth` | number | length unit | the total height, with both flanges; a length | It must be a finite number greater than 0. |
+  | `flange_width` | number | length unit | the width of the flange, with the web; a length | It must be a finite number greater than 0. |
+  | `flange_thickness` | number | length unit | the thickness of a flange; less than half of `depth`; a length | It must be a finite number greater than 0. |
+  | `web_thickness` | number | length unit | the thickness of the web; less than `flange_width`; a length | It must be a finite number greater than 0. |
+
+- **Result:** A shape value. Call `Shape::section` on it to get the numbers. Perl gives a number or a hash ref. Fields use the lower case names of the Rust result.
+- **Errors:** An input is not a finite number greater than 0 (`InvalidInput`; the checks run in the order of the inputs: depth, flange_width, flange_thickness, web_thickness). Also fails when `flange_thickness` is not less than half of `depth`, or when `web_thickness` is not less than `flange_width`. The function throws `Math::RiceMath::Sections::Error::InvalidInput`. Catch it with `eval` and read `$@->field` and `$@->reason`. Correct the input that `field` names.
+- **Method:** It checks the inputs and stores them.
+
+### `channel`
+
+**In plain words:** Makes a C-shaped channel with two flanges on one side of the web. Use it for a purlin or a rail.
+
+- **Call:** `Math::RiceMath::Sections::channel($depth, $flange_width, $flange_thickness, $web_thickness)`. Single precision: `channel_f32`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `depth` | number | length unit | the total height, with both flanges; a length | It must be a finite number greater than 0. |
+  | `flange_width` | number | length unit | the width of the flange, with the web; a length | It must be a finite number greater than 0. |
+  | `flange_thickness` | number | length unit | the thickness of a flange; less than half of `depth`; a length | It must be a finite number greater than 0. |
+  | `web_thickness` | number | length unit | the thickness of the web; less than `flange_width`; a length | It must be a finite number greater than 0. |
+
+- **Result:** A shape value. Call `Shape::section` on it to get the numbers. Perl gives a number or a hash ref. Fields use the lower case names of the Rust result.
+- **Errors:** An input is not a finite number greater than 0 (`InvalidInput`; the checks run in the order of the inputs: depth, flange_width, flange_thickness, web_thickness). Also fails when `flange_thickness` is not less than half of `depth`, or when `web_thickness` is not less than `flange_width`. The function throws `Math::RiceMath::Sections::Error::InvalidInput`. Catch it with `eval` and read `$@->field` and `$@->reason`. Correct the input that `field` names.
+- **Method:** It checks the inputs and stores them.
+
+### `tee`
+
+**In plain words:** Makes a T shape: one flange on top of a stem. Use it for a cut beam or a rib.
+
+- **Call:** `Math::RiceMath::Sections::tee($depth, $flange_width, $flange_thickness, $web_thickness)`. Single precision: `tee_f32`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `depth` | number | length unit | the total height, with both flanges; a length | It must be a finite number greater than 0. |
+  | `flange_width` | number | length unit | the width of the flange, with the web; a length | It must be a finite number greater than 0. |
+  | `flange_thickness` | number | length unit | the thickness of a flange; less than `depth`; a length | It must be a finite number greater than 0. |
+  | `web_thickness` | number | length unit | the thickness of the web; less than `flange_width`; a length | It must be a finite number greater than 0. |
+
+- **Result:** A shape value. Call `Shape::section` on it to get the numbers. Perl gives a number or a hash ref. Fields use the lower case names of the Rust result.
+- **Errors:** An input is not a finite number greater than 0 (`InvalidInput`; the checks run in the order of the inputs: depth, flange_width, flange_thickness, web_thickness). Also fails when `flange_thickness` is not less than `depth`, or when `web_thickness` is not less than `flange_width`. The function throws `Math::RiceMath::Sections::Error::InvalidInput`. Catch it with `eval` and read `$@->field` and `$@->reason`. Correct the input that `field` names.
+- **Method:** It checks the inputs and stores them. The depth includes the flange.
+
+### `angle`
+
+**In plain words:** Makes an L-shaped angle with two legs that can differ. Use it for an angle iron.
+
+- **Call:** `Math::RiceMath::Sections::angle($leg_x, $leg_y, $thickness)`. Single precision: `angle_f32`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `leg_x` | number | length unit | the length of the leg along x, with the corner; a length | It must be a finite number greater than 0. |
+  | `leg_y` | number | length unit | the length of the leg along y, with the corner; a length | It must be a finite number greater than 0. |
+  | `thickness` | number | length unit | the thickness of both legs; less than both legs; a length | It must be a finite number greater than 0. |
+
+- **Result:** A shape value. Call `Shape::section` on it to get the numbers. Perl gives a number or a hash ref. Fields use the lower case names of the Rust result.
+- **Errors:** An input is not a finite number greater than 0 (`InvalidInput`; the checks run in the order of the inputs: leg_x, leg_y, thickness). Also fails when `thickness` is not less than `leg_x` or `leg_y`. The function throws `Math::RiceMath::Sections::Error::InvalidInput`. Catch it with `eval` and read `$@->field` and `$@->reason`. Correct the input that `field` names.
+- **Method:** It checks the inputs and stores them.
+
+### `angle_equal`
+
+**In plain words:** Makes an L-shaped angle with two equal legs.
+
+- **Call:** `Math::RiceMath::Sections::angle_equal($leg, $thickness)`. Single precision: `angle_equal_f32`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `leg` | number | length unit | the length of each leg, with the corner; a length | It must be a finite number greater than 0. |
+  | `thickness` | number | length unit | the thickness; less than `leg`; a length | It must be a finite number greater than 0. |
+
+- **Result:** A shape value. Call `Shape::section` on it to get the numbers. Perl gives a number or a hash ref. Fields use the lower case names of the Rust result.
+- **Errors:** An input is not a finite number greater than 0 (`InvalidInput`; the checks run in the order of the inputs: leg, thickness). Also fails when `thickness` is not less than `leg`. The function throws `Math::RiceMath::Sections::Error::InvalidInput`. Catch it with `eval` and read `$@->field` and `$@->reason`. Correct the input that `field` names.
+- **Method:** It checks the inputs and stores them.
+
+### `z_shape`
+
+**In plain words:** Makes a Z shape: two flanges that point to opposite sides of the web. Use it for a Z purlin.
+
+- **Call:** `Math::RiceMath::Sections::z_shape($depth, $flange_width, $flange_thickness, $web_thickness)`. Single precision: `z_shape_f32`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `depth` | number | length unit | the total height, with both flanges; a length | It must be a finite number greater than 0. |
+  | `flange_width` | number | length unit | the width of the flange, with the web; a length | It must be a finite number greater than 0. |
+  | `flange_thickness` | number | length unit | the thickness of a flange; less than half of `depth`; a length | It must be a finite number greater than 0. |
+  | `web_thickness` | number | length unit | the thickness of the web; less than `flange_width`; a length | It must be a finite number greater than 0. |
+
+- **Result:** A shape value. Call `Shape::section` on it to get the numbers. Perl gives a number or a hash ref. Fields use the lower case names of the Rust result.
+- **Errors:** An input is not a finite number greater than 0 (`InvalidInput`; the checks run in the order of the inputs: depth, flange_width, flange_thickness, web_thickness). Also fails when `flange_thickness` is not less than half of `depth`, or when `web_thickness` is not less than `flange_width`. The function throws `Math::RiceMath::Sections::Error::InvalidInput`. Catch it with `eval` and read `$@->field` and `$@->reason`. Correct the input that `field` names.
+- **Method:** It checks the inputs and stores them.
+
+### `polygon`
+
+**In plain words:** Gives the section numbers of any flat shape that you describe by its corner points. Use it when no standard shape fits.
+
+- **Call:** `Math::RiceMath::Sections::polygon($vertices)`. Single precision: `polygon_f32`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `vertices` | array ref | length unit | a list of at least 3 corner points `[x, y]`, in one length unit | List them in order along the edge. Either direction is allowed. The last point joins to the first point by itself. Each coordinate must be finite. |
+
+- **Result:** A `Section`: a record of the area, the centroid, the second moments, the section moduli and more. The area uses unit^2, the moduli unit^3, the moments unit^4. The plastic fields are `None`. Perl gives a number or a hash ref. Fields use the lower case names of the Rust result.
+- **Errors:** There are fewer than 3 points (`TooFewVertices`), a coordinate is NaN or infinite (`InvalidInput`), the area is 0 (`ZeroArea`), or a result is out of range (`OutOfRange`). The library does not check that the edges cross. The function throws `Math::RiceMath::Sections::Error::InvalidInput` or `Math::RiceMath::Sections::Error::TooFewVertices` or `Math::RiceMath::Sections::Error::ZeroArea` or `Math::RiceMath::Sections::Error::OutOfRange`. Catch it with `eval` and read `$@->field` and `$@->reason`. Correct the input that `field` names.
+- **Method:** It applies Green's theorem to the edges.
+
+### `polygon_plastic`
+
+**In plain words:** Gives the plastic section moduli and the two lines that split the area into equal halves. Use it when you design for full yield of the section.
+
+- **Call:** `Math::RiceMath::Sections::polygon_plastic($vertices)`. Single precision: `polygon_plastic_f32`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `vertices` | array ref | length unit | a list of at least 3 corner points `[x, y]`, in one length unit | List them in order along the edge. Either direction is allowed. The last point joins to the first point by itself. Each coordinate must be finite. |
+
+- **Result:** A `Plastic` record: `zpx` and `zpy` (unit^3) and the equal-area lines `x_pna` and `y_pna` (unit). Perl gives a number or a hash ref. Fields use the lower case names of the Rust result.
+- **Errors:** There are fewer than 3 points (`TooFewVertices`), a coordinate is NaN or infinite (`InvalidInput`), the area is 0 (`ZeroArea`), or a result is out of range (`OutOfRange`). The function throws `Math::RiceMath::Sections::Error::InvalidInput` or `Math::RiceMath::Sections::Error::TooFewVertices` or `Math::RiceMath::Sections::Error::ZeroArea` or `Math::RiceMath::Sections::Error::OutOfRange`. Catch it with `eval` and read `$@->field` and `$@->reason`. Correct the input that `field` names.
+- **Method:** It finds the equal-area lines, then takes the moment of each half about them.
+
+### `torsion_circle`
+
+**In plain words:** Tells you how well a solid round bar resists twisting.
+
+- **Call:** `Math::RiceMath::Sections::torsion_circle($diameter)`. Single precision: `torsion_circle_f32`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `diameter` | number | length unit | the width of the bar; a length | It must be a finite number greater than 0. |
+
+- **Result:** The the torsion constant, in unit^4. Perl gives a number or a hash ref. Fields use the lower case names of the Rust result.
+- **Errors:** `diameter` is not a finite number greater than 0 (`InvalidInput`), or the result is out of range (`OutOfRange`). The function throws `Math::RiceMath::Sections::Error::InvalidInput` or `Math::RiceMath::Sections::Error::OutOfRange`. Catch it with `eval` and read `$@->field` and `$@->reason`. Correct the input that `field` names.
+- **Method:** It uses the exact formula for a circle.
+
+### `torsion_ellipse`
+
+**In plain words:** Tells you how well a solid oval bar resists twisting.
+
+- **Call:** `Math::RiceMath::Sections::torsion_ellipse($width, $height)`. Single precision: `torsion_ellipse_f32`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `width` | number | length unit | the full size along x; a length | It must be a finite number greater than 0. |
+  | `height` | number | length unit | the full size along y; a length | It must be a finite number greater than 0. |
+
+- **Result:** The the torsion constant, in unit^4. Perl gives a number or a hash ref. Fields use the lower case names of the Rust result.
+- **Errors:** An input is not a finite number greater than 0 (`InvalidInput`), or the result is out of range (`OutOfRange`). The function throws `Math::RiceMath::Sections::Error::InvalidInput` or `Math::RiceMath::Sections::Error::OutOfRange`. Catch it with `eval` and read `$@->field` and `$@->reason`. Correct the input that `field` names.
+- **Method:** It uses the exact formula for an ellipse.
+
+### `torsion_equilateral_triangle`
+
+**In plain words:** Tells you how well a bar with an equal-sided triangle section resists twisting.
+
+- **Call:** `Math::RiceMath::Sections::torsion_equilateral_triangle($side)`. Single precision: `torsion_equilateral_triangle_f32`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `side` | number | length unit | the length of one side; a length | It must be a finite number greater than 0. |
+
+- **Result:** The the torsion constant, in unit^4. Perl gives a number or a hash ref. Fields use the lower case names of the Rust result.
+- **Errors:** `side` is not a finite number greater than 0 (`InvalidInput`), or the result is out of range (`OutOfRange`). The function throws `Math::RiceMath::Sections::Error::InvalidInput` or `Math::RiceMath::Sections::Error::OutOfRange`. Catch it with `eval` and read `$@->field` and `$@->reason`. Correct the input that `field` names.
+- **Method:** It uses the exact formula for an equilateral triangle.
+
+### `torsion_hollow_circle`
+
+**In plain words:** Tells you how well a round pipe resists twisting.
+
+- **Call:** `Math::RiceMath::Sections::torsion_hollow_circle($diameter, $thickness)`. Single precision: `torsion_hollow_circle_f32`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `diameter` | number | length unit | the outer width; a length | It must be a finite number greater than 0. |
+  | `thickness` | number | length unit | the wall; less than half of `diameter`; a length | It must be a finite number greater than 0. |
+
+- **Result:** The the torsion constant, in unit^4. Perl gives a number or a hash ref. Fields use the lower case names of the Rust result.
+- **Errors:** An input is not a finite number greater than 0, or `thickness` is not less than half of `diameter` (`InvalidInput`), or the result is out of range (`OutOfRange`). The function throws `Math::RiceMath::Sections::Error::InvalidInput` or `Math::RiceMath::Sections::Error::OutOfRange`. Catch it with `eval` and read `$@->field` and `$@->reason`. Correct the input that `field` names.
+- **Method:** It uses the exact formula for a ring.
+
+### `torsion_rectangle`
+
+**In plain words:** Tells you how well a solid rectangular bar resists twisting.
+
+- **Call:** `Math::RiceMath::Sections::torsion_rectangle($width, $height)`. Single precision: `torsion_rectangle_f32`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `width` | number | length unit | one side; a length | It must be a finite number greater than 0. |
+  | `height` | number | length unit | the other side; a length | It must be a finite number greater than 0. |
+
+- **Result:** The the torsion constant, in unit^4. Perl gives a number or a hash ref. Fields use the lower case names of the Rust result.
+- **Errors:** An input is not a finite number greater than 0 (`InvalidInput`), or the result is out of range (`OutOfRange`). The function throws `Math::RiceMath::Sections::Error::InvalidInput` or `Math::RiceMath::Sections::Error::OutOfRange`. Catch it with `eval` and read `$@->field` and `$@->reason`. Correct the input that `field` names.
+- **Method:** It sums an exact series.
+
+### `torsion_thin_wall_closed`
+
+**In plain words:** Tells you how well a thin closed tube of any shape resists twisting. Use it for a box or a hull that is not round.
+
+- **Call:** `Math::RiceMath::Sections::torsion_thin_wall_closed($enclosed_area, $segments)`. Single precision: `torsion_thin_wall_closed_f32`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `enclosed_area` | number | none | the area inside the wall midline, in unit^2 | finite and greater than 0. |
+  | `segments` | array ref | length unit | a list of `[length, thickness]` pairs for the wall pieces, in your length unit | The list must not be empty. Each number is finite and greater than 0. |
+
+- **Result:** The the torsion constant, in unit^4. Perl gives a number or a hash ref. Fields use the lower case names of the Rust result.
+- **Errors:** `enclosed_area` is not finite and greater than 0, or `segments` is empty or holds a bad number (`InvalidInput`), or the result is not finite or is 0 (`OutOfRange`). The library does not check that the wall is thin or closed. The function throws `Math::RiceMath::Sections::Error::InvalidInput` or `Math::RiceMath::Sections::Error::OutOfRange`. Catch it with `eval` and read `$@->field` and `$@->reason`. Correct the input that `field` names.
+- **Method:** It uses the Bredt formula: 4 times the area squared, divided by the sum of length over thickness.
+
+### `torsion_thin_wall_open_approx`
+
+**In plain words:** Gives a close value for how well a thin open section resists twisting. Use it for an angle, a channel or an I shape made of thin strips.
+
+- **Call:** `Math::RiceMath::Sections::torsion_thin_wall_open_approx($segments)`. Single precision: `torsion_thin_wall_open_approx_f32`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `segments` | array ref | length unit | a list of `[length, thickness]` pairs for the strips, in your length unit | The list must not be empty. Each number is finite and greater than 0. |
+
+- **Result:** The the torsion constant, in unit^4. Perl gives a number or a hash ref. Fields use the lower case names of the Rust result.
+- **Errors:** `segments` is empty or holds a bad number (`InvalidInput`), or the result is not finite or is 0 (`OutOfRange`). The library does not check that the strips are thin. The function throws `Math::RiceMath::Sections::Error::InvalidInput` or `Math::RiceMath::Sections::Error::OutOfRange`. Catch it with `eval` and read `$@->field` and `$@->reason`. Correct the input that `field` names.
+- **Method:** It sums length times thickness cubed over all strips, then divides by 3.
+
+## Batch
+
+### `shift`
+
+**In plain words:** Moves second moments from the centroid to a parallel axis. Use it when you need the moment about an axis that is not through the centroid.
+
+- **Call:** `Math::RiceMath::Sections::shift($m, $area, $dx)`. Single precision: `shift_f32`.
+- **Inputs:** none.
+- **Result:** A `Moments` record about the new axes. Perl gives a number or a hash ref. Fields use the lower case names of the Rust result.
+- **Errors:** It does not check its inputs. A NaN or infinite input gives a NaN or infinite field. The function throws an error object. Catch it with `eval` and read `$@->field` and `$@->reason`. Correct the input that `field` names.
+- **Method:** It applies the parallel-axis rule: add area times the distance squared.
+
+### `rotate`
+
+**In plain words:** Turns the axes by an angle and gives the new second moments. Use it when your load is not along the axes of the shape.
+
+- **Call:** `Math::RiceMath::Sections::rotate($m, $angle)`. Single precision: `rotate_f32`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `m` | hash ref | none | a `Moments` record with `ixx`, `iyy` and `ixy`, in unit^4 | Use finite numbers. |
+  | `angle` | number | radian | the turn of the axes, in radians, counterclockwise | see meaning |
+
+- **Result:** A `Moments` record about the turned axes. Perl gives a number or a hash ref. Fields use the lower case names of the Rust result.
+- **Errors:** It does not check its inputs. A NaN or infinite input gives a NaN or infinite field. The function throws an error object. Catch it with `eval` and read `$@->field` and `$@->reason`. Correct the input that `field` names.
+- **Method:** It applies the tensor rotation formulas.
+
+### `principal`
+
+**In plain words:** Finds the largest and smallest second moments and the angle of the largest. Use it to find the weak and the strong direction of a shape.
+
+- **Call:** `Math::RiceMath::Sections::principal($m)`. Single precision: `principal_f32`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `m` | hash ref | none | a `Moments` record with `ixx`, `iyy` and `ixy`, in unit^4 | Use finite numbers. |
+
+- **Result:** A `Principal` record: `i1` (larger), `i2` (smaller) and `theta`, the angle in radians from the x axis to the axis of `i1`, in (-pi/2, pi/2]. Perl gives a number or a hash ref. Fields use the lower case names of the Rust result.
+- **Errors:** It does not check its inputs. A NaN or infinite input gives a NaN or infinite field. The function throws an error object. Catch it with `eval` and read `$@->field` and `$@->reason`. Correct the input that `field` names.
+- **Method:** It solves the eigenvalue problem of the 2 by 2 moment tensor.
+
+## Torsion constants
+
+### `composite`
+
+**In plain words:** Starts an empty composite section. Use it before you add the parts of a built-up shape.
+
+- **Call:** `Math::RiceMath::Sections::composite()`. Single precision: `composite_f32`.
+- **Inputs:** none.
+- **Result:** An empty `Composite`. Perl gives a number or a hash ref. Fields use the lower case names of the Rust result.
+- **Errors:** none. The function never fails.
+- **Method:** It sets all sums to 0.
+
 ## Errors
 
 Catch an exception with `eval`. Test its class with `->isa`. Every class inherits from `Math::RiceMath::Sections::Error`. A class name below is that prefix and the suffix in the first column.
