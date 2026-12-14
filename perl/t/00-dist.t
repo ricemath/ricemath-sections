@@ -66,7 +66,7 @@ sub read_text {
 }
 
 SKIP: {
-    skip 'repository checkout required', 11 if !-e "$dist/../.git";
+    skip 'repository checkout required', 12 if !-e "$dist/../.git";
 
     # Given the CPAN workflow, when read, then it triggers on tags and dispatch only.
     my $wf = read_text("$dist/../.github/workflows/cpan.yml");
@@ -90,7 +90,7 @@ SKIP: {
     like( $wf, qr{fastapi\.metacpan\.org/v1/release/Math-RiceMath-Sections-}xms, 'workflow checks MetaCPAN for duplicates' );
 
     # Given the CPAN workflow, when read, then it tests the unpacked tarball against the C library.
-    like( $wf, qr/RICEMATH_SECTIONS_LIB:/xms, 'workflow sets RICEMATH_SECTIONS_LIB' );
+    like( $wf, qr/export\s+RICEMATH_SECTIONS_LIB=/xms, 'workflow sets RICEMATH_SECTIONS_LIB' );
     like( $wf, qr/tar\s+-xzf/xms, 'workflow unpacks the tarball' );
     like( $wf, qr/cargo\s+build\s+--locked\s+--release\s+-p\s+ricemath-sections-capi/xms, 'workflow builds the C library' );
 }

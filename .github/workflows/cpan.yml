@@ -36,7 +36,8 @@ jobs:
           dist_dir=$(find "$temp_dir" -mindepth 1 -maxdepth 1 -type d -print -quit)
           cd "$dist_dir"
           perl Makefile.PL
-          RICEMATH_SECTIONS_LIB="$GITHUB_WORKSPACE/target/release/libricemath_sections_capi.so" make test
+          export RICEMATH_SECTIONS_LIB="$GITHUB_WORKSPACE/target/release/libricemath_sections_capi.so"
+          make test
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: perl-dist
