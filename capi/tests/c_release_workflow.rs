@@ -90,7 +90,7 @@ fn validate(text: &str) -> Result<(), String> {
         "contents: write",
         "Cargo.toml",
         "capi/Cargo.toml",
-        "GITHUB_REF_NAME",
+        "sha256sum *.tar.gz *.zip > SHA256SUMS.txt",
         "sha256sum -c SHA256SUMS.txt",
         "gh release view",
         "gh release create",
