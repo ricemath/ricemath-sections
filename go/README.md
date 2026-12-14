@@ -929,6 +929,22 @@ Not in this language: `Angle::shear_centre`, `ZShape::shear_centre`, `ZShape::wa
 
 ## Moments and axes
 
+### Principal axes: `PrincipalOf`
+
+**In plain words:** Finds the largest and smallest second moments and the angle of the largest. Use it to find the weak and the strong direction of a shape.
+
+- **Call:** `sections.PrincipalOf(m Moments[T]) Principal[T]`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `m` | `Moments[T]` (fields `Ixx`, `Iyy`, `Ixy`) | length^4 | The second moments about the centroid | Use finite numbers |
+
+- **Result:** A `Principal[T]` struct with the fields `I1` (larger, length^4), `I2` (smaller, length^4) and `Theta` (radian, the angle from the x axis to the axis of `I1`, in (-pi/2, pi/2]).
+- **Errors:** none. It does not check its inputs and returns no `error`. A NaN or infinite input gives a NaN or infinite field.
+- **Method:** It solves the eigenvalue problem of the 2 by 2 moment tensor.
+
+
 ## Errors
 
 Each error has a sentinel value for `errors.Is` and a pointer type for `errors.As`. Both work through wrapped errors.
