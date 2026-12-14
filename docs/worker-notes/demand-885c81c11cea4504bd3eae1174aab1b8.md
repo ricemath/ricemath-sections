@@ -31,3 +31,4 @@ Gate retry uses writable cache and Wine runtime directories plus system Git; wai
 Wine remains blocked by the sandbox runtime path; ran the downstream documentation example checks separately.
 Gate retry uses writable cache and Wine runtime directories plus system Git; waiting for the complete result.
 Gate retry uses writable cache and Wine runtime directories plus system Git; waiting for the complete result.
+Gate retry uses writable cache and Wine runtime directories plus system Git; waiting for the complete result.
