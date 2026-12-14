@@ -1,0 +1,7 @@
+name = "ricemath_sections"
+version = "0.1.1"
+description = "Geometric properties of plane sections"
+licenses = "MIT OR Apache-2.0"
+authors = ["Kevin J. Rice"]
+maintainers = ["Kevin J. Rice"]
+project-files = ["ricemath_sections.gpr"]
