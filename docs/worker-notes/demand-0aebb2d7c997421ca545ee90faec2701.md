@@ -43,3 +43,4 @@ Python extension fmt/clippy/build passed. Perl syntax, documentation and static 
 About five minutes remain in the session. All requested work is complete; Perl (299 tests), MATLAB/Octave replay and Excel add-in tests passed. The gate is at the Windows XLL checks, with final checks still pending.
 XLL build and lint passed; Wine then failed because /run/user/1000 is read-only. Rerunning the unchanged gate with XDG_RUNTIME_DIR under target/, alongside the existing cache and archive adaptations. All Python documentation/package/wheel tests have passed.
 Final environment-adjusted gate is running with writable Wine runtime storage. No repository configuration or gate changes were made; all requested page, metadata and test changes are finished.
+The final rerun is progressing with writable caches/runtime and system git only for archive. All requested changes and Python validation are complete; awaiting the full gate result after environment-related stops.
