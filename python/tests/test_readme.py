@@ -8,10 +8,10 @@ import io
 import re
 import runpy
 import tomllib
-
-import pytest
 from pathlib import Path
 from unittest import TestCase
+
+import pytest
 
 expect = TestCase().assertTrue
 PYTHON_DIR = Path(__file__).resolve().parents[1]
@@ -48,8 +48,9 @@ def test_every_function_has_complete_documentation() -> None:
     """Given the public stubs, when compared, then all functions have complete sections."""
     stub = ast.parse((PYTHON_DIR / "pyrmathsections/__init__.pyi").read_text())
     functions = [node for node in stub.body if isinstance(node, ast.FunctionDef)]
-    sections = dict(re.findall(r"^### `(\w+)`\n(.*?)(?=^### |^## |\Z)", README,
-                               re.MULTILINE | re.DOTALL))
+    sections = dict(
+        re.findall(r"^### `(\w+)`\n(.*?)(?=^### |^## |\Z)", README, re.MULTILINE | re.DOTALL)
+    )
     for node in functions:
         name = node.name.removesuffix("_f32")
         expect(name in sections, name)
@@ -61,7 +62,7 @@ def test_every_function_has_complete_documentation() -> None:
         expect("| Name | Type | Unit | Meaning | Limits |" in body, name)
         for arg in node.args.args:
             expect(f"| `{arg.arg}` |" in body, f"{name}: {arg.arg}")
-        expect(f"[{name}](#{name.replace('_', '-')})" in README, name)
+        expect(f"[{name}](#{name})" in README, name)
     expect(len(examples()) >= len(functions) // 2 + 2)
 
 
