@@ -25,3 +25,4 @@ The cache-adjusted gate rerun passed page checks and the Rust suites again. It i
 The gate rerun is still in ARM emulation tests, with no new failures. Focused documentation tests completed in 0.32 seconds; all requested page changes are written.
 ARM, C and WebAssembly checks passed again. The rerun reached Go staticcheck and golangci-lint with writable caches configured.
 Writable caches resolved the Go failure: static analysis reports 0 issues, and race tests passed. The gate is running Go cross-platform builds.
+Go cross-platform builds passed. The gate then stopped because git archive through the checkout shim did not produce a tar archive; checking read-only git support before choosing a validation fallback.
