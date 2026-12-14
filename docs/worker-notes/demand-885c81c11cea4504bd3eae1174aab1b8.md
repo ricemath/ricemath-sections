@@ -34,3 +34,4 @@ Gate retry uses writable cache and Wine runtime directories plus system Git; wai
 Gate retry uses writable cache and Wine runtime directories plus system Git; waiting for the complete result.
 Gate retry uses writable cache and Wine runtime directories plus system Git; waiting for the complete result.
 Gate retry uses writable cache and Wine runtime directories plus system Git; waiting for the complete result.
+Finished: bloat reduced below 400 lines with license text preserved; Perl lint and 332 assertions pass, including standalone tarball tests. Documentation examples pass. Full gate is blocked only by Wine writing to read-only /run/user/1000/wine; GATE GREEN was not reached.
