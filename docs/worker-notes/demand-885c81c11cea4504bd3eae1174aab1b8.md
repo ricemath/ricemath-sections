@@ -26,3 +26,4 @@ Waiting through the existing ARM emulation tests in the full rerun. Standalone C
 ARM checks passed again. The rerun reached Go staticcheck and golangci-lint with writable cache directories, resolving the first run's environment issue.
 Go lint reported zero issues, and race tests passed. Full gate continues through Go cross builds before Python and Perl steps.
 Full gate rerun passed Go lint/race/cross builds, but the existing Go standalone git-archive pipeline failed with an invalid tar stream. Diagnosing this execution-environment problem before continuing remaining checks.
+Confirmed the environment-provided git archive command returns a bad-checksum tar stream. The full gate is blocked by this unrelated Go standalone check. Running the remaining declared gate steps separately without claiming a full green gate.
