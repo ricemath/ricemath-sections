@@ -1,7 +1,6 @@
 # Math::RiceMath::Sections
 
 Calculate section areas, centroids, second moments, plastic moduli and torsion constants.
-Use one length unit for all inputs.
 Perl 5.20 and FFI::Platypus are required.
 
 Get the C library from [GitHub Releases](https://github.com/ricemath/ricemath-sections/releases).
@@ -18,4 +17,3 @@ printf "area=%g\n", $section->{area};
 ```
 
 See the [Perl guide](https://github.com/ricemath/ricemath-sections/blob/HEAD/docs/perl.md).
-The license is MIT OR Apache-2.0.
