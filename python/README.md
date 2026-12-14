@@ -152,7 +152,8 @@ Each field is a `float`, except `zpx` and `zpy`, which are `float \| None`.
 
 The rectangle has both plastic moduli. A triangle has only `zpx`.
 A sector, segment or semicircle has only `zpy`.
-A polygon or composite has neither; use `polygon_plastic` for a polygon.
+A regular polygon, a polygon or a composite has neither.
+Use `polygon_plastic` for a polygon.
 The other standard shapes have both.
 
 **Errors:** `InvalidInputError` (`ValueError`): an input breaks a limit above. Correct that input.

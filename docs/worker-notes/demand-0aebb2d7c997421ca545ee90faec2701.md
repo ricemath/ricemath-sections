@@ -12,3 +12,4 @@ Final focused run passed all 59 documentation tests; ruff check and format pass.
 Verified 32 function sections, 35 runnable examples, the exact footer at page end and a 98-character description. The gate is compiling the project test targets; no remaining documentation failures.
 The full gate remains in compilation of cargo test targets. Focused documentation and lint checks are green; waiting for the mandatory gate result.
 The gate passed the Rust test suite, all 111 Rust documentation tests and the validation-report comparison. It is now compiling the no_std test configuration before checking bindings.
+Clarified that regular polygons also have no closed-form plastic fields in Section. Rechecked the documentation suites and page checker; both pass. The gate continues compiling the no_std configuration.
