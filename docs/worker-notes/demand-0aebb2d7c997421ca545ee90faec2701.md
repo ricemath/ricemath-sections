@@ -18,3 +18,5 @@ SIMD clippy passed; the gate is compiling SIMD test binaries. All documentation 
 SIMD tests and forced-scalar comparisons passed. The gate moved to aarch64 NEON cross-platform checks; no failures so far.
 ARM lint and no_std build passed. The gate is compiling ARM batch tests for qemu; implementation and focused checks remain complete.
 ARM tests are running under qemu and have reported no failures. Waiting for the full gate to reach the binding checks.
+ARM tests passed, followed by C smoke/header/example checks and all WebAssembly replay and page checks. The gate is checking Go next.
+The full gate stopped at Go staticcheck because its default cache is read-only. Rerunning the unchanged gate with XDG_CACHE_HOME and Go lint caches under target/; this requires no source or gate changes.
