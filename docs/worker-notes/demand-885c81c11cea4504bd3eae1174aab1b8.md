@@ -18,3 +18,5 @@ The gate passed no_std tests, rustdoc and the microcontroller build. SIMD lint p
 Continued monitoring the full gate; no implementation changes during validation.
 The full gate passed x86 SIMD tests and started aarch64 emulation checks. Focused Perl and extracted distribution tests remain green.
 The two existing ARM SIMD comparison tests are taking over one minute under qemu. They have not reported failures. Waiting for the required gate rather than changing existing checks.
+ARM emulation, C smoke (1592 checks), and WebAssembly replay passed. The full gate is now in Go checks before Python and Perl distribution validation.
+Full gate stopped in Go staticcheck because its default cache is read-only in this sandbox. No test failed. Rerunning the complete declared gate with cache paths under target/.
