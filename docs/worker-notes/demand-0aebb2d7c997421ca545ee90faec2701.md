@@ -23,3 +23,4 @@ The full gate stopped at Go staticcheck because its default cache is read-only. 
 Rerunning the full gate with writable tool caches. The first run had passed Rust, ARM, C and WebAssembly checks before the cache permission failure.
 The cache-adjusted gate rerun passed page checks and the Rust suites again. It is repeating ARM checks before returning to Go lint.
 The gate rerun is still in ARM emulation tests, with no new failures. Focused documentation tests completed in 0.32 seconds; all requested page changes are written.
+ARM, C and WebAssembly checks passed again. The rerun reached Go staticcheck and golangci-lint with writable caches configured.
