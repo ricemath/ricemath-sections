@@ -10,12 +10,10 @@ const TARGETS: [&str; 5] = [
 ];
 const RELEASE_IF: &str = "    if: github.event_name == 'push' && (startsWith(github.ref, 'refs/tags/v') || startsWith(github.ref, 'refs/tags/c-v'))";
 
-fn root() -> PathBuf {
-    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("..")
-}
+const ROOT: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/..");
 
 fn workflow() -> std::io::Result<String> {
-    std::fs::read_to_string(root().join(".github/workflows/c-release.yml"))
+    std::fs::read_to_string(PathBuf::from(ROOT).join(".github/workflows/c-release.yml"))
         .map(|text| text.replace("\r\n", "\n"))
 }
 
@@ -138,7 +136,7 @@ fn rejects_manual_release_and_unpinned_actions() {
 // Given the C guide, when read, then users can select an archive and verify its checksum.
 #[test]
 fn documents_prebuilt_archives_and_checksum_verification() {
-    let text = std::fs::read_to_string(root().join("docs/c-api.md")).expect("C guide");
+    let text = std::fs::read_to_string(PathBuf::from(ROOT).join("docs/c-api.md")).expect("C guide");
     for required in [
         "## Prebuilt archives",
         "https://github.com/ricemath/ricemath-sections/releases",
