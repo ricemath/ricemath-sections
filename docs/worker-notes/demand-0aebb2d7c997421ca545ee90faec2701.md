@@ -22,3 +22,4 @@ ARM tests passed, followed by C smoke/header/example checks and all WebAssembly 
 The full gate stopped at Go staticcheck because its default cache is read-only. Rerunning the unchanged gate with XDG_CACHE_HOME and Go lint caches under target/; this requires no source or gate changes.
 Rerunning the full gate with writable tool caches. The first run had passed Rust, ARM, C and WebAssembly checks before the cache permission failure.
 The cache-adjusted gate rerun passed page checks and the Rust suites again. It is repeating ARM checks before returning to Go lint.
+The gate rerun is still in ARM emulation tests, with no new failures. Focused documentation tests completed in 0.32 seconds; all requested page changes are written.
