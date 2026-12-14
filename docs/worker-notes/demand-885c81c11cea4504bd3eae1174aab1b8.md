@@ -10,3 +10,4 @@ Budget is 393 net added lines including notes; license words match exactly. All 
 Full gate has passed workflow, formatting, lint and host Rust checks; cross-target checks are in progress.
 - 2026-12-14T21:16:31Z launcher: no commit for 60 s; 366 s elapsed. Files changed so far: docs/worker-notes/demand-885c81c11cea4504bd3eae1174aab1b8.md, perl/Changes, perl/LICENSE, perl/MANIFEST, perl/Makefile.PL, perl/README.md, perl/lib/Math/RiceMath/Sections.pm, perl/lib/Math/RiceMath/Sections/Error.pm, perl/lib/Math/RiceMath/Sections/FFI.pm, perl/t/00-dist.t, perl/t/01-smoke.t, perl/t/10-replay.t.
 Full gate stopped at staticcheck because its default cache is read-only; rerun with XDG_CACHE_HOME in target.
+Gate rerun remains active with writable caches; no code failures reported.
