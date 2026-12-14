@@ -69,6 +69,7 @@ my $override = touch_file("$temp/override");
     is( $S->can('library_path')->(), $override, 'Alien precedes share' );
 
     # Given an absent provider file, when searched, then discovery continues.
+    local @INC                           = grep { $_ ne $temp } @INC;
     local $INC{'FFI/CheckLib.pm'}        = __FILE__;
     local *Alien::RiceMath::dynamic_libs = sub { return "$temp/missing" };
     local *FFI::CheckLib::find_lib       = sub { return $override };
