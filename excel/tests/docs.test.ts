@@ -122,7 +122,12 @@ await test("Given function metadata, when reading the guide, then every ID and r
   assert.match(document, /Owner steps[^\n]*not run by the gate/);
   assert.match(document, /nothing (?:is )?published/i);
   const readme = await readFile(new URL("../../README.md", import.meta.url), "utf8");
-  assert.equal(readme.split("- [Excel add-in](docs/excel.md)").length, 2);
+  assert.ok(
+    readme.includes(
+      "[Excel](https://github.com/ricemath/ricemath-sections/blob/main/docs/excel.md)",
+    ),
+    "README links to the Excel guide",
+  );
 });
 
 function cellText(value: number | (number | string)[][]): string {
