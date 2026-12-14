@@ -35,3 +35,4 @@ The archive fallback passed. The gate then found two Markdown Python blocks need
 All 29 Python/Markdown files pass ruff formatting; all Python lint passes. The 59 documentation tests passed in 0.28 seconds after formatting. The final full gate run is in progress.
 The formatted final page passed the gate page check and standard Rust tests. The gate is continuing through no_std, SIMD and ARM verification before Python packaging.
 Final run passed all Rust configurations and is in ARM comparisons. The README code blocks, signatures, links, metadata and outputs have all passed focused validation.
+Still waiting for ARM emulation in the final gate; no new failures. All requested changes are complete on disk, and the focused documentation suites remain green.
