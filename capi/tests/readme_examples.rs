@@ -76,7 +76,7 @@ mod tests {
             if lines[i] == "```c" {
                 let close = block_end(lines, i, "```");
                 let text = (close + 1..end).find(|&j| lines[j] == "```text");
-                if let Some(t) = text.filter(|&t| t <= close + 3) {
+                if let Some(t) = text.filter(|&t| t <= close + 4) {
                     let stop = block_end(lines, t, "```");
                     out.push(Example {
                         title: format!("Quick start line {}", i + 1),
