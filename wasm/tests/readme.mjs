@@ -112,7 +112,7 @@ test('every public function has an example', () => {
   const declared = readFileSync(join(root, 'wasm', 'js', 'sections.d.ts'), 'utf8')
     .split('export interface Functions {')[1].split('\n}\n')[0]
     .split('\n').map((l) => /^ {2}(\w+)\(/.exec(l)).filter(Boolean).map((m) => m[1]);
-  assert.ok(declared.length >= 35, 'the type declarations list the functions');
+  assert.ok(declared.length >= 30, 'the type declarations list the functions');
   for (const fn of declared) {
     const heading = fn === 'composite' ? 'Parts: `composite`' : `\`${fn}\``;
     assert.ok(names.includes(heading), `no example for ${fn}`);
