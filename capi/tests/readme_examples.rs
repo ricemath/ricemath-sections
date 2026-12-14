@@ -1,5 +1,12 @@
 //! Checks the examples of `docs/c-api.md`: each complete program of the Quick start and each function
 //! example is compiled with `cc`, run, and its output is compared with the text block after it.
+#![allow(
+    clippy::expect_used,
+    clippy::indexing_slicing,
+    clippy::format_push_string,,
+    clippy::doc_markdown,
+    reason = "test code: a failed check must panic"
+)]
 
 use std::path::{Path, PathBuf};
 use std::process::Command;
