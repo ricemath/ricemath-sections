@@ -16,3 +16,4 @@ Writable caches fixed Go lint; gate now stops in the existing standalone Go tar 
 Archive retry succeeds with both Git binaries; checking pipeline behavior before the final gate run.
 The Git shim corrupts piped archive output; /usr/bin/git emits a valid archive. Rerun with the system Git and writable caches.
 Gate continues with system Git and writable caches; no test failures reported.
+Gate continues with system Git and writable caches; no test failures reported.
