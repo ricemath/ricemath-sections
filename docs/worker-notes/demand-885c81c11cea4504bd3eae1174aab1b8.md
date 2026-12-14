@@ -20,3 +20,4 @@ The full gate passed x86 SIMD tests and started aarch64 emulation checks. Focuse
 The two existing ARM SIMD comparison tests are taking over one minute under qemu. They have not reported failures. Waiting for the required gate rather than changing existing checks.
 ARM emulation, C smoke (1592 checks), and WebAssembly replay passed. The full gate is now in Go checks before Python and Perl distribution validation.
 Full gate stopped in Go staticcheck because its default cache is read-only in this sandbox. No test failed. Rerunning the complete declared gate with cache paths under target/.
+The full gate rerun uses XDG_CACHE_HOME and GOLANGCI_LINT_CACHE under target/. Monitoring the unchanged implementation through all required checks again.
