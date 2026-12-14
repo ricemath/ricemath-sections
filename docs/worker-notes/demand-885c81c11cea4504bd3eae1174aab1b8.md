@@ -22,3 +22,4 @@ Restored license deduplication required by MakeMaker META_MERGE; focused suite p
 Final gate run is active after the metadata test correction.
 Final gate run is active after the metadata test correction.
 Final gate run is active after the metadata test correction.
+Final gate run is active after the metadata test correction.
