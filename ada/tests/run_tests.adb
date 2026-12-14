@@ -5,11 +5,18 @@ with AUnit.Test_Suites;
 with Foundation_Tests;
 
 procedure Run_Tests is
+   use type AUnit.Status;
+   function Suite return AUnit.Test_Suites.Access_Test_Suite;
    function Suite return AUnit.Test_Suites.Access_Test_Suite is
       Result : constant AUnit.Test_Suites.Access_Test_Suite :=
         new AUnit.Test_Suites.Test_Suite;
    begin
-      Result.Add_Test (new Foundation_Tests.Test);
+      declare
+         type Test_Access is access all Foundation_Tests.Test;
+         Item : constant Test_Access := new Foundation_Tests.Test;
+      begin
+         Result.Add_Test (Item);
+      end;
       return Result;
    end Suite;
    function Run is new AUnit.Run.Test_Runner_With_Status (Suite);

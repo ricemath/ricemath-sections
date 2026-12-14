@@ -1,22 +1,23 @@
 generic
    type Real is digits <>;
---  Float arithmetic must retain the caller's precision and operation order.
+   --  Float arithmetic must retain the caller's precision and operation order.
 package Ricemath_Sections.Generic_Real with SPARK_Mode => Off is
-   Zero : constant Real := 0.0;
-   One : constant Real := 1.0;
-   Two : constant Real := 2.0;
-   Half : constant Real := 0.5;
-   Pi_C64 : constant Long_Float := 16#1.921fb54442d18#E+0;
-   Pi : constant Real := Real (Pi_C64);
-   Epsilon : constant Real := Real'Model_Epsilon;
-   Min_Positive : constant Real := Real'Model_Small;
-   Max : constant Real := Real'Last;
+   Zero            : constant Real := 0.0;
+   One             : constant Real := 1.0;
+   Two             : constant Real := 2.0;
+   Half            : constant Real := 0.5;
+   Pi_C64          : constant Long_Float := 16#1.921fb54442d18#E+0;
+   Pi              : constant Real := Real (Pi_C64);
+   Epsilon         : constant Real := Real'Model_Epsilon;
+   Min_Positive    : constant Real := Real'Model_Small;
+   Max             : constant Real := Real'Last;
    Mantissa_Digits : constant := Real'Machine_Mantissa;
 
    type Optional_Real (Present : Boolean := False) is record
       case Present is
          when True =>
             Value : Real;
+
          when False =>
             null;
       end case;
@@ -30,13 +31,13 @@ package Ricemath_Sections.Generic_Real with SPARK_Mode => Off is
       I1, I2, Theta : Real;
    end record;
    type Section is record
-      Area, Cx, Cy : Real;
-      Ixx, Iyy, Ixy, Polar : Real;
-      I1, I2, Theta : Real;
-      Rx, Ry, R1, R2 : Real;
-      C_Left, C_Right, C_Bottom, C_Top : Real;
+      Area, Cx, Cy                         : Real;
+      Ixx, Iyy, Ixy, Polar                 : Real;
+      I1, I2, Theta                        : Real;
+      Rx, Ry, R1, R2                       : Real;
+      C_Left, C_Right, C_Bottom, C_Top     : Real;
       Zx_Bottom, Zx_Top, Zy_Left, Zy_Right : Real;
-      Zpx, Zpy : Optional_Real;
+      Zpx, Zpy                             : Optional_Real;
    end record;
    type Plastic is record
       Zpx, Zpy, X_Pna, Y_Pna : Real;
@@ -50,6 +51,7 @@ package Ricemath_Sections.Generic_Real with SPARK_Mode => Off is
          case Ok is
             when True =>
                Value : Value_Type;
+
             when False =>
                Fault : Error;
          end case;
