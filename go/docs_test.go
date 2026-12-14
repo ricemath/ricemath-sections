@@ -123,7 +123,7 @@ func TestDocsReadmeSections(t *testing.T) {
 	heads := []string{
 		"# sections",
 		"[![Go Reference](https://pkg.go.dev/badge/ricemath.com/sections.svg)](https://pkg.go.dev/ricemath.com/sections)",
-		"## Install", "## Example", "## Functions", "## Errors", "## Accuracy", "## Versions", "## Documentation", "## Licence",
+		"## Install", "## Quick start", "## Functions", "## Errors", "## Number types", "## Accuracy", "## Release notes", "## Help", "## Technical notes",
 	}
 	pos := 0
 	for _, h := range heads {
@@ -192,7 +192,7 @@ func TestDocsLinks(t *testing.T) {
 			}
 			link, next, _ := strings.Cut(after, ")")
 			rest = next
-			if strings.HasPrefix(link, "https://") {
+			if strings.HasPrefix(link, "https://") || strings.HasPrefix(link, "#") {
 				continue
 			}
 			if _, err := os.Stat(link); err != nil {
