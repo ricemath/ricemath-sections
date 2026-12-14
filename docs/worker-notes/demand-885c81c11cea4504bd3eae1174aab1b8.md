@@ -10,3 +10,4 @@ Standalone extraction exposed MakeMaker comments in MANIFEST metadata entries; p
 All Perl tests and extracted-tarball tests now pass. Added optional-provider and system-path cases; the full gate has passed prerequisite checks and Rust lint so far.
 The extracted tarball passes make test (40 checks, clean repository-only skips). Corrected the license-set assertion after formatting prevented its first replacement; rerunning the repository Perl suite.
 Perl lint is green without added exceptions. Native discovery checks cover Windows/macOS/Linux names, override errors, Alien/share precedence, CheckLib, system paths and three live FFI calls. Waiting for the full gate.
+The repository Perl suite passes all 330 checks in about three seconds. POD checks and final distribution-test lint pass. The full gate is compiling the existing Rust test targets.
