@@ -80,9 +80,12 @@ end
 %!     end
 %!     if next <= numel(lines) && strcmp(strtrim(lines{next}), '```text')
 %!       code = strjoin(lines(k + 1:last - 1), "\n");
-%!       expected = strjoin(lines(next + 1:next + find(strcmp(strtrim(lines(next + 1:end)), '```'), 1) - 1), "\n");
+%!       rest = strcmp(strtrim(lines(next + 1:end)), '```');
+%!       stop = next + find(rest, 1) - 1;
+%!       expected = strjoin(lines(next + 1:stop), "\n");
 %!       output = evalc(code);
-%!       assert(strtrim(output), strtrim(expected), sprintf('docs/matlab.md example at line %d differs', k));
+%!       message = sprintf('docs/matlab.md example at line %d differs', k);
+%!       assert(strtrim(output), strtrim(expected), message);
 %!       count = count + 1;
 %!     end
 %!     k = last;
