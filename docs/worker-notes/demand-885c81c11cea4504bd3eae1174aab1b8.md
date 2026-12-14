@@ -4,3 +4,5 @@ I will first add failing discovery tests, then update metadata and tarball check
 I will run focused Perl checks and the declared project gate before handoff.
 Added smoke criteria first; the baseline fails strict-version checks and lacks platform discovery helpers. The existing loader is in FFI.pm, so it will delegate to Sections.pm.
 Implemented lazy ordered discovery, strict versions, metadata, license/readme/changelog, repository skips and standalone gate step. Initial smoke passes; now running lint and the complete Perl replay suite.
+Focused discovery tests passed. Lint found private-helper naming and one complex regex; adjusted internal helper names and split generated-file filters without lint exceptions.
+The Rust-backed Perl replay passes. MakeMaker duplicated the MIT license during metadata merge; added a metadata base override and reran distribution tests. The full project gate is now running.
