@@ -432,6 +432,66 @@ git archive --format=tar HEAD go | tar -xf - -C "$tmp"
   && go build ./... && go vet ./... && go test -count=1 ./... && go mod tidy -diff)
 rm -rf "$tmp"
 
+# Ada gate begins. All outputs stay outside the Ada source tree.
+step "Ada: gate regression tests"
+node --test ada/tests/gate.test.mjs
+ada_tree_before=$(find ada -type f -exec sha256sum {} + | LC_ALL=C sort)
+export ADA_BUILD_ROOT="$PWD/target/ada"
+mkdir -p "$ADA_BUILD_ROOT"
+
+step "Ada: crate version matches Cargo.toml"
+ADA_VERSION=$(python3 -I - <<'PYADA'
+import tomllib
+from pathlib import Path
+cargo = tomllib.loads(Path("Cargo.toml").read_text())["package"]["version"]
+ada = tomllib.loads(Path("ada/alire.toml").read_text())
+if ada["version"] != cargo:
+    raise SystemExit("gate: ERROR: Ada version differs from Cargo.toml")
+print(cargo)
+PYADA
+)
+
+step "Ada: build with warnings as errors"
+if command -v gprbuild >/dev/null 2>&1; then
+  nice -n 10 gprbuild -p -j2 -P ada/ricemath_sections.gpr -U
+else
+  printf 'SKIPPED: gprbuild\n'
+fi
+
+step "Ada: gnatformat --check"
+if command -v gprbuild >/dev/null 2>&1 && command -v gnatformat >/dev/null 2>&1; then
+  nice -n 10 gnatformat --check ada/src/*.ad? ada/tests/*.ad?
+else
+  printf 'SKIPPED: gnatformat\n'
+fi
+
+step "Ada: gnatcheck"
+if command -v gprbuild >/dev/null 2>&1 && command -v gnatcheck >/dev/null 2>&1; then
+  nice -n 10 gnatcheck -P ada/ricemath_sections.gpr -U -rules -from=ada/gnatcheck.rules
+else
+  printf 'SKIPPED: gnatcheck\n'
+fi
+
+step "Ada: SPARK silver, level 2"
+if command -v gprbuild >/dev/null 2>&1 && command -v gnatprove >/dev/null 2>&1; then
+  nice -n 10 gnatprove -P ada/ricemath_sections.gpr -j2 --level=2 --mode=silver \
+    --checks-as-errors=on --warnings=error
+else
+  printf 'SKIPPED: gnatprove\n'
+fi
+
+step "Ada: AUnit (Float and Long_Float)"
+if command -v gprbuild >/dev/null 2>&1 && command -v gprls >/dev/null 2>&1 \
+  && gprls -P ada/tests.gpr -U >/dev/null 2>&1; then
+  nice -n 10 gprbuild -p -j2 -P ada/tests.gpr
+  timeout 60 "$ADA_BUILD_ROOT/tests/run_tests" "$ADA_VERSION"
+else
+  printf 'SKIPPED: AUnit\n'
+fi
+[ "$ada_tree_before" = "$(find ada -type f -exec sha256sum {} + | LC_ALL=C sort)" ] \
+  || fail "Ada steps changed a file under ada/"
+# Ada gate ends.
+
 step "Python: ruff check and ruff format --check (python/)"
 ruff check --config tools/lint/ruff.toml python; ruff format --config tools/lint/ruff.toml --check python
 step "Python: package tests under pytest (ctypes over the C library)"
