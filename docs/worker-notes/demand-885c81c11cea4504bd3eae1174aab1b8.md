@@ -16,3 +16,4 @@ The full gate passed the default Rust tests, doctests and validation report comp
 Gate validation continues through the existing build modes. Implementation and focused validation are complete; awaiting the mandatory full gate result.
 The gate passed no_std tests, rustdoc and the microcontroller build. SIMD lint passed and SIMD tests are compiling. No code changes are pending.
 Continued monitoring the full gate; no implementation changes during validation.
+The full gate passed x86 SIMD tests and started aarch64 emulation checks. Focused Perl and extracted distribution tests remain green.
