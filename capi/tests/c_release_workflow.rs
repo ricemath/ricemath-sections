@@ -25,9 +25,7 @@ fn job<'a>(text: &'a str, name: &str) -> Result<&'a str, String> {
         .ok_or_else(|| format!("missing job {name}"))?;
     let end = rest
         .split_inclusive('\n')
-        .take_while(|line| {
-            !line.starts_with("  ") || line.starts_with("   ") || line.trim().is_empty()
-        })
+        .take_while(|line| line.starts_with("    ") || line.trim().is_empty())
         .map(str::len)
         .sum();
     Ok(&rest[..end])
@@ -86,7 +84,6 @@ fn validate(text: &str) -> Result<(), String> {
     for required in [
         "needs: build",
         "contents: write",
-        "Cargo.toml",
         "capi/Cargo.toml",
         "sha256sum *.tar.gz *.zip > SHA256SUMS.txt",
         "sha256sum -c SHA256SUMS.txt",
