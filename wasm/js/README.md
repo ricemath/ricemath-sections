@@ -133,9 +133,9 @@ Some items of the Rust library have no function here, for example the getters of
   ```
 
   ```text
-0.1.1
-true
-```
+  0.1.1
+  true
+  ```
 
 - **Method:** It makes one instance of the module and wraps its numbered calls.
 
@@ -163,8 +163,8 @@ true
   ```
 
   ```text
-233053.40335039108
-```
+  233053.40335039108
+  ```
 
 - **Method:** It writes the arguments into the module, runs the numbered call and reads the result.
 
@@ -193,8 +193,8 @@ true
   ```
 
   ```text
-20000 66666666.666666664 666666.6666666666
-```
+  20000 66666666.666666664 666666.6666666666
+  ```
 
 - **Method:** It checks the inputs and stores them.
 
@@ -222,8 +222,8 @@ true
   ```
 
   ```text
-7853.981633974483 4908738.521234052 98174.77042468105
-```
+  7853.981633974483 4908738.521234052 98174.77042468105
+  ```
 
 - **Method:** It checks the input and stores it.
 
@@ -252,8 +252,8 @@ true
   ```
 
   ```text
-1492.2565104551518 1688115.1774523905 33762.303549047814
-```
+  1492.2565104551518 1688115.1774523905 33762.303549047814
+  ```
 
 - **Method:** It checks the inputs and stores them.
 
@@ -283,8 +283,8 @@ true
   ```
 
   ```text
-5600 27786666.666666668 277866.6666666667
-```
+  5600 27786666.666666668 277866.6666666667
+  ```
 
 - **Method:** It checks the inputs and stores them.
 
@@ -313,8 +313,8 @@ true
   ```
 
   ```text
-4712.38898038469 1060287.5205865554 35342.917352885175
-```
+  4712.38898038469 1060287.5205865554 35342.917352885175
+  ```
 
 - **Method:** It checks the inputs and stores them.
 
@@ -345,8 +345,8 @@ true
   ```
 
   ```text
-2199.114857512855 808960.1082993717 26965.336943312388
-```
+  2199.114857512855 808960.1082993717 26965.336943312388
+  ```
 
 - **Method:** It checks the inputs and stores them.
 
@@ -376,8 +376,8 @@ true
   ```
 
   ```text
-2400 853333.3333333334 16000.000000000002
-```
+  2400 853333.3333333334 16000.000000000002
+  ```
 
 - **Method:** It checks the inputs and stores them.
 
@@ -407,8 +407,8 @@ true
   ```
 
   ```text
-4000 815972.2222222222 30128.20512820513
-```
+  4000 815972.2222222222 30128.20512820513
+  ```
 
 - **Method:** It checks the inputs and stores them.
 
@@ -437,8 +437,8 @@ true
   ```
 
   ```text
-6495.190528383289 3382911.7335329633 78124.99999999999
-```
+  6495.190528383289 3382911.7335329633 78124.99999999999
+  ```
 
 - **Method:** It checks the inputs and stores them. For a large side count it uses closed forms.
 
@@ -467,8 +467,8 @@ true
   ```
 
   ```text
-1250 161711.1676260014 8964.87976683708
-```
+  1250 161711.1676260014 8964.87976683708
+  ```
 
 - **Method:** It checks the inputs and stores them.
 
@@ -497,8 +497,8 @@ true
   ```
 
   ```text
-198.1612689901294 510.46724415875633 139.50220043214313
-```
+  198.1612689901294 510.46724415875633 139.50220043214313
+  ```
 
 - **Method:** It checks the inputs and stores them. The section step uses strip quadrature.
 
@@ -526,8 +526,8 @@ true
   ```
 
   ```text
-3926.9908169872415 685981.0040404109 23835.883035734692
-```
+  3926.9908169872415 685981.0040404109 23835.883035734692
+  ```
 
 - **Method:** It checks the input and stores it.
 
@@ -560,8 +560,8 @@ true
   ```
 
   ```text
-5450 75332363.3409786 634194.0609512775
-```
+  5450 75332363.3409786 634194.0609512775
+  ```
 
 - **Method:** It checks the inputs and stores them.
 
@@ -592,8 +592,8 @@ true
   ```
 
   ```text
-6660 104584500 697230
-```
+  6660 104584500 697230
+  ```
 
 - **Method:** It checks the inputs and stores them.
 
@@ -624,8 +624,8 @@ true
   ```
 
   ```text
-3152 20168362.666666668 201683.62666666668
-```
+  3152 20168362.666666668 201683.62666666668
+  ```
 
 - **Method:** It checks the inputs and stores them.
 
@@ -656,8 +656,8 @@ true
   ```
 
   ```text
-2276 9438369.527826596 147888.75533770263
-```
+  2276 9438369.527826596 147888.75533770263
+  ```
 
 - **Method:** It checks the inputs and stores them. The depth includes the flange.
 
@@ -687,8 +687,8 @@ true
   ```
 
   ```text
-1336 656122.6387225548 11725.879465639324
-```
+  1336 656122.6387225548 11725.879465639324
+  ```
 
 - **Method:** It checks the inputs and stores them.
 
@@ -717,8 +717,8 @@ true
   ```
 
   ```text
-1216 737297.9649122807 12923.119311193112
-```
+  1216 737297.9649122807 12923.119311193112
+  ```
 
 - **Method:** It checks the inputs and stores them.
 
@@ -749,8 +749,8 @@ true
   ```
 
   ```text
-3152 20168362.666666664 201683.62666666665
-```
+  3152 20168362.666666664 201683.62666666665
+  ```
 
 - **Method:** It checks the inputs and stores them.
 
@@ -778,8 +778,8 @@ true
   ```
 
   ```text
-24 72 24
-```
+  24 72 24
+  ```
 
 - **Method:** It applies Green's theorem to the edges.
 
@@ -820,8 +820,8 @@ true
   ```
 
   ```text
-987.4336293856409 8269.86178695672 1645.595424957243
-```
+  987.4336293856409 8269.86178695672 1645.595424957243
+  ```
 
 - **Method:** It sums the weighted areas and moments, then uses the parallel-axis rule about the new centroid.
 
@@ -848,8 +848,8 @@ true
   ```
 
   ```text
-9817477.042468105
-```
+  9817477.042468105
+  ```
 
 - **Method:** It uses the exact formula for a circle.
 
@@ -877,8 +877,8 @@ true
   ```
 
   ```text
-3376230.354904781
-```
+  3376230.354904781
+  ```
 
 - **Method:** It uses the exact formula for a ring.
 
@@ -906,8 +906,8 @@ true
   ```
 
   ```text
-3118492.707607515
-```
+  3118492.707607515
+  ```
 
 - **Method:** It uses the exact formula for an ellipse.
 
@@ -934,8 +934,8 @@ true
   ```
 
   ```text
-280592.2308261581
-```
+  280592.2308261581
+  ```
 
 - **Method:** It uses the exact formula for an equilateral triangle.
 
@@ -963,8 +963,8 @@ true
   ```
 
   ```text
-233053.40335039108
-```
+  233053.40335039108
+  ```
 
 - **Method:** It sums an exact series.
 
@@ -992,8 +992,8 @@ true
   ```
 
   ```text
-5000000
-```
+  5000000
+  ```
 
 - **Method:** It uses the Bredt formula: 4 times the area squared, divided by the sum of length over thickness.
 
@@ -1020,8 +1020,8 @@ true
   ```
 
   ```text
-6250
-```
+  6250
+  ```
 
 - **Method:** It sums length times thickness cubed over all strips, then divides by 3.
 
@@ -1049,8 +1049,8 @@ true
   ```
 
   ```text
-36 24 2 3
-```
+  36 24 2 3
+  ```
 
 - **Method:** It finds the equal-area lines, then takes the moment of each half about them.
 
@@ -1081,8 +1081,8 @@ true
   ```
 
   ```text
-2600 2900 1500
-```
+  2600 2900 1500
+  ```
 
 - **Method:** It applies the parallel-axis rule: add area times the distance squared.
 
@@ -1111,8 +1111,8 @@ true
   ```
 
   ```text
-977.4075516235612 2022.5924483764388 -258.6448006435063
-```
+  977.4075516235612 2022.5924483764388 -258.6448006435063
+  ```
 
 - **Method:** It applies the tensor rotation formulas.
 
@@ -1140,8 +1140,8 @@ true
   ```
 
   ```text
-2083.0951894845302 916.90481051547 -1.3005865766596045
-```
+  2083.0951894845302 916.90481051547 -1.3005865766596045
+  ```
 
 - **Method:** It solves the eigenvalue problem of the 2 by 2 moment tensor.
 
