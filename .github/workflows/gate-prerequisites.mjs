@@ -296,3 +296,99 @@ test('Given wheel installation, when setup provisions Python, then venv and pip 
   assert.match(setup, /\bpython3-venv\b/, 'python3-venv is required by the wheel gate');
   assert.match(setup, /\bpython3-pip\b/, 'python3-pip is required to install gate tools');
 });
+
+// Keep provider assertions in tests; setup remains the executable source of installs.
+const setupText = readFileSync(new URL('./gate-setup.sh', import.meta.url), 'utf8');
+const ciText = readFileSync(new URL('./ci.yml', import.meta.url), 'utf8');
+const providers = {
+  'aarch64-linux-gnu-gcc': 'gcc-aarch64-linux-gnu',
+  'c++': 'build-essential', cc: 'build-essential', 'g++': 'build-essential', gcc: 'build-essential',
+  'clang-tidy': 'clang-tidy', cppcheck: 'cppcheck',
+  gofumpt: 'mvdan.cc/gofumpt@v0.8.0',
+  goimports: 'golang.org/x/tools/cmd/goimports@v0.31.0',
+  'golangci-lint': 'github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.15.0',
+  staticcheck: 'honnef.co/go/tools/cmd/staticcheck@v0.8.2',
+  maturin: 'maturin==1.16.0', ruff: 'ruff==0.17.6',
+  mh_lint: 'miss_hit==0.9.44', mh_metric: 'miss_hit==0.9.44', mh_style: 'miss_hit==0.9.44',
+  mkoctfile: 'octave-dev', octave: 'octave',
+  perlcritic: 'libperl-critic-perl', perltidy: 'perltidy',
+  'qemu-aarch64': 'qemu-user', wine: 'wine',
+  'x86_64-w64-mingw32-gcc': 'gcc-mingw-w64-x86-64',
+  tsc: 'typescript@5.9.3', eslint: 'eslint@9.39.1', prettier: 'prettier@3.10.1',
+};
+// Ubuntu 24.04 supplies these shell, text, archive, VCS, and interpreter commands.
+const imageTools = new Set(`awk bash cat cmp cp cut diff dirname echo env find git grep
+  head mkdir mktemp perl podchecker printf prove python3 rm sed sh sort tail tar test tr uname wc xargs nice`.split(/\s+/));
+
+function installTokens(setup) {
+  const commands = setup.replace(/\\\n/g, ' ').split('\n');
+  return new Set(commands.filter((line) =>
+    /^(?:sudo apt-get\b.*\binstall -y|npm install\b|python3 -m pip install\b|go install\b)/.test(line)
+  ).flatMap((line) => line.trim().split(/\s+/)));
+}
+function requiredGateTools(text) {
+  const names = [...text.matchAll(/for tool in ([\s\S]*?); do(?:\s*require_tool "\$tool"; done|\s*\n\s*require_tool "\$tool")/g)]
+    .flatMap((match) => match[1].replace(/\\\n/g, ' ').trim().split(/\s+/));
+  assert.ok(names.includes('cargo') && names.includes('prettier'), 'read both gate prerequisite lists');
+  return names;
+}
+function checkSetup(setup, workflow, text = gate) {
+  const installed = installTokens(setup);
+  for (const name of requiredGateTools(text)) {
+    if (imageTools.has(name)) continue;
+    if (name === 'cargo' || name === 'rustup') {
+      assert.match(workflow, /rustup toolchain install 1\.100\.1 --profile minimal --component clippy,rustfmt/, name);
+    } else if (name === 'go') {
+      assert.match(workflow, /go-version: '1\.26\.11'/, name);
+    } else if (name === 'node') {
+      assert.match(workflow, /node-version: 22\.22\.1\s*$/m, name);
+    } else {
+      assert.ok(providers[name], `no setup provider for ${name}`);
+      assert.ok(installed.has(providers[name]), `setup does not install ${name} (${providers[name]})`);
+    }
+  }
+  const targetCommand = setup.replace(/\\\n/g, ' ').split('\n').find((line) => line.startsWith('rustup target add ')) ?? '';
+  const gateTargets = gate.match(/for target in ([\s\S]*?); do/)[1].replace(/\\\n/g, ' ').trim().split(/\s+/);
+  for (const target of gateTargets) {
+    assert.ok(targetCommand.split(/\s+/).includes(target), `setup does not install Rust target ${target}`);
+  }
+  for (const [item, provider] of [
+    ['FFI::Platypus', 'libffi-platypus-perl'], ['Test2::V0', 'libtest2-suite-perl'],
+    ['pytest', 'pytest==9.2.0'], ['Python.h', 'python3-dev'], ['pip', 'python3-pip'],
+    ['venv', 'python3-venv'], ['aarch64 sysroot', 'libc6-dev-arm64-cross'],
+    ['@types/node', '@types/node@22.19.1'], ['typescript-eslint', 'typescript-eslint@8.48.0'],
+  ]) assert.ok(installed.has(provider), `setup does not install ${item} (${provider})`);
+  for (const command of ['update', 'install -y']) {
+    assert.ok(setup.includes(`sudo apt-get --snapshot 20261213T000000Z ${command}`), 'Ubuntu packages need a fixed archive snapshot');
+  }
+  assert.match(setup, /^cargo fetch --locked$/m, 'Cargo.lock workspace fetch');
+  assert.match(setup, /^cargo fetch --locked --manifest-path python\/pyo3\/Cargo.toml$/m, 'python/pyo3/Cargo.lock fetch');
+}
+
+test('Given all gate prerequisites, when setup is checked, then every provider is present', () => {
+  checkSetup(setupText, ciText);
+});
+for (const [tool, provider] of Object.entries(providers)) {
+  test(`Given removed setup provider for ${tool}, when checked, then it fails and names ${tool}`, () => {
+    assert.throws(() => checkSetup(setupText.replaceAll(provider, 'removed-provider'), ciText),
+      (error) => error.message.includes(tool) || error.message.includes(provider));
+  });
+}
+test('Given a new gate tool, when setup has no provider, then it fails and names the tool', () => {
+  assert.throws(() => checkSetup(setupText, ciText, gate.replace('for tool in aarch64', 'for tool in new-gate-tool aarch64')),
+    /no setup provider for new-gate-tool/);
+});
+for (const target of targets) {
+  test(`Given removed setup target ${target}, when checked, then it fails and names the target`, () => {
+    assert.throws(() => checkSetup(setupText.replaceAll(target, 'removed-target'), ciText),
+      (error) => error.message.includes(target));
+  });
+}
+for (const workflow of ['release-ci.yml', 'release.yml']) {
+  test(`Given ${workflow}, when setup is checked, then it uses the same fixed tool versions`, () => {
+    const text = readFileSync(new URL(`./${workflow}`, import.meta.url), 'utf8');
+    // The release matrix uses an action input for the same Rust version.
+    checkSetup(setupText, text.replace('toolchain: 1.100.1\n          components: clippy, rustfmt',
+      'rustup toolchain install 1.100.1 --profile minimal --component clippy,rustfmt'));
+  });
+}
