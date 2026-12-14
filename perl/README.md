@@ -17,9 +17,5 @@ my $section = rectangle(4, 6);
 printf "area=%g\n", $section->{area};
 ```
 
-A missing explicit path throws `LibraryNotFound`.
-Without an explicit path, discovery checks Alien::RiceMath, installed share directories,
-FFI::CheckLib, system paths and the repository build directory, in that order.
-The optional discovery modules are not required dependencies.
 See the [Perl guide](https://github.com/ricemath/ricemath-sections/blob/HEAD/docs/perl.md).
 The license is MIT OR Apache-2.0.

@@ -84,6 +84,16 @@ if (@archives) {
         [ sort @listed, 'META.json', 'META.yml' ],
         'tarball contains the manifest files and generated metadata'
     );
+
+    # Given an unpacked tarball, when tested outside git, then its smoke tests pass.
+    my $unpack = tempdir( TMPDIR => 1, CLEANUP => 1 );
+    chdir $unpack;
+    ok( $tar->extract, 'standalone tarball extracted' );
+    chdir 'Math-RiceMath-Sections-v0.1.1';
+    local $ENV{RICEMATH_SECTIONS_RESULTS} = undef;
+    run( $^X, 'Makefile.PL' );
+    run( $exe, '-j', '2', 'test' );
+
 }
 chdir $dist;
 done_testing;

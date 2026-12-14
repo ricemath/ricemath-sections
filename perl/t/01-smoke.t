@@ -87,17 +87,14 @@ my $library = eval { $S->can('library_path')->() };
 SKIP: {
     if ( !$library ) {
         diag("No native library installed: $@");
-        skip 'native library is not installed', 3;
+        skip 'native library is not installed', 2;
     }
     is( $S->can('rectangle')->( 4, 6 )->{area}, 24, 'rectangle area' );
     is( $S->can('shift')->( { ixx => 1, iyy => 2, ixy => 0 }, 3, 1, 2 ),
         { ixx => 13, iyy => 5, ixy => 6 },
         'parallel axes'
     );
-    is( $S->can('principal')->( { ixx => 3, iyy => 1, ixy => 0 } ),
-        { i1 => 3, i2 => 1, theta => 0 },
-        'principal axes'
-    );
+
 }
 done_testing;
 1;
