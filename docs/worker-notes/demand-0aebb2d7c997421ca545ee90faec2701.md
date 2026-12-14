@@ -40,3 +40,4 @@ Final gate passed ARM, C, WebAssembly, Go including the standalone archive, and 
 - 2026-12-14T00:55:41Z launcher: no commit for 61 s; 1985 s elapsed. Files changed so far: docs/worker-notes/demand-0aebb2d7c997421ca545ee90faec2701.md, python/README.md, python/pyproject.toml, python/tests/test_readme.py.
 Wheel build succeeded for Python >=3.11. Installed-wheel replay passed (2 tests), and all 355 native Python extension tests passed. The gate is checking extension fmt/clippy/build before the remaining language bindings.
 Python extension fmt/clippy/build passed. Perl syntax, documentation and static checks passed; its tests are running before the remaining bindings.
+About five minutes remain in the session. All requested work is complete; Perl (299 tests), MATLAB/Octave replay and Excel add-in tests passed. The gate is at the Windows XLL checks, with final checks still pending.
