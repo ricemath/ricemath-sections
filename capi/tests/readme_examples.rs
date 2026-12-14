@@ -5,7 +5,10 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 
 fn root() -> PathBuf {
-    Path::new(env!("CARGO_MANIFEST_DIR")).parent().expect("repository root").to_path_buf()
+    Path::new(env!("CARGO_MANIFEST_DIR"))
+        .parent()
+        .expect("repository root")
+        .to_path_buf()
 }
 
 /// Finds the static library of the C crate; builds it when it is missing.
@@ -19,7 +22,13 @@ fn static_library() -> PathBuf {
     }
     let cargo = std::env::var("CARGO").unwrap_or_else(|_| "cargo".into());
     let status = Command::new(cargo)
-        .args(["build", "--offline", "--locked", "-p", "ricemath-sections-capi"])
+        .args([
+            "build",
+            "--offline",
+            "--locked",
+            "-p",
+            "ricemath-sections-capi",
+        ])
         .current_dir(root())
         .status()
         .expect("cargo runs");
@@ -35,17 +44,29 @@ struct Example {
 }
 
 fn strip(lines: &[&str], indent: usize) -> String {
-    lines.iter().map(|l| l.get(indent..).unwrap_or("")).collect::<Vec<_>>().join("\n")
+    lines
+        .iter()
+        .map(|l| l.get(indent..).unwrap_or(""))
+        .collect::<Vec<_>>()
+        .join("\n")
 }
 
 fn block_end(lines: &[&str], open: usize, fence: &str) -> usize {
-    (open + 1..lines.len()).find(|&i| lines[i] == fence).expect("a closed code block")
+    (open + 1..lines.len())
+        .find(|&i| lines[i] == fence)
+        .expect("a closed code block")
 }
 
 /// Complete programs of the Quick start: a "```c" block, "The program prints:", then a text block.
 fn programs(lines: &[&str]) -> Vec<Example> {
-    let start = lines.iter().position(|l| *l == "## Quick start").expect("Quick start");
-    let end = lines.iter().position(|l| *l == "## Functions").expect("Functions");
+    let start = lines
+        .iter()
+        .position(|l| *l == "## Quick start")
+        .expect("Quick start");
+    let end = lines
+        .iter()
+        .position(|l| *l == "## Functions")
+        .expect("Functions");
     let mut out = Vec::new();
     let mut i = start;
     while i < end {
@@ -81,7 +102,11 @@ fn function_examples(lines: &[&str]) -> Vec<Example> {
         let open = i + 2;
         assert_eq!(lines[open], "  ```c", "{title}: no c block after Example");
         let close = block_end(lines, open, "  ```");
-        assert_eq!(lines[close + 2], "  ```text", "{title}: no text block after the example");
+        assert_eq!(
+            lines[close + 2],
+            "  ```text",
+            "{title}: no text block after the example"
+        );
         let stop = block_end(lines, close + 2, "  ```");
         out.push(Example {
             title: title.clone(),
@@ -108,7 +133,10 @@ fn compile(source: &Path, binary: &Path, lib: &Path) {
 fn run(binary: &Path) -> String {
     let out = Command::new(binary).output().expect("the program runs");
     assert!(out.status.success(), "{} failed", binary.display());
-    String::from_utf8(out.stdout).expect("utf-8 output").trim_end().to_string()
+    String::from_utf8(out.stdout)
+        .expect("utf-8 output")
+        .trim_end()
+        .to_string()
 }
 
 fn page() -> String {
@@ -120,7 +148,10 @@ fn quick_start_programs_print_the_text_after_them() {
     let text = page();
     let lines: Vec<&str> = text.lines().collect();
     let examples = programs(&lines);
-    assert!(examples.len() >= 2, "the Quick start needs a result program and an error program");
+    assert!(
+        examples.len() >= 2,
+        "the Quick start needs a result program and an error program"
+    );
     let dir = std::env::temp_dir().join(format!("ricemath-c-api-{}", std::process::id()));
     std::fs::create_dir_all(&dir).expect("temp dir");
     let lib = static_library();
@@ -139,11 +170,15 @@ fn every_function_example_prints_the_text_after_it() {
     let text = page();
     let lines: Vec<&str> = text.lines().collect();
     let examples = function_examples(&lines);
-    let header = std::fs::read_to_string(root().join("capi/include/ricemath_sections.h")).expect("header");
+    let header =
+        std::fs::read_to_string(root().join("capi/include/ricemath_sections.h")).expect("header");
     // Every function of the header that is not an f32 form has a section with an example.
     let mut names = Vec::new();
     for line in header.lines() {
-        if let Some(rest) = line.strip_prefix("int32_t rm_sections_").or_else(|| line.strip_prefix("const char *rm_sections_")) {
+        if let Some(rest) = line
+            .strip_prefix("int32_t rm_sections_")
+            .or_else(|| line.strip_prefix("const char *rm_sections_"))
+        {
             let name = rest.split('(').next().unwrap_or("");
             if !name.ends_with("_f32") {
                 names.push(name.to_string());
@@ -153,10 +188,14 @@ fn every_function_example_prints_the_text_after_it() {
     assert!(names.len() >= 35, "the header lists the functions");
     for name in &names {
         let full = format!("`rm_sections_{name}`");
-        assert!(examples.iter().any(|e| e.title.contains(&full)), "no example for {name}");
+        assert!(
+            examples.iter().any(|e| e.title.contains(&full)),
+            "no example for {name}"
+        );
     }
     // One program: each example is a function; main prints a marker, then calls it.
-    let mut source = String::from("#include <math.h>\n#include <stdio.h>\n#include \"ricemath_sections.h\"\n");
+    let mut source =
+        String::from("#include <math.h>\n#include <stdio.h>\n#include \"ricemath_sections.h\"\n");
     for (i, e) in examples.iter().enumerate() {
         source.push_str(&format!("static void ex_{i}(void) {{\n{}\n}}\n", e.code));
     }
