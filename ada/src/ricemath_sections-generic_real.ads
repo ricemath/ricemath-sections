@@ -6,12 +6,12 @@ package Ricemath_Sections.Generic_Real with SPARK_Mode => Off is
    One             : constant Real := 1.0;
    Two             : constant Real := 2.0;
    Half            : constant Real := 0.5;
-   Pi_C64          : constant Long_Float := 16#1.921fb54442d18#E+0;
+   Pi_C64          : constant Long_Float := 16#3.243f6a8885a3#E+0;
    Pi              : constant Real := Real (Pi_C64);
    Epsilon         : constant Real := Real'Model_Epsilon;
    Min_Positive    : constant Real := Real'Model_Small;
    Max             : constant Real := Real'Last;
-   Mantissa_Digits : constant := Real'Machine_Mantissa;
+   Mantissa_Digits : constant Positive := Real'Machine_Mantissa;
 
    type Optional_Real (Present : Boolean := False) is record
       case Present is

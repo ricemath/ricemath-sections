@@ -1,3 +1,4 @@
+with Ada.Command_Line;
 with AUnit.Assertions;
 with Ricemath_Sections;
 with Ricemath_Sections.Single;
@@ -17,7 +18,7 @@ is
    procedure Errors (Item : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (Item);
    begin
-      --  Given every error, when formatted, then Rust Display text is returned.
+      --  Given every error, then formatting equals Rust Display text.
       Assert
         (Text ((Invalid_Input, 5, 1, "width", "x")) = "invalid input width: x",
          "invalid input text");
@@ -37,32 +38,48 @@ is
       Assert (Text ((Success, 0, 0)) = "", "success text");
    end Errors;
 
+   generic
+      type Real is digits <>;
+   procedure Check_Real (Actual, Expected : Real; Message : String);
+
+   procedure Check_Real (Actual, Expected : Real; Message : String) is
+   begin
+      Assert (Actual = Expected, Message);
+   end Check_Real;
+
    procedure Constants (Item : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (Item);
       package S renames Ricemath_Sections.Single;
       package D renames Ricemath_Sections.Double;
+      procedure Check_S is new Check_Real (Float);
+      procedure Check_D is new Check_Real (Long_Float);
+      procedure Check_Integer (Actual, Expected : Positive);
+      procedure Check_Integer (Actual, Expected : Positive) is
+      begin
+         Assert (Actual = Expected, "integer constant");
+      end Check_Integer;
    begin
-      --  Given both instances, when read, then constants equal Rust values.
-      Assert (Version = "0.1.1", "crate version");
-      Assert
-        (S.Zero = 0.0 and S.One = 1.0 and S.Two = 2.0 and S.Half = 0.5,
-         "Float exact constants");
-      Assert
-        (D.Zero = 0.0 and D.One = 1.0 and D.Two = 2.0 and D.Half = 0.5,
-         "Long_Float exact constants");
-      Assert (S.Pi = Float (16#1.921fb54442d18#E+0), "Float pi");
-      Assert (D.Pi = 16#1.921fb54442d18#E+0, "Long_Float pi");
-      Assert (S.Epsilon = 2.0**(-23) and D.Epsilon = 2.0**(-52), "epsilon");
-      Assert
-        (S.Min_Positive = 2.0**(-126) and D.Min_Positive = 2.0**(-1022),
-         "smallest normal");
-      Assert
-        (S.Max = 16#0.ffffff#E+32 and D.Max = 16#0.fffffffffffff8#E+256,
-         "largest finite");
-      Assert
-        (S.Mantissa_Digits = 24 and D.Mantissa_Digits = 53,
-         "significand bits");
-      Assert (Batch_Chunk = 64, "batch chunk");
+      --  Given both instances, then constants equal the Rust values.
+      Assert (Version = Ada.Command_Line.Argument (1), "Cargo version");
+      Check_S (S.Zero, 0.0, "Float zero");
+      Check_S (S.One, 1.0, "Float one");
+      Check_S (S.Two, 2.0, "Float two");
+      Check_S (S.Half, 0.5, "Float half");
+      Check_D (D.Zero, 0.0, "Long_Float zero");
+      Check_D (D.One, 1.0, "Long_Float one");
+      Check_D (D.Two, 2.0, "Long_Float two");
+      Check_D (D.Half, 0.5, "Long_Float half");
+      Check_S (S.Pi, 3.14159265358979323846, "Float pi");
+      Check_D (D.Pi, 3.14159265358979323846, "Long_Float pi");
+      Check_S (S.Epsilon, 2.0**(-23), "Float epsilon");
+      Check_D (D.Epsilon, 2.0**(-52), "Long_Float epsilon");
+      Check_S (S.Min_Positive, 2.0**(-126), "Float smallest normal");
+      Check_D (D.Min_Positive, 2.0**(-1022), "Long_Float smallest normal");
+      Check_S (S.Max, 16#0.ffffff#E+32, "Float largest finite");
+      Check_D (D.Max, 16#0.fffffffffffff8#E+256, "Long_Float largest finite");
+      Check_Integer (S.Mantissa_Digits, 24);
+      Check_Integer (D.Mantissa_Digits, 53);
+      Check_Integer (Batch_Chunk, 64);
    end Constants;
 
    overriding
