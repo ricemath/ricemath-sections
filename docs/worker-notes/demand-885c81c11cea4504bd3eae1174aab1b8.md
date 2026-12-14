@@ -37,3 +37,4 @@ XLL cross build and lint passed. Wine could not write its default runtime direct
 Retried the final Wine/example checks with a writable runtime directory. The sole unresolved full-gate route is the unrelated Go git-archive extraction check.
 Wine still uses the read-only /run/user runtime path despite the override. Two unrelated checks are unavailable here: Go standalone extraction through git archive and the Wine XLL harness. Running final documentation examples separately.
 Implementation is complete. Perl syntax/POD/lint/format checks, 330 repository tests and 41 standalone tarball checks passed. Full GATE GREEN cannot be claimed: the environment git shim returns invalid tar data, and Wine cannot write its runtime directory. No unrelated source changes were made.
+Final diff whitespace check passed. Documentation example self-tests passed; monitoring the example output comparisons before handoff.
