@@ -20,3 +20,4 @@ ARM lint and no_std build passed. The gate is compiling ARM batch tests for qemu
 ARM tests are running under qemu and have reported no failures. Waiting for the full gate to reach the binding checks.
 ARM tests passed, followed by C smoke/header/example checks and all WebAssembly replay and page checks. The gate is checking Go next.
 The full gate stopped at Go staticcheck because its default cache is read-only. Rerunning the unchanged gate with XDG_CACHE_HOME and Go lint caches under target/; this requires no source or gate changes.
+Rerunning the full gate with writable tool caches. The first run had passed Rust, ARM, C and WebAssembly checks before the cache permission failure.
