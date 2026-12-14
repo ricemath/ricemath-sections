@@ -1,3 +1,5 @@
+with Interfaces;
+
 generic
    type Real is digits <>;
    --  Float arithmetic must retain the caller's precision and operation order.
@@ -43,6 +45,26 @@ package Ricemath_Sections.Generic_Real with SPARK_Mode => Off is
       Zpx, Zpy, X_Pna, Y_Pna : Real;
    end record;
 
+   --  Checked shape storage. Constructors are added by the shape rows.
+   type Rectangle (<>) is private;
+   type Circle (<>) is private;
+   type Hollow_Circle (<>) is private;
+   type Hollow_Rectangle (<>) is private;
+   type Ellipse (<>) is private;
+   type Hollow_Ellipse (<>) is private;
+   type Triangle (<>) is private;
+   type Trapezoid (<>) is private;
+   type Regular_Polygon (<>) is private;
+   type Circular_Sector (<>) is private;
+   type Circular_Segment (<>) is private;
+   type Semicircle (<>) is private;
+   type I_Shape (<>) is private;
+   type Channel (<>) is private;
+   type Tee (<>) is private;
+   type Angle (<>) is private;
+   type Z_Shape (<>) is private;
+   type Composite (<>) is private;
+
    --  An error result has no numeric value to read by mistake.
    generic
       type Value_Type is private;
@@ -60,4 +82,63 @@ package Ricemath_Sections.Generic_Real with SPARK_Mode => Off is
    package Real_Results is new Results (Real);
    package Section_Results is new Results (Section);
    package Plastic_Results is new Results (Plastic);
+private
+   type Rectangle is record
+      Width, Height : Real;
+   end record;
+   type Circle is record
+      Diameter : Real;
+   end record;
+   type Hollow_Circle is record
+      Diameter, Thickness : Real;
+   end record;
+   type Hollow_Rectangle is record
+      Width, Height, Thickness, Outer_Radius : Real;
+   end record;
+   type Ellipse is record
+      Width, Height : Real;
+   end record;
+   type Hollow_Ellipse is record
+      Width, Height, Inner_Width, Inner_Height : Real;
+   end record;
+   type Triangle is record
+      Base, Height, Apex_Offset : Real;
+   end record;
+   type Trapezoid is record
+      Bottom_Width, Top_Width, Height : Real;
+   end record;
+   type Regular_Polygon is record
+      Sides        : Interfaces.Unsigned_32;
+      Circumradius : Real;
+   end record;
+   type Circular_Sector is record
+      Radius, Half_Angle : Real;
+   end record;
+   type Circular_Segment is record
+      Radius, Half_Angle : Real;
+   end record;
+   type Semicircle is record
+      Diameter : Real;
+   end record;
+   type I_Shape is record
+      Depth, Top_Width, Top_Thickness                            : Real;
+      Bottom_Width, Bottom_Thickness, Web_Thickness, Root_Radius : Real;
+   end record;
+   type Channel is record
+      Depth, Flange_Width, Flange_Thickness, Web_Thickness : Real;
+   end record;
+   type Tee is record
+      Depth, Flange_Width, Flange_Thickness, Web_Thickness : Real;
+   end record;
+   type Angle is record
+      Leg_X, Leg_Y, Thickness : Real;
+   end record;
+   type Z_Shape is record
+      Depth, Flange_Width, Flange_Thickness, Web_Thickness : Real;
+   end record;
+   type Composite is record
+      Count                               : Interfaces.Unsigned_32;
+      Ox, Oy, S0, S1x, S1y, Sxx, Syy, Sxy : Real;
+      X_Min, X_Max, Y_Min, Y_Max          : Real;
+   end record;
 end Ricemath_Sections.Generic_Real;
