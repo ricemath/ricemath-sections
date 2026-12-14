@@ -392,3 +392,36 @@ for (const workflow of ['release-ci.yml', 'release.yml']) {
       'rustup toolchain install 1.100.1 --profile minimal --component clippy,rustfmt'));
   });
 }
+
+for (const [item, token] of [
+  ['FFI::Platypus', 'libffi-platypus-perl'], ['Test2::V0', 'libtest2-suite-perl'],
+  ['pytest', 'pytest==9.2.0'], ['Python.h', 'python3-dev'], ['pip', 'python3-pip'],
+  ['venv', 'python3-venv'], ['aarch64 sysroot', 'libc6-dev-arm64-cross'],
+  ['@types/node', '@types/node@22.19.1'], ['typescript-eslint', 'typescript-eslint@8.48.0'],
+]) {
+  test(`Given removed setup provider for ${item}, when checked, then it fails and names ${item}`, () => {
+    assert.throws(() => checkSetup(setupText.replaceAll(token, 'removed-provider'), ciText),
+      (error) => error.message.includes(item));
+  });
+}
+for (const [item, pattern] of [
+  ['cargo', /rustup toolchain install[^\n]+/],
+  ['go', /go-version: [^\n]+/], ['node', /node-version: [^\n]+/],
+]) {
+  test(`Given removed workflow provider for ${item}, when checked, then it fails and names ${item}`, () => {
+    assert.throws(() => checkSetup(setupText, ciText.replace(pattern, 'removed-provider')),
+      (error) => error.message.includes(item));
+  });
+}
+for (const line of setupText.split('\n').filter((line) => line.startsWith('cargo fetch '))) {
+  test(`Given removed ${line}, when checked, then it fails and names Cargo.lock`, () => {
+    assert.throws(() => checkSetup(setupText.replace(line, ''), ciText), /Cargo.lock/);
+  });
+}
+test('Given a gate workflow, when inspected, then its package baseline is Ubuntu 24.04', () => {
+  for (const name of ['ci.yml', 'release-ci.yml', 'release.yml']) {
+    const workflow = readFileSync(new URL(`./${name}`, import.meta.url), 'utf8');
+    const gateJob = workflow.split(/\n  (?:gate|check):\n/)[1].split(/\n  [\w-]+:\n/)[0];
+    assert.match(gateJob, /^    runs-on: ubuntu-24\.04$/m, name);
+  }
+});
