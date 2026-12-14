@@ -16,7 +16,7 @@ fn root() -> PathBuf {
 
 fn workflow() -> String {
     std::fs::read_to_string(root().join(".github/workflows/c-release.yml"))
-        .expect("C release workflow exists")
+        .unwrap_or_else(|error| panic!("C release workflow must exist: {error}"))
 }
 
 // Check the deliberately small block-style job layout without a YAML dependency.
@@ -187,8 +187,7 @@ fn archive_script_preserves_contents_and_normalizes_metadata() {
     std::fs::create_dir_all(&dir).expect("temporary directory");
     let python = if cfg!(windows) { "python" } else { "python3" };
     // Run both packaging branches. No compiler, network or installed YAML parser is needed.
-    let check = r#"
-import hashlib
+    let check = r"
 import io
 from pathlib import Path
 import tarfile
@@ -210,7 +209,7 @@ Path('dist').mkdir(exist_ok=True)
 os.environ['PACKAGE'] = package
 for platform, extension in [('Linux', 'tar.gz'), ('Windows', 'zip')]:
     os.environ['RUNNER_OS'] = platform
-    exec(compile(pack_script, '<archive script>', 'exec'))
+    exec(compile(pack_script, '<archive script>', 'exec'), {})
     output = Path('dist') / f'{package}.{extension}'
     first = output.read_bytes()
     # Alter input timestamps and permissions: neither may affect the output.
@@ -218,7 +217,7 @@ for platform, extension in [('Linux', 'tar.gz'), ('Windows', 'zip')]:
         path = Path('stage') / package / name
         os.utime(path, (1700000000, 1700000000))
         path.chmod(0o600)
-    exec(compile(pack_script, '<archive script>', 'exec'))
+    exec(compile(pack_script, '<archive script>', 'exec'), {})
     assert first == output.read_bytes(), 'archive differs on a second run'
     expected = {f'{package}/{name}': data for name, data in contents.items()}
     if platform == 'Windows':
@@ -231,7 +230,7 @@ for platform, extension in [('Linux', 'tar.gz'), ('Windows', 'zip')]:
             assert archive.getnames() == sorted(expected)
             assert {item.name: archive.extractfile(item).read() for item in archive} == expected
             assert all(item.mtime == item.uid == item.gid == 0 and item.mode == 0o644 for item in archive)
-"#;
+";
     let output = std::process::Command::new(python)
         .args([
             "-c",
