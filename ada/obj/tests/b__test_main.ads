@@ -558,7 +558,7 @@ package ada_main is
    pragma Export (C, u00258, "aunit__test_casesB");
    u00259 : constant Version_32 := 16#1aa5f28d#;
    pragma Export (C, u00259, "aunit__test_casesS");
-   u00260 : constant Version_32 := 16#70951a8f#;
+   u00260 : constant Version_32 := 16#19cf9ac7#;
    pragma Export (C, u00260, "ricemath_torsion_testsB");
    u00261 : constant Version_32 := 16#ecb89c3c#;
    pragma Export (C, u00261, "ricemath_torsion_testsS");
