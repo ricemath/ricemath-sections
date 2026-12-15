@@ -10,17 +10,17 @@ Inputs:
 
 =item C<width>
 
-number. It must be a finite number greater than 0.
+number; It must be a finite number greater than 0.
 
 =item C<height>
 
-number. It must be a finite number greater than 0.
+number; It must be a finite number greater than 0.
 
 =back
 
 Returns: A hash ref with the 24 section fields (see L</NUMBER TYPES AND ACCURACY>).
 
-Errors: An input is not a finite number greater than 0 (C<InvalidInput>; the checks run in the order of the inputs: width, height). An error is thrown as a class under L</ERRORS>.
+Errors: An input is not a finite number greater than 0 (C<InvalidInput>; the checks run in the order of the inputs: width, height). The error class is listed under L</ERRORS>.
 
 Example:
 
@@ -42,13 +42,13 @@ Inputs:
 
 =item C<diameter>
 
-number. It must be a finite number greater than 0.
+number; It must be a finite number greater than 0.
 
 =back
 
 Returns: A hash ref with the 24 section fields (see L</NUMBER TYPES AND ACCURACY>).
 
-Errors: An input is not a finite number greater than 0 (C<InvalidInput>; the checks run in the order of the inputs: diameter). An error is thrown as a class under L</ERRORS>.
+Errors: An input is not a finite number greater than 0 (C<InvalidInput>; the checks run in the order of the inputs: diameter). The error class is listed under L</ERRORS>.
 
 Example:
 
@@ -70,17 +70,17 @@ Inputs:
 
 =item C<diameter>
 
-number
+number; 
 
 =item C<thickness>
 
-number
+number; 
 
 =back
 
 Returns: A hash ref with the 24 section fields (see L</NUMBER TYPES AND ACCURACY>).
 
-Errors: An input is not a finite number greater than 0 (C<InvalidInput>; the checks run in the order of the inputs: diameter, thickness). Also fails when C<thickness> is not less than half of C<diameter>. An error is thrown as a class under L</ERRORS>.
+Errors: An input is not a finite number greater than 0 (C<InvalidInput>; the checks run in the order of the inputs: diameter, thickness). Also fails when C<thickness> is not less than half of C<diameter>. The error class is listed under L</ERRORS>.
 
 Example:
 
@@ -102,21 +102,21 @@ Inputs:
 
 =item C<width>
 
-number
+number; 
 
 =item C<height>
 
-number
+number; 
 
 =item C<thickness>
 
-number
+number; 
 
 =back
 
 Returns: A hash ref with the 24 section fields (see L</NUMBER TYPES AND ACCURACY>).
 
-Errors: An input is not a finite number greater than 0 (C<InvalidInput>; the checks run in the order of the inputs: width, height, thickness). Also fails when the wall is not less than half of the width or half of the height. An error is thrown as a class under L</ERRORS>.
+Errors: An input is not a finite number greater than 0 (C<InvalidInput>; the checks run in the order of the inputs: width, height, thickness). Also fails when the wall is not less than half of the width or half of the height. The error class is listed under L</ERRORS>.
 
 Example:
 
@@ -138,17 +138,17 @@ Inputs:
 
 =item C<width>
 
-number. It must be a finite number greater than 0.
+number; It must be a finite number greater than 0.
 
 =item C<height>
 
-number. It must be a finite number greater than 0.
+number; It must be a finite number greater than 0.
 
 =back
 
 Returns: A hash ref with the 24 section fields (see L</NUMBER TYPES AND ACCURACY>).
 
-Errors: An input is not a finite number greater than 0 (C<InvalidInput>; the checks run in the order of the inputs: width, height). An error is thrown as a class under L</ERRORS>.
+Errors: An input is not a finite number greater than 0 (C<InvalidInput>; the checks run in the order of the inputs: width, height). The error class is listed under L</ERRORS>.
 
 Example:
 
@@ -170,25 +170,25 @@ Inputs:
 
 =item C<width>
 
-number. It must be a finite number greater than 0.
+number; It must be a finite number greater than 0.
 
 =item C<height>
 
-number. It must be a finite number greater than 0.
+number; It must be a finite number greater than 0.
 
 =item C<inner_width>
 
-number. It must be a finite number greater than 0.
+number; It must be a finite number greater than 0.
 
 =item C<inner_height>
 
-number. It must be a finite number greater than 0.
+number; It must be a finite number greater than 0.
 
 =back
 
 Returns: A hash ref with the 24 section fields (see L</NUMBER TYPES AND ACCURACY>).
 
-Errors: An input is not a finite number greater than 0 (C<InvalidInput>; the checks run in the order of the inputs: width, height, inner_width, inner_height). Also fails when an inner size is not less than its outer size. An error is thrown as a class under L</ERRORS>.
+Errors: An input is not a finite number greater than 0 (C<InvalidInput>; the checks run in the order of the inputs: width, height, inner_width, inner_height). Also fails when an inner size is not less than its outer size. The error class is listed under L</ERRORS>.
 
 Example:
 
@@ -210,21 +210,21 @@ Inputs:
 
 =item C<base>
 
-number. It must be a finite number greater than 0.
+number; It must be a finite number greater than 0.
 
 =item C<height>
 
-number. It must be a finite number greater than 0.
+number; It must be a finite number greater than 0.
 
 =item C<apex_offset>
 
-number. any finite number.
+number; any finite number.
 
 =back
 
 Returns: A hash ref with the 24 section fields (see L</NUMBER TYPES AND ACCURACY>).
 
-Errors: An input is not a finite number greater than 0 (C<InvalidInput>; the checks run in the order of the inputs: base, height). Also fails when C<apex_offset> is NaN or infinite. An error is thrown as a class under L</ERRORS>.
+Errors: An input is not a finite number greater than 0 (C<InvalidInput>; the checks run in the order of the inputs: base, height). Also fails when C<apex_offset> is NaN or infinite. The error class is listed under L</ERRORS>.
 
 Example:
 
@@ -246,21 +246,21 @@ Inputs:
 
 =item C<bottom_width>
 
-number. It must be a finite number greater than 0.
+number; It must be a finite number greater than 0.
 
 =item C<top_width>
 
-number. It must be a finite number greater than 0.
+number; It must be a finite number greater than 0.
 
 =item C<height>
 
-number. It must be a finite number greater than 0.
+number; It must be a finite number greater than 0.
 
 =back
 
 Returns: A hash ref with the 24 section fields (see L</NUMBER TYPES AND ACCURACY>).
 
-Errors: An input is not a finite number greater than 0 (C<InvalidInput>; the checks run in the order of the inputs: bottom_width, top_width, height). An error is thrown as a class under L</ERRORS>.
+Errors: An input is not a finite number greater than 0 (C<InvalidInput>; the checks run in the order of the inputs: bottom_width, top_width, height). The error class is listed under L</ERRORS>.
 
 Example:
 
@@ -286,13 +286,13 @@ integer, 3 or more
 
 =item C<circumradius>
 
-number. It must be a finite number greater than 0.
+number; It must be a finite number greater than 0.
 
 =back
 
 Returns: A hash ref with the 24 section fields (see L</NUMBER TYPES AND ACCURACY>).
 
-Errors: An input is not a finite number greater than 0 (C<InvalidInput>; the checks run in the order of the inputs: sides, circumradius). Also fails when C<sides> is less than 3. An error is thrown as a class under L</ERRORS>.
+Errors: An input is not a finite number greater than 0 (C<InvalidInput>; the checks run in the order of the inputs: sides, circumradius). Also fails when C<sides> is less than 3. The error class is listed under L</ERRORS>.
 
 Example:
 
@@ -314,17 +314,17 @@ Inputs:
 
 =item C<radius>
 
-number. It must be a finite number greater than 0.
+number; It must be a finite number greater than 0.
 
 =item C<half_angle>
 
-number. greater than 0 and not more than pi.
+number; greater than 0 and not more than pi.
 
 =back
 
 Returns: A hash ref with the 24 section fields (see L</NUMBER TYPES AND ACCURACY>).
 
-Errors: An input is not a finite number greater than 0 (C<InvalidInput>; the checks run in the order of the inputs: radius, half_angle). Also fails when C<half_angle> is not greater than 0 or is greater than pi. An error is thrown as a class under L</ERRORS>.
+Errors: An input is not a finite number greater than 0 (C<InvalidInput>; the checks run in the order of the inputs: radius, half_angle). Also fails when C<half_angle> is not greater than 0 or is greater than pi. The error class is listed under L</ERRORS>.
 
 Example:
 
@@ -346,17 +346,17 @@ Inputs:
 
 =item C<radius>
 
-number. It must be a finite number greater than 0.
+number; It must be a finite number greater than 0.
 
 =item C<half_angle>
 
-number. greater than 0 and not more than pi.
+number; greater than 0 and not more than pi.
 
 =back
 
 Returns: A hash ref with the 24 section fields (see L</NUMBER TYPES AND ACCURACY>).
 
-Errors: An input is not a finite number greater than 0 (C<InvalidInput>; the checks run in the order of the inputs: radius, half_angle). Also fails when C<half_angle> is not greater than 0 or is greater than pi. An error is thrown as a class under L</ERRORS>.
+Errors: An input is not a finite number greater than 0 (C<InvalidInput>; the checks run in the order of the inputs: radius, half_angle). Also fails when C<half_angle> is not greater than 0 or is greater than pi. The error class is listed under L</ERRORS>.
 
 Example:
 
@@ -378,13 +378,13 @@ Inputs:
 
 =item C<diameter>
 
-number. It must be a finite number greater than 0.
+number; It must be a finite number greater than 0.
 
 =back
 
 Returns: A hash ref with the 24 section fields (see L</NUMBER TYPES AND ACCURACY>).
 
-Errors: An input is not a finite number greater than 0 (C<InvalidInput>; the checks run in the order of the inputs: diameter). An error is thrown as a class under L</ERRORS>.
+Errors: An input is not a finite number greater than 0 (C<InvalidInput>; the checks run in the order of the inputs: diameter). The error class is listed under L</ERRORS>.
 
 Example:
 
@@ -406,33 +406,33 @@ Inputs:
 
 =item C<depth>
 
-number
+number; 
 
 =item C<top_width>
 
-number
+number; 
 
 =item C<top_thickness>
 
-number
+number; 
 
 =item C<bottom_width>
 
-number
+number; 
 
 =item C<bottom_thickness>
 
-number
+number; 
 
 =item C<web_thickness>
 
-number
+number; 
 
 =back
 
 Returns: A hash ref with the 24 section fields (see L</NUMBER TYPES AND ACCURACY>).
 
-Errors: An input is not a finite number greater than 0 (C<InvalidInput>; the checks run in the order of the inputs: depth, top_width, top_thickness, bottom_width, bottom_thickness, web_thickness). Also fails when the flanges together are not less than C<depth>, or when C<web_thickness> is not less than a flange width. An error is thrown as a class under L</ERRORS>.
+Errors: An input is not a finite number greater than 0 (C<InvalidInput>; the checks run in the order of the inputs: depth, top_width, top_thickness, bottom_width, bottom_thickness, web_thickness). Also fails when the flanges together are not less than C<depth>, or when C<web_thickness> is not less than a flange width. The error class is listed under L</ERRORS>.
 
 Example:
 
@@ -454,25 +454,25 @@ Inputs:
 
 =item C<depth>
 
-number. It must be a finite number greater than 0.
+number; It must be a finite number greater than 0.
 
 =item C<flange_width>
 
-number. It must be a finite number greater than 0.
+number; It must be a finite number greater than 0.
 
 =item C<flange_thickness>
 
-number. It must be a finite number greater than 0.
+number; It must be a finite number greater than 0.
 
 =item C<web_thickness>
 
-number. It must be a finite number greater than 0.
+number; It must be a finite number greater than 0.
 
 =back
 
 Returns: A hash ref with the 24 section fields (see L</NUMBER TYPES AND ACCURACY>).
 
-Errors: An input is not a finite number greater than 0 (C<InvalidInput>; the checks run in the order of the inputs: depth, flange_width, flange_thickness, web_thickness). Also fails when C<flange_thickness> is not less than half of C<depth>, or when C<web_thickness> is not less than C<flange_width>. An error is thrown as a class under L</ERRORS>.
+Errors: An input is not a finite number greater than 0 (C<InvalidInput>; the checks run in the order of the inputs: depth, flange_width, flange_thickness, web_thickness). Also fails when C<flange_thickness> is not less than half of C<depth>, or when C<web_thickness> is not less than C<flange_width>. The error class is listed under L</ERRORS>.
 
 Example:
 
@@ -494,25 +494,25 @@ Inputs:
 
 =item C<depth>
 
-number. It must be a finite number greater than 0.
+number; It must be a finite number greater than 0.
 
 =item C<flange_width>
 
-number. It must be a finite number greater than 0.
+number; It must be a finite number greater than 0.
 
 =item C<flange_thickness>
 
-number. It must be a finite number greater than 0.
+number; It must be a finite number greater than 0.
 
 =item C<web_thickness>
 
-number. It must be a finite number greater than 0.
+number; It must be a finite number greater than 0.
 
 =back
 
 Returns: A hash ref with the 24 section fields (see L</NUMBER TYPES AND ACCURACY>).
 
-Errors: An input is not a finite number greater than 0 (C<InvalidInput>; the checks run in the order of the inputs: depth, flange_width, flange_thickness, web_thickness). Also fails when C<flange_thickness> is not less than half of C<depth>, or when C<web_thickness> is not less than C<flange_width>. An error is thrown as a class under L</ERRORS>.
+Errors: An input is not a finite number greater than 0 (C<InvalidInput>; the checks run in the order of the inputs: depth, flange_width, flange_thickness, web_thickness). Also fails when C<flange_thickness> is not less than half of C<depth>, or when C<web_thickness> is not less than C<flange_width>. The error class is listed under L</ERRORS>.
 
 Example:
 
@@ -534,25 +534,25 @@ Inputs:
 
 =item C<depth>
 
-number. It must be a finite number greater than 0.
+number; It must be a finite number greater than 0.
 
 =item C<flange_width>
 
-number. It must be a finite number greater than 0.
+number; It must be a finite number greater than 0.
 
 =item C<flange_thickness>
 
-number. It must be a finite number greater than 0.
+number; It must be a finite number greater than 0.
 
 =item C<web_thickness>
 
-number. It must be a finite number greater than 0.
+number; It must be a finite number greater than 0.
 
 =back
 
 Returns: A hash ref with the 24 section fields (see L</NUMBER TYPES AND ACCURACY>).
 
-Errors: An input is not a finite number greater than 0 (C<InvalidInput>; the checks run in the order of the inputs: depth, flange_width, flange_thickness, web_thickness). Also fails when C<flange_thickness> is not less than C<depth>, or when C<web_thickness> is not less than C<flange_width>. An error is thrown as a class under L</ERRORS>.
+Errors: An input is not a finite number greater than 0 (C<InvalidInput>; the checks run in the order of the inputs: depth, flange_width, flange_thickness, web_thickness). Also fails when C<flange_thickness> is not less than C<depth>, or when C<web_thickness> is not less than C<flange_width>. The error class is listed under L</ERRORS>.
 
 Example:
 
@@ -574,21 +574,21 @@ Inputs:
 
 =item C<leg_x>
 
-number. It must be a finite number greater than 0.
+number; It must be a finite number greater than 0.
 
 =item C<leg_y>
 
-number. It must be a finite number greater than 0.
+number; It must be a finite number greater than 0.
 
 =item C<thickness>
 
-number. It must be a finite number greater than 0.
+number; It must be a finite number greater than 0.
 
 =back
 
 Returns: A hash ref with the 24 section fields (see L</NUMBER TYPES AND ACCURACY>).
 
-Errors: An input is not a finite number greater than 0 (C<InvalidInput>; the checks run in the order of the inputs: leg_x, leg_y, thickness). Also fails when C<thickness> is not less than C<leg_x> or C<leg_y>. An error is thrown as a class under L</ERRORS>.
+Errors: An input is not a finite number greater than 0 (C<InvalidInput>; the checks run in the order of the inputs: leg_x, leg_y, thickness). Also fails when C<thickness> is not less than C<leg_x> or C<leg_y>. The error class is listed under L</ERRORS>.
 
 Example:
 
@@ -610,17 +610,17 @@ Inputs:
 
 =item C<leg>
 
-number. It must be a finite number greater than 0.
+number; It must be a finite number greater than 0.
 
 =item C<thickness>
 
-number. It must be a finite number greater than 0.
+number; It must be a finite number greater than 0.
 
 =back
 
 Returns: A hash ref with the 24 section fields (see L</NUMBER TYPES AND ACCURACY>).
 
-Errors: An input is not a finite number greater than 0 (C<InvalidInput>; the checks run in the order of the inputs: leg, thickness). Also fails when C<thickness> is not less than C<leg>. An error is thrown as a class under L</ERRORS>.
+Errors: An input is not a finite number greater than 0 (C<InvalidInput>; the checks run in the order of the inputs: leg, thickness). Also fails when C<thickness> is not less than C<leg>. The error class is listed under L</ERRORS>.
 
 Example:
 
@@ -642,25 +642,25 @@ Inputs:
 
 =item C<depth>
 
-number. It must be a finite number greater than 0.
+number; It must be a finite number greater than 0.
 
 =item C<flange_width>
 
-number. It must be a finite number greater than 0.
+number; It must be a finite number greater than 0.
 
 =item C<flange_thickness>
 
-number. It must be a finite number greater than 0.
+number; It must be a finite number greater than 0.
 
 =item C<web_thickness>
 
-number. It must be a finite number greater than 0.
+number; It must be a finite number greater than 0.
 
 =back
 
 Returns: A hash ref with the 24 section fields (see L</NUMBER TYPES AND ACCURACY>).
 
-Errors: An input is not a finite number greater than 0 (C<InvalidInput>; the checks run in the order of the inputs: depth, flange_width, flange_thickness, web_thickness). Also fails when C<flange_thickness> is not less than half of C<depth>, or when C<web_thickness> is not less than C<flange_width>. An error is thrown as a class under L</ERRORS>.
+Errors: An input is not a finite number greater than 0 (C<InvalidInput>; the checks run in the order of the inputs: depth, flange_width, flange_thickness, web_thickness). Also fails when C<flange_thickness> is not less than half of C<depth>, or when C<web_thickness> is not less than C<flange_width>. The error class is listed under L</ERRORS>.
 
 Example:
 
@@ -688,7 +688,7 @@ array ref of part hash refs (see the composite notes below)
 
 Returns: A hash ref with the 24 section fields (see L</NUMBER TYPES AND ACCURACY>).
 
-Errors: none. The function never fails. An error is thrown as a class under L</ERRORS>.
+Errors: none. The function never fails. The error class is listed under L</ERRORS>.
 
 Example:
 
@@ -710,13 +710,13 @@ Inputs:
 
 =item C<diameter>
 
-number. It must be a finite number greater than 0.
+number; It must be a finite number greater than 0.
 
 =back
 
 Returns: A number: the torsion constant C<J>.
 
-Errors: C<diameter> is not a finite number greater than 0 (C<InvalidInput>), or the result is out of range (C<OutOfRange>). An error is thrown as a class under L</ERRORS>.
+Errors: C<diameter> is not a finite number greater than 0 (C<InvalidInput>), or the result is out of range (C<OutOfRange>). The error class is listed under L</ERRORS>.
 
 Example:
 
@@ -738,17 +738,17 @@ Inputs:
 
 =item C<diameter>
 
-number. It must be a finite number greater than 0.
+number; It must be a finite number greater than 0.
 
 =item C<thickness>
 
-number. It must be a finite number greater than 0.
+number; It must be a finite number greater than 0.
 
 =back
 
 Returns: A number: the torsion constant C<J>.
 
-Errors: An input is not a finite number greater than 0, or C<thickness> is not less than half of C<diameter> (C<InvalidInput>), or the result is out of range (C<OutOfRange>). An error is thrown as a class under L</ERRORS>.
+Errors: An input is not a finite number greater than 0, or C<thickness> is not less than half of C<diameter> (C<InvalidInput>), or the result is out of range (C<OutOfRange>). The error class is listed under L</ERRORS>.
 
 Example:
 
@@ -770,17 +770,17 @@ Inputs:
 
 =item C<width>
 
-number. It must be a finite number greater than 0.
+number; It must be a finite number greater than 0.
 
 =item C<height>
 
-number. It must be a finite number greater than 0.
+number; It must be a finite number greater than 0.
 
 =back
 
 Returns: A number: the torsion constant C<J>.
 
-Errors: An input is not a finite number greater than 0 (C<InvalidInput>), or the result is out of range (C<OutOfRange>). An error is thrown as a class under L</ERRORS>.
+Errors: An input is not a finite number greater than 0 (C<InvalidInput>), or the result is out of range (C<OutOfRange>). The error class is listed under L</ERRORS>.
 
 Example:
 
@@ -802,13 +802,13 @@ Inputs:
 
 =item C<side>
 
-number. It must be a finite number greater than 0.
+number; It must be a finite number greater than 0.
 
 =back
 
 Returns: A number: the torsion constant C<J>.
 
-Errors: C<side> is not a finite number greater than 0 (C<InvalidInput>), or the result is out of range (C<OutOfRange>). An error is thrown as a class under L</ERRORS>.
+Errors: C<side> is not a finite number greater than 0 (C<InvalidInput>), or the result is out of range (C<OutOfRange>). The error class is listed under L</ERRORS>.
 
 Example:
 
@@ -830,17 +830,17 @@ Inputs:
 
 =item C<width>
 
-number. It must be a finite number greater than 0.
+number; It must be a finite number greater than 0.
 
 =item C<height>
 
-number. It must be a finite number greater than 0.
+number; It must be a finite number greater than 0.
 
 =back
 
 Returns: A number: the torsion constant C<J>.
 
-Errors: An input is not a finite number greater than 0 (C<InvalidInput>), or the result is out of range (C<OutOfRange>). An error is thrown as a class under L</ERRORS>.
+Errors: An input is not a finite number greater than 0 (C<InvalidInput>), or the result is out of range (C<OutOfRange>). The error class is listed under L</ERRORS>.
 
 Example:
 
@@ -862,17 +862,17 @@ Inputs:
 
 =item C<enclosed_area>
 
-number. finite and greater than 0.
+number; finite and greater than 0.
 
 =item C<segments>
 
-array ref of CE<ltE<gt>[length, thickness]E<gt> pairs
+array ref of C<[length, thickness]> pairs
 
 =back
 
 Returns: A number: the torsion constant C<J>.
 
-Errors: C<enclosed_area> is not finite and greater than 0, or C<segments> is empty or holds a bad number (C<InvalidInput>), or the result is not finite or is 0 (C<OutOfRange>). The library does not check that the wall is thin or closed. An error is thrown as a class under L</ERRORS>.
+Errors: C<enclosed_area> is not finite and greater than 0, or C<segments> is empty or holds a bad number (C<InvalidInput>), or the result is not finite or is 0 (C<OutOfRange>). The library does not check that the wall is thin or closed.
 
 Example:
 
@@ -894,13 +894,13 @@ Inputs:
 
 =item C<segments>
 
-array ref of CE<ltE<gt>[length, thickness]E<gt> pairs
+array ref of C<[length, thickness]> pairs
 
 =back
 
 Returns: A number: the torsion constant C<J>.
 
-Errors: C<segments> is empty or holds a bad number (C<InvalidInput>), or the result is not finite or is 0 (C<OutOfRange>). The library does not check that the strips are thin. An error is thrown as a class under L</ERRORS>.
+Errors: C<segments> is empty or holds a bad number (C<InvalidInput>), or the result is not finite or is 0 (C<OutOfRange>). The library does not check that the strips are thin.
 
 Example:
 
@@ -922,25 +922,25 @@ Inputs:
 
 =item C<m>
 
-hash ref with CE<ltE<gt>ixxE<gt>, CE<ltE<gt>iyyE<gt> and CE<ltE<gt>ixyE<gt>
+hash ref with C<ixx>, C<iyy> and C<ixy>
 
 =item C<area>
 
-number
+number; 
 
 =item C<dx>
 
-number
+number; 
 
 =item C<dy>
 
-number
+number; 
 
 =back
 
 Returns: A hash ref with C<ixx>, C<iyy> and C<ixy>.
 
-Errors: It does not check its inputs. A NaN or infinite input gives a NaN or infinite field. An error is thrown as a class under L</ERRORS>.
+Errors: It does not check its inputs. A NaN or infinite input gives a NaN or infinite field.
 
 Example:
 
@@ -962,17 +962,17 @@ Inputs:
 
 =item C<m>
 
-hash ref with CE<ltE<gt>ixxE<gt>, CE<ltE<gt>iyyE<gt> and CE<ltE<gt>ixyE<gt>
+hash ref with C<ixx>, C<iyy> and C<ixy>
 
 =item C<angle>
 
-number
+number; the turn of the axes, in radians, counterclockwise
 
 =back
 
 Returns: A hash ref with C<ixx>, C<iyy> and C<ixy>.
 
-Errors: It does not check its inputs. A NaN or infinite input gives a NaN or infinite field. An error is thrown as a class under L</ERRORS>.
+Errors: It does not check its inputs. A NaN or infinite input gives a NaN or infinite field.
 
 Example:
 
@@ -994,13 +994,13 @@ Inputs:
 
 =item C<m>
 
-hash ref with CE<ltE<gt>ixxE<gt>, CE<ltE<gt>iyyE<gt> and CE<ltE<gt>ixyE<gt>
+hash ref with C<ixx>, C<iyy> and C<ixy>
 
 =back
 
 Returns: A hash ref with C<i1>, C<i2> and C<theta>.
 
-Errors: It does not check its inputs. A NaN or infinite input gives a NaN or infinite field. An error is thrown as a class under L</ERRORS>.
+Errors: It does not check its inputs. A NaN or infinite input gives a NaN or infinite field.
 
 Example:
 
@@ -1022,13 +1022,13 @@ Inputs:
 
 =item C<vertices>
 
-array ref of CE<ltE<gt>[x, y]E<gt> pairs; at least 3 pairs; each coordinate must be finite
+array ref of C<[x, y]> pairs; at least 3 pairs; each coordinate must be finite
 
 =back
 
 Returns: A hash ref with C<zpx>, C<zpy>, C<x_pna> and C<y_pna>.
 
-Errors: There are fewer than 3 points (C<TooFewVertices>), a coordinate is NaN or infinite (C<InvalidInput>), the area is 0 (C<ZeroArea>), or a result is out of range (C<OutOfRange>). An error is thrown as a class under L</ERRORS>.
+Errors: There are fewer than 3 points (C<TooFewVertices>), a coordinate is NaN or infinite (C<InvalidInput>), the area is 0 (C<ZeroArea>), or a result is out of range (C<OutOfRange>). The error class is listed under L</ERRORS>.
 
 Example:
 
@@ -1050,13 +1050,13 @@ Inputs:
 
 =item C<vertices>
 
-array ref of CE<ltE<gt>[x, y]E<gt> pairs; at least 3 pairs; each coordinate must be finite
+array ref of C<[x, y]> pairs; at least 3 pairs; each coordinate must be finite
 
 =back
 
 Returns: A hash ref with the 24 section fields (see L</NUMBER TYPES AND ACCURACY>).
 
-Errors: There are fewer than 3 points (C<TooFewVertices>), a coordinate is NaN or infinite (C<InvalidInput>), the area is 0 (C<ZeroArea>), or a result is out of range (C<OutOfRange>). The library does not check that the edges cross. An error is thrown as a class under L</ERRORS>.
+Errors: There are fewer than 3 points (C<TooFewVertices>), a coordinate is NaN or infinite (C<InvalidInput>), the area is 0 (C<ZeroArea>), or a result is out of range (C<OutOfRange>). The library does not check that the edges cross.
 
 Example:
 

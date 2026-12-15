@@ -39,10 +39,12 @@ for my $r (@rows) {
     my ($sec) = $doc =~ /^### `\Q$n\E`\n(.*?)(?=^##)/ms or die $n;
     my ($plain) = $sec =~ /\*\*In plain words:\*\* (.*?)\n/ or die "plain $n";
     my %lim;
-    while ( $sec =~ /^\s*\| `(\w+)` \| [^|]* \| [^|]* \| [^|]* \| ([^|]*) \|/mg ) {
-        my $v = $2;
-        $v =~ s/^\s+|\s+$//g;
-        $lim{$1} = $v;
+    my %mean;
+    while ( $sec =~ /^\s*\| `(\w+)` \| [^|]* \| [^|]* \| ([^|]*) \| ([^|]*) \|/mg ) {
+        my ( $k, $m, $v ) = ( $1, $2, $3 );
+        s/^\s+|\s+$//g for $m, $v;
+        $lim{$k}  = $v;
+        $mean{$k} = $m;
     }
     my ($err) = $sec =~ /\*\*Errors:\*\* (.*?)\n/ or die "err $n";
     $err =~ s/ The function throws.*//;
@@ -52,13 +54,16 @@ for my $r (@rows) {
     if (@a) {
         $pod .= "Inputs:\n\n=over 4\n\n";
         for my $x (@a) {
-            my $d = $dom{$x} // ( $lim{$x} && $lim{$x} ne 'see meaning' ? "number. $lim{$x}" : 'number' );
-            $pod .= "=item C<$x>\n\n" . esc($d) . "\n\n";
+            my $d
+                = $dom{$x}
+                // esc( 'number; ' . ( $lim{$x} && $lim{$x} ne 'see meaning' ? $lim{$x} : $mean{$x} // q{} ) );
+            $pod .= "=item C<$x>\n\n$d\n\n";
         }
         $pod .= "=back\n\n";
     }
     else { $pod .= "Inputs: none.\n\n"; }
-    $pod .= "Returns: $kind{$shape}\n\nErrors: " . esc($err) . " An error is thrown as a class under L</ERRORS>.\n\n";
+    $pod .= "Returns: $kind{$shape}\n\nErrors: " . esc($err)
+        . ( $err =~ /does not check/ ? q{} : " The error class is listed under L</ERRORS>." ) . "\n\n";
     $pod .= "Example:\n\n    my \$result = $call;\n\n";
     $out .= $pod;
     $out .= "=head2 ${n}_f32\n\nSingle precision twin of C<$n>. It rounds its inputs to C<float> and computes in C<float>. "

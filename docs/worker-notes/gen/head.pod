@@ -1,0 +1,67 @@
+=encoding utf8
+
+=head1 NAME
+
+Math::RiceMath::Sections - Area, centroid, second moments, section moduli and torsion constants of plane cross sections
+
+=head1 VERSION
+
+This document describes version v0.1.1.
+
+=head1 SYNOPSIS
+
+    use strict;
+    use warnings;
+    use Math::RiceMath::Sections qw(hollow_circle torsion_rectangle principal);
+
+    my $pipe = hollow_circle( 100, 5 );
+    printf "pipe: area=%.6f ixx=%.6f\n", @{$pipe}{qw(area ixx)};
+    printf "torsion rectangle: j=%.6f\n", torsion_rectangle( 4, 6 );
+    my $axes = principal( { ixx => 4, iyy => 1, ixy => 0.5 } );
+    printf "principal: i1=%.6f i2=%.6f theta=%.6f\n", @{$axes}{qw(i1 i2 theta)};
+
+=head1 DESCRIPTION
+
+This module calculates the geometric properties of flat cross sections.
+It gives the area, the centroid, the second moments, the section moduli and the torsion constants.
+It has functions for standard shapes, for any polygon and for built-up composite sections.
+It also moves and turns second moments, and finds the principal axes.
+
+The module does not do the math itself.
+It calls the verified Rust core through the C<ricemath-sections-capi> C shared library.
+It uses L<FFI::Platypus> for the calls.
+Prebuilt binaries are at L<https://github.com/ricemath/ricemath-sections/releases>.
+You can also set C<RICEMATH_SECTIONS_LIB> to the full path of the library file.
+
+Each function has an C<_f32> twin that uses C<float>.
+The library has no units.
+Use one length unit for all inputs.
+
+=head1 INSTALLATION
+
+Install the prebuilt C<ricemath-sections-capi> shared library from L<https://github.com/ricemath/ricemath-sections/releases>.
+Then set C<RICEMATH_SECTIONS_LIB> to its full path, or put it in a system library folder.
+Then install the module:
+
+    cpanm Math::RiceMath::Sections
+
+The module needs Perl 5.20 or later and L<FFI::Platypus> 2.00 or later.
+If the module finds no library file, it throws C<Math::RiceMath::Sections::Error::LibraryNotFound>.
+
+=head1 EXPORTS
+
+The module exports nothing by default.
+Every function is in C<@EXPORT_OK>.
+Name the functions that you want in the C<use> line:
+
+    use Math::RiceMath::Sections qw(rectangle polygon);
+
+You can also call a function by its full name, for example C<Math::RiceMath::Sections::rectangle(2, 3)>.
+
+=head1 FUNCTIONS
+
+Each function returns one value and throws an exception object when it fails.
+Arguments are positional.
+A section is a hash ref with 24 keys.
+See L</NUMBER TYPES AND ACCURACY>.
+
