@@ -3,7 +3,8 @@ package body Ricemath_Sections.Transform is
    function Shift
      (M : Values.Moments; Area, Dx, Dy : Real) return Values.Moments is
    begin
-      return (M.Ixx + Area * Dy * Dy, M.Iyy + Area * Dx * Dx, M.Ixy + Area * Dx * Dy);
+      return (M.Ixx + Area * Dy * Dy, M.Iyy + Area * Dx * Dx,
+              M.Ixy + Area * Dx * Dy);
    end Shift;
    function Rotate (M : Values.Moments; Angle : Real) return Values.Moments is
       A2, S, C, Mean, Half : Real;
@@ -13,7 +14,8 @@ package body Ricemath_Sections.Transform is
       end if;
       A2 := Angle + Angle; S := Sin (A2); C := Cos (A2);
       Mean := (M.Ixx + M.Iyy) * Math.Half; Half := (M.Ixx - M.Iyy) * Math.Half;
-      return (Mean + Half * C - M.Ixy * S, Mean - Half * C + M.Ixy * S, Half * S + M.Ixy * C);
+      return (Mean + Half * C - M.Ixy * S, Mean - Half * C + M.Ixy * S,
+              Half * S + M.Ixy * C);
    end Rotate;
    function Principal (M : Values.Moments) return Values.Principal is
       Mean, R, Half_Pi, Theta : Real;

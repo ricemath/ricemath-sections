@@ -22,7 +22,8 @@ package body Ricemath_Sections.Torsion is
       if not Good (Diameter) then
          return Bad_Length ("diameter");
       end if;
-      return Positive (Pi / From_F64 (32.0) * (Diameter * Diameter) * (Diameter * Diameter));
+      return Positive
+        (Pi / From_F64 (32.0) * (Diameter * Diameter) * (Diameter * Diameter));
    end Torsion_Circle;
    function Torsion_Hollow_Circle
      (Diameter, Thickness : Real) return Torsion_Result
@@ -61,7 +62,9 @@ package body Ricemath_Sections.Torsion is
       if not Good (Side) then
          return Bad_Length ("side");
       end if;
-      return Positive (Sqrt (From_F64 (3.0)) * (Side * Side) * (Side * Side) / From_F64 (80.0));
+      return Positive
+        (Sqrt (From_F64 (3.0)) * (Side * Side) * (Side * Side)
+         / From_F64 (80.0));
    end Torsion_Equilateral_Triangle;
    function Torsion_Rectangle (Width, Height : Real) return Torsion_Result is
       Big, Small, Lambda5, Limit, Tail, X, N5, Term, Pi2, Bracket : Real;
@@ -79,7 +82,8 @@ package body Ricemath_Sections.Torsion is
       Tail := Zero;
       for K in 0 .. 2000 loop
          N64 := Long_Float (2 * K + 1);
-         X := From_U32 (Interfaces.Unsigned_32 (2 * K + 1)) * Pi * Big / (Two * Small);
+         X := From_U32 (Interfaces.Unsigned_32 (2 * K + 1)) * Pi * Big
+              / (Two * Small);
          N5 := From_F64 ((N64 * N64) * (N64 * N64) * N64);
          Term := Two / (Exp (Two * X) + One) / N5;
          Tail := Tail + Term;
