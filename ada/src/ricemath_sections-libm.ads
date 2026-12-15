@@ -9,16 +9,16 @@ generic
 package Ricemath_Sections.Libm with
     SPARK_Mode => Off  --  Elementary functions use floating point arithmetic.
 is
-   Zero : constant Real := 0.0;
-   One : constant Real := 1.0;
-   Two : constant Real := 2.0;
-   Half : constant Real := 0.5;
-   Pi_64 : constant Long_Float := Ada.Numerics.Pi;
-   Pi : constant Real := Real (Pi_64);
-   Epsilon : constant Real := Real'Model_Epsilon;
-   Min_Positive : constant Real :=
-     Real (Real'Machine_Radix) ** (Real'Machine_Emin - 1);
-   Max : constant Real := Real'Last;
+   Zero            : constant Real := 0.0;
+   One             : constant Real := 1.0;
+   Two             : constant Real := 2.0;
+   Half            : constant Real := 0.5;
+   Pi_64           : constant Long_Float := Ada.Numerics.Pi;
+   Pi              : constant Real := Real (Pi_64);
+   Epsilon         : constant Real := Real'Model_Epsilon;
+   Min_Positive    : constant Real :=
+     Real (Real'Machine_Radix)**(Real'Machine_Emin - 1);
+   Max             : constant Real := Real'Last;
    Mantissa_Digits : constant Positive := Real'Machine_Mantissa;
 
    function From_F64 (X : Long_Float) return Real;

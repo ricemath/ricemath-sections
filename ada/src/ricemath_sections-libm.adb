@@ -45,9 +45,14 @@ package body Ricemath_Sections.Libm is
 
    --  Ada provides the IEEE fused multiply-add as a machine intrinsic.
    function Mul_Add (X, Y, Z : Real) return Real is
-      function Fma (A, B, C : Real) return Real
-        with Import, Convention => Intrinsic, External_Name => "__builtin_fma";
+      function Fma_32 (A, B, C : Float) return Float
+      with Import, Convention => Intrinsic, External_Name => "__builtin_fmaf";
+      function Fma_64 (A, B, C : Long_Float) return Long_Float
+      with Import, Convention => Intrinsic, External_Name => "__builtin_fma";
    begin
-      return Fma (X, Y, Z);
+      if Real'Machine_Mantissa <= Float'Machine_Mantissa then
+         return Real (Fma_32 (Float (X), Float (Y), Float (Z)));
+      end if;
+      return Real (Fma_64 (Long_Float (X), Long_Float (Y), Long_Float (Z)));
    end Mul_Add;
 end Ricemath_Sections.Libm;
