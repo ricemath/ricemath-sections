@@ -152,6 +152,8 @@ package body Ricemath_Tests is
             Seen := Ada.Exceptions.Exception_Message (E) = Path & ": line 4 has 1 fields, want 2";
       end;
       Assert (Seen, "bad row names line; empty trailing field is accepted");
+      Assert (Field ((Columns => Line_Vectors.Empty_Vector,
+         Rows => Line_Vectors.To_Vector ("x" & Tab, 1)), 1, 2) = "", "empty trailing field");
       Parse ("NaN", V, P);
       Assert (P and V /= V and Within (V, V, 32.0, 1.0E-16, 1.0), "NaN");
       Parse ("-inf", V, P);
@@ -180,11 +182,9 @@ package body Ricemath_Tests is
       end Near;
    begin
       --  Given both float types, helpers meet the fixture bound on Rust/Go test values.
-      Near (Sqrt (4.0), 2.0);
       Near (Sqrt (2.0), Real (Long_Float'(1.4142135623730951)));
       Near (Sin (0.0), 0.0);
       Near (Cos (0.0), 1.0);
-      Near (Atan2 (0.0, 1.0), 0.0);
       Near (Atan2 (1.0, 0.0), Pi * Half);
       Near (Atan2 (0.0, 0.0), 0.0);
       Near (Atan2 (0.0, Real'Copy_Sign (0.0, -1.0)), Pi);

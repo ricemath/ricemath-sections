@@ -11,7 +11,8 @@ package body Ricemath_Fixture is
       Last : Natural;
    begin
       for I in 1 .. N loop
-         Last := Ada.Strings.Fixed.Index (Line, [1 => Tab], First);
+         Last := (if First > Line'Last then 0
+                  else Ada.Strings.Fixed.Index (Line, [1 => Tab], First));
          if I = N then
             return Line (First .. (if Last = 0 then Line'Last else Last - 1));
          elsif Last = 0 then
