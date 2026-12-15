@@ -57,7 +57,11 @@ func (r *recorder) wants(t *testing.T, part string) {
 func TestReplayFailsForAWrongShape(t *testing.T) {
 	rec := &recorder{TB: t}
 	replaySections(rec, "circle", func(p []float64) (Section[float64], error) {
-		s, _ := circleOf(p)
+		s, err := circleOf(p)
+		if err != nil {
+			// An error row must read as a value, so the replay reports "got the value".
+			return Section[float64]{}, nil
+		}
 		s.Cx += 0x1p-10
 		return s, nil
 	})
