@@ -103,28 +103,18 @@ package body Ricemath_Sections.Torsion is
       elsif not Good (Height) then
          return Bad_Length ("height");
       end if;
-      if Width >= Height then
-         Big := Width;
-         Small := Height;
-      else
-         Big := Height;
-         Small := Width;
-      end if;
+      Big := Real'Max (Width, Height);
+      Small := Real'Min (Width, Height);
       Lambda5 := From_F64 (Lambda5_64);
       Limit := From_F64 (Limit_64) * Lambda5;
       Tail := Zero;
       for K in 0 .. 2000 loop
-         declare
-            N : constant Interfaces.Unsigned_32 :=
-              Interfaces.Unsigned_32 (2 * K + 1);
-         begin
-            X := From_U32 (N) * Pi * Big / (Two * Small);
-            N64 := Long_Float (N);
-            N5 := From_F64 ((N64 * N64) * (N64 * N64) * N64);
-            Term := Two / (Exp (Two * X) + One) / N5;
-            Tail := Tail + Term;
-            exit when Term <= Limit;
-         end;
+         N64 := Long_Float (2 * K + 1);
+         X := From_U32 (Interfaces.Unsigned_32 (2 * K + 1)) * Pi * Big / (Two * Small);
+         N5 := From_F64 ((N64 * N64) * (N64 * N64) * N64);
+         Term := Two / (Exp (Two * X) + One) / N5;
+         Tail := Tail + Term;
+         exit when Term <= Limit;
       end loop;
       Pi2 := Pi * Pi;
       Bracket :=
@@ -137,26 +127,19 @@ package body Ricemath_Sections.Torsion is
       return Positive (Big * Small * Small * Small * Bracket);
    end Torsion_Rectangle;
 
-   --  Same check and order as the Rust check_segments.
-   function Segments_Fault (S : Segments) return Boolean is
+   --  Same check and order as the Rust check_segments; Ok means valid.
+   function Check_Segments (S : Segments) return Torsion_Result is
    begin
-      if S'Length = 0 then
-         return True;
-      end if;
       for E of S loop
          if not Good (E.Length) or else not Good (E.Thickness) then
-            return True;
+            return Invalid ("segments", "must be finite and greater than 0");
          end if;
       end loop;
-      return False;
-   end Segments_Fault;
-
-   function Bad_Segments (S : Segments) return Torsion_Result
-   is (Invalid
-         ("segments",
-          (if S'Length = 0
-           then "must not be empty"
-           else "must be finite and greater than 0")));
+      if S'Length = 0 then
+         return Invalid ("segments", "must not be empty");
+      end if;
+      return (Ok => True, Fault => (Kind => Zero_Area), Value => 0.0);
+   end Check_Segments;
 
    function Torsion_Thin_Wall_Closed
      (Enclosed_Area : Real; S : Segments) return Torsion_Result
@@ -165,8 +148,8 @@ package body Ricemath_Sections.Torsion is
    begin
       if not Good (Enclosed_Area) then
          return Bad_Length ("enclosed_area");
-      elsif Segments_Fault (S) then
-         return Bad_Segments (S);
+      elsif not Check_Segments (S).Ok then
+         return Check_Segments (S);
       end if;
       for E of S loop
          Sum := Sum + E.Length / E.Thickness;
@@ -178,8 +161,8 @@ package body Ricemath_Sections.Torsion is
    is
       Sum : Real := Zero;
    begin
-      if Segments_Fault (S) then
-         return Bad_Segments (S);
+      if not Check_Segments (S).Ok then
+         return Check_Segments (S);
       end if;
       for E of S loop
          Sum := Sum + E.Length * E.Thickness * E.Thickness * E.Thickness;
