@@ -104,8 +104,8 @@ package body Ricemath_Torsion_Tests is
       end loop;
       Assert (Values_Seen + Errors_Seen = 110, "row count");
       --  Rust order: the first bad input names the error.
-      Assert (Image (Torsion_Circle (Real'Last * 2.0).Fault.Name) = "diameter", "inf diameter");
-      Assert (Image (Torsion_Thin_Wall_Open_Approx ((1 .. 0 => (1.0, 1.0))).Fault.Reason)
+      Assert (Image (Torsion_Circle (Params ("inf") (1)).Fault.Name) = "diameter", "inf diameter");
+      Assert (Image (Torsion_Thin_Wall_Open_Approx ([1 .. 0 => (1.0, 1.0)]).Fault.Reason)
               = "must not be empty", "empty segments");
       Assert (Image (Torsion_Thin_Wall_Closed (1.0, [(1.0, 0.0)]).Fault.Name) = "segments", "zero thickness");
    end Check_Torsion;
@@ -121,8 +121,9 @@ package body Ricemath_Torsion_Tests is
       pragma Unreferenced (T);
       package Tr is new Ricemath_Sections.Transform (Real);
       use Tr;
-      use Tr.Values;
       use type Tr.Values.Moments;
+      subtype Moments is Tr.Values.Moments;
+      subtype Principal_Value is Tr.Values.Principal;
       Tol : constant Real := Real'Model_Epsilon * 64.0;
       function Near (A, B : Real) return Boolean is (abs (A - B) <= Tol * 8.0);
       M   : constant Moments := (5.0, 2.0, 1.5);
@@ -134,22 +135,22 @@ package body Ricemath_Torsion_Tests is
       for K in 0 .. 11 loop
          declare
             R  : constant Moments := Rotate (M, 0.3 * Real (K));
-            P0 : constant Principal := Principal (M);
-            P1 : constant Principal := Principal (R);
+            P0 : constant Principal_Value := Principal (M);
+            P1 : constant Principal_Value := Principal (R);
          begin
             Assert (Near (R.Ixx + R.Iyy, 7.0), "trace");
             Assert (Near (P0.I1, P1.I1) and Near (P0.I2, P1.I2), "principal");
          end;
       end loop;
       declare
-         P : constant Principal := Principal (M);
+         P : constant Principal_Value := Principal (M);
          R : constant Moments := Rotate (M, P.Theta);
       begin
          Assert (Near (R.Ixx, P.I1) and abs R.Ixy <= Tol * 8.0, "principal axis");
       end;
       --  Given a diagonal tensor, when principal runs, then angles are 0 or pi/2.
       declare
-         P : Principal := Principal ((1.0, 4.0, 0.0));
+         P : Principal_Value := Principal ((1.0, 4.0, 0.0));
       begin
          Assert (P.I1 = 4.0 and P.I2 = 1.0 and P.Theta = Tr.Math.Pi * 0.5, "diagonal");
          P := Principal ((1.0, 1.0, -0.0));
