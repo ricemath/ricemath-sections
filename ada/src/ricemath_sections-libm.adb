@@ -9,7 +9,6 @@ package body Ricemath_Sections.Libm is
       end if;
       return Elementary.Arctan (Y, X);
    end Atan2;
-
    function Hypot (X, Y : Real) return Real is
       A : constant Real := Real'Max (abs X, abs Y);
       B : constant Real := Real'Min (abs X, abs Y);
@@ -27,7 +26,6 @@ package body Ricemath_Sections.Libm is
       end if;
       return A * Sqrt (1.0 + (B / A) * (B / A));
    end Hypot;
-
    --  Ada provides the IEEE fused multiply-add as a machine intrinsic.
    function Mul_Add (X, Y, Z : Real) return Real is
       function Fma_32 (A, B, C : Float) return Float

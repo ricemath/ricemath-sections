@@ -21,8 +21,6 @@ package body Ricemath_Fixture is
       end loop;
       raise Fixture_Error with "no field" & N'Image;
    end Nth_Field;
-   function Image (N : Natural) return String
-   is (Ada.Strings.Fixed.Trim (N'Image, Ada.Strings.Both));
    function Read (Path : String) return Table is
       File   : Ada.Text_IO.File_Type;
       Result : Table;
@@ -42,8 +40,8 @@ package body Ricemath_Fixture is
                Result.Columns.Append (Line);
             elsif Count_Fields (Line) /= Want then
                Ada.Text_IO.Close (File);
-               raise Fixture_Error with Path & ": line " & Image (Number)
-                 & " has " & Image (Count_Fields (Line)) & " fields, want " & Image (Want);
+               raise Fixture_Error with Path & ": line" & Number'Image
+                 & " has" & Count_Fields (Line)'Image & " fields, want" & Want'Image;
             else
                Result.Rows.Append (Line);
             end if;

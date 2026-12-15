@@ -1,9 +1,7 @@
 --  Float helpers. Math functions use the Ada elementary functions.
-
 with Ada.Numerics;
 with Ada.Numerics.Generic_Elementary_Functions;
 with Interfaces;
-
 generic
    type Real is digits <>;
 package Ricemath_Sections.Libm with
@@ -20,7 +18,6 @@ is
      Real (Real'Machine_Radix)**(Real'Machine_Emin - 1);
    Max             : constant Real := Real'Last;
    Mantissa_Digits : constant Positive := Real'Machine_Mantissa;
-
    function From_F64 (X : Long_Float) return Real
    is (Real (X));
    function From_U32 (X : Interfaces.Unsigned_32) return Real
@@ -33,7 +30,6 @@ is
    is (X /= X);
    function Is_Finite (X : Real) return Boolean
    is (X >= -Real'Last and then X <= Real'Last);
-
    package Elementary is new Ada.Numerics.Generic_Elementary_Functions (Real);
    function Sqrt (X : Real) return Real renames Elementary.Sqrt;
    function Sin (X : Real) return Real renames Elementary.Sin;
