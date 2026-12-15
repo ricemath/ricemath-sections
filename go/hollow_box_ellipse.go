@@ -46,7 +46,7 @@ func (r HollowRectangle[T]) Section() (Section[T], error) {
 	return sectionOfRects([]rect[T]{{0, 0, b, t}, {0, h - t, b, t}, {0, t, t, innerH}, {b - t, t, t, innerH}})
 }
 
-// Ellipse is solid, given by its full axes. Frame: the bounding box is [0, width] x [0, height], centred at (a, b) with a = width/2 and b
+// Ellipse is solid, given by its full axes. Frame: the bounding box is [0, width] x [0, height], centered at (a, b) with a = width/2 and b
 // = height/2. Formulas: area = pi a b, Ixx = pi a b^3/4, Iyy = pi a^3 b/4, Zpx = 4 a b^2/3, Zpy = 4 a^2 b/3. Source: textbook closed forms
 // (read: none). Errors: NewEllipse gives ErrInvalidInput; Section gives ErrOutOfRange.
 type Ellipse[T Float] struct{ box[T] }
@@ -66,7 +66,7 @@ func (e Ellipse[T]) Section() (Section[T], error) {
 	})
 }
 
-// HollowEllipse is an ellipse minus a concentric inner ellipse. Frame: the bounding box is [0, width] x [0, height], centred at (a, b).
+// HollowEllipse is an ellipse minus a concentric inner ellipse. Frame: the bounding box is [0, width] x [0, height], centered at (a, b).
 // Formulas, with a = width/2, b = height/2, ai = innerWidth/2, bi = innerHeight/2, da = a - ai and db = b - bi (factored forms):
 //
 //	area = pi (a db + bi da)

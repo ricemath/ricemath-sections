@@ -77,11 +77,13 @@ func TestAQuarterTurnExchangesIxxAndIyy(t *testing.T) {
 func TestARefusedPartChangesNothing(t *testing.T) {
 	part := rectF64(t, 1, 1)
 	c := addAll(t, place(part, 0, 0, 0, 1))
-	before, beforeSection := c, func() Section[float64] { s, _ := c.Section(); return s }()
+	before := c
+	beforeSection, beforeErr := c.Section()
+	rejectBasic(t, beforeErr != nil)
 	for _, bad := range [][4]float64{{math.NaN(), 0, 0, 1}, {0, math.Inf(1), 0, 1}, {0, 0, math.NaN(), 1}, {0, 0, 0, 0}, {0, 0, 0, math.NaN()}} {
 		err := c.Add(part, bad[0], bad[1], bad[2], bad[3])
-		after, _ := c.Section()
-		rejectBasic(t, !errors.Is(err, ErrInvalidInput), c != before, after != beforeSection)
+		after, afterErr := c.Section()
+		rejectBasic(t, !errors.Is(err, ErrInvalidInput), afterErr != nil, c != before, after != beforeSection)
 	}
 }
 
