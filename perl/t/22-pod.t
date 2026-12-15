@@ -91,3 +91,4 @@ ok( -f "$dist/Changes", 'Changes exists' );
 like( read_text("$dist/Changes"), qr/\bv?\Q$version\E\b/xms, 'Changes mentions the current version' );
 
 done_testing;
+1;
