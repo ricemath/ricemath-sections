@@ -32,7 +32,11 @@ func polygonProperties[T Float](t *testing.T) {
 	v := [][2]T{{0, 0}, {3, 0}, {3, 0.5}, {0.5, 0.5}, {0.5, 2}, {0, 2}}
 	s, err := Polygon(v)
 	rejectBasic(t, err != nil)
-	rejectBasic(t, testing.AllocsPerRun(10, func() { _, _ = Polygon(v); _, _ = PolygonPlastic(v) }) != 0)
+	rejectBasic(t, testing.AllocsPerRun(10, func() {
+		_, e1 := Polygon(v)
+		_, e2 := PolygonPlastic(v)
+		err = errors.Join(e1, e2)
+	}) != 0)
 	moved, reversed := make([][2]T, len(v)), make([][2]T, len(v))
 	for i, p := range v {
 		moved[i], reversed[len(v)-1-i] = [2]T{p[0] + 16, p[1] - 8}, p

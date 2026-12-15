@@ -4,7 +4,7 @@ const maxRects = 4
 
 type rect[T Float] struct{ x, y, w, h T }
 
-func (r rect[T]) span(horizontal bool) (T, T, T) {
+func (r rect[T]) span(horizontal bool) (offset, length, other T) {
 	if horizontal {
 		return r.y, r.h, r.w
 	}

@@ -20,7 +20,7 @@ func TestReplayChannelAndTee(t *testing.T) {
 var channelTeeCases = [][4]float64{{10, 4, 1, 0.5}, {3.7, 2.1, 0.3, 0.2}, {250, 80, 12, 7}}
 
 // partMoments gives the Ixx and Iyy of a rectangle w x h about the point (px, py), for a whole with its centroid at (cx, cy).
-func partMoments(t *testing.T, w, h, px, py float64, whole Section[float64]) (float64, float64) {
+func partMoments(t *testing.T, w, h, px, py float64, whole Section[float64]) (ixx, iyy float64) {
 	r, m := rectangle(t, w, h)
 	s := Shift(m, r.Area, whole.Cx-px, whole.Cy-py)
 	return s.Ixx, s.Iyy
