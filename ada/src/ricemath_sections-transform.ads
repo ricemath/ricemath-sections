@@ -1,5 +1,6 @@
 with Ricemath_Sections.Types;
 with Ricemath_Sections.Libm;
+
 generic
    type Real is digits <>;
 package Ricemath_Sections.Transform with

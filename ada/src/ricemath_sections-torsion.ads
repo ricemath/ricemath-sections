@@ -1,5 +1,6 @@
 with Ricemath_Sections.Errors;
 with Ricemath_Sections.Libm;
+
 generic
    type Real is digits <>;
 package Ricemath_Sections.Torsion with
@@ -17,6 +18,7 @@ is
       case Ok is
          when True =>
             Value : Real := 0.0;
+
          when False =>
             null;
       end case;

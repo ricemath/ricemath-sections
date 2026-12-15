@@ -1,7 +1,19 @@
 package body Ricemath_Sections.Libm is
    function Atan2 (Y, X : Real) return Real is
    begin
-      if Y = 0.0 then
+      --  Keep IEEE nonfinite values outside elementary-function contracts.
+      if Is_Nan (Y) or else Is_Nan (X) then
+         return Y + X;
+      elsif abs Y > Real'Last then
+         if abs X > Real'Last then
+            return
+              Elementary.Arctan
+                (Real'Copy_Sign (1.0, Y), Real'Copy_Sign (1.0, X));
+         end if;
+         return Real'Copy_Sign (Pi * Half, Y);
+      elsif abs X > Real'Last then
+         return Real'Copy_Sign ((if X > 0.0 then 0.0 else Pi), Y);
+      elsif Y = 0.0 then
          if Real'Copy_Sign (1.0, X) < 0.0 then
             return Real'Copy_Sign (Pi, Y);
          end if;
