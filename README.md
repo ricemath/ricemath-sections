@@ -2266,8 +2266,8 @@ To find a task, see the [guide index and function map](https://github.com/ricema
 
   ```rust
   pub fn polygon<T: Float>(
-      vertices: &[[T; 2]]) -> Result<Section<T>, Error>,
-  pub fn polygon<T: Float>(vertices: &[[T; 2]]) -> Result<Section<T>, Error>
+      vertices: &[[T; 2]],
+  ) -> Result<Section<T>, Error>
   ```
 
 - **Inputs:**
@@ -2309,8 +2309,8 @@ The functions from `polygon_plastic` to `principal` work on polygons, composite 
 
   ```rust
   pub fn polygon_plastic<T: Float>(
-      vertices: &[[T; 2]]) -> Result<Plastic<T>, Error>,
-  pub fn polygon_plastic<T: Float>(vertices: &[[T; 2]]) -> Result<Plastic<T>, Error>
+      vertices: &[[T; 2]],
+  ) -> Result<Plastic<T>, Error>
   ```
 
 - **Inputs:**
@@ -2809,8 +2809,8 @@ The functions from `polygon_plastic` to `principal` work on polygons, composite 
   ```rust
   pub fn torsion_thin_wall_closed<T: Float>(
       enclosed_area: T,
-      segments: &[[T; 2]]) -> Result<T, Error>,
-  pub fn torsion_thin_wall_closed<T: Float>(enclosed_area: T, segments: &[[T; 2]]) -> Result<T, Error>
+      segments: &[[T; 2]],
+  ) -> Result<T, Error>
   ```
 
 - **Inputs:**
@@ -2850,8 +2850,8 @@ The functions from `polygon_plastic` to `principal` work on polygons, composite 
 
   ```rust
   pub fn torsion_thin_wall_open_approx<T: Float>(
-      segments: &[[T; 2]]) -> Result<T, Error>,
-  pub fn torsion_thin_wall_open_approx<T: Float>(segments: &[[T; 2]]) -> Result<T, Error>
+      segments: &[[T; 2]],
+  ) -> Result<T, Error>
   ```
 
 - **Inputs:**
@@ -2890,8 +2890,8 @@ The functions from `polygon_plastic` to `principal` work on polygons, composite 
       x: &[T],
       y: &[T],
       polygons: usize,
-      out: &mut [Result<Section<T>, Error>]) -> Result<(), BatchError>,
-  pub fn polygon_batch<T: Float>(x: &[T], y: &[T], polygons: usize, out: &mut [Result<Section<T>, Error>]) -> Result<(), BatchError>
+      out: &mut [Result<Section<T>, Error>],
+  ) -> Result<(), BatchError>
   ```
 
 - **Inputs:**
@@ -2940,8 +2940,8 @@ The functions from `polygon_plastic` to `principal` work on polygons, composite 
   pub fn rectangle_batch<T: Float>(
       width: &[T],
       height: &[T],
-      out: &mut [Result<Section<T>, Error>]) -> Result<(), BatchError>,
-  pub fn rectangle_batch<T: Float>(width: &[T], height: &[T], out: &mut [Result<Section<T>, Error>]) -> Result<(), BatchError>
+      out: &mut [Result<Section<T>, Error>],
+  ) -> Result<(), BatchError>
   ```
 
 - **Inputs:**
