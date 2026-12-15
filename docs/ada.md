@@ -3,7 +3,6 @@
 **Languages:** [Rust](https://github.com/ricemath/ricemath-sections/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-sections/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-sections/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-sections/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-sections/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-sections/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-sections/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-sections/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-sections/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-sections/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-sections/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-sections/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-sections/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-sections/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-sections/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-sections/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-sections/blob/main/docs/pages/under-construction.md#vb)
 
 This Ada 2022 library measures a flat cross section. It finds its area, balance point, bending moments, plastic moduli and resistance to twisting. It gives geometry only. It has no shape database, material data or design code checks. You are responsible for the use of a result.
-
 ## Install
 
 In an Alire project, run `alr with ricemath_sections`.
@@ -17,7 +16,6 @@ ada/obj/bin/sections_example
 ```
 
 For your program, add `with "ricemath_sections.gpr";` to its GPR file. Set `GPR_PROJECT_PATH` to the clone's `ada/` directory. Enable Ada 2022 with `-gnat2022`.
-
 ## Types and errors
 
 The packages are generic over `type Real is digits <>`. Use `Float` or `Long_Float`. The example below shows the package instances P, G, T and X used in the calls. Instances have distinct types: use P.Geometry for points shared with P. `Types_Float` and `Types_Long_Float` are ready instances of `Types`.
@@ -25,7 +23,6 @@ The packages are generic over `type Real is digits <>`. Use `Float` or `Long_Flo
 Use one length unit L. Areas use L², moduli L³, moments and torsion constants L⁴. Angles use radians. Polygon coordinates retain your frame. Read a result's `Value` only when `Ok` is True. Otherwise read `Fault`. Its `Kind` is `Invalid_Input` (Name, Reason), `Too_Few_Vertices` (Count), `Zero_Area`, or `Out_Of_Range` (Field). `Errors.Message` gives its text. Geometry errors are values, not exceptions.
 
 `Section` holds Area, Cx, Cy, Ixx, Iyy, Ixy, Polar, I1, I2, Theta, Rx, Ry, R1, R2, C_Left, C_Right, C_Bottom, C_Top, Zx_Bottom, Zx_Top, Zy_Left and Zy_Right. Zpx and Zpy have a `Present` flag; read their `Value` only when present. Positive computed properties must be normal and finite. Extremely large or small geometry can return `Out_Of_Range`.
-
 ## Geometry functions
 ### Polygon
 **Call:** `G.Polygon (Vertices)`. **Inputs:** Vertices: G.Points; at least three finite (X, Y) points in boundary order. Either winding works. The closing edge is implicit; crossed edges are not checked. **Units:** coordinates and radii L; area L²; moments L⁴; moduli L³; Theta radians. **Result:** Section_Result: area, centroid, moments, radii and elastic moduli. Plastic fields are absent. **Errors:** Too_Few_Vertices, Invalid_Input, Zero_Area, Out_Of_Range. **Example:** `G.Polygon (Vertices)`.
@@ -63,7 +60,6 @@ Use one length unit L. Areas use L², moduli L³, moments and torsion constants 
 ### Torsion_Thin_Wall_Open_Approx
 **Call:** `T.Torsion_Thin_Wall_Open_Approx ([(4.0, 0.1)])`. **Inputs:** S: T.Segments of (Length, Thickness), not empty. Strips must be thin; this is not checked. Each numeric input must be finite and positive. **Units:** lengths L; result L⁴. **Result:** Torsion_Result with the torsion constant J. **Errors:** Invalid_Input for a bad input; Out_Of_Range for nonfinite or subnormal J. **Example:** `T.Torsion_Thin_Wall_Open_Approx ([(4.0, 0.1)])`.
 **In plain words:** Gives a close value for how well a thin open section resists twisting. Use it for an angle, a channel or an I shape made of thin strips.
-
 ## Shared helpers
 
 These calls use `package E renames Ricemath_Sections.Errors;` and `package H is new Ricemath_Sections.Libm (Long_Float);`. Helper exceptions follow Ada rules; they are not geometry error results.
@@ -101,7 +97,6 @@ These calls use `package E renames Ricemath_Sections.Errors;` and `package H is 
 **Call:** `H.Hypot (3.0, 4.0)`. **Inputs and result:** X, Y: Real; returns Real. **Units:** same for inputs and output. **Errors:** Ada arithmetic limits apply; nonfinite inputs propagate. **Example:** `H.Hypot (3.0, 4.0)`. Returns the length of a vector.
 ### Mul_Add
 **Call:** `H.Mul_Add (2.0, 3.0, 1.0)`. **Inputs and result:** X, Y, Z: Real; returns Real; use Float or Long_Float precision. **Units:** X * Y and Z must have the same unit. **Errors:** Ada arithmetic limits apply. **Example:** `H.Mul_Add (2.0, 3.0, 1.0)`. Returns X * Y + Z with one rounding.
-
 ## Checked example
 
 The complete program in `ada/examples/sections_example.adb` follows. AUnit checks its source and every output line against this page.
@@ -152,13 +147,11 @@ j=75.172
 i1=72.000
 invalid input diameter: must be finite and greater than 0
 ```
-
 ## API limits
 
 The Ada API above has no standard-shape constructors, composite accumulator, batch API or warping functions. Describe a shape by its polygon boundary when possible.
 
 Not in this language: Shape::section, Angle::new, Angle::equal, Angle::leg_x, Angle::leg_y, Angle::thickness, Angle::shear_centre, ZShape::new, ZShape::depth, ZShape::flange_width, ZShape::flange_thickness, ZShape::web_thickness, ZShape::shear_centre, ZShape::warping_constant, Circle::new, Circle::diameter, HollowCircle::new, HollowCircle::diameter, HollowCircle::thickness, Rectangle::new, Rectangle::width, Rectangle::height, Channel::new, Channel::shear_centre_x, Channel::warping_constant, Tee::new, Tee::shear_centre_y, CircularSector::new, CircularSector::annular, CircularSector::inner_radius, CircularSector::radius, CircularSector::half_angle, Semicircle::new, Semicircle::diameter, Composite::new, Composite::add, Composite::section, Ellipse::new, HollowEllipse::new, HollowRectangle::new, HollowRectangle::rounded, IShape::shear_centre_y, IShape::warping_constant, IShape::new, IShape::symmetric, IShape::symmetric_filleted, IShape::root_radius, IShape::depth, IShape::top_width, IShape::top_thickness, IShape::bottom_width, IShape::bottom_thickness, IShape::web_thickness, CircularSegment::new, CircularSegment::radius, CircularSegment::half_angle, RegularPolygon::new, Trapezoid::new, Triangle::new, polygon_batch, rectangle_batch, batch_kernel
-
 ## Release notes
 
 **0.1.1:** Native Ada 2022 polygon properties, polygon plastic moduli, seven torsion functions and moment transforms. Errors are returned as values. The math uses Ada elementary functions; result bits can differ from Rust.

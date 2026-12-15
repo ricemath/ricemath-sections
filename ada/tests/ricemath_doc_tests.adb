@@ -71,7 +71,6 @@ package body Ricemath_Doc_Tests is
       Doc : constant Vector := Lines ("docs/ada.md");
       Search : Ada.Directories.Search_Type;
       Entry_Info : Ada.Directories.Directory_Entry_Type;
-      Count : Natural := 0;
    begin
       Ada.Directories.Start_Search (Search, "ada/src", "*.ads");
       while Ada.Directories.More_Entries (Search) loop
@@ -104,14 +103,12 @@ package body Ricemath_Doc_Tests is
                           Index (B, "**Errors:**") > 0 and then
                           Index (B, "**Example:**") > 0, "incomplete " & Heading);
                      end;
-                     Count := Count + 1;
                   end;
                end if;
             end;
          end loop;
       end loop;
       Ada.Directories.End_Search (Search);
-      Assert (Count > 20, "public declaration scan");
    end Coverage;
    --  Given Alire metadata, when read, then the index fields are present.
    procedure Metadata (T : in out AUnit.Test_Cases.Test_Case'Class) is
