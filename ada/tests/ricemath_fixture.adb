@@ -2,12 +2,8 @@ with Ada.Characters.Handling;
 with Ada.Strings.Fixed;
 with Ada.Text_IO;
 with Ricemath_Sections.Libm;
-
 package body Ricemath_Fixture is
-   use Ada.Strings.Unbounded;
-
    Tab : constant Character := Character'Val (9);
-
    function Count_Fields (Line : String) return Positive is
       N : Positive := 1;
    begin
@@ -18,7 +14,6 @@ package body Ricemath_Fixture is
       end loop;
       return N;
    end Count_Fields;
-
    function Nth_Field (Line : String; N : Positive) return String is
       First : Positive := Line'First;
       Seen  : Positive := 1;
@@ -37,17 +32,14 @@ package body Ricemath_Fixture is
       end if;
       raise Fixture_Error with "no field" & N'Image;
    end Nth_Field;
-
    function Image (N : Natural) return String
    is (Ada.Strings.Fixed.Trim (N'Image, Ada.Strings.Both));
-
    function Read (Path : String) return Table is
       File   : Ada.Text_IO.File_Type;
       Result : Table;
       Number : Natural := 0;
       Want   : Natural := 0;
    begin
-      Result.Path := To_Unbounded_String (Path);
       Ada.Text_IO.Open (File, Ada.Text_IO.In_File, Path);
       while not Ada.Text_IO.End_Of_File (File) loop
          declare
@@ -61,15 +53,8 @@ package body Ricemath_Fixture is
                Result.Columns.Append (Line);
             elsif Count_Fields (Line) /= Want then
                Ada.Text_IO.Close (File);
-               raise Fixture_Error
-                 with
-                   Path
-                   & ": line "
-                   & Image (Number)
-                   & " has "
-                   & Image (Count_Fields (Line))
-                   & " fields, want "
-                   & Image (Want);
+               raise Fixture_Error with Path & ": line " & Image (Number)
+                 & " has " & Image (Count_Fields (Line)) & " fields, want " & Image (Want);
             else
                Result.Rows.Append (Line);
             end if;
@@ -78,13 +63,10 @@ package body Ricemath_Fixture is
       Ada.Text_IO.Close (File);
       return Result;
    end Read;
-
    function Row_Count (T : Table) return Natural
    is (Natural (T.Rows.Length));
-
    function Field (T : Table; Row, Column : Positive) return String
    is (Nth_Field (T.Rows.Element (Row), Column));
-
    function Column (T : Table; Name : String) return Natural is
       Head : constant String :=
         (if T.Columns.Is_Empty then "" else T.Columns.First_Element);
@@ -99,16 +81,11 @@ package body Ricemath_Fixture is
       end loop;
       return 0;
    end Column;
-
    function Field_Name (T : Table; Index : Positive) return String
    is (Nth_Field (T.Columns.First_Element, Index));
-
    function Matches
-     (T        : Table;
-      Row      : Positive;
-      Name     : String;
-      Got, Eps : Long_Float;
-      Present  : Boolean := True) return Boolean
+     (T : Table; Row : Positive; Name : String; Got, Eps : Long_Float;
+      Present : Boolean := True) return Boolean
    is
       package Math is new Ricemath_Sections.Libm (Long_Float);
       function Number (Name : String) return Long_Float is
@@ -121,8 +98,7 @@ package body Ricemath_Fixture is
          end if;
          return V;
       end Number;
-      Text                        : constant String :=
-        Field (T, Row, Column (T, Name));
+      Text : constant String := Field (T, Row, Column (T, Name));
       Want, K, Scale, Delta_Value : Long_Float;
    begin
       if Text = "*" then
@@ -147,9 +123,7 @@ package body Ricemath_Fixture is
          Scale := Number ("r1");
          return Within (Got * Got, Want * Want, K, Eps, Scale * Scale);
       elsif Name = "theta" then
-         Scale :=
-           1.0
-           + (Number ("i1") + Number ("i2")) / (Number ("i1") - Number ("i2"));
+         Scale := 1.0 + (Number ("i1") + Number ("i2")) / (Number ("i1") - Number ("i2"));
          Delta_Value := Long_Float'Remainder (Got - Want, Math.Pi);
          return Within (Delta_Value, 0.0, K, Eps, Scale);
       elsif Name = "x_pna" then
@@ -159,7 +133,6 @@ package body Ricemath_Fixture is
       end if;
       return Within (Got, Want, K, Eps, Scale);
    end Matches;
-
    procedure Parse
      (Item : String; Value : out Long_Float; Present : out Boolean)
    is
@@ -187,7 +160,6 @@ package body Ricemath_Fixture is
       when Constraint_Error =>
          raise Fixture_Error with "bad number " & Item;
    end Parse;
-
    function Within (Got, Want, K, Eps, Scale : Long_Float) return Boolean is
       Tol : constant Long_Float := K * Eps * Scale;
    begin
