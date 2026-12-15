@@ -637,7 +637,10 @@ fn polygon_batch_counts_vertices_per_polygon() {
     let mut out = [Err(Error::ZeroArea), Err(Error::ZeroArea)];
     ricemath_sections::batch::polygon_batch(&x, &y, 2, &mut out).expect("layout is valid");
     for r in &out {
-        assert!(matches!(r, Err(Error::TooFewVertices { count: 2 })), "{r:?}");
+        assert!(
+            matches!(r, Err(Error::TooFewVertices { count: 2 })),
+            "{r:?}"
+        );
     }
 }
 
