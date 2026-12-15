@@ -1,6 +1,10 @@
-# @ricemath/sections
+# @ricemath/sections, for JavaScript and TypeScript
 
-This package calculates the geometric properties of cross sections: area, centroid, second moments, section moduli and more. Every number comes from the packaged `sections.wasm` file. The JavaScript wrapper only moves numbers in and out. It computes nothing.
+**Languages:** [Rust](https://github.com/ricemath/ricemath-sections/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-sections/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-sections/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-sections/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-sections/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-sections/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-sections/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-sections/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-sections/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-sections/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-sections/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-sections/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-sections/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-sections/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-sections/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-sections/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-sections/blob/main/docs/pages/under-construction.md#vb)
+
+`ricemath-sections` is a library that measures the shape of a cross section. A cross section is the flat face that you see when you cut a beam, a pipe or a bar straight across. The library tells you the area of that face, where its middle is, and how well the shape resists bending and twisting. An engineer, a maker or a student uses these numbers to choose a beam size or to check a part. For example, you give it a pipe with an outside width of 100 mm and a wall of 5 mm. It returns the area, the position of the middle, and the numbers that say how stiff the pipe is in bending. The library only does geometry. It has no table of standard beams, no design rules and no units. You must check your own design.
+
+The package `@ricemath/sections` runs the library as a WebAssembly module (a small program that runs in Node and in the browser). It has type declarations for TypeScript.
 
 ## Install
 
@@ -8,28 +12,51 @@ This package calculates the geometric properties of cross sections: area, centro
 npm install @ricemath/sections
 ```
 
-Use Node 22 or later. The package is an ES module only.
+- Use Node 22 or later, or a browser that runs WebAssembly. The package works on every platform that runs these.
+- The package is an ES module only. It has no runtime dependency.
+- The import line is:
 
-## Example (Node)
+```js
+import { load, SectionsError } from "@ricemath/sections";
+```
+
+## Quick start
+
+### Get a result (Node)
+
+This program makes a rectangle of width 100 and height 200 and prints three numbers. Use one length unit for all inputs.
+
+```js
+import { load } from "@ricemath/sections";
+
+const m = await load(); // no argument: loads the packaged sections.wasm
+const s = m.f64.rectangle(100, 200); // width 100, height 200
+console.log(s.area); // 20000
+console.log(s.ixx); // 66666666.666666664
+console.log(s.zpx); // 1000000
+```
+
+### Show an error (Node)
+
+A width of 0 is not valid. The call throws a `SectionsError`.
 
 ```js
 import { load, SectionsError } from "@ricemath/sections";
 
-const m = await load(); // no argument: loads the packaged sections.wasm
-const s = m.f64.rectangle(4, 6);
-console.log(s.area, s.cx, s.ixx); // 24 2 72
-console.log(m.f64.torsionRectangle(4, 6) > 0); // true
+const m = await load();
 try {
-  m.f64.rectangle(-1, 6);
+  m.f64.rectangle(0, 200); // a width of 0 is not allowed
 } catch (error) {
-  if (error instanceof SectionsError) console.log(error.code); // invalid_input
+  if (!(error instanceof SectionsError)) throw error;
+  console.log(error.code); // invalid_input
+  console.log(error.input); // width
+  console.log(error.reason); // must be finite and greater than 0
 }
 ```
 
-## Example (browser)
+### In a browser
 
-`load()` with no argument finds `sections.wasm` next to `sections.js`. In a browser it uses `fetch`.
-A bundler can move the .wasm file. In that case, pass the bytes or a compiled `WebAssembly.Module` to `load()`.
+`load()` with no argument finds `sections.wasm` next to `sections.js`. In a browser it uses `fetch`. A bundler can move the .wasm file. Then pass the bytes or a compiled `WebAssembly.Module` to `load()`.
 
 ```js
 import { load } from "@ricemath/sections";
@@ -41,52 +68,1144 @@ console.log(m.f64.circle(10).area);
 
 ## Functions
 
-Both `m.f64` and `m.f32` have the same members. A shape function returns a frozen `Section` object.
+`load()` gives an object with `f64` (64-bit numbers) and `f32` (the module rounds each argument to 32 bits). Both have the same functions. In the examples below, `m` is the result of `await load()`. Lengths use one unit that you choose. Angles are in radians.
 
-| Function or group | What it does |
+| Function | What it does |
 |---|---|
-| `call(name, args)` | Calls a function by name with a flat list of numbers. Returns a `Float64Array`. |
-| `rectangle`, `circle`, `hollowCircle`, `hollowRectangle`, `ellipse`, `hollowEllipse` | Solid and hollow round and rectangular shapes. |
-| `triangle`, `trapezoid`, `regularPolygon`, `semicircle`, `circularSector`, `circularSegment` | Other basic shapes. |
-| `iShape`, `iShapeSymmetric`, `channel`, `tee`, `angle`, `angleEqual`, `zShape` | Rolled and built-up profiles. |
-| `polygon(vertices)` | Section of a closed polygon. |
-| `composite(parts)` | Section of parts with offset, angle and weight. A negative weight makes a hole. |
-| `torsionCircle`, `torsionHollowCircle`, `torsionEllipse`, `torsionEquilateralTriangle`, `torsionRectangle` | Torsion constant of a shape. |
-| `torsionThinWallClosed`, `torsionThinWallOpenApprox` | Torsion constant of thin walls. |
-| `polygonPlastic(vertices)` | Plastic moduli and neutral axis of a polygon. |
-| `shift`, `rotate`, `principal` | Move or turn second moments, and find the principal values. |
+| [`load`](#load) | Loads the WebAssembly module and gives the object with `f64` and `f32`. |
+| [`call`](#call) | Calls a function by its module name with a flat list of numbers. |
+| [`rectangle`](#rectangle) | Makes a solid rectangle. |
+| [`circle`](#circle) | Makes a solid round bar. |
+| [`hollowCircle`](#hollowcircle) | Makes a round pipe. |
+| [`hollowRectangle`](#hollowrectangle) | Makes a rectangular tube with sharp corners. |
+| [`ellipse`](#ellipse) | Makes a solid oval. |
+| [`hollowEllipse`](#hollowellipse) | Makes an oval tube. |
+| [`triangle`](#triangle) | Makes a triangle. |
+| [`trapezoid`](#trapezoid) | Makes a trapezoid with two parallel edges. |
+| [`regularPolygon`](#regularpolygon) | Makes a shape with equal sides and equal angles, such as a hexagon. |
+| [`circularSector`](#circularsector) | Makes a pie slice of a disc. |
+| [`circularSegment`](#circularsegment) | Makes the cap of a disc that a straight cut leaves. |
+| [`semicircle`](#semicircle) | Makes a half disc. |
+| [`iShape`](#ishape) | Makes an I beam whose top and bottom flanges can differ. |
+| [`iShapeSymmetric`](#ishapesymmetric) | Makes an I beam with two equal flanges. |
+| [`channel`](#channel) | Makes a C-shaped channel with two flanges on one side of the web. |
+| [`tee`](#tee) | Makes a T shape: one flange on top of a stem. |
+| [`angle`](#angle) | Makes an L-shaped angle with two legs that can differ. |
+| [`angleEqual`](#angleequal) | Makes an L-shaped angle with two equal legs. |
+| [`zShape`](#zshape) | Makes a Z shape: two flanges that point to opposite sides of the web. |
+| [`polygon`](#polygon) | Gives the section numbers of any flat shape that you describe by its corner points. |
+| [`composite`](#parts-composite) | Gives the section numbers of all parts together. |
+| [`torsionCircle`](#torsioncircle) | Tells you how well a solid round bar resists twisting. |
+| [`torsionHollowCircle`](#torsionhollowcircle) | Tells you how well a round pipe resists twisting. |
+| [`torsionEllipse`](#torsionellipse) | Tells you how well a solid oval bar resists twisting. |
+| [`torsionEquilateralTriangle`](#torsionequilateraltriangle) | Tells you how well a bar with an equal-sided triangle section resists twisting. |
+| [`torsionRectangle`](#torsionrectangle) | Tells you how well a solid rectangular bar resists twisting. |
+| [`torsionThinWallClosed`](#torsionthinwallclosed) | Tells you how well a thin closed tube of any shape resists twisting. |
+| [`torsionThinWallOpenApprox`](#torsionthinwallopenapprox) | Gives a close value for how well a thin open section resists twisting. |
+| [`polygonPlastic`](#polygonplastic) | Gives the plastic section moduli and the two lines that split the area into equal halves. |
+| [`shift`](#shift) | Moves second moments from the centroid to a parallel axis. |
+| [`rotate`](#rotate) | Turns the axes by an angle and gives the new second moments. |
+| [`principal`](#principal) | Finds the largest and smallest second moments and the angle of the largest. |
 
-The `load()` result also has `version`, `exports` and `functionNames`.
+Some items of the Rust library have no function here, for example the getters of a shape and the batch functions. The list is in the Technical notes at the end of the page.
+
+### `load`
+
+- **In plain words:** Loads the module that does the work. Call it once, then keep the result.
+
+- **Call:** `load(source?: BufferSource | WebAssembly.Module): Promise<Sections>`
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | source | BufferSource or WebAssembly.Module, optional | none | The bytes or the compiled module of `sections.wasm`. | With no value, the packaged `sections.wasm` is loaded |
+
+- **Result:** a promise of a `Sections` object with `version` (string, the library version), `exports` (the raw `WebAssembly.Exports`), `functionNames` (the names that `call` accepts), `f64` and `f32`.
+
+- **Errors:** It rejects with the usual `WebAssembly` or `fetch` error when the bytes are not a valid module or the file is missing. Give valid bytes or the right path.
+
+- **Example:**
+
+  ```js
+  console.log(m.version);
+  console.log(m.functionNames.includes("rectangle"));
+  ```
+
+  ```text
+  0.1.2
+  true
+  ```
+
+- **Method:** It makes one instance of the module and wraps its numbered calls.
+
+### `call`
+
+- **In plain words:** Calls any function by its module name. Use it when you want raw numbers without a `Section` object.
+
+- **Call:** `call(name: string, args: ArrayLike<number>): Float64Array`
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | name | string | none | A name from `m.functionNames`, for example `"torsion_rectangle"`. | Must be a known name |
+  | args | ArrayLike<number> | as the function | The arguments as one flat list, in the order of the function. A list of points is flat: `x1, y1, x2, y2, ...`. | At most 16777216 values |
+
+- **Result:** a `Float64Array` with the result values. A shape gives its 24 section fields in the order of the field list above.
+
+- **Errors:** It throws a `SectionsError` with code `bad_call` for an unknown name, a wrong number of arguments, an odd pair list or a list that is too long. It also throws the code of the function that fails, for example `invalid_input`. Correct the call.
+
+- **Example:**
+
+  ```js
+  console.log(m.f64.call("torsion_rectangle", [100, 20])[0]);
+  ```
+
+  ```text
+  233053.40335039108
+  ```
+
+- **Method:** It writes the arguments into the module, runs the numbered call and reads the result.
+
+### `rectangle`
+
+- **In plain words:** Makes a solid rectangle. Use it for a plank, a bar or a slab.
+
+- **Call:** `m.f64.rectangle(width: number, height: number): Section`. `m.f32.rectangle` takes the same arguments, rounds each one to single precision (f32) and gives f32 values as JavaScript numbers.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | width | number | length | the size along x | a length. It must be a finite number greater than 0 |
+  | height | number | length | the size along y | a length. It must be a finite number greater than 0 |
+
+- **Result:** a frozen `Section` object of `number` fields: `area`, `cx`, `cy`, `ixx`, `iyy`, `ixy`, `polar`, `i1`, `i2`, `theta`, `rx`, `ry`, `r1`, `r2`, `c_left`, `c_right`, `c_bottom`, `c_top`, `zx_bottom`, `zx_top`, `zy_left`, `zy_right`, `zpx`, `zpy`. `area` is in length^2. `cx` and `cy` are lengths. `ixx`, `iyy`, `ixy`, `polar`, `i1` and `i2` are in length^4. `theta` is in radians. `rx`, `ry`, `r1`, `r2`, `c_left`, `c_right`, `c_bottom` and `c_top` are lengths. `zx_bottom`, `zx_top`, `zy_left`, `zy_right`, `zpx` and `zpy` are in length^3. `zpx` and `zpy` are `null` where the library has no closed form.
+
+- **Errors:** An input is not a finite number greater than 0 (`invalid_input`; the checks run in the order of the inputs: width, height). The call throws a `SectionsError`; read its `code`, `input` and `reason`. Correct the input that `input` names.
+
+- **Example:**
+
+  ```js
+  const s = m.f64.rectangle(100, 200);
+  console.log(s.area, s.ixx, s.zx_top);
+  ```
+
+  ```text
+  20000 66666666.666666664 666666.6666666666
+  ```
+
+- **Method:** It checks the inputs and stores them.
+
+### `circle`
+
+- **In plain words:** Makes a solid round bar. Use it for a rod or a shaft.
+
+- **Call:** `m.f64.circle(diameter: number): Section`. `m.f32.circle` takes the same arguments, rounds each one to single precision (f32) and gives f32 values as JavaScript numbers.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | diameter | number | length | the width of the circle | a length. It must be a finite number greater than 0 |
+
+- **Result:** a frozen `Section` object of `number` fields: `area`, `cx`, `cy`, `ixx`, `iyy`, `ixy`, `polar`, `i1`, `i2`, `theta`, `rx`, `ry`, `r1`, `r2`, `c_left`, `c_right`, `c_bottom`, `c_top`, `zx_bottom`, `zx_top`, `zy_left`, `zy_right`, `zpx`, `zpy`. `area` is in length^2. `cx` and `cy` are lengths. `ixx`, `iyy`, `ixy`, `polar`, `i1` and `i2` are in length^4. `theta` is in radians. `rx`, `ry`, `r1`, `r2`, `c_left`, `c_right`, `c_bottom` and `c_top` are lengths. `zx_bottom`, `zx_top`, `zy_left`, `zy_right`, `zpx` and `zpy` are in length^3. `zpx` and `zpy` are `null` where the library has no closed form.
+
+- **Errors:** An input is not a finite number greater than 0 (`invalid_input`; the checks run in the order of the inputs: diameter). The call throws a `SectionsError`; read its `code`, `input` and `reason`. Correct the input that `input` names.
+
+- **Example:**
+
+  ```js
+  const s = m.f64.circle(100);
+  console.log(s.area, s.ixx, s.zx_top);
+  ```
+
+  ```text
+  7853.981633974483 4908738.521234052 98174.77042468105
+  ```
+
+- **Method:** It checks the input and stores it.
+
+### `hollowCircle`
+
+- **In plain words:** Makes a round pipe. Use it when you know the outer diameter and the wall.
+
+- **Call:** `m.f64.hollowCircle(diameter: number, thickness: number): Section`. `m.f32.hollowCircle` takes the same arguments, rounds each one to single precision (f32) and gives f32 values as JavaScript numbers.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | diameter | number | length | the outer width | a length. It must be a finite number greater than 0 |
+  | thickness | number | length | the wall | a length. It must be a finite number greater than 0 |
+
+- **Result:** a frozen `Section` object of `number` fields: `area`, `cx`, `cy`, `ixx`, `iyy`, `ixy`, `polar`, `i1`, `i2`, `theta`, `rx`, `ry`, `r1`, `r2`, `c_left`, `c_right`, `c_bottom`, `c_top`, `zx_bottom`, `zx_top`, `zy_left`, `zy_right`, `zpx`, `zpy`. `area` is in length^2. `cx` and `cy` are lengths. `ixx`, `iyy`, `ixy`, `polar`, `i1` and `i2` are in length^4. `theta` is in radians. `rx`, `ry`, `r1`, `r2`, `c_left`, `c_right`, `c_bottom` and `c_top` are lengths. `zx_bottom`, `zx_top`, `zy_left`, `zy_right`, `zpx` and `zpy` are in length^3. `zpx` and `zpy` are `null` where the library has no closed form.
+
+- **Errors:** An input is not a finite number greater than 0 (`invalid_input`; the checks run in the order of the inputs: diameter, thickness). Also fails when `thickness` is not less than half of `diameter`. The call throws a `SectionsError`; read its `code`, `input` and `reason`. Correct the input that `input` names.
+
+- **Example:**
+
+  ```js
+  const s = m.f64.hollowCircle(100, 5);
+  console.log(s.area, s.ixx, s.zx_top);
+  ```
+
+  ```text
+  1492.2565104551518 1688115.1774523905 33762.303549047814
+  ```
+
+- **Method:** It checks the inputs and stores them.
+
+### `hollowRectangle`
+
+- **In plain words:** Makes a rectangular tube with sharp corners. Use it for a box beam.
+
+- **Call:** `m.f64.hollowRectangle(width: number, height: number, thickness: number): Section`. `m.f32.hollowRectangle` takes the same arguments, rounds each one to single precision (f32) and gives f32 values as JavaScript numbers.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | width | number | length | the outer size along x | a length. It must be a finite number greater than 0 |
+  | height | number | length | the outer size along y | a length. It must be a finite number greater than 0 |
+  | thickness | number | length | the wall | a length. It must be a finite number greater than 0 |
+
+- **Result:** a frozen `Section` object of `number` fields: `area`, `cx`, `cy`, `ixx`, `iyy`, `ixy`, `polar`, `i1`, `i2`, `theta`, `rx`, `ry`, `r1`, `r2`, `c_left`, `c_right`, `c_bottom`, `c_top`, `zx_bottom`, `zx_top`, `zy_left`, `zy_right`, `zpx`, `zpy`. `area` is in length^2. `cx` and `cy` are lengths. `ixx`, `iyy`, `ixy`, `polar`, `i1` and `i2` are in length^4. `theta` is in radians. `rx`, `ry`, `r1`, `r2`, `c_left`, `c_right`, `c_bottom` and `c_top` are lengths. `zx_bottom`, `zx_top`, `zy_left`, `zy_right`, `zpx` and `zpy` are in length^3. `zpx` and `zpy` are `null` where the library has no closed form.
+
+- **Errors:** An input is not a finite number greater than 0 (`invalid_input`; the checks run in the order of the inputs: width, height, thickness). Also fails when the wall is not less than half of the width or half of the height. The call throws a `SectionsError`; read its `code`, `input` and `reason`. Correct the input that `input` names.
+
+- **Example:**
+
+  ```js
+  const s = m.f64.hollowRectangle(100, 200, 10);
+  console.log(s.area, s.ixx, s.zx_top);
+  ```
+
+  ```text
+  5600 27786666.666666668 277866.6666666667
+  ```
+
+- **Method:** It checks the inputs and stores them.
+
+### `ellipse`
+
+- **In plain words:** Makes a solid oval. Use it for an oval bar.
+
+- **Call:** `m.f64.ellipse(width: number, height: number): Section`. `m.f32.ellipse` takes the same arguments, rounds each one to single precision (f32) and gives f32 values as JavaScript numbers.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | width | number | length | the full size along x | a length. It must be a finite number greater than 0 |
+  | height | number | length | the full size along y | a length. It must be a finite number greater than 0 |
+
+- **Result:** a frozen `Section` object of `number` fields: `area`, `cx`, `cy`, `ixx`, `iyy`, `ixy`, `polar`, `i1`, `i2`, `theta`, `rx`, `ry`, `r1`, `r2`, `c_left`, `c_right`, `c_bottom`, `c_top`, `zx_bottom`, `zx_top`, `zy_left`, `zy_right`, `zpx`, `zpy`. `area` is in length^2. `cx` and `cy` are lengths. `ixx`, `iyy`, `ixy`, `polar`, `i1` and `i2` are in length^4. `theta` is in radians. `rx`, `ry`, `r1`, `r2`, `c_left`, `c_right`, `c_bottom` and `c_top` are lengths. `zx_bottom`, `zx_top`, `zy_left`, `zy_right`, `zpx` and `zpy` are in length^3. `zpx` and `zpy` are `null` where the library has no closed form.
+
+- **Errors:** An input is not a finite number greater than 0 (`invalid_input`; the checks run in the order of the inputs: width, height). The call throws a `SectionsError`; read its `code`, `input` and `reason`. Correct the input that `input` names.
+
+- **Example:**
+
+  ```js
+  const s = m.f64.ellipse(100, 60);
+  console.log(s.area, s.ixx, s.zx_top);
+  ```
+
+  ```text
+  4712.38898038469 1060287.5205865554 35342.917352885175
+  ```
+
+- **Method:** It checks the inputs and stores them.
+
+### `hollowEllipse`
+
+- **In plain words:** Makes an oval tube. Use it when you know the outer and the inner oval sizes.
+
+- **Call:** `m.f64.hollowEllipse(width: number, height: number, innerWidth: number, innerHeight: number): Section`. `m.f32.hollowEllipse` takes the same arguments, rounds each one to single precision (f32) and gives f32 values as JavaScript numbers.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | width | number | length | the outer size along x | a length. It must be a finite number greater than 0 |
+  | height | number | length | the outer size along y | a length. It must be a finite number greater than 0 |
+  | innerWidth | number | length | the inner size along x | less than `width`; a length. It must be a finite number greater than 0 |
+  | innerHeight | number | length | the inner size along y | less than `height`; a length. It must be a finite number greater than 0 |
+
+- **Result:** a frozen `Section` object of `number` fields: `area`, `cx`, `cy`, `ixx`, `iyy`, `ixy`, `polar`, `i1`, `i2`, `theta`, `rx`, `ry`, `r1`, `r2`, `c_left`, `c_right`, `c_bottom`, `c_top`, `zx_bottom`, `zx_top`, `zy_left`, `zy_right`, `zpx`, `zpy`. `area` is in length^2. `cx` and `cy` are lengths. `ixx`, `iyy`, `ixy`, `polar`, `i1` and `i2` are in length^4. `theta` is in radians. `rx`, `ry`, `r1`, `r2`, `c_left`, `c_right`, `c_bottom` and `c_top` are lengths. `zx_bottom`, `zx_top`, `zy_left`, `zy_right`, `zpx` and `zpy` are in length^3. `zpx` and `zpy` are `null` where the library has no closed form.
+
+- **Errors:** An input is not a finite number greater than 0 (`invalid_input`; the checks run in the order of the inputs: width, height, inner_width, inner_height). Also fails when an inner size is not less than its outer size. The call throws a `SectionsError`; read its `code`, `input` and `reason`. Correct the input that `input` names.
+
+- **Example:**
+
+  ```js
+  const s = m.f64.hollowEllipse(100, 60, 80, 40);
+  console.log(s.area, s.ixx, s.zx_top);
+  ```
+
+  ```text
+  2199.114857512855 808960.1082993717 26965.336943312388
+  ```
+
+- **Method:** It checks the inputs and stores them.
+
+### `triangle`
+
+- **In plain words:** Makes a triangle. Use it for a gusset or a wedge.
+
+- **Call:** `m.f64.triangle(base: number, height: number, apexOffset: number): Section`. `m.f32.triangle` takes the same arguments, rounds each one to single precision (f32) and gives f32 values as JavaScript numbers.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | base | number | length | the bottom edge | a length. It must be a finite number greater than 0 |
+  | height | number | length | the height | a length. It must be a finite number greater than 0 |
+  | apexOffset | number | none | the sideways position of the top point | any finite number |
+
+- **Result:** a frozen `Section` object of `number` fields: `area`, `cx`, `cy`, `ixx`, `iyy`, `ixy`, `polar`, `i1`, `i2`, `theta`, `rx`, `ry`, `r1`, `r2`, `c_left`, `c_right`, `c_bottom`, `c_top`, `zx_bottom`, `zx_top`, `zy_left`, `zy_right`, `zpx`, `zpy`. `area` is in length^2. `cx` and `cy` are lengths. `ixx`, `iyy`, `ixy`, `polar`, `i1` and `i2` are in length^4. `theta` is in radians. `rx`, `ry`, `r1`, `r2`, `c_left`, `c_right`, `c_bottom` and `c_top` are lengths. `zx_bottom`, `zx_top`, `zy_left`, `zy_right`, `zpx` and `zpy` are in length^3. `zpx` and `zpy` are `null` where the library has no closed form.
+
+- **Errors:** An input is not a finite number greater than 0 (`invalid_input`; the checks run in the order of the inputs: base, height). Also fails when `apex_offset` is NaN or infinite. The call throws a `SectionsError`; read its `code`, `input` and `reason`. Correct the input that `input` names.
+
+- **Example:**
+
+  ```js
+  const s = m.f64.triangle(60, 80, 10);
+  console.log(s.area, s.ixx, s.zx_top);
+  ```
+
+  ```text
+  2400 853333.3333333334 16000.000000000002
+  ```
+
+- **Method:** It checks the inputs and stores them.
+
+### `trapezoid`
+
+- **In plain words:** Makes a trapezoid with two parallel edges. Use it for a sloped bank or a tapered bar.
+
+- **Call:** `m.f64.trapezoid(bottomWidth: number, topWidth: number, height: number): Section`. `m.f32.trapezoid` takes the same arguments, rounds each one to single precision (f32) and gives f32 values as JavaScript numbers.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | bottomWidth | number | length | the bottom edge | a length. It must be a finite number greater than 0 |
+  | topWidth | number | length | the top edge | a length. It must be a finite number greater than 0 |
+  | height | number | length | the height | a length. It must be a finite number greater than 0 |
+
+- **Result:** a frozen `Section` object of `number` fields: `area`, `cx`, `cy`, `ixx`, `iyy`, `ixy`, `polar`, `i1`, `i2`, `theta`, `rx`, `ry`, `r1`, `r2`, `c_left`, `c_right`, `c_bottom`, `c_top`, `zx_bottom`, `zx_top`, `zy_left`, `zy_right`, `zpx`, `zpy`. `area` is in length^2. `cx` and `cy` are lengths. `ixx`, `iyy`, `ixy`, `polar`, `i1` and `i2` are in length^4. `theta` is in radians. `rx`, `ry`, `r1`, `r2`, `c_left`, `c_right`, `c_bottom` and `c_top` are lengths. `zx_bottom`, `zx_top`, `zy_left`, `zy_right`, `zpx` and `zpy` are in length^3. `zpx` and `zpy` are `null` where the library has no closed form.
+
+- **Errors:** An input is not a finite number greater than 0 (`invalid_input`; the checks run in the order of the inputs: bottom_width, top_width, height). The call throws a `SectionsError`; read its `code`, `input` and `reason`. Correct the input that `input` names.
+
+- **Example:**
+
+  ```js
+  const s = m.f64.trapezoid(100, 60, 50);
+  console.log(s.area, s.ixx, s.zx_top);
+  ```
+
+  ```text
+  4000 815972.2222222222 30128.20512820513
+  ```
+
+- **Method:** It checks the inputs and stores them.
+
+### `regularPolygon`
+
+- **In plain words:** Makes a shape with equal sides and equal angles, such as a hexagon. Use it for a hex bar or a nut.
+
+- **Call:** `m.f64.regularPolygon(sides: number, circumradius: number): Section`. `m.f32.regularPolygon` takes the same arguments, rounds each one to single precision (f32) and gives f32 values as JavaScript numbers.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | sides | number | none | the number of sides, a whole number of 3 or more | none stated |
+  | circumradius | number | length | the distance from the middle to a corner | a length. It must be a finite number greater than 0 |
+
+- **Result:** a frozen `Section` object of `number` fields: `area`, `cx`, `cy`, `ixx`, `iyy`, `ixy`, `polar`, `i1`, `i2`, `theta`, `rx`, `ry`, `r1`, `r2`, `c_left`, `c_right`, `c_bottom`, `c_top`, `zx_bottom`, `zx_top`, `zy_left`, `zy_right`, `zpx`, `zpy`. `area` is in length^2. `cx` and `cy` are lengths. `ixx`, `iyy`, `ixy`, `polar`, `i1` and `i2` are in length^4. `theta` is in radians. `rx`, `ry`, `r1`, `r2`, `c_left`, `c_right`, `c_bottom` and `c_top` are lengths. `zx_bottom`, `zx_top`, `zy_left`, `zy_right`, `zpx` and `zpy` are in length^3. `zpx` and `zpy` are `null` where the library has no closed form.
+
+- **Errors:** An input is not a finite number greater than 0 (`invalid_input`; the checks run in the order of the inputs: sides, circumradius). Also fails when `sides` is less than 3. The call throws a `SectionsError`; read its `code`, `input` and `reason`. Correct the input that `input` names.
+
+- **Example:**
+
+  ```js
+  const s = m.f64.regularPolygon(6, 50);
+  console.log(s.area, s.ixx, s.zx_top);
+  ```
+
+  ```text
+  6495.190528383289 3382911.7335329633 78124.99999999999
+  ```
+
+- **Method:** It checks the inputs and stores them. For a large side count it uses closed forms.
+
+### `circularSector`
+
+- **In plain words:** Makes a pie slice of a disc. Use it for a wedge of a round part.
+
+- **Call:** `m.f64.circularSector(radius: number, halfAngle: number): Section`. `m.f32.circularSector` takes the same arguments, rounds each one to single precision (f32) and gives f32 values as JavaScript numbers.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | radius | number | length | the radius | a length. It must be a finite number greater than 0 |
+  | halfAngle | number | radians | half of the opening angle, in radians | greater than 0 and not more than pi |
+
+- **Result:** a frozen `Section` object of `number` fields: `area`, `cx`, `cy`, `ixx`, `iyy`, `ixy`, `polar`, `i1`, `i2`, `theta`, `rx`, `ry`, `r1`, `r2`, `c_left`, `c_right`, `c_bottom`, `c_top`, `zx_bottom`, `zx_top`, `zy_left`, `zy_right`, `zpx`, `zpy`. `area` is in length^2. `cx` and `cy` are lengths. `ixx`, `iyy`, `ixy`, `polar`, `i1` and `i2` are in length^4. `theta` is in radians. `rx`, `ry`, `r1`, `r2`, `c_left`, `c_right`, `c_bottom` and `c_top` are lengths. `zx_bottom`, `zx_top`, `zy_left`, `zy_right`, `zpx` and `zpy` are in length^3. `zpx` and `zpy` are `null` where the library has no closed form.
+
+- **Errors:** An input is not a finite number greater than 0 (`invalid_input`; the checks run in the order of the inputs: radius, half_angle). Also fails when `half_angle` is not greater than 0 or is greater than pi. The call throws a `SectionsError`; read its `code`, `input` and `reason`. Correct the input that `input` names.
+
+- **Example:**
+
+  ```js
+  const s = m.f64.circularSector(50, 0.5);
+  console.log(s.area, s.ixx, s.zx_top);
+  ```
+
+  ```text
+  1250 161711.1676260014 8964.87976683708
+  ```
+
+- **Method:** It checks the inputs and stores them.
+
+### `circularSegment`
+
+- **In plain words:** Makes the cap of a disc that a straight cut leaves. Use it for the filled part of a part-full pipe.
+
+- **Call:** `m.f64.circularSegment(radius: number, halfAngle: number): Section`. `m.f32.circularSegment` takes the same arguments, rounds each one to single precision (f32) and gives f32 values as JavaScript numbers.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | radius | number | length | the radius | a length. It must be a finite number greater than 0 |
+  | halfAngle | number | radians | half of the angle that the cut spans, in radians | greater than 0 and not more than pi |
+
+- **Result:** a frozen `Section` object of `number` fields: `area`, `cx`, `cy`, `ixx`, `iyy`, `ixy`, `polar`, `i1`, `i2`, `theta`, `rx`, `ry`, `r1`, `r2`, `c_left`, `c_right`, `c_bottom`, `c_top`, `zx_bottom`, `zx_top`, `zy_left`, `zy_right`, `zpx`, `zpy`. `area` is in length^2. `cx` and `cy` are lengths. `ixx`, `iyy`, `ixy`, `polar`, `i1` and `i2` are in length^4. `theta` is in radians. `rx`, `ry`, `r1`, `r2`, `c_left`, `c_right`, `c_bottom` and `c_top` are lengths. `zx_bottom`, `zx_top`, `zy_left`, `zy_right`, `zpx` and `zpy` are in length^3. `zpx` and `zpy` are `null` where the library has no closed form.
+
+- **Errors:** An input is not a finite number greater than 0 (`invalid_input`; the checks run in the order of the inputs: radius, half_angle). Also fails when `half_angle` is not greater than 0 or is greater than pi. The call throws a `SectionsError`; read its `code`, `input` and `reason`. Correct the input that `input` names.
+
+- **Example:**
+
+  ```js
+  const s = m.f64.circularSegment(50, 0.5);
+  console.log(s.area, s.ixx, s.zx_top);
+  ```
+
+  ```text
+  198.1612689901294 510.46724415875633 139.50220043214313
+  ```
+
+- **Method:** It checks the inputs and stores them. The section step uses strip quadrature.
+
+### `semicircle`
+
+- **In plain words:** Makes a half disc. Use it for half of a round bar.
+
+- **Call:** `m.f64.semicircle(diameter: number): Section`. `m.f32.semicircle` takes the same arguments, rounds each one to single precision (f32) and gives f32 values as JavaScript numbers.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | diameter | number | length | the width of the full circle | a length. It must be a finite number greater than 0 |
+
+- **Result:** a frozen `Section` object of `number` fields: `area`, `cx`, `cy`, `ixx`, `iyy`, `ixy`, `polar`, `i1`, `i2`, `theta`, `rx`, `ry`, `r1`, `r2`, `c_left`, `c_right`, `c_bottom`, `c_top`, `zx_bottom`, `zx_top`, `zy_left`, `zy_right`, `zpx`, `zpy`. `area` is in length^2. `cx` and `cy` are lengths. `ixx`, `iyy`, `ixy`, `polar`, `i1` and `i2` are in length^4. `theta` is in radians. `rx`, `ry`, `r1`, `r2`, `c_left`, `c_right`, `c_bottom` and `c_top` are lengths. `zx_bottom`, `zx_top`, `zy_left`, `zy_right`, `zpx` and `zpy` are in length^3. `zpx` and `zpy` are `null` where the library has no closed form.
+
+- **Errors:** An input is not a finite number greater than 0 (`invalid_input`; the checks run in the order of the inputs: diameter). The call throws a `SectionsError`; read its `code`, `input` and `reason`. Correct the input that `input` names.
+
+- **Example:**
+
+  ```js
+  const s = m.f64.semicircle(100);
+  console.log(s.area, s.ixx, s.zx_top);
+  ```
+
+  ```text
+  3926.9908169872415 685981.0040404109 23835.883035734692
+  ```
+
+- **Method:** It checks the input and stores it.
+
+### `iShape`
+
+- **In plain words:** Makes an I beam whose top and bottom flanges can differ. Use it for a built-up girder.
+
+- **Call:** `m.f64.iShape(depth: number, topWidth: number, topThickness: number, bottomWidth: number, bottomThickness: number, webThickness: number): Section`. `m.f32.iShape` takes the same arguments, rounds each one to single precision (f32) and gives f32 values as JavaScript numbers.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | depth | number | length | the total height | a length. It must be a finite number greater than 0 |
+  | topWidth | number | length | the top flange width | a length. It must be a finite number greater than 0 |
+  | topThickness | number | length | the top flange thickness | a length. It must be a finite number greater than 0 |
+  | bottomWidth | number | length | the bottom flange width | a length. It must be a finite number greater than 0 |
+  | bottomThickness | number | length | the bottom flange thickness | a length. It must be a finite number greater than 0 |
+  | webThickness | number | length | the web thickness | a length. It must be a finite number greater than 0 |
+
+- **Result:** a frozen `Section` object of `number` fields: `area`, `cx`, `cy`, `ixx`, `iyy`, `ixy`, `polar`, `i1`, `i2`, `theta`, `rx`, `ry`, `r1`, `r2`, `c_left`, `c_right`, `c_bottom`, `c_top`, `zx_bottom`, `zx_top`, `zy_left`, `zy_right`, `zpx`, `zpy`. `area` is in length^2. `cx` and `cy` are lengths. `ixx`, `iyy`, `ixy`, `polar`, `i1` and `i2` are in length^4. `theta` is in radians. `rx`, `ry`, `r1`, `r2`, `c_left`, `c_right`, `c_bottom` and `c_top` are lengths. `zx_bottom`, `zx_top`, `zy_left`, `zy_right`, `zpx` and `zpy` are in length^3. `zpx` and `zpy` are `null` where the library has no closed form.
+
+- **Errors:** An input is not a finite number greater than 0 (`invalid_input`; the checks run in the order of the inputs: depth, top_width, top_thickness, bottom_width, bottom_thickness, web_thickness). Also fails when the flanges together are not less than `depth`, or when `web_thickness` is not less than a flange width. The call throws a `SectionsError`; read its `code`, `input` and `reason`. Correct the input that `input` names.
+
+- **Example:**
+
+  ```js
+  const s = m.f64.iShape(300, 150, 15, 100, 10, 8);
+  console.log(s.area, s.ixx, s.zx_top);
+  ```
+
+  ```text
+  5450 75332363.3409786 634194.0609512775
+  ```
+
+- **Method:** It checks the inputs and stores them.
+
+### `iShapeSymmetric`
+
+- **In plain words:** Makes an I beam with two equal flanges. Use it for a rolled I beam with sharp corners.
+
+- **Call:** `m.f64.iShapeSymmetric(depth: number, flangeWidth: number, flangeThickness: number, webThickness: number): Section`. `m.f32.iShapeSymmetric` takes the same arguments, rounds each one to single precision (f32) and gives f32 values as JavaScript numbers.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | depth | number | length | the total height, with both flanges | a length. It must be a finite number greater than 0 |
+  | flangeWidth | number | length | the width of the flange, with the web | a length. It must be a finite number greater than 0 |
+  | flangeThickness | number | length | the thickness of a flange | less than half of `depth`; a length. It must be a finite number greater than 0 |
+  | webThickness | number | length | the thickness of the web | less than `flange_width`; a length. It must be a finite number greater than 0 |
+
+- **Result:** a frozen `Section` object of `number` fields: `area`, `cx`, `cy`, `ixx`, `iyy`, `ixy`, `polar`, `i1`, `i2`, `theta`, `rx`, `ry`, `r1`, `r2`, `c_left`, `c_right`, `c_bottom`, `c_top`, `zx_bottom`, `zx_top`, `zy_left`, `zy_right`, `zpx`, `zpy`. `area` is in length^2. `cx` and `cy` are lengths. `ixx`, `iyy`, `ixy`, `polar`, `i1` and `i2` are in length^4. `theta` is in radians. `rx`, `ry`, `r1`, `r2`, `c_left`, `c_right`, `c_bottom` and `c_top` are lengths. `zx_bottom`, `zx_top`, `zy_left`, `zy_right`, `zpx` and `zpy` are in length^3. `zpx` and `zpy` are `null` where the library has no closed form.
+
+- **Errors:** An input is not a finite number greater than 0 (`invalid_input`; the checks run in the order of the inputs: depth, flange_width, flange_thickness, web_thickness). Also fails when `flange_thickness` is not less than half of `depth`, or when `web_thickness` is not less than `flange_width`. The call throws a `SectionsError`; read its `code`, `input` and `reason`. Correct the input that `input` names.
+
+- **Example:**
+
+  ```js
+  const s = m.f64.iShapeSymmetric(300, 150, 15, 8);
+  console.log(s.area, s.ixx, s.zx_top);
+  ```
+
+  ```text
+  6660 104584500 697230
+  ```
+
+- **Method:** It checks the inputs and stores them.
+
+### `channel`
+
+- **In plain words:** Makes a C-shaped channel with two flanges on one side of the web. Use it for a purlin or a rail.
+
+- **Call:** `m.f64.channel(depth: number, flangeWidth: number, flangeThickness: number, webThickness: number): Section`. `m.f32.channel` takes the same arguments, rounds each one to single precision (f32) and gives f32 values as JavaScript numbers.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | depth | number | length | the total height, with both flanges | a length. It must be a finite number greater than 0 |
+  | flangeWidth | number | length | the width of the flange, with the web | a length. It must be a finite number greater than 0 |
+  | flangeThickness | number | length | the thickness of a flange | less than half of `depth`; a length. It must be a finite number greater than 0 |
+  | webThickness | number | length | the thickness of the web | less than `flange_width`; a length. It must be a finite number greater than 0 |
+
+- **Result:** a frozen `Section` object of `number` fields: `area`, `cx`, `cy`, `ixx`, `iyy`, `ixy`, `polar`, `i1`, `i2`, `theta`, `rx`, `ry`, `r1`, `r2`, `c_left`, `c_right`, `c_bottom`, `c_top`, `zx_bottom`, `zx_top`, `zy_left`, `zy_right`, `zpx`, `zpy`. `area` is in length^2. `cx` and `cy` are lengths. `ixx`, `iyy`, `ixy`, `polar`, `i1` and `i2` are in length^4. `theta` is in radians. `rx`, `ry`, `r1`, `r2`, `c_left`, `c_right`, `c_bottom` and `c_top` are lengths. `zx_bottom`, `zx_top`, `zy_left`, `zy_right`, `zpx` and `zpy` are in length^3. `zpx` and `zpy` are `null` where the library has no closed form.
+
+- **Errors:** An input is not a finite number greater than 0 (`invalid_input`; the checks run in the order of the inputs: depth, flange_width, flange_thickness, web_thickness). Also fails when `flange_thickness` is not less than half of `depth`, or when `web_thickness` is not less than `flange_width`. The call throws a `SectionsError`; read its `code`, `input` and `reason`. Correct the input that `input` names.
+
+- **Example:**
+
+  ```js
+  const s = m.f64.channel(200, 80, 12, 7);
+  console.log(s.area, s.ixx, s.zx_top);
+  ```
+
+  ```text
+  3152 20168362.666666668 201683.62666666668
+  ```
+
+- **Method:** It checks the inputs and stores them.
+
+### `tee`
+
+- **In plain words:** Makes a T shape: one flange on top of a stem. Use it for a cut beam or a rib.
+
+- **Call:** `m.f64.tee(depth: number, flangeWidth: number, flangeThickness: number, webThickness: number): Section`. `m.f32.tee` takes the same arguments, rounds each one to single precision (f32) and gives f32 values as JavaScript numbers.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | depth | number | length | the total height, with both flanges | a length. It must be a finite number greater than 0 |
+  | flangeWidth | number | length | the width of the flange, with the web | a length. It must be a finite number greater than 0 |
+  | flangeThickness | number | length | the thickness of a flange | less than `depth`; a length. It must be a finite number greater than 0 |
+  | webThickness | number | length | the thickness of the web | less than `flange_width`; a length. It must be a finite number greater than 0 |
+
+- **Result:** a frozen `Section` object of `number` fields: `area`, `cx`, `cy`, `ixx`, `iyy`, `ixy`, `polar`, `i1`, `i2`, `theta`, `rx`, `ry`, `r1`, `r2`, `c_left`, `c_right`, `c_bottom`, `c_top`, `zx_bottom`, `zx_top`, `zy_left`, `zy_right`, `zpx`, `zpy`. `area` is in length^2. `cx` and `cy` are lengths. `ixx`, `iyy`, `ixy`, `polar`, `i1` and `i2` are in length^4. `theta` is in radians. `rx`, `ry`, `r1`, `r2`, `c_left`, `c_right`, `c_bottom` and `c_top` are lengths. `zx_bottom`, `zx_top`, `zy_left`, `zy_right`, `zpx` and `zpy` are in length^3. `zpx` and `zpy` are `null` where the library has no closed form.
+
+- **Errors:** An input is not a finite number greater than 0 (`invalid_input`; the checks run in the order of the inputs: depth, flange_width, flange_thickness, web_thickness). Also fails when `flange_thickness` is not less than `depth`, or when `web_thickness` is not less than `flange_width`. The call throws a `SectionsError`; read its `code`, `input` and `reason`. Correct the input that `input` names.
+
+- **Example:**
+
+  ```js
+  const s = m.f64.tee(200, 80, 12, 7);
+  console.log(s.area, s.ixx, s.zx_top);
+  ```
+
+  ```text
+  2276 9438369.527826596 147888.75533770263
+  ```
+
+- **Method:** It checks the inputs and stores them. The depth includes the flange.
+
+### `angle`
+
+- **In plain words:** Makes an L-shaped angle with two legs that can differ. Use it for an angle iron.
+
+- **Call:** `m.f64.angle(legX: number, legY: number, thickness: number): Section`. `m.f32.angle` takes the same arguments, rounds each one to single precision (f32) and gives f32 values as JavaScript numbers.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | legX | number | length | the length of the leg along x, with the corner | a length. It must be a finite number greater than 0 |
+  | legY | number | length | the length of the leg along y, with the corner | a length. It must be a finite number greater than 0 |
+  | thickness | number | length | the thickness of both legs | less than both legs; a length. It must be a finite number greater than 0 |
+
+- **Result:** a frozen `Section` object of `number` fields: `area`, `cx`, `cy`, `ixx`, `iyy`, `ixy`, `polar`, `i1`, `i2`, `theta`, `rx`, `ry`, `r1`, `r2`, `c_left`, `c_right`, `c_bottom`, `c_top`, `zx_bottom`, `zx_top`, `zy_left`, `zy_right`, `zpx`, `zpy`. `area` is in length^2. `cx` and `cy` are lengths. `ixx`, `iyy`, `ixy`, `polar`, `i1` and `i2` are in length^4. `theta` is in radians. `rx`, `ry`, `r1`, `r2`, `c_left`, `c_right`, `c_bottom` and `c_top` are lengths. `zx_bottom`, `zx_top`, `zy_left`, `zy_right`, `zpx` and `zpy` are in length^3. `zpx` and `zpy` are `null` where the library has no closed form.
+
+- **Errors:** An input is not a finite number greater than 0 (`invalid_input`; the checks run in the order of the inputs: leg_x, leg_y, thickness). Also fails when `thickness` is not less than `leg_x` or `leg_y`. The call throws a `SectionsError`; read its `code`, `input` and `reason`. Correct the input that `input` names.
+
+- **Example:**
+
+  ```js
+  const s = m.f64.angle(100, 75, 8);
+  console.log(s.area, s.ixx, s.zx_top);
+  ```
+
+  ```text
+  1336 656122.6387225548 11725.879465639324
+  ```
+
+- **Method:** It checks the inputs and stores them.
+
+### `angleEqual`
+
+- **In plain words:** Makes an L-shaped angle with two equal legs.
+
+- **Call:** `m.f64.angleEqual(leg: number, thickness: number): Section`. `m.f32.angleEqual` takes the same arguments, rounds each one to single precision (f32) and gives f32 values as JavaScript numbers.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | leg | number | length | the length of each leg, with the corner | a length. It must be a finite number greater than 0 |
+  | thickness | number | length | the thickness | less than `leg`; a length. It must be a finite number greater than 0 |
+
+- **Result:** a frozen `Section` object of `number` fields: `area`, `cx`, `cy`, `ixx`, `iyy`, `ixy`, `polar`, `i1`, `i2`, `theta`, `rx`, `ry`, `r1`, `r2`, `c_left`, `c_right`, `c_bottom`, `c_top`, `zx_bottom`, `zx_top`, `zy_left`, `zy_right`, `zpx`, `zpy`. `area` is in length^2. `cx` and `cy` are lengths. `ixx`, `iyy`, `ixy`, `polar`, `i1` and `i2` are in length^4. `theta` is in radians. `rx`, `ry`, `r1`, `r2`, `c_left`, `c_right`, `c_bottom` and `c_top` are lengths. `zx_bottom`, `zx_top`, `zy_left`, `zy_right`, `zpx` and `zpy` are in length^3. `zpx` and `zpy` are `null` where the library has no closed form.
+
+- **Errors:** An input is not a finite number greater than 0 (`invalid_input`; the checks run in the order of the inputs: leg, thickness). Also fails when `thickness` is not less than `leg`. The call throws a `SectionsError`; read its `code`, `input` and `reason`. Correct the input that `input` names.
+
+- **Example:**
+
+  ```js
+  const s = m.f64.angleEqual(80, 8);
+  console.log(s.area, s.ixx, s.zx_top);
+  ```
+
+  ```text
+  1216 737297.9649122807 12923.119311193112
+  ```
+
+- **Method:** It checks the inputs and stores them.
+
+### `zShape`
+
+- **In plain words:** Makes a Z shape: two flanges that point to opposite sides of the web. Use it for a Z purlin.
+
+- **Call:** `m.f64.zShape(depth: number, flangeWidth: number, flangeThickness: number, webThickness: number): Section`. `m.f32.zShape` takes the same arguments, rounds each one to single precision (f32) and gives f32 values as JavaScript numbers.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | depth | number | length | the total height, with both flanges | a length. It must be a finite number greater than 0 |
+  | flangeWidth | number | length | the width of the flange, with the web | a length. It must be a finite number greater than 0 |
+  | flangeThickness | number | length | the thickness of a flange | less than half of `depth`; a length. It must be a finite number greater than 0 |
+  | webThickness | number | length | the thickness of the web | less than `flange_width`; a length. It must be a finite number greater than 0 |
+
+- **Result:** a frozen `Section` object of `number` fields: `area`, `cx`, `cy`, `ixx`, `iyy`, `ixy`, `polar`, `i1`, `i2`, `theta`, `rx`, `ry`, `r1`, `r2`, `c_left`, `c_right`, `c_bottom`, `c_top`, `zx_bottom`, `zx_top`, `zy_left`, `zy_right`, `zpx`, `zpy`. `area` is in length^2. `cx` and `cy` are lengths. `ixx`, `iyy`, `ixy`, `polar`, `i1` and `i2` are in length^4. `theta` is in radians. `rx`, `ry`, `r1`, `r2`, `c_left`, `c_right`, `c_bottom` and `c_top` are lengths. `zx_bottom`, `zx_top`, `zy_left`, `zy_right`, `zpx` and `zpy` are in length^3. `zpx` and `zpy` are `null` where the library has no closed form.
+
+- **Errors:** An input is not a finite number greater than 0 (`invalid_input`; the checks run in the order of the inputs: depth, flange_width, flange_thickness, web_thickness). Also fails when `flange_thickness` is not less than half of `depth`, or when `web_thickness` is not less than `flange_width`. The call throws a `SectionsError`; read its `code`, `input` and `reason`. Correct the input that `input` names.
+
+- **Example:**
+
+  ```js
+  const s = m.f64.zShape(200, 80, 12, 7);
+  console.log(s.area, s.ixx, s.zx_top);
+  ```
+
+  ```text
+  3152 20168362.666666664 201683.62666666665
+  ```
+
+- **Method:** It checks the inputs and stores them.
+
+### `polygon`
+
+- **In plain words:** Gives the section numbers of any flat shape that you describe by its corner points. Use it when no standard shape fits.
+
+- **Call:** `m.f64.polygon(vertices: [number, number][]): Section`. `m.f32.polygon` takes the same arguments, rounds each one to single precision (f32) and gives f32 values as JavaScript numbers.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | vertices | [number, number][] | length | a list of at least 3 corner points `[x, y]`, in one length unit | List them in order along the edge. Either direction is allowed. The last point joins to the first point by itself. Each coordinate must be finite |
+
+- **Result:** a frozen `Section` object of `number` fields: `area`, `cx`, `cy`, `ixx`, `iyy`, `ixy`, `polar`, `i1`, `i2`, `theta`, `rx`, `ry`, `r1`, `r2`, `c_left`, `c_right`, `c_bottom`, `c_top`, `zx_bottom`, `zx_top`, `zy_left`, `zy_right`, `zpx`, `zpy`. `area` is in length^2. `cx` and `cy` are lengths. `ixx`, `iyy`, `ixy`, `polar`, `i1` and `i2` are in length^4. `theta` is in radians. `rx`, `ry`, `r1`, `r2`, `c_left`, `c_right`, `c_bottom` and `c_top` are lengths. `zx_bottom`, `zx_top`, `zy_left`, `zy_right`, `zpx` and `zpy` are in length^3. `zpx` and `zpy` are `null` where the library has no closed form.
+
+- **Errors:** There are fewer than 3 points (`too_few_vertices`), a coordinate is NaN or infinite (`invalid_input`), the area is 0 (`zero_area`), or a result is out of range (`out_of_range`). The library does not check that the edges cross. The call throws a `SectionsError`; read its `code`, `input` and `reason`. Correct the input that `input` names.
+
+- **Example:**
+
+  ```js
+  const s = m.f64.polygon([[0, 0], [4, 0], [4, 6], [0, 6]]);
+  console.log(s.area, s.ixx, s.zx_top);
+  ```
+
+  ```text
+  24 72 24
+  ```
+
+- **Method:** It applies Green's theorem to the edges.
+
+### Parts: `composite`
+
+- **In plain words:** Gives the section numbers of all parts together.
+
+- **Call:** `m.f64.composite(parts: Part[]): Section`. `m.f32.composite` takes the same arguments, rounds each one to single precision (f32) and gives f32 values as JavaScript numbers.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | parts | Part[] | none | The parts of the section, at least one. | Each part is an object with the fields below |
+
+    The fields of a `Part`:
+
+    | Field | Type | Unit | Meaning | Limits |
+    |---|---|---|---|---|
+    | `shape` | string | none | The name of a shape function, for example `"rectangle"` or `"i_shape"`. | One of the 19 shape names |
+    | `params` | number[] | length | The arguments of that shape function, in their order. | At most 6 values |
+    | `dx`, `dy` | number | length | How far the part moves along x and y. | Finite |
+    | `angle` | number | radians | The turn of the part, counterclockwise. | Finite |
+    | `weight` | number | none | 1 for solid, -1 for a hole, or a ratio for another material. | Finite and not 0 |
+
+- **Result:** a frozen `Section` object of `number` fields: `area`, `cx`, `cy`, `ixx`, `iyy`, `ixy`, `polar`, `i1`, `i2`, `theta`, `rx`, `ry`, `r1`, `r2`, `c_left`, `c_right`, `c_bottom`, `c_top`, `zx_bottom`, `zx_top`, `zy_left`, `zy_right`, `zpx`, `zpy`. `area` is in length^2. `cx` and `cy` are lengths. `ixx`, `iyy`, `ixy`, `polar`, `i1` and `i2` are in length^4. `theta` is in radians. `rx`, `ry`, `r1`, `r2`, `c_left`, `c_right`, `c_bottom` and `c_top` are lengths. `zx_bottom`, `zx_top`, `zy_left`, `zy_right`, `zpx` and `zpy` are in length^3. `zpx` and `zpy` are `null` where the library has no closed form.
+
+- **Errors:** There is no part, or the weighted area is not greater than 0 (`zero_area`); or a result is out of range, or the centroid is outside the box of the parts (`out_of_range`). The call throws a `SectionsError`; read its `code`, `input` and `reason`. Correct the input that `input` names.
+
+- **Example:**
+
+  ```js
+  const s = m.f64.composite([
+    { shape: "rectangle", params: [100, 10], dx: 0, dy: 0, angle: 0, weight: 1 },
+    { shape: "circle", params: [4], dx: 50, dy: 5, angle: 0, weight: -1 },
+  ]);
+  console.log(s.area, s.ixx, s.zx_top);
+  ```
+
+  ```text
+  987.4336293856409 8269.86178695672 1645.595424957243
+  ```
+
+- **Method:** It sums the weighted areas and moments, then uses the parallel-axis rule about the new centroid.
+
+### `torsionCircle`
+
+- **In plain words:** Tells you how well a solid round bar resists twisting.
+
+- **Call:** `m.f64.torsionCircle(diameter: number): number`. `m.f32.torsionCircle` takes the same arguments, rounds each one to single precision (f32) and gives f32 values as JavaScript numbers.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | diameter | number | length | the width of the bar | a length. It must be a finite number greater than 0 |
+
+- **Result:** a `number`: the torsion constant, in length^4.
+
+- **Errors:** `diameter` is not a finite number greater than 0 (`invalid_input`), or the result is out of range (`out_of_range`). The call throws a `SectionsError`; read its `code`, `input` and `reason`. Correct the input that `input` names.
+
+- **Example:**
+
+  ```js
+  console.log(m.f64.torsionCircle(100));
+  ```
+
+  ```text
+  9817477.042468105
+  ```
+
+- **Method:** It uses the exact formula for a circle.
+
+### `torsionHollowCircle`
+
+- **In plain words:** Tells you how well a round pipe resists twisting.
+
+- **Call:** `m.f64.torsionHollowCircle(diameter: number, thickness: number): number`. `m.f32.torsionHollowCircle` takes the same arguments, rounds each one to single precision (f32) and gives f32 values as JavaScript numbers.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | diameter | number | length | the outer width | a length. It must be a finite number greater than 0 |
+  | thickness | number | length | the wall | less than half of `diameter`; a length. It must be a finite number greater than 0 |
+
+- **Result:** a `number`: the torsion constant, in length^4.
+
+- **Errors:** An input is not a finite number greater than 0, or `thickness` is not less than half of `diameter` (`invalid_input`), or the result is out of range (`out_of_range`). The call throws a `SectionsError`; read its `code`, `input` and `reason`. Correct the input that `input` names.
+
+- **Example:**
+
+  ```js
+  console.log(m.f64.torsionHollowCircle(100, 5));
+  ```
+
+  ```text
+  3376230.354904781
+  ```
+
+- **Method:** It uses the exact formula for a ring.
+
+### `torsionEllipse`
+
+- **In plain words:** Tells you how well a solid oval bar resists twisting.
+
+- **Call:** `m.f64.torsionEllipse(width: number, height: number): number`. `m.f32.torsionEllipse` takes the same arguments, rounds each one to single precision (f32) and gives f32 values as JavaScript numbers.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | width | number | length | the full size along x | a length. It must be a finite number greater than 0 |
+  | height | number | length | the full size along y | a length. It must be a finite number greater than 0 |
+
+- **Result:** a `number`: the torsion constant, in length^4.
+
+- **Errors:** An input is not a finite number greater than 0 (`invalid_input`), or the result is out of range (`out_of_range`). The call throws a `SectionsError`; read its `code`, `input` and `reason`. Correct the input that `input` names.
+
+- **Example:**
+
+  ```js
+  console.log(m.f64.torsionEllipse(100, 60));
+  ```
+
+  ```text
+  3118492.707607515
+  ```
+
+- **Method:** It uses the exact formula for an ellipse.
+
+### `torsionEquilateralTriangle`
+
+- **In plain words:** Tells you how well a bar with an equal-sided triangle section resists twisting.
+
+- **Call:** `m.f64.torsionEquilateralTriangle(side: number): number`. `m.f32.torsionEquilateralTriangle` takes the same arguments, rounds each one to single precision (f32) and gives f32 values as JavaScript numbers.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | side | number | length | the length of one side | a length. It must be a finite number greater than 0 |
+
+- **Result:** a `number`: the torsion constant, in length^4.
+
+- **Errors:** `side` is not a finite number greater than 0 (`invalid_input`), or the result is out of range (`out_of_range`). The call throws a `SectionsError`; read its `code`, `input` and `reason`. Correct the input that `input` names.
+
+- **Example:**
+
+  ```js
+  console.log(m.f64.torsionEquilateralTriangle(60));
+  ```
+
+  ```text
+  280592.2308261581
+  ```
+
+- **Method:** It uses the exact formula for an equilateral triangle.
+
+### `torsionRectangle`
+
+- **In plain words:** Tells you how well a solid rectangular bar resists twisting.
+
+- **Call:** `m.f64.torsionRectangle(width: number, height: number): number`. `m.f32.torsionRectangle` takes the same arguments, rounds each one to single precision (f32) and gives f32 values as JavaScript numbers.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | width | number | length | one side | a length. It must be a finite number greater than 0 |
+  | height | number | length | the other side | a length. It must be a finite number greater than 0 |
+
+- **Result:** a `number`: the torsion constant, in length^4.
+
+- **Errors:** An input is not a finite number greater than 0 (`invalid_input`), or the result is out of range (`out_of_range`). The call throws a `SectionsError`; read its `code`, `input` and `reason`. Correct the input that `input` names.
+
+- **Example:**
+
+  ```js
+  console.log(m.f64.torsionRectangle(100, 20));
+  ```
+
+  ```text
+  233053.40335039108
+  ```
+
+- **Method:** It sums an exact series.
+
+### `torsionThinWallClosed`
+
+- **In plain words:** Tells you how well a thin closed tube of any shape resists twisting. Use it for a box or a hull that is not round.
+
+- **Call:** `m.f64.torsionThinWallClosed(enclosedArea: number, segments: [number, number][]): number`. `m.f32.torsionThinWallClosed` takes the same arguments, rounds each one to single precision (f32) and gives f32 values as JavaScript numbers.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | enclosedArea | number | length^2 | the area inside the wall midline, in unit^2 | finite and greater than 0 |
+  | segments | [number, number][] | length | a list of `[length, thickness]` pairs for the wall pieces, in your length unit | The list must not be empty. Each number is finite and greater than 0 |
+
+- **Result:** a `number`: the torsion constant, in length^4.
+
+- **Errors:** `enclosed_area` is not finite and greater than 0, or `segments` is empty or holds a bad number (`invalid_input`), or the result is not finite or is 0 (`out_of_range`). The library does not check that the wall is thin or closed. The call throws a `SectionsError`; read its `code`, `input` and `reason`. Correct the input that `input` names.
+
+- **Example:**
+
+  ```js
+  console.log(m.f64.torsionThinWallClosed(10000, [[400, 5]]));
+  ```
+
+  ```text
+  5000000
+  ```
+
+- **Method:** It uses the Bredt formula: 4 times the area squared, divided by the sum of length over thickness.
+
+### `torsionThinWallOpenApprox`
+
+- **In plain words:** Gives a close value for how well a thin open section resists twisting. Use it for an angle, a channel or an I shape made of thin strips.
+
+- **Call:** `m.f64.torsionThinWallOpenApprox(segments: [number, number][]): number`. `m.f32.torsionThinWallOpenApprox` takes the same arguments, rounds each one to single precision (f32) and gives f32 values as JavaScript numbers.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | segments | [number, number][] | length | a list of `[length, thickness]` pairs for the strips, in your length unit | The list must not be empty. Each number is finite and greater than 0 |
+
+- **Result:** a `number`: the torsion constant, in length^4.
+
+- **Errors:** `segments` is empty or holds a bad number (`invalid_input`), or the result is not finite or is 0 (`out_of_range`). The library does not check that the strips are thin. The call throws a `SectionsError`; read its `code`, `input` and `reason`. Correct the input that `input` names.
+
+- **Example:**
+
+  ```js
+  console.log(m.f64.torsionThinWallOpenApprox([[100, 5], [50, 5]]));
+  ```
+
+  ```text
+  6250
+  ```
+
+- **Method:** It sums length times thickness cubed over all strips, then divides by 3.
+
+### `polygonPlastic`
+
+- **In plain words:** Gives the plastic section moduli and the two lines that split the area into equal halves. Use it when you design for full yield of the section.
+
+- **Call:** `m.f64.polygonPlastic(vertices: [number, number][]): Plastic`. `m.f32.polygonPlastic` takes the same arguments, rounds each one to single precision (f32) and gives f32 values as JavaScript numbers.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | vertices | [number, number][] | length | a list of at least 3 corner points `[x, y]`, in one length unit | List them in order along the edge. Either direction is allowed. The last point joins to the first point by itself. Each coordinate must be finite |
+
+- **Result:** a `Plastic` object with the fields `zpx` and `zpy` (plastic section moduli, length^3) and `xPna` and `yPna` (the position of the plastic neutral axis, length).
+
+- **Errors:** There are fewer than 3 points (`too_few_vertices`), a coordinate is NaN or infinite (`invalid_input`), the area is 0 (`zero_area`), or a result is out of range (`out_of_range`). The call throws a `SectionsError`; read its `code`, `input` and `reason`. Correct the input that `input` names.
+
+- **Example:**
+
+  ```js
+  const p = m.f64.polygonPlastic([[0, 0], [4, 0], [4, 6], [0, 6]]);
+  console.log(p.zpx, p.zpy, p.xPna, p.yPna);
+  ```
+
+  ```text
+  36 24 2 3
+  ```
+
+- **Method:** It finds the equal-area lines, then takes the moment of each half about them.
+
+### `shift`
+
+- **In plain words:** Moves second moments from the centroid to a parallel axis. Use it when you need the moment about an axis that is not through the centroid.
+
+- **Call:** `m.f64.shift(moments: Moments, area: number, dx: number, dy: number): Moments`. `m.f32.shift` takes the same arguments, rounds each one to single precision (f32) and gives f32 values as JavaScript numbers.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | moments | Moments | length^4 | The second moments `ixx`, `iyy` and `ixy`, as an object. | Finite numbers (not checked) |
+  | area | number | length^2 | the area of the shape, in unit^2 | none stated |
+  | dx | number | length | the distance between the new axes and the centroid, in your length unit | none stated |
+  | dy | number | length | the distance between the new axes and the centroid, in your length unit | none stated |
+
+- **Result:** a `Moments` object with the fields `ixx`, `iyy` and `ixy`, in length^4.
+
+- **Errors:** It does not check its inputs. A NaN or infinite input gives a NaN or infinite field. The call throws a `SectionsError`; read its `code`, `input` and `reason`. Correct the input that `input` names.
+
+- **Example:**
+
+  ```js
+  const r = m.f64.shift({ ixx: 1000, iyy: 2000, ixy: 300 }, 100, 3, 4);
+  console.log(r.ixx, r.iyy, r.ixy);
+  ```
+
+  ```text
+  2600 2900 1500
+  ```
+
+- **Method:** It applies the parallel-axis rule: add area times the distance squared.
+
+### `rotate`
+
+- **In plain words:** Turns the axes by an angle and gives the new second moments. Use it when your load is not along the axes of the shape.
+
+- **Call:** `m.f64.rotate(moments: Moments, angle: number): Moments`. `m.f32.rotate` takes the same arguments, rounds each one to single precision (f32) and gives f32 values as JavaScript numbers.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | moments | Moments | length^4 | The second moments `ixx`, `iyy` and `ixy`, as an object. | Finite numbers (not checked) |
+  | angle | number | radians | the turn of the axes, in radians, counterclockwise | none stated |
+
+- **Result:** a `Moments` object with the fields `ixx`, `iyy` and `ixy`, in length^4.
+
+- **Errors:** It does not check its inputs. A NaN or infinite input gives a NaN or infinite field. The call throws a `SectionsError`; read its `code`, `input` and `reason`. Correct the input that `input` names.
+
+- **Example:**
+
+  ```js
+  const r = m.f64.rotate({ ixx: 1000, iyy: 2000, ixy: 300 }, 0.5);
+  console.log(r.ixx, r.iyy, r.ixy);
+  ```
+
+  ```text
+  977.4075516235612 2022.5924483764388 -258.6448006435063
+  ```
+
+- **Method:** It applies the tensor rotation formulas.
+
+### `principal`
+
+- **In plain words:** Finds the largest and smallest second moments and the angle of the largest. Use it to find the weak and the strong direction of a shape.
+
+- **Call:** `m.f64.principal(moments: Moments): Principal`. `m.f32.principal` takes the same arguments, rounds each one to single precision (f32) and gives f32 values as JavaScript numbers.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | moments | Moments | length^4 | The second moments `ixx`, `iyy` and `ixy`, as an object. | Finite numbers (not checked) |
+
+- **Result:** a `Principal` object with the fields `i1` and `i2` (the principal second moments, length^4) and `theta` (the angle of the axis of `i1`, in radians).
+
+- **Errors:** It does not check its inputs. A NaN or infinite input gives a NaN or infinite field. The call throws a `SectionsError`; read its `code`, `input` and `reason`. Correct the input that `input` names.
+
+- **Example:**
+
+  ```js
+  const r = m.f64.principal({ ixx: 1000, iyy: 2000, ixy: 300 });
+  console.log(r.i1, r.i2, r.theta);
+  ```
+
+  ```text
+  2083.0951894845302 916.90481051547 -1.3005865766596045
+  ```
+
+- **Method:** It solves the eigenvalue problem of the 2 by 2 moment tensor.
 
 ## Errors
 
-A failed call throws `SectionsError`. It has the fields `status`, `code`, `input`, `reason` and `count`.
+A failed call throws a `SectionsError`. It is a subclass of `Error`. It has these fields:
 
-| Status | Code |
-|---|---|
-| 1 | `invalid_input` |
-| 2 | `too_few_vertices` |
-| 3 | `zero_area` |
-| 4 | `out_of_range` |
-| 5 | `null_pointer` |
-| 6 | `panic` |
-| 7 | `unknown_error` |
-| 100 | `bad_call` |
+- `status`: a number, see the table.
+- `code`: the name of the status, a string.
+- `input`: the name of the input that is wrong, or an empty string.
+- `reason`: the text that says what is wrong.
+- `count`: the number of values that the call found, or 0.
 
-Status 100 means an unknown function, a wrong argument count, an odd pair list, a bad `sides` value or part shape, or a list above 16777216 values. The `reason` field has the fault text. A Rust panic is a `WebAssembly.RuntimeError`.
+| Status | Code | Cause |
+|---|---|---|
+| 1 | `invalid_input` | An input is NaN, infinite, not positive or out of its limits. |
+| 2 | `too_few_vertices` | A polygon has fewer than 3 points. |
+| 3 | `zero_area` | The area is 0, or a composite has no area. |
+| 4 | `out_of_range` | A result is not finite, or too small for the number type. |
+| 5 | `null_pointer` | The module found a null pointer. A user of this package does not see it. |
+| 6 | `panic` | The module stopped on an internal fault. |
+| 7 | `unknown_error` | The module gave an error that has no name. |
+| 100 | `bad_call` | An unknown function, a wrong argument count, an odd pair list, a bad `sides` value or part shape, or a list above 16777216 values. |
 
-## Numbers and accuracy
+The constants are in the exported object `STATUS` of the module, for example `STATUS.INVALID_INPUT`. A Rust panic is a `WebAssembly.RuntimeError`, not a `SectionsError`. Check an error with `error instanceof SectionsError`.
 
-Each number is a JavaScript number. The `f64` object uses 64-bit floats. The `f32` object rounds each argument to f32 in the module and gives f32 values as JavaScript numbers.
-There is one length unit, as in the Rust crate. Angles are in radians.
-`zpx` and `zpy` are `null` where the crate has no closed form.
-The package replays 1338 recorded fixture rows (669 for `f64`, 669 for `f32`) with equal bits.
-The functions give geometry only, not a design. Use one instance per thread.
+## Number types
 
-## Documentation
+- Each value is a JavaScript `number`. The `f64` object uses 64-bit floats. The `f32` object rounds each argument to 32 bits in the module and gives f32 values as JavaScript numbers.
+- There is one length unit. Use the same unit for all inputs. Areas are in length^2, moduli in length^3, second moments and torsion constants in length^4. Angles are in radians.
+- `zpx` and `zpy` are `null` where the library has no closed form.
+- The TypeScript types are `Section`, `Plastic`, `Moments`, `Principal`, `Part`, `Functions` and `Sections`. They are in `sections.d.ts` in the package.
+- Use one `load()` result in one thread. A worker thread loads its own module.
 
-The full API is in [docs/wasm.md](https://github.com/ricemath/ricemath-sections/blob/HEAD/docs/wasm.md).
+## Accuracy
 
-## Licence
+The results were compared with reference values that were calculated with 60 digits. The comparison has 669 rows for `f64` and 669 rows for `f32`, in 29 sets. The largest error is 0.1788 of the allowed error for `f64` and 0.2115 for `f32`. An error of 1 would be at the limit.
 
-MIT OR Apache-2.0, at your option. See `LICENSE-MIT`, `LICENSE-APACHE` and `NOTICE`.
+The package also runs the same 1338 rows through the WebAssembly module. Each result has the same bits as the Rust result. The functions give geometry only. They do not check a design.
+
+## Release notes
+
+Newest first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-sections/blob/main/CHANGELOG.md).
+
+### JavaScript 0.1.1 - 2026-12-11
+
+- The JavaScript and TypeScript package is `@ricemath/sections` on npm. It runs the library as a WebAssembly module.
+- The results have the same bits as the Rust build on the same inputs.
+
+## Help
+
+Ask a question or report a fault on the [issues page](https://github.com/ricemath/ricemath-sections/issues).
+
+## Technical notes
+
+- Every number comes from the packaged `sections.wasm` file. The JavaScript wrapper only moves numbers in and out. It computes nothing.
+- The full binding document is [docs/wasm.md](https://github.com/ricemath/ricemath-sections/blob/main/docs/wasm.md). It describes the exports and the call order.
+- Each page example is run by `wasm/tests/readme.mjs` and `wasm/tests/readme_examples.mjs`. They compare the printed result with the block after the example.
+- The gate replays the recorded rows with `wasm/tests/replay.mjs`.
+Not in this language: Shape::section, Angle::leg_x, Angle::leg_y, Angle::thickness, Angle::shear_centre, ZShape::depth, ZShape::flange_width, ZShape::flange_thickness, ZShape::web_thickness, ZShape::shear_centre, ZShape::warping_constant, Circle::diameter, HollowCircle::diameter, HollowCircle::thickness, Rectangle::width, Rectangle::height, Channel::shear_centre_x, Channel::warping_constant, Tee::shear_centre_y, CircularSector::annular, CircularSector::inner_radius, CircularSector::radius, CircularSector::half_angle, Semicircle::diameter, Composite::new, Composite::add, Composite::section, HollowRectangle::rounded, IShape::shear_centre_y, IShape::warping_constant, IShape::symmetric_filleted, IShape::root_radius, IShape::depth, IShape::top_width, IShape::top_thickness, IShape::bottom_width, IShape::bottom_thickness, IShape::web_thickness, CircularSegment::radius, CircularSegment::half_angle, polygon_batch, rectangle_batch, batch_kernel
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-sections/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-sections/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->

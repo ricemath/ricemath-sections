@@ -21,3 +21,16 @@ be named; their text and code may not be read or copied.
 
 Statement: the authors did not read, translate or run the source or tests of any LGPL or GPL library, of
 Numerical Recipes, of Boost or of another section-property library while writing this repository.
+
+## Citations
+
+In the table, "none" in the "Read" column means that no source text was read.
+The crate records no page or equation locator for such a source. The citations are in `spec/*.yaml`.
+
+| Source | Used for | Read |
+|---|---|---|
+| Textbook mechanics of materials (for example Gere and Goodno, *Mechanics of Materials*; Pilkey, *Formulas for Stress, Strain, and Structural Matrices*; Young and Budynas, *Roark's Formulas for Stress and Strain*) | shapes, composite sections, transform rules | none |
+| Timoshenko, S. P. and Goodier, J. N., *Theory of Elasticity* | torsion: Prandtl stress function, rectangle series, Bredt thin-wall formulas | none |
+| Green's theorem in the plane (textbook calculus) | `polygon`, `polygon_plastic` | none |
+
+Licence of the crate: MIT OR Apache-2.0. See `NOTICE` for the third-party material that checks the crate.

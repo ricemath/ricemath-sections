@@ -3,10 +3,8 @@ use 5.020;
 use strict;
 use warnings;
 use Carp                            ();
-use File::Basename                  ();
-use File::Spec                      ();
 use Math::RiceMath::Sections::Error ();
-our $VERSION = '0.1.1';
+our $VERSION = 'v0.1.2';
 my @SECTION = qw(area cx cy ixx iyy ixy polar i1 i2 theta rx ry r1 r2
     c_left c_right c_bottom c_top zx_bottom zx_top zy_left zy_right zpx zpy);
 my %SHAPE = (
@@ -51,19 +49,8 @@ sub _records {
 }
 
 sub library_path {
-    my $env  = $ENV{RICEMATH_SECTIONS_LIB};
-    my $ext  = $^O eq 'darwin' ? 'dylib' : 'so';
-    my $here = File::Basename::dirname( File::Spec->rel2abs(__FILE__) );
-    my $root = File::Spec->catdir( $here, ( File::Spec->updir ) x 5 );
-    my $file = File::Spec->catfile( $root, 'target', 'release', "libricemath_sections_capi.$ext" );
-    return $env  if defined $env && length $env && -f $env;
-    return $file if -f $file;
-    return Math::RiceMath::Sections::Error::LibraryNotFound->throw(
-        kind_name => 'library_not_found',
-        reason    => 'library not found; tried RICEMATH_SECTIONS_LIB='
-            . ( $env // '(unset)' )
-            . " and $file",
-    );
+    require Math::RiceMath::Sections;
+    return Math::RiceMath::Sections::library_path();
 }
 
 sub ffi {
@@ -109,8 +96,6 @@ Math::RiceMath::Sections::FFI - Internal FFI::Platypus plumbing for Math::RiceMa
 
 =head1 DESCRIPTION
 
-Internal library discovery, FFI function cache and C record layouts for
-L<Math::RiceMath::Sections>. Uses C<RICEMATH_SECTIONS_LIB>, then the repository's
-C<target/release/libricemath_sections_capi.so> (C<.dylib> on macOS).
+Internal FFI function cache and C record layouts for L<Math::RiceMath::Sections>.
 
 =cut

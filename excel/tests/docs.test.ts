@@ -3,6 +3,9 @@ import { spawnSync } from "node:child_process";
 import { readFile } from "node:fs/promises";
 import { test } from "node:test";
 import { formatCell } from "../examples/example.ts";
+import { load } from "../../wasm/js/sections.js";
+import { setEngine } from "../src/engine.ts";
+import * as functions from "../src/functions.ts";
 
 const guide = new URL("../../docs/excel.md", import.meta.url);
 const example = new URL("../examples/example.ts", import.meta.url);
@@ -103,13 +106,15 @@ await test("Given function metadata, when reading the guide, then every ID and r
     metadata.functions.map((fn: { id: string }): string => fn.id).sort(),
   );
   for (const section of [
-    "Status",
+    "Install",
+    "Quick start",
     "Functions",
     "Errors",
-    "How it works",
-    "Build and sideload",
-    "Lint and tests",
-    "Example",
+    "Number types",
+    "Accuracy",
+    "Release notes",
+    "Help",
+    "Technical notes",
   ]) {
     assert.ok(document.includes(`\n## ${section}\n`), `section ${section}`);
   }
@@ -117,5 +122,54 @@ await test("Given function metadata, when reading the guide, then every ID and r
   assert.match(document, /Owner steps[^\n]*not run by the gate/);
   assert.match(document, /nothing (?:is )?published/i);
   const readme = await readFile(new URL("../../README.md", import.meta.url), "utf8");
-  assert.equal(readme.split("- [Excel add-in](docs/excel.md)").length, 2);
+  assert.ok(
+    readme.includes(
+      "[Excel](https://github.com/ricemath/ricemath-sections/blob/main/docs/excel.md)",
+    ),
+    "README links to the Excel guide",
+  );
+});
+
+function cellText(value: number | (number | string)[][]): string {
+  return typeof value === "number"
+    ? value.toPrecision(12)
+    : value
+        .map((row: (number | string)[]): string =>
+          row
+            .map((n: number | string): string => (typeof n === "number" ? n.toPrecision(12) : n))
+            .join(", "),
+        )
+        .join("; ");
+}
+
+await test("Given each formula on the page, when replayed through the add-in code, then the cell text matches", async (): Promise<void> => {
+  const document = await readFile(guide, "utf8");
+  const wasm = process.env.RICEMATH_SECTIONS_WASM;
+  assert.ok(wasm, "RICEMATH_SECTIONS_WASM must be set");
+  setEngine(await load(await readFile(wasm)));
+  const table = functions as unknown as Record<
+    string,
+    (...args: unknown[]) => number | (number | string)[][]
+  >;
+  let count = 0;
+  for (const block of document.matchAll(/^```text\n([\s\S]*?)\n```/gm)) {
+    for (const line of (block[1] ?? "").split("\n")) {
+      const match = /^=SECTIONS\.([A-Z_]+)\((.*)\) \| (.*)$/.exec(line);
+      if (!match) continue;
+      const [, name, text, shown] = match;
+      const args = JSON.parse(
+        "[" + (text ?? "").replaceAll("{", "[[").replaceAll("}", "]]").replaceAll(";", "],[") + "]",
+      ) as unknown[];
+      let cell: string;
+      try {
+        cell = cellText(table[(name ?? "").toLowerCase()]?.(...args) ?? []);
+      } catch (error: unknown) {
+        if (!(error instanceof Error) || !/^#(?:NUM|VALUE)!:/.test(error.message)) throw error;
+        cell = error.message;
+      }
+      assert.equal(cell, shown, `docs/excel.md formula ${line.split(" | ")[0] ?? ""}`);
+      count++;
+    }
+  }
+  assert.ok(count >= 12 + 7, "every function and the error cases have a replayed formula");
 });

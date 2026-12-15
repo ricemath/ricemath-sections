@@ -274,6 +274,10 @@ python3 -I tools/check_npm_workflow.py .github/workflows/npm.yml
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
 
+step "user pages: plain words, footer, banned text (standard-library check, with its self-test)"
+python3 -I tools/check_pages.py --self-test
+python3 -I tools/check_pages.py
+
 step "each public item has a spec, each spec names an item of a module (standard-library check)"
 python3 -I tools/check_specs.py
 
@@ -428,6 +432,29 @@ git archive --format=tar HEAD go | tar -xf - -C "$tmp"
   && go build ./... && go vet ./... && go test -count=1 ./... && go mod tidy -diff)
 rm -rf "$tmp"
 
+ADA_OBJ="$PWD/target/ada"
+step "Ada: build with warnings as errors (ada/)"
+if command -v gprbuild >/dev/null 2>&1; then
+  gprbuild -P ada/ricemath_sections.gpr -XRICEMATH_ADA_OBJ="$ADA_OBJ" -q
+else echo "SKIPPED: gprbuild"; fi
+step "Ada: gnatformat --check"
+if command -v gnatformat >/dev/null 2>&1; then
+  gnatformat --check -P ada/ricemath_sections.gpr -XRICEMATH_ADA_OBJ="$ADA_OBJ"
+else echo "SKIPPED: gnatformat"; fi
+step "Ada: gnatcheck"
+if command -v gnatcheck >/dev/null 2>&1; then
+  gnatcheck -P ada/ricemath_sections.gpr -XRICEMATH_ADA_OBJ="$ADA_OBJ" -rules -from=ada/gnatcheck.rules
+else echo "SKIPPED: gnatcheck"; fi
+step "Ada: gnatprove level 2 (silver) on the SPARK units"
+if command -v gnatprove >/dev/null 2>&1; then
+  gnatprove -P ada/ricemath_sections.gpr -XRICEMATH_ADA_OBJ="$ADA_OBJ" --level=2 --mode=silver -q
+else echo "SKIPPED: gnatprove"; fi
+step "Ada: AUnit tests, Float and Long_Float"
+if command -v gprbuild >/dev/null 2>&1 && gprls -P ada/tests.gpr -XRICEMATH_ADA_OBJ="$ADA_OBJ" >/dev/null 2>&1; then
+  gprbuild -P ada/tests.gpr -XRICEMATH_ADA_OBJ="$ADA_OBJ" -q
+  "$ADA_OBJ/bin/test_main"
+else echo "SKIPPED: aunit"; fi
+
 step "Python: ruff check and ruff format --check (python/)"
 ruff check --config tools/lint/ruff.toml python; ruff format --config tools/lint/ruff.toml --check python
 step "Python: package tests under pytest (ctypes over the C library)"
@@ -443,8 +470,8 @@ done
 rm -rf target/wheels target/wheel-venv target/wheel-run
 mkdir -p target/wheels target/wheel-run
 (cd python && CARGO_TARGET_DIR="$OLDPWD/target/pyo3" maturin build --offline --locked --release -i python3 -o "$OLDPWD/target/wheels")
-set -- target/wheels/pyrmathsections-0.1.1-cp311-abi3-*.whl
-[ "$#" -eq 1 ] && [ -f "$1" ] || fail "expected exactly one pyrmathsections-0.1.1-cp311-abi3-*.whl in target/wheels"
+set -- target/wheels/pyrmathsections-0.1.2-cp311-abi3-*.whl
+[ "$#" -eq 1 ] && [ -f "$1" ] || fail "expected exactly one pyrmathsections-0.1.2-cp311-abi3-*.whl in target/wheels"
 WHEEL="$PWD/$1"
 python3 -I -m zipfile -l "$WHEEL" | grep -Eq '^pyrmathsections/_native_pyo3[^/ ]*\.(so|pyd) ' \
   || fail "wheel $1 has no pyrmathsections/_native_pyo3 extension module"
@@ -500,7 +527,7 @@ for f in $PERL_FILES; do
   perltidy --profile=perl/.perltidyrc -st "$f" | diff -u "$f" -
 done
 
-step "Perl: tests under prove"
+step "Perl: tests and standalone CPAN tarball outside the repository"
 cargo build --offline --locked $J --release -p ricemath-sections-capi
 mkdir -p target/perl
 cargo run --offline --locked $J --quiet -p ricemath-sections-wasm --example fixture_results > target/perl/fixture_results.tsv

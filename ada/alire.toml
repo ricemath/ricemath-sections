@@ -1,0 +1,7 @@
+name = "ricemath_sections"
+version = "0.1.2"
+description = "Section properties of plane shapes (Ada 2022 port)"
+licenses = "MIT OR Apache-2.0"
+project-files = ["ricemath_sections.gpr"]
+maintainers = ["Kevin J. Rice"]
+maintainers-logins = []
