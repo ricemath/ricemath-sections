@@ -79,7 +79,8 @@ package body Ricemath_Tests is
       SF : Types_Float.Section;
       SL : Types_Long_Float.Section;
    begin
-      AUnit.Assertions.Assert (Batch_Chunk = Natural'Value ("64"), "Batch_Chunk");
+      AUnit.Assertions.Assert
+        (Batch_Chunk = Natural'Value ("64"), "Batch_Chunk");
       AUnit.Assertions.Assert (not SF.Zpx.Present, "Float Zpx absent");
       AUnit.Assertions.Assert (not SL.Zpy.Present, "Long_Float Zpy absent");
       AUnit.Assertions.Assert (SF.Area = 0.0 and SL.Area = 0.0, "defaults");
@@ -93,17 +94,18 @@ package body Ricemath_Tests is
          Name : access constant String;
          Rows : Natural;
       end record;
-      Plastic     : aliased constant String := "plastic";
-      Sections    : aliased constant String := "sections";
-      Torsion     : aliased constant String := "torsion";
-      Wanted : constant array (1 .. 3) of Expect :=
+      Plastic  : aliased constant String := "plastic";
+      Sections : aliased constant String := "sections";
+      Torsion  : aliased constant String := "torsion";
+      Wanted   : constant array (1 .. 3) of Expect :=
         [(Plastic'Access, 15), (Sections'Access, 544), (Torsion'Access, 110)];
    begin
       for E of Wanted loop
          for Suffix in 1 .. 2 loop
             declare
                File : constant String :=
-                 "tests/fixtures/" & E.Name.all
+                 "tests/fixtures/"
+                 & E.Name.all
                  & (if Suffix = 1 then ".tsv" else "_f32.tsv");
                Tab  : constant Ricemath_Fixture.Table :=
                  Ricemath_Fixture.Read (File);
@@ -149,9 +151,7 @@ package body Ricemath_Tests is
       AUnit.Assertions.Assert (Seen, "a bad row names its line");
    end Test_Bad_Row;
 
-   procedure Test_Parse_Within
-     (T : in out AUnit.Test_Cases.Test_Case'Class)
-   is
+   procedure Test_Parse_Within (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
       V : Long_Float;
       P : Boolean;
@@ -159,7 +159,8 @@ package body Ricemath_Tests is
       Ricemath_Fixture.Parse ("NaN", V, P);
       AUnit.Assertions.Assert (P and then V /= V, "nan");
       Ricemath_Fixture.Parse ("-inf", V, P);
-      AUnit.Assertions.Assert (P and then V < 0.0 and then V * 0.5 = V, "-inf");
+      AUnit.Assertions.Assert
+        (P and then V < 0.0 and then V * 0.5 = V, "-inf");
       Ricemath_Fixture.Parse ("*", V, P);
       AUnit.Assertions.Assert (not P, "star");
       Ricemath_Fixture.Parse ("2.5e-3", V, P);
@@ -183,12 +184,20 @@ package body Ricemath_Tests is
       AUnit.Assertions.Assert (Hypot (0.0, -7.0) = 7.0, "zero");
       AUnit.Assertions.Assert
         (Ricemath_Fixture.Within
-           (Hypot (3.0 * Big, 4.0 * Big), 5.0 * Big,
-            32.0, Long_Float'Model_Epsilon, 5.0 * Big), "no overflow");
+           (Hypot (3.0 * Big, 4.0 * Big),
+            5.0 * Big,
+            32.0,
+            Long_Float'Model_Epsilon,
+            5.0 * Big),
+         "no overflow");
       AUnit.Assertions.Assert
         (Ricemath_Fixture.Within
-           (Hypot (3.0E-300, 4.0E-300), 5.0E-300,
-            32.0, Long_Float'Model_Epsilon, 5.0E-300), "no underflow");
+           (Hypot (3.0E-300, 4.0E-300),
+            5.0E-300,
+            32.0,
+            Long_Float'Model_Epsilon,
+            5.0E-300),
+         "no underflow");
       AUnit.Assertions.Assert
         (Hypot (Long_Float'Value ("1.0E308") * 10.0, 1.0) > Long_Float'Last,
          "inf");
@@ -205,7 +214,9 @@ package body Ricemath_Tests is
       begin
          AUnit.Assertions.Assert
            (Ricemath_Fixture.Within
-              (Long_Float (Got), Long_Float (Want), 32.0,
+              (Long_Float (Got),
+               Long_Float (Want),
+               32.0,
                Long_Float (Real'Model_Epsilon),
                Long_Float (Real'Max (1.0, abs Want))),
             "elementary helper value" & Long_Float'Image (Long_Float (Got)));
@@ -225,6 +236,9 @@ package body Ricemath_Tests is
       Near (Exp (0.0), 1.0);
       Near (Tanh (0.0), 0.0);
       Near (Mul_Add (2.0, 3.0, 1.0), 7.0);
+      AUnit.Assertions.Assert
+        (Mul_Add (1.0 + Epsilon, 1.0 - Epsilon, -1.0) = -(Epsilon * Epsilon),
+         "one rounding in multiply-add");
       Near (From_F64 (0.1), 0.1);
       Near (From_U32 (7), 7.0);
       Near (Real (To_F64 (0.5)), 0.5);
@@ -236,9 +250,9 @@ package body Ricemath_Tests is
          declare
             X : constant Real := Real (I) * 0.5;
          begin
-         Near (Sin (X) ** 2 + Cos (X) ** 2, 1.0);
-         Near (Hypot (X, X), X * Sqrt (2.0));
-         Near (Tanh (X), (Exp (2.0 * X) - 1.0) / (Exp (2.0 * X) + 1.0));
+            Near (Sin (X)**2 + Cos (X)**2, 1.0);
+            Near (Hypot (X, X), X * Sqrt (2.0));
+            Near (Tanh (X), (Exp (2.0 * X) - 1.0) / (Exp (2.0 * X) + 1.0));
          end;
       end loop;
    end Check_Math;
@@ -252,45 +266,73 @@ package body Ricemath_Tests is
       Check_Long;
    end Test_Math;
 
-   procedure Test_Replay (T : in out AUnit.Test_Cases.Test_Case'Class) is
-      pragma Unreferenced (T);
+   procedure Check_Replay_File (Path : String; Eps : Long_Float) is
       use Ricemath_Fixture;
-      Tab : constant Table := Read ("tests/fixtures/sections.tsv");
-      V : Long_Float;
-      P : Boolean;
+      Tab     : constant Table := Read (Path);
+      V       : Long_Float;
+      P       : Boolean;
       Checked : Natural := 0;
-      package Math is new Ricemath_Sections.Libm (Long_Float);
    begin
-      --  Given each successful row, replay its fields with its own tolerance.
       for R in 1 .. Row_Count (Tab) loop
          if Field (Tab, R, Column (Tab, "error")) = "-" then
             for C in 6 .. Column (Tab, "k") - 1 loop
                declare
-                  Name : constant String :=
-                    Field_Name (Tab, C);
+                  Name : constant String := Field_Name (Tab, C);
                begin
                   Parse (Field (Tab, R, C), V, P);
                   AUnit.Assertions.Assert
-                    (Matches (Tab, R, Name, V, Long_Float'Model_Epsilon, P),
-                     "replay " & R'Image & " " & Name);
+                    (Matches (Tab, R, Name, V, Eps, P),
+                     "replay " & Path & R'Image & " " & Name);
+                  if P and then V > 0.0 and then Name /= "theta" then
+                     AUnit.Assertions.Assert
+                       (not Matches (Tab, R, Name, V * 2.0, Eps),
+                        "reject wrong " & Path & R'Image & " " & Name);
+                  end if;
                end;
             end loop;
             Checked := Checked + 1;
          end if;
       end loop;
       AUnit.Assertions.Assert (Checked > 0, "success rows replayed");
+   end Check_Replay_File;
+
+   procedure Test_Replay (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      use Ricemath_Fixture;
+      Tab : constant Table := Read ("tests/fixtures/sections.tsv");
+      V   : Long_Float;
+      P   : Boolean;
+      package Math is new Ricemath_Sections.Libm (Long_Float);
+   begin
+      --  Given all six files, replay fields with each type's epsilon.
+      for I in 1 .. 3 loop
+         declare
+            Base : constant String :=
+              (case I is
+                 when 1      => "sections",
+                 when 2      => "torsion",
+                 when others => "plastic");
+         begin
+            Check_Replay_File
+              ("tests/fixtures/" & Base & ".tsv", Long_Float'Model_Epsilon);
+            Check_Replay_File
+              ("tests/fixtures/" & Base & "_f32.tsv",
+               Long_Float (Float'Model_Epsilon));
+         end;
+      end loop;
       for R in 1 .. Row_Count (Tab) loop
          if Field (Tab, R, Column (Tab, "error")) = "-"
            and then Field (Tab, R, Column (Tab, "theta")) /= "*"
          then
             Parse (Field (Tab, R, Column (Tab, "theta")), V, P);
             AUnit.Assertions.Assert
-              (Matches (Tab, R, "theta", V + Math.Pi,
-                        Long_Float'Model_Epsilon), "angle wraps by pi");
+              (Matches
+                 (Tab, R, "theta", V + Math.Pi, Long_Float'Model_Epsilon),
+               "angle wraps by pi");
             Parse (Field (Tab, R, Column (Tab, "area")), V, P);
             AUnit.Assertions.Assert
-              (not Matches (Tab, R, "area", V * 2.0,
-                            Long_Float'Model_Epsilon), "reject wrong area");
+              (not Matches (Tab, R, "area", V * 2.0, Long_Float'Model_Epsilon),
+               "reject wrong area");
             exit;
          end if;
       end loop;
@@ -300,7 +342,8 @@ package body Ricemath_Tests is
          "infinity cannot match a finite result");
    end Test_Replay;
 
-   overriding procedure Register_Tests (T : in out Test_Case) is
+   overriding
+   procedure Register_Tests (T : in out Test_Case) is
    begin
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Test_Version'Access, "Version equals Cargo.toml");
@@ -322,7 +365,8 @@ package body Ricemath_Tests is
         (T, Test_Replay'Access, "Replay uses each row tolerance");
    end Register_Tests;
 
-   overriding function Name (T : Test_Case) return AUnit.Message_String is
+   overriding
+   function Name (T : Test_Case) return AUnit.Message_String is
       pragma Unreferenced (T);
    begin
       return AUnit.Format ("Ricemath_Sections");

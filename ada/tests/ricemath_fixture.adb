@@ -104,8 +104,11 @@ package body Ricemath_Fixture is
    is (Nth_Field (T.Columns.First_Element, Index));
 
    function Matches
-     (T : Table; Row : Positive; Name : String; Got, Eps : Long_Float;
-      Present : Boolean := True) return Boolean
+     (T        : Table;
+      Row      : Positive;
+      Name     : String;
+      Got, Eps : Long_Float;
+      Present  : Boolean := True) return Boolean
    is
       package Math is new Ricemath_Sections.Libm (Long_Float);
       function Number (Name : String) return Long_Float is
@@ -118,7 +121,8 @@ package body Ricemath_Fixture is
          end if;
          return V;
       end Number;
-      Text : constant String := Field (T, Row, Column (T, Name));
+      Text                        : constant String :=
+        Field (T, Row, Column (T, Name));
       Want, K, Scale, Delta_Value : Long_Float;
    begin
       if Text = "*" then
@@ -143,8 +147,9 @@ package body Ricemath_Fixture is
          Scale := Number ("r1");
          return Within (Got * Got, Want * Want, K, Eps, Scale * Scale);
       elsif Name = "theta" then
-         Scale := 1.0 + (Number ("i1") + Number ("i2"))
-           / (Number ("i1") - Number ("i2"));
+         Scale :=
+           1.0
+           + (Number ("i1") + Number ("i2")) / (Number ("i1") - Number ("i2"));
          Delta_Value := Long_Float'Remainder (Got - Want, Math.Pi);
          return Within (Delta_Value, 0.0, K, Eps, Scale);
       elsif Name = "x_pna" then

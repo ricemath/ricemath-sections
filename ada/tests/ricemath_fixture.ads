@@ -3,7 +3,8 @@
 with Ada.Containers.Indefinite_Vectors;
 with Ada.Strings.Unbounded;
 
-package Ricemath_Fixture with
+package Ricemath_Fixture
+  with
     SPARK_Mode => Off  --  Fixture comparisons use floating point arithmetic.
 is
    package Line_Vectors is new
@@ -36,8 +37,11 @@ is
    --  Replay one output using the tolerance and scales of its fixture row.
    --  Eps is the machine epsilon of the result type. Present marks an option.
    function Matches
-     (T : Table; Row : Positive; Name : String; Got, Eps : Long_Float;
-      Present : Boolean := True) return Boolean;
+     (T        : Table;
+      Row      : Positive;
+      Name     : String;
+      Got, Eps : Long_Float;
+      Present  : Boolean := True) return Boolean;
 
    --  A field as a number. "nan", "inf", "-inf" and "infinity" are accepted in any case.
    --  Present is False for "-" and "*" (no value, any value).
@@ -46,6 +50,5 @@ is
 
    --  The comparison of tests/common/: equal values, or an error of at most
    --  K * Eps * Scale. NaN equals NaN. A NaN against a number is not within.
-   function Within
-     (Got, Want, K, Eps, Scale : Long_Float) return Boolean;
+   function Within (Got, Want, K, Eps, Scale : Long_Float) return Boolean;
 end Ricemath_Fixture;
