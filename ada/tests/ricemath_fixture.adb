@@ -1,6 +1,7 @@
 with Ada.Characters.Handling;
 with Ada.Strings.Fixed;
 with Ada.Text_IO;
+with Ricemath_Sections.Libm;
 
 package body Ricemath_Fixture is
    use Ada.Strings.Unbounded;
@@ -99,6 +100,61 @@ package body Ricemath_Fixture is
       return 0;
    end Column;
 
+   function Field_Name (T : Table; Index : Positive) return String
+   is (Nth_Field (T.Columns.First_Element, Index));
+
+   function Matches
+     (T : Table; Row : Positive; Name : String; Got, Eps : Long_Float;
+      Present : Boolean := True) return Boolean
+   is
+      package Math is new Ricemath_Sections.Libm (Long_Float);
+      function Number (Name : String) return Long_Float is
+         V : Long_Float;
+         P : Boolean;
+      begin
+         Parse (Field (T, Row, Column (T, Name)), V, P);
+         if not P then
+            raise Fixture_Error with "missing replay value " & Name;
+         end if;
+         return V;
+      end Number;
+      Text : constant String := Field (T, Row, Column (T, Name));
+      Want, K, Scale, Delta_Value : Long_Float;
+   begin
+      if Text = "*" then
+         return True;
+      elsif Text = "-" then
+         return not Present;
+      elsif not Present then
+         return False;
+      end if;
+      Want := Number (Name);
+      K := Number ("k");
+      Scale := abs Want;
+      if Name = "cx" then
+         Scale := Scale + Number ("c_left") + Number ("c_right");
+      elsif Name = "cy" then
+         Scale := Scale + Number ("c_bottom") + Number ("c_top");
+      elsif Name = "ixy" then
+         Scale := Number ("polar");
+      elsif Name = "i2" then
+         Scale := Number ("i1");
+      elsif Name = "r2" then
+         Scale := Number ("r1");
+         return Within (Got * Got, Want * Want, K, Eps, Scale * Scale);
+      elsif Name = "theta" then
+         Scale := 1.0 + (Number ("i1") + Number ("i2"))
+           / (Number ("i1") - Number ("i2"));
+         Delta_Value := Long_Float'Remainder (Got - Want, Math.Pi);
+         return Within (Delta_Value, 0.0, K, Eps, Scale);
+      elsif Name = "x_pna" then
+         Scale := Number ("x_scale");
+      elsif Name = "y_pna" then
+         Scale := Number ("y_scale");
+      end if;
+      return Within (Got, Want, K, Eps, Scale);
+   end Matches;
+
    procedure Parse
      (Item : String; Value : out Long_Float; Present : out Boolean)
    is
@@ -134,6 +190,8 @@ package body Ricemath_Fixture is
          return Got /= Got and then Want /= Want;
       elsif Got = Want then
          return True;
+      elsif abs Got > Long_Float'Last or else abs Want > Long_Float'Last then
+         return False;
       end if;
       return abs (Got - Want) <= Tol;
    end Within;
