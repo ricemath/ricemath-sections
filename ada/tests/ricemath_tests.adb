@@ -252,6 +252,54 @@ package body Ricemath_Tests is
       Check_Long;
    end Test_Math;
 
+   procedure Test_Replay (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      use Ricemath_Fixture;
+      Tab : constant Table := Read ("tests/fixtures/sections.tsv");
+      V : Long_Float;
+      P : Boolean;
+      Checked : Natural := 0;
+      package Math is new Ricemath_Sections.Libm (Long_Float);
+   begin
+      --  Given each successful row, replay its fields with its own tolerance.
+      for R in 1 .. Row_Count (Tab) loop
+         if Field (Tab, R, Column (Tab, "error")) = "-" then
+            for C in 6 .. Column (Tab, "k") - 1 loop
+               declare
+                  Name : constant String :=
+                    Field_Name (Tab, C);
+               begin
+                  Parse (Field (Tab, R, C), V, P);
+                  AUnit.Assertions.Assert
+                    (Matches (Tab, R, Name, V, Long_Float'Model_Epsilon, P),
+                     "replay " & R'Image & " " & Name);
+               end;
+            end loop;
+            Checked := Checked + 1;
+         end if;
+      end loop;
+      AUnit.Assertions.Assert (Checked > 0, "success rows replayed");
+      for R in 1 .. Row_Count (Tab) loop
+         if Field (Tab, R, Column (Tab, "error")) = "-"
+           and then Field (Tab, R, Column (Tab, "theta")) /= "*"
+         then
+            Parse (Field (Tab, R, Column (Tab, "theta")), V, P);
+            AUnit.Assertions.Assert
+              (Matches (Tab, R, "theta", V + Math.Pi,
+                        Long_Float'Model_Epsilon), "angle wraps by pi");
+            Parse (Field (Tab, R, Column (Tab, "area")), V, P);
+            AUnit.Assertions.Assert
+              (not Matches (Tab, R, "area", V * 2.0,
+                            Long_Float'Model_Epsilon), "reject wrong area");
+            exit;
+         end if;
+      end loop;
+      Parse ("inf", V, P);
+      AUnit.Assertions.Assert
+        (not Within (V, 1.0, 32.0, Long_Float'Model_Epsilon, V),
+         "infinity cannot match a finite result");
+   end Test_Replay;
+
    overriding procedure Register_Tests (T : in out Test_Case) is
    begin
       AUnit.Test_Cases.Registration.Register_Routine
@@ -270,6 +318,8 @@ package body Ricemath_Tests is
         (T, Test_Hypot'Access, "Scaled hypot");
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Test_Math'Access, "Float helpers, both float types");
+      AUnit.Test_Cases.Registration.Register_Routine
+        (T, Test_Replay'Access, "Replay uses each row tolerance");
    end Register_Tests;
 
    overriding function Name (T : Test_Case) return AUnit.Message_String is
