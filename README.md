@@ -214,9 +214,7 @@ To find a task, see the [guide index and function map](https://github.com/ricema
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | the value | `&self` | none | The shape. You call it on a value such as a `Rectangle` or an `IShape`. | a valid shape |
+  - the value (`&self`, no unit): The shape. You call it on a value such as a `Rectangle` or an `IShape`. Limits: a valid shape.
 
 - **Result:** type `Result<Section<T>, Error>`; unit: L², L³, L⁴. A `Section`: a record of the area, the centroid, the second moments, the section moduli and more. The area uses unit^2, the moduli unit^3, the moments unit^4. Some plastic fields are `None` when this crate has no closed form for the shape.
 
@@ -268,10 +266,8 @@ To find a task, see the [guide index and function map](https://github.com/ricema
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `width` | `T` | L | the size along x; a length | It must be a finite number greater than 0 |
-  | `height` | `T` | L | the size along y; a length | It must be a finite number greater than 0 |
+  - `width` (`T`, unit L): the size along x; a length. Limits: It must be a finite number greater than 0.
+  - `height` (`T`, unit L): the size along y; a length. Limits: It must be a finite number greater than 0.
 
 - **Result:** type `Result<Rectangle<T>, Error>`; unit: none. A shape value. Call `Shape::section` on it to get the numbers.
 
@@ -374,9 +370,7 @@ To find a task, see the [guide index and function map](https://github.com/ricema
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `diameter` | `T` | L | the width of the circle; a length | It must be a finite number greater than 0 |
+  - `diameter` (`T`, unit L): the width of the circle; a length. Limits: It must be a finite number greater than 0.
 
 - **Result:** type `Result<Circle<T>, Error>`; unit: none. A shape value. Call `Shape::section` on it to get the numbers.
 
@@ -445,11 +439,9 @@ To find a task, see the [guide index and function map](https://github.com/ricema
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `diameter` | `T` | L | the outer width; a length | It must be a finite number greater than 0 |
-  | `thickness` | `T` | L | the wall; a length | It must be a finite number greater than 0 |
-  | the value | `&self` | none | `thickness` must be less than half of `diameter`. | a valid shape |
+  - `diameter` (`T`, unit L): the outer width; a length. Limits: It must be a finite number greater than 0.
+  - `thickness` (`T`, unit L): the wall; a length. Limits: It must be a finite number greater than 0.
+  - the value (`&self`, no unit): `thickness` must be less than half of `diameter`. Limits: a valid shape.
 
 - **Result:** type `Result<HollowCircle<T>, Error>`; unit: none. A shape value. Call `Shape::section` on it to get the numbers.
 
@@ -547,17 +539,19 @@ To find a task, see the [guide index and function map](https://github.com/ricema
 
   ```rust
   // in impl<T: Float> HollowRectangle<T>
-  pub fn new(width: T, height: T, thickness: T) -> Result<HollowRectangle<T>, Error>
+  pub fn new(
+      width: T,
+      height: T,
+      thickness: T,
+  ) -> Result<HollowRectangle<T>, Error>
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `width` | `T` | L | the outer size along x; a length | It must be a finite number greater than 0 |
-  | `height` | `T` | L | the outer size along y; a length | It must be a finite number greater than 0 |
-  | `thickness` | `T` | L | the wall; a length | It must be a finite number greater than 0 |
-  | the value | `&self` | none | `thickness` must be less than half of `width` and less than half of `height`. | a valid shape |
+  - `width` (`T`, unit L): the outer size along x; a length. Limits: It must be a finite number greater than 0.
+  - `height` (`T`, unit L): the outer size along y; a length. Limits: It must be a finite number greater than 0.
+  - `thickness` (`T`, unit L): the wall; a length. Limits: It must be a finite number greater than 0.
+  - the value (`&self`, no unit): `thickness` must be less than half of `width` and less than half of `height`. Limits: a valid shape.
 
 - **Result:** type `Result<HollowRectangle<T>, Error>`; unit: none. A shape value. Call `Shape::section` on it to get the numbers.
 
@@ -587,18 +581,21 @@ To find a task, see the [guide index and function map](https://github.com/ricema
 
   ```rust
   // in impl<T: Float> HollowRectangle<T>
-  pub fn rounded(width: T, height: T, thickness: T, outer_radius: T) -> Result<HollowRectangle<T>, Error>
+  pub fn rounded(
+      width: T,
+      height: T,
+      thickness: T,
+      outer_radius: T,
+  ) -> Result<HollowRectangle<T>, Error>
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `width` | `T` | L | the outer size along x; a length | It must be a finite number greater than 0 |
-  | `height` | `T` | L | the outer size along y; a length | It must be a finite number greater than 0 |
-  | `thickness` | `T` | L | the wall; a length | It must be a finite number greater than 0 |
-  | `outer_radius` | `T` | L | the radius of the outer corners; a length | It must be a finite number greater than 0 |
-  | the value | `&self` | none | `outer_radius` must be greater than `thickness` and less than half of `width` and half of `height`. | a valid shape |
+  - `width` (`T`, unit L): the outer size along x; a length. Limits: It must be a finite number greater than 0.
+  - `height` (`T`, unit L): the outer size along y; a length. Limits: It must be a finite number greater than 0.
+  - `thickness` (`T`, unit L): the wall; a length. Limits: It must be a finite number greater than 0.
+  - `outer_radius` (`T`, unit L): the radius of the outer corners; a length. Limits: It must be a finite number greater than 0.
+  - the value (`&self`, no unit): `outer_radius` must be greater than `thickness` and less than half of `width` and half of `height`. Limits: a valid shape.
 
 - **Result:** type `Result<HollowRectangle<T>, Error>`; unit: none. A shape value. Call `Shape::section` on it to get the numbers.
 
@@ -633,10 +630,8 @@ To find a task, see the [guide index and function map](https://github.com/ricema
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `width` | `T` | L | the full size along x; a length | It must be a finite number greater than 0 |
-  | `height` | `T` | L | the full size along y; a length | It must be a finite number greater than 0 |
+  - `width` (`T`, unit L): the full size along x; a length. Limits: It must be a finite number greater than 0.
+  - `height` (`T`, unit L): the full size along y; a length. Limits: It must be a finite number greater than 0.
 
 - **Result:** type `Result<Ellipse<T>, Error>`; unit: none. A shape value. Call `Shape::section` on it to get the numbers.
 
@@ -666,17 +661,20 @@ To find a task, see the [guide index and function map](https://github.com/ricema
 
   ```rust
   // in impl<T: Float> HollowEllipse<T>
-  pub fn new(width: T, height: T, inner_width: T, inner_height: T) -> Result<HollowEllipse<T>, Error>
+  pub fn new(
+      width: T,
+      height: T,
+      inner_width: T,
+      inner_height: T,
+  ) -> Result<HollowEllipse<T>, Error>
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `width` | `T` | L | the outer size along x; a length | It must be a finite number greater than 0 |
-  | `height` | `T` | L | the outer size along y; a length | It must be a finite number greater than 0 |
-  | `inner_width` | `T` | L | the inner size along x; a length | less than `width`; It must be a finite number greater than 0 |
-  | `inner_height` | `T` | L | the inner size along y; a length | less than `height`; It must be a finite number greater than 0 |
+  - `width` (`T`, unit L): the outer size along x; a length. Limits: It must be a finite number greater than 0.
+  - `height` (`T`, unit L): the outer size along y; a length. Limits: It must be a finite number greater than 0.
+  - `inner_width` (`T`, unit L): the inner size along x; a length. Limits: less than `width`; It must be a finite number greater than 0.
+  - `inner_height` (`T`, unit L): the inner size along y; a length. Limits: less than `height`; It must be a finite number greater than 0.
 
 - **Result:** type `Result<HollowEllipse<T>, Error>`; unit: none. A shape value. Call `Shape::section` on it to get the numbers.
 
@@ -706,16 +704,18 @@ To find a task, see the [guide index and function map](https://github.com/ricema
 
   ```rust
   // in impl<T: Float> Triangle<T>
-  pub fn new(base: T, height: T, apex_offset: T) -> Result<Triangle<T>, Error>
+  pub fn new(
+      base: T,
+      height: T,
+      apex_offset: T,
+  ) -> Result<Triangle<T>, Error>
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `base` | `T` | L | the bottom edge; a length | It must be a finite number greater than 0 |
-  | `height` | `T` | L | the height; a length | It must be a finite number greater than 0 |
-  | `apex_offset` | `T` | none | the sideways position of the top point | any finite number |
+  - `base` (`T`, unit L): the bottom edge; a length. Limits: It must be a finite number greater than 0.
+  - `height` (`T`, unit L): the height; a length. Limits: It must be a finite number greater than 0.
+  - `apex_offset` (`T`, no unit): the sideways position of the top point. Limits: any finite number.
 
 - **Result:** type `Result<Triangle<T>, Error>`; unit: none. A shape value. Call `Shape::section` on it to get the numbers.
 
@@ -745,16 +745,18 @@ To find a task, see the [guide index and function map](https://github.com/ricema
 
   ```rust
   // in impl<T: Float> Trapezoid<T>
-  pub fn new(bottom_width: T, top_width: T, height: T) -> Result<Trapezoid<T>, Error>
+  pub fn new(
+      bottom_width: T,
+      top_width: T,
+      height: T,
+  ) -> Result<Trapezoid<T>, Error>
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `bottom_width` | `T` | L | the bottom edge; a length | It must be a finite number greater than 0 |
-  | `top_width` | `T` | L | the top edge; a length | It must be a finite number greater than 0 |
-  | `height` | `T` | L | the height; a length | It must be a finite number greater than 0 |
+  - `bottom_width` (`T`, unit L): the bottom edge; a length. Limits: It must be a finite number greater than 0.
+  - `top_width` (`T`, unit L): the top edge; a length. Limits: It must be a finite number greater than 0.
+  - `height` (`T`, unit L): the height; a length. Limits: It must be a finite number greater than 0.
 
 - **Result:** type `Result<Trapezoid<T>, Error>`; unit: none. A shape value. Call `Shape::section` on it to get the numbers.
 
@@ -784,15 +786,16 @@ To find a task, see the [guide index and function map](https://github.com/ricema
 
   ```rust
   // in impl<T: Float> RegularPolygon<T>
-  pub fn new(sides: u32, circumradius: T) -> Result<RegularPolygon<T>, Error>
+  pub fn new(
+      sides: u32,
+      circumradius: T,
+  ) -> Result<RegularPolygon<T>, Error>
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `sides` | `u32` | none | the number of sides, a whole number of 3 or more | no further limit |
-  | `circumradius` | `T` | L | the distance from the middle to a corner; a length | It must be a finite number greater than 0 |
+  - `sides` (`u32`, no unit): the number of sides, a whole number of 3 or more. Limits: no further limit.
+  - `circumradius` (`T`, unit L): the distance from the middle to a corner; a length. Limits: It must be a finite number greater than 0.
 
 - **Result:** type `Result<RegularPolygon<T>, Error>`; unit: none. A shape value. Call `Shape::section` on it to get the numbers.
 
@@ -827,10 +830,8 @@ To find a task, see the [guide index and function map](https://github.com/ricema
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `radius` | `T` | L | the radius; a length | It must be a finite number greater than 0 |
-  | `half_angle` | `T` | rad | half of the opening angle, in radians | greater than 0 and not more than pi |
+  - `radius` (`T`, unit L): the radius; a length. Limits: It must be a finite number greater than 0.
+  - `half_angle` (`T`, unit rad): half of the opening angle, in radians. Limits: greater than 0 and not more than pi.
 
 - **Result:** type `Result<CircularSector<T>, Error>`; unit: none. A shape value. Call `Shape::section` on it to get the numbers.
 
@@ -860,16 +861,18 @@ To find a task, see the [guide index and function map](https://github.com/ricema
 
   ```rust
   // in impl<T: Float> CircularSector<T>
-  pub fn annular(radius: T, inner_radius: T, half_angle: T) -> Result<CircularSector<T>, Error>
+  pub fn annular(
+      radius: T,
+      inner_radius: T,
+      half_angle: T,
+  ) -> Result<CircularSector<T>, Error>
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `radius` | `T` | L | the outer radius; a length | It must be a finite number greater than 0 |
-  | `half_angle` | `T` | rad | half of the opening angle, in radians | greater than 0 and not more than pi |
-  | `inner_radius` | `T` | none | the radius of the cut-out | greater than 0 and less than `radius` |
+  - `radius` (`T`, unit L): the outer radius; a length. Limits: It must be a finite number greater than 0.
+  - `half_angle` (`T`, unit rad): half of the opening angle, in radians. Limits: greater than 0 and not more than pi.
+  - `inner_radius` (`T`, no unit): the radius of the cut-out. Limits: greater than 0 and less than `radius`.
 
 - **Result:** type `Result<CircularSector<T>, Error>`; unit: none. A shape value. Call `Shape::section` on it to get the numbers.
 
@@ -1006,9 +1009,7 @@ To find a task, see the [guide index and function map](https://github.com/ricema
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `diameter` | `T` | L | the width of the full circle; a length | It must be a finite number greater than 0 |
+  - `diameter` (`T`, unit L): the width of the full circle; a length. Limits: It must be a finite number greater than 0.
 
 - **Result:** type `Result<Semicircle<T>, Error>`; unit: none. A shape value. Call `Shape::section` on it to get the numbers.
 
@@ -1072,15 +1073,16 @@ To find a task, see the [guide index and function map](https://github.com/ricema
 
   ```rust
   // in impl<T: Float> CircularSegment<T>
-  pub fn new(radius: T, half_angle: T) -> Result<CircularSegment<T>, Error>
+  pub fn new(
+      radius: T,
+      half_angle: T,
+  ) -> Result<CircularSegment<T>, Error>
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `radius` | `T` | L | the radius; a length | It must be a finite number greater than 0 |
-  | `half_angle` | `T` | rad | half of the angle that the cut spans, in radians | greater than 0 and not more than pi |
+  - `radius` (`T`, unit L): the radius; a length. Limits: It must be a finite number greater than 0.
+  - `half_angle` (`T`, unit rad): half of the angle that the cut spans, in radians. Limits: greater than 0 and not more than pi.
 
 - **Result:** type `Result<CircularSegment<T>, Error>`; unit: none. A shape value. Call `Shape::section` on it to get the numbers.
 
@@ -1178,20 +1180,25 @@ To find a task, see the [guide index and function map](https://github.com/ricema
 
   ```rust
   // in impl<T: Float> IShape<T>
-  pub fn new(depth: T, top_width: T, top_thickness: T, bottom_width: T, bottom_thickness: T, web_thickness: T) -> Result<IShape<T>, Error>
+  pub fn new(
+      depth: T,
+      top_width: T,
+      top_thickness: T,
+      bottom_width: T,
+      bottom_thickness: T,
+      web_thickness: T,
+  ) -> Result<IShape<T>, Error>
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `depth` | `T` | L | the total height; a length | It must be a finite number greater than 0 |
-  | `top_width` | `T` | L | the top flange width; a length | It must be a finite number greater than 0 |
-  | `top_thickness` | `T` | L | the top flange thickness; a length | It must be a finite number greater than 0 |
-  | `bottom_width` | `T` | L | the bottom flange width; a length | It must be a finite number greater than 0 |
-  | `bottom_thickness` | `T` | L | the bottom flange thickness; a length | It must be a finite number greater than 0 |
-  | `web_thickness` | `T` | L | the web thickness; a length | It must be a finite number greater than 0 |
-  | the value | `&self` | none | The two flange thicknesses together must be less than `depth`, and `web_thickness` must be less than each flange width. | a valid shape |
+  - `depth` (`T`, unit L): the total height; a length. Limits: It must be a finite number greater than 0.
+  - `top_width` (`T`, unit L): the top flange width; a length. Limits: It must be a finite number greater than 0.
+  - `top_thickness` (`T`, unit L): the top flange thickness; a length. Limits: It must be a finite number greater than 0.
+  - `bottom_width` (`T`, unit L): the bottom flange width; a length. Limits: It must be a finite number greater than 0.
+  - `bottom_thickness` (`T`, unit L): the bottom flange thickness; a length. Limits: It must be a finite number greater than 0.
+  - `web_thickness` (`T`, unit L): the web thickness; a length. Limits: It must be a finite number greater than 0.
+  - the value (`&self`, no unit): The two flange thicknesses together must be less than `depth`, and `web_thickness` must be less than each flange width. Limits: a valid shape.
 
 - **Result:** type `Result<IShape<T>, Error>`; unit: none. A shape value. Call `Shape::section` on it to get the numbers.
 
@@ -1221,17 +1228,20 @@ To find a task, see the [guide index and function map](https://github.com/ricema
 
   ```rust
   // in impl<T: Float> IShape<T>
-  pub fn symmetric(depth: T, flange_width: T, flange_thickness: T, web_thickness: T) -> Result<IShape<T>, Error>
+  pub fn symmetric(
+      depth: T,
+      flange_width: T,
+      flange_thickness: T,
+      web_thickness: T,
+  ) -> Result<IShape<T>, Error>
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `depth` | `T` | L | the total height, with both flanges; a length | It must be a finite number greater than 0 |
-  | `flange_width` | `T` | L | the width of the flange, with the web; a length | It must be a finite number greater than 0 |
-  | `flange_thickness` | `T` | L | the thickness of a flange; a length | less than half of `depth`; It must be a finite number greater than 0 |
-  | `web_thickness` | `T` | L | the thickness of the web; a length | less than `flange_width`; It must be a finite number greater than 0 |
+  - `depth` (`T`, unit L): the total height, with both flanges; a length. Limits: It must be a finite number greater than 0.
+  - `flange_width` (`T`, unit L): the width of the flange, with the web; a length. Limits: It must be a finite number greater than 0.
+  - `flange_thickness` (`T`, unit L): the thickness of a flange; a length. Limits: less than half of `depth`; It must be a finite number greater than 0.
+  - `web_thickness` (`T`, unit L): the thickness of the web; a length. Limits: less than `flange_width`; It must be a finite number greater than 0.
 
 - **Result:** type `Result<IShape<T>, Error>`; unit: none. A shape value. Call `Shape::section` on it to get the numbers.
 
@@ -1261,18 +1271,22 @@ To find a task, see the [guide index and function map](https://github.com/ricema
 
   ```rust
   // in impl<T: Float> IShape<T>
-  pub fn symmetric_filleted(depth: T, flange_width: T, flange_thickness: T, web_thickness: T, root_radius: T) -> Result<IShape<T>, Error>
+  pub fn symmetric_filleted(
+      depth: T,
+      flange_width: T,
+      flange_thickness: T,
+      web_thickness: T,
+      root_radius: T,
+  ) -> Result<IShape<T>, Error>
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `depth` | `T` | L | the total height, with both flanges; a length | It must be a finite number greater than 0 |
-  | `flange_width` | `T` | L | the width of the flange, with the web; a length | It must be a finite number greater than 0 |
-  | `flange_thickness` | `T` | L | the thickness of a flange; a length | less than half of `depth`; It must be a finite number greater than 0 |
-  | `web_thickness` | `T` | L | the thickness of the web; a length | less than `flange_width`; It must be a finite number greater than 0 |
-  | `root_radius` | `T` | L | the radius of the four inside corners; a length | It must be a finite number greater than 0. It must also satisfy `2*r < depth - 2*flange_thickness` and `2*r < flange_width - web_thickness` |
+  - `depth` (`T`, unit L): the total height, with both flanges; a length. Limits: It must be a finite number greater than 0.
+  - `flange_width` (`T`, unit L): the width of the flange, with the web; a length. Limits: It must be a finite number greater than 0.
+  - `flange_thickness` (`T`, unit L): the thickness of a flange; a length. Limits: less than half of `depth`; It must be a finite number greater than 0.
+  - `web_thickness` (`T`, unit L): the thickness of the web; a length. Limits: less than `flange_width`; It must be a finite number greater than 0.
+  - `root_radius` (`T`, unit L): the radius of the four inside corners; a length. Limits: It must be a finite number greater than 0. It must also satisfy `2*r < depth - 2*flange_thickness` and `2*r < flange_width - web_thickness`.
 
 - **Result:** type `Result<IShape<T>, Error>`; unit: none. A shape value. Call `Shape::section` on it to get the numbers.
 
@@ -1608,17 +1622,20 @@ To find a task, see the [guide index and function map](https://github.com/ricema
 
   ```rust
   // in impl<T: Float> Channel<T>
-  pub fn new(depth: T, flange_width: T, flange_thickness: T, web_thickness: T) -> Result<Channel<T>, Error>
+  pub fn new(
+      depth: T,
+      flange_width: T,
+      flange_thickness: T,
+      web_thickness: T,
+  ) -> Result<Channel<T>, Error>
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `depth` | `T` | L | the total height, with both flanges; a length | It must be a finite number greater than 0 |
-  | `flange_width` | `T` | L | the width of the flange, with the web; a length | It must be a finite number greater than 0 |
-  | `flange_thickness` | `T` | L | the thickness of a flange; a length | less than half of `depth`; It must be a finite number greater than 0 |
-  | `web_thickness` | `T` | L | the thickness of the web; a length | less than `flange_width`; It must be a finite number greater than 0 |
+  - `depth` (`T`, unit L): the total height, with both flanges; a length. Limits: It must be a finite number greater than 0.
+  - `flange_width` (`T`, unit L): the width of the flange, with the web; a length. Limits: It must be a finite number greater than 0.
+  - `flange_thickness` (`T`, unit L): the thickness of a flange; a length. Limits: less than half of `depth`; It must be a finite number greater than 0.
+  - `web_thickness` (`T`, unit L): the thickness of the web; a length. Limits: less than `flange_width`; It must be a finite number greater than 0.
 
 - **Result:** type `Result<Channel<T>, Error>`; unit: none. A shape value. Call `Shape::section` on it to get the numbers.
 
@@ -1716,17 +1733,20 @@ To find a task, see the [guide index and function map](https://github.com/ricema
 
   ```rust
   // in impl<T: Float> Tee<T>
-  pub fn new(depth: T, flange_width: T, flange_thickness: T, web_thickness: T) -> Result<Tee<T>, Error>
+  pub fn new(
+      depth: T,
+      flange_width: T,
+      flange_thickness: T,
+      web_thickness: T,
+  ) -> Result<Tee<T>, Error>
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `depth` | `T` | L | the total height, with both flanges; a length | It must be a finite number greater than 0 |
-  | `flange_width` | `T` | L | the width of the flange, with the web; a length | It must be a finite number greater than 0 |
-  | `flange_thickness` | `T` | L | the thickness of a flange; a length | less than `depth`; It must be a finite number greater than 0 |
-  | `web_thickness` | `T` | L | the thickness of the web; a length | less than `flange_width`; It must be a finite number greater than 0 |
+  - `depth` (`T`, unit L): the total height, with both flanges; a length. Limits: It must be a finite number greater than 0.
+  - `flange_width` (`T`, unit L): the width of the flange, with the web; a length. Limits: It must be a finite number greater than 0.
+  - `flange_thickness` (`T`, unit L): the thickness of a flange; a length. Limits: less than `depth`; It must be a finite number greater than 0.
+  - `web_thickness` (`T`, unit L): the thickness of the web; a length. Limits: less than `flange_width`; It must be a finite number greater than 0.
 
 - **Result:** type `Result<Tee<T>, Error>`; unit: none. A shape value. Call `Shape::section` on it to get the numbers.
 
@@ -1795,11 +1815,9 @@ To find a task, see the [guide index and function map](https://github.com/ricema
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `leg_x` | `T` | L | the length of the leg along x, with the corner; a length | It must be a finite number greater than 0 |
-  | `leg_y` | `T` | L | the length of the leg along y, with the corner; a length | It must be a finite number greater than 0 |
-  | `thickness` | `T` | L | the thickness of both legs; a length | less than both legs; It must be a finite number greater than 0 |
+  - `leg_x` (`T`, unit L): the length of the leg along x, with the corner; a length. Limits: It must be a finite number greater than 0.
+  - `leg_y` (`T`, unit L): the length of the leg along y, with the corner; a length. Limits: It must be a finite number greater than 0.
+  - `thickness` (`T`, unit L): the thickness of both legs; a length. Limits: less than both legs; It must be a finite number greater than 0.
 
 - **Result:** type `Result<Angle<T>, Error>`; unit: none. A shape value. Call `Shape::section` on it to get the numbers.
 
@@ -1834,10 +1852,8 @@ To find a task, see the [guide index and function map](https://github.com/ricema
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `leg` | `T` | L | the length of each leg, with the corner; a length | It must be a finite number greater than 0 |
-  | `thickness` | `T` | L | the thickness; a length | less than `leg`; It must be a finite number greater than 0 |
+  - `leg` (`T`, unit L): the length of each leg, with the corner; a length. Limits: It must be a finite number greater than 0.
+  - `thickness` (`T`, unit L): the thickness; a length. Limits: less than `leg`; It must be a finite number greater than 0.
 
 - **Result:** type `Result<Angle<T>, Error>`; unit: none. A shape value. Call `Shape::section` on it to get the numbers.
 
@@ -2003,17 +2019,20 @@ To find a task, see the [guide index and function map](https://github.com/ricema
 
   ```rust
   // in impl<T: Float> ZShape<T>
-  pub fn new(depth: T, flange_width: T, flange_thickness: T, web_thickness: T) -> Result<ZShape<T>, Error>
+  pub fn new(
+      depth: T,
+      flange_width: T,
+      flange_thickness: T,
+      web_thickness: T,
+  ) -> Result<ZShape<T>, Error>
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `depth` | `T` | L | the total height, with both flanges; a length | It must be a finite number greater than 0 |
-  | `flange_width` | `T` | L | the width of the flange, with the web; a length | It must be a finite number greater than 0 |
-  | `flange_thickness` | `T` | L | the thickness of a flange; a length | less than half of `depth`; It must be a finite number greater than 0 |
-  | `web_thickness` | `T` | L | the thickness of the web; a length | less than `flange_width`; It must be a finite number greater than 0 |
+  - `depth` (`T`, unit L): the total height, with both flanges; a length. Limits: It must be a finite number greater than 0.
+  - `flange_width` (`T`, unit L): the width of the flange, with the web; a length. Limits: It must be a finite number greater than 0.
+  - `flange_thickness` (`T`, unit L): the thickness of a flange; a length. Limits: less than half of `depth`; It must be a finite number greater than 0.
+  - `web_thickness` (`T`, unit L): the thickness of the web; a length. Limits: less than `flange_width`; It must be a finite number greater than 0.
 
 - **Result:** type `Result<ZShape<T>, Error>`; unit: none. A shape value. Call `Shape::section` on it to get the numbers.
 
@@ -2246,14 +2265,14 @@ To find a task, see the [guide index and function map](https://github.com/ricema
 - **Call:**
 
   ```rust
-  pub fn polygon<T: Float>(vertices: &[[T; 2]]) -> Result<Section<T>, Error>
+  pub fn polygon<T: Float>(
+      vertices: &[[T; 2]],
+  ) -> Result<Section<T>, Error>
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `vertices` | `&[[T; 2]]` | L | a list of at least 3 corner points `[x, y]`, in one length unit | List them in order along the edge. Either direction is allowed. The last point joins to the first point by itself. Each coordinate must be finite |
+  - `vertices` (`&[[T; 2]]`, unit L): a list of at least 3 corner points `[x, y]`, in one length unit. Limits: List them in order along the edge. Either direction is allowed. The last point joins to the first point by itself. Each coordinate must be finite.
 
 - **Result:** type `Result<Section<T>, Error>`; unit: L², L³, L⁴. A `Section`: a record of the area, the centroid, the second moments, the section moduli and more. The area uses unit^2, the moduli unit^3, the moments unit^4. The plastic fields are `None`.
 
@@ -2289,14 +2308,14 @@ The functions from `polygon_plastic` to `principal` work on polygons, composite 
 - **Call:**
 
   ```rust
-  pub fn polygon_plastic<T: Float>(vertices: &[[T; 2]]) -> Result<Plastic<T>, Error>
+  pub fn polygon_plastic<T: Float>(
+      vertices: &[[T; 2]],
+  ) -> Result<Plastic<T>, Error>
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `vertices` | `&[[T; 2]]` | L | a list of at least 3 corner points `[x, y]`, in one length unit | List them in order along the edge. Either direction is allowed. The last point joins to the first point by itself. Each coordinate must be finite |
+  - `vertices` (`&[[T; 2]]`, unit L): a list of at least 3 corner points `[x, y]`, in one length unit. Limits: List them in order along the edge. Either direction is allowed. The last point joins to the first point by itself. Each coordinate must be finite.
 
 - **Result:** type `Result<Plastic<T>, Error>`; unit: L³. A `Plastic` record: `zpx` and `zpy` (unit^3) and the equal-area lines `x_pna` and `y_pna` (unit).
 
@@ -2369,18 +2388,23 @@ The functions from `polygon_plastic` to `principal` work on polygons, composite 
 
   ```rust
   // in impl<T: Float> Composite<T>
-  pub fn add(&mut self, part: &Section<T>, dx: T, dy: T, angle: T, weight: T) -> Result<(), Error>
+  pub fn add(
+      &mut self,
+      part: &Section<T>,
+      dx: T,
+      dy: T,
+      angle: T,
+      weight: T,
+  ) -> Result<(), Error>
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `part` | `&Section<T>` | none | the `Section` of the part | no further limit |
-  | `dx` | `T` | L | how far the part moves along x and y, in your length unit | finite |
-  | `dy` | `T` | L | how far the part moves along x and y, in your length unit | finite |
-  | `angle` | `T` | rad | the turn of the part, in radians, counterclockwise | finite |
-  | `weight` | `T` | none | 1 for solid, -1 for a hole, or a ratio for a different material | finite and not 0 |
+  - `part` (`&Section<T>`, no unit): the `Section` of the part. Limits: no further limit.
+  - `dx` (`T`, unit L): how far the part moves along x and y, in your length unit. Limits: finite.
+  - `dy` (`T`, unit L): how far the part moves along x and y, in your length unit. Limits: finite.
+  - `angle` (`T`, unit rad): the turn of the part, in radians, counterclockwise. Limits: finite.
+  - `weight` (`T`, no unit): 1 for solid, -1 for a hole, or a ratio for a different material. Limits: finite and not 0.
 
 - **Result:** type `Result<(), Error>`; unit: none. Nothing. The part is added to the sum.
 
@@ -2455,17 +2479,20 @@ The functions from `polygon_plastic` to `principal` work on polygons, composite 
 - **Call:**
 
   ```rust
-  pub fn shift<T: Float>(m: Moments<T>, area: T, dx: T, dy: T) -> Moments<T>
+  pub fn shift<T: Float>(
+      m: Moments<T>,
+      area: T,
+      dx: T,
+      dy: T,
+  ) -> Moments<T>
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `m` | `Moments<T>` | L⁴ | a `Moments` record with `ixx`, `iyy` and `ixy`, in unit^4 | Use finite numbers |
-  | `area` | `T` | L² | the area of the shape, in unit^2 | no further limit |
-  | `dx` | `T` | L | the distance between the new axes and the centroid, in your length unit | no further limit |
-  | `dy` | `T` | L | the distance between the new axes and the centroid, in your length unit | no further limit |
+  - `m` (`Moments<T>`, unit L⁴): a `Moments` record with `ixx`, `iyy` and `ixy`, in unit^4. Limits: Use finite numbers.
+  - `area` (`T`, unit L²): the area of the shape, in unit^2. Limits: no further limit.
+  - `dx` (`T`, unit L): the distance between the new axes and the centroid, in your length unit. Limits: no further limit.
+  - `dy` (`T`, unit L): the distance between the new axes and the centroid, in your length unit. Limits: no further limit.
 
 - **Result:** type `Moments<T>`; unit: none. A `Moments` record about the new axes.
 
@@ -2511,10 +2538,8 @@ The functions from `polygon_plastic` to `principal` work on polygons, composite 
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `m` | `Moments<T>` | L⁴ | a `Moments` record with `ixx`, `iyy` and `ixy`, in unit^4 | Use finite numbers |
-  | `angle` | `T` | rad | the turn of the axes, in radians, counterclockwise | no further limit |
+  - `m` (`Moments<T>`, unit L⁴): a `Moments` record with `ixx`, `iyy` and `ixy`, in unit^4. Limits: Use finite numbers.
+  - `angle` (`T`, unit rad): the turn of the axes, in radians, counterclockwise. Limits: no further limit.
 
 - **Result:** type `Moments<T>`; unit: none. A `Moments` record about the turned axes.
 
@@ -2552,9 +2577,7 @@ The functions from `polygon_plastic` to `principal` work on polygons, composite 
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `m` | `Moments<T>` | L⁴ | a `Moments` record with `ixx`, `iyy` and `ixy`, in unit^4 | Use finite numbers |
+  - `m` (`Moments<T>`, unit L⁴): a `Moments` record with `ixx`, `iyy` and `ixy`, in unit^4. Limits: Use finite numbers.
 
 - **Result:** type `Principal<T>`; unit: rad. A `Principal` record: `i1` (larger), `i2` (smaller) and `theta`, the angle in radians from the x axis to the axis of `i1`, in (-pi/2, pi/2].
 
@@ -2600,9 +2623,7 @@ The functions from `polygon_plastic` to `principal` work on polygons, composite 
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `diameter` | `T` | L | the width of the bar; a length | It must be a finite number greater than 0 |
+  - `diameter` (`T`, unit L): the width of the bar; a length. Limits: It must be a finite number greater than 0.
 
 - **Result:** type `Result<T, Error>`; unit: L⁴. The the torsion constant, in unit^4.
 
@@ -2632,15 +2653,16 @@ The functions from `polygon_plastic` to `principal` work on polygons, composite 
 - **Call:**
 
   ```rust
-  pub fn torsion_hollow_circle<T: Float>(diameter: T, thickness: T) -> Result<T, Error>
+  pub fn torsion_hollow_circle<T: Float>(
+      diameter: T,
+      thickness: T,
+  ) -> Result<T, Error>
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `diameter` | `T` | L | the outer width; a length | It must be a finite number greater than 0 |
-  | `thickness` | `T` | L | the wall; a length | less than half of `diameter`; It must be a finite number greater than 0 |
+  - `diameter` (`T`, unit L): the outer width; a length. Limits: It must be a finite number greater than 0.
+  - `thickness` (`T`, unit L): the wall; a length. Limits: less than half of `diameter`; It must be a finite number greater than 0.
 
 - **Result:** type `Result<T, Error>`; unit: L⁴. The the torsion constant, in unit^4.
 
@@ -2670,15 +2692,16 @@ The functions from `polygon_plastic` to `principal` work on polygons, composite 
 - **Call:**
 
   ```rust
-  pub fn torsion_ellipse<T: Float>(width: T, height: T) -> Result<T, Error>
+  pub fn torsion_ellipse<T: Float>(
+      width: T,
+      height: T,
+  ) -> Result<T, Error>
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `width` | `T` | L | the full size along x; a length | It must be a finite number greater than 0 |
-  | `height` | `T` | L | the full size along y; a length | It must be a finite number greater than 0 |
+  - `width` (`T`, unit L): the full size along x; a length. Limits: It must be a finite number greater than 0.
+  - `height` (`T`, unit L): the full size along y; a length. Limits: It must be a finite number greater than 0.
 
 - **Result:** type `Result<T, Error>`; unit: L⁴. The the torsion constant, in unit^4.
 
@@ -2708,14 +2731,14 @@ The functions from `polygon_plastic` to `principal` work on polygons, composite 
 - **Call:**
 
   ```rust
-  pub fn torsion_equilateral_triangle<T: Float>(side: T) -> Result<T, Error>
+  pub fn torsion_equilateral_triangle<T: Float>(
+      side: T,
+  ) -> Result<T, Error>
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `side` | `T` | L | the length of one side; a length | It must be a finite number greater than 0 |
+  - `side` (`T`, unit L): the length of one side; a length. Limits: It must be a finite number greater than 0.
 
 - **Result:** type `Result<T, Error>`; unit: L⁴. The the torsion constant, in unit^4.
 
@@ -2745,15 +2768,16 @@ The functions from `polygon_plastic` to `principal` work on polygons, composite 
 - **Call:**
 
   ```rust
-  pub fn torsion_rectangle<T: Float>(width: T, height: T) -> Result<T, Error>
+  pub fn torsion_rectangle<T: Float>(
+      width: T,
+      height: T,
+  ) -> Result<T, Error>
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `width` | `T` | L | one side; a length | It must be a finite number greater than 0 |
-  | `height` | `T` | L | the other side; a length | It must be a finite number greater than 0 |
+  - `width` (`T`, unit L): one side; a length. Limits: It must be a finite number greater than 0.
+  - `height` (`T`, unit L): the other side; a length. Limits: It must be a finite number greater than 0.
 
 - **Result:** type `Result<T, Error>`; unit: L⁴. The the torsion constant, in unit^4.
 
@@ -2783,15 +2807,16 @@ The functions from `polygon_plastic` to `principal` work on polygons, composite 
 - **Call:**
 
   ```rust
-  pub fn torsion_thin_wall_closed<T: Float>(enclosed_area: T, segments: &[[T; 2]]) -> Result<T, Error>
+  pub fn torsion_thin_wall_closed<T: Float>(
+      enclosed_area: T,
+      segments: &[[T; 2]],
+  ) -> Result<T, Error>
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `enclosed_area` | `T` | L² | the area inside the wall midline, in unit^2 | finite and greater than 0 |
-  | `segments` | `&[[T; 2]]` | L | a list of `[length, thickness]` pairs for the wall pieces, in your length unit | The list must not be empty. Each number is finite and greater than 0 |
+  - `enclosed_area` (`T`, unit L²): the area inside the wall midline, in unit^2. Limits: finite and greater than 0.
+  - `segments` (`&[[T; 2]]`, unit L): a list of `[length, thickness]` pairs for the wall pieces, in your length unit. Limits: The list must not be empty. Each number is finite and greater than 0.
 
 - **Result:** type `Result<T, Error>`; unit: L⁴. The the torsion constant, in unit^4.
 
@@ -2824,14 +2849,14 @@ The functions from `polygon_plastic` to `principal` work on polygons, composite 
 - **Call:**
 
   ```rust
-  pub fn torsion_thin_wall_open_approx<T: Float>(segments: &[[T; 2]]) -> Result<T, Error>
+  pub fn torsion_thin_wall_open_approx<T: Float>(
+      segments: &[[T; 2]],
+  ) -> Result<T, Error>
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `segments` | `&[[T; 2]]` | L | a list of `[length, thickness]` pairs for the strips, in your length unit | The list must not be empty. Each number is finite and greater than 0 |
+  - `segments` (`&[[T; 2]]`, unit L): a list of `[length, thickness]` pairs for the strips, in your length unit. Limits: The list must not be empty. Each number is finite and greater than 0.
 
 - **Result:** type `Result<T, Error>`; unit: L⁴. The the torsion constant, in unit^4.
 
@@ -2861,17 +2886,20 @@ The functions from `polygon_plastic` to `principal` work on polygons, composite 
 - **Call:**
 
   ```rust
-  pub fn polygon_batch<T: Float>(x: &[T], y: &[T], polygons: usize, out: &mut [Result<Section<T>, Error>]) -> Result<(), BatchError>
+  pub fn polygon_batch<T: Float>(
+      x: &[T],
+      y: &[T],
+      polygons: usize,
+      out: &mut [Result<Section<T>, Error>],
+  ) -> Result<(), BatchError>
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `x` | `&[T]` | none | the corner coordinates of all polygons | Corner i of polygon k is at place `i * polygons + k` |
-  | `y` | `&[T]` | none | the corner coordinates of all polygons | Corner i of polygon k is at place `i * polygons + k` |
-  | `polygons` | `usize` | none | the number of polygons | no further limit |
-  | `out` | `&mut [Result<Section<T>, Error>]` | none | a list of `polygons` result slots that the call fills | no further limit |
+  - `x` (`&[T]`, no unit): the corner coordinates of all polygons. Limits: Corner i of polygon k is at place `i * polygons + k`.
+  - `y` (`&[T]`, no unit): the corner coordinates of all polygons. Limits: Corner i of polygon k is at place `i * polygons + k`.
+  - `polygons` (`usize`, no unit): the number of polygons. Limits: no further limit.
+  - `out` (`&mut [Result<Section<T>, Error>]`, no unit): a list of `polygons` result slots that the call fills. Limits: no further limit.
 
 - **Result:** type `Result<(), BatchError>`; unit: none. The call fills `out`. Each slot holds the same `Section` that `polygon` gives, or its error.
 
@@ -2909,16 +2937,18 @@ The functions from `polygon_plastic` to `principal` work on polygons, composite 
 - **Call:**
 
   ```rust
-  pub fn rectangle_batch<T: Float>(width: &[T], height: &[T], out: &mut [Result<Section<T>, Error>]) -> Result<(), BatchError>
+  pub fn rectangle_batch<T: Float>(
+      width: &[T],
+      height: &[T],
+      out: &mut [Result<Section<T>, Error>],
+  ) -> Result<(), BatchError>
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `width` | `&[T]` | L | the sizes of the rectangles, in your length unit | no further limit |
-  | `height` | `&[T]` | L | the sizes of the rectangles, in your length unit | no further limit |
-  | `out` | `&mut [Result<Section<T>, Error>]` | none | a list of result slots, one for each rectangle | no further limit |
+  - `width` (`&[T]`, unit L): the sizes of the rectangles, in your length unit. Limits: no further limit.
+  - `height` (`&[T]`, unit L): the sizes of the rectangles, in your length unit. Limits: no further limit.
+  - `out` (`&mut [Result<Section<T>, Error>]`, no unit): a list of result slots, one for each rectangle. Limits: no further limit.
 
 - **Result:** type `Result<(), BatchError>`; unit: none. The call fills `out`. Each slot holds the same `Section` that a `Rectangle` gives, or its error.
 
