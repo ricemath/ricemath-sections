@@ -118,25 +118,27 @@ package body Ricemath_Sections.Torsion is
    --  Same check and order as the Rust check_segments; Ok means valid.
    function Check_Segments (S : Segments) return Torsion_Result is
    begin
+      if S'Length = 0 then
+         return Invalid ("segments", "must not be empty");
+      end if;
       for E of S loop
          if not Good (E.Length) or else not Good (E.Thickness) then
             return Bad_Length ("segments");
          end if;
       end loop;
-      if S'Length = 0 then
-         return Invalid ("segments", "must not be empty");
-      end if;
       return (True, (Kind => Zero_Area), 0.0);
    end Check_Segments;
    function Torsion_Thin_Wall_Closed
      (Enclosed_Area : Real; S : Segments) return Torsion_Result
    is
       Sum : Real := Zero;
-      Chk : constant Torsion_Result := Check_Segments (S);
+      Chk : Torsion_Result;
    begin
       if not Good (Enclosed_Area) then
          return Bad_Length ("enclosed_area");
-      elsif not Chk.Ok then
+      end if;
+      Chk := Check_Segments (S);
+      if not Chk.Ok then
          return Chk;
       end if;
       for E of S loop

@@ -252,9 +252,55 @@ package body Ricemath_Torsion_Tests is
    procedure Solids_Long is new Solid_Properties (Long_Float);
    procedure Walls_Float is new Wall_Properties (Float);
    procedure Walls_Long is new Wall_Properties (Long_Float);
+   generic
+      type Real is digits <>;
+   procedure Transform_Replay (T : in out AUnit.Test_Cases.Test_Case'Class);
+   --  Given section fixture moments, when principal axes are computed,
+   --  then i1, i2 and theta meet each original fixture tolerance.
+   procedure Transform_Replay (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      package Tr is new Ricemath_Sections.Transform (Real);
+      Suffix : constant String := (if Real'Digits = Float'Digits then "_f32" else "");
+      Tab : constant Table := Read ("tests/fixtures/sections" & Suffix & ".tsv");
+      Count : Natural := 0;
+      function Number (Row : Positive; Name : String) return Real is
+         V : Long_Float;
+         Present : Boolean;
+      begin
+         Parse (Field (Tab, Row, Column (Tab, Name)), V, Present);
+         Assert (Present, "missing section moment");
+         return Real (V);
+      end Number;
+   begin
+      for Row in 1 .. Row_Count (Tab) loop
+         if Field (Tab, Row, 5) = "-" then
+            declare
+               P : constant Tr.Values.Principal := Tr.Principal
+                 ((Number (Row, "ixx"), Number (Row, "iyy"), Number (Row, "ixy")));
+               Id : constant String := Field (Tab, Row, 1) & " " & Field (Tab, Row, 2) & Suffix;
+            begin
+               Count := Count + 1;
+               Assert (Matches (Tab, Row, "i1", Long_Float (P.I1),
+                                Long_Float (Real'Model_Epsilon)), "i1 " & Id);
+               Assert (Matches (Tab, Row, "i2", Long_Float (P.I2),
+                                Long_Float (Real'Model_Epsilon)), "i2 " & Id);
+               --  The fixture marks indeterminate isotropic angles '*'.
+               if Field (Tab, Row, Column (Tab, "theta")) /= "*" then
+                  Assert (Matches (Tab, Row, "theta", Long_Float (P.Theta),
+                                   Long_Float (Real'Model_Epsilon)), "theta " & Id);
+               end if;
+            end;
+         end if;
+      end loop;
+      Assert (Row_Count (Tab) = 544 and Count > 0, "section replay coverage");
+   end Transform_Replay;
+   procedure Replay_Float is new Transform_Replay (Float);
+   procedure Replay_Long is new Transform_Replay (Long_Float);
    overriding procedure Register_Tests (T : in out Test_Case) is
       use AUnit.Test_Cases.Registration;
    begin
+      Register_Routine (T, Replay_Float'Access, "Float transform fixture replay");
+      Register_Routine (T, Replay_Long'Access, "Long_Float transform fixture replay");
       Register_Routine (T, Solids_Float'Access, "Float solid properties");
       Register_Routine (T, Solids_Long'Access, "Long_Float solid properties");
       Register_Routine (T, Walls_Float'Access, "Float wall properties");
