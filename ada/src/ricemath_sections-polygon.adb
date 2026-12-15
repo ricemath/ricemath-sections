@@ -28,11 +28,11 @@ package body Ricemath_Sections.Polygon is
       E      : Error;
       Failed : Boolean := False;
       function Check
-        (Name : String; X : Real; Positive : Boolean := True) return Real
-      is
+        (Name : String; X : Real; Positive : Boolean := True) return Real is
       begin
-         if not Failed and then
-           (not Is_Finite (X) or else (Positive and then X < Min_Positive))
+         if not Failed
+           and then (not Is_Finite (X)
+                     or else (Positive and then X < Min_Positive))
          then
             Failed := True;
             E := (Out_Of_Range, To_Text (Name));
@@ -81,8 +81,11 @@ package body Ricemath_Sections.Polygon is
       end if;
       for V of Vertices loop
          if not Is_Finite (V.X) or else not Is_Finite (V.Y) then
-            return (False, (Invalid_Input, To_Text ("vertices"),
-                            To_Text ("must be finite")));
+            return
+              (False,
+               (Invalid_Input,
+                To_Text ("vertices"),
+                To_Text ("must be finite")));
          end if;
       end loop;
       L.Ox := Vertices (Vertices'First).X;

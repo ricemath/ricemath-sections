@@ -1,4 +1,5 @@
 with Ada.Characters.Handling;
+
 package body Ricemath_Sections.Plastic is
    use Errors;
    use Geometry;
@@ -46,8 +47,11 @@ package body Ricemath_Sections.Plastic is
             Ua := C - A.Y;
             Ub := C - B.Y;
             R.Area := R.Area + (A.X + B.X) * Dy / 2.0;
-            R.Moment := R.Moment + Dy *
-              (2.0 * A.X * Ua + A.X * Ub + B.X * Ua + 2.0 * B.X * Ub) / 6.0;
+            R.Moment :=
+              R.Moment
+              + Dy
+                * (2.0 * A.X * Ua + A.X * Ub + B.X * Ua + 2.0 * B.X * Ub)
+                / 6.0;
          end if;
       end loop;
       return R;
@@ -91,8 +95,11 @@ package body Ricemath_Sections.Plastic is
       end if;
       for P of Vertices loop
          if not Is_Finite (P.X) or else not Is_Finite (P.Y) then
-            return (False, (Invalid_Input, To_Text ("vertices"),
-                            To_Text ("must be finite")));
+            return
+              (False,
+               (Invalid_Input,
+                To_Text ("vertices"),
+                To_Text ("must be finite")));
          end if;
       end loop;
       Origin := Vertices (Vertices'First);
@@ -117,10 +124,14 @@ package body Ricemath_Sections.Plastic is
            [R.Zpx, R.Zpy, R.X_Pna, R.Y_Pna];
       begin
          for F in Output loop
-            if not Is_Finite (V (F)) or else
-              (F <= Zpy and then V (F) < Min_Positive)
+            if not Is_Finite (V (F))
+              or else (F <= Zpy and then V (F) < Min_Positive)
             then
-               return (False, (Out_Of_Range, To_Text (Ada.Characters.Handling.To_Lower (Output'Image (F)))));
+               return
+                 (False,
+                  (Out_Of_Range,
+                   To_Text
+                     (Ada.Characters.Handling.To_Lower (Output'Image (F)))));
             end if;
          end loop;
       end;
