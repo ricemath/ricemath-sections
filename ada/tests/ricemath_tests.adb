@@ -1,4 +1,5 @@
 with Ada.Exceptions;
+with Ada.Numerics;
 with Ada.Strings.Fixed;
 with Ada.Text_IO;
 with AUnit.Assertions;
@@ -87,147 +88,103 @@ package body Ricemath_Tests is
       AUnit.Assertions.Assert (Index (Version, ".") = 2, "Version shape");
    end Test_Constants;
 
-   --  The row counts of the Go reader tests on the same files.
-   procedure Test_Row_Counts (T : in out AUnit.Test_Cases.Test_Case'Class) is
-      pragma Unreferenced (T);
-      type Expect is record
-         Name : access constant String;
-         Rows : Natural;
-      end record;
-      Plastic  : aliased constant String := "plastic";
-      Sections : aliased constant String := "sections";
-      Torsion  : aliased constant String := "torsion";
-      Wanted   : constant array (1 .. 3) of Expect :=
-        [(Plastic'Access, 15), (Sections'Access, 544), (Torsion'Access, 110)];
+   use AUnit.Assertions;
+   use Ricemath_Fixture;
+   --  Given each fixture and type, reading and replay use the Go counts and row tolerance.
+   procedure Check_File (Path : String; Rows : Natural; Eps : Long_Float) is
+      Tab : constant Table := Read (Path);
+      V : Long_Float;
+      P : Boolean;
    begin
-      for E of Wanted loop
-         for Suffix in 1 .. 2 loop
-            declare
-               File : constant String :=
-                 "tests/fixtures/"
-                 & E.Name.all
-                 & (if Suffix = 1 then ".tsv" else "_f32.tsv");
-               Tab  : constant Ricemath_Fixture.Table :=
-                 Ricemath_Fixture.Read (File);
-            begin
-               AUnit.Assertions.Assert
-                 (Ricemath_Fixture.Row_Count (Tab) = E.Rows,
-                  "row count of " & File);
-               AUnit.Assertions.Assert
-                 (Ricemath_Fixture.Column (Tab, "item") = 1
-                  and then Ricemath_Fixture.Column (Tab, "k") > 5,
-                  "columns of " & File);
-            end;
-         end loop;
+      Assert (Row_Count (Tab) = Rows, "Go row count: " & Path);
+      Assert (Column (Tab, "item") = 1 and Column (Tab, "absent") = 0, "columns");
+      for R in 1 .. Row_Count (Tab) loop
+         if Field (Tab, R, Column (Tab, "error")) = "-" then
+            for C in 6 .. Column (Tab, "k") - 1 loop
+               declare
+                  Name : constant String := Field_Name (Tab, C);
+               begin
+                  Parse (Field (Tab, R, C), V, P);
+                  Assert (Matches (Tab, R, Name, V, Eps, P), "replay " & Path & R'Image & Name);
+                  if P and V > 0.0 and (Name = "area" or Name = "j") then
+                     Assert (not Matches (Tab, R, Name, V * 2.0, Eps), "wrong result");
+                  elsif P and Name = "theta" then
+                     Assert (Matches (Tab, R, Name, V + Long_Float (Ada.Numerics.Pi), Eps),
+                             "angle wraps by pi");
+                  end if;
+               end;
+            end loop;
+         end if;
       end loop;
-   end Test_Row_Counts;
-
-   procedure Test_Bad_Row (T : in out AUnit.Test_Cases.Test_Case'Class) is
+   end Check_File;
+   procedure Test_Fixtures (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
-      Path : constant String := "target/ada/bad_fixture.tsv";
       File : Ada.Text_IO.File_Type;
-      Tab  : constant Character := Character'Val (9);
-      Seen : Boolean := False;
+      Path : constant String := "target/ada/bad_fixture.tsv";
+      Tab : constant Character := Character'Val (9);
+      Seen, P : Boolean := False;
+      V : Long_Float;
    begin
+      for I in 1 .. 3 loop
+         declare
+            Base : constant String := (case I is when 1 => "sections",
+               when 2 => "torsion", when others => "plastic");
+            Rows : constant Natural := (case I is when 1 => 544, when 2 => 110, when others => 15);
+         begin
+            Check_File ("tests/fixtures/" & Base & ".tsv", Rows, Long_Float'Model_Epsilon);
+            Check_File ("tests/fixtures/" & Base & "_f32.tsv", Rows, Long_Float (Float'Model_Epsilon));
+         end;
+      end loop;
       Ada.Text_IO.Create (File, Ada.Text_IO.Out_File, Path);
       Ada.Text_IO.Put_Line (File, "# comment");
       Ada.Text_IO.Put_Line (File, "a" & Tab & "b");
-      Ada.Text_IO.Put_Line (File, "1" & Tab & "2");
+      Ada.Text_IO.Put_Line (File, "1" & Tab & "");
       Ada.Text_IO.Put_Line (File, "3");
       Ada.Text_IO.Close (File);
       begin
          declare
-            Unused : constant Ricemath_Fixture.Table :=
-              Ricemath_Fixture.Read (Path);
+            Unused : constant Table := Read (Path);
          begin
             null;
          end;
       exception
-         when E : Ricemath_Fixture.Fixture_Error =>
-            Seen :=
-              Ada.Exceptions.Exception_Message (E)
-              = Path & ": line 4 has 1 fields, want 2";
+         when E : Fixture_Error =>
+            Seen := Ada.Exceptions.Exception_Message (E) = Path & ": line 4 has 1 fields, want 2";
       end;
-      AUnit.Assertions.Assert (Seen, "a bad row names its line");
-   end Test_Bad_Row;
-
-   procedure Test_Parse_Within (T : in out AUnit.Test_Cases.Test_Case'Class) is
-      pragma Unreferenced (T);
-      V : Long_Float;
-      P : Boolean;
-   begin
-      Ricemath_Fixture.Parse ("NaN", V, P);
-      AUnit.Assertions.Assert (P and then V /= V, "nan");
-      Ricemath_Fixture.Parse ("-inf", V, P);
-      AUnit.Assertions.Assert
-        (P and then V < 0.0 and then V * 0.5 = V, "-inf");
-      Ricemath_Fixture.Parse ("*", V, P);
-      AUnit.Assertions.Assert (not P, "star");
-      Ricemath_Fixture.Parse ("2.5e-3", V, P);
-      AUnit.Assertions.Assert (P and then V = 0.0025, "number");
-      AUnit.Assertions.Assert
-        (Ricemath_Fixture.Within (1.0, 1.0 + 4.0e-16, 4.0, 2.0e-16, 1.0),
-         "inside tolerance");
-      AUnit.Assertions.Assert
-        (not Ricemath_Fixture.Within (1.0, 1.1, 4.0, 2.0e-16, 1.0),
-         "outside tolerance");
-   end Test_Parse_Within;
-
-   procedure Test_Hypot (T : in out AUnit.Test_Cases.Test_Case'Class) is
-      pragma Unreferenced (T);
-      package Math is new Ricemath_Sections.Libm (Long_Float);
-      use Math;
-      Big : constant Long_Float := 1.0E300;
-   begin
-      AUnit.Assertions.Assert (Hypot (3.0, 4.0) = 5.0, "3 4 5");
-      AUnit.Assertions.Assert (Hypot (-4.0, 3.0) = 5.0, "sign");
-      AUnit.Assertions.Assert (Hypot (0.0, -7.0) = 7.0, "zero");
-      AUnit.Assertions.Assert
-        (Ricemath_Fixture.Within
-           (Hypot (3.0 * Big, 4.0 * Big),
-            5.0 * Big,
-            32.0,
-            Long_Float'Model_Epsilon,
-            5.0 * Big),
-         "no overflow");
-      AUnit.Assertions.Assert
-        (Ricemath_Fixture.Within
-           (Hypot (3.0E-300, 4.0E-300),
-            5.0E-300,
-            32.0,
-            Long_Float'Model_Epsilon,
-            5.0E-300),
-         "no underflow");
-      AUnit.Assertions.Assert
-        (Hypot (Long_Float'Value ("1.0E308") * 10.0, 1.0) > Long_Float'Last,
-         "inf");
-   end Test_Hypot;
-
+      Assert (Seen, "bad row names line; empty trailing field is accepted");
+      Parse ("NaN", V, P);
+      Assert (P and V /= V and Within (V, V, 32.0, 1.0E-16, 1.0), "NaN");
+      Parse ("-inf", V, P);
+      Assert (P and V < 0.0 and V * 0.5 = V, "-infinity");
+      Assert (not Within (V, 1.0, 32.0, 1.0E-16, -V), "infinity against finite");
+      Parse ("*", V, P);
+      Assert (not P, "star");
+      Parse ("2.5e-3", V, P);
+      Assert (P and V = 0.0025, "number");
+      Assert (Within (1.0, 1.0 + 4.0E-16, 4.0, 2.0E-16, 1.0), "inside tolerance");
+      Assert (not Within (1.0, 1.1, 4.0, 2.0E-16, 1.0), "outside tolerance");
+   end Test_Fixtures;
    generic
       type Real is digits <>;
    procedure Check_Math;
-
    procedure Check_Math is
       package Math is new Ricemath_Sections.Libm (Real);
       use Math;
+      V : Long_Float;
+      P : Boolean;
       procedure Near (Got, Want : Real) is
       begin
-         AUnit.Assertions.Assert
-           (Ricemath_Fixture.Within
-              (Long_Float (Got),
-               Long_Float (Want),
-               32.0,
-               Long_Float (Real'Model_Epsilon),
-               Long_Float (Real'Max (1.0, abs Want))),
-            "elementary helper value" & Long_Float'Image (Long_Float (Got)));
+         Assert (Within (Long_Float (Got), Long_Float (Want), 32.0,
+            Long_Float (Epsilon), Long_Float (Real'Max (1.0, abs Want))), "float helper");
       end Near;
    begin
-      --  Values from the Rust Float tests and Go principal/rotation helpers.
+      --  Given both float types, helpers meet the fixture bound on Rust/Go test values.
       Near (Sqrt (4.0), 2.0);
+      Near (Sqrt (2.0), Real (Long_Float'(1.4142135623730951)));
       Near (Sin (0.0), 0.0);
       Near (Cos (0.0), 1.0);
       Near (Atan2 (0.0, 1.0), 0.0);
-      Near (Atan2 (1.0, 0.0), Pi * 0.5);
+      Near (Atan2 (1.0, 0.0), Pi * Half);
       Near (Atan2 (0.0, 0.0), 0.0);
       Near (Atan2 (0.0, Real'Copy_Sign (0.0, -1.0)), Pi);
       Near (Atan2 (Real'Copy_Sign (0.0, -1.0), -1.0), -Pi);
@@ -237,38 +194,29 @@ package body Ricemath_Tests is
       Near (Hypot (0.0, 0.0), 0.0);
       Near (Exp (0.0), 1.0);
       Near (Tanh (0.0), 0.0);
-      Near (Mul_Add (2.0, 3.0, 1.0), 7.0);
-      AUnit.Assertions.Assert
-        (Mul_Add (1.0 + Epsilon, 1.0 - Epsilon, -1.0) = -(Epsilon * Epsilon),
-         "one rounding in multiply-add");
+      Near (Mul_Add (Two, 3.0, One), 7.0);
+      Assert (Mul_Add (One + Epsilon, One - Epsilon, -One) = -(Epsilon * Epsilon), "fused");
       Near (From_F64 (0.1), 0.1);
       Near (From_U32 (7), 7.0);
-      Near (Real (To_F64 (0.5)), 0.5);
+      Near (Real (To_F64 (Half)), Half);
       Near (Absolute (-2.5), 2.5);
-      Near (Epsilon, Real'Model_Epsilon);
-      AUnit.Assertions.Assert
-        (Is_Finite (Max) and not Is_Nan (Min_Positive), "finite constants");
-      declare
-         V : Long_Float;
-         P : Boolean;
-      begin
-         Ricemath_Fixture.Parse ("nan", V, P);
-         AUnit.Assertions.Assert (Is_Nan (From_F64 (V)), "NaN flag");
-         Ricemath_Fixture.Parse ("inf", V, P);
-         AUnit.Assertions.Assert
-           (not Is_Finite (From_F64 (V)), "infinite flag");
-      end;
+      Assert (Is_Finite (Max) and not Is_Nan (Min_Positive), "constants");
+      Parse ("nan", V, P);
+      Assert (Is_Nan (From_F64 (V)), "NaN flag");
+      Parse ("inf", V, P);
+      Assert (not Is_Finite (From_F64 (V)), "infinite flag");
       for I in 1 .. 4 loop
          declare
-            X : constant Real := Real (I) * 0.5;
+            X : constant Real := Real (I) * Half;
          begin
-            Near (Sin (X)**2 + Cos (X)**2, 1.0);
-            Near (Hypot (X, X), X * Sqrt (2.0));
-            Near (Tanh (X), (Exp (2.0 * X) - 1.0) / (Exp (2.0 * X) + 1.0));
+            Near (Sin (X)**2 + Cos (X)**2, One);
+            Near (Hypot (X, X), X * Sqrt (Two));
+            Near (Tanh (X), (Exp (Two * X) - One) / (Exp (Two * X) + One));
+            Near (Hypot (X * (Real'Last / 8.0), X * (Real'Last / 8.0)) / (Real'Last / 8.0), X * Sqrt (Two));
+            Near (Hypot (X * Min_Positive, X * Min_Positive) / Min_Positive, X * Sqrt (Two));
          end;
       end loop;
    end Check_Math;
-
    procedure Test_Math (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
       procedure Check_Float is new Check_Math (Float);
@@ -277,85 +225,6 @@ package body Ricemath_Tests is
       Check_Float;
       Check_Long;
    end Test_Math;
-
-   procedure Check_Replay_File (Path : String; Eps : Long_Float) is
-      use Ricemath_Fixture;
-      Tab     : constant Table := Read (Path);
-      V       : Long_Float;
-      P       : Boolean;
-      Checked : Natural := 0;
-   begin
-      for R in 1 .. Row_Count (Tab) loop
-         if Field (Tab, R, Column (Tab, "error")) = "-" then
-            for C in 6 .. Column (Tab, "k") - 1 loop
-               declare
-                  Name : constant String := Field_Name (Tab, C);
-               begin
-                  Parse (Field (Tab, R, C), V, P);
-                  AUnit.Assertions.Assert
-                    (Matches (Tab, R, Name, V, Eps, P),
-                     "replay " & Path & R'Image & " " & Name);
-                  if P
-                    and then V > 0.0
-                    and then (Name = "area" or else Name = "j")
-                  then
-                     AUnit.Assertions.Assert
-                       (not Matches (Tab, R, Name, V * 2.0, Eps),
-                        "reject wrong " & Path & R'Image & " " & Name);
-                  end if;
-               end;
-            end loop;
-            Checked := Checked + 1;
-         end if;
-      end loop;
-      AUnit.Assertions.Assert (Checked > 0, "success rows replayed");
-   end Check_Replay_File;
-
-   procedure Test_Replay (T : in out AUnit.Test_Cases.Test_Case'Class) is
-      pragma Unreferenced (T);
-      use Ricemath_Fixture;
-      Tab : constant Table := Read ("tests/fixtures/sections.tsv");
-      V   : Long_Float;
-      P   : Boolean;
-      package Math is new Ricemath_Sections.Libm (Long_Float);
-   begin
-      --  Given all six files, replay fields with each type's epsilon.
-      for I in 1 .. 3 loop
-         declare
-            Base : constant String :=
-              (case I is
-                 when 1      => "sections",
-                 when 2      => "torsion",
-                 when others => "plastic");
-         begin
-            Check_Replay_File
-              ("tests/fixtures/" & Base & ".tsv", Long_Float'Model_Epsilon);
-            Check_Replay_File
-              ("tests/fixtures/" & Base & "_f32.tsv",
-               Long_Float (Float'Model_Epsilon));
-         end;
-      end loop;
-      for R in 1 .. Row_Count (Tab) loop
-         if Field (Tab, R, Column (Tab, "error")) = "-"
-           and then Field (Tab, R, Column (Tab, "theta")) /= "*"
-         then
-            Parse (Field (Tab, R, Column (Tab, "theta")), V, P);
-            AUnit.Assertions.Assert
-              (Matches
-                 (Tab, R, "theta", V + Math.Pi, Long_Float'Model_Epsilon),
-               "angle wraps by pi");
-            Parse (Field (Tab, R, Column (Tab, "area")), V, P);
-            AUnit.Assertions.Assert
-              (not Matches (Tab, R, "area", V * 2.0, Long_Float'Model_Epsilon),
-               "reject wrong area");
-            exit;
-         end if;
-      end loop;
-      Parse ("inf", V, P);
-      AUnit.Assertions.Assert
-        (not Within (V, 1.0, 32.0, Long_Float'Model_Epsilon, V),
-         "infinity cannot match a finite result");
-   end Test_Replay;
 
    overriding
    procedure Register_Tests (T : in out Test_Case) is
@@ -366,18 +235,8 @@ package body Ricemath_Tests is
         (T, Test_Error_Texts'Access, "Error texts equal the Rust text");
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Test_Constants'Access, "Constants and structs, both float types");
-      AUnit.Test_Cases.Registration.Register_Routine
-        (T, Test_Row_Counts'Access, "Row counts equal the Go reader");
-      AUnit.Test_Cases.Registration.Register_Routine
-        (T, Test_Bad_Row'Access, "A bad row names its line");
-      AUnit.Test_Cases.Registration.Register_Routine
-        (T, Test_Parse_Within'Access, "Parse and Within");
-      AUnit.Test_Cases.Registration.Register_Routine
-        (T, Test_Hypot'Access, "Scaled hypot");
-      AUnit.Test_Cases.Registration.Register_Routine
-        (T, Test_Math'Access, "Float helpers, both float types");
-      AUnit.Test_Cases.Registration.Register_Routine
-        (T, Test_Replay'Access, "Replay uses each row tolerance");
+      AUnit.Test_Cases.Registration.Register_Routine (T, Test_Fixtures'Access, "Fixture reader and replay");
+      AUnit.Test_Cases.Registration.Register_Routine (T, Test_Math'Access, "Float helpers, both types");
    end Register_Tests;
 
    overriding

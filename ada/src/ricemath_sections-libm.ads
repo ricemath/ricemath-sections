@@ -21,12 +21,18 @@ is
    Max             : constant Real := Real'Last;
    Mantissa_Digits : constant Positive := Real'Machine_Mantissa;
 
-   function From_F64 (X : Long_Float) return Real is (Real (X));
-   function From_U32 (X : Interfaces.Unsigned_32) return Real is (Real (X));
-   function To_F64 (X : Real) return Long_Float is (Long_Float (X));
-   function Absolute (X : Real) return Real is (abs X);
-   function Is_Nan (X : Real) return Boolean is (X /= X);
-   function Is_Finite (X : Real) return Boolean is (X >= -Real'Last and then X <= Real'Last);
+   function From_F64 (X : Long_Float) return Real
+   is (Real (X));
+   function From_U32 (X : Interfaces.Unsigned_32) return Real
+   is (Real (X));
+   function To_F64 (X : Real) return Long_Float
+   is (Long_Float (X));
+   function Absolute (X : Real) return Real
+   is (abs X);
+   function Is_Nan (X : Real) return Boolean
+   is (X /= X);
+   function Is_Finite (X : Real) return Boolean
+   is (X >= -Real'Last and then X <= Real'Last);
 
    package Elementary is new Ada.Numerics.Generic_Elementary_Functions (Real);
    function Sqrt (X : Real) return Real renames Elementary.Sqrt;

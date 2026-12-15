@@ -4,16 +4,8 @@ with Ada.Text_IO;
 with Ricemath_Sections.Libm;
 package body Ricemath_Fixture is
    Tab : constant Character := Character'Val (9);
-   function Count_Fields (Line : String) return Positive is
-      N : Positive := 1;
-   begin
-      for C of Line loop
-         if C = Tab then
-            N := N + 1;
-         end if;
-      end loop;
-      return N;
-   end Count_Fields;
+   function Count_Fields (Line : String) return Positive
+   is (1 + Ada.Strings.Fixed.Count (Line, (1 => Tab)));
    function Nth_Field (Line : String; N : Positive) return String is
       First : Positive := Line'First;
       Seen  : Positive := 1;
@@ -160,16 +152,9 @@ package body Ricemath_Fixture is
       when Constraint_Error =>
          raise Fixture_Error with "bad number " & Item;
    end Parse;
-   function Within (Got, Want, K, Eps, Scale : Long_Float) return Boolean is
-      Tol : constant Long_Float := K * Eps * Scale;
-   begin
-      if Got /= Got or else Want /= Want then
-         return Got /= Got and then Want /= Want;
-      elsif Got = Want then
-         return True;
-      elsif abs Got > Long_Float'Last or else abs Want > Long_Float'Last then
-         return False;
-      end if;
-      return abs (Got - Want) <= Tol;
-   end Within;
+   function Within (Got, Want, K, Eps, Scale : Long_Float) return Boolean
+   is (if Got /= Got or else Want /= Want then Got /= Got and then Want /= Want
+       elsif Got = Want then True
+       elsif abs Got > Long_Float'Last or else abs Want > Long_Float'Last then False
+       else abs (Got - Want) <= K * Eps * Scale);
 end Ricemath_Fixture;
