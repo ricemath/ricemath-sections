@@ -80,7 +80,7 @@ package body Ricemath_Doc_Tests is
             declare
                P : constant Natural := Index (S, "function ");
             begin
-               if P > 0 then
+               if P > 0 and then Index (Trim (S, Ada.Strings.Both), "function ") = 1 then
                   declare
                      Tail : constant String := S (P + 9 .. S'Last);
                      Stop : constant Natural := Index (Tail, " ");

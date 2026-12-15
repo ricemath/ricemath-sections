@@ -472,7 +472,7 @@ package ada_main is
    pragma Export (C, u00215, "ricemath_suiteB");
    u00216 : constant Version_32 := 16#63717981#;
    pragma Export (C, u00216, "ricemath_suiteS");
-   u00217 : constant Version_32 := 16#c855e678#;
+   u00217 : constant Version_32 := 16#086cc5cd#;
    pragma Export (C, u00217, "ricemath_doc_testsB");
    u00218 : constant Version_32 := 16#85449769#;
    pragma Export (C, u00218, "ricemath_doc_testsS");

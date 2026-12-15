@@ -29,7 +29,7 @@ RV NO_DYNAMIC_SIZED_OBJECTS
 RV NO_IMPLEMENTATION_PRAGMAS
 RV NO_ELABORATION_CODE
 
-U ricemath_doc_tests%b	ricemath_doc_tests.adb	c855e678 OO PK
+U ricemath_doc_tests%b	ricemath_doc_tests.adb	086cc5cd OO PK
 W ada%s			ada.ads			ada.ali
 W ada.containers%s	a-contai.ads		a-contai.ali
 W ada.directories%s	a-direct.adb		a-direct.ali
@@ -103,7 +103,7 @@ D g-souinf.ads		20250523110204 470146ee gnat.source_info%s
 D interfac.ads		20250523110204 9111f9c1 interfaces%s
 D i-cstrea.ads		20250523110204 ffd01b9d interfaces.c_streams%s
 D ricemath_doc_tests.ads  20261215083843 cc3e152b ricemath_doc_tests%s
-D ricemath_doc_tests.adb  20261215083917 5a9f0e8b ricemath_doc_tests%b
+D ricemath_doc_tests.adb  20261215084045 9aa62d3e ricemath_doc_tests%b
 D ricemath_fixture.ads	20261215083709 8af035c7 ricemath_fixture%s
 D ricemath_sections.ads	20261215083709 931ce054 ricemath_sections%s
 D ricemath_sections-errors.ads  20261215083709 cf3e661a ricemath_sections.errors%s
@@ -167,7 +167,7 @@ G r c none [metadata ricemath_doc_tests 116 14 none] [assert aunit__assertions 4
 X 1 ada.ads
 16K9*Ada 20e8 46|1r6 2r6 3r6 4r6 10r13 12r8 14r11 17r7 17r28 18r17 19r20
 . 21r7 51r11 55r7 55r30 56r7 58r7 58r31 59r7 64r10 64r34 65r13 65r42 72r16
-. 73r20 76r7 77r13 78r10 79r26 112r7
+. 73r20 76r7 77r13 78r10 79r26 83r50 112r7
 X 5 a-contai.ads
 16K13*Containers 28e19 46|1w10 10r17
 22I9*Count_Type<integer> 46|10r28
@@ -195,11 +195,13 @@ X 13 a-iteint.ads
 24h9 Forward_Iterator
 32h9 Reversible_Iterator<24R9[7|84]>
 X 17 a-string.ads
-16K13*Strings 35e16 46|3r10 12r12
+16K13*Strings 35e16 46|3r10 12r12 83r54
+33n37*Both{33E9} 46|83r62
 X 18 a-strfix.ads
 49K21*Fixed 1386e22 46|3w18 12r20
-252V13*Index{natural} 46|81s40 86s49 92s50 101s33 102s27 103s27 104s27 122s16
-. 128s13
+252V13*Index{natural} 46|81s40 83s34 86s49 92s50 101s33 102s27 103s27 104s27
+. 122s16 128s13
+1129V13*Trim{string} 46|83s41
 X 25 a-textio.ads
 58K13*Text_IO 785e16 46|4w10 14r15 17r11 17r32 18r21 19r24 21r11 51r15 55r11
 . 55r34 56r11 58r11 58r35 59r11 64r14 64r38 65r17 65r46
@@ -277,7 +279,7 @@ X 46 ricemath_doc_tests.adb
 72r7 Search{8|360R9} 76m37 76r37 77r43 78m42 78r42 112m35 112r35
 73r7 Entry_Info{8|345R9} 78m50 79r53
 74i7 Count{natural} 106m22 106r31 113r15
-79a14 S{string} 81r47 85r48 85r60
+79a14 S{string} 81r47 83r47 85r48 85r60
 81i16 P{natural} 83r19 85r51
 85a22 Tail{string} 86r56 87r60 87r66
 86i22 Stop{natural} 87r80
