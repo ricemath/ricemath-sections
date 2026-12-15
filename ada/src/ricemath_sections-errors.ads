@@ -1,4 +1,5 @@
 --  The error values. An error is a value, not an exception.
+
 package Ricemath_Sections.Errors
   with SPARK_Mode => On, Pure
 is
@@ -13,10 +14,10 @@ is
    end record;
 
    function To_Text (S : String) return Text
-     with Pre => S'Length <= Max_Text;
+   with Pre => S'Length <= Max_Text;
 
    function Image (T : Text) return String
-     with Post => Image'Result'Length = T.Last;
+   with Post => Image'Result'Length = T.Last;
 
    type Error_Kind is
      (Invalid_Input, Too_Few_Vertices, Zero_Area, Out_Of_Range);
@@ -27,10 +28,13 @@ is
          when Invalid_Input =>
             Name   : Text;
             Reason : Text;
+
          when Too_Few_Vertices =>
             Count : Natural;
+
          when Zero_Area =>
             null;
+
          when Out_Of_Range =>
             Field : Text;
       end case;

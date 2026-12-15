@@ -1,14 +1,18 @@
 --  The public structs of the Rust crate, generic over the float type.
+
 generic
    type Real is digits <>;
-package Ricemath_Sections.Types
-  with SPARK_Mode => Off  --  Real is a float type: no proof of float code.
+package Ricemath_Sections.Types with
+    SPARK_Mode => Off  --  Real is a float type: no proof of float code.
 is
    --  An optional value (Rust Option).
    type Optional_Real (Present : Boolean := False) is record
       case Present is
-         when True  => Value : Real := 0.0;
-         when False => null;
+         when True =>
+            Value : Real := 0.0;
+
+         when False =>
+            null;
       end case;
    end record;
 

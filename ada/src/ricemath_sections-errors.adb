@@ -31,16 +31,21 @@ is
    function Message (E : Error) return String is
    begin
       case E.Kind is
-         when Invalid_Input =>
-            return "invalid input " & Image (E.Name) & ": "
-              & Image (E.Reason);
+         when Invalid_Input    =>
+            return "invalid input " & Image (E.Name) & ": " & Image (E.Reason);
+
          when Too_Few_Vertices =>
-            return "a polygon needs at least 3 vertices, got "
+            return
+              "a polygon needs at least 3 vertices, got "
               & Count_Image (E.Count);
-         when Zero_Area =>
+
+         when Zero_Area        =>
             return "the area is 0";
-         when Out_Of_Range =>
-            return "result " & Image (E.Field)
+
+         when Out_Of_Range     =>
+            return
+              "result "
+              & Image (E.Field)
               & " is out of the range of the float type";
       end case;
    end Message;
