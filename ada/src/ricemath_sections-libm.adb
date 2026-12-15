@@ -19,7 +19,10 @@ package body Ricemath_Sections.Libm is
 
    function Atan2 (Y, X : Real) return Real is
    begin
-      if X = 0.0 and then Y = 0.0 then
+      if Y = 0.0 then
+         if Real'Copy_Sign (1.0, X) < 0.0 then
+            return Real'Copy_Sign (Pi, Y);
+         end if;
          return Y;
       end if;
       return Elementary.Arctan (Y, X);
