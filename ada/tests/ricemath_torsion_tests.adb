@@ -45,8 +45,8 @@ package body Ricemath_Torsion_Tests is
       end Params;
 
       function Pairs (P : Real_Array) return Segments is
-        (for I in 0 .. P'Length / 2 - 1 =>
-           (P (P'First + 2 * I), P (P'First + 2 * I + 1)));
+        [for I in 0 .. P'Length / 2 - 1 =>
+           (P (P'First + 2 * I), P (P'First + 2 * I + 1))];
 
       function Call (Item : String; P : Real_Array) return Torsion_Result is
         (if Item = "torsion_circle" then Torsion_Circle (P (1))
