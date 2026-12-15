@@ -1,1 +1,0 @@
-Mutation run is a long tool run; this box is offline. Per owner hints: created docs/sources/sverif-mutants/.gitkeep, wrote NEEDS_INPUT.json with explicit --file args. Next run: read outcomes.json, add tests to tests/sverif.rs, update report.md D7.7.
