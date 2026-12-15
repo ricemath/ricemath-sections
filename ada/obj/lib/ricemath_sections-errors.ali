@@ -50,9 +50,9 @@ W ricemath_sections%s	ricemath_sections.ads	ricemath_sections.ali
 D ada.ads		20250523110204 76789da1 ada%s
 D a-assert.ads		20250523110204 ba465f5c ada.assertions%s
 D a-unccon.ads		20250523110204 0e9b276f ada.unchecked_conversion%s
-D ricemath_sections.ads	20261215083709 931ce054 ricemath_sections%s
-D ricemath_sections-errors.ads  20261215083709 cf3e661a ricemath_sections.errors%s
-D ricemath_sections-errors.adb  20261215083709 a02f6c10 ricemath_sections.errors%b
+D ricemath_sections.ads	20261215064723 931ce054 ricemath_sections%s
+D ricemath_sections-errors.ads  20261215064723 cf3e661a ricemath_sections.errors%s
+D ricemath_sections-errors.adb  20261215064724 a02f6c10 ricemath_sections.errors%b
 D system.ads		20250523110204 14286b0f system%s
 D s-assert.ads		20250523110204 9c4520c7 system.assertions%s
 D s-exctab.ads		20250523110204 91bef6ef system.exception_table%s

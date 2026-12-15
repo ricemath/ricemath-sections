@@ -17,9 +17,8 @@ RV NO_DEFAULT_INITIALIZATION
 RV NO_IMPLEMENTATION_PRAGMAS
 RV NO_ELABORATION_CODE
 
-U ricemath_suite%b	ricemath_suite.adb	18fe1cfd OO PK
+U ricemath_suite%b	ricemath_suite.adb	007f2774 OO PK
 Z ada.strings.text_buffers%s  a-sttebu.adb	a-sttebu.ali
-W ricemath_doc_tests%s	ricemath_doc_tests.adb	ricemath_doc_tests.ali
 W ricemath_tests%s	ricemath_tests.adb	ricemath_tests.ali
 W ricemath_torsion_tests%s  ricemath_torsion_tests.adb  ricemath_torsion_tests.ali
 
@@ -59,11 +58,10 @@ D gnat.ads		20250523110204 b5988c27 gnat%s
 D g-souinf.ads		20250523110204 470146ee gnat.source_info%s
 D interfac.ads		20250523110204 9111f9c1 interfaces%s
 D i-cstrea.ads		20250523110204 ffd01b9d interfaces.c_streams%s
-D ricemath_doc_tests.ads  20261215083843 cc3e152b ricemath_doc_tests%s
-D ricemath_suite.ads	20261215083709 0b50a5a5 ricemath_suite%s
-D ricemath_suite.adb	20261215083844 cdaa6d8a ricemath_suite%b
-D ricemath_tests.ads	20261215083709 b7f8df87 ricemath_tests%s
-D ricemath_torsion_tests.ads  20261215083709 a5c21e7e ricemath_torsion_tests%s
+D ricemath_suite.ads	20261215061735 0b50a5a5 ricemath_suite%s
+D ricemath_suite.adb	20261215061904 19154328 ricemath_suite%b
+D ricemath_tests.ads	20261215061735 b7f8df87 ricemath_tests%s
+D ricemath_torsion_tests.ads  20261215065639 a5c21e7e ricemath_torsion_tests%s
 D system.ads		20250523110204 14286b0f system%s
 D s-crtl.ads		20250523110204 beb39b9e system.crtl%s
 D s-exctab.ads		20250523110204 91bef6ef system.exception_table%s
@@ -83,35 +81,30 @@ D s-traent.ads		20250523110204 c81cbf8c system.traceback_entries%s
 D s-unstyp.ads		20250523110204 fa2a7f59 system.unsigned_types%s
 D s-wchcon.ads		20250523110204 d9032363 system.wch_con%s
 G a e
-G c b b b [b ricemath_suite 5 1 none]
+G c b b b [b ricemath_suite 4 1 none]
 G c Z s b [suite ricemath_suite 4 13 none]
-G r s test_suite [b ricemath_suite 5 1 none] [test_suiteIP aunit__test_suites 82 9 none]
-G r s test_case [b ricemath_suite 5 1 none] [test_caseIP ricemath_tests 7 9 none]
-G r s test_case [b ricemath_suite 5 1 none] [test_caseIP ricemath_torsion_tests 6 9 none]
-G r s test_case [b ricemath_suite 5 1 none] [test_caseIP ricemath_doc_tests 4 9 none]
+G r s test_suite [b ricemath_suite 4 1 none] [test_suiteIP aunit__test_suites 82 9 none]
+G r s test_case [b ricemath_suite 4 1 none] [test_caseIP ricemath_tests 7 9 none]
+G r s test_case [b ricemath_suite 4 1 none] [test_caseIP ricemath_torsion_tests 6 9 none]
 G r c none [suite ricemath_suite 4 13 none] [add_test aunit__test_suites 48 14 none]
 X 17 aunit.ads
-34K9*AUnit 48e10 33|1r6 4r26 34|6r21 12r26 14r7 15r7 16r7
+34K9*AUnit 48e10 32|1r6 4r26 33|5r21 9r26 11r7 12r7
 X 25 aunit-test_suites.ads
-41K15*Test_Suites 86e22 33|1w12 4r32 34|6r27 12r32 14r13 15r13 16r13
-43R9*Test_Suite<26|38R9> 84e14 34|6r39
-44P9*Access_Test_Suite(43R9) 33|4r44 34|12r44
-48U14*Add_Test 34|14s25 15s25 16s25
-X 32 ricemath_doc_tests.ads
-3K9*Ricemath_Doc_Tests 7e23 34|1w6 10r21
-4R9*Test_Case<22|41R9> 4e69 34|10r40
-X 33 ricemath_suite.ads
-3K9*Ricemath_Suite 5l5 5e19 34|5b14 19l5 19t19
-4V13*Suite{25|44P9} 34|12b13 18l8 18t13
-X 34 ricemath_suite.adb
-6r4 Result{25|43R9} 14m35 14r35 15m35 15r35 16m35 16r35 17m14 17r14
-7r4 Case_1{35|7R9} 14m50 14r50
-8r4 Case_2{36|6R9} 15m50 15r50
-10r4 Case_3{32|4R9} 16m50 16r50
-X 35 ricemath_tests.ads
-4K9*Ricemath_Tests 34|2w6 7r21 35|11e19
-7R9*Test_Case<22|41R9> 34|7r36 35|7e69
-X 36 ricemath_torsion_tests.ads
-3K9*Ricemath_Torsion_Tests 34|3w6 8r21 36|9e27
-6R9*Test_Case<22|41R9> 34|8r44 36|6e69
+41K15*Test_Suites 86e22 32|1w12 4r32 33|5r27 9r32 11r13 12r13
+43R9*Test_Suite<26|38R9> 84e14 33|5r39
+44P9*Access_Test_Suite(43R9) 32|4r44 33|9r44
+48U14*Add_Test 33|11s25 12s25
+X 32 ricemath_suite.ads
+3K9*Ricemath_Suite 5l5 5e19 33|4b14 15l5 15t19
+4V13*Suite{25|44P9} 33|9b13 14l8 14t13
+X 33 ricemath_suite.adb
+5r4 Result{25|43R9} 11m35 11r35 12m35 12r35 13m14 13r14
+6r4 Case_1{34|7R9} 11m50 11r50
+7r4 Case_2{35|6R9} 12m50 12r50
+X 34 ricemath_tests.ads
+4K9*Ricemath_Tests 33|1w6 6r21 34|11e19
+7R9*Test_Case<22|41R9> 33|6r36 34|7e69
+X 35 ricemath_torsion_tests.ads
+3K9*Ricemath_Torsion_Tests 33|2w6 7r21 35|9e27
+6R9*Test_Case<22|41R9> 33|7r44 35|6e69
 

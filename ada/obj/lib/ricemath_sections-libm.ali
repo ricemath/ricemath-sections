@@ -34,7 +34,7 @@ RN
 RV NO_FLOATING_POINT
 RV NO_IMPLEMENTATION_PRAGMAS
 
-U ricemath_sections.libm%b  ricemath_sections-libm.adb  25140bd4 NE OO PK GE
+U ricemath_sections.libm%b  ricemath_sections-libm.adb  44a54379 NE OO PK GE
 W ricemath_sections%s	ricemath_sections.ads	ricemath_sections.ali
 
 U ricemath_sections.libm%s  ricemath_sections-libm.ads  4921d0cd BN EE NE OO PK GE
@@ -61,9 +61,9 @@ D a-ngelfu.ads		20250523110204 5506716e ada.numerics.generic_elementary_function
 D a-ngelfu.adb		20250523110204 2940142d ada.numerics.generic_elementary_functions%b
 D a-unccon.ads		20250523110204 0e9b276f ada.unchecked_conversion%s
 D interfac.ads		20250523110204 9111f9c1 interfaces%s
-D ricemath_sections.ads	20261215083709 931ce054 ricemath_sections%s
-D ricemath_sections-libm.ads  20261215083709 9a941f95 ricemath_sections.libm%s
-D ricemath_sections-libm.adb  20261215083709 bf801441 ricemath_sections.libm%b
+D ricemath_sections.ads	20261215064723 931ce054 ricemath_sections%s
+D ricemath_sections-libm.ads  20261215064724 9a941f95 ricemath_sections.libm%s
+D ricemath_sections-libm.adb  20261215064724 de315cec ricemath_sections.libm%b
 D system.ads		20250523110204 14286b0f system%s
 D s-exctab.ads		20250523110204 91bef6ef system.exception_table%s
 D s-stalib.ads		20250523110204 1c9580f6 system.standard_library%s
@@ -80,27 +80,26 @@ X 9 a-ngelfu.ads
 84V13 Exp 14|38r59[34]
 95V13 Sin 14|36r59[34]
 105V13 Cos 14|37r59[34]
-148V13 Arctan 15|10s26[14|34] 22s25[14|34]
+148V13 Arctan 15|10s25[14|34]
 185V13 Tanh 14|39r60[34]
 X 12 interfac.ads
 38K9*Interfaces 233e15 14|4w6 24r27
 81M9*Unsigned_32 14|24r38
 X 13 ricemath_sections.ads
-3K9*Ricemath_Sections 11e22 14|8r9 43r5 15|1r14 53r5
+3K9*Ricemath_Sections 11e22 14|8r9 43r5 15|1r14 41r5
 X 14 ricemath_sections-libm.ads
 7F9 Real 11r31 12r31 13r31 14r31 16r31 16r39 17r31 17r39 18r31 19r6 19r12
 . 19r34 20r31 20r39 21r43 22r46 23r8 24r58 25r8 26r25 28r27 28r40 30r25 32r28
 . 33r14 33r38 34r73 35r23 35r36 36r22 36r35 37r22 37r35 38r22 38r35 39r23
-. 39r36 40r27 40r40 41r27 41r40 42r32 42r45 15|2r27 2r40 7r21 8r21 11r18
-. 11r43 13r17 14r21 15r17 17r13 18r20 24r27 24r40 25r20 25r28 26r20 26r28
-. 28r18 30r21 42r32 42r45 48r10 49r17 51r14
-8k27*Libm 13|3k9 14|7z9 43l23 43e27 15|1b32 53l23 53t27
+. 39r36 40r27 40r40 41r27 41r40 42r32 42r45 15|2r27 2r40 5r13 6r20 12r27
+. 12r40 13r20 13r28 14r20 14r28 16r18 18r21 30r32 30r45 36r10 37r17 39r14
+8k27*Libm 13|3k9 14|7z9 43l23 43e27 15|1b32 41l23 41t27
 11*4*Zero{7F9}
 12*4*One{7F9}
 13*4*Two{7F9}
-14*4*Half{7F9} 15|13r38
+14*4*Half{7F9}
 15f4*Pi_64{long_float} 16r45
-16*4*Pi{7F9} 15|13r33 15r59 18r36
+16*4*Pi{7F9} 15|6r36
 17*4*Epsilon{7F9}
 18*4*Min_Positive{7F9}
 20*4*Max{7F9}
@@ -113,12 +112,12 @@ X 14 ricemath_sections-libm.ads
 26*21 X{7F9} 27r20
 28V13*Absolute{7F9} 28>23
 28*23 X{7F9} 29r12
-30V13*Is_Nan{boolean} 30>21 15|5s10 5s29 32s13 34s13
+30V13*Is_Nan{boolean} 30>21 15|20s13 22s13
 30*21 X{7F9} 31r8 31r13
 32V13*Is_Finite{boolean} 32>24
 32*24 X{7F9} 33r8 33r33
-34K12*Elementary[9|39] 35r49 36r48 37r48 38r48 39r49 15|10r15 22r14
-35V13*Sqrt=35:60 15|39s18
+34K12*Elementary[9|39] 35r49 36r48 37r48 38r48 39r49 15|10r14
+35V13*Sqrt=35:60 15|27s18
 35*19 X
 36V13*Sin=36:59
 36*18 X
@@ -128,25 +127,25 @@ X 14 ricemath_sections-libm.ads
 38*18 X
 39V13*Tanh=39:60
 39*19 X
-40V13*Atan2{7F9} 40>20 40>23 15|2b13 23l8 23t13
-40*20 Y{7F9} 15|2b20 5r18 6r17 7r17 11r39 13r44 15r64 16r13 18r40 20r17 22r33
-40*23 X{7F9} 15|2b23 5r37 6r21 8r17 11r64 14r17 15r37 17r34 22r36
-41V13*Hypot{7F9} 41>20 41>23 15|24b13 40l8 40t13
-41*20 X{7F9} 15|24b20 25r42 26r42 28r14 29r21 32r21 33r17
-41*23 Y{7F9} 15|24b23 25r49 26r49 30r17 31r21 34r21 35r17
-42V13*Mul_Add{7F9} 42>22 42>25 42>28 15|42b13 52l8 52t15
-42*22 X{7F9} 15|42b22 49r38 51r40
-42*25 Y{7F9} 15|42b25 49r49 51r56
-42*28 Z{7F9} 15|42b28 49r60 51r72
+40V13*Atan2{7F9} 40>20 40>23 15|2b13 11l8 11t13
+40*20 Y{7F9} 15|2b20 4r10 6r40 8r17 10r33
+40*23 X{7F9} 15|2b23 5r34 10r36
+41V13*Hypot{7F9} 41>20 41>23 15|12b13 28l8 28t13
+41*20 X{7F9} 15|12b20 13r42 14r42 16r14 17r21 20r21 21r17
+41*23 Y{7F9} 15|12b23 13r49 14r49 18r17 19r21 22r21 23r17
+42V13*Mul_Add{7F9} 42>22 42>25 42>28 15|30b13 40l8 40t15
+42*22 X{7F9} 15|30b22 37r38 39r40
+42*25 Y{7F9} 15|30b25 37r49 39r56
+42*28 Z{7F9} 15|30b28 37r60 39r72
 X 15 ricemath_sections-libm.adb
-25*7 A{14|7F9} 36r13 39r14 39r35 39r45
-26*7 B{14|7F9} 39r31 39r41
-43V16 Fma_32{float} 43>24 43>27 43>30 49s23
-43f24 A{float}
-43f27 B{float}
-43f30 C{float}
-45V16 Fma_64{long_float} 45>24 45>27 45>30 51s20
-45f24 A{long_float}
-45f27 B{long_float}
-45f30 C{long_float}
+13*7 A{14|7F9} 24r13 27r14 27r35 27r45
+14*7 B{14|7F9} 27r31 27r41
+31V16 Fma_32{float} 31>24 31>27 31>30 37s23
+31f24 A{float}
+31f27 B{float}
+31f30 C{float}
+33V16 Fma_64{long_float} 33>24 33>27 33>30 39s20
+33f24 A{long_float}
+33f27 B{long_float}
+33f30 C{long_float}
 

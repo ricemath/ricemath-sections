@@ -6,11 +6,7 @@ This Ada 2022 library measures a flat cross section. It finds its area, balance 
 
 ## Install
 
-In an Alire project, add the library:
-
-```sh
-alr with ricemath_sections
-```
+In an Alire project, run `alr with ricemath_sections`.
 
 From a clone, build with GNAT and GPRbuild. No Rust or C library is needed:
 
@@ -164,9 +160,8 @@ The Ada API above has no standard-shape constructors, composite accumulator, bat
 Not in this language: Shape::section, Angle::new, Angle::equal, Angle::leg_x, Angle::leg_y, Angle::thickness, Angle::shear_centre, ZShape::new, ZShape::depth, ZShape::flange_width, ZShape::flange_thickness, ZShape::web_thickness, ZShape::shear_centre, ZShape::warping_constant, Circle::new, Circle::diameter, HollowCircle::new, HollowCircle::diameter, HollowCircle::thickness, Rectangle::new, Rectangle::width, Rectangle::height, Channel::new, Channel::shear_centre_x, Channel::warping_constant, Tee::new, Tee::shear_centre_y, CircularSector::new, CircularSector::annular, CircularSector::inner_radius, CircularSector::radius, CircularSector::half_angle, Semicircle::new, Semicircle::diameter, Composite::new, Composite::add, Composite::section, Ellipse::new, HollowEllipse::new, HollowRectangle::new, HollowRectangle::rounded, IShape::shear_centre_y, IShape::warping_constant, IShape::new, IShape::symmetric, IShape::symmetric_filleted, IShape::root_radius, IShape::depth, IShape::top_width, IShape::top_thickness, IShape::bottom_width, IShape::bottom_thickness, IShape::web_thickness, CircularSegment::new, CircularSegment::radius, CircularSegment::half_angle, RegularPolygon::new, Trapezoid::new, Triangle::new, polygon_batch, rectangle_batch, batch_kernel
 
 ## Release notes
-### 0.1.1
 
-Native Ada 2022 polygon properties, polygon plastic moduli, seven torsion functions and moment transforms. Errors are returned as values. The math uses Ada elementary functions; result bits can differ from Rust.
+**0.1.1:** Native Ada 2022 polygon properties, polygon plastic moduli, seven torsion functions and moment transforms. Errors are returned as values. The math uses Ada elementary functions; result bits can differ from Rust.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

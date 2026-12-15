@@ -37,8 +37,8 @@ RV NO_IMPLEMENTATION_PRAGMAS
 U ricemath_sections.types%s  ricemath_sections-types.ads  d34ec386 NE OO PK GE
 W ricemath_sections%s	ricemath_sections.ads	ricemath_sections.ali
 
-D ricemath_sections.ads	20261215083709 931ce054 ricemath_sections%s
-D ricemath_sections-types.ads  20261215083709 405223d2 ricemath_sections.types%s
+D ricemath_sections.ads	20261215064723 931ce054 ricemath_sections%s
+D ricemath_sections-types.ads  20261215064725 405223d2 ricemath_sections.types%s
 D system.ads		20250523110204 14286b0f system%s
 G a e
 X 1 ricemath_sections.ads

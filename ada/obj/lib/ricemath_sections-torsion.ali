@@ -35,7 +35,7 @@ RV NO_FLOATING_POINT
 RV NO_DYNAMIC_SIZED_OBJECTS
 RV NO_IMPLEMENTATION_PRAGMAS
 
-U ricemath_sections.torsion%b  ricemath_sections-torsion.adb  e021c871 NE OO PK GE
+U ricemath_sections.torsion%b  ricemath_sections-torsion.adb  3fe6e3e1 NE OO PK GE
 W interfaces%s		interfac.ads		interfac.ali
 W ricemath_sections%s	ricemath_sections.ads	ricemath_sections.ali
 
@@ -65,118 +65,118 @@ D a-ngelfu.ads		20250523110204 5506716e ada.numerics.generic_elementary_function
 D a-ngelfu.adb		20250523110204 2940142d ada.numerics.generic_elementary_functions%b
 D a-unccon.ads		20250523110204 0e9b276f ada.unchecked_conversion%s
 D interfac.ads		20250523110204 9111f9c1 interfaces%s
-D ricemath_sections.ads	20261215083709 931ce054 ricemath_sections%s
-D ricemath_sections-errors.ads  20261215083709 cf3e661a ricemath_sections.errors%s
-D ricemath_sections-libm.ads  20261215083709 9a941f95 ricemath_sections.libm%s
-D ricemath_sections-libm.adb  20261215083709 bf801441 ricemath_sections.libm%b
-D ricemath_sections-torsion.ads  20261215083709 c786d965 ricemath_sections.torsion%s
-D ricemath_sections-torsion.adb  20261215083709 b6b6e8d5 ricemath_sections.torsion%b
+D ricemath_sections.ads	20261215064723 931ce054 ricemath_sections%s
+D ricemath_sections-errors.ads  20261215064723 cf3e661a ricemath_sections.errors%s
+D ricemath_sections-libm.ads  20261215064724 9a941f95 ricemath_sections.libm%s
+D ricemath_sections-libm.adb  20261215064724 de315cec ricemath_sections.libm%b
+D ricemath_sections-torsion.ads  20261215065638 c786d965 ricemath_sections.torsion%s
+D ricemath_sections-torsion.adb  20261215065713 6971c345 ricemath_sections.torsion%b
 D system.ads		20250523110204 14286b0f system%s
 D s-exctab.ads		20250523110204 91bef6ef system.exception_table%s
 D s-stalib.ads		20250523110204 1c9580f6 system.standard_library%s
 G a e
-G c Z s b [torsion ricemath_sections 6 27 none]
+G c Z s b [torsion ricemath_sections 5 27 none]
 X 12 interfac.ads
-38K9*Interfaces 233e15 18|1w6 99r22
-81M9*Unsigned_32 18|99r33
+38K9*Interfaces 233e15 18|1w6 85r25
+81M9*Unsigned_32 18|85r36
 X 13 ricemath_sections.ads
-3K9*Ricemath_Sections 11e22 17|1r6 2r6 6r9 9r24 49r5 18|3r14 162r5
+3K9*Ricemath_Sections 11e22 17|1r6 2r6 5r9 8r24 47r5 18|2r14 139r5
 X 14 ricemath_sections-errors.ads
-3K27*Errors 45e29 17|1w24 17r15 18|4r8
-16V13*To_Text{11R9} 18|9s31 9s47 17s37
-23n7*Invalid_Input{22E9} 18|9r16
-23n40*Zero_Area{22E9} 18|15r33 129r30
-23n51*Out_Of_Range{22E9} 18|17r23
-26R9*Error 41e14 17|17r22
-26e16*Kind{22E9} 18|15m25 129m22
+3K27*Errors 45e29 17|1w24 16r15 18|3r8
+16V13*To_Text{11R9} 18|8s31 8s47 16s37
+23n7*Invalid_Input{22E9} 18|8r16
+23n40*Zero_Area{22E9} 18|14r33 108r30
+23n51*Out_Of_Range{22E9} 18|16r23
+26R9*Error 41e14 17|16r22
+26e16*Kind{22E9} 18|14m25 108m22
 X 15 ricemath_sections-libm.ads
-8k27*Libm 43e27 17|2w24 9r42
-11*4 Zero{17|5F9} 18|95r15[17|9] 134r21[17|9] 151r21[17|9]
-12*4 One{17|5F9} 18|104r41[17|9] 110r9[17|9]
-13*4 Two{17|5F9} 18|48r24[17|9] 65r20[17|9] 66r21[17|9] 102r15[17|9] 104r18[17|9]
-. 104r30[17|9]
-16*4 Pi{17|5F9} 18|28r12[17|9] 51r12[17|9] 68r24[17|9] 100r14[17|9] 108r14[17|9]
-. 108r19[17|9] 113r26[17|9]
-18*4 Min_Positive{17|5F9} 18|14r38[17|9]
-22V13 From_F64{17|5F9} 18|29s14[17|9] 52s14[17|9] 77s18[17|9] 80s14[17|9]
-. 93s18[17|9] 94s16[17|9] 103s16[17|9] 111s11[17|9] 112s11[17|9] 147s24[17|9]
-. 160s30[17|9]
-24V13 From_U32{17|5F9} 18|99s12[17|9]
-32V13 Is_Finite{boolean} 18|14s10[17|9] 20s8[17|9]
-35V13 Sqrt=35:60 18|77s12[17|9]
-38V13 Exp=38:59 18|104s25[17|9]
+8k27*Libm 43e27 17|2w24 8r42
+11*4 Zero{17|4F9} 18|82r15[17|8] 113r21[17|8] 128r21[17|8]
+12*4 One{17|4F9} 18|88r41[17|8] 93r18[17|8]
+13*4 Two{17|4F9} 18|43r24[17|8] 55r20[17|8] 56r21[17|8] 86r18[17|8] 88r18[17|8]
+. 88r30[17|8]
+16*4 Pi{17|4F9} 18|26r10[17|8] 44r24[17|8] 58r24[17|8] 85r63[17|8] 92r14[17|8]
+. 92r19[17|8] 93r72[17|8]
+18*4 Min_Positive{17|4F9} 18|13r38[17|8]
+22V13 From_F64{17|4F9} 18|26s15[17|8] 44s29[17|8] 66s16[17|8] 67s12[17|8]
+. 80s18[17|8] 81s16[17|8] 87s16[17|8] 93s24[17|8] 93s41[17|8] 124s24[17|8]
+. 137s30[17|8]
+24V13 From_U32{17|4F9} 18|85s15[17|8]
+32V13 Is_Finite{boolean} 18|13s10[17|8] 19s8[17|8]
+35V13 Sqrt=35:60 18|66s10[17|8]
+38V13 Exp=38:59 18|88s25[17|8]
 X 17 ricemath_sections-torsion.ads
-5F9 Real 9r48 12r27 20r21 31r40 35r29 37r46 39r50 42r48 46r23 18|12r27 19r23
-. 21r40 34r29 36r12 57r46 58r17 70r50 82r48 83r69 91r14 92r16 132r23 134r13
-. 151r13
-6k27*Torsion 13|3k9 17|5z9 49l23 49e30 18|3b32 162l23 162t30
-9K12*Math[15|8] 18|5r8
-11R9*Segment 13e14 14r49
-12*7 Length{5F9} 18|125r25 145r25 158r25
-12*15 Thickness{5F9} 18|125r53 145r36 158r36 158r50 158r64
-14A9*Segments(11R9)<integer> 46r33 48r48 18|119r33 132r33 149r48
-16R9*Torsion_Result 16d25 25e14 31r53 35r42 37r59 39r63 42r61 46r50 48r65
-. 18|8r52 10r47 12r40 21r53 34r42 57r59 70r63 82r61 119r50 132r50 135r13
-. 149r65 152r22
-16b25 Ok{boolean} 18r12 18|141r18 154r18
-17r7 Fault{14|26R9}
-20*13 Value{5F9}
-31V13*Torsion_Circle{16R9} 31>29 18|21b13 32l8 32t22
-31*29 Diameter{5F9} 18|21b29 23r20 30r15 30r26 31r15 31r26
-34V13*Torsion_Hollow_Circle{16R9} 35>7 35>17 18|33b13 56l8 56t29
-35*7 Diameter{5F9} 18|34b7 38r20 42r42 48r13 54r15 55r15 55r26
-35*17 Thickness{5F9} 18|34b17 40r23 42r18 42r30 48r30 53r14 54r26
-37V13*Torsion_Ellipse{16R9} 37>30 37>37 18|57b13 69l8 69t23
-37*30 Width{5F9} 18|57b30 60r20 65r12
-37*37 Height{5F9} 18|57b37 62r23 66r12
-39V13*Torsion_Equilateral_Triangle{16R9} 39>43 18|70b13 81l8 81t36
-39*43 Side{5F9} 18|70b43 72r20 78r15 78r22 79r15 79r22
-42V13*Torsion_Rectangle{16R9} 42>32 42>39 18|82b13 117l8 117t25
-42*32 Width{5F9} 18|82b32 86r20 91r24 92r26
-42*39 Height{5F9} 18|82b39 88r23 91r31 92r33
-45V13*Torsion_Thin_Wall_Closed{16R9} 46>7 46>29 18|131b13 148l8 148t32
-46*7 Enclosed_Area{5F9} 18|132b7 137r20 147r41 147r57
-46a29 S{14A9} 18|132b29 140r30 144r16
-48V13*Torsion_Thin_Wall_Open_Approx{16R9} 48>44 18|149b13 161l8 161t37
-48a44 S{14A9} 18|149b44 152r56 157r16
+4F9 Real 8r48 11r27 19r21 29r40 33r29 35r46 37r50 40r48 44r23 18|11r27 18r23
+. 20r40 29r29 31r12 47r46 48r17 60r50 69r48 70r69 78r14 79r16 111r23 113r13
+. 128r13
+5k27*Torsion 13|3k9 17|4z9 47l23 47e30 18|2b32 139l23 139t30
+8K12*Math[15|8] 18|4r8
+10R9*Segment 12e14 13r49
+11*7 Length{4F9} 18|101r25 122r25 135r25
+11*15 Thickness{4F9} 18|101r53 122r36 135r36 135r50 135r64
+13A9*Segments(10R9)<integer> 44r33 46r48 18|98r33 111r33 126r48
+15R9*Torsion_Result 15d25 23e14 29r53 33r42 35r59 37r63 40r61 44r50 46r65
+. 18|7r52 9r47 11r40 20r53 29r42 47r59 60r63 69r61 98r50 111r50 114r22 126r65
+. 129r22
+15b25 Ok{boolean} 17r12 18|118r21 131r18
+16r7 Fault{14|26R9}
+19*13 Value{4F9}
+29V13*Torsion_Circle{15R9} 29>29 18|20b13 27l8 27t22
+29*29 Diameter{4F9} 18|20b29 22r20 26r34 26r45 26r58 26r69
+32V13*Torsion_Hollow_Circle{15R9} 33>7 33>17 18|28b13 46l8 46t29
+33*7 Diameter{4F9} 18|29b7 33r20 37r42 43r13 44r59 45r27 45r38
+33*17 Thickness{4F9} 18|29b17 35r23 37r18 37r30 43r30 44r46 44r70
+35V13*Torsion_Ellipse{15R9} 35>30 35>37 18|47b13 59l8 59t23
+35*30 Width{4F9} 18|47b30 50r20 55r12
+35*37 Height{4F9} 18|47b37 52r23 56r12
+37V13*Torsion_Equilateral_Triangle{15R9} 37>43 18|60b13 68l8 68t36
+37*43 Side{4F9} 18|60b43 62r20 66r35 66r42 66r51 66r58
+40V13*Torsion_Rectangle{15R9} 40>32 40>39 18|69b13 96l8 96t25
+40*32 Width{4F9} 18|69b32 73r20 78r24 79r26
+40*39 Height{4F9} 18|69b39 75r23 78r31 79r33
+43V13*Torsion_Thin_Wall_Closed{15R9} 44>7 44>29 18|110b13 125l8 125t32
+44*7 Enclosed_Area{4F9} 18|111b7 116r20 124r41 124r57
+44a29 S{13A9} 18|111b29 114r56 121r16
+46V13*Torsion_Thin_Wall_Open_Approx{15R9} 46>44 18|126b13 138l8 138t37
+46a44 S{13A9} 18|126b44 129r56 134r16
 X 18 ricemath_sections-torsion.adb
-6f4 Lambda5_64{long_float} 93r28
-7f4 Limit_64{long_float} 94r26
-8V13 Invalid{17|16R9} 8>22 8>28 11s8 44s12 122s17
-8a22 Name{string} 9r40
-8a28 Reason{string} 9r56
-10V13 Bad_Length{17|16R9} 10>25 24s17 39s17 41s17 61s17 63s17 73s17 87s17
-. 89s17 126s20 138s17
-10a25 Name{string} 11r17
-12V13 Positive{17|16R9} 12b13 12>23 18l8 18t16 27s9 50s9 68s14 76s9 116s14
-. 147s14 160s14
-12*23 V{17|5F9} 14r21 14r33 15r45
-19V13 Good{boolean} 19>19 23s14 38s14 40s17 60s14 62s17 72s14 86s14 88s17
-. 125s17 125s45 137s14
-19*19 V{17|5F9} 20r19 20r31
-36*7 Di{17|5F9} 48m7 55r37 55r42
-58*7 A{17|5F9} 65m7 67r12 68r43 68r47
-58*10 B{17|5F9} 66m7 67r16 68r51 68r55
-58*13 T{17|5F9} 67m7 68r29 68r34 68r38
-83*7 Big{17|5F9} 91m7 101r14 114r22 116r24
-83*12 Small{17|5F9} 92m7 102r21 114r14 116r30 116r38 116r46
-83*19 Lambda5{17|5F9} 93m7 94r38 115r14
-83*28 Limit{17|5F9} 94m7 106r28
-83*35 Tail{17|5F9} 95m7 105m10 105r18 115r24
-83*41 X{17|5F9} 98m10 104r36
-83*44 N5{17|5F9} 103m10 104r48
-83*48 Term{17|5F9} 104m10 105r25 106r20
-83*54 Pi2{17|5F9} 108m7 113r14 113r20
-83*59 Bracket{17|5F9} 109m7 116r54
-84f7 N64{long_float} 97m10 103r27 103r33 103r41 103r47 103r54
-96i11 K{integer} 97r33 99r50
-119V13 Check_Segments{17|16R9} 119b13 119>29 130l8 130t22 140s14 152s40
-119a29 S{17|14A9} 121r10 124r16
-124r11 E{17|11R9} 125r23 125r51
-134*7 Sum{17|5F9} 145m10 145r17 147r73
-135r7 Chk{17|16R9} 140m7 141r14 142r17
-144r11 E{17|11R9} 145r23 145r34
-151*7 Sum{17|5F9} 158m10 158r17 160r24
-152r7 Chk{17|16R9} 154r14 155r17
-157r11 E{17|11R9} 158r23 158r34 158r48 158r62
+5f4 Lambda5_64{long_float} 80r28
+6f4 Limit_64{long_float} 81r26
+7V13 Invalid{17|15R9} 7>22 7>28 10s8 39s12 106s17
+7a22 Name{string} 8r40
+7a28 Reason{string} 8r56
+9V13 Bad_Length{17|15R9} 9>25 23s17 34s17 36s17 51s17 53s17 63s17 74s17 76s17
+. 102s20 117s17
+9a25 Name{string} 10r17
+11V13 Positive{17|15R9} 11b13 11>23 17l8 17t16 25s14 44s14 58s14 65s14 95s14
+. 124s14 137s14
+11*23 V{17|4F9} 13r21 13r33 14r45
+18V13 Good{boolean} 18>19 22s14 33s14 35s17 50s14 52s17 62s14 73s14 75s17
+. 101s17 101s45 116s14
+18*19 V{17|4F9} 19r19 19r31
+31*7 Di{17|4F9} 43m7 45r49 45r54
+48*7 A{17|4F9} 55m7 57r12 58r43 58r47
+48*10 B{17|4F9} 56m7 57r16 58r51 58r55
+48*13 T{17|4F9} 57m7 58r29 58r34 58r38
+70*7 Big{17|4F9} 78m7 85r68 94r29 95r24
+70*12 Small{17|4F9} 79m7 86r24 94r21 95r30 95r38 95r46
+70*19 Lambda5{17|4F9} 80m7 81r38 94r37
+70*28 Limit{17|4F9} 81m7 90r28
+70*35 Tail{17|4F9} 82m7 89m10 89r18 94r47
+70*41 X{17|4F9} 85m10 88r36
+70*44 N5{17|4F9} 87m10 88r48
+70*48 Term{17|4F9} 88m10 89r25 90r20
+70*54 Pi2{17|4F9} 92m7 93r60 93r66
+70*59 Bracket{17|4F9} 93m7 95r54
+71f7 N64{long_float} 84m10 87r27 87r33 87r41 87r47 87r54
+83i11 K{integer} 84r33 85r53
+98V13 Check_Segments{17|15R9} 98b13 98>29 109l8 109t22 114s40 129s40
+98a29 S{17|13A9} 100r16 105r10
+100r11 E{17|10R9} 101r23 101r51
+113*7 Sum{17|4F9} 122m10 122r17 124r73
+114r7 Chk{17|15R9} 118r17 119r17
+121r11 E{17|10R9} 122r23 122r34
+128*7 Sum{17|4F9} 135m10 135r17 137r24
+129r7 Chk{17|15R9} 131r14 132r17
+134r11 E{17|10R9} 135r23 135r34 135r48 135r62
 
