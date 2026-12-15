@@ -15,7 +15,7 @@ is
    end Image;
 
    function Count_Image (N : Natural) return String is
-      Buf : String (1 .. 11) := (others => ' ');
+      Buf : String (1 .. 11) := [others => ' '];
       Pos : Positive := 11;
       V   : Natural := N;
    begin

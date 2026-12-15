@@ -8,7 +8,7 @@ is
 
    --  A short text of at most Max_Text characters.
    type Text is record
-      Data : String (1 .. Max_Text) := (others => ' ');
+      Data : String (1 .. Max_Text) := [others => ' '];
       Last : Text_Length := 0;
    end record;
 
