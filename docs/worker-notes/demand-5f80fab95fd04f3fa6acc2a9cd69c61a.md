@@ -1,3 +1,4 @@
 # Worker notes: demand-5f80fab95fd04f3fa6acc2a9cd69c61a
 
 - 2026-12-15T13:46:42Z launcher: no commit for 60 s; 122 s elapsed. Files changed so far: README.md.
+Converted 38 input tables to lists and split 29+ long pub fn signatures in README.md with a script; running gate.
