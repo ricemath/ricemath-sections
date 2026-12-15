@@ -166,8 +166,9 @@ package body Ricemath_Tests is
    end Test_Fixtures;
    generic
       type Real is digits <>;
-   procedure Check_Math;
-   procedure Check_Math is
+   procedure Check_Math (T : in out AUnit.Test_Cases.Test_Case'Class);
+   procedure Check_Math (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
       package Math is new Ricemath_Sections.Libm (Real);
       use Math;
       V : Long_Float;
@@ -217,14 +218,8 @@ package body Ricemath_Tests is
          end;
       end loop;
    end Check_Math;
-   procedure Test_Math (T : in out AUnit.Test_Cases.Test_Case'Class) is
-      pragma Unreferenced (T);
-      procedure Check_Float is new Check_Math (Float);
-      procedure Check_Long is new Check_Math (Long_Float);
-   begin
-      Check_Float;
-      Check_Long;
-   end Test_Math;
+   procedure Test_Math_Float is new Check_Math (Float);
+   procedure Test_Math_Long is new Check_Math (Long_Float);
 
    overriding
    procedure Register_Tests (T : in out Test_Case) is
@@ -236,7 +231,8 @@ package body Ricemath_Tests is
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Test_Constants'Access, "Constants and structs, both float types");
       AUnit.Test_Cases.Registration.Register_Routine (T, Test_Fixtures'Access, "Fixture reader and replay");
-      AUnit.Test_Cases.Registration.Register_Routine (T, Test_Math'Access, "Float helpers, both types");
+      AUnit.Test_Cases.Registration.Register_Routine (T, Test_Math_Float'Access, "Float helpers");
+      AUnit.Test_Cases.Registration.Register_Routine (T, Test_Math_Long'Access, "Long_Float helpers");
    end Register_Tests;
 
    overriding

@@ -2,6 +2,7 @@
 with Ada.Numerics;
 with Ada.Numerics.Generic_Elementary_Functions;
 with Interfaces;
+
 generic
    type Real is digits <>;
 package Ricemath_Sections.Libm with
