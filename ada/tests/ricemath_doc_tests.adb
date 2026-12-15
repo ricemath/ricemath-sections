@@ -82,8 +82,9 @@ package body Ricemath_Doc_Tests is
             begin
                if P > 0 and then Index (Trim (S, Ada.Strings.Both), "function ") = 1 then
                   declare
-                     Tail : constant String := S (P + 9 .. S'Last);
-                     Stop : constant Natural := Index (Tail, " ");
+                     Tail : constant String := Trim (S (P + 9 .. S'Last), Ada.Strings.Both);
+                     Stop : constant Natural := (if Index (Tail, " ") = 0
+                       then Tail'Last + 1 else Index (Tail, " "));
                      Heading : constant String := "### " & Tail (Tail'First .. Stop - 1);
                      Body_Text : Vector;
                      Found : Boolean := False;

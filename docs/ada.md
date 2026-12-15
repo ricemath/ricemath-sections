@@ -31,119 +31,78 @@ Use one length unit L. Areas use L², moduli L³, moments and torsion constants 
 `Section` holds Area, Cx, Cy, Ixx, Iyy, Ixy, Polar, I1, I2, Theta, Rx, Ry, R1, R2, C_Left, C_Right, C_Bottom, C_Top, Zx_Bottom, Zx_Top, Zy_Left and Zy_Right. Zpx and Zpy have a `Present` flag; read their `Value` only when present. Positive computed properties must be normal and finite. Extremely large or small geometry can return `Out_Of_Range`.
 
 ## Geometry functions
-
 ### Polygon
 **Call:** `G.Polygon (Vertices)`. **Inputs:** Vertices: G.Points; at least three finite (X, Y) points in boundary order. Either winding works. The closing edge is implicit; crossed edges are not checked. **Units:** coordinates and radii L; area L²; moments L⁴; moduli L³; Theta radians. **Result:** Section_Result: area, centroid, moments, radii and elastic moduli. Plastic fields are absent. **Errors:** Too_Few_Vertices, Invalid_Input, Zero_Area, Out_Of_Range. **Example:** `G.Polygon (Vertices)`.
-
 **In plain words:** Gives the section numbers of any flat shape that you describe by its corner points. Use it when no standard shape fits.
-
 ### Polygon_Plastic
 **Call:** `P.Polygon_Plastic (Vertices)`. **Inputs:** Vertices: P.Points; the same limits as Polygon. **Units:** moduli L³; neutral axes L. **Result:** Plastic_Result: Zpx, Zpy, X_Pna and Y_Pna. **Errors:** Too_Few_Vertices, Invalid_Input, Zero_Area, Out_Of_Range. **Example:** `P.Polygon_Plastic (Vertices)`.
-
 **In plain words:** Gives the plastic section moduli and the two lines that split the area into equal halves. Use it when you design for full yield of the section.
-
 ### Shift
 **Call:** `X.Shift ((72.0, 32.0, 0.0), 24.0, 1.0, 0.0)`. **Inputs:** M: X.Values.Moments; Area, Dx, Dy: Real. Use finite values. **Units:** M L⁴; Area L²; offsets L; result L⁴. **Result:** X.Values.Moments about parallel axes. **Errors:** no checks or error result; nonfinite values flow through. **Example:** `X.Shift ((72.0, 32.0, 0.0), 24.0, 1.0, 0.0)`.
-
 **In plain words:** Moves second moments from the centroid to a parallel axis. Use it when you need the moment about an axis that is not through the centroid.
-
 ### Rotate
 **Call:** `X.Rotate ((72.0, 32.0, 0.0), 0.0)`. **Inputs:** M: X.Values.Moments; Angle: Real, counterclockwise. Use finite values. **Units:** moments L⁴; angle radians. **Result:** X.Values.Moments about turned axes. Use a negative angle to turn the area in fixed axes. **Errors:** no checks or error result; nonfinite values flow through. **Example:** `X.Rotate ((72.0, 32.0, 0.0), 0.0)`.
-
 **In plain words:** Turns the axes by an angle and gives the new second moments. Use it when your load is not along the axes of the shape.
-
 ### Principal
 **Call:** `X.Principal ((72.0, 32.0, 0.0))`. **Inputs:** M: X.Values.Moments; use finite values. **Units:** moments L⁴; Theta radians. **Result:** X.Values.Principal: I1 >= I2 and Theta in (-pi/2, pi/2]. **Errors:** no checks or error result; nonfinite values flow through. **Example:** `X.Principal ((72.0, 32.0, 0.0))`.
-
 **In plain words:** Finds the largest and smallest second moments and the angle of the largest. Use it to find the weak and the strong direction of a shape.
-
 ### Torsion_Circle
 **Call:** `T.Torsion_Circle (4.0)`. **Inputs:** Diameter: Real. Each numeric input must be finite and positive. **Units:** lengths L; result L⁴. **Result:** Torsion_Result with the torsion constant J. **Errors:** Invalid_Input for a bad input; Out_Of_Range for nonfinite or subnormal J. **Example:** `T.Torsion_Circle (4.0)`.
-
 **In plain words:** Tells you how well a solid round bar resists twisting.
-
 ### Torsion_Hollow_Circle
 **Call:** `T.Torsion_Hollow_Circle (4.0, 0.2)`. **Inputs:** Diameter, Thickness: Real; 2 * Thickness < Diameter. Each numeric input must be finite and positive. **Units:** lengths L; result L⁴. **Result:** Torsion_Result with the torsion constant J. **Errors:** Invalid_Input for a bad input; Out_Of_Range for nonfinite or subnormal J. **Example:** `T.Torsion_Hollow_Circle (4.0, 0.2)`.
-
 **In plain words:** Tells you how well a round pipe resists twisting.
-
 ### Torsion_Ellipse
 **Call:** `T.Torsion_Ellipse (4.0, 6.0)`. **Inputs:** Width, Height: Real; full axes. Each numeric input must be finite and positive. **Units:** lengths L; result L⁴. **Result:** Torsion_Result with the torsion constant J. **Errors:** Invalid_Input for a bad input; Out_Of_Range for nonfinite or subnormal J. **Example:** `T.Torsion_Ellipse (4.0, 6.0)`.
-
 **In plain words:** Tells you how well a solid oval bar resists twisting.
-
 ### Torsion_Equilateral_Triangle
 **Call:** `T.Torsion_Equilateral_Triangle (4.0)`. **Inputs:** Side: Real. Each numeric input must be finite and positive. **Units:** lengths L; result L⁴. **Result:** Torsion_Result with the torsion constant J. **Errors:** Invalid_Input for a bad input; Out_Of_Range for nonfinite or subnormal J. **Example:** `T.Torsion_Equilateral_Triangle (4.0)`.
-
 **In plain words:** Tells you how well a bar with an equal-sided triangle section resists twisting.
-
 ### Torsion_Rectangle
 **Call:** `T.Torsion_Rectangle (4.0, 6.0)`. **Inputs:** Width, Height: Real. Each numeric input must be finite and positive. **Units:** lengths L; result L⁴. **Result:** Torsion_Result with the torsion constant J. **Errors:** Invalid_Input for a bad input; Out_Of_Range for nonfinite or subnormal J. **Example:** `T.Torsion_Rectangle (4.0, 6.0)`.
-
 **In plain words:** Tells you how well a solid rectangular bar resists twisting.
-
 ### Torsion_Thin_Wall_Closed
 **Call:** `T.Torsion_Thin_Wall_Closed (24.0, [(20.0, 0.1)])`. **Inputs:** Enclosed_Area: Real in L², inside the wall midline; S: T.Segments of (Length, Thickness). S must not be empty. The wall must form a thin closed cell; this is not checked. Each numeric input must be finite and positive. **Units:** lengths L; result L⁴. **Result:** Torsion_Result with the torsion constant J. **Errors:** Invalid_Input for a bad input; Out_Of_Range for nonfinite or subnormal J. **Example:** `T.Torsion_Thin_Wall_Closed (24.0, [(20.0, 0.1)])`.
-
 **In plain words:** Tells you how well a thin closed tube of any shape resists twisting. Use it for a box or a hull that is not round.
-
 ### Torsion_Thin_Wall_Open_Approx
 **Call:** `T.Torsion_Thin_Wall_Open_Approx ([(4.0, 0.1)])`. **Inputs:** S: T.Segments of (Length, Thickness), not empty. Strips must be thin; this is not checked. Each numeric input must be finite and positive. **Units:** lengths L; result L⁴. **Result:** Torsion_Result with the torsion constant J. **Errors:** Invalid_Input for a bad input; Out_Of_Range for nonfinite or subnormal J. **Example:** `T.Torsion_Thin_Wall_Open_Approx ([(4.0, 0.1)])`.
-
 **In plain words:** Gives a close value for how well a thin open section resists twisting. Use it for an angle, a channel or an I shape made of thin strips.
 
 ## Shared helpers
 
 These calls use `package E renames Ricemath_Sections.Errors;` and `package H is new Ricemath_Sections.Libm (Long_Float);`. Helper exceptions follow Ada rules; they are not geometry error results.
-
 ### To_Text
 **Call:** `E.To_Text ("width")`. **Inputs and result:** S: String, at most 80 characters; returns E.Text. **Units:** none. **Errors:** a longer string violates the precondition. **Example:** `E.To_Text ("width")`. Stores a short text.
-
 ### Image
 **Call:** `E.Image (E.To_Text ("width"))`. **Inputs and result:** T: E.Text; returns String. **Units:** none. **Errors:** none. **Example:** `E.Image (E.To_Text ("width"))`. Reads a short text.
-
 ### Message
 **Call:** `E.Message ((Kind => E.Zero_Area))`. **Inputs and result:** E: E.Error; returns String. **Units:** none. **Errors:** none. **Example:** `E.Message ((Kind => E.Zero_Area))`. Explains a geometry error.
-
 ### From_F64
 **Call:** `H.From_F64 (2.0)`. **Inputs and result:** X: Long_Float; returns Real. **Units:** preserved. **Errors:** Constraint_Error if conversion is out of range. **Example:** `H.From_F64 (2.0)`. Converts a long float.
-
 ### From_U32
 **Call:** `H.From_U32 (2)`. **Inputs and result:** X: Interfaces.Unsigned_32; returns Real. **Units:** preserved. **Errors:** Constraint_Error if conversion is out of range. **Example:** `H.From_U32 (2)`. Converts an unsigned integer.
-
 ### To_F64
 **Call:** `H.To_F64 (2.0)`. **Inputs and result:** X: Real; returns Long_Float. **Units:** preserved. **Errors:** Constraint_Error if conversion is out of range. **Example:** `H.To_F64 (2.0)`. Converts to a long float.
-
 ### Absolute
 **Call:** `H.Absolute (-2.0)`. **Inputs and result:** X: Real; returns Real. **Units:** preserved. **Errors:** Ada arithmetic limits apply. **Example:** `H.Absolute (-2.0)`. Returns the magnitude.
-
 ### Is_Nan
 **Call:** `H.Is_Nan (2.0)`. **Inputs and result:** X: Real; returns Boolean. **Units:** none. **Errors:** none. **Example:** `H.Is_Nan (2.0)`. Tests for a NaN value.
-
 ### Is_Finite
 **Call:** `H.Is_Finite (2.0)`. **Inputs and result:** X: Real; returns Boolean. **Units:** none. **Errors:** none. **Example:** `H.Is_Finite (2.0)`. Tests for a finite value.
-
 ### Sqrt
 **Call:** `H.Sqrt (4.0)`. **Inputs and result:** X: Real >= 0; returns Real. **Units:** square root of input unit. **Errors:** Argument_Error for a negative argument. **Example:** `H.Sqrt (4.0)`. Returns the square root.
-
 ### Sin
 **Call:** `H.Sin (0.0)`. **Inputs and result:** X: Real; returns Real. **Units:** input radians; output none. **Errors:** Ada elementary function limits apply. **Example:** `H.Sin (0.0)`. Returns the sine.
-
 ### Cos
 **Call:** `H.Cos (0.0)`. **Inputs and result:** X: Real; returns Real. **Units:** input radians; output none. **Errors:** Ada elementary function limits apply. **Example:** `H.Cos (0.0)`. Returns the cosine.
-
 ### Exp
 **Call:** `H.Exp (1.0)`. **Inputs and result:** X: Real; returns Real. **Units:** none. **Errors:** Constraint_Error on overflow. **Example:** `H.Exp (1.0)`. Returns the exponential.
-
 ### Tanh
 **Call:** `H.Tanh (0.0)`. **Inputs and result:** X: Real; returns Real. **Units:** none. **Errors:** Ada elementary function limits apply. **Example:** `H.Tanh (0.0)`. Returns the hyperbolic tangent.
-
 ### Atan2
 **Call:** `H.Atan2 (1.0, 1.0)`. **Inputs and result:** Y, X: Real; returns Real; accepts signed zero. **Units:** inputs in the same unit; output radians. **Errors:** nonfinite inputs propagate or give a limiting angle. **Example:** `H.Atan2 (1.0, 1.0)`. Returns the angle of a vector.
-
 ### Hypot
 **Call:** `H.Hypot (3.0, 4.0)`. **Inputs and result:** X, Y: Real; returns Real. **Units:** same for inputs and output. **Errors:** Ada arithmetic limits apply; nonfinite inputs propagate. **Example:** `H.Hypot (3.0, 4.0)`. Returns the length of a vector.
-
 ### Mul_Add
 **Call:** `H.Mul_Add (2.0, 3.0, 1.0)`. **Inputs and result:** X, Y, Z: Real; returns Real; use Float or Long_Float precision. **Units:** X * Y and Z must have the same unit. **Errors:** Ada arithmetic limits apply. **Example:** `H.Mul_Add (2.0, 3.0, 1.0)`. Returns X * Y + Z with one rounding.
 
@@ -205,7 +164,6 @@ The Ada API above has no standard-shape constructors, composite accumulator, bat
 Not in this language: Shape::section, Angle::new, Angle::equal, Angle::leg_x, Angle::leg_y, Angle::thickness, Angle::shear_centre, ZShape::new, ZShape::depth, ZShape::flange_width, ZShape::flange_thickness, ZShape::web_thickness, ZShape::shear_centre, ZShape::warping_constant, Circle::new, Circle::diameter, HollowCircle::new, HollowCircle::diameter, HollowCircle::thickness, Rectangle::new, Rectangle::width, Rectangle::height, Channel::new, Channel::shear_centre_x, Channel::warping_constant, Tee::new, Tee::shear_centre_y, CircularSector::new, CircularSector::annular, CircularSector::inner_radius, CircularSector::radius, CircularSector::half_angle, Semicircle::new, Semicircle::diameter, Composite::new, Composite::add, Composite::section, Ellipse::new, HollowEllipse::new, HollowRectangle::new, HollowRectangle::rounded, IShape::shear_centre_y, IShape::warping_constant, IShape::new, IShape::symmetric, IShape::symmetric_filleted, IShape::root_radius, IShape::depth, IShape::top_width, IShape::top_thickness, IShape::bottom_width, IShape::bottom_thickness, IShape::web_thickness, CircularSegment::new, CircularSegment::radius, CircularSegment::half_angle, RegularPolygon::new, Trapezoid::new, Triangle::new, polygon_batch, rectangle_batch, batch_kernel
 
 ## Release notes
-
 ### 0.1.1
 
 Native Ada 2022 polygon properties, polygon plastic moduli, seven torsion functions and moment transforms. Errors are returned as values. The math uses Ada elementary functions; result bits can differ from Rust.
