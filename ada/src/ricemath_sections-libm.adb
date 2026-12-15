@@ -1,22 +1,4 @@
 package body Ricemath_Sections.Libm is
-   function From_F64 (X : Long_Float) return Real
-   is (Real (X));
-
-   function From_U32 (X : Interfaces.Unsigned_32) return Real
-   is (Real (X));
-
-   function To_F64 (X : Real) return Long_Float
-   is (Long_Float (X));
-
-   function Absolute (X : Real) return Real
-   is (abs X);
-
-   function Is_Nan (X : Real) return Boolean
-   is (X /= X);
-
-   function Is_Finite (X : Real) return Boolean
-   is (X >= -Real'Last and then X <= Real'Last);
-
    function Atan2 (Y, X : Real) return Real is
    begin
       if Y = 0.0 then
