@@ -104,7 +104,7 @@ package body Ricemath_Fixture is
    is
       Zero  : constant Long_Float := Long_Float'Value ("0.0");
       Lower : constant String := Ada.Characters.Handling.To_Lower (Item);
-      Inf   : constant Long_Float := Long_Float'Last * 2.0 + Zero;
+      Inf   : constant Long_Float := (Long_Float'Last + Zero) * 2.0;
    begin
       Present := True;
       Value := 0.0;

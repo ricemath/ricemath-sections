@@ -1,5 +1,7 @@
---  Ports of the libm functions that the Rust Float trait calls (libm crate 0.2.16, MIT
---  licence; see the notice in the body). The Ada run time gives other bits, so the code
+--  Ports of the libm functions that the Rust Float trait calls (libm
+--  crate 0.2.16, MIT
+--  licence; see the notice in the body). The Ada run time gives other
+--  bits, so the code
 --  follows the crate step by step. This part holds hypot for Long_Float.
 
 package Ricemath_Sections.Libm with

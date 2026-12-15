@@ -1,10 +1,14 @@
 --  Port of hypot from the Rust libm crate 0.2.16.
 --  Copyright (c) 2018 Jorge Aparicio and the libm contributors. MIT licence:
---  Permission is hereby granted, free of charge, to any person obtaining a copy of this
---  software and associated documentation files, to deal in the software without
---  restriction, subject to the copyright notice and this permission notice being
+--  Permission is hereby granted, free of charge, to any person
+--  obtaining a copy of this
+--  software and associated documentation files, to deal in the software
+--  without
+--  restriction, subject to the copyright notice and this permission
+--  notice being
 --  included in all copies. The software is provided "as is", without warranty.
---  The crate derives from the FreeBSD msun and musl libm (Sun Microsystems notice kept
+--  The crate derives from the FreeBSD msun and musl libm (Sun
+--  Microsystems notice kept
 --  in the crate source).
 
 with Ada.Numerics.Long_Elementary_Functions;
