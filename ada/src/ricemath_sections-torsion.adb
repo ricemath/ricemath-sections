@@ -29,6 +29,14 @@ package body Ricemath_Sections.Torsion is
    function Good (V : Real) return Boolean
    is (Is_Finite (V) and then V > 0.0);
 
+   --  Ok when both inputs are good; else the error for the first bad one.
+   function Check
+     (N1 : String; V1 : Real; N2 : String := ""; V2 : Real := 1.0)
+      return Torsion_Result
+   is (if not Good (V1) then Bad_Length (N1)
+       elsif not Good (V2) then Bad_Length (N2)
+       else (Ok => True, Fault => (Kind => Zero_Area), Value => 0.0));
+
    function Torsion_Circle (Diameter : Real) return Torsion_Result is
    begin
       if not Good (Diameter) then
@@ -47,10 +55,9 @@ package body Ricemath_Sections.Torsion is
    is
       Di : Real;
    begin
-      if not Good (Diameter) then
-         return Bad_Length ("diameter");
-      elsif not Good (Thickness) then
-         return Bad_Length ("thickness");
+      Chk := Check ("diameter", Diameter, "thickness", Thickness);
+      if not Chk.Ok then
+         return Chk;
       elsif not (Thickness + Thickness < Diameter) then
          return
            Invalid
@@ -70,10 +77,9 @@ package body Ricemath_Sections.Torsion is
    function Torsion_Ellipse (Width, Height : Real) return Torsion_Result is
       A, B, T : Real;
    begin
-      if not Good (Width) then
-         return Bad_Length ("width");
-      elsif not Good (Height) then
-         return Bad_Length ("height");
+      Chk := Check ("width", Width, "height", Height);
+      if not Chk.Ok then
+         return Chk;
       end if;
       A := Width / Two;
       B := Height / Two;
@@ -98,10 +104,9 @@ package body Ricemath_Sections.Torsion is
       Big, Small, Lambda5, Limit, Tail, X, N5, Term, Pi2, Bracket : Real;
       N64                                                         : Long_Float;
    begin
-      if not Good (Width) then
-         return Bad_Length ("width");
-      elsif not Good (Height) then
-         return Bad_Length ("height");
+      Chk := Check ("width", Width, "height", Height);
+      if not Chk.Ok then
+         return Chk;
       end if;
       Big := Real'Max (Width, Height);
       Small := Real'Min (Width, Height);
