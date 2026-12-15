@@ -60,61 +60,44 @@ package body Polygon_Tests is
             end if;
          end if;
       end Error_Row;
+      function Fields (S : Values.Section) return Real_Array is
+        ([S.Area, S.Cx, S.Cy, S.Ixx, S.Iyy, S.Ixy, S.Polar, S.I1, S.I2,
+          S.Theta, S.Rx, S.Ry, S.R1, S.R2, S.C_Left, S.C_Right,
+          S.C_Bottom, S.C_Top, S.Zx_Bottom, S.Zx_Top, S.Zy_Left, S.Zy_Right]);
       procedure Replay (Plastic : Boolean) is
          Base : constant String := (if Plastic then "plastic" else "sections");
          Suffix : constant String := (if Real'Digits = Float'Digits then "_f32" else "");
          Tab : constant Table := Read ("tests/fixtures/" & Base & Suffix & ".tsv");
          Rows, Errors : Natural := 0;
+         procedure Match (R : Positive; X : Real_Array) is
+         begin
+            for I in 1 .. X'Length + (if Plastic then 0 else 2) loop
+               Assert (Matches (Tab, R, Field_Name (Tab, I + 5),
+                 (if I <= X'Length then Long_Float (X (I)) else 0.0),
+                 Long_Float (Real'Model_Epsilon), I <= X'Length),
+                 Field (Tab, R, 2) & Suffix & Field_Name (Tab, I + 5));
+            end loop;
+         end Match;
       begin
          for R in 1 .. Row_Count (Tab) loop
             if Field (Tab, R, 1) = (if Plastic then "polygon_plastic" else "polygon") then
                declare
                   V : constant Points := Vertices (Field (Tab, R, 3));
-                  S : constant Section_Result := Polygon (V);
-                  Z : constant P.Plastic_Result := P.Polygon_Plastic (V);
                   Want : constant String := Field (Tab, R, 5);
-                  procedure Match (Name : String; X : Real; Present : Boolean := True) is
-                  begin
-                     Assert (Matches (Tab, R, Name, Long_Float (X),
-                       Long_Float (Real'Model_Epsilon), Present),
-                       Field (Tab, R, 2) & Suffix & " " & Name);
-                  end Match;
                begin
                   Rows := Rows + 1;
                   if Want /= "-" then Errors := Errors + 1; end if;
                   if Plastic then
-                     Error_Row (Want, Z.Ok, Z.Fault, V'Length);
-                     if Z.Ok then
-                        Match ("zpx", Z.Value.Zpx); Match ("zpy", Z.Value.Zpy);
-                        Match ("x_pna", Z.Value.X_Pna); Match ("y_pna", Z.Value.Y_Pna);
-                     end if;
+                     declare Z : constant P.Plastic_Result := P.Polygon_Plastic (V); begin
+                        Error_Row (Want, Z.Ok, Z.Fault, V'Length);
+                        if Z.Ok then Match (R, [Z.Value.Zpx, Z.Value.Zpy,
+                          Z.Value.X_Pna, Z.Value.Y_Pna]); end if;
+                     end;
                   else
-                     Error_Row (Want, S.Ok, S.Fault, V'Length);
-                     if S.Ok then
-                        Match ("area", S.Value.Area);
-                        Match ("cx", S.Value.Cx);
-                        Match ("cy", S.Value.Cy);
-                        Match ("ixx", S.Value.Ixx);
-                        Match ("iyy", S.Value.Iyy);
-                        Match ("ixy", S.Value.Ixy);
-                        Match ("polar", S.Value.Polar);
-                        Match ("i1", S.Value.I1);
-                        Match ("i2", S.Value.I2);
-                        Match ("theta", S.Value.Theta);
-                        Match ("rx", S.Value.Rx);
-                        Match ("ry", S.Value.Ry);
-                        Match ("r1", S.Value.R1);
-                        Match ("r2", S.Value.R2);
-                        Match ("c_left", S.Value.C_Left);
-                        Match ("c_right", S.Value.C_Right);
-                        Match ("c_bottom", S.Value.C_Bottom);
-                        Match ("c_top", S.Value.C_Top);
-                        Match ("zx_bottom", S.Value.Zx_Bottom);
-                        Match ("zx_top", S.Value.Zx_Top);
-                        Match ("zy_left", S.Value.Zy_Left);
-                        Match ("zy_right", S.Value.Zy_Right);
-                        Match ("zpx", 0.0, False); Match ("zpy", 0.0, False);
-                     end if;
+                     declare S : constant Section_Result := Polygon (V); begin
+                        Error_Row (Want, S.Ok, S.Fault, V'Length);
+                        if S.Ok then Match (R, Fields (S.Value)); end if;
+                     end;
                   end if;
                end;
             end if;
@@ -129,10 +112,6 @@ package body Polygon_Tests is
            Long_Float (Real'Model_Epsilon), Long_Float (Scale)), "geometry property");
       end Near;
       procedure Same_Section (A, B : Values.Section) is
-         function Fields (S : Values.Section) return Real_Array is
-           ([S.Area, S.Cx, S.Cy, S.Ixx, S.Iyy, S.Ixy, S.Polar, S.I1, S.I2,
-             S.Theta, S.Rx, S.Ry, S.R1, S.R2, S.C_Left, S.C_Right,
-             S.C_Bottom, S.C_Top, S.Zx_Bottom, S.Zx_Top, S.Zy_Left, S.Zy_Right]);
          X : constant Real_Array := Fields (A);
          Y : constant Real_Array := Fields (B);
          Scale : Real;
