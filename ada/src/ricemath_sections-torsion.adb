@@ -8,11 +8,7 @@ package body Ricemath_Sections.Torsion is
    Limit_64   : constant Long_Float := 8.673617379884035E-19;
 
    function Invalid (Name, Reason : String) return Torsion_Result
-   is (Ok    => False,
-       Fault =>
-         (Kind   => Invalid_Input,
-          Name   => To_Text (Name),
-          Reason => To_Text (Reason)));
+   is (False, (Invalid_Input, To_Text (Name), To_Text (Reason)));
 
    function Bad_Length (Name : String) return Torsion_Result
    is (Invalid (Name, "must be finite and greater than 0"));
@@ -20,10 +16,9 @@ package body Ricemath_Sections.Torsion is
    function Positive (V : Real) return Torsion_Result is
    begin
       if Is_Finite (V) and then V >= Min_Positive then
-         return (Ok => True, Fault => (Kind => Zero_Area), Value => V);
+         return (True, (Kind => Zero_Area), V);
       end if;
-      return
-        (Ok => False, Fault => (Kind => Out_Of_Range, Field => To_Text ("j")));
+      return (False, (Out_Of_Range, To_Text ("j")));
    end Positive;
 
    function Good (V : Real) return Boolean
@@ -34,12 +29,7 @@ package body Ricemath_Sections.Torsion is
       if not Good (Diameter) then
          return Bad_Length ("diameter");
       end if;
-      return
-        Positive
-          (Pi
-           / From_F64 (32.0)
-           * (Diameter * Diameter)
-           * (Diameter * Diameter));
+      return Positive (Pi / From_F64 (32.0) * (Diameter * Diameter) * (Diameter * Diameter));
    end Torsion_Circle;
 
    function Torsion_Hollow_Circle
@@ -58,13 +48,8 @@ package body Ricemath_Sections.Torsion is
               "must be less than half of the dimension it sits in");
       end if;
       Di := Diameter - Two * Thickness;
-      return
-        Positive
-          (Pi
-           / From_F64 (8.0)
-           * Thickness
-           * (Diameter - Thickness)
-           * (Diameter * Diameter + Di * Di));
+      return Positive (Pi / From_F64 (8.0) * Thickness * (Diameter - Thickness)
+                       * (Diameter * Diameter + Di * Di));
    end Torsion_Hollow_Circle;
 
    function Torsion_Ellipse (Width, Height : Real) return Torsion_Result is
@@ -86,12 +71,7 @@ package body Ricemath_Sections.Torsion is
       if not Good (Side) then
          return Bad_Length ("side");
       end if;
-      return
-        Positive
-          (Sqrt (From_F64 (3.0))
-           * (Side * Side)
-           * (Side * Side)
-           / From_F64 (80.0));
+      return Positive (Sqrt (From_F64 (3.0)) * (Side * Side) * (Side * Side) / From_F64 (80.0));
    end Torsion_Equilateral_Triangle;
 
    function Torsion_Rectangle (Width, Height : Real) return Torsion_Result is
@@ -110,24 +90,15 @@ package body Ricemath_Sections.Torsion is
       Tail := Zero;
       for K in 0 .. 2000 loop
          N64 := Long_Float (2 * K + 1);
-         X :=
-           From_U32 (Interfaces.Unsigned_32 (2 * K + 1))
-           * Pi
-           * Big
-           / (Two * Small);
+         X := From_U32 (Interfaces.Unsigned_32 (2 * K + 1)) * Pi * Big / (Two * Small);
          N5 := From_F64 ((N64 * N64) * (N64 * N64) * N64);
          Term := Two / (Exp (Two * X) + One) / N5;
          Tail := Tail + Term;
          exit when Term <= Limit;
       end loop;
       Pi2 := Pi * Pi;
-      Bracket :=
-        One
-        / From_F64 (3.0)
-        - From_F64 (64.0)
-          / (Pi2 * Pi2 * Pi)
-          * (Small / Big)
-          * (Lambda5 - Tail);
+      Bracket := One / From_F64 (3.0) - From_F64 (64.0) / (Pi2 * Pi2 * Pi)
+                 * (Small / Big) * (Lambda5 - Tail);
       return Positive (Big * Small * Small * Small * Bracket);
    end Torsion_Rectangle;
 
@@ -136,24 +107,25 @@ package body Ricemath_Sections.Torsion is
    begin
       for E of S loop
          if not Good (E.Length) or else not Good (E.Thickness) then
-            return Invalid ("segments", "must be finite and greater than 0");
+            return Bad_Length ("segments");
          end if;
       end loop;
       if S'Length = 0 then
          return Invalid ("segments", "must not be empty");
       end if;
-      return (Ok => True, Fault => (Kind => Zero_Area), Value => 0.0);
+      return (True, (Kind => Zero_Area), 0.0);
    end Check_Segments;
 
    function Torsion_Thin_Wall_Closed
      (Enclosed_Area : Real; S : Segments) return Torsion_Result
    is
       Sum : Real := Zero;
+      Chk : constant Torsion_Result := Check_Segments (S);
    begin
       if not Good (Enclosed_Area) then
          return Bad_Length ("enclosed_area");
-      elsif not Check_Segments (S).Ok then
-         return Check_Segments (S);
+      elsif not Chk.Ok then
+         return Chk;
       end if;
       for E of S loop
          Sum := Sum + E.Length / E.Thickness;
@@ -164,9 +136,10 @@ package body Ricemath_Sections.Torsion is
    function Torsion_Thin_Wall_Open_Approx (S : Segments) return Torsion_Result
    is
       Sum : Real := Zero;
+      Chk : constant Torsion_Result := Check_Segments (S);
    begin
-      if not Check_Segments (S).Ok then
-         return Check_Segments (S);
+      if not Chk.Ok then
+         return Chk;
       end if;
       for E of S loop
          Sum := Sum + E.Length * E.Thickness * E.Thickness * E.Thickness;

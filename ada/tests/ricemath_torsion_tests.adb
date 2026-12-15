@@ -67,15 +67,14 @@ package body Ricemath_Torsion_Tests is
             Z    : constant Torsion_Result := Call (Item, Params (Field (Tab, R, 3)));
             Id   : constant String := Field (Tab, R, 2) & Suffix;
          begin
+            Seen := Seen + 1;
             if Want = "-" then
-               Seen := Seen + 1;
                Assert (Z.Ok, "value row " & Id);
                Assert
                  (Matches (Tab, R, "j", Long_Float (Z.Value),
                     Long_Float (Real'Model_Epsilon)),
                   "tolerance " & Id);
             else
-               Seen := Seen + 1;
                Assert (not Z.Ok, "error row " & Id);
                if Want = "OutOfRange" then
                   Assert (Z.Fault.Kind = Out_Of_Range and then Image (Z.Fault.Field) = "j", Id);
@@ -132,7 +131,7 @@ package body Ricemath_Torsion_Tests is
          Assert (P.I1 = 4.0 and P.I2 = 1.0 and P.Theta = Tr.Math.Pi * 0.5, "diagonal");
          Assert (Principal ((1.0, 4.0, 1.0E-30)).Theta = Tr.Math.Pi * 0.5, "-pi/2 is pi/2");
       end;
-      Assert (Rotate ((1.0 / 3.0, 2.0 / 7.0, -0.1), 0.0) = (1.0 / 3.0, 2.0 / 7.0, -0.1), "zero");
+      Assert (Rotate (M, 0.0) = M, "zero");
    end Check_Transform;
    procedure Test_Transform_Float is new Check_Transform (Float);
    procedure Test_Transform_Long is new Check_Transform (Long_Float);
