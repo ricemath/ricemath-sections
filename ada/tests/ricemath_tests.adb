@@ -222,17 +222,9 @@ package body Ricemath_Tests is
    procedure Test_Math_Float is new Check_Math (Float);
    procedure Test_Math_Long is new Check_Math (Long_Float);
 
-   generic
-      type Real is digits <>;
-   procedure Check_Polygons (T : in out AUnit.Test_Cases.Test_Case'Class);
-   procedure Check_Polygons (T : in out AUnit.Test_Cases.Test_Case'Class) is
-      package P is new Ricemath_Sections.Plastic (Real);
-      package G renames P.Geometry;
-      use G;
-      type Real_Array is array (Positive range <>) of Real;
-      use type G.Values.Section;
-      use type G.Values.Optional_Real;
-      function Vertices (S : String) return Points is N : Natural := 0; Start : Positive := S'First; V : Long_Float; Present : Boolean; begin if S = "-" then
+   generic type Real is digits <>; procedure Check_Polygons (T : in out AUnit.Test_Cases.Test_Case'Class); procedure Check_Polygons (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      package P is new Ricemath_Sections.Plastic (Real); package G renames P.Geometry; use G; type Real_Array is array (Positive range <>) of Real; use type G.Values.Section;
+      use type G.Values.Optional_Real; function Vertices (S : String) return Points is N : Natural := 0; Start : Positive := S'First; V : Long_Float; Present : Boolean; begin if S = "-" then
             return [1 .. 0 => (0.0, 0.0)]; end if; for C of S loop if C = ',' then N := N + 1; end if; end loop; declare Result : Points (1 .. (N + 1) / 2);
          begin for I in 1 .. N + 1 loop declare Stop : Natural := Ada.Strings.Fixed.Index (S, ",", Start); begin if Stop = 0 then Stop := S'Last + 1; end if;
                   Parse (S (Start .. Stop - 1), V, Present); if I mod 2 = 1 then Result ((I + 1) / 2).X := Real (V); else Result (I / 2).Y := Real (V); end if;
@@ -240,8 +232,7 @@ package body Ricemath_Tests is
       procedure Error_Row (Want : String; Ok : Boolean; E : Error; N : Natural) is begin Assert (Ok = (Want = "-"), "success: " & Want); if not Ok then
             if Want = "TooFewVertices" then Assert (E.Kind = Too_Few_Vertices and then E.Count = N, Want);
             elsif Want = "ZeroArea" then Assert (E.Kind = Zero_Area, Want); elsif Want = "OutOfRange" then Assert (E.Kind = Out_Of_Range, Want); else
-               Assert (E.Kind = Invalid_Input and then Image (E.Name) = "vertices" and then Image (E.Reason) = "must be finite", Want); end if; end if;
-      end Error_Row;
+               Assert (E.Kind = Invalid_Input and then Image (E.Name) = "vertices" and then Image (E.Reason) = "must be finite", Want); end if; end if; end Error_Row;
       function Fields (S : Values.Section) return Real_Array is ([S.Area, S.Cx, S.Cy, S.Ixx, S.Iyy, S.Ixy, S.Polar, S.I1, S.I2,
           S.Theta, S.Rx, S.Ry, S.R1, S.R2, S.C_Left, S.C_Right, S.C_Bottom, S.C_Top, S.Zx_Bottom, S.Zx_Top, S.Zy_Left, S.Zy_Right]);
       procedure Replay (Plastic : Boolean) is Base : constant String := (if Plastic then "plastic" else "sections");
@@ -257,8 +248,7 @@ package body Ricemath_Tests is
                      end; else declare S : constant Section_Result := Polygon (V); begin Error_Row (Want, S.Ok, S.Fault, V'Length);
                         if S.Ok then Match (R, Fields (S.Value)); end if; end; end if; end; end if; end loop;
          Assert (Rows = (if Plastic then 15 else 27), "all fixture rows"); Assert (Errors = (if Plastic then 4 elsif Real'Digits = Float'Digits then 10 else 8),
-                 "all fixture errors"); end Replay;
-      procedure Near (X, Y, Scale : Real; K : Long_Float := 64.0) is begin Assert (Within (Long_Float (X), Long_Float (Y), K,
+                 "all fixture errors"); end Replay; procedure Near (X, Y, Scale : Real; K : Long_Float := 64.0) is begin Assert (Within (Long_Float (X), Long_Float (Y), K,
            Long_Float (Real'Model_Epsilon), Long_Float (Scale)), "geometry property"); end Near;
       procedure Same_Section (A, B : Values.Section) is X : constant Real_Array := Fields (A); Y : constant Real_Array := Fields (B); Scale : Real; begin
          for I in X'Range loop Scale := (if I = 6 then B.Polar elsif I = 9 then B.I1 else abs Y (I)); Near (X (I), Y (I), Scale, 16.0); end loop;
@@ -269,8 +259,7 @@ package body Ricemath_Tests is
          M := Polygon (V); Q := P.Polygon_Plastic (V); Assert (M.Ok and Q.Ok, "reverse succeeds"); Same_Section (M.Value, S.Value);
          Near (Q.Value.Zpx, Z.Value.Zpx, Z.Value.Zpx); Near (Q.Value.Zpy, Z.Value.Zpy, Z.Value.Zpy); Near (Q.Value.X_Pna, Z.Value.X_Pna, 3.0);
          Near (Q.Value.Y_Pna, Z.Value.Y_Pna, 2.0); Near (3.0 * Z.Value.Y_Pna, S.Value.Area / 2.0, S.Value.Area / 2.0);
-         Near (1.0 + 0.5 * (Z.Value.X_Pna - 0.5), S.Value.Area / 2.0, S.Value.Area / 2.0);
-         for I in Ell'Range loop V (I) := (Ell (I).X + 16.0, Ell (I).Y - 8.0); end loop; M := Polygon (V);
+         Near (1.0 + 0.5 * (Z.Value.X_Pna - 0.5), S.Value.Area / 2.0, S.Value.Area / 2.0); for I in Ell'Range loop V (I) := (Ell (I).X + 16.0, Ell (I).Y - 8.0); end loop; M := Polygon (V);
          Near (M.Value.Cx, S.Value.Cx + 16.0, abs M.Value.Cx, 8.0); Near (M.Value.Cy, S.Value.Cy - 8.0, abs M.Value.Cy, 8.0);
          M.Value.Cx := S.Value.Cx; M.Value.Cy := S.Value.Cy; Assert (M.Value = S.Value, "translation changes only centroid");
          for Angle of Real_Array'(0.3, 1.1, 2.0) loop for I in Ell'Range loop V (I) := (Math.Cos (Angle) * Ell (I).X - Math.Sin (Angle) * Ell (I).Y,
@@ -288,16 +277,11 @@ package body Ricemath_Tests is
          Error_Row ("TooFewVertices", Z.Ok, Z.Fault, 2); S := Polygon (V); Z := P.Polygon_Plastic (V); Error_Row ("InvalidInput:vertices", S.Ok, S.Fault, 3);
          Error_Row ("InvalidInput:vertices", Z.Ok, Z.Fault, 3); S := Polygon (Square); Z := P.Polygon_Plastic (Square);
          Assert (not S.Ok and then S.Fault.Kind = Out_Of_Range and then Image (S.Fault.Field) = "area", "polygon overflow field");
-         Assert (not Z.Ok and then Z.Fault.Kind = Out_Of_Range and then Image (Z.Fault.Field) = "zpx", "plastic overflow field"); end Error_Order;
-      pragma Unreferenced (T);
-   begin
+         Assert (not Z.Ok and then Z.Fault.Kind = Out_Of_Range and then Image (Z.Fault.Field) = "zpx", "plastic overflow field"); end Error_Order; pragma Unreferenced (T); begin
          --  Given both precisions, when replay runs, then all rows and errors match.
          Replay (False); Replay (True);
          --  Given simple boundaries, when transformed, then Rust properties hold.
-         Properties; Rectangle; Error_Order;
-   end Check_Polygons;
-   procedure Test_Polygons_Float is new Check_Polygons (Float);
-   procedure Test_Polygons_Long is new Check_Polygons (Long_Float);
+         Properties; Rectangle; Error_Order; end Check_Polygons; procedure Test_Polygons_Float is new Check_Polygons (Float); procedure Test_Polygons_Long is new Check_Polygons (Long_Float);
 
    overriding
    procedure Register_Tests (T : in out Test_Case) is

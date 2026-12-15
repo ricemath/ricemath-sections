@@ -1,5 +1,3 @@
-with Ada.Characters.Handling;
-
 package body Ricemath_Sections.Plastic is
    use Errors;
    use Geometry;
@@ -118,23 +116,18 @@ package body Ricemath_Sections.Plastic is
       Y := Equal_Area_Line (Vertices, abs A2 / 4.0, A2 < 0.0, False);
       X := Equal_Area_Line (Vertices, abs A2 / 4.0, A2 < 0.0, True);
       R := (Y.Y, X.Y, Origin.X + X.X, Origin.Y + Y.X);
-      declare
-         type Output is (Zpx, Zpy, X_Pna, Y_Pna);
-         V : constant array (Output) of Real :=
-           [R.Zpx, R.Zpy, R.X_Pna, R.Y_Pna];
-      begin
-         for F in Output loop
-            if not Is_Finite (V (F))
-              or else (F <= Zpy and then V (F) < Min_Positive)
-            then
-               return
-                 (False,
-                  (Out_Of_Range,
-                   To_Text
-                     (Ada.Characters.Handling.To_Lower (Output'Image (F)))));
-            end if;
-         end loop;
-      end;
+      if not Is_Finite (R.Zpx) or else R.Zpx < Min_Positive then
+         return (False, (Out_Of_Range, To_Text ("zpx")));
+      end if;
+      if not Is_Finite (R.Zpy) or else R.Zpy < Min_Positive then
+         return (False, (Out_Of_Range, To_Text ("zpy")));
+      end if;
+      if not Is_Finite (R.X_Pna) then
+         return (False, (Out_Of_Range, To_Text ("x_pna")));
+      end if;
+      if not Is_Finite (R.Y_Pna) then
+         return (False, (Out_Of_Range, To_Text ("y_pna")));
+      end if;
       return (True, (Kind => Zero_Area), R);
    end Polygon_Plastic;
 end Ricemath_Sections.Plastic;
