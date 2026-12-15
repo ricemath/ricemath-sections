@@ -48,7 +48,6 @@ package body Ricemath_Torsion_Tests is
          elsif Item = "torsion_thin_wall_closed"
          then Torsion_Thin_Wall_Closed (P (1), Pairs (P (2 .. P'Last)))
          else Torsion_Thin_Wall_Open_Approx (Pairs (P)));
-      Seen : Natural := 0;
    begin
       for R in 1 .. Row_Count (Tab) loop
          declare
@@ -57,7 +56,6 @@ package body Ricemath_Torsion_Tests is
             Z    : constant Torsion_Result := Call (Item, Params (Field (Tab, R, 3)));
             Id   : constant String := Field (Tab, R, 2) & Suffix;
          begin
-            Seen := Seen + 1;
             if Want = "-" then
                Assert (Z.Ok, "value row " & Id);
                Assert
@@ -77,7 +75,7 @@ package body Ricemath_Torsion_Tests is
             end if;
          end;
       end loop;
-      Assert (Seen = 110, "row count");
+      Assert (Row_Count (Tab) = 110, "row count");
       --  Given an empty list, when it is checked, then the reason says so.
       Assert (Image (Torsion_Thin_Wall_Open_Approx ([1 .. 0 => (1.0, 1.0)]).Fault.Reason)
               = "must not be empty", "empty segments");
