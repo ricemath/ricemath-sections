@@ -100,7 +100,7 @@ func polygonBelow[T Float](n int, q func(int) (T, T), c T) (area, moment T) {
 	return area, moment
 }
 
-func polygonEqualAreaLine[T Float](n int, q func(int) (T, T), half T) (T, T) {
+func polygonEqualAreaLine[T Float](n int, q func(int) (T, T), half T) (line, moment T) {
 	_, first := q(0)
 	lo, hi := first, first
 	for i := 1; i < n; i++ {

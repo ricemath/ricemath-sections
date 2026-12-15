@@ -25,7 +25,7 @@ func NewComposite[T Float]() Composite[T] {
 }
 
 // placed turns the point (u, v) of a part frame about the origin and moves it by (dx, dy).
-func placed[T Float](dx, dy, c, s, u, v T) (T, T) {
+func placed[T Float](dx, dy, c, s, u, v T) (x, y T) {
 	return dx + T(c*u) - T(s*v), dy + T(s*u) + T(c*v)
 }
 
