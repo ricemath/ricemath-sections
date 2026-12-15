@@ -16,9 +16,7 @@ package body Ricemath_Sections.Polygon is
          Mean := (S.Ixx + S.Iyy) * Half;
          R := Hypot ((S.Ixx - S.Iyy) * Half, S.Ixy);
          S.Theta := Atan2 (-(S.Ixy + S.Ixy), S.Ixx - S.Iyy) * Half;
-         if S.Theta <= -(Pi * Half) then
-            S.Theta := Pi * Half;
-         end if;
+         S.Theta := (if S.Theta <= -(Pi * Half) then Pi * Half else S.Theta);
          S.I1 := Mean + R;
          S.I2 := Mean - R;
       end if;

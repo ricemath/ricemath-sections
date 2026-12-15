@@ -86,7 +86,6 @@ package body Ricemath_Sections.Plastic is
       Origin, X, Y : Point;
       A2           : Real := 0.0;
       R            : Geometry.Values.Plastic;
-      J            : Natural;
    begin
       if N < 3 then
          return (Ok => False, Fault => (Too_Few_Vertices, N));
@@ -102,9 +101,8 @@ package body Ricemath_Sections.Plastic is
       end loop;
       Origin := Vertices (Vertices'First);
       for I in 0 .. N - 1 loop
-         J := (I + 1) mod N;
          A := At_Point (Vertices, I, False, False, False);
-         B := At_Point (Vertices, J, False, False, False);
+         B := At_Point (Vertices, (I + 1) mod N, False, False, False);
          A2 := A2 + (A.X * B.Y - B.X * A.Y);
       end loop;
       if A2 / 2.0 = 0.0 then
