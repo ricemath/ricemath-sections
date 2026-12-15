@@ -60,7 +60,7 @@ func TestReplayFailsForAWrongShape(t *testing.T) {
 		s, err := circleOf(p)
 		if err != nil {
 			// An error row must read as a value, so the replay reports "got the value".
-			return Section[float64]{}, nil
+			s = Section[float64]{}
 		}
 		s.Cx += 0x1p-10
 		return s, nil
