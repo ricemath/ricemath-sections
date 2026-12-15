@@ -7,13 +7,9 @@ This Ada 2022 library measures a flat cross section. It finds its area, balance 
 
 In an Alire project, run `alr with ricemath_sections`.
 
-From a clone, build with GNAT and GPRbuild. No Rust or C library is needed:
-
-```sh
-gprbuild -j2 -P ada/ricemath_sections.gpr
-gprbuild -j2 -P ada/examples/examples.gpr
-ada/obj/bin/sections_example
-```
+From a clone, build with GNAT and GPRbuild. No Rust or C library is needed.
+Run `gprbuild -j2 -P ada/ricemath_sections.gpr` to build the library.
+Run `gprbuild -j2 -P ada/examples/examples.gpr`, then `ada/obj/bin/sections_example` to run the example.
 
 For your program, add `with "ricemath_sections.gpr";` to its GPR file. Set `GPR_PROJECT_PATH` to the clone's `ada/` directory. Enable Ada 2022 with `-gnat2022`.
 ## Types and errors
