@@ -1,0 +1,60 @@
+V "GNAT Lib v14"
+A -O1
+A -gnatA
+A -gnat2022
+A -gnatwa
+A -gnatwe
+A -gnata
+A -gnatVa
+A -gnatVF
+A -gnaty3
+A -gnatya
+A -gnatyA
+A -gnatyb
+A -gnatyc
+A -gnatyd
+A -gnatye
+A -gnatyf
+A -gnatyh
+A -gnatyi
+A -gnatyk
+A -gnatyl
+A -gnatym
+A -gnatyn
+A -gnatyp
+A -gnatyr
+A -gnatyt
+A -gnatyx
+A -ffp-contract=off
+A -mtune=generic
+A -march=x86-64
+P ZX
+
+RN
+RV NO_FLOATING_POINT
+RV NO_IMPLICIT_CONDITIONALS
+RV NO_IMPLEMENTATION_PRAGMAS
+
+U ricemath_sections.types_float%s  ricemath_sections-types_float.ads  2b0d97ab NE OO PK
+W ricemath_sections%s	ricemath_sections.ads	ricemath_sections.ali
+W ricemath_sections.types%s  ricemath_sections-types.ads  ricemath_sections-types.ali
+
+D ricemath_sections.ads	20261215064723 931ce054 ricemath_sections%s
+D ricemath_sections-types.ads  20261215064725 405223d2 ricemath_sections.types%s
+D ricemath_sections-types_float.ads  20261215064725 f843542d ricemath_sections.types_float%s
+D system.ads		20250523110204 14286b0f system%s
+G a e
+G c s s s [s ricemath_sections__types_float 3 1 none]
+G c Z s s [optional_realIP ricemath_sections__types_float 9 9 3_1]
+G c Z s s [sectionIP ricemath_sections__types_float 20 9 3_1]
+G c Z s s [plasticIP ricemath_sections__types_float 29 9 3_1]
+G c Z s s [momentsIP ricemath_sections__types_float 34 9 3_1]
+G c Z s s [principalIP ricemath_sections__types_float 39 9 3_1]
+G r i none [s ricemath_sections__types_float 3 1 none] [types ricemath_sections 5 27 none]
+X 1 ricemath_sections.ads
+3K9*Ricemath_Sections 11e22 3|1r6 3r9 3r46
+X 2 ricemath_sections-types.ads
+5k27*Types 42e28 3|1w24 3r64
+X 3 ricemath_sections-types_float.ads
+3K27*Types_Float[2|5] 1|3k9
+
