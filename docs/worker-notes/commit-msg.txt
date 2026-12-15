@@ -1,0 +1,12 @@
+SECTIONS-REFACTORY-16: clear lint v1 sites in check_fixtures, replay_test, circular and others
+
+Fixed: tools/check_fixtures.py (all 5 ruff codes, pair removed from ruff-baseline.toml),
+go misspell sites (basic, circular, segment, hollow_box_ellipse), gocritic (segment
+unnamedResult, replay_test hugeParam), govet shadow in replay_test, errcheck in
+docs_test, composite_test and basic_replay_test.
+
+Left, with reason: go/example_test.go:68 and :72 govet shadow of err. The example code
+is copied into README.md and docs/go.md and the docs tests compare it, so a change
+there needs a docs change outside this row.
+
+Behaviour unchanged; no arithmetic changed.
