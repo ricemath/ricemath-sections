@@ -601,6 +601,55 @@ fn regular_polygon_closed_box_continues_the_loop() {
     );
 }
 
+/// D7.7 (F3): the closed-form box of a `RegularPolygon` above 4096 sides (`closed_box`) against
+/// a brute-force loop over the vertices, for each residue of `n mod 4` (the missed mutants
+/// delete the `q = 0` and `q = 1` arms and change the `q` arithmetic).
+#[test]
+fn regular_polygon_closed_box_matches_vertex_loop_for_each_residue() {
+    for n in 4097_u32..=4104 {
+        let (mut x_max, mut y_min, mut y_max) = (f64::MIN, f64::MAX, f64::MIN);
+        for k in 0..n {
+            let f = f64::from(n);
+            let phi = -core::f64::consts::FRAC_PI_2 - core::f64::consts::PI / f
+                + 2.0 * core::f64::consts::PI * f64::from(k) / f;
+            x_max = x_max.max(phi.cos());
+            y_min = y_min.min(phi.sin());
+            y_max = y_max.max(phi.sin());
+        }
+        let s = RegularPolygon::new(n, 1.0_f64)
+            .and_then(|p| p.section())
+            .expect("valid");
+        // 16 eps: the loop and the closed form round differently (a few ulp each).
+        let tol = 16.0 * f64::EPSILON;
+        assert!((s.c_left - x_max).abs() <= tol, "{n}: left {s:?} {x_max}");
+        assert!((s.c_right - x_max).abs() <= tol, "{n}: right {s:?}");
+        assert!((s.c_bottom + y_min).abs() <= tol, "{n}: bottom {s:?}");
+        assert!((s.c_top - y_max).abs() <= tol, "{n}: top {s:?}");
+    }
+}
+
+/// D7.7 (F3): `polygon_batch` takes the vertex count per polygon as `len / polygons`; two
+/// polygons of two vertices are `TooFewVertices { count: 2 }` (the `/` to `*` mutant gives 8).
+#[test]
+fn polygon_batch_counts_vertices_per_polygon() {
+    let x = [0.0_f64, 1.0, 0.0, 1.0];
+    let y = [0.0_f64, 0.0, 1.0, 1.0];
+    let mut out = [Err(Error::ZeroArea), Err(Error::ZeroArea)];
+    ricemath_sections::batch::polygon_batch(&x, &y, 2, &mut out).expect("layout is valid");
+    for r in &out {
+        assert!(matches!(r, Err(Error::TooFewVertices { count: 2 })), "{r:?}");
+    }
+}
+
+/// D7.7 (F3): `polygon_plastic` tests `a2 / 2 == 0` for the zero area. The doubled area of this
+/// triangle is the smallest subnormal (4e-324 rounds to it); halved it rounds to 0, so the
+/// answer is `ZeroArea` (the `/` to `*` mutant goes on).
+#[test]
+fn polygon_plastic_halved_subnormal_area_is_zero() {
+    let r = polygon_plastic(&[[0.0_f64, 0.0], [2e-162, 0.0], [0.0, 2e-162]]);
+    assert!(matches!(r, Err(Error::ZeroArea)), "{r:?}");
+}
+
 /// D3.13: f32 overflow and underflow are `OutOfRange`; f64 is finite.
 #[test]
 fn f32_range_is_an_error() {
