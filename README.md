@@ -41,6 +41,7 @@ The same library is also in other languages. Use the Languages line at the top o
 - Python: `pip install pyrmathsections` ([guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/python.md)).
 - JavaScript: `npm install @ricemath/sections` ([guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/wasm.md)).
 - Go: no release yet, and `go get` does not work yet. Build it from a checkout ([guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/go.md)).
+- Ada: `alr with ricemath_sections`; native Ada 2022 ([guide](docs/ada.md)).
 - Perl: `cpanm Math::RiceMath::Sections` ([guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/perl.md)).
 - C, MATLAB and Octave, and Excel: in this repository, in no package registry. Build them from a checkout ([C](https://github.com/ricemath/ricemath-sections/blob/main/docs/c-api.md), [MATLAB and Octave](https://github.com/ricemath/ricemath-sections/blob/main/docs/matlab.md), [Excel add-in](https://github.com/ricemath/ricemath-sections/blob/main/docs/excel.md), [Excel XLL add-in](https://github.com/ricemath/ricemath-sections/blob/main/docs/excel-xll.md)).
 
