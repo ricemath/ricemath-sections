@@ -8,13 +8,11 @@ package body Ricemath_Sections.Plastic is
    function At_Point
      (V : Points; I : Natural; Clockwise, Swap, Mirror : Boolean) return Point
    is
-      J : Natural := I;
+      J : constant Natural :=
+        (if Mirror xor Swap xor Clockwise then V'Length - 1 - I else I);
       P : Point;
       O : constant Point := V (V'First);
    begin
-      if Mirror xor Swap xor Clockwise then
-         J := V'Length - 1 - J;
-      end if;
       P := V (V'First + J);
       P := (P.X - O.X, P.Y - O.Y);
       P := (if Swap then (P.Y, P.X) else P);
