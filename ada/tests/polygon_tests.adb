@@ -7,14 +7,16 @@ with Ricemath_Sections.Plastic;
 package body Polygon_Tests is
    generic
       type Real is digits <>;
-   procedure Check (T : in out AUnit.Test_Cases.Test_Case'Class);
-   procedure Check (T : in out AUnit.Test_Cases.Test_Case'Class) is
-      pragma Unreferenced (T);
+   package Checks is
+      procedure Run (T : in out AUnit.Test_Cases.Test_Case'Class);
+   end Checks;
+   package body Checks is
       package P is new Ricemath_Sections.Plastic (Real);
       package G renames P.Geometry;
       use G;
       type Real_Array is array (Positive range <>) of Real;
       use type G.Values.Section;
+      use type G.Values.Optional_Real;
       function Vertices (S : String) return Points is
          N : Natural := 0;
          Start : Positive := S'First;
@@ -126,6 +128,21 @@ package body Polygon_Tests is
          Assert (Within (Long_Float (X), Long_Float (Y), K,
            Long_Float (Real'Model_Epsilon), Long_Float (Scale)), "geometry property");
       end Near;
+      procedure Same_Section (A, B : Values.Section) is
+         function Fields (S : Values.Section) return Real_Array is
+           ([S.Area, S.Cx, S.Cy, S.Ixx, S.Iyy, S.Ixy, S.Polar, S.I1, S.I2,
+             S.Theta, S.Rx, S.Ry, S.R1, S.R2, S.C_Left, S.C_Right,
+             S.C_Bottom, S.C_Top, S.Zx_Bottom, S.Zx_Top, S.Zy_Left, S.Zy_Right]);
+         X : constant Real_Array := Fields (A);
+         Y : constant Real_Array := Fields (B);
+         Scale : Real;
+      begin
+         for I in X'Range loop
+            Scale := (if I = 6 then B.Polar elsif I = 9 then B.I1 else abs Y (I));
+            Near (X (I), Y (I), Scale, 16.0);
+         end loop;
+         Assert (A.Zpx = B.Zpx and A.Zpy = B.Zpy, "optional moduli");
+      end Same_Section;
       procedure Properties is
          Ell : constant Points := [(0.0, 0.0), (3.0, 0.0), (3.0, 0.5),
                                    (0.5, 0.5), (0.5, 2.0), (0.0, 2.0)];
@@ -139,8 +156,7 @@ package body Polygon_Tests is
          for I in Ell'Range loop V (I) := Ell (Ell'Last + Ell'First - I); end loop;
          M := Polygon (V); Q := P.Polygon_Plastic (V);
          Assert (M.Ok and Q.Ok, "reverse succeeds");
-         Near (M.Value.Area, S.Value.Area, S.Value.Area, 16.0);
-         Near (M.Value.Ixy, S.Value.Ixy, S.Value.Polar, 16.0);
+         Same_Section (M.Value, S.Value);
          Near (Q.Value.Zpx, Z.Value.Zpx, Z.Value.Zpx);
          Near (Q.Value.Zpy, Z.Value.Zpy, Z.Value.Zpy);
          Near (Q.Value.X_Pna, Z.Value.X_Pna, 3.0);
@@ -164,8 +180,15 @@ package body Polygon_Tests is
             Near (M.Value.I2, S.Value.I2, S.Value.I1);
             Near (M.Value.Polar, S.Value.Polar, S.Value.Polar);
          end loop;
-         V (1 .. 4) := [(0.0, 0.0), (3.0, 0.0), (3.0, 1.5), (0.0, 1.5)];
-         M := Polygon (V (1 .. 4)); Q := P.Polygon_Plastic (V (1 .. 4));
+      end Properties;
+      procedure Rectangle is
+         V : constant Points (9 .. 12) :=
+           [(0.0, 0.0), (3.0, 0.0), (3.0, 1.5), (0.0, 1.5)];
+         M : Section_Result;
+         Q : P.Plastic_Result;
+         Expected : Values.Section;
+      begin
+         M := Polygon (V); Q := P.Polygon_Plastic (V);
          Near (M.Value.Area, 3.0 * 1.5, 4.5);
          Near (M.Value.Ixx, 3.0 * 1.5**3 / 12.0, M.Value.Ixx);
          Near (M.Value.Iyy, 1.5 * 3.0**3 / 12.0, M.Value.Iyy);
@@ -173,17 +196,58 @@ package body Polygon_Tests is
          Near (Q.Value.Zpx, 3.0 * 1.5**2 / 4.0, Q.Value.Zpx);
          Near (Q.Value.Zpy, 1.5 * 3.0**2 / 4.0, Q.Value.Zpy);
          Near (Q.Value.X_Pna, 1.5, 3.0); Near (Q.Value.Y_Pna, 0.75, 1.5);
-      end Properties;
-   begin
-      Replay (False); Replay (True); Properties;
-   end Check;
-   procedure Check_Float is new Check (Float);
-   procedure Check_Long is new Check (Long_Float);
+         Expected.Area := 4.5; Expected.Cx := 1.5; Expected.Cy := 0.75;
+         Expected.Ixx := 3.0 * 1.5**3 / 12.0;
+         Expected.Iyy := 1.5 * 3.0**3 / 12.0;
+         Expected.Polar := Expected.Ixx + Expected.Iyy;
+         Expected.I1 := Expected.Iyy; Expected.I2 := Expected.Ixx;
+         Expected.Theta := Math.Pi * 0.5;
+         Expected.Rx := Math.Sqrt (Expected.Ixx / Expected.Area);
+         Expected.Ry := Math.Sqrt (Expected.Iyy / Expected.Area);
+         Expected.R1 := Expected.Ry; Expected.R2 := Expected.Rx;
+         Expected.C_Left := 1.5; Expected.C_Right := 1.5;
+         Expected.C_Bottom := 0.75; Expected.C_Top := 0.75;
+         Expected.Zx_Bottom := Expected.Ixx / 0.75;
+         Expected.Zx_Top := Expected.Zx_Bottom;
+         Expected.Zy_Left := Expected.Iyy / 1.5;
+         Expected.Zy_Right := Expected.Zy_Left;
+         Same_Section (M.Value, Expected);
+      end Rectangle;
+      procedure Error_Order is
+         V : constant Points := Vertices ("nan,0.0,1.0,0.0,1.0,inf");
+         S : Section_Result;
+         Z : P.Plastic_Result;
+         Huge : constant Real := Math.Max;
+         Square : constant Points := [(0.0, 0.0), (Huge, 0.0), (Huge, Huge)];
+      begin
+         S := Polygon (V (1 .. 2)); Z := P.Polygon_Plastic (V (1 .. 2));
+         Error_Row ("TooFewVertices", S.Ok, S.Fault, 2);
+         Error_Row ("TooFewVertices", Z.Ok, Z.Fault, 2);
+         S := Polygon (V); Z := P.Polygon_Plastic (V);
+         Error_Row ("InvalidInput:vertices", S.Ok, S.Fault, 3);
+         Error_Row ("InvalidInput:vertices", Z.Ok, Z.Fault, 3);
+         S := Polygon (Square); Z := P.Polygon_Plastic (Square);
+         Assert (not S.Ok and then S.Fault.Kind = Out_Of_Range
+           and then Image (S.Fault.Field) = "area", "polygon overflow field");
+         Assert (not Z.Ok and then Z.Fault.Kind = Out_Of_Range
+           and then Image (Z.Fault.Field) = "zpx", "plastic overflow field");
+      end Error_Order;
+      procedure Run (T : in out AUnit.Test_Cases.Test_Case'Class) is
+         pragma Unreferenced (T);
+      begin
+         --  Given both precisions, when replay runs, then all rows and errors match.
+         Replay (False); Replay (True);
+         --  Given simple boundaries, when transformed, then Rust properties hold.
+         Properties; Rectangle; Error_Order;
+      end Run;
+   end Checks;
+   package Float_Checks is new Checks (Float);
+   package Long_Checks is new Checks (Long_Float);
    overriding procedure Register_Tests (T : in out Test_Case) is
       use AUnit.Test_Cases.Registration;
    begin
-      Register_Routine (T, Check_Float'Access, "polygon/plastic Float fixtures and properties");
-      Register_Routine (T, Check_Long'Access, "polygon/plastic Long_Float fixtures and properties");
+      Register_Routine (T, Float_Checks.Run'Access, "polygon/plastic Float fixtures and properties");
+      Register_Routine (T, Long_Checks.Run'Access, "polygon/plastic Long_Float fixtures and properties");
    end Register_Tests;
    overriding function Name (T : Test_Case) return AUnit.Message_String is
       pragma Unreferenced (T);
