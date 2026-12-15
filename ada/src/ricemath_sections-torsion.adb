@@ -8,8 +8,8 @@ package body Ricemath_Sections.Torsion is
    Limit_64   : constant Long_Float := 8.673617379884035E-19;
 
    function Invalid (Name, Reason : String) return Torsion_Result
-   is (Ok     => False,
-       Fault  =>
+   is (Ok    => False,
+       Fault =>
          (Kind   => Invalid_Input,
           Name   => To_Text (Name),
           Reason => To_Text (Reason)));
@@ -23,8 +23,7 @@ package body Ricemath_Sections.Torsion is
          return (Ok => True, Fault => (Kind => Zero_Area), Value => V);
       end if;
       return
-        (Ok    => False,
-         Fault => (Kind => Out_Of_Range, Field => To_Text ("j")));
+        (Ok => False, Fault => (Kind => Out_Of_Range, Field => To_Text ("j")));
    end Positive;
 
    function Good (V : Real) return Boolean
@@ -37,7 +36,10 @@ package body Ricemath_Sections.Torsion is
       end if;
       return
         Positive
-          (Pi / From_F64 (32.0) * (Diameter * Diameter) * (Diameter * Diameter));
+          (Pi
+           / From_F64 (32.0)
+           * (Diameter * Diameter)
+           * (Diameter * Diameter));
    end Torsion_Circle;
 
    function Torsion_Hollow_Circle
@@ -52,12 +54,14 @@ package body Ricemath_Sections.Torsion is
       elsif not (Thickness + Thickness < Diameter) then
          return
            Invalid
-             ("thickness", "must be less than half of the dimension it sits in");
+             ("thickness",
+              "must be less than half of the dimension it sits in");
       end if;
       Di := Diameter - Two * Thickness;
       return
         Positive
-          (Pi / From_F64 (8.0)
+          (Pi
+           / From_F64 (8.0)
            * Thickness
            * (Diameter - Thickness)
            * (Diameter * Diameter + Di * Di));
@@ -84,7 +88,9 @@ package body Ricemath_Sections.Torsion is
       end if;
       return
         Positive
-          (Sqrt (From_F64 (3.0)) * (Side * Side) * (Side * Side)
+          (Sqrt (From_F64 (3.0))
+           * (Side * Side)
+           * (Side * Side)
            / From_F64 (80.0));
    end Torsion_Equilateral_Triangle;
 
@@ -122,8 +128,12 @@ package body Ricemath_Sections.Torsion is
       end loop;
       Pi2 := Pi * Pi;
       Bracket :=
-        One / From_F64 (3.0)
-        - From_F64 (64.0) / (Pi2 * Pi2 * Pi) * (Small / Big) * (Lambda5 - Tail);
+        One
+        / From_F64 (3.0)
+        - From_F64 (64.0)
+          / (Pi2 * Pi2 * Pi)
+          * (Small / Big)
+          * (Lambda5 - Tail);
       return Positive (Big * Small * Small * Small * Bracket);
    end Torsion_Rectangle;
 
