@@ -81,6 +81,7 @@
 11. The Excel add-in `excel/` holds Office.js custom functions over the wasm wrapper (erasable TypeScript, no runtime dependency, namespace `SECTIONS`); Excel rows edit only `excel/` (the document row also `docs/excel.md` and `README.md`), add at most 6 new files, keep every file prettier clean and the Excel steps of `tools/gate.sh` green, never run `npm install` in the gate, and write a lint exception only as `// eslint-disable-next-line <rule> -- <reason>`.
 
 12. The XLL `excel-xll/` is C over the static library of `capi/` with its own Excel C API declarations (`excel-xll/src/xll_abi.h`); never add, read or copy a Microsoft SDK file; XLL rows edit only `excel-xll/` (the document row also `docs/excel-xll.md` and `README.md`), add at most 6 new files, keep the XLL steps of `tools/gate.sh` green, and write a lint exception only as `// NOLINT(<check>): <reason>` or `// cppcheck-suppress <id> ; <reason>`.
+13. The Ada crate `ada/` (Alire crate `ricemath_sections`, Ada 2022, generic over `type Real is digits <>`) returns errors as values, not exceptions; Ada rows edit only `ada/` (the document row also `docs/ada.md` and `README.md`), never `tools/gate.sh` (the first Ada row wrote all Ada steps), add at most 6 new files, keep the Ada steps of `tools/gate.sh` green, mark a unit with float arithmetic `SPARK_Mode => Off` with a one-line reason, and write a lint exception only as `pragma Annotate (GNATcheck, Exempt_On, "<rule>", "<reason>")` with a matching `Exempt_Off`, or `pragma Warnings (Off, "<text>", Reason => "<reason>")`.
 
 ## 6. Where things are
 
