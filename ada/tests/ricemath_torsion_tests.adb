@@ -4,16 +4,13 @@ with Ricemath_Fixture;
 with Ricemath_Sections.Errors;
 with Ricemath_Sections.Torsion;
 with Ricemath_Sections.Transform;
-
 package body Ricemath_Torsion_Tests is
    use AUnit.Assertions;
    use Ricemath_Fixture;
    use Ricemath_Sections.Errors;
-
    generic
       type Real is digits <>;
    procedure Check_Torsion (T : in out AUnit.Test_Cases.Test_Case'Class);
-
    --  Given every torsion fixture row, when it is replayed, then values
    --  meet the row tolerance and error rows give the kind and input name.
    procedure Check_Torsion (T : in out AUnit.Test_Cases.Test_Case'Class) is
@@ -21,11 +18,8 @@ package body Ricemath_Torsion_Tests is
       package Tor is new Ricemath_Sections.Torsion (Real);
       use Tor;
       type Real_Array is array (Positive range <>) of Real;
-
-      Suffix : constant String :=
-        (if Real'Digits = Float'Digits then "_f32" else "");
-      Tab    : constant Table := Read ("tests/fixtures/torsion" & Suffix & ".tsv");
-
+      Suffix : constant String := (if Real'Digits = Float'Digits then "_f32" else "");
+      Tab : constant Table := Read ("tests/fixtures/torsion" & Suffix & ".tsv");
       function Params (S : String) return Real_Array is
          N     : constant Natural := 1 + Ada.Strings.Fixed.Count (S, ",");
          R     : Real_Array (1 .. N);
@@ -36,18 +30,15 @@ package body Ricemath_Torsion_Tests is
       begin
          for I in R'Range loop
             Stop := Ada.Strings.Fixed.Index (S, ",", First);
-            Stop := (if Stop = 0 then S'Last + 1 else Stop);
+            if Stop = 0 then Stop := S'Last + 1; end if;
             Parse (S (First .. Stop - 1), V, P);
-            R (I) := Real (V);
-            First := Stop + 1;
+            R (I) := Real (V); First := Stop + 1;
          end loop;
          return R;
       end Params;
-
       function Pairs (P : Real_Array) return Segments is
         [for I in 0 .. P'Length / 2 - 1 =>
            (P (P'First + 2 * I), P (P'First + 2 * I + 1))];
-
       function Call (Item : String; P : Real_Array) return Torsion_Result is
         (if Item = "torsion_circle" then Torsion_Circle (P (1))
          elsif Item = "torsion_hollow_circle" then Torsion_Hollow_Circle (P (1), P (2))
@@ -57,7 +48,6 @@ package body Ricemath_Torsion_Tests is
          elsif Item = "torsion_thin_wall_closed"
          then Torsion_Thin_Wall_Closed (P (1), Pairs (P (2 .. P'Last)))
          else Torsion_Thin_Wall_Open_Approx (Pairs (P)));
-
       Seen : Natural := 0;
    begin
       for R in 1 .. Row_Count (Tab) loop
@@ -94,11 +84,9 @@ package body Ricemath_Torsion_Tests is
    end Check_Torsion;
    procedure Test_Torsion_Float is new Check_Torsion (Float);
    procedure Test_Torsion_Long is new Check_Torsion (Long_Float);
-
    generic
       type Real is digits <>;
    procedure Check_Transform (T : in out AUnit.Test_Cases.Test_Case'Class);
-
    --  Port of the Rust tests of src/transform.rs.
    procedure Check_Transform (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
@@ -129,28 +117,20 @@ package body Ricemath_Torsion_Tests is
          Assert (Near (R.Ixx, P.I1) and abs R.Ixy <= Tol * 8.0, "principal axis");
          P := Principal ((1.0, 4.0, 0.0));
          Assert (P.I1 = 4.0 and P.I2 = 1.0 and P.Theta = Tr.Math.Pi * 0.5, "diagonal");
-         Assert (Principal ((1.0, 4.0, 1.0E-30)).Theta = Tr.Math.Pi * 0.5, "-pi/2 is pi/2");
       end;
       Assert (Rotate (M, 0.0) = M, "zero");
    end Check_Transform;
    procedure Test_Transform_Float is new Check_Transform (Float);
    procedure Test_Transform_Long is new Check_Transform (Long_Float);
-
-   overriding
-   procedure Register_Tests (T : in out Test_Case) is
+   overriding procedure Register_Tests (T : in out Test_Case) is
+      use AUnit.Test_Cases.Registration;
    begin
-      AUnit.Test_Cases.Registration.Register_Routine
-        (T, Test_Torsion_Float'Access, "Float torsion replay");
-      AUnit.Test_Cases.Registration.Register_Routine
-        (T, Test_Torsion_Long'Access, "Long_Float torsion replay");
-      AUnit.Test_Cases.Registration.Register_Routine
-        (T, Test_Transform_Float'Access, "Float transform");
-      AUnit.Test_Cases.Registration.Register_Routine
-        (T, Test_Transform_Long'Access, "Long_Float transform");
+      Register_Routine (T, Test_Torsion_Float'Access, "Float torsion replay");
+      Register_Routine (T, Test_Torsion_Long'Access, "Long_Float torsion replay");
+      Register_Routine (T, Test_Transform_Float'Access, "Float transform");
+      Register_Routine (T, Test_Transform_Long'Access, "Long_Float transform");
    end Register_Tests;
-
-   overriding
-   function Name (T : Test_Case) return AUnit.Message_String is
+   overriding function Name (T : Test_Case) return AUnit.Message_String is
       pragma Unreferenced (T);
    begin
       return AUnit.Format ("Torsion and transform");

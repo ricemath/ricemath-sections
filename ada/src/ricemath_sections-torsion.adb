@@ -1,18 +1,13 @@
 with Interfaces;
-
 package body Ricemath_Sections.Torsion is
    use Errors;
    use Math;
-
    Lambda5_64 : constant Long_Float := 1.0045237627951396;
    Limit_64   : constant Long_Float := 8.673617379884035E-19;
-
    function Invalid (Name, Reason : String) return Torsion_Result
    is (False, (Invalid_Input, To_Text (Name), To_Text (Reason)));
-
    function Bad_Length (Name : String) return Torsion_Result
    is (Invalid (Name, "must be finite and greater than 0"));
-
    function Positive (V : Real) return Torsion_Result is
    begin
       if Is_Finite (V) and then V >= Min_Positive then
@@ -20,10 +15,8 @@ package body Ricemath_Sections.Torsion is
       end if;
       return (False, (Out_Of_Range, To_Text ("j")));
    end Positive;
-
    function Good (V : Real) return Boolean
    is (Is_Finite (V) and then V > 0.0);
-
    function Torsion_Circle (Diameter : Real) return Torsion_Result is
    begin
       if not Good (Diameter) then
@@ -31,7 +24,6 @@ package body Ricemath_Sections.Torsion is
       end if;
       return Positive (Pi / From_F64 (32.0) * (Diameter * Diameter) * (Diameter * Diameter));
    end Torsion_Circle;
-
    function Torsion_Hollow_Circle
      (Diameter, Thickness : Real) return Torsion_Result
    is
@@ -51,7 +43,6 @@ package body Ricemath_Sections.Torsion is
       return Positive (Pi / From_F64 (8.0) * Thickness * (Diameter - Thickness)
                        * (Diameter * Diameter + Di * Di));
    end Torsion_Hollow_Circle;
-
    function Torsion_Ellipse (Width, Height : Real) return Torsion_Result is
       A, B, T : Real;
    begin
@@ -65,7 +56,6 @@ package body Ricemath_Sections.Torsion is
       T := A * B;
       return Positive (Pi * T * (T * T / (A * A + B * B)));
    end Torsion_Ellipse;
-
    function Torsion_Equilateral_Triangle (Side : Real) return Torsion_Result is
    begin
       if not Good (Side) then
@@ -73,7 +63,6 @@ package body Ricemath_Sections.Torsion is
       end if;
       return Positive (Sqrt (From_F64 (3.0)) * (Side * Side) * (Side * Side) / From_F64 (80.0));
    end Torsion_Equilateral_Triangle;
-
    function Torsion_Rectangle (Width, Height : Real) return Torsion_Result is
       Big, Small, Lambda5, Limit, Tail, X, N5, Term, Pi2, Bracket : Real;
       N64                                                         : Long_Float;
@@ -101,7 +90,6 @@ package body Ricemath_Sections.Torsion is
                  * (Small / Big) * (Lambda5 - Tail);
       return Positive (Big * Small * Small * Small * Bracket);
    end Torsion_Rectangle;
-
    --  Same check and order as the Rust check_segments; Ok means valid.
    function Check_Segments (S : Segments) return Torsion_Result is
    begin
@@ -115,7 +103,6 @@ package body Ricemath_Sections.Torsion is
       end if;
       return (True, (Kind => Zero_Area), 0.0);
    end Check_Segments;
-
    function Torsion_Thin_Wall_Closed
      (Enclosed_Area : Real; S : Segments) return Torsion_Result
    is
@@ -132,7 +119,6 @@ package body Ricemath_Sections.Torsion is
       end loop;
       return Positive (From_F64 (4.0) * Enclosed_Area * Enclosed_Area / Sum);
    end Torsion_Thin_Wall_Closed;
-
    function Torsion_Thin_Wall_Open_Approx (S : Segments) return Torsion_Result
    is
       Sum : Real := Zero;

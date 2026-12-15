@@ -1,0 +1,90 @@
+V "GNAT Lib v14"
+A -O1
+A -gnatA
+A -gnat2022
+A -gnatwa
+A -gnatwe
+A -gnata
+A -gnatVa
+A -gnatVF
+A -gnaty3
+A -gnatya
+A -gnatyA
+A -gnatyb
+A -gnatyc
+A -gnatyd
+A -gnatye
+A -gnatyf
+A -gnatyh
+A -gnatyi
+A -gnatyk
+A -gnatyl
+A -gnatym
+A -gnatyn
+A -gnatyp
+A -gnatyr
+A -gnatyt
+A -gnatyx
+A -ffp-contract=off
+A -mtune=generic
+A -march=x86-64
+P ZX
+
+RN
+RV NO_FLOATING_POINT
+RV NO_IMPLEMENTATION_PRAGMAS
+
+U ricemath_sections.types%s  ricemath_sections-types.ads  d34ec386 NE OO PK GE
+W ricemath_sections%s	ricemath_sections.ads	ricemath_sections.ali
+
+D ricemath_sections.ads	20261215064723 931ce054 ricemath_sections%s
+D ricemath_sections-types.ads  20261215064725 405223d2 ricemath_sections.types%s
+D system.ads		20250523110204 14286b0f system%s
+G a e
+X 1 ricemath_sections.ads
+3K9*Ricemath_Sections 11e22 2|5r9 42r5
+X 2 ricemath_sections-types.ads
+4F9 Real 12r21 21r59 22r59 23r59 24r59 30r32 35r23 40r23
+5k27*Types 1|3k9 2|4z9 42l23 42e28
+9R9*Optional_Real 9d24 17e14 25r59
+9b24 Present{boolean} 10r12
+12*13 Value{4F9}
+20R9*Section 26e14
+21*7 Area{4F9}
+21*13 Cx{4F9}
+21*17 Cy{4F9}
+21*21 Ixx{4F9}
+21*26 Iyy{4F9}
+21*31 Ixy{4F9}
+21*36 Polar{4F9}
+21*43 I1{4F9}
+21*47 I2{4F9}
+21*51 Theta{4F9}
+22*7 Rx{4F9}
+22*11 Ry{4F9}
+22*15 R1{4F9}
+22*19 R2{4F9}
+23*7 C_Left{4F9}
+23*15 C_Right{4F9}
+23*24 C_Bottom{4F9}
+23*34 C_Top{4F9}
+24*7 Zx_Bottom{4F9}
+24*18 Zx_Top{4F9}
+24*26 Zy_Left{4F9}
+24*35 Zy_Right{4F9}
+25r7 Zpx{9R9}
+25r12 Zpy{9R9}
+29R9*Plastic 31e14
+30*7 Zpx{4F9}
+30*12 Zpy{4F9}
+30*17 X_Pna{4F9}
+30*24 Y_Pna{4F9}
+34R9*Moments 36e14
+35*7 Ixx{4F9}
+35*12 Iyy{4F9}
+35*17 Ixy{4F9}
+39R9*Principal 41e14
+40*7 I1{4F9}
+40*11 I2{4F9}
+40*15 Theta{4F9}
+
