@@ -258,13 +258,13 @@ test('Given a failing cargo, when the package step runs, then it fails', (t) => 
   assert.match(result.stderr, /gate: ERROR: cargo package --list failed \(exit 1\)/);
 });
 
-test('Given the tag release workflow, when inspected, then it publishes only by trusted publishing', (t) => {
-  const workflow = readFileSync(new URL('./release.yml', import.meta.url), 'utf8');
+function checkReleaseWorkflow(t, workflow) {
   assert.equal(checkPins(t, workflow).status, 0);
   assert.match(workflow, /^name: release$/m);
   assert.match(workflow, /^on:\n  push:\n    tags: \["v\*"\]\n\npermissions:\n  contents: read\n/m);
   assert.doesNotMatch(workflow, /pull_request|workflow_dispatch|schedule|branches:/);
-  assert.doesNotMatch(workflow, /secrets\./);
+  assert.doesNotMatch(workflow, /id-token|crates-io-auth-action/);
+  assert.equal((workflow.match(/secrets\./g) ?? []).length, 1, 'one secret reference');
   for (const line of workflow.split('\n').filter((l) => /^\s*-?\s*uses:/.test(l))) {
     assert.match(line, /uses: [\w.-]+\/[\w.-]+@[0-9a-f]{40} # v[\d.]+$/, line);
   }
@@ -272,20 +272,40 @@ test('Given the tag release workflow, when inspected, then it publishes only by 
   assert.ok(publish !== undefined, 'publish-crate job');
   assert.match(check, /^ {2}check:$/m);
   assert.doesNotMatch(check, /id-token/);
-  assert.equal(workflow.match(/id-token: write/g).length, 1);
   assert.match(check, /run: bash \.github\/workflows\/gate-setup\.sh/);
   assert.match(check, /run: nice -n 10 tools\/gate\.sh/);
   assert.match(check, /test "\$\{GITHUB_REF_NAME\}" = "v\$\{v\}"/);
   assert.match(check, /run: cargo publish --dry-run --locked/);
   assert.match(publish, /^ {4}needs: check$/m);
   assert.match(publish, /^ {4}environment: crates-io$/m);
-  assert.match(publish, /permissions:\n {6}contents: read\n {6}id-token: write/);
+  assert.match(publish, /permissions:\n {6}contents: read\n/);
   assert.match(publish, /id: exists/);
   assert.match(publish, /index\.crates\.io\/ri\/ce\/ricemath-sections/);
-  assert.match(publish, /uses: rust-lang\/crates-io-auth-action@3268eb413133e2960fa4ae0e963ca76380c54cd9 # v1\.0\.6\n\s+id: auth\n\s+if: steps\.exists\.outputs\.found == 'false'/);
-  assert.match(publish, /if: steps\.exists\.outputs\.found == 'false'\n\s+run: cargo publish --locked\n\s+env:\n\s+CARGO_REGISTRY_TOKEN: \$\{\{ steps\.auth\.outputs\.token \}\}/);
-  assert.match(workflow, /never run/);
+  const publishSteps = publish.split(/^ {6}- /m).slice(1);
+  const cargoSteps = publishSteps.filter((step) => /^ {8}run: cargo publish --locked$/m.test(step));
+  assert.equal(cargoSteps.length, 1, 'one cargo publish step');
+  assert.match(cargoSteps[0], /^if: steps\.exists\.outputs\.found == 'false'\n {8}run: cargo publish --locked\n {8}env:\n {10}CARGO_REGISTRY_TOKEN: \$\{\{ secrets\.CARGO_REGISTRY_TOKEN \}\}\n\s*$/);
+}
+
+test('Given the tag release workflow, when inspected, then only the publish step uses the organization token', (t) => {
+  checkReleaseWorkflow(t, readFileSync(new URL('./release.yml', import.meta.url), 'utf8'));
 });
+
+for (const placement of ['job level', 'a second step']) {
+  test(`Given the release token at ${placement}, when inspected, then the workflow fails the check`, (t) => {
+    const workflow = readFileSync(new URL('./release.yml', import.meta.url), 'utf8');
+    checkReleaseWorkflow(t, workflow);
+    const tokenEnv = '        env:\n          CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}\n';
+    const withoutToken = workflow.replace(tokenEnv, '');
+    assert.notEqual(withoutToken, workflow, 'remove the publish-step token');
+    const misplaced = placement === 'job level'
+      ? withoutToken.replace('    environment: crates-io\n',
+        '    environment: crates-io\n    env:\n      CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}\n')
+      : withoutToken + '      - run: echo release\n' + tokenEnv;
+    assert.equal((misplaced.match(/secrets\./g) ?? []).length, 1);
+    assert.throws(() => checkReleaseWorkflow(t, misplaced), { code: 'ERR_ASSERTION' });
+  });
+}
 
 test('Given the Excel sources, when setup selects Prettier, then it uses the passing version', () => {
   const setup = readFileSync(new URL('./gate-setup.sh', import.meta.url), 'utf8');
