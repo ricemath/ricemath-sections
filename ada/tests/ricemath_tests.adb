@@ -229,6 +229,8 @@ package body Ricemath_Tests is
       Near (Atan2 (0.0, 1.0), 0.0);
       Near (Atan2 (1.0, 0.0), Pi * 0.5);
       Near (Atan2 (0.0, 0.0), 0.0);
+      Near (Atan2 (0.0, Real'Copy_Sign (0.0, -1.0)), Pi);
+      Near (Atan2 (Real'Copy_Sign (0.0, -1.0), -1.0), -Pi);
       Near (Atan2 (1.0, -1.0), Pi * 0.75);
       Near (Atan2 (-1.0, -1.0), -Pi * 0.75);
       Near (Hypot (3.0, 4.0), 5.0);
