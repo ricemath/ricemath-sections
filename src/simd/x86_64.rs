@@ -384,6 +384,70 @@ mod tests {
         assert!(same(&[[f32::NAN; 10]], &[[-f32::NAN; 10]]));
     }
 
+    macro_rules! compare_masks {
+        ($t:ty, $edge:ident, $scale:ident, $name:ident) => {
+            // Given eight lanes with known extremes and signs, when the AVX2 kernels
+            // run, then the less-than and greater-than masks choose each result.
+            #[test]
+            fn $name() {
+                if !std::is_x86_feature_detected!("avx2") {
+                    std::println!("SKIPPED: no avx2");
+                    return;
+                }
+                // Even lanes are beaten by the new corner, odd lanes are not.
+                let mut lanes: Vec<[$t; 10]> = (0..8)
+                    .map(|k| {
+                        if k % 2 == 0 {
+                            [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 10.0, -10.0, 10.0, -10.0]
+                        } else {
+                            [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, -10.0, 10.0, -10.0, 10.0]
+                        }
+                    })
+                    .collect();
+                let (zero, three, minus_four, one): (Vec<$t>, Vec<$t>, Vec<$t>, Vec<$t>) = (
+                    std::vec![0.0; 8],
+                    std::vec![3.0; 8],
+                    std::vec![-4.0; 8],
+                    std::vec![1.0; 8],
+                );
+                // SAFETY: AVX2 was detected above; all inputs have eight elements.
+                unsafe {
+                    $edge(
+                        [&zero, &zero, &three, &minus_four, &one, &one],
+                        &mut lanes,
+                    )
+                };
+                for (k, lane) in lanes.iter().enumerate() {
+                    let want: [$t; 4] = if k % 2 == 0 {
+                        [3.0, 3.0, -4.0, -4.0]
+                    } else {
+                        [-10.0, 10.0, -10.0, 10.0]
+                    };
+                    assert_eq!(lane.get(6..10), Some(&want[..]), "edge lane {k}");
+                }
+                // A negative first term flips the sign of all six scaled terms.
+                let mut neg: Vec<[$t; 10]> = (0..8)
+                    .map(|k| {
+                        let s: $t = if k % 2 == 0 { -1.0 } else { 1.0 };
+                        [2.0 * s, 6.0, 6.0, 12.0, 12.0, 24.0, 5.0, 6.0, 7.0, 8.0]
+                    })
+                    .collect();
+                // SAFETY: AVX2 was detected above.
+                unsafe { $scale(&mut neg) };
+                for (k, lane) in neg.iter().enumerate() {
+                    let want: [$t; 6] = if k % 2 == 0 {
+                        [1.0, -1.0, -1.0, -1.0, -1.0, -1.0]
+                    } else {
+                        [1.0, 1.0, 1.0, 1.0, 1.0, 1.0]
+                    };
+                    assert_eq!(lane.get(0..6), Some(&want[..]), "scale lane {k}");
+                }
+            }
+        };
+    }
+    compare_masks!(f64, edge_f64, scale_f64, mutants_3_masks_f64);
+    compare_masks!(f32, edge_f32, scale_f32, mutants_3_masks_f32);
+
     macro_rules! compare {
         ($t:ty, $edge:ident, $scale:ident, $rect:ident, $name:ident) => {
             #[test]
