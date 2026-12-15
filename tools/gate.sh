@@ -432,6 +432,29 @@ git archive --format=tar HEAD go | tar -xf - -C "$tmp"
   && go build ./... && go vet ./... && go test -count=1 ./... && go mod tidy -diff)
 rm -rf "$tmp"
 
+ADA_OBJ="$PWD/target/ada"
+step "Ada: build with warnings as errors (ada/)"
+if command -v gprbuild >/dev/null 2>&1; then
+  gprbuild -P ada/ricemath_sections.gpr -XRICEMATH_ADA_OBJ="$ADA_OBJ" -q
+else echo "SKIPPED: gprbuild"; fi
+step "Ada: gnatformat --check"
+if command -v gnatformat >/dev/null 2>&1; then
+  gnatformat --check -P ada/ricemath_sections.gpr -XRICEMATH_ADA_OBJ="$ADA_OBJ"
+else echo "SKIPPED: gnatformat"; fi
+step "Ada: gnatcheck"
+if command -v gnatcheck >/dev/null 2>&1; then
+  gnatcheck -P ada/ricemath_sections.gpr -XRICEMATH_ADA_OBJ="$ADA_OBJ" -rules -from=ada/gnatcheck.rules
+else echo "SKIPPED: gnatcheck"; fi
+step "Ada: gnatprove level 2 (silver) on the SPARK units"
+if command -v gnatprove >/dev/null 2>&1; then
+  gnatprove -P ada/ricemath_sections.gpr -XRICEMATH_ADA_OBJ="$ADA_OBJ" --level=2 --mode=silver -q
+else echo "SKIPPED: gnatprove"; fi
+step "Ada: AUnit tests, Float and Long_Float"
+if command -v gprbuild >/dev/null 2>&1 && gprls -P ada/tests.gpr -XRICEMATH_ADA_OBJ="$ADA_OBJ" >/dev/null 2>&1; then
+  gprbuild -P ada/tests.gpr -XRICEMATH_ADA_OBJ="$ADA_OBJ" -q
+  "$ADA_OBJ/bin/test_main"
+else echo "SKIPPED: aunit"; fi
+
 step "Python: ruff check and ruff format --check (python/)"
 ruff check --config tools/lint/ruff.toml python; ruff format --config tools/lint/ruff.toml --check python
 step "Python: package tests under pytest (ctypes over the C library)"
