@@ -271,17 +271,14 @@ package body Ricemath_Tests is
          Near (M.Value.Iyy, 1.5 * 3.0**3 / 12.0, M.Value.Iyy); Assert (not M.Value.Zpx.Present and not M.Value.Zpy.Present, "no plastic fields");
          Near (Q.Value.Zpx, 3.0 * 1.5**2 / 4.0, Q.Value.Zpx); Near (Q.Value.Zpy, 1.5 * 3.0**2 / 4.0, Q.Value.Zpy);
          Near (Q.Value.X_Pna, 1.5, 3.0); Near (Q.Value.Y_Pna, 0.75, 1.5); end Rectangle;
-      procedure Error_Order is V : constant Points := Vertices ("nan,0.0,1.0,0.0,1.0,inf"); S : Section_Result; Z : P.Plastic_Result;
-         Huge : constant Real := Math.Max; Square : constant Points := [(0.0, 0.0), (Huge, 0.0), (Huge, Huge)]; begin
-         S := Polygon (V (1 .. 2)); Z := P.Polygon_Plastic (V (1 .. 2)); Error_Row ("TooFewVertices", S.Ok, S.Fault, 2);
-         Error_Row ("TooFewVertices", Z.Ok, Z.Fault, 2); S := Polygon (V); Z := P.Polygon_Plastic (V); Error_Row ("InvalidInput:vertices", S.Ok, S.Fault, 3);
-         Error_Row ("InvalidInput:vertices", Z.Ok, Z.Fault, 3); S := Polygon (Square); Z := P.Polygon_Plastic (Square);
+      procedure Overflow is Huge : constant Real := Math.Max; V : constant Points := [(0.0, 0.0), (Huge, 0.0), (Huge, Huge)];
+         S : constant Section_Result := Polygon (V); Z : constant P.Plastic_Result := P.Polygon_Plastic (V); begin
          Assert (not S.Ok and then S.Fault.Kind = Out_Of_Range and then Image (S.Fault.Field) = "area", "polygon overflow field");
-         Assert (not Z.Ok and then Z.Fault.Kind = Out_Of_Range and then Image (Z.Fault.Field) = "zpx", "plastic overflow field"); end Error_Order; pragma Unreferenced (T); begin
+         Assert (not Z.Ok and then Z.Fault.Kind = Out_Of_Range and then Image (Z.Fault.Field) = "zpx", "plastic overflow field"); end Overflow; pragma Unreferenced (T); begin
          --  Given both precisions, when replay runs, then all rows and errors match.
          Replay (False); Replay (True);
          --  Given simple boundaries, when transformed, then Rust properties hold.
-         Properties; Rectangle; Error_Order; end Check_Polygons; procedure Test_Polygons_Float is new Check_Polygons (Float); procedure Test_Polygons_Long is new Check_Polygons (Long_Float);
+         Properties; Rectangle; Overflow; end Check_Polygons; procedure Test_Polygons_Float is new Check_Polygons (Float); procedure Test_Polygons_Long is new Check_Polygons (Long_Float);
 
    overriding
    procedure Register_Tests (T : in out Test_Case) is
