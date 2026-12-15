@@ -297,11 +297,11 @@ Inputs:
 
 =over 4
 
-=item C<width>
+=item C<width> of C<rectangle>
 
 number; It must be a finite number greater than 0.
 
-=item C<height>
+=item C<height> of C<rectangle>
 
 number; It must be a finite number greater than 0.
 
@@ -329,7 +329,7 @@ Inputs:
 
 =over 4
 
-=item C<diameter>
+=item C<diameter> of C<circle>
 
 number; It must be a finite number greater than 0.
 
@@ -357,11 +357,11 @@ Inputs:
 
 =over 4
 
-=item C<diameter>
+=item C<diameter> of C<hollow_circle>
 
 number; 
 
-=item C<thickness>
+=item C<thickness> of C<hollow_circle>
 
 number; 
 
@@ -389,15 +389,15 @@ Inputs:
 
 =over 4
 
-=item C<width>
+=item C<width> of C<hollow_rectangle>
 
 number; 
 
-=item C<height>
+=item C<height> of C<hollow_rectangle>
 
 number; 
 
-=item C<thickness>
+=item C<thickness> of C<hollow_rectangle>
 
 number; 
 
@@ -425,11 +425,11 @@ Inputs:
 
 =over 4
 
-=item C<width>
+=item C<width> of C<ellipse>
 
 number; It must be a finite number greater than 0.
 
-=item C<height>
+=item C<height> of C<ellipse>
 
 number; It must be a finite number greater than 0.
 
@@ -457,19 +457,19 @@ Inputs:
 
 =over 4
 
-=item C<width>
+=item C<width> of C<hollow_ellipse>
 
 number; It must be a finite number greater than 0.
 
-=item C<height>
+=item C<height> of C<hollow_ellipse>
 
 number; It must be a finite number greater than 0.
 
-=item C<inner_width>
+=item C<inner_width> of C<hollow_ellipse>
 
 number; It must be a finite number greater than 0.
 
-=item C<inner_height>
+=item C<inner_height> of C<hollow_ellipse>
 
 number; It must be a finite number greater than 0.
 
@@ -497,15 +497,15 @@ Inputs:
 
 =over 4
 
-=item C<base>
+=item C<base> of C<triangle>
 
 number; It must be a finite number greater than 0.
 
-=item C<height>
+=item C<height> of C<triangle>
 
 number; It must be a finite number greater than 0.
 
-=item C<apex_offset>
+=item C<apex_offset> of C<triangle>
 
 number; any finite number.
 
@@ -533,15 +533,15 @@ Inputs:
 
 =over 4
 
-=item C<bottom_width>
+=item C<bottom_width> of C<trapezoid>
 
 number; It must be a finite number greater than 0.
 
-=item C<top_width>
+=item C<top_width> of C<trapezoid>
 
 number; It must be a finite number greater than 0.
 
-=item C<height>
+=item C<height> of C<trapezoid>
 
 number; It must be a finite number greater than 0.
 
@@ -569,11 +569,11 @@ Inputs:
 
 =over 4
 
-=item C<sides>
+=item C<sides> of C<regular_polygon>
 
 integer, 3 or more
 
-=item C<circumradius>
+=item C<circumradius> of C<regular_polygon>
 
 number; It must be a finite number greater than 0.
 
@@ -601,11 +601,11 @@ Inputs:
 
 =over 4
 
-=item C<radius>
+=item C<radius> of C<circular_sector>
 
 number; It must be a finite number greater than 0.
 
-=item C<half_angle>
+=item C<half_angle> of C<circular_sector>
 
 number; greater than 0 and not more than pi.
 
@@ -633,11 +633,11 @@ Inputs:
 
 =over 4
 
-=item C<radius>
+=item C<radius> of C<circular_segment>
 
 number; It must be a finite number greater than 0.
 
-=item C<half_angle>
+=item C<half_angle> of C<circular_segment>
 
 number; greater than 0 and not more than pi.
 
@@ -665,7 +665,7 @@ Inputs:
 
 =over 4
 
-=item C<diameter>
+=item C<diameter> of C<semicircle>
 
 number; It must be a finite number greater than 0.
 
@@ -693,27 +693,27 @@ Inputs:
 
 =over 4
 
-=item C<depth>
+=item C<depth> of C<i_shape>
 
 number; 
 
-=item C<top_width>
+=item C<top_width> of C<i_shape>
 
 number; 
 
-=item C<top_thickness>
+=item C<top_thickness> of C<i_shape>
 
 number; 
 
-=item C<bottom_width>
+=item C<bottom_width> of C<i_shape>
 
 number; 
 
-=item C<bottom_thickness>
+=item C<bottom_thickness> of C<i_shape>
 
 number; 
 
-=item C<web_thickness>
+=item C<web_thickness> of C<i_shape>
 
 number; 
 
@@ -741,19 +741,19 @@ Inputs:
 
 =over 4
 
-=item C<depth>
+=item C<depth> of C<i_shape_symmetric>
 
 number; It must be a finite number greater than 0.
 
-=item C<flange_width>
+=item C<flange_width> of C<i_shape_symmetric>
 
 number; It must be a finite number greater than 0.
 
-=item C<flange_thickness>
+=item C<flange_thickness> of C<i_shape_symmetric>
 
 number; It must be a finite number greater than 0.
 
-=item C<web_thickness>
+=item C<web_thickness> of C<i_shape_symmetric>
 
 number; It must be a finite number greater than 0.
 
@@ -781,19 +781,19 @@ Inputs:
 
 =over 4
 
-=item C<depth>
+=item C<depth> of C<channel>
 
 number; It must be a finite number greater than 0.
 
-=item C<flange_width>
+=item C<flange_width> of C<channel>
 
 number; It must be a finite number greater than 0.
 
-=item C<flange_thickness>
+=item C<flange_thickness> of C<channel>
 
 number; It must be a finite number greater than 0.
 
-=item C<web_thickness>
+=item C<web_thickness> of C<channel>
 
 number; It must be a finite number greater than 0.
 
@@ -821,19 +821,19 @@ Inputs:
 
 =over 4
 
-=item C<depth>
+=item C<depth> of C<tee>
 
 number; It must be a finite number greater than 0.
 
-=item C<flange_width>
+=item C<flange_width> of C<tee>
 
 number; It must be a finite number greater than 0.
 
-=item C<flange_thickness>
+=item C<flange_thickness> of C<tee>
 
 number; It must be a finite number greater than 0.
 
-=item C<web_thickness>
+=item C<web_thickness> of C<tee>
 
 number; It must be a finite number greater than 0.
 
@@ -861,15 +861,15 @@ Inputs:
 
 =over 4
 
-=item C<leg_x>
+=item C<leg_x> of C<angle>
 
 number; It must be a finite number greater than 0.
 
-=item C<leg_y>
+=item C<leg_y> of C<angle>
 
 number; It must be a finite number greater than 0.
 
-=item C<thickness>
+=item C<thickness> of C<angle>
 
 number; It must be a finite number greater than 0.
 
@@ -897,11 +897,11 @@ Inputs:
 
 =over 4
 
-=item C<leg>
+=item C<leg> of C<angle_equal>
 
 number; It must be a finite number greater than 0.
 
-=item C<thickness>
+=item C<thickness> of C<angle_equal>
 
 number; It must be a finite number greater than 0.
 
@@ -929,19 +929,19 @@ Inputs:
 
 =over 4
 
-=item C<depth>
+=item C<depth> of C<z_shape>
 
 number; It must be a finite number greater than 0.
 
-=item C<flange_width>
+=item C<flange_width> of C<z_shape>
 
 number; It must be a finite number greater than 0.
 
-=item C<flange_thickness>
+=item C<flange_thickness> of C<z_shape>
 
 number; It must be a finite number greater than 0.
 
-=item C<web_thickness>
+=item C<web_thickness> of C<z_shape>
 
 number; It must be a finite number greater than 0.
 
@@ -969,7 +969,7 @@ Inputs:
 
 =over 4
 
-=item C<parts>
+=item C<parts> of C<composite>
 
 array ref of part hash refs (see the composite notes below)
 
@@ -997,7 +997,7 @@ Inputs:
 
 =over 4
 
-=item C<diameter>
+=item C<diameter> of C<torsion_circle>
 
 number; It must be a finite number greater than 0.
 
@@ -1025,11 +1025,11 @@ Inputs:
 
 =over 4
 
-=item C<diameter>
+=item C<diameter> of C<torsion_hollow_circle>
 
 number; It must be a finite number greater than 0.
 
-=item C<thickness>
+=item C<thickness> of C<torsion_hollow_circle>
 
 number; It must be a finite number greater than 0.
 
@@ -1057,11 +1057,11 @@ Inputs:
 
 =over 4
 
-=item C<width>
+=item C<width> of C<torsion_ellipse>
 
 number; It must be a finite number greater than 0.
 
-=item C<height>
+=item C<height> of C<torsion_ellipse>
 
 number; It must be a finite number greater than 0.
 
@@ -1089,7 +1089,7 @@ Inputs:
 
 =over 4
 
-=item C<side>
+=item C<side> of C<torsion_equilateral_triangle>
 
 number; It must be a finite number greater than 0.
 
@@ -1117,11 +1117,11 @@ Inputs:
 
 =over 4
 
-=item C<width>
+=item C<width> of C<torsion_rectangle>
 
 number; It must be a finite number greater than 0.
 
-=item C<height>
+=item C<height> of C<torsion_rectangle>
 
 number; It must be a finite number greater than 0.
 
@@ -1149,11 +1149,11 @@ Inputs:
 
 =over 4
 
-=item C<enclosed_area>
+=item C<enclosed_area> of C<torsion_thin_wall_closed>
 
 number; finite and greater than 0.
 
-=item C<segments>
+=item C<segments> of C<torsion_thin_wall_closed>
 
 array ref of C<[length, thickness]> pairs
 
@@ -1181,7 +1181,7 @@ Inputs:
 
 =over 4
 
-=item C<segments>
+=item C<segments> of C<torsion_thin_wall_open_approx>
 
 array ref of C<[length, thickness]> pairs
 
@@ -1209,19 +1209,19 @@ Inputs:
 
 =over 4
 
-=item C<m>
+=item C<m> of C<shift>
 
 hash ref with C<ixx>, C<iyy> and C<ixy>
 
-=item C<area>
+=item C<area> of C<shift>
 
 number; 
 
-=item C<dx>
+=item C<dx> of C<shift>
 
 number; 
 
-=item C<dy>
+=item C<dy> of C<shift>
 
 number; 
 
@@ -1249,11 +1249,11 @@ Inputs:
 
 =over 4
 
-=item C<m>
+=item C<m> of C<rotate>
 
 hash ref with C<ixx>, C<iyy> and C<ixy>
 
-=item C<angle>
+=item C<angle> of C<rotate>
 
 number; the turn of the axes, in radians, counterclockwise
 
@@ -1281,7 +1281,7 @@ Inputs:
 
 =over 4
 
-=item C<m>
+=item C<m> of C<principal>
 
 hash ref with C<ixx>, C<iyy> and C<ixy>
 
@@ -1309,7 +1309,7 @@ Inputs:
 
 =over 4
 
-=item C<vertices>
+=item C<vertices> of C<polygon_plastic>
 
 array ref of C<[x, y]> pairs; at least 3 pairs; each coordinate must be finite
 
@@ -1337,7 +1337,7 @@ Inputs:
 
 =over 4
 
-=item C<vertices>
+=item C<vertices> of C<polygon>
 
 array ref of C<[x, y]> pairs; at least 3 pairs; each coordinate must be finite
 

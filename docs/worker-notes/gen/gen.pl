@@ -57,7 +57,7 @@ for my $r (@rows) {
             my $d
                 = $dom{$x}
                 // esc( 'number; ' . ( $lim{$x} && $lim{$x} ne 'see meaning' ? $lim{$x} : $mean{$x} // q{} ) );
-            $pod .= "=item C<$x>\n\n$d\n\n";
+            $pod .= "=item C<$x> of C<$n>\n\n$d\n\n";
         }
         $pod .= "=back\n\n";
     }
