@@ -172,9 +172,93 @@ package body Ricemath_Torsion_Tests is
    end Transform_Edges;
    procedure Edges_Float is new Transform_Edges (Float);
    procedure Edges_Long is new Transform_Edges (Long_Float);
+   generic
+      type Real is digits <>;
+   procedure Solid_Properties (T : in out AUnit.Test_Cases.Test_Case'Class);
+   --  Given solid sections, when torsion is computed, then circular polar
+   --  identities, axis symmetry, and the rectangular thin limit hold.
+   procedure Solid_Properties (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      package Tor is new Ricemath_Sections.Torsion (Real);
+      use Tor;
+      use Math;
+      type Sizes is array (Positive range <>) of Long_Float;
+      Ds : constant Sizes := [0.37, 1.0, 12.5];
+      Ratios : constant Sizes := [1.0, 2.5, 1000.0];
+      D, Wall, Di, L, J, Limit : Real;
+      procedure Close (A, B : Real; K : Real := 8.0) is
+      begin
+         Assert (abs (A - B) <= K * Epsilon * abs B, "solid relation");
+      end Close;
+   begin
+      for Size of Ds loop
+         D := From_F64 (Size); Wall := D / 10.0; Di := D - 2.0 * Wall;
+         --  The section polar moment is twice its centroidal ixx.
+         Close (Torsion_Circle (D).Value,
+                2.0 * (Pi / 64.0 * (D * D) * (D * D)));
+         Close (Torsion_Hollow_Circle (D, Wall).Value,
+                2.0 * (Pi / 16.0 * Wall * (D - Wall) * (D * D + Di * Di)));
+         Close (Torsion_Ellipse (D, D).Value, Torsion_Circle (D).Value);
+         Assert (Torsion_Equilateral_Triangle (D).Value <
+                 Sqrt (3.0) * (D * D) * (D * D) / 48.0, "triangle polar bound");
+         for Ratio of Ratios loop
+            L := D * From_F64 (Ratio);
+            Assert (Torsion_Ellipse (L, D).Value =
+                    Torsion_Ellipse (D, L).Value, "ellipse symmetry");
+            J := Torsion_Rectangle (L, D).Value;
+            Limit := L * D * D * D / 3.0;
+            Assert (J = Torsion_Rectangle (D, L).Value, "rectangle symmetry");
+            Assert (J < Limit and Torsion_Rectangle (2.0 * L, D).Value > J,
+                    "rectangle bound and monotonicity");
+            if Ratio = 1000.0 then
+               Assert (abs (J - Limit) <= 0.001 * Limit, "thin rectangle limit");
+            end if;
+         end loop;
+      end loop;
+   end Solid_Properties;
+   generic
+      type Real is digits <>;
+   procedure Wall_Properties (T : in out AUnit.Test_Cases.Test_Case'Class);
+   --  Given thin strips, when split or joined, then Bredt's formula and
+   --  open-wall additivity agree with the independent Rust relations.
+   procedure Wall_Properties (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      package Tor is new Ricemath_Sections.Torsion (Real);
+      use Tor;
+      use Math;
+      type Sizes is array (Positive range <>) of Long_Float;
+      Rs : constant Sizes := [0.37, 1.0, 12.5];
+      R, Wall, Length, Area, Closed, Open, Other : Real;
+      procedure Close (A, B : Real; K : Real := 8.0) is
+      begin
+         Assert (abs (A - B) <= K * Epsilon * abs B, "wall relation");
+      end Close;
+   begin
+      for Radius of Rs loop
+         R := From_F64 (Radius); Wall := R / 100.0;
+         Length := 2.0 * Pi * R; Area := Pi * R * R;
+         Closed := Torsion_Thin_Wall_Closed (Area, [1 => (Length, Wall)]).Value;
+         Close (Closed, 2.0 * Pi * R * R * R * Wall);
+         Close (Torsion_Thin_Wall_Closed
+                  (Area, [1 .. 2 => (Length / 2.0, Wall)]).Value, Closed);
+         Open := Torsion_Thin_Wall_Open_Approx ([1 => (Length, Wall)]).Value;
+         Close (Open, Length * Wall * Wall * Wall / 3.0, 4.0);
+         Other := Torsion_Thin_Wall_Open_Approx ([1 => (R, Wall * 2.0)]).Value;
+         Close (Torsion_Thin_Wall_Open_Approx
+                  ([(Length, Wall), (R, Wall * 2.0)]).Value, Open + Other, 4.0);
+      end loop;
+   end Wall_Properties;
+   procedure Solids_Float is new Solid_Properties (Float);
+   procedure Solids_Long is new Solid_Properties (Long_Float);
+   procedure Walls_Float is new Wall_Properties (Float);
+   procedure Walls_Long is new Wall_Properties (Long_Float);
    overriding procedure Register_Tests (T : in out Test_Case) is
       use AUnit.Test_Cases.Registration;
    begin
+      Register_Routine (T, Solids_Float'Access, "Float solid properties");
+      Register_Routine (T, Solids_Long'Access, "Long_Float solid properties");
+      Register_Routine (T, Walls_Float'Access, "Float wall properties");
+      Register_Routine (T, Walls_Long'Access, "Long_Float wall properties");
       Register_Routine (T, Edges_Float'Access, "Float transform edges");
       Register_Routine (T, Edges_Long'Access, "Long_Float transform edges");
       Register_Routine (T, Test_Torsion_Float'Access, "Float torsion replay");
