@@ -1,7 +1,0 @@
-Refactory 17: clear 7 Go lint findings (behaviour unchanged)
-
-Named results (gocritic unnamedResult), centred/licence misspellings in comments,
-and checked errors in the polygon_test.go AllocsPerRun closure. No site left;
-no public name or signature changed.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
