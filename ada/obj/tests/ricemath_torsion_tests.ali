@@ -24,13 +24,14 @@ RV NO_LOCAL_ALLOCATORS
 RV NO_NESTED_FINALIZATION
 RV NO_SECONDARY_STACK
 RV NO_STANDARD_STORAGE_POOLS
+RV NO_DEFAULT_INITIALIZATION
 RV NO_DYNAMIC_SIZED_OBJECTS
 RV NO_IMPLEMENTATION_ASPECT_SPECIFICATIONS
 RV NO_IMPLEMENTATION_PRAGMAS
 RV NO_IMPLICIT_LOOPS
 RV NO_ELABORATION_CODE
 
-U ricemath_torsion_tests%b  ricemath_torsion_tests.adb  19cf9ac7 OO PK
+U ricemath_torsion_tests%b  ricemath_torsion_tests.adb  f4e7cb16 OO PK
 W ada%s			ada.ads			ada.ali
 Z ada.exceptions%s	a-except.adb		a-except.ali
 W ada.numerics%s	a-numeri.ads		a-numeri.ali
@@ -60,6 +61,8 @@ Z system.fat_flt%s	s-fatflt.ads		s-fatflt.ali
 Z system.fat_lflt%s	s-fatlfl.ads		s-fatlfl.ali
 Z system.secondary_stack%s  s-secsta.adb	s-secsta.ali
 Z system.soft_links%s	s-soflin.adb		s-soflin.ali
+Z system.val_flt%s	s-valflt.ads		s-valflt.ali
+Z system.val_lflt%s	s-vallfl.ads		s-vallfl.ali
 
 U ricemath_torsion_tests%s  ricemath_torsion_tests.ads  ecb89c3c EE OO PF PK
 Z ada.strings.text_buffers%s  a-sttebu.adb	a-sttebu.ali
@@ -118,18 +121,18 @@ D gnat.ads		20250523110204 b5988c27 gnat%s
 D g-souinf.ads		20250523110204 470146ee gnat.source_info%s
 D interfac.ads		20250523110204 9111f9c1 interfaces%s
 D i-cstrea.ads		20250523110204 ffd01b9d interfaces.c_streams%s
-D ricemath_fixture.ads	20261215061735 8af035c7 ricemath_fixture%s
-D ricemath_sections.ads	20261215064723 931ce054 ricemath_sections%s
-D ricemath_sections-errors.ads  20261215064723 cf3e661a ricemath_sections.errors%s
-D ricemath_sections-libm.ads  20261215064724 9a941f95 ricemath_sections.libm%s
-D ricemath_sections-libm.adb  20261215064724 de315cec ricemath_sections.libm%b
-D ricemath_sections-torsion.ads  20261215065638 c786d965 ricemath_sections.torsion%s
-D ricemath_sections-torsion.adb  20261215065713 6971c345 ricemath_sections.torsion%b
-D ricemath_sections-transform.ads  20261215065638 29b9afdc ricemath_sections.transform%s
-D ricemath_sections-transform.adb  20261215065718 a575fda7 ricemath_sections.transform%b
-D ricemath_sections-types.ads  20261215064725 405223d2 ricemath_sections.types%s
-D ricemath_torsion_tests.ads  20261215065639 a5c21e7e ricemath_torsion_tests%s
-D ricemath_torsion_tests.adb  20261215065747 b00b470e ricemath_torsion_tests%b
+D ricemath_fixture.ads	20261215083709 8af035c7 ricemath_fixture%s
+D ricemath_sections.ads	20261215083709 931ce054 ricemath_sections%s
+D ricemath_sections-errors.ads  20261215083709 cf3e661a ricemath_sections.errors%s
+D ricemath_sections-libm.ads  20261215083709 9a941f95 ricemath_sections.libm%s
+D ricemath_sections-libm.adb  20261215083709 bf801441 ricemath_sections.libm%b
+D ricemath_sections-torsion.ads  20261215083709 c786d965 ricemath_sections.torsion%s
+D ricemath_sections-torsion.adb  20261215083709 b6b6e8d5 ricemath_sections.torsion%b
+D ricemath_sections-transform.ads  20261215083709 29b9afdc ricemath_sections.transform%s
+D ricemath_sections-transform.adb  20261215083709 27b5ae37 ricemath_sections.transform%b
+D ricemath_sections-types.ads  20261215083709 405223d2 ricemath_sections.types%s
+D ricemath_torsion_tests.ads  20261215083709 a5c21e7e ricemath_torsion_tests%s
+D ricemath_torsion_tests.adb  20261215083709 5d2316df ricemath_torsion_tests%b
 D system.ads		20250523110204 14286b0f system%s
 D s-assert.ads		20250523110204 9c4520c7 system.assertions%s
 D s-atocou.ads		20250523110204 dc18efc3 system.atomic_counters%s
@@ -146,6 +149,8 @@ D s-finmas.ads		20250523110204 28987ac5 system.finalization_masters%s
 D s-finroo.ads		20250523110204 4ff27390 system.finalization_root%s
 D s-parame.ads		20261209135821 a1aeab5c system.parameters%s
 D s-pooglo.ads		20250523110204 91708d21 system.pool_global%s
+D s-powflt.ads		20250523110204 a51ab9b8 system.powten_flt%s
+D s-powlfl.ads		20250523110204 ac0852c8 system.powten_lflt%s
 D s-putima.ads		20250523110204 17291fe4 system.put_images%s
 D s-retsta.ads		20250523110204 0f6b06cb system.return_stack%s
 D s-secsta.ads		20250523110204 578279f5 system.secondary_stack%s
@@ -157,51 +162,122 @@ D s-stopoo.ads		20250523110204 e9fa2dd8 system.storage_pools%s
 D s-stratt.ads		20250523110204 a1861007 system.stream_attributes%s
 D s-traent.ads		20250523110204 c81cbf8c system.traceback_entries%s
 D s-unstyp.ads		20250523110204 fa2a7f59 system.unsigned_types%s
+D s-valflt.ads		20250523110204 78fc9326 system.val_flt%s
+D s-vallfl.ads		20250523110204 944236a7 system.val_lflt%s
+D s-valrea.ads		20250523110204 f0598c00 system.val_real%s
 D s-wchcon.ads		20250523110204 d9032363 system.wch_con%s
 G a e
 G c Z s b [register_tests ricemath_torsion_tests 7 25 none]
 G c Z s b [name ricemath_torsion_tests 8 24 none]
 G c Z s s [test_caseDF ricemath_torsion_tests 6 9 none]
 G c Z s s [test_caseIP ricemath_torsion_tests 6 9 none]
-G c Z b b [test_torsion_floatR ricemath_torsion_tests__test_torsion_floatGP3797 83 14 none]
-G c Z b b [test_torsion_float ricemath_torsion_tests 83 14 none]
-G c Z b b [test_torsion_longR ricemath_torsion_tests__test_torsion_longGP3859 84 14 none]
-G c Z b b [test_torsion_long ricemath_torsion_tests 84 14 none]
-G c Z b b [test_transform_floatR ricemath_torsion_tests__test_transform_floatGP5556 121 14 none]
-G c Z b b [test_transform_float ricemath_torsion_tests 121 14 none]
-G c Z b b [test_transform_longR ricemath_torsion_tests__test_transform_longGP5622 122 14 none]
-G c Z b b [test_transform_long ricemath_torsion_tests 122 14 none]
+G c Z b b [test_torsion_floatR ricemath_torsion_tests__test_torsion_floatGP4291 91 14 none]
+G c Z b b [test_torsion_float ricemath_torsion_tests 91 14 none]
+G c Z b b [test_torsion_longR ricemath_torsion_tests__test_torsion_longGP4353 92 14 none]
+G c Z b b [test_torsion_long ricemath_torsion_tests 92 14 none]
+G c Z b b [test_transform_floatR ricemath_torsion_tests__test_transform_floatGP6140 131 14 none]
+G c Z b b [test_transform_float ricemath_torsion_tests 131 14 none]
+G c Z b b [test_transform_longR ricemath_torsion_tests__test_transform_longGP6206 132 14 none]
+G c Z b b [test_transform_long ricemath_torsion_tests 132 14 none]
+G c Z b b [edges_floatR ricemath_torsion_tests__edges_floatGP8935 190 14 none]
+G c Z b b [edges_float ricemath_torsion_tests 190 14 none]
+G c Z b b [edges_longR ricemath_torsion_tests__edges_longGP8992 191 14 none]
+G c Z b b [edges_long ricemath_torsion_tests 191 14 none]
+G c Z b b [solids_floatR ricemath_torsion_tests__solids_floatGP12747 268 14 none]
+G c Z b b [solids_float ricemath_torsion_tests 268 14 none]
+G c Z b b [solids_longR ricemath_torsion_tests__solids_longGP12806 269 14 none]
+G c Z b b [solids_long ricemath_torsion_tests 269 14 none]
+G c Z b b [walls_floatR ricemath_torsion_tests__walls_floatGP12869 270 14 none]
+G c Z b b [walls_float ricemath_torsion_tests 270 14 none]
+G c Z b b [walls_longR ricemath_torsion_tests__walls_longGP12926 271 14 none]
+G c Z b b [walls_long ricemath_torsion_tests 271 14 none]
+G c Z b b [replay_floatR ricemath_torsion_tests__replay_floatGP15181 316 14 none]
+G c Z b b [replay_float ricemath_torsion_tests 316 14 none]
+G c Z b b [replay_longR ricemath_torsion_tests__replay_longGP15240 317 14 none]
+G c Z b b [replay_long ricemath_torsion_tests 317 14 none]
 G r c none [register_tests ricemath_torsion_tests 7 25 none] [register_routine aunit__test_cases__registration 65 17 none]
 G r c none [name ricemath_torsion_tests 8 24 none] [format aunit 44 13 none]
 G r s test_case [test_caseIP ricemath_torsion_tests 6 9 none] [test_caseIP aunit__test_cases 116 9 none]
-G r i none [test_torsion_floatR ricemath_torsion_tests__test_torsion_floatGP3797 83 14 none] [libm ricemath_sections 8 27 none]
-G r i none [test_torsion_floatR ricemath_torsion_tests__test_torsion_floatGP3797 83 14 none] [torsion ricemath_sections 5 27 none]
-G r c none [test_torsion_floatR ricemath_torsion_tests__test_torsion_floatGP3797 83 14 none] [read ricemath_fixture 12 13 none]
-G r c none [test_torsion_floatR ricemath_torsion_tests__test_torsion_floatGP3797 83 14 none] [row_count ricemath_fixture 13 13 none]
-G r c none [test_torsion_floatR ricemath_torsion_tests__test_torsion_floatGP3797 83 14 none] [field ricemath_fixture 14 13 none]
-G r c none [test_torsion_floatR ricemath_torsion_tests__test_torsion_floatGP3797 83 14 none] [parse ricemath_fixture 21 14 none]
-G r c none [test_torsion_floatR ricemath_torsion_tests__test_torsion_floatGP3797 83 14 none] [to_text ricemath_sections__errors 16 13 none]
-G r c none [test_torsion_floatR ricemath_torsion_tests__test_torsion_floatGP3797 83 14 none] [assert aunit__assertions 48 14 none]
-G r c none [test_torsion_floatR ricemath_torsion_tests__test_torsion_floatGP3797 83 14 none] [matches ricemath_fixture 17 13 none]
-G r c none [test_torsion_floatR ricemath_torsion_tests__test_torsion_floatGP3797 83 14 none] [image ricemath_sections__errors 19 13 none]
-G r i none [test_torsion_longR ricemath_torsion_tests__test_torsion_longGP3859 84 14 none] [libm ricemath_sections 8 27 none]
-G r i none [test_torsion_longR ricemath_torsion_tests__test_torsion_longGP3859 84 14 none] [torsion ricemath_sections 5 27 none]
-G r c none [test_torsion_longR ricemath_torsion_tests__test_torsion_longGP3859 84 14 none] [read ricemath_fixture 12 13 none]
-G r c none [test_torsion_longR ricemath_torsion_tests__test_torsion_longGP3859 84 14 none] [row_count ricemath_fixture 13 13 none]
-G r c none [test_torsion_longR ricemath_torsion_tests__test_torsion_longGP3859 84 14 none] [field ricemath_fixture 14 13 none]
-G r c none [test_torsion_longR ricemath_torsion_tests__test_torsion_longGP3859 84 14 none] [parse ricemath_fixture 21 14 none]
-G r c none [test_torsion_longR ricemath_torsion_tests__test_torsion_longGP3859 84 14 none] [to_text ricemath_sections__errors 16 13 none]
-G r c none [test_torsion_longR ricemath_torsion_tests__test_torsion_longGP3859 84 14 none] [assert aunit__assertions 48 14 none]
-G r c none [test_torsion_longR ricemath_torsion_tests__test_torsion_longGP3859 84 14 none] [matches ricemath_fixture 17 13 none]
-G r c none [test_torsion_longR ricemath_torsion_tests__test_torsion_longGP3859 84 14 none] [image ricemath_sections__errors 19 13 none]
-G r i none [test_transform_floatR ricemath_torsion_tests__test_transform_floatGP5556 121 14 none] [types ricemath_sections 5 27 none]
-G r i none [test_transform_floatR ricemath_torsion_tests__test_transform_floatGP5556 121 14 none] [libm ricemath_sections 8 27 none]
-G r i none [test_transform_floatR ricemath_torsion_tests__test_transform_floatGP5556 121 14 none] [transform ricemath_sections 5 27 none]
-G r c none [test_transform_floatR ricemath_torsion_tests__test_transform_floatGP5556 121 14 none] [assert aunit__assertions 48 14 none]
-G r i none [test_transform_longR ricemath_torsion_tests__test_transform_longGP5622 122 14 none] [types ricemath_sections 5 27 none]
-G r i none [test_transform_longR ricemath_torsion_tests__test_transform_longGP5622 122 14 none] [libm ricemath_sections 8 27 none]
-G r i none [test_transform_longR ricemath_torsion_tests__test_transform_longGP5622 122 14 none] [transform ricemath_sections 5 27 none]
-G r c none [test_transform_longR ricemath_torsion_tests__test_transform_longGP5622 122 14 none] [assert aunit__assertions 48 14 none]
+G r i none [test_torsion_floatR ricemath_torsion_tests__test_torsion_floatGP4291 91 14 none] [libm ricemath_sections 8 27 none]
+G r i none [test_torsion_floatR ricemath_torsion_tests__test_torsion_floatGP4291 91 14 none] [torsion ricemath_sections 6 27 none]
+G r c none [test_torsion_floatR ricemath_torsion_tests__test_torsion_floatGP4291 91 14 none] [read ricemath_fixture 12 13 none]
+G r c none [test_torsion_floatR ricemath_torsion_tests__test_torsion_floatGP4291 91 14 none] [row_count ricemath_fixture 13 13 none]
+G r c none [test_torsion_floatR ricemath_torsion_tests__test_torsion_floatGP4291 91 14 none] [field ricemath_fixture 14 13 none]
+G r c none [test_torsion_floatR ricemath_torsion_tests__test_torsion_floatGP4291 91 14 none] [parse ricemath_fixture 21 14 none]
+G r c none [test_torsion_floatR ricemath_torsion_tests__test_torsion_floatGP4291 91 14 none] [to_text ricemath_sections__errors 16 13 none]
+G r s error [test_torsion_floatR ricemath_torsion_tests__test_torsion_floatGP4291 91 14 none] [errorIP ricemath_sections__errors 26 9 none]
+G r c none [test_torsion_floatR ricemath_torsion_tests__test_torsion_floatGP4291 91 14 none] [assert aunit__assertions 48 14 none]
+G r c none [test_torsion_floatR ricemath_torsion_tests__test_torsion_floatGP4291 91 14 none] [matches ricemath_fixture 17 13 none]
+G r c none [test_torsion_floatR ricemath_torsion_tests__test_torsion_floatGP4291 91 14 none] [within ricemath_fixture 22 13 none]
+G r c none [test_torsion_floatR ricemath_torsion_tests__test_torsion_floatGP4291 91 14 none] [image ricemath_sections__errors 19 13 none]
+G r i none [test_torsion_longR ricemath_torsion_tests__test_torsion_longGP4353 92 14 none] [libm ricemath_sections 8 27 none]
+G r i none [test_torsion_longR ricemath_torsion_tests__test_torsion_longGP4353 92 14 none] [torsion ricemath_sections 6 27 none]
+G r c none [test_torsion_longR ricemath_torsion_tests__test_torsion_longGP4353 92 14 none] [read ricemath_fixture 12 13 none]
+G r c none [test_torsion_longR ricemath_torsion_tests__test_torsion_longGP4353 92 14 none] [row_count ricemath_fixture 13 13 none]
+G r c none [test_torsion_longR ricemath_torsion_tests__test_torsion_longGP4353 92 14 none] [field ricemath_fixture 14 13 none]
+G r c none [test_torsion_longR ricemath_torsion_tests__test_torsion_longGP4353 92 14 none] [parse ricemath_fixture 21 14 none]
+G r c none [test_torsion_longR ricemath_torsion_tests__test_torsion_longGP4353 92 14 none] [to_text ricemath_sections__errors 16 13 none]
+G r s error [test_torsion_longR ricemath_torsion_tests__test_torsion_longGP4353 92 14 none] [errorIP ricemath_sections__errors 26 9 none]
+G r c none [test_torsion_longR ricemath_torsion_tests__test_torsion_longGP4353 92 14 none] [assert aunit__assertions 48 14 none]
+G r c none [test_torsion_longR ricemath_torsion_tests__test_torsion_longGP4353 92 14 none] [matches ricemath_fixture 17 13 none]
+G r c none [test_torsion_longR ricemath_torsion_tests__test_torsion_longGP4353 92 14 none] [within ricemath_fixture 22 13 none]
+G r c none [test_torsion_longR ricemath_torsion_tests__test_torsion_longGP4353 92 14 none] [image ricemath_sections__errors 19 13 none]
+G r i none [test_transform_floatR ricemath_torsion_tests__test_transform_floatGP6140 131 14 none] [types ricemath_sections 5 27 none]
+G r i none [test_transform_floatR ricemath_torsion_tests__test_transform_floatGP6140 131 14 none] [libm ricemath_sections 8 27 none]
+G r i none [test_transform_floatR ricemath_torsion_tests__test_transform_floatGP6140 131 14 none] [transform ricemath_sections 6 27 none]
+G r c none [test_transform_floatR ricemath_torsion_tests__test_transform_floatGP6140 131 14 none] [assert aunit__assertions 48 14 none]
+G r i none [test_transform_longR ricemath_torsion_tests__test_transform_longGP6206 132 14 none] [types ricemath_sections 5 27 none]
+G r i none [test_transform_longR ricemath_torsion_tests__test_transform_longGP6206 132 14 none] [libm ricemath_sections 8 27 none]
+G r i none [test_transform_longR ricemath_torsion_tests__test_transform_longGP6206 132 14 none] [transform ricemath_sections 6 27 none]
+G r c none [test_transform_longR ricemath_torsion_tests__test_transform_longGP6206 132 14 none] [assert aunit__assertions 48 14 none]
+G r i none [edges_floatR ricemath_torsion_tests__edges_floatGP8935 190 14 none] [types ricemath_sections 5 27 none]
+G r i none [edges_floatR ricemath_torsion_tests__edges_floatGP8935 190 14 none] [libm ricemath_sections 8 27 none]
+G r i none [edges_floatR ricemath_torsion_tests__edges_floatGP8935 190 14 none] [transform ricemath_sections 6 27 none]
+G r c none [edges_floatR ricemath_torsion_tests__edges_floatGP8935 190 14 none] [assert aunit__assertions 48 14 none]
+G r c none [edges_floatR ricemath_torsion_tests__edges_floatGP8935 190 14 none] [parse ricemath_fixture 21 14 none]
+G r i none [edges_longR ricemath_torsion_tests__edges_longGP8992 191 14 none] [types ricemath_sections 5 27 none]
+G r i none [edges_longR ricemath_torsion_tests__edges_longGP8992 191 14 none] [libm ricemath_sections 8 27 none]
+G r i none [edges_longR ricemath_torsion_tests__edges_longGP8992 191 14 none] [transform ricemath_sections 6 27 none]
+G r c none [edges_longR ricemath_torsion_tests__edges_longGP8992 191 14 none] [assert aunit__assertions 48 14 none]
+G r c none [edges_longR ricemath_torsion_tests__edges_longGP8992 191 14 none] [parse ricemath_fixture 21 14 none]
+G r i none [solids_floatR ricemath_torsion_tests__solids_floatGP12747 268 14 none] [libm ricemath_sections 8 27 none]
+G r i none [solids_floatR ricemath_torsion_tests__solids_floatGP12747 268 14 none] [torsion ricemath_sections 6 27 none]
+G r c none [solids_floatR ricemath_torsion_tests__solids_floatGP12747 268 14 none] [to_text ricemath_sections__errors 16 13 none]
+G r c none [solids_floatR ricemath_torsion_tests__solids_floatGP12747 268 14 none] [assert aunit__assertions 48 14 none]
+G r i none [solids_longR ricemath_torsion_tests__solids_longGP12806 269 14 none] [libm ricemath_sections 8 27 none]
+G r i none [solids_longR ricemath_torsion_tests__solids_longGP12806 269 14 none] [torsion ricemath_sections 6 27 none]
+G r c none [solids_longR ricemath_torsion_tests__solids_longGP12806 269 14 none] [to_text ricemath_sections__errors 16 13 none]
+G r c none [solids_longR ricemath_torsion_tests__solids_longGP12806 269 14 none] [assert aunit__assertions 48 14 none]
+G r i none [walls_floatR ricemath_torsion_tests__walls_floatGP12869 270 14 none] [libm ricemath_sections 8 27 none]
+G r i none [walls_floatR ricemath_torsion_tests__walls_floatGP12869 270 14 none] [torsion ricemath_sections 6 27 none]
+G r s error [walls_floatR ricemath_torsion_tests__walls_floatGP12869 270 14 none] [errorIP ricemath_sections__errors 26 9 none]
+G r c none [walls_floatR ricemath_torsion_tests__walls_floatGP12869 270 14 none] [to_text ricemath_sections__errors 16 13 none]
+G r c none [walls_floatR ricemath_torsion_tests__walls_floatGP12869 270 14 none] [assert aunit__assertions 48 14 none]
+G r i none [walls_longR ricemath_torsion_tests__walls_longGP12926 271 14 none] [libm ricemath_sections 8 27 none]
+G r i none [walls_longR ricemath_torsion_tests__walls_longGP12926 271 14 none] [torsion ricemath_sections 6 27 none]
+G r s error [walls_longR ricemath_torsion_tests__walls_longGP12926 271 14 none] [errorIP ricemath_sections__errors 26 9 none]
+G r c none [walls_longR ricemath_torsion_tests__walls_longGP12926 271 14 none] [to_text ricemath_sections__errors 16 13 none]
+G r c none [walls_longR ricemath_torsion_tests__walls_longGP12926 271 14 none] [assert aunit__assertions 48 14 none]
+G r i none [replay_floatR ricemath_torsion_tests__replay_floatGP15181 316 14 none] [types ricemath_sections 5 27 none]
+G r i none [replay_floatR ricemath_torsion_tests__replay_floatGP15181 316 14 none] [libm ricemath_sections 8 27 none]
+G r i none [replay_floatR ricemath_torsion_tests__replay_floatGP15181 316 14 none] [transform ricemath_sections 6 27 none]
+G r c none [replay_floatR ricemath_torsion_tests__replay_floatGP15181 316 14 none] [read ricemath_fixture 12 13 none]
+G r c none [replay_floatR ricemath_torsion_tests__replay_floatGP15181 316 14 none] [row_count ricemath_fixture 13 13 none]
+G r c none [replay_floatR ricemath_torsion_tests__replay_floatGP15181 316 14 none] [field ricemath_fixture 14 13 none]
+G r c none [replay_floatR ricemath_torsion_tests__replay_floatGP15181 316 14 none] [column ricemath_fixture 15 13 none]
+G r c none [replay_floatR ricemath_torsion_tests__replay_floatGP15181 316 14 none] [parse ricemath_fixture 21 14 none]
+G r c none [replay_floatR ricemath_torsion_tests__replay_floatGP15181 316 14 none] [assert aunit__assertions 48 14 none]
+G r c none [replay_floatR ricemath_torsion_tests__replay_floatGP15181 316 14 none] [matches ricemath_fixture 17 13 none]
+G r i none [replay_longR ricemath_torsion_tests__replay_longGP15240 317 14 none] [types ricemath_sections 5 27 none]
+G r i none [replay_longR ricemath_torsion_tests__replay_longGP15240 317 14 none] [libm ricemath_sections 8 27 none]
+G r i none [replay_longR ricemath_torsion_tests__replay_longGP15240 317 14 none] [transform ricemath_sections 6 27 none]
+G r c none [replay_longR ricemath_torsion_tests__replay_longGP15240 317 14 none] [read ricemath_fixture 12 13 none]
+G r c none [replay_longR ricemath_torsion_tests__replay_longGP15240 317 14 none] [row_count ricemath_fixture 13 13 none]
+G r c none [replay_longR ricemath_torsion_tests__replay_longGP15240 317 14 none] [field ricemath_fixture 14 13 none]
+G r c none [replay_longR ricemath_torsion_tests__replay_longGP15240 317 14 none] [column ricemath_fixture 15 13 none]
+G r c none [replay_longR ricemath_torsion_tests__replay_longGP15240 317 14 none] [parse ricemath_fixture 21 14 none]
+G r c none [replay_longR ricemath_torsion_tests__replay_longGP15240 317 14 none] [assert aunit__assertions 48 14 none]
+G r c none [replay_longR ricemath_torsion_tests__replay_longGP15240 317 14 none] [matches ricemath_fixture 17 13 none]
 X 1 ada.ads
 16K9*Ada 20e8 61|1r6 24r42 32r21
 X 13 a-iteint.ads
@@ -216,14 +292,16 @@ X 25 a-strfix.ads
 X 35 ada_containers-aunit_lists.ads
 53R9*Cursor
 X 36 aunit.ads
-34K9*AUnit 48e10 60|1w6 2r6 6r26 8r52 61|2r6 8r8 13r40 16r40 87r42 89r42
-. 124r11 131r52 134r14
-36P9*Message_String(string) 60|8r58 61|131r58
-44V13*Format{36P9} 61|134s20
+34K9*AUnit 48e10 60|1w6 2r6 6r26 8r52 61|2r6 8r8 13r40 16r40 95r42 97r42
+. 135r42 138r42 194r43 197r43 238r42 241r42 274r43 277r43 319r11 334r52 337r14
+36P9*Message_String(string) 60|8r58 61|334r58
+44V13*Format{36P9} 61|337s20
 X 37 aunit-assertions.ads
 44K15*Assertions 155e21 61|2w12 8r14
-48U14*Assert 61|60s16 61s16 66s16 68s19 70s19 78s7 80s7 101s7 107s13 108s13
-. 115s10 117s10 119s7
+48U14*Assert 61|62s16 63s16 69s16 70s16 74s16 76s19 78s19 86s7 88s7 111s7
+. 117s13 118s13 125s10 127s10 129s7 159s10 163s10 168s7 171s7 175s7 178s7
+. 181s7 183s7 186s7 188s7 208s10 219s10 223s13 227s13 228s13 231s16 251s10
+. 289s10 302s16 304s16 308s19 314s7
 101U14*Init_Test
 104U14*Clear_Failures
 107V13*Has_Failures{boolean}
@@ -233,86 +311,116 @@ X 40 aunit-simple_test_cases.ads
 57U14*Set_Up
 60U14*Tear_Down
 X 41 aunit-test_cases.ads
-39K15*Test_Cases 121e21 60|2w12 6r32 61|13r46 16r46 87r48 89r48 124r17
-41H9*Test_Case<40|44R9> 119e14 60|6r43 61|13r57 16r57 87r59 89r59
+39K15*Test_Cases 121e21 60|2w12 6r32 61|13r46 16r46 95r48 97r48 135r48 138r48
+. 194r49 197r49 238r48 241r48 274r49 277r49 319r17
+41H9*Test_Case<40|44R9> 119e14 60|6r43 61|13r57 16r57 95r59 97r59 135r59
+. 138r59 194r60 197r60 238r59 241r59 274r60 277r60
 57U14*Set_Up_Case
 60U14*Tear_Down_Case
-63K12*Registration 74e20 61|124r28
-65U17*Register_Routine 61|126s7 127s7 128s7 129s7
+63K12*Registration 74e20 61|319r28
+65U17*Register_Routine 61|321s7 322s7 323s7 324s7 325s7 326s7 327s7 328s7
+. 329s7 330s7 331s7 332s7
 91U14*Run<40|67p14>
 98U14*Run_Test<40|53p14>
 101V13*Routine_Name{36|36P9}<40|50p13>
 X 50 ricemath_fixture.ads
 4K9*Ricemath_Fixture 23e21 61|3w6 9r8
-9R9*Table 11e14 61|22r22
-12V13*Read{9R9} 61|22s31
-13V13*Row_Count{natural} 61|52s21 78s15
-14V13*Field{string} 61|54s39 55s39 56s67 57s39
-17V13*Matches{boolean} 61|62s19
-21U14*Parse 61|34s13
+9R9*Table 11e14 61|22r22 282r22
+12V13*Read{9R9} 61|22s31 282s31
+13V13*Row_Count{natural} 61|52s21 86s15 293s23 314s15
+14V13*Field{string} 61|54s39 55s39 56s51 59s39 288s17 294s13 299s40 299s68
+. 307s19
+15V13*Column{natural} 61|288s34 307s36
+17V13*Matches{boolean} 61|64s19 302s24 304s24 308s27
+21U14*Parse 61|34s13 172s7 173s7 288s10
+22V13*Within{boolean} 61|70s24
 X 51 ricemath_sections.ads
-3K9*Ricemath_Sections 11e22 61|4r6 5r6 6r6 10r8 18r26 91r25
+3K9*Ricemath_Sections 11e22 61|4r6 5r6 6r6 10r8 18r26 99r25 140r25 199r26
+. 243r26 279r25
 X 52 ricemath_sections-errors.ads
 3K27*Errors 45e29 61|4w24 10r26
-19V13*Image{string} 61|68s64 72s49 80s15
-23n7*Invalid_Input{22E9} 61|71r37
-23n51*Out_Of_Range{22E9} 61|68r42
-26e16*Kind{22E9} 61|68r35 71r30
-29r13*Name{11R9} 61|72r64
-30r13*Reason{11R9} 61|80r83
-39r13*Field{11R9} 61|68r79
+19V13*Image{string} 61|76s64 80s49 88s15
+23n7*Invalid_Input{22E9} 61|79r37
+23n51*Out_Of_Range{22E9} 61|76r42
+26e16*Kind{22E9} 61|76r35 79r30
+29r13*Name{11R9} 61|80r64
+30r13*Reason{11R9} 61|88r83
+39r13*Field{11R9} 61|76r79
 X 53 ricemath_sections-libm.ads
-16*4 Pi{61|86F12} 61|117r66[57|9[61|91]]
+16*4 Pi{61|94F12} 61|127r66[57|10[61|99]] 171r30[57|10[61|140]] 181r31[57|10[61|140]]
+. 186r30[57|10[61|140]] 188r31[57|10[61|140]] 215r24[55|9[61|199]] 217r24[55|9[61|199]]
+. 256r26[55|9[61|243]] 256r42[55|9[61|243]] 258r31[55|9[61|243]]
+17*4 Epsilon{61|193F12} 61|208r37[55|9[61|199]] 251r37[55|9[61|243]]
+22V13 From_F64{61|193F12} 61|212s15[55|9[61|199]] 222s22[55|9[61|199]] 255s15[55|9[61|243]]
+30V13 Is_Nan{boolean} 61|175s20[57|10[61|140]] 175s44[57|10[61|140]] 178s20[57|10[61|140]]
+. 178s43[57|10[61|140]]
+35V13 Sqrt=35:60 61|220s18[55|9[61|199]]
 X 55 ricemath_sections-torsion.ads
-5k27*Torsion 47e30 61|5w24 18r44
-10R9 Segment
-13A9 Segments(10R9[61|18])<integer> 61|39r46[18]
-15R9 Torsion_Result 61|42r60[18] 56r29[18]
-15b25 Ok{boolean} 61|60r26[18] 66r30[18]
-16r7 Fault{52|26R9} 61|68r29[18] 68r73[18] 71r24[18] 72r58[18] 80r77[18]
-19*13 Value{61|12F12} 61|62r55[18]
-29V13 Torsion_Circle{15R9[61|18]} 61|43s42[18]
-32V13 Torsion_Hollow_Circle{15R9[61|18]} 61|44s52[18]
-35V13 Torsion_Ellipse{15R9[61|18]} 61|45s46[18]
-37V13 Torsion_Equilateral_Triangle{15R9[61|18]} 61|46s59[18]
-40V13 Torsion_Rectangle{15R9[61|18]} 61|47s48[18]
-43V13 Torsion_Thin_Wall_Closed{15R9[61|18]} 61|49s15[18]
-46V13 Torsion_Thin_Wall_Open_Approx{15R9[61|18]} 61|50s15[18] 80s22[18]
+6k27*Torsion 49e30 61|5w24 18r44 199r44 243r44
+9K12 Math[53|8] 61|201r11[199] 245r11[243]
+11R9 Segment
+14A9 Segments(11R9[61|18])<integer> 61|39r46[18]
+16R9 Torsion_Result 61|42r60[18] 57r29[18] 58r20[18]
+16b25 Ok{boolean} 61|62r26[18] 69r27[18] 74r30[18]
+17r7 Fault{52|26R9} 61|76r29[18] 76r73[18] 79r24[18] 80r58[18] 88r77[18]
+20*13 Value{61|12F12} 61|64r55[18] 70r47[18] 70r76[18] 72r43[18] 214r36[199]
+. 216r49[199] 218r40[199] 218r66[199] 219r51[199] 223r44[199] 224r44[199]
+. 225r43[199] 227r50[199] 228r66[199] 257r75[243] 260r60[243] 261r72[243]
+. 263r74[243] 265r55[243]
+31V13 Torsion_Circle{16R9[61|18]} 61|43s42[18] 214s17[199] 218s47[199]
+34V13 Torsion_Hollow_Circle{16R9[61|18]} 61|44s52[18] 216s17[199]
+37V13 Torsion_Ellipse{16R9[61|18]} 61|45s46[18] 218s17[199] 223s21[199] 224s21[199]
+39V13 Torsion_Equilateral_Triangle{16R9[61|18]} 61|46s59[18] 219s18[199]
+42V13 Torsion_Rectangle{16R9[61|18]} 61|47s48[18] 225s18[199] 227s25[199]
+. 228s35[199]
+45V13 Torsion_Thin_Wall_Closed{16R9[61|18]} 61|49s15[18] 257s20[243] 259s17[243]
+48V13 Torsion_Thin_Wall_Open_Approx{16R9[61|18]} 61|50s15[18] 88s22[18] 261s18[243]
+. 263s19[243] 264s17[243]
 X 57 ricemath_sections-transform.ads
-5k27*Transform 26e32 61|6w24 91r43
-8K12 Values[59|5] 61|93r19[91] 94r29[91] 95r37[91]
-9K12 Math[53|8] 61|117r61[91]
-15V13 Shift{59|34R9[8[61|91]]} 61|101s15[91]
-21V13 Rotate{59|34R9[8[61|91]]} 61|104s37[91] 113s34[91] 119s15[91]
-25V13 Principal{59|39R9[8[61|91]]} 61|105s45[91] 108s27[91] 108s61[91] 112s33[91]
-. 116s15[91]
+6k27*Transform 27e32 61|6w24 99r43 140r43 279r43
+9K12 Values[59|5] 61|101r19[99] 102r29[99] 103r37[99] 142r11[140] 148r52[140]
+. 152r11[140] 153r11[140] 280r29[279] 298r32[279]
+10K12 Math[53|8] 61|127r61[99] 171r25[140] 175r15[140] 175r39[140] 178r15[140]
+. 178r38[140] 181r26[140] 186r25[140] 188r26[140]
+16V13 Shift{59|34R9[9[61|99]]} 61|111s15[99]
+22V13 Rotate{59|34R9[9[61|99]]} 61|114s37[99] 123s34[99] 129s15[99] 158s15[140]
+. 162s15[140] 174s12[140]
+26V13 Principal{59|39R9[9[61|99]]} 61|115s45[99] 118s27[99] 118s61[99] 122s33[99]
+. 126s15[99] 167s15[140] 170s15[140] 177s15[140] 180s15[140] 182s15[140]
+. 185s15[140] 187s15[140] 298s55[279]
 X 59 ricemath_sections-types.ads
-34R9 Moments 61|93r26[57|8[61|91]] 94r36[57|8[61|91]]
-35*7 Ixx{61|86F12} 61|107r29[57|8[61|91]] 115r26[57|8[61|91]]
-35*12 Iyy{61|86F12} 61|107r37[57|8[61|91]]
-35*17 Ixy{61|86F12} 61|115r47[57|8[61|91]]
-39R9 Principal 61|95r44[57|8[61|91]]
-40*7 I1{61|86F12} 61|108r41[57|8[61|91]] 108r47[57|8[61|91]] 115r33[57|8[61|91]]
-. 117r20[57|8[61|91]]
-40*11 I2{61|86F12} 61|108r75[57|8[61|91]] 108r81[57|8[61|91]] 117r35[57|8[61|91]]
-40*15 Theta{61|86F12} 61|113r47[57|8[61|91]] 117r50[57|8[61|91]]
+34R9 Moments 61|101r26[57|9[61|99]] 102r36[57|9[61|99]] 148r59[57|9[61|140]]
+. 153r18[57|9[61|140]] 280r36[57|9[61|279]]
+35*7 Ixx{61|94F12} 61|117r29[57|9[61|99]] 125r26[57|9[61|99]] 175r30[57|9[61|140]]
+35*12 Iyy{61|94F12} 61|117r37[57|9[61|99]]
+35*17 Ixy{61|94F12} 61|125r47[57|9[61|99]] 160r41[57|9[61|140]] 160r71[57|9[61|140]]
+. 164r41[57|9[61|140]] 164r71[57|9[61|140]] 175r54[57|9[61|140]]
+39R9 Principal 61|103r44[57|9[61|99]] 152r18[57|9[61|140]] 298r39[57|9[61|279]]
+40*7 I1{61|94F12} 61|118r41[57|9[61|99]] 118r47[57|9[61|99]] 125r33[57|9[61|99]]
+. 127r20[57|9[61|99]] 168r17[57|9[61|140]] 178r30[57|9[61|140]] 302r63[57|9[61|279]]
+40*11 I2{61|94F12} 61|118r75[57|9[61|99]] 118r81[57|9[61|99]] 127r35[57|9[61|99]]
+. 168r32[57|9[61|140]] 304r63[57|9[61|279]]
+40*15 Theta{61|94F12} 61|123r47[57|9[61|99]] 127r50[57|9[61|99]] 168r47[57|9[61|140]]
+. 171r17[57|9[61|140]] 178r53[57|9[61|140]] 181r17[57|9[61|140]] 183r17[57|9[61|140]]
+. 183r56[57|9[61|140]] 186r17[57|9[61|140]] 188r17[57|9[61|140]] 308r69[57|9[61|279]]
 X 60 ricemath_torsion_tests.ads
-3K9*Ricemath_Torsion_Tests 9l5 9e27 61|7b14 136l5 136t27
+3K9*Ricemath_Torsion_Tests 9l5 9e27 61|7b14 339l5 339t27
 6R9*Test_Case<41|41R9> 37|101p14 104p14 107p13 113p13 40|57p14 60p14 41|57p14
-. 60p14 91P14 98P14 101P13 60|6e69 7P25 7r52 8P24 8r34 61|123r52 131r34
-7U25*Register_Tests<41|54p14> 7=41 61|123b25 130l8 130t22
-7r41 T{6R9} 61|123b41 126m25 127m25 128m25 129m25
-8V24*Name{36|36P9}<40|47p13> 8>30 61|131b24 135l8 135t12
-8r30 T{6R9} 61|131b30 132r28
+. 60p14 91P14 98P14 101P13 60|6e69 7P25 7r52 8P24 8r34 61|318r52 334r34
+7U25*Register_Tests<41|54p14> 7=41 61|318b25 333l8 333t22
+7r41 T{6R9} 61|318b41 321m25 322m25 323m25 324m25 325m25 326m25 327m25 328m25
+. 329m25 330m25 331m25 332m25
+8V24*Name{36|36P9}<40|47p13> 8>30 61|334b24 338l8 338t12
+8r30 T{6R9} 61|334b30 335r28
 X 61 ricemath_torsion_tests.adb
-12F12 Real 18r53 20r55 21r39 35r22 63r33
-13u14 Check_Torsion 13=29 16b14 82l8 82t21 83r40 84r39
+12F12 Real 18r53 20r55 21r39 35r22 65r33 71r35
+13u14 Check_Torsion 13=29 16b14 90l8 90t21 91r40 92r39
 13c29 T<41|41R9> 16b29 17r28
-18K15 Tor[55|5] 19r11
-20A12 Real_Array(12F12)<integer> 23r43 25r18 39r27 42r41
-21a7 Suffix{string} 22r64 57r59
-22r7 Tab{50|9R9} 52r32 54r46 55r46 56r74 57r46 62r28 78r26
-23V16 Params{20A12} 23b16 23>24 38l11 38t17 56s59
+18K15 Tor[55|6] 19r11
+20A12 Real_Array(12F12)<integer> 23r43 25r18 39r27 42r41 56r29
+21a7 Suffix{string} 22r64 59r59
+22r7 Tab{50|9R9} 52r32 54r46 55r46 56r58 59r46 64r28 86r26
+23V16 Params{20A12} 23b16 23>24 38l11 38t17 56s43
 23a24 S{string} 24r67 26r30 32r46 33r38 34r20
 24i10 N{natural} 25r35
 25a10 R{20A12} 31r19 35m13 37r17
@@ -321,36 +429,126 @@ X 61 ricemath_torsion_tests.adb
 28f10 V{long_float} 34m43 35r28
 29b10 P{boolean} 34m46
 31i14 I{integer} 35r16
-39V16 Pairs{55|13A9[18]} 39>23 49s48 50s46
+39V16 Pairs{55|14A9[18]} 39>23 49s48 50s46
 39a23 P{20A12} 40r24 41r13 41r16 41r34 41r37
 40i14 I{natural} 41r30 41r51
-42V16 Call{55|15R9[18]} 42>22 42>37 56s47
+42V16 Call{55|16R9[18]} 42>22 42>37 57s47 67s22
 42a22 Item{string} 43r13 44r16 45r16 46r16 47r16 48r16
 42a37 P{20A12} 43r58 44r75 44r82 45r63 45r70 46r89 47r67 47r74 49r41 49r55
 . 49r63 50r53
-52i11 R{integer} 54r51 55r51 56r79 57r51 62r33
-54a13 Item{string} 56r53
-55a13 Want{string} 59r16 67r19 72r72
-56r13 Z{55|15R9[18]} 60r24 62r53 66r28 68r27 68r71 71r22 72r56
-57a13 Id{string} 60r45 64r34 66r49 68r93 73r41
-83U14 Test_Torsion_Float[13] 16b14 126r28
-84U14 Test_Torsion_Long[13] 16b14 127r28
-86F12 Real 91r54 96r22 96r30 97r29 104r54
-87u14 Check_Transform 87=31 89b14 120l8 120t23 121r42 122r41
-87c31 T<41|41R9> 89b31 90r28
-91K15 Tr[57|5] 92r11 93r16 94r26 95r34 117r58
-94R15 Moments{59|34R9[57|8[61|91]]} 98r22 104r26 113r23
-95R15 Principal_Value{59|39R9[57|8[61|91]]} 105r26 112r14
-96*7 Tol{86F12} 97r69 115r54
-97V16 Near{boolean} 97>22 97>25 107s21 108s21 108s55 115s18
-97*22 A{86F12} 97r59
-97*25 B{86F12} 97r63
-98r7 M{94R15} 104r45 108r38 108r72 112r44 113r42 119r23 119r33
-102i11 K{integer} 104r60
-104r13 R{94R15} 105r56 107r27 107r35
-105r13 Q{95R15} 108r45 108r79
-112r10 P{95R15} 113r45 115r31 116m10 117r18 117r33 117r48
-113r10 R{94R15} 115r24 115r45
-121U14 Test_Transform_Float[87] 89b14 128r28
-122U14 Test_Transform_Long[87] 89b14 129r28
+52i11 R{integer} 54r51 55r51 56r63 59r51 64r33
+54a13 Item{string} 57r53 67r28 68r22
+55a13 Want{string} 61r16 75r19 80r72
+56a13 P{20A12} 57r59 67r44 67r55
+57r13 Z{55|16R9[18]} 62r24 64r53 70r74 72r41 74r28 76r27 76r71 79r22 80r56
+58r13 Z2{55|16R9[18]} 67m16 69r24 70r44
+59a13 Id{string} 62r45 66r34 69r47 72r72 74r49 76r93 81r41
+67i39 I{positive} 67r58 68r60
+91U14 Test_Torsion_Float[13] 16b14 329r28
+92U14 Test_Torsion_Long[13] 16b14 330r28
+94F12 Real 99r54 105r22 106r13 107r29 114r54
+95u14 Check_Transform 95=31 97b14 130l8 130t23 131r42 132r41
+95c31 T<41|41R9> 97b31 98r28
+99K15 Tr[57|6] 100r11 101r16 102r26 103r34 127r58
+102R15 Moments{59|34R9[57|9[61|99]]} 108r22 114r26 123r23
+103R15 Principal_Value{59|39R9[57|9[61|99]]} 115r26 122r14
+105*7 Tol{94F12} 107r69 125r54
+107V16 Near{boolean} 107>22 107>25 117s21 118s21 118s55 125s18
+107*22 A{94F12} 107r59
+107*25 B{94F12} 107r63
+108r7 M{102R15} 114r45 118r38 118r72 122r44 123r42 129r23 129r33
+112i11 K{integer} 114r60
+114r13 R{102R15} 115r56 117r27 117r35
+115r13 Q{103R15} 118r45 118r79
+122r10 P{103R15} 123r45 125r31 126m10 127r18 127r33 127r48
+123r10 R{102R15} 125r24 125r45
+131U14 Test_Transform_Float[95] 97b14 331r28
+132U14 Test_Transform_Long[95] 97b14 332r28
+134F12 Real 140r54 143r20 143r28 144r24 145r9 145r24 147r24 160r18 160r48
+. 164r18 164r48 170r37 174r37 177r37 180r37 182r27 183r33 185r28 187r27 187r46
+135u14 Transform_Edges 135=31 138b14 189l8 189t23 190r33 191r32
+135c31 T<41|41R9> 138b31 139r28
+140K15 Tr[57|6] 141r11 167r12 170r12 177r12 180r12 182r12 185r12 187r12
+143*7 Z{134F12} 151r25 162r26 167r37
+144*7 Small{134F12} 147r38 151r11
+147*7 Large{134F12} 151r18
+148A12 Samples(59|34R9[57|9[61|140]])<integer> 149r24
+149a7 Cases{148A12} 157r16
+152r7 P{59|39R9[57|9[61|140]]} 167m7 168r15 168r30 168r45 170m7 171r15 177m7
+. 178r28 178r51 180m7 181r15 182m7 183r15 183r54 185m7 186r15 187m7 188r15
+153r7 R{59|34R9[57|9[61|140]]} 158m10 159r18 160r39 162m10 163r18 164r39
+. 174m7 175r28 175r52
+154f7 Inf64{long_float} 172m21 174r43 180r43 182r33 185r34 187r33 187r52
+154f14 Nan64{long_float} 173m21 177r43
+155b7 Present{boolean} 172m28 173m28
+157r11 M{59|34R9[57|9[61|140]]} 158r23 159r22 160r69 162r23 163r22 164r69
+190U14 Edges_Float[135] 138b14 327r28
+191U14 Edges_Long[135] 138b14 328r28
+193F12 Real 199r53 205r34 206r31 206r41
+194u14 Solid_Properties 194=32 197b14 235l8 235t24 268r34 269r33
+194c32 T<41|41R9> 197b32 198r28
+199K15 Tor[55|6] 200r11
+202A12 Sizes(long_float)<integer> 203r21 204r25
+203a7 Ds{202A12} 211r19
+204a7 Ratios{202A12} 221r23
+205*7 D{193F12} 212m10 212r40 212r56 214r33 215r37 215r41 215r47 215r51 216r40
+. 217r44 217r57 217r61 218r34 218r37 218r63 219r48 220r32 220r36 220r42 220r46
+. 222r18 223r41 224r38 225r40 226r26 226r30 226r34 227r44 228r63
+205*10 Wall{193F12} 212m32 212r66 216r43 217r36 217r48
+205*16 Di{193F12} 212m50 217r65 217r70
+205*20 L{193F12} 222m13 223r38 224r41 225r37 226r22 227r47 228r60
+205*23 J{193F12} 225m13 227r21 228r21 228r74 231r29
+205*26 Limit{193F12} 226m13 228r25 231r33 231r51
+206U17 Close 206b17 206>24 206>27 206>37 209l11 209t16 214s10 216s10 218s10
+206*24 A{193F12} 208r23
+206*27 B{193F12} 208r27 208r51
+206*37 K{193F12} 208r33
+211f11 Size{long_float} 212r25
+221f14 Ratio{long_float} 222r32 230r16
+237F12 Real 243r53 248r52 249r31 249r41
+238u14 Wall_Properties 238=31 241b14 267l8 267t23 270r33 271r32
+238c31 T<41|41R9> 241b31 242r28
+243K15 Tor[55|6] 244r11
+246A12 Sizes(long_float)<integer> 247r21
+247a7 Rs{246A12} 254r21
+248*7 R{237F12} 255m10 255r42 256r31 256r47 256r51 258r36 258r40 258r44 263r57
+. 265r38
+248*10 Wall{237F12} 255m34 257r67 258r48 260r52 261r64 262r32 262r39 262r46
+. 263r60 265r30 265r41
+248*16 Length{237F12} 256m10 257r59 260r38 261r56 262r23 265r22
+248*24 Area{237F12} 256m34 257r46 260r20
+248*30 Closed{237F12} 257m10 258r17 260r67
+248*38 Open{237F12} 261m10 262r17 265r62
+248*44 Other{237F12} 263m10 265r69
+249U17 Close 249b17 249>24 249>27 249>37 252l11 252t16 258s10 259s10 262s10
+. 264s10
+249*24 A{237F12} 251r23
+249*27 B{237F12} 251r27 251r51
+249*37 K{237F12} 251r33
+254f11 Radius{long_float} 255r25
+268U14 Solids_Float[194] 197b14 323r28
+269U14 Solids_Long[194] 197b14 324r28
+270U14 Walls_Float[238] 241b14 325r28
+271U14 Walls_Long[238] 241b14 326r28
+273F12 Real 279r54 281r39 284r62 290r17 303r45 305r45 309r48
+274u14 Transform_Replay 274=32 277b14 315l8 315t24 316r34 317r33
+274c32 T<41|41R9> 277b32 278r28
+279K15 Tr[57|6] 280r26 298r29 298r52
+280R15 Moments{59|34R9[57|9[61|279]]} 296r29
+281a7 Suffix{string} 282r65 299r90
+282r7 Tab{50|9R9} 288r24 288r42 293r34 294r20 299r47 299r75 302r33 304r33
+. 307r26 307r44 308r36 314r26
+283i7 Count{natural} 301m16 301r25 314r41
+284V16 Number{273F12} 284b16 284>24 284>40 291l11 291t17 297s19 297s40 297s61
+284i24 Row{positive} 288r29
+284a40 Name{string} 288r47
+285f10 V{long_float} 288m55 290r23
+286b10 Present{boolean} 288m58 289r18
+293i11 Row{integer} 294r25 297r27 297r48 297r69 299r52 299r80 302r38 304r38
+. 307r31 308r41
+296r16 M{280R15} 298r66
+298r16 P{59|39R9[57|9[61|279]]} 302r61 304r61 308r67
+299a16 Id{string} 303r75 305r75 309r81
+316U14 Replay_Float[274] 277b14 321r28
+317U14 Replay_Long[274] 277b14 322r28
 

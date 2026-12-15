@@ -1,3 +1,4 @@
+with Ada.Containers;
 with Ada.Directories;
 with Ada.Strings.Fixed;
 with Ada.Text_IO;
@@ -6,6 +7,7 @@ with Ricemath_Fixture;
 with Sections_Example;
 package body Ricemath_Doc_Tests is
    use AUnit.Assertions;
+   use type Ada.Containers.Count_Type;
    use Ricemath_Fixture.Line_Vectors;
    use Ada.Strings.Fixed;
    function Lines (Path : String) return Vector is
@@ -38,8 +40,8 @@ package body Ricemath_Doc_Tests is
    begin
       Assert (Got.Length = Want.Length, Label_Text & " line count");
       for I in Want.First_Index .. Want.Last_Index loop
-         Assert (Got (I) = Want (I), Label_Text & " line" & I'Image &
-                 ": expected " & Want (I) & ", got " & Got (I));
+         Assert (Got.Element (I) = Want.Element (I), Label_Text & " line" & I'Image &
+                 ": expected " & Want.Element (I) & ", got " & Got.Element (I));
       end loop;
    end Equal;
    --  Given the documented program, when run, then code and output match.
