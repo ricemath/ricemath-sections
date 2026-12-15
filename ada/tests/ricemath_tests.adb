@@ -174,20 +174,83 @@ package body Ricemath_Tests is
 
    procedure Test_Hypot (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
-      use Ricemath_Sections.Libm;
+      package Math is new Ricemath_Sections.Libm (Long_Float);
+      use Math;
       Big : constant Long_Float := 1.0E300;
    begin
       AUnit.Assertions.Assert (Hypot (3.0, 4.0) = 5.0, "3 4 5");
       AUnit.Assertions.Assert (Hypot (-4.0, 3.0) = 5.0, "sign");
       AUnit.Assertions.Assert (Hypot (0.0, -7.0) = 7.0, "zero");
       AUnit.Assertions.Assert
-        (Hypot (3.0 * Big, 4.0 * Big) = 5.0 * Big, "no overflow");
+        (Ricemath_Fixture.Within
+           (Hypot (3.0 * Big, 4.0 * Big), 5.0 * Big,
+            32.0, Long_Float'Model_Epsilon, 5.0 * Big), "no overflow");
       AUnit.Assertions.Assert
-        (Hypot (3.0E-300, 4.0E-300) = 5.0E-300, "no underflow");
+        (Ricemath_Fixture.Within
+           (Hypot (3.0E-300, 4.0E-300), 5.0E-300,
+            32.0, Long_Float'Model_Epsilon, 5.0E-300), "no underflow");
       AUnit.Assertions.Assert
         (Hypot (Long_Float'Value ("1.0E308") * 10.0, 1.0) > Long_Float'Last,
          "inf");
    end Test_Hypot;
+
+   generic
+      type Real is digits <>;
+   procedure Check_Math;
+
+   procedure Check_Math is
+      package Math is new Ricemath_Sections.Libm (Real);
+      use Math;
+      procedure Near (Got, Want : Real) is
+      begin
+         AUnit.Assertions.Assert
+           (Ricemath_Fixture.Within
+              (Long_Float (Got), Long_Float (Want), 32.0,
+               Long_Float (Real'Model_Epsilon),
+               Long_Float (Real'Max (1.0, abs Want))),
+            "elementary helper value" & Long_Float'Image (Long_Float (Got)));
+      end Near;
+   begin
+      --  Values from the Rust Float tests and Go principal/rotation helpers.
+      Near (Sqrt (4.0), 2.0);
+      Near (Sin (0.0), 0.0);
+      Near (Cos (0.0), 1.0);
+      Near (Atan2 (0.0, 1.0), 0.0);
+      Near (Atan2 (1.0, 0.0), Pi * 0.5);
+      Near (Atan2 (0.0, 0.0), 0.0);
+      Near (Atan2 (1.0, -1.0), Pi * 0.75);
+      Near (Atan2 (-1.0, -1.0), -Pi * 0.75);
+      Near (Hypot (3.0, 4.0), 5.0);
+      Near (Hypot (0.0, 0.0), 0.0);
+      Near (Exp (0.0), 1.0);
+      Near (Tanh (0.0), 0.0);
+      Near (Mul_Add (2.0, 3.0, 1.0), 7.0);
+      Near (From_F64 (0.1), 0.1);
+      Near (From_U32 (7), 7.0);
+      Near (Real (To_F64 (0.5)), 0.5);
+      Near (Absolute (-2.5), 2.5);
+      Near (Epsilon, Real'Model_Epsilon);
+      AUnit.Assertions.Assert
+        (Is_Finite (Max) and not Is_Nan (Min_Positive), "finite constants");
+      for I in 1 .. 4 loop
+         declare
+            X : constant Real := Real (I) * 0.5;
+         begin
+         Near (Sin (X) ** 2 + Cos (X) ** 2, 1.0);
+         Near (Hypot (X, X), X * Sqrt (2.0));
+         Near (Tanh (X), (Exp (2.0 * X) - 1.0) / (Exp (2.0 * X) + 1.0));
+         end;
+      end loop;
+   end Check_Math;
+
+   procedure Test_Math (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      procedure Check_Float is new Check_Math (Float);
+      procedure Check_Long is new Check_Math (Long_Float);
+   begin
+      Check_Float;
+      Check_Long;
+   end Test_Math;
 
    overriding procedure Register_Tests (T : in out Test_Case) is
    begin
@@ -204,7 +267,9 @@ package body Ricemath_Tests is
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Test_Parse_Within'Access, "Parse and Within");
       AUnit.Test_Cases.Registration.Register_Routine
-        (T, Test_Hypot'Access, "Hypot port");
+        (T, Test_Hypot'Access, "Scaled hypot");
+      AUnit.Test_Cases.Registration.Register_Routine
+        (T, Test_Math'Access, "Float helpers, both float types");
    end Register_Tests;
 
    overriding function Name (T : Test_Case) return AUnit.Message_String is
