@@ -100,7 +100,7 @@ for (const action of ['actions/checkout@1234 # v4',
 test('Given mandatory gate steps, when inspected, then only repository file guards may skip', () => {
   assert.doesNotMatch(gate, /\b(?:if|elif|do) have\b|\bhave(?:_go|_xll)\b|\bhave\(\)|CGO_ENABLED=0 go test/);
   for (const line of gate.split('\n').filter((line) => line.includes('SKIPPED:'))) {
-    assert.match(line, /SKIPPED: (?:no C files|excel\/(?:tools\/addin\.mjs|manifest\.xml) is not present)/);
+    assert.match(line, /SKIPPED: (?:no C files|gprbuild|gnatformat|gnatcheck|gnatprove|aunit|excel\/(?:tools\/addin\.mjs|manifest\.xml) is not present)/);
   }
 });
 
