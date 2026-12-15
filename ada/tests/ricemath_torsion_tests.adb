@@ -53,7 +53,9 @@ package body Ricemath_Torsion_Tests is
          declare
             Item : constant String := Field (Tab, R, 1);
             Want : constant String := Field (Tab, R, 5);
-            Z    : constant Torsion_Result := Call (Item, Params (Field (Tab, R, 3)));
+            P    : constant Real_Array := Params (Field (Tab, R, 3));
+            Z    : constant Torsion_Result := Call (Item, P);
+            Z2   : Torsion_Result;
             Id   : constant String := Field (Tab, R, 2) & Suffix;
          begin
             if Want = "-" then
@@ -62,6 +64,12 @@ package body Ricemath_Torsion_Tests is
                  (Matches (Tab, R, "j", Long_Float (Z.Value),
                     Long_Float (Real'Model_Epsilon)),
                   "tolerance " & Id);
+               Z2 := Call (Item, [for I in P'Range => P (I) *
+                 (if Item = "torsion_thin_wall_closed" and I = 1 then 4.0 else 2.0)]);
+               Assert (Z2.Ok, "scaled row " & Id);
+               Assert (Within (Long_Float (Z2.Value), 16.0 * Long_Float (Z.Value),
+                 4.0, Long_Float (Real'Model_Epsilon),
+                 16.0 * abs Long_Float (Z.Value)), "scale relation " & Id);
             else
                Assert (not Z.Ok, "error row " & Id);
                if Want = "OutOfRange" then
@@ -169,6 +177,15 @@ package body Ricemath_Torsion_Tests is
       P := Tr.Principal ((5.0, 2.0, Real (Nan64)));
       Assert (Math.Is_Nan (P.I1) and Math.Is_Nan (P.Theta),
               "NaN tensor propagates NaN");
+      P := Tr.Principal ((5.0, 2.0, Real (Inf64)));
+      Assert (P.Theta = -Math.Pi * 0.25, "infinite product angle");
+      P := Tr.Principal ((Real (Inf64), 2.0, 1.0));
+      Assert (P.Theta = 0.0 and Real'Copy_Sign (1.0, P.Theta) = -1.0,
+              "infinite axial moment angle");
+      P := Tr.Principal ((-Real (Inf64), 2.0, 1.0));
+      Assert (P.Theta = Math.Pi * 0.5, "infinite negative axial moment");
+      P := Tr.Principal ((Real (Inf64), 2.0, Real (Inf64)));
+      Assert (P.Theta = -Math.Pi * 0.125, "two infinite angle arguments");
    end Transform_Edges;
    procedure Edges_Float is new Transform_Edges (Float);
    procedure Edges_Long is new Transform_Edges (Long_Float);
@@ -260,7 +277,7 @@ package body Ricemath_Torsion_Tests is
    procedure Transform_Replay (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
       package Tr is new Ricemath_Sections.Transform (Real);
-      use Tr.Values;
+      subtype Moments is Tr.Values.Moments;
       Suffix : constant String := (if Real'Digits = Float'Digits then "_f32" else "");
       Tab : constant Table := Read ("tests/fixtures/sections" & Suffix & ".tsv");
       Count : Natural := 0;
@@ -276,8 +293,9 @@ package body Ricemath_Torsion_Tests is
       for Row in 1 .. Row_Count (Tab) loop
          if Field (Tab, Row, 5) = "-" then
             declare
-               P : constant Tr.Values.Principal := Tr.Principal
-                 ((Number (Row, "ixx"), Number (Row, "iyy"), Number (Row, "ixy")));
+               M : constant Moments :=
+                 (Number (Row, "ixx"), Number (Row, "iyy"), Number (Row, "ixy"));
+               P : constant Tr.Values.Principal := Tr.Principal (M);
                Id : constant String := Field (Tab, Row, 1) & " " & Field (Tab, Row, 2) & Suffix;
             begin
                Count := Count + 1;
