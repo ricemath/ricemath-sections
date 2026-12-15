@@ -5,23 +5,20 @@ with Ricemath_Sections.Libm;
 package body Ricemath_Fixture is
    Tab : constant Character := Character'Val (9);
    function Count_Fields (Line : String) return Positive
-   is (1 + Ada.Strings.Fixed.Count (Line, (1 => Tab)));
+   is (1 + Ada.Strings.Fixed.Count (Line, [1 => Tab]));
    function Nth_Field (Line : String; N : Positive) return String is
       First : Positive := Line'First;
-      Seen  : Positive := 1;
+      Last : Natural;
    begin
-      for I in Line'Range loop
-         if Line (I) = Tab then
-            if Seen = N then
-               return Line (First .. I - 1);
-            end if;
-            Seen := Seen + 1;
-            First := I + 1;
+      for I in 1 .. N loop
+         Last := Ada.Strings.Fixed.Index (Line, [1 => Tab], First);
+         if I = N then
+            return Line (First .. (if Last = 0 then Line'Last else Last - 1));
+         elsif Last = 0 then
+            raise Fixture_Error with "no field" & N'Image;
          end if;
+         First := Last + 1;
       end loop;
-      if Seen = N then
-         return Line (First .. Line'Last);
-      end if;
       raise Fixture_Error with "no field" & N'Image;
    end Nth_Field;
    function Image (N : Natural) return String
@@ -125,29 +122,17 @@ package body Ricemath_Fixture is
       end if;
       return Within (Got, Want, K, Eps, Scale);
    end Matches;
-   procedure Parse
-     (Item : String; Value : out Long_Float; Present : out Boolean)
-   is
-      Zero  : constant Long_Float := Long_Float'Value ("0.0");
+   procedure Parse (Item : String; Value : out Long_Float; Present : out Boolean) is
+      Zero : constant Long_Float := Long_Float'Value ("0.0");
       Lower : constant String := Ada.Characters.Handling.To_Lower (Item);
-      Inf   : constant Long_Float := (Long_Float'Last + Zero) * 2.0;
+      Inf : constant Long_Float := (Long_Float'Last + Zero) * 2.0;
    begin
-      Present := True;
-      Value := 0.0;
-      if Item = "-" or else Item = "*" then
-         Present := False;
-      elsif Lower = "nan" or else Lower = "+nan" or else Lower = "-nan" then
-         Value := Zero / Zero;
-      elsif Lower = "inf" or else Lower = "+inf" or else Lower = "infinity"
-      then
-         Value := Inf;
-      elsif Lower = "-inf" or else Lower = "-infinity" then
-         Value := -Inf;
-      elsif Item = "" then
-         raise Fixture_Error with "empty field";
-      else
-         Value := Long_Float'Value (Item);
-      end if;
+      Present := Item /= "-" and Item /= "*";
+      Value := (if not Present then 0.0
+         elsif Lower in "nan" | "+nan" | "-nan" then Zero / Zero
+         elsif Lower in "inf" | "+inf" | "infinity" | "+infinity" then Inf
+         elsif Lower in "-inf" | "-infinity" then -Inf
+         else Long_Float'Value (Item));
    exception
       when Constraint_Error =>
          raise Fixture_Error with "bad number " & Item;
