@@ -110,7 +110,11 @@ package body Ricemath_Sections.Torsion is
       Tail := Zero;
       for K in 0 .. 2000 loop
          N64 := Long_Float (2 * K + 1);
-         X := From_U32 (Interfaces.Unsigned_32 (2 * K + 1)) * Pi * Big / (Two * Small);
+         X :=
+           From_U32 (Interfaces.Unsigned_32 (2 * K + 1))
+           * Pi
+           * Big
+           / (Two * Small);
          N5 := From_F64 ((N64 * N64) * (N64 * N64) * N64);
          Term := Two / (Exp (Two * X) + One) / N5;
          Tail := Tail + Term;
