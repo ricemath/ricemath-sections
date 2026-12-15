@@ -23,14 +23,11 @@ is
             null;
       end case;
    end record;
-   --  Green's theorem: area = sum(cross)/2.
-   --  Centroid = sum(cross*(a+b))/(6*area).
-   --  Moments use edge sums /12 and /24, then the parallel-axis rule.
-   --  Units: coordinates length, area length**2, moments length**4,
-   --  Radii length, elastic moduli length**3, theta radians.
-   --  No plastic moduli.
-   --  Errors in order: Too_Few_Vertices, Invalid_Input vertices (must be
-   --  finite), Zero_Area, Out_Of_Range for nonfinite or subnormal results.
-   --  Either winding is accepted. Self-intersections are not checked.
+   --  Green edge sums give area /2, centroid /6A, moments /12 and /24.
+   --  Coordinates and radii: length; area: length**2; moments: length**4;
+   --  moduli: length**3; theta: radians. Plastic moduli are absent.
+   --  Errors: Too_Few_Vertices, Invalid_Input vertices (must be finite),
+   --  Zero_Area, Out_Of_Range for nonfinite or subnormal positive results.
+   --  Either winding is accepted; self-intersections are not checked.
    function Polygon (Vertices : Points) return Section_Result;
 end Ricemath_Sections.Polygon;
