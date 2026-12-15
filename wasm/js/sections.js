@@ -98,7 +98,8 @@ async function packagedBytes() {
  * @returns {Promise<import('./sections.js').Sections>} See sections.d.ts for result types.
  */
 export async function load(source) {
-  const made = await WebAssembly.instantiate(source ?? await packagedBytes(), {});
+  /** @type {WebAssembly.Instance | WebAssembly.WebAssemblyInstantiatedSource} */
+  const made = await WebAssembly.instantiate(/** @type {any} */ (source ?? await packagedBytes()), {});
   const instance = made instanceof WebAssembly.Instance ? made : made.instance;
   const exports = /** @type {RawExports} */ (/** @type {unknown} */ (instance.exports));
   const decoder = new TextDecoder();
