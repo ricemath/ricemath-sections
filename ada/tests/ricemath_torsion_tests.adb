@@ -260,6 +260,7 @@ package body Ricemath_Torsion_Tests is
    procedure Transform_Replay (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
       package Tr is new Ricemath_Sections.Transform (Real);
+      use Tr.Values;
       Suffix : constant String := (if Real'Digits = Float'Digits then "_f32" else "");
       Tab : constant Table := Read ("tests/fixtures/sections" & Suffix & ".tsv");
       Count : Natural := 0;
