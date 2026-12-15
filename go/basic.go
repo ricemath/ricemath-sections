@@ -29,7 +29,7 @@ func (r Rectangle[T]) Section() (Section[T], error) {
 	return finish(local[T]{area: b * h, cx: b * 0.5, cy: h * 0.5, ixx: b * h * h * h / twelve, iyy: h * b * b * b / twelve, xMax: b, yMax: h, zpx: b * h * h / four, zpy: h * b * b / four, hasZpx: true, hasZpy: true})
 }
 
-// Circle is solid with diameter d, in [0,d] x [0,d], centred at (d/2,d/2).
+// Circle is solid with diameter d, in [0,d] x [0,d], centered at (d/2,d/2).
 // Area = pi*d^2/4, Ixx = Iyy = pi*d^4/64, Zpx = Zpy = d^3/6.
 type Circle[T Float] struct{ diameter T }
 
@@ -53,7 +53,7 @@ func (c Circle[T]) Section() (Section[T], error) {
 }
 
 // HollowCircle is a pipe of outer diameter d and wall t, in [0,d] x [0,d],
-// centred at (d/2,d/2). With di = d-2*t, Area = pi*t*(d-t),
+// centered at (d/2,d/2). With di = d-2*t, Area = pi*t*(d-t),
 // Ixx = Iyy = pi/16*t*(d-t)*(d^2+di^2), Zpx = Zpy = t*(d^2+d*di+di^2)/3.
 type HollowCircle[T Float] struct{ diameter, thickness T }
 

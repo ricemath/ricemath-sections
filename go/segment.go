@@ -13,7 +13,7 @@ var gl16 = [8][2]float64{
 	{0.9894009349916499, 0.027152459411754096},
 }
 
-// CircularSegment is the area between a horizontal chord and its arc, for radius R and half angle a (radians). Frame: the centre of the
+// CircularSegment is the area between a horizontal chord and its arc, for radius R and half angle a (radians). Frame: the center of the
 // circle is the origin, the chord is at y = R cos a and the arc runs from pi/2 - a to pi/2 + a, then the section is moved so the lower-left
 // corner of the bounding box is the origin. The bounding box is [0, 2 xw] x [0, 2 R sin^2(a/2)], with xw = R when a >= pi/2 and xw = R sin a
 // otherwise. The centroid lies on the axis of symmetry, and Cy is the distance from the chord up to the centroid. Formulas: for a <= pi/2,
