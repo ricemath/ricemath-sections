@@ -1,0 +1,2 @@
+- Fixed TS2339 at wasm/js/sections.js load(): typed `made` with a JSDoc union and cast the source argument. Runtime code is unchanged.
+- tsc -p tools/lint/tsconfig.lint.json prints no error. sections.js is not in MANIFEST or baseline.txt, so no other file changes.
