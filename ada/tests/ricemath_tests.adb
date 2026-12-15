@@ -248,6 +248,16 @@ package body Ricemath_Tests is
       Near (Epsilon, Real'Model_Epsilon);
       AUnit.Assertions.Assert
         (Is_Finite (Max) and not Is_Nan (Min_Positive), "finite constants");
+      declare
+         V : Long_Float;
+         P : Boolean;
+      begin
+         Ricemath_Fixture.Parse ("nan", V, P);
+         AUnit.Assertions.Assert (Is_Nan (From_F64 (V)), "NaN flag");
+         Ricemath_Fixture.Parse ("inf", V, P);
+         AUnit.Assertions.Assert
+           (not Is_Finite (From_F64 (V)), "infinite flag");
+      end;
       for I in 1 .. 4 loop
          declare
             X : constant Real := Real (I) * 0.5;
