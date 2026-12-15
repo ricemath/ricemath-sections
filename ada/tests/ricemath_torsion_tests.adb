@@ -93,8 +93,10 @@ package body Ricemath_Torsion_Tests is
       use type Tr.Values.Moments;
       subtype Moments is Tr.Values.Moments;
       subtype Principal_Value is Tr.Values.Principal;
-      Tol : constant Real := Real'Model_Epsilon * 64.0;
-      function Near (A, B : Real) return Boolean is (abs (A - B) <= Tol * 8.0);
+      --  Rust uses 1e-14 for f64; f32 uses the Go port bound.
+      Tol : constant Real :=
+        (if Real'Digits = Float'Digits then 5.0E-6 else 1.0E-14);
+      function Near (A, B : Real) return Boolean is (abs (A - B) <= Tol);
       M   : constant Moments := (5.0, 2.0, 1.5);
    begin
       --  Given moments, when shifted, rotated or reduced, then the rules hold.
@@ -112,7 +114,7 @@ package body Ricemath_Torsion_Tests is
          P : Principal_Value := Principal (M);
          R : constant Moments := Rotate (M, P.Theta);
       begin
-         Assert (Near (R.Ixx, P.I1) and abs R.Ixy <= Tol * 8.0, "principal axis");
+         Assert (Near (R.Ixx, P.I1) and abs R.Ixy <= Tol, "principal axis");
          P := Principal ((1.0, 4.0, 0.0));
          Assert (P.I1 = 4.0 and P.I2 = 1.0 and P.Theta = Tr.Math.Pi * 0.5, "diagonal");
       end;
@@ -120,9 +122,61 @@ package body Ricemath_Torsion_Tests is
    end Check_Transform;
    procedure Test_Transform_Float is new Check_Transform (Float);
    procedure Test_Transform_Long is new Check_Transform (Long_Float);
+   generic
+      type Real is digits <>;
+   procedure Transform_Edges (T : in out AUnit.Test_Cases.Test_Case'Class);
+   --  Given diagonal and extreme tensors, when transformed, then Rust's
+   --  endpoint rule and bit identity hold, including signed zero.
+   procedure Transform_Edges (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      package Tr is new Ricemath_Sections.Transform (Real);
+      use Tr;
+      use Values;
+      Z : constant Real := Real'Copy_Sign (0.0, -1.0);
+      Small : constant Real :=
+        Real'Value (if Real'Digits = Float'Digits then "1.0E-30"
+                    else "1.0E-300");
+      Large : constant Real := 1.0 / Small;
+      type Samples is array (Positive range <>) of Values.Moments;
+      Cases : constant Samples :=
+        [(5.0, 2.0, 1.5), (1.0 / 3.0, 2.0 / 7.0, -0.1),
+         (Small, Large, Z)];
+      P : Values.Principal;
+      R : Values.Moments;
+      Inf64, Nan64 : Long_Float;
+      Present : Boolean;
+   begin
+      for M of Cases loop
+         R := Rotate (M, 0.0);
+         Assert (R = M and then
+                 Real'Copy_Sign (1.0, R.Ixy) = Real'Copy_Sign (1.0, M.Ixy),
+                 "zero rotation preserves bits");
+         R := Rotate (M, Z);
+         Assert (R = M and then
+                 Real'Copy_Sign (1.0, R.Ixy) = Real'Copy_Sign (1.0, M.Ixy),
+                 "negative zero rotation preserves bits");
+      end loop;
+      P := Tr.Principal ((1.0, 1.0, Z));
+      Assert (P.I1 = 1.0 and P.I2 = 1.0 and P.Theta = 0.0,
+              "isotropic diagonal");
+      P := Tr.Principal ((1.0, 4.0, Real (Long_Float'(1.0E-30))));
+      Assert (P.Theta = Math.Pi * 0.5, "excluded angle endpoint");
+      Parse ("inf", Inf64, Present);
+      Parse ("nan", Nan64, Present);
+      R := Rotate ((5.0, 2.0, 1.5), Real (Inf64));
+      Assert (Math.Is_Nan (R.Ixx) and Math.Is_Nan (R.Ixy),
+              "infinite angle propagates NaN");
+      P := Tr.Principal ((5.0, 2.0, Real (Nan64)));
+      Assert (Math.Is_Nan (P.I1) and Math.Is_Nan (P.Theta),
+              "NaN tensor propagates NaN");
+   end Transform_Edges;
+   procedure Edges_Float is new Transform_Edges (Float);
+   procedure Edges_Long is new Transform_Edges (Long_Float);
    overriding procedure Register_Tests (T : in out Test_Case) is
       use AUnit.Test_Cases.Registration;
    begin
+      Register_Routine (T, Edges_Float'Access, "Float transform edges");
+      Register_Routine (T, Edges_Long'Access, "Long_Float transform edges");
       Register_Routine (T, Test_Torsion_Float'Access, "Float torsion replay");
       Register_Routine (T, Test_Torsion_Long'Access, "Long_Float torsion replay");
       Register_Routine (T, Test_Transform_Float'Access, "Float transform");
