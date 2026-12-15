@@ -4,15 +4,18 @@ with Ricemath_Sections.Errors;
 generic
    type Real is digits <>;
 package Ricemath_Sections.Plastic with
-   SPARK_Mode => Off  --  Edge integrals and bisection use float arithmetic.
+    SPARK_Mode => Off  --  Edge integrals and bisection use float arithmetic.
 is
    package Geometry is new Ricemath_Sections.Polygon (Real);
    subtype Points is Geometry.Points;
    type Plastic_Result (Ok : Boolean := False) is record
       Fault : Errors.Error;
       case Ok is
-         when True => Value : Geometry.Values.Plastic;
-         when False => null;
+         when True =>
+            Value : Geometry.Values.Plastic;
+
+         when False =>
+            null;
       end case;
    end record;
    --  Bisect each axis until half the area is below it. For clipped edges,
