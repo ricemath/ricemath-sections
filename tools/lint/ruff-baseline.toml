@@ -1,4 +1,1 @@
 extend = "ruff.toml"
-
-[lint.extend-per-file-ignores]
-"tools/check_fixtures.py" = ["C901", "D103", "D400", "D415", "PERF401"]

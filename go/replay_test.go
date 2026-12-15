@@ -54,9 +54,9 @@ func rowsOf(t testing.TB, file string, columns []string, item string) (rows []ro
 		t.Fatal(err)
 	}
 	number := func(field string) value {
-		v, ok, err := fixture.Float(field)
-		if err != nil {
-			t.Fatalf("%s: bad number %q: %v", file, field, err)
+		v, ok, numErr := fixture.Float(field)
+		if numErr != nil {
+			t.Fatalf("%s: bad number %q: %v", file, field, numErr)
 		}
 		return value{v, ok}
 	}
@@ -80,7 +80,7 @@ func rowsOf(t testing.TB, file string, columns []string, item string) (rows []ro
 }
 
 // params gives the inputs of a row as T, each length times s (an area times s^2).
-func params[T Float](r row, s float64) []T {
+func params[T Float](r *row, s float64) []T {
 	out := make([]T, len(r.params))
 	for i, v := range r.params {
 		if i < len(r.mask) && r.mask[i] == 'L' {
@@ -159,7 +159,7 @@ func (f *failures) scaled(name string, y, y2, factor, tol float64) {
 }
 
 // checkFields is route O and the scale check for every field; y2 has the inputs times 2.
-func checkFields(r row, y, y2 [24]value, e float64, f *failures) {
+func checkFields(r *row, y, y2 [24]value, e float64, f *failures) {
 	o, sc := r.values, scales(r.values)
 	for i, name := range fieldNames {
 		a, a2, b := y[i], y2[i], o[i]
@@ -190,7 +190,7 @@ func checkFields(r row, y, y2 [24]value, e float64, f *failures) {
 }
 
 // checkRelations is route P: the properties of one result.
-func checkRelations(r row, y [24]value, e float64, f *failures) {
+func checkRelations(r *row, y [24]value, e float64, f *failures) {
 	area, ixx, iyy, polar := y[0].v, y[3].v, y[4].v, y[6].v
 	i1, i2, theta := y[7].v, y[8].v, y[9].v
 	rel := func(what string, a, b, scale float64) {
@@ -224,7 +224,7 @@ func replay[T Float, V any](t testing.TB, base string, columns []string, item st
 	for _, r := range rowsOf(t, file, columns, item) {
 		f.rows++
 		f.at = fmt.Sprintf("%s %v", r.name, r.params)
-		y, err := call(params[T](r, 1))
+		y, err := call(params[T](&r, 1))
 		switch {
 		case r.err != "":
 			f.errorRows++
@@ -236,7 +236,7 @@ func replay[T Float, V any](t testing.TB, base string, columns []string, item st
 		case err != nil:
 			f.add("error %v", err)
 		default:
-			y2, err := call(params[T](r, 2))
+			y2, err := call(params[T](&r, 2))
 			if err != nil {
 				f.add("P: scaled inputs give %v", err)
 			}
@@ -256,8 +256,8 @@ func replay[T Float, V any](t testing.TB, base string, columns []string, item st
 func replaySections[T Float](t testing.TB, item string, f func(p []T) (Section[T], error)) report {
 	t.Helper()
 	return replay(t, "sections", fieldNames, item, f, func(r row, s, s2 Section[T], e float64, out *failures) {
-		checkFields(r, fields(s), fields(s2), e, out)
-		checkRelations(r, fields(s), e, out)
+		checkFields(&r, fields(s), fields(s2), e, out)
+		checkRelations(&r, fields(s), e, out)
 	})
 }
 

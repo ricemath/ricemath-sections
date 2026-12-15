@@ -56,7 +56,7 @@ func (s CircularSegment[T]) Section() (Section[T], error) {
 }
 
 // stripSegment gives (area, centroid above the chord, Ixx, Iyy) for a half angle of at most pi/2.
-func stripSegment[T Float](r, alpha T) (T, T, T, T) {
+func stripSegment[T Float](r, alpha T) (area, cy, ixx, iyy T) {
 	two, three := fromF64[T](2), fromF64[T](3)
 	var sa, sm, si, sj T
 	for _, p := range gl16 {
@@ -76,14 +76,14 @@ func stripSegment[T Float](r, alpha T) (T, T, T, T) {
 }
 
 // closedSegment gives the closed forms for a half angle above pi/2, in the same order as stripSegment.
-func closedSegment[T Float](r, alpha T) (T, T, T, T) {
+func closedSegment[T Float](r, alpha T) (area, cy, ixx, iyy T) {
 	two, three, six, eight := fromF64[T](2), fromF64[T](3), fromF64[T](6), fromF64[T](8)
 	sa, ca, s2 := sin(alpha), cos(alpha), sin(two*alpha)
 	r2 := r * r
 	r4 := r2 * r2
-	area := r2 / two * (T(two*alpha) - s2)
+	area = r2 / two * (T(two*alpha) - s2)
 	yb := two * r2 * r * sa * sa * sa / three / area
 	ixxO := T(r4/eight*(T(two*alpha)+s2)) - T(r4*sa*ca*ca*ca/two)
-	iyy := T(r4/eight*(T(two*alpha)-s2)) - T(r4*ca*sa*sa*sa/six)
+	iyy = T(r4/eight*(T(two*alpha)-s2)) - T(r4*ca*sa*sa*sa/six)
 	return area, yb - T(r*ca), ixxO - T(area*yb*yb), iyy
 }
