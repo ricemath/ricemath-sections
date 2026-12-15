@@ -1,5 +1,4 @@
 with AUnit.Assertions; use AUnit.Assertions;
-with AUnit.Test_Cases.Registration;
 with Ada.Strings.Fixed;
 with Ricemath_Fixture; use Ricemath_Fixture;
 with Ricemath_Sections.Errors; use Ricemath_Sections.Errors;
@@ -14,6 +13,7 @@ package body Polygon_Tests is
       package P is new Ricemath_Sections.Plastic (Real);
       package G renames P.Geometry;
       use G;
+      type Real_Array is array (Positive range <>) of Real;
       use type G.Values.Section;
       function Vertices (S : String) return Points is
          N : Natural := 0;
