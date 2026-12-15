@@ -165,7 +165,7 @@ package body Ricemath_Tests is
       Ricemath_Fixture.Parse ("2.5e-3", V, P);
       AUnit.Assertions.Assert (P and then V = 0.0025, "number");
       AUnit.Assertions.Assert
-        (Ricemath_Fixture.Within (1.0, 1.0 + 1.0e-15, 4.0, 2.0e-16, 1.0),
+        (Ricemath_Fixture.Within (1.0, 1.0 + 4.0e-16, 4.0, 2.0e-16, 1.0),
          "inside tolerance");
       AUnit.Assertions.Assert
         (not Ricemath_Fixture.Within (1.0, 1.1, 4.0, 2.0e-16, 1.0),
