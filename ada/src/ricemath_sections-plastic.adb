@@ -12,13 +12,7 @@ package body Ricemath_Sections.Plastic is
       P : Point;
       O : constant Point := V (V'First);
    begin
-      if Mirror then
-         J := V'Length - 1 - J;
-      end if;
-      if Swap then
-         J := V'Length - 1 - J;
-      end if;
-      if Clockwise then
+      if Mirror xor Swap xor Clockwise then
          J := V'Length - 1 - J;
       end if;
       P := V (V'First + J);
@@ -56,11 +50,8 @@ package body Ricemath_Sections.Plastic is
             Ua := C - A.Y;
             Ub := C - B.Y;
             R.Area := R.Area + (A.X + B.X) * Dy / 2.0;
-            R.Moment :=
-              R.Moment
-              + Dy
-                * (2.0 * A.X * Ua + A.X * Ub + B.X * Ua + 2.0 * B.X * Ub)
-                / 6.0;
+            R.Moment := R.Moment + Dy *
+              (2.0 * A.X * Ua + A.X * Ub + B.X * Ua + 2.0 * B.X * Ub) / 6.0;
          end if;
       end loop;
       return R;
@@ -104,12 +95,8 @@ package body Ricemath_Sections.Plastic is
       end if;
       for P of Vertices loop
          if not Is_Finite (P.X) or else not Is_Finite (P.Y) then
-            return
-              (Ok    => False,
-               Fault =>
-                 (Invalid_Input,
-                  To_Text ("vertices"),
-                  To_Text ("must be finite")));
+            return (False, (Invalid_Input, To_Text ("vertices"),
+                            To_Text ("must be finite")));
          end if;
       end loop;
       Origin := Vertices (Vertices'First);

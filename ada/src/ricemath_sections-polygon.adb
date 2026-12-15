@@ -9,15 +9,9 @@ package body Ricemath_Sections.Polygon is
       Mean, R : Real;
    begin
       if S.Ixy = 0.0 then
-         if S.Ixx >= S.Iyy then
-            S.I1 := S.Ixx;
-            S.I2 := S.Iyy;
-            S.Theta := 0.0;
-         else
-            S.I1 := S.Iyy;
-            S.I2 := S.Ixx;
-            S.Theta := Pi * Half;
-         end if;
+         S.I1 := Real'Max (S.Ixx, S.Iyy);
+         S.I2 := Real'Min (S.Ixx, S.Iyy);
+         S.Theta := (if S.Ixx >= S.Iyy then 0.0 else Pi * Half);
       else
          Mean := (S.Ixx + S.Iyy) * Half;
          R := Hypot ((S.Ixx - S.Iyy) * Half, S.Ixy);
@@ -33,69 +27,48 @@ package body Ricemath_Sections.Polygon is
       S      : Values.Section;
       E      : Error;
       Failed : Boolean := False;
-      procedure Check (Name : String; X : Real; Positive : Boolean := True) is
+      function Check
+        (Name : String; X : Real; Positive : Boolean := True) return Real
+      is
       begin
-         if not Failed
-           and then (not Is_Finite (X)
-                     or else (Positive and then X < Min_Positive))
+         if not Failed and then
+           (not Is_Finite (X) or else (Positive and then X < Min_Positive))
          then
             Failed := True;
-            E := (Kind => Out_Of_Range, Field => To_Text (Name));
+            E := (Out_Of_Range, To_Text (Name));
          end if;
+         return X;
       end Check;
    begin
-      S.Area := L.Area;
-      Check ("area", S.Area);
-      S.Ixx := L.Ixx;
-      Check ("ixx", S.Ixx);
-      S.Iyy := L.Iyy;
-      Check ("iyy", S.Iyy);
-      S.Ixy := L.Ixy;
-      Check ("ixy", S.Ixy, False);
-      S.Polar := S.Ixx + S.Iyy;
-      Check ("polar", S.Polar);
+      S.Area := Check ("area", L.Area);
+      S.Ixx := Check ("ixx", L.Ixx);
+      S.Iyy := Check ("iyy", L.Iyy);
+      S.Ixy := Check ("ixy", L.Ixy, False);
+      S.Polar := Check ("polar", S.Ixx + S.Iyy);
       if Failed then
-         return (Ok => False, Fault => E);
+         return (False, E);
       end if;
       Principal (S);
-      Check ("i1", S.I1);
-      if not (S.I2 > 0.0) then
-         S.I2 := 0.0;
-      end if;
-      S.C_Left := L.Cx - L.X_Min;
-      Check ("c_left", S.C_Left);
-      S.C_Right := L.X_Max - L.Cx;
-      Check ("c_right", S.C_Right);
-      S.C_Bottom := L.Cy - L.Y_Min;
-      Check ("c_bottom", S.C_Bottom);
-      S.C_Top := L.Y_Max - L.Cy;
-      Check ("c_top", S.C_Top);
-      S.Cx := L.Ox + L.Cx;
-      Check ("cx", S.Cx, False);
-      S.Cy := L.Oy + L.Cy;
-      Check ("cy", S.Cy, False);
+      S.I1 := Check ("i1", S.I1);
+      S.I2 := (if S.I2 > 0.0 then S.I2 else 0.0);
+      S.C_Left := Check ("c_left", L.Cx - L.X_Min);
+      S.C_Right := Check ("c_right", L.X_Max - L.Cx);
+      S.C_Bottom := Check ("c_bottom", L.Cy - L.Y_Min);
+      S.C_Top := Check ("c_top", L.Y_Max - L.Cy);
+      S.Cx := Check ("cx", L.Ox + L.Cx, False);
+      S.Cy := Check ("cy", L.Oy + L.Cy, False);
       if Failed then
-         return (Ok => False, Fault => E);
+         return (False, E);
       end if;
-      S.Rx := Sqrt (S.Ixx / S.Area);
-      Check ("rx", S.Rx);
-      S.Ry := Sqrt (S.Iyy / S.Area);
-      Check ("ry", S.Ry);
-      S.R1 := Sqrt (S.I1 / S.Area);
-      Check ("r1", S.R1);
+      S.Rx := Check ("rx", Sqrt (S.Ixx / S.Area));
+      S.Ry := Check ("ry", Sqrt (S.Iyy / S.Area));
+      S.R1 := Check ("r1", Sqrt (S.I1 / S.Area));
       S.R2 := Sqrt (S.I2 / S.Area);
-      S.Zx_Bottom := S.Ixx / S.C_Bottom;
-      Check ("zx_bottom", S.Zx_Bottom);
-      S.Zx_Top := S.Ixx / S.C_Top;
-      Check ("zx_top", S.Zx_Top);
-      S.Zy_Left := S.Iyy / S.C_Left;
-      Check ("zy_left", S.Zy_Left);
-      S.Zy_Right := S.Iyy / S.C_Right;
-      Check ("zy_right", S.Zy_Right);
-      if Failed then
-         return (Ok => False, Fault => E);
-      end if;
-      return (Ok => True, Fault => E, Value => S);
+      S.Zx_Bottom := Check ("zx_bottom", S.Ixx / S.C_Bottom);
+      S.Zx_Top := Check ("zx_top", S.Ixx / S.C_Top);
+      S.Zy_Left := Check ("zy_left", S.Iyy / S.C_Left);
+      S.Zy_Right := Check ("zy_right", S.Iyy / S.C_Right);
+      return (if Failed then (False, E) else (True, E, S));
    end Finish;
    function Polygon (Vertices : Points) return Section_Result is
       L                        : Local;
@@ -108,12 +81,8 @@ package body Ricemath_Sections.Polygon is
       end if;
       for V of Vertices loop
          if not Is_Finite (V.X) or else not Is_Finite (V.Y) then
-            return
-              (Ok    => False,
-               Fault =>
-                 (Invalid_Input,
-                  To_Text ("vertices"),
-                  To_Text ("must be finite")));
+            return (False, (Invalid_Input, To_Text ("vertices"),
+                            To_Text ("must be finite")));
          end if;
       end loop;
       L.Ox := Vertices (Vertices'First).X;
