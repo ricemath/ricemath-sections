@@ -2,7 +2,7 @@ with "ricemath_sections.gpr";
 with "aunit.gpr";
 project Tests is
    Obj := external ("RICEMATH_ADA_OBJ", "obj");
-   for Source_Dirs use ("tests");
+   for Source_Dirs use ("tests", "examples");
    for Object_Dir use Obj & "/tests";
    for Exec_Dir use Obj & "/bin";
    for Main use ("test_main.adb");
