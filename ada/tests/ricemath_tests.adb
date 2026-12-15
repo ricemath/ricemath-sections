@@ -1,7 +1,6 @@
 with Ada.Strings.Fixed;
 with Ada.Text_IO;
 with AUnit.Assertions;
-with AUnit.Test_Cases;
 with Ricemath_Sections;
 with Ricemath_Sections.Errors;
 with Ricemath_Sections.Types_Float;
@@ -77,7 +76,7 @@ package body Ricemath_Tests is
       SF : Types_Float.Section;
       SL : Types_Long_Float.Section;
    begin
-      AUnit.Assertions.Assert (Batch_Chunk = 64, "Batch_Chunk");
+      AUnit.Assertions.Assert (Batch_Chunk = Natural'Value ("64"), "Batch_Chunk");
       AUnit.Assertions.Assert (not SF.Zpx.Present, "Float Zpx absent");
       AUnit.Assertions.Assert (not SL.Zpy.Present, "Long_Float Zpy absent");
       AUnit.Assertions.Assert (SF.Area = 0.0 and SL.Area = 0.0, "defaults");
