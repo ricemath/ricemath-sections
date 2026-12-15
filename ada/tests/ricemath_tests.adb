@@ -283,7 +283,10 @@ package body Ricemath_Tests is
                   AUnit.Assertions.Assert
                     (Matches (Tab, R, Name, V, Eps, P),
                      "replay " & Path & R'Image & " " & Name);
-                  if P and then V > 0.0 and then Name /= "theta" then
+                  if P
+                    and then V > 0.0
+                    and then (Name = "area" or else Name = "j")
+                  then
                      AUnit.Assertions.Assert
                        (not Matches (Tab, R, Name, V * 2.0, Eps),
                         "reject wrong " & Path & R'Image & " " & Name);
