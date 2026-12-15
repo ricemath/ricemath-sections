@@ -34,7 +34,7 @@ RN
 RV NO_FLOATING_POINT
 RV NO_IMPLEMENTATION_PRAGMAS
 
-U ricemath_sections.transform%b  ricemath_sections-transform.adb  8ccc527b NE OO PK GE
+U ricemath_sections.transform%b  ricemath_sections-transform.adb  0e0c01eb NE OO PK GE
 W ricemath_sections%s	ricemath_sections.ads	ricemath_sections.ali
 
 U ricemath_sections.transform%s  ricemath_sections-transform.ads  606373cf BN EE NE OO PK GE
@@ -63,68 +63,69 @@ D a-ngelfu.ads		20250523110204 5506716e ada.numerics.generic_elementary_function
 D a-ngelfu.adb		20250523110204 2940142d ada.numerics.generic_elementary_functions%b
 D a-unccon.ads		20250523110204 0e9b276f ada.unchecked_conversion%s
 D interfac.ads		20250523110204 9111f9c1 interfaces%s
-D ricemath_sections.ads	20261215064723 931ce054 ricemath_sections%s
-D ricemath_sections-libm.ads  20261215064724 9a941f95 ricemath_sections.libm%s
-D ricemath_sections-libm.adb  20261215064724 de315cec ricemath_sections.libm%b
-D ricemath_sections-transform.ads  20261215065638 29b9afdc ricemath_sections.transform%s
-D ricemath_sections-transform.adb  20261215065718 a575fda7 ricemath_sections.transform%b
-D ricemath_sections-types.ads  20261215064725 405223d2 ricemath_sections.types%s
+D ricemath_sections.ads	20261215083709 931ce054 ricemath_sections%s
+D ricemath_sections-libm.ads  20261215083709 9a941f95 ricemath_sections.libm%s
+D ricemath_sections-libm.adb  20261215083709 bf801441 ricemath_sections.libm%b
+D ricemath_sections-transform.ads  20261215083709 29b9afdc ricemath_sections.transform%s
+D ricemath_sections-transform.adb  20261215083709 27b5ae37 ricemath_sections.transform%b
+D ricemath_sections-types.ads  20261215083709 405223d2 ricemath_sections.types%s
 D system.ads		20250523110204 14286b0f system%s
 D s-exctab.ads		20250523110204 91bef6ef system.exception_table%s
 D s-stalib.ads		20250523110204 1c9580f6 system.standard_library%s
 G a e
-G c Z s b [transform ricemath_sections 5 27 none]
+G c Z s b [transform ricemath_sections 6 27 none]
 X 13 ricemath_sections.ads
-3K9*Ricemath_Sections 11e22 16|1r6 2r6 5r9 8r26 9r24 26r5 17|1r14 38r5
+3K9*Ricemath_Sections 11e22 16|1r6 2r6 6r9 9r26 10r24 27r5 17|1r14 52r5
 X 14 ricemath_sections-libm.ads
-8k27*Libm 43e27 16|2w24 9r42
-11*4 Zero{16|4F9} 17|12r18[16|9] 23r18[16|9] 25r56[16|9]
-14*4 Half{16|4F9} 17|16r38[16|9] 16r75[16|9] 27r63[16|9] 29r38[16|9] 30r42[16|9]
-. 31r28[16|9] 32r63[16|9]
-16*4 Pi{16|4F9} 17|27r53[16|9] 31r18[16|9]
-36V13 Sin=36:59 17|15s33[16|9]
-37V13 Cos=37:59 17|15s48[16|9]
-40V13 Atan2{16|4F9} 17|32s16[16|9]
-41V13 Hypot{16|4F9} 17|30s12[16|9]
+8k27*Libm 43e27 16|2w24 10r42
+11*4 Zero{16|5F9} 17|14r18[16|10] 37r18[16|10] 39r56[16|10]
+14*4 Half{16|5F9} 17|27r38[16|10] 28r38[16|10] 41r63[16|10] 43r38[16|10]
+. 44r42[16|10] 45r28[16|10] 46r63[16|10]
+16*4 Pi{16|5F9} 17|41r53[16|10] 45r18[16|10]
+32V13 Is_Finite{boolean} 17|18s10[16|10]
+36V13 Sin=36:59 17|19s15[16|10]
+37V13 Cos=37:59 17|20s15[16|10]
+40V13 Atan2{16|5F9} 17|46s16[16|10]
+41V13 Hypot{16|5F9} 17|44s12[16|10]
 X 16 ricemath_sections-transform.ads
-4F9 Real 8r51 9r48 16r42 21r49 17|4r42 9r49 10r30 21r33
-5k27*Transform 13|3k9 16|4z9 26l23 26e32 17|1b32 38l23 38t32
-8K12*Values[18|5] 16r11 16r55 21r25 21r62 25r28 25r51 17|4r11 4r55 9r25 9r62
-. 20r28 20r51
-9K12*Math[14|8] 17|2r8 16r33 16r70 27r58 29r33 30r37 31r23 32r58
-15V13*Shift{18|34R9[8]} 16>7 16>27 16>33 16>37 17|3b13 8l8 8t13
-16r7 M{18|34R9[8]} 17|4b7 6r15 6r39 7r15
-16*27 Area{4F9} 17|4b27 6r23 6r47 7r23
-16*33 Dx{4F9} 17|4b33 6r54 6r59 7r30
-16*37 Dy{4F9} 17|4b37 6r30 6r35 7r35
-21V13*Rotate{18|34R9[8]} 21>21 21>41 17|9b13 19l8 19t14
-21r21 M{18|34R9[8]} 17|9b21 13r17 16r16 16r24 16r53 16r61 17r33 17r62 18r26
-21*41 Angle{4F9} 17|9b41 12r10 15r13 15r21
-25V13*Principal{18|39R9[8]} 25>24 17|20b13 37l8 37t17
-25r24 M{18|34R9[8]} 17|20b24 23r10 24r13 24r22 25r27 25r40 27r24 27r37 29r16
-. 29r24 30r20 30r28 30r48 32r25 32r33 32r41 32r49
+5F9 Real 9r51 10r48 17r42 22r49 17|4r42 11r49 12r30 35r33
+6k27*Transform 13|3k9 16|5z9 27l23 27e32 17|1b32 52l23 52t32
+9K12*Values[18|5] 17r11 17r55 22r25 22r62 26r28 26r51 17|4r11 4r55 11r25
+. 11r62 34r28 34r51
+10K12*Math[14|8] 17|2r8 27r33 28r33 41r58 43r33 44r37 45r23 46r58
+16V13*Shift{18|34R9[9]} 17>7 17>27 17>33 17>37 17|3b13 10l8 10t13
+17r7 M{18|34R9[9]} 17|4b7 7r10 8r10 9r10
+17*27 Area{5F9} 17|4b27 7r18 8r18 9r18
+17*33 Dx{5F9} 17|4b33 8r25 8r30 9r25
+17*37 Dy{5F9} 17|4b37 7r25 7r30 9r30
+22V13*Rotate{18|34R9[9]} 22>21 22>41 17|11b13 33l8 33t14
+22r21 M{18|34R9[9]} 17|11b21 15r17 27r16 27r24 28r16 28r24 30r28 31r28 32r21
+22*41 Angle{5F9} 17|11b41 14r10 17r13 17r21
+26V13*Principal{18|39R9[9]} 26>24 17|34b13 51l8 51t17
+26r24 M{18|34R9[9]} 17|34b24 37r10 38r13 38r22 39r27 39r40 41r24 41r37 43r16
+. 43r24 44r20 44r28 44r48 46r25 46r33 46r41 46r49
 X 17 ricemath_sections-transform.adb
-10*7 A2{16|4F9} 15m7 15r38 15r53
-10*11 S{16|4F9} 15m28 17r41 17r70 18r22
-10*14 C{16|4F9} 15m43 17r29 17r58 18r34
-10*17 Mean{16|4F9} 16m7 17r15 17r44
-10*23 Half{16|4F9} 16m44 17r22 17r51 18r15
-21*7 Mean{16|4F9} 29m7 36r21 36r37
-21*13 R{16|4F9} 30m7 36r28 36r44
-21*16 Half_Pi{16|4F9} 31m7 33r20 34r19
-21*25 Theta{16|4F9} 32m7 33r10 34m10 36r56
+12*7 A2{16|5F9} 17m7 18r21 19r20 20r20 24r15 24r20
+12*11 S{16|5F9} 19m10 24m10 25r15 30r36 31r36 32r17
+12*14 C{16|5F9} 20m10 25m10 30r24 31r24 32r29
+12*17 Mean{16|5F9} 27m7 30r10 31r10
+12*23 Half{16|5F9} 28m7 30r17 31r17 32r10
+35*7 Mean{16|5F9} 43m7 50r21 50r37
+35*13 R{16|5F9} 44m7 50r28 50r44
+35*16 Half_Pi{16|5F9} 45m7 47r20 48r19
+35*25 Theta{16|5F9} 46m7 47r10 48m10 50r56
 X 18 ricemath_sections-types.ads
-5k27*Types 16|1w24 8r44 18|42e28
-34R9 Moments 16|16r18[8] 16r62[8] 21r32[8] 21r69[8] 25r35[8] 17|4r18[16|8]
-. 4r62[16|8] 9r32[16|8] 9r69[16|8] 20r35[16|8]
-35*7 Ixx{16|4F9} 17|6r17[16|8] 16r18[16|8] 16r55[16|8] 24r15[16|8] 25r29[16|8]
-. 27r39[16|8] 29r18[16|8] 30r22[16|8] 32r43[16|8]
-35*12 Iyy{16|4F9} 17|6r41[16|8] 16r26[16|8] 16r63[16|8] 24r24[16|8] 25r42[16|8]
-. 27r26[16|8] 29r26[16|8] 30r30[16|8] 32r51[16|8]
-35*17 Ixy{16|4F9} 17|7r17[16|8] 17r35[16|8] 17r64[16|8] 18r28[16|8] 23r12[16|8]
-. 30r50[16|8] 32r27[16|8] 32r35[16|8]
-39R9 Principal 16|25r58[8] 17|20r58[16|8]
-40*7 I1{16|4F9} 17|25m21[16|8] 27m18[16|8] 36m15[16|8]
-40*11 I2{16|4F9} 17|25m34[16|8] 27m31[16|8] 36m31[16|8]
-40*15 Theta{16|4F9} 17|25m47[16|8] 27m44[16|8] 36m47[16|8]
+5k27*Types 16|1w24 9r44 18|42e28
+34R9 Moments 16|17r18[9] 17r62[9] 22r32[9] 22r69[9] 26r35[9] 17|4r18[16|9]
+. 4r62[16|9] 11r32[16|9] 11r69[16|9] 34r35[16|9]
+35*7 Ixx{16|5F9} 17|7r12[16|9] 27r18[16|9] 28r18[16|9] 38r15[16|9] 39r29[16|9]
+. 41r39[16|9] 43r18[16|9] 44r22[16|9] 46r43[16|9]
+35*12 Iyy{16|5F9} 17|8r12[16|9] 27r26[16|9] 28r26[16|9] 38r24[16|9] 39r42[16|9]
+. 41r26[16|9] 43r26[16|9] 44r30[16|9] 46r51[16|9]
+35*17 Ixy{16|5F9} 17|9r12[16|9] 30r30[16|9] 31r30[16|9] 32r23[16|9] 37r12[16|9]
+. 44r50[16|9] 46r27[16|9] 46r35[16|9]
+39R9 Principal 16|26r58[9] 17|34r58[16|9]
+40*7 I1{16|5F9} 17|39m21[16|9] 41m18[16|9] 50m15[16|9]
+40*11 I2{16|5F9} 17|39m34[16|9] 41m31[16|9] 50m31[16|9]
+40*15 Theta{16|5F9} 17|39m47[16|9] 41m44[16|9] 50m47[16|9]
 

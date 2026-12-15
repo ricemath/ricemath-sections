@@ -127,11 +127,11 @@ D a-uncdea.ads		20250523110204 c3a8ac65 ada.unchecked_deallocation%s
 D interfac.ads		20250523110204 9111f9c1 interfaces%s
 D i-c.ads		20250523110204 aac316ce interfaces.c%s
 D i-cstrea.ads		20250523110204 ffd01b9d interfaces.c_streams%s
-D ricemath_fixture.ads	20261215061735 8af035c7 ricemath_fixture%s
-D ricemath_fixture.adb	20261215061735 cef4b757 ricemath_fixture%b
-D ricemath_sections.ads	20261215064723 931ce054 ricemath_sections%s
-D ricemath_sections-libm.ads  20261215064724 9a941f95 ricemath_sections.libm%s
-D ricemath_sections-libm.adb  20261215064724 de315cec ricemath_sections.libm%b
+D ricemath_fixture.ads	20261215083709 8af035c7 ricemath_fixture%s
+D ricemath_fixture.adb	20261215083709 cef4b757 ricemath_fixture%b
+D ricemath_sections.ads	20261215083709 931ce054 ricemath_sections%s
+D ricemath_sections-libm.ads  20261215083709 9a941f95 ricemath_sections.libm%s
+D ricemath_sections-libm.adb  20261215083709 bf801441 ricemath_sections.libm%b
 D system.ads		20250523110204 14286b0f system%s
 D s-assert.ads		20250523110204 9c4520c7 system.assertions%s
 D s-atocou.ads		20250523110204 dc18efc3 system.atomic_counters%s

@@ -468,108 +468,166 @@ package ada_main is
    pragma Export (C, u00213, "aunit__test_suitesB");
    u00214 : constant Version_32 := 16#50924664#;
    pragma Export (C, u00214, "aunit__test_suitesS");
-   u00215 : constant Version_32 := 16#007f2774#;
+   u00215 : constant Version_32 := 16#18fe1cfd#;
    pragma Export (C, u00215, "ricemath_suiteB");
    u00216 : constant Version_32 := 16#63717981#;
    pragma Export (C, u00216, "ricemath_suiteS");
-   u00217 : constant Version_32 := 16#805e6166#;
-   pragma Export (C, u00217, "ricemath_testsB");
-   u00218 : constant Version_32 := 16#fe825dc5#;
-   pragma Export (C, u00218, "ricemath_testsS");
-   u00219 : constant Version_32 := 16#3c1a89cd#;
-   pragma Export (C, u00219, "ada__numerics__aux_floatS");
-   u00220 : constant Version_32 := 16#effcb9fc#;
-   pragma Export (C, u00220, "ada__numerics__aux_linker_optionsS");
-   u00221 : constant Version_32 := 16#3935e87c#;
-   pragma Export (C, u00221, "ada__numerics__aux_long_floatS");
-   u00222 : constant Version_32 := 16#8333dc5f#;
-   pragma Export (C, u00222, "ada__numerics__aux_long_long_floatS");
-   u00223 : constant Version_32 := 16#e2164369#;
-   pragma Export (C, u00223, "ada__numerics__aux_short_floatS");
-   u00224 : constant Version_32 := 16#4504ff28#;
-   pragma Export (C, u00224, "ricemath_fixtureB");
-   u00225 : constant Version_32 := 16#f87ae0e4#;
-   pragma Export (C, u00225, "ricemath_fixtureS");
-   u00226 : constant Version_32 := 16#931ce054#;
-   pragma Export (C, u00226, "ricemath_sectionsS");
-   u00227 : constant Version_32 := 16#44a54379#;
-   pragma Export (C, u00227, "ricemath_sections__libmB");
-   u00228 : constant Version_32 := 16#4921d0cd#;
-   pragma Export (C, u00228, "ricemath_sections__libmS");
-   u00229 : constant Version_32 := 16#e259c480#;
-   pragma Export (C, u00229, "system__assertionsB");
-   u00230 : constant Version_32 := 16#322b1494#;
-   pragma Export (C, u00230, "system__assertionsS");
-   u00231 : constant Version_32 := 16#8b2c6428#;
-   pragma Export (C, u00231, "ada__assertionsB");
-   u00232 : constant Version_32 := 16#cc3ec2fd#;
-   pragma Export (C, u00232, "ada__assertionsS");
-   u00233 : constant Version_32 := 16#0f79a52f#;
-   pragma Export (C, u00233, "system__exn_lfltS");
-   u00234 : constant Version_32 := 16#2611fc39#;
-   pragma Export (C, u00234, "system__val_lfltS");
-   u00235 : constant Version_32 := 16#1b28662b#;
-   pragma Export (C, u00235, "system__float_controlB");
-   u00236 : constant Version_32 := 16#f4d42833#;
-   pragma Export (C, u00236, "system__float_controlS");
-   u00237 : constant Version_32 := 16#b82039c7#;
-   pragma Export (C, u00237, "system__powten_lfltS");
-   u00238 : constant Version_32 := 16#c3b32edd#;
-   pragma Export (C, u00238, "ada__containers__helpersB");
-   u00239 : constant Version_32 := 16#444c93c2#;
-   pragma Export (C, u00239, "ada__containers__helpersS");
-   u00240 : constant Version_32 := 16#52627794#;
-   pragma Export (C, u00240, "system__atomic_countersB");
-   u00241 : constant Version_32 := 16#c83084cc#;
-   pragma Export (C, u00241, "system__atomic_countersS");
-   u00242 : constant Version_32 := 16#8b0ace09#;
-   pragma Export (C, u00242, "system__storage_pools__subpoolsB");
-   u00243 : constant Version_32 := 16#50a294f1#;
-   pragma Export (C, u00243, "system__storage_pools__subpoolsS");
-   u00244 : constant Version_32 := 16#252fe4d9#;
-   pragma Export (C, u00244, "system__storage_pools__subpools__finalizationB");
-   u00245 : constant Version_32 := 16#562129f7#;
-   pragma Export (C, u00245, "system__storage_pools__subpools__finalizationS");
-   u00246 : constant Version_32 := 16#45cbb099#;
-   pragma Export (C, u00246, "system__strings__stream_opsB");
-   u00247 : constant Version_32 := 16#40062c5a#;
-   pragma Export (C, u00247, "system__strings__stream_opsS");
-   u00248 : constant Version_32 := 16#6f110a0a#;
-   pragma Export (C, u00248, "ricemath_sections__errorsB");
-   u00249 : constant Version_32 := 16#5c22864e#;
-   pragma Export (C, u00249, "ricemath_sections__errorsS");
-   u00250 : constant Version_32 := 16#0f8402e5#;
-   pragma Export (C, u00250, "ricemath_sections__plasticB");
-   u00251 : constant Version_32 := 16#3a5fd399#;
-   pragma Export (C, u00251, "ricemath_sections__plasticS");
-   u00252 : constant Version_32 := 16#488ff3ea#;
-   pragma Export (C, u00252, "ricemath_sections__polygonB");
-   u00253 : constant Version_32 := 16#ef77a402#;
-   pragma Export (C, u00253, "ricemath_sections__polygonS");
-   u00254 : constant Version_32 := 16#d34ec386#;
-   pragma Export (C, u00254, "ricemath_sections__typesS");
-   u00255 : constant Version_32 := 16#2b0d97ab#;
-   pragma Export (C, u00255, "ricemath_sections__types_floatS");
-   u00256 : constant Version_32 := 16#3fb6b70c#;
-   pragma Export (C, u00256, "ricemath_sections__types_long_floatS");
-   u00257 : constant Version_32 := 16#b13844f6#;
-   pragma Export (C, u00257, "system__exn_fltS");
-   u00258 : constant Version_32 := 16#4c5eed8b#;
-   pragma Export (C, u00258, "aunit__test_casesB");
-   u00259 : constant Version_32 := 16#1aa5f28d#;
-   pragma Export (C, u00259, "aunit__test_casesS");
-   u00260 : constant Version_32 := 16#19cf9ac7#;
-   pragma Export (C, u00260, "ricemath_torsion_testsB");
-   u00261 : constant Version_32 := 16#ecb89c3c#;
-   pragma Export (C, u00261, "ricemath_torsion_testsS");
-   u00262 : constant Version_32 := 16#3fe6e3e1#;
-   pragma Export (C, u00262, "ricemath_sections__torsionB");
-   u00263 : constant Version_32 := 16#013040be#;
-   pragma Export (C, u00263, "ricemath_sections__torsionS");
-   u00264 : constant Version_32 := 16#8ccc527b#;
-   pragma Export (C, u00264, "ricemath_sections__transformB");
-   u00265 : constant Version_32 := 16#606373cf#;
-   pragma Export (C, u00265, "ricemath_sections__transformS");
+   u00217 : constant Version_32 := 16#c855e678#;
+   pragma Export (C, u00217, "ricemath_doc_testsB");
+   u00218 : constant Version_32 := 16#85449769#;
+   pragma Export (C, u00218, "ricemath_doc_testsS");
+   u00219 : constant Version_32 := 16#ddbadb44#;
+   pragma Export (C, u00219, "ada__directoriesB");
+   u00220 : constant Version_32 := 16#1001335a#;
+   pragma Export (C, u00220, "ada__directoriesS");
+   u00221 : constant Version_32 := 16#c3b32edd#;
+   pragma Export (C, u00221, "ada__containers__helpersB");
+   u00222 : constant Version_32 := 16#444c93c2#;
+   pragma Export (C, u00222, "ada__containers__helpersS");
+   u00223 : constant Version_32 := 16#52627794#;
+   pragma Export (C, u00223, "system__atomic_countersB");
+   u00224 : constant Version_32 := 16#c83084cc#;
+   pragma Export (C, u00224, "system__atomic_countersS");
+   u00225 : constant Version_32 := 16#8baa45c6#;
+   pragma Export (C, u00225, "ada__directories__hierarchical_file_namesB");
+   u00226 : constant Version_32 := 16#34d5eeb2#;
+   pragma Export (C, u00226, "ada__directories__hierarchical_file_namesS");
+   u00227 : constant Version_32 := 16#ab4ad33a#;
+   pragma Export (C, u00227, "ada__directories__validityB");
+   u00228 : constant Version_32 := 16#0877bcae#;
+   pragma Export (C, u00228, "ada__directories__validityS");
+   u00229 : constant Version_32 := 16#4b810764#;
+   pragma Export (C, u00229, "ada__strings__unboundedB");
+   u00230 : constant Version_32 := 16#850187aa#;
+   pragma Export (C, u00230, "ada__strings__unboundedS");
+   u00231 : constant Version_32 := 16#ec48c658#;
+   pragma Export (C, u00231, "system__compare_array_unsigned_8B");
+   u00232 : constant Version_32 := 16#84cef56c#;
+   pragma Export (C, u00232, "system__compare_array_unsigned_8S");
+   u00233 : constant Version_32 := 16#74e358eb#;
+   pragma Export (C, u00233, "system__address_operationsB");
+   u00234 : constant Version_32 := 16#6a1c47af#;
+   pragma Export (C, u00234, "system__address_operationsS");
+   u00235 : constant Version_32 := 16#59d6e099#;
+   pragma Export (C, u00235, "system__file_attributesS");
+   u00236 : constant Version_32 := 16#8f8e85c2#;
+   pragma Export (C, u00236, "system__regexpB");
+   u00237 : constant Version_32 := 16#371accc3#;
+   pragma Export (C, u00237, "system__regexpS");
+   u00238 : constant Version_32 := 16#4504ff28#;
+   pragma Export (C, u00238, "ricemath_fixtureB");
+   u00239 : constant Version_32 := 16#f87ae0e4#;
+   pragma Export (C, u00239, "ricemath_fixtureS");
+   u00240 : constant Version_32 := 16#3c1a89cd#;
+   pragma Export (C, u00240, "ada__numerics__aux_floatS");
+   u00241 : constant Version_32 := 16#effcb9fc#;
+   pragma Export (C, u00241, "ada__numerics__aux_linker_optionsS");
+   u00242 : constant Version_32 := 16#3935e87c#;
+   pragma Export (C, u00242, "ada__numerics__aux_long_floatS");
+   u00243 : constant Version_32 := 16#8333dc5f#;
+   pragma Export (C, u00243, "ada__numerics__aux_long_long_floatS");
+   u00244 : constant Version_32 := 16#e2164369#;
+   pragma Export (C, u00244, "ada__numerics__aux_short_floatS");
+   u00245 : constant Version_32 := 16#931ce054#;
+   pragma Export (C, u00245, "ricemath_sectionsS");
+   u00246 : constant Version_32 := 16#25140bd4#;
+   pragma Export (C, u00246, "ricemath_sections__libmB");
+   u00247 : constant Version_32 := 16#4921d0cd#;
+   pragma Export (C, u00247, "ricemath_sections__libmS");
+   u00248 : constant Version_32 := 16#e259c480#;
+   pragma Export (C, u00248, "system__assertionsB");
+   u00249 : constant Version_32 := 16#322b1494#;
+   pragma Export (C, u00249, "system__assertionsS");
+   u00250 : constant Version_32 := 16#8b2c6428#;
+   pragma Export (C, u00250, "ada__assertionsB");
+   u00251 : constant Version_32 := 16#cc3ec2fd#;
+   pragma Export (C, u00251, "ada__assertionsS");
+   u00252 : constant Version_32 := 16#0f79a52f#;
+   pragma Export (C, u00252, "system__exn_lfltS");
+   u00253 : constant Version_32 := 16#2611fc39#;
+   pragma Export (C, u00253, "system__val_lfltS");
+   u00254 : constant Version_32 := 16#1b28662b#;
+   pragma Export (C, u00254, "system__float_controlB");
+   u00255 : constant Version_32 := 16#f4d42833#;
+   pragma Export (C, u00255, "system__float_controlS");
+   u00256 : constant Version_32 := 16#b82039c7#;
+   pragma Export (C, u00256, "system__powten_lfltS");
+   u00257 : constant Version_32 := 16#8b0ace09#;
+   pragma Export (C, u00257, "system__storage_pools__subpoolsB");
+   u00258 : constant Version_32 := 16#50a294f1#;
+   pragma Export (C, u00258, "system__storage_pools__subpoolsS");
+   u00259 : constant Version_32 := 16#252fe4d9#;
+   pragma Export (C, u00259, "system__storage_pools__subpools__finalizationB");
+   u00260 : constant Version_32 := 16#562129f7#;
+   pragma Export (C, u00260, "system__storage_pools__subpools__finalizationS");
+   u00261 : constant Version_32 := 16#45cbb099#;
+   pragma Export (C, u00261, "system__strings__stream_opsB");
+   u00262 : constant Version_32 := 16#40062c5a#;
+   pragma Export (C, u00262, "system__strings__stream_opsS");
+   u00263 : constant Version_32 := 16#7a87129b#;
+   pragma Export (C, u00263, "sections_exampleB");
+   u00264 : constant Version_32 := 16#6f110a0a#;
+   pragma Export (C, u00264, "ricemath_sections__errorsB");
+   u00265 : constant Version_32 := 16#5c22864e#;
+   pragma Export (C, u00265, "ricemath_sections__errorsS");
+   u00266 : constant Version_32 := 16#0f8402e5#;
+   pragma Export (C, u00266, "ricemath_sections__plasticB");
+   u00267 : constant Version_32 := 16#3a5fd399#;
+   pragma Export (C, u00267, "ricemath_sections__plasticS");
+   u00268 : constant Version_32 := 16#488ff3ea#;
+   pragma Export (C, u00268, "ricemath_sections__polygonB");
+   u00269 : constant Version_32 := 16#ef77a402#;
+   pragma Export (C, u00269, "ricemath_sections__polygonS");
+   u00270 : constant Version_32 := 16#d34ec386#;
+   pragma Export (C, u00270, "ricemath_sections__typesS");
+   u00271 : constant Version_32 := 16#e021c871#;
+   pragma Export (C, u00271, "ricemath_sections__torsionB");
+   u00272 : constant Version_32 := 16#013040be#;
+   pragma Export (C, u00272, "ricemath_sections__torsionS");
+   u00273 : constant Version_32 := 16#0e0c01eb#;
+   pragma Export (C, u00273, "ricemath_sections__transformB");
+   u00274 : constant Version_32 := 16#606373cf#;
+   pragma Export (C, u00274, "ricemath_sections__transformS");
+   u00275 : constant Version_32 := 16#1b1598b6#;
+   pragma Export (C, u00275, "system__img_fltS");
+   u00276 : constant Version_32 := 16#1efd3382#;
+   pragma Export (C, u00276, "system__img_utilB");
+   u00277 : constant Version_32 := 16#6331cfb6#;
+   pragma Export (C, u00277, "system__img_utilS");
+   u00278 : constant Version_32 := 16#b132d2b7#;
+   pragma Export (C, u00278, "system__powten_fltS");
+   u00279 : constant Version_32 := 16#c66ce239#;
+   pragma Export (C, u00279, "system__img_lfltS");
+   u00280 : constant Version_32 := 16#8438771b#;
+   pragma Export (C, u00280, "system__img_lluS");
+   u00281 : constant Version_32 := 16#8dbcc555#;
+   pragma Export (C, u00281, "system__img_llfS");
+   u00282 : constant Version_32 := 16#8fb1834c#;
+   pragma Export (C, u00282, "system__powten_llfS");
+   u00283 : constant Version_32 := 16#c3bdb2c8#;
+   pragma Export (C, u00283, "system__val_fltS");
+   u00284 : constant Version_32 := 16#b13844f6#;
+   pragma Export (C, u00284, "system__exn_fltS");
+   u00285 : constant Version_32 := 16#86c64e74#;
+   pragma Export (C, u00285, "system__val_llfS");
+   u00286 : constant Version_32 := 16#22d7655f#;
+   pragma Export (C, u00286, "system__exn_llfS");
+   u00287 : constant Version_32 := 16#4c5eed8b#;
+   pragma Export (C, u00287, "aunit__test_casesB");
+   u00288 : constant Version_32 := 16#1aa5f28d#;
+   pragma Export (C, u00288, "aunit__test_casesS");
+   u00289 : constant Version_32 := 16#805e6166#;
+   pragma Export (C, u00289, "ricemath_testsB");
+   u00290 : constant Version_32 := 16#fe825dc5#;
+   pragma Export (C, u00290, "ricemath_testsS");
+   u00291 : constant Version_32 := 16#2b0d97ab#;
+   pragma Export (C, u00291, "ricemath_sections__types_floatS");
+   u00292 : constant Version_32 := 16#3fb6b70c#;
+   pragma Export (C, u00292, "ricemath_sections__types_long_floatS");
+   u00293 : constant Version_32 := 16#f4e7cb16#;
+   pragma Export (C, u00293, "ricemath_torsion_testsB");
+   u00294 : constant Version_32 := 16#ecb89c3c#;
+   pragma Export (C, u00294, "ricemath_torsion_testsS");
 
    --  BEGIN ELABORATION ORDER
    --  ada%s
@@ -577,6 +635,8 @@ package ada_main is
    --  ada.characters.latin_1%s
    --  interfaces%s
    --  system%s
+   --  system.address_operations%s
+   --  system.address_operations%b
    --  system.atomic_operations%s
    --  system.float_control%s
    --  system.float_control%b
@@ -587,7 +647,9 @@ package ada_main is
    --  system.crtl%s
    --  interfaces.c_streams%s
    --  interfaces.c_streams%b
+   --  system.powten_flt%s
    --  system.powten_lflt%s
+   --  system.powten_llf%s
    --  system.spark%s
    --  system.spark.cut_operations%s
    --  system.spark.cut_operations%b
@@ -616,8 +678,11 @@ package ada_main is
    --  system.wch_jis%b
    --  system.wch_cnv%s
    --  system.wch_cnv%b
+   --  system.compare_array_unsigned_8%s
+   --  system.compare_array_unsigned_8%b
    --  system.exn_flt%s
    --  system.exn_lflt%s
+   --  system.exn_llf%s
    --  system.traceback%s
    --  system.traceback%b
    --  ada.characters.handling%s
@@ -755,7 +820,11 @@ package ada_main is
    --  system.stream_attributes.xdr%s
    --  system.stream_attributes.xdr%b
    --  system.stream_attributes%b
+   --  ada.strings.unbounded%s
+   --  ada.strings.unbounded%b
+   --  system.val_flt%s
    --  system.val_lflt%s
+   --  system.val_llf%s
    --  system.val_lllu%s
    --  system.val_llli%s
    --  system.val_uns%s
@@ -772,12 +841,27 @@ package ada_main is
    --  system.assertions%s
    --  system.assertions%b
    --  system.exp_int%s
+   --  system.file_attributes%s
    --  system.img_lli%s
    --  system.img_llli%s
    --  ada.integer_text_io%s
    --  ada.integer_text_io%b
+   --  system.img_llu%s
+   --  system.img_util%s
+   --  system.img_util%b
+   --  system.img_flt%s
+   --  system.img_lflt%s
+   --  system.img_llf%s
    --  system.pool_global%s
    --  system.pool_global%b
+   --  system.regexp%s
+   --  system.regexp%b
+   --  ada.directories%s
+   --  ada.directories.hierarchical_file_names%s
+   --  ada.directories.validity%s
+   --  ada.directories.validity%b
+   --  ada.directories%b
+   --  ada.directories.hierarchical_file_names%b
    --  system.strings.stream_ops%s
    --  system.strings.stream_ops%b
    --  ada_containers%s
@@ -834,6 +918,9 @@ package ada_main is
    --  ricemath_tests%b
    --  ricemath_torsion_tests%s
    --  ricemath_torsion_tests%b
+   --  sections_example%b
+   --  ricemath_doc_tests%s
+   --  ricemath_doc_tests%b
    --  ricemath_suite%s
    --  ricemath_suite%b
    --  test_main%b
