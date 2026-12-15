@@ -406,6 +406,13 @@ fn float_cannot_be_implemented_outside_the_crate() {
     let dir = std::path::PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join("sverif_d1_8");
     std::fs::create_dir_all(&dir).expect("scratch dir");
     let rustc = std::env::var("RUSTC").unwrap_or_else(|_| "rustc".into());
+    // Under `cargo test --target T` the rlib is built for T, so the scratch crate must target T too.
+    let tmp_parent = dir.parent().and_then(std::path::Path::parent);
+    let triple = tmp_parent
+        .filter(|root| !root.join("CACHEDIR.TAG").exists())
+        .and_then(|d| d.file_name())
+        .and_then(|n| n.to_str())
+        .map(str::to_owned);
     let build = |name: &str, src: &str| {
         let file = dir.join(format!("{name}.rs"));
         std::fs::write(&file, src).expect("write scratch source");
@@ -418,6 +425,11 @@ fn float_cannot_be_implemented_outside_the_crate() {
                 "--out-dir",
             ])
             .arg(&dir)
+            .args(
+                triple
+                    .iter()
+                    .flat_map(|t| ["--target".to_owned(), t.clone()]),
+            )
             .args(deps.map(|d| format!("-Ldependency={}", d.display())))
             .arg(format!("--extern=ricemath_sections={}", rlib.display()))
             .arg(&file)
