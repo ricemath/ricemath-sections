@@ -31,4 +31,4 @@ Every row is to-build, so the audit does not end the task at step 2. Steps 4 and
 2. A test needs an API. No signature for the new functions is stubbed, and an item row may not change `src/lib.rs`.
 3. `AGENTS.md` section 1.1: Pilkey 2002 and Cowper 1966 need a `PROVENANCE.md` row first.
 
-See `NEEDS_OWNER.json` for the question.
+Owner decision: the audit doc is the whole deliverable for this row. The fixture and the ignored tests are planned in later rows.
