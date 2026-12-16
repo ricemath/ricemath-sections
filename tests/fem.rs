@@ -330,6 +330,130 @@ fn single_precision_agrees() {
     near(f64::from(j), mesh.j(), 1e-4, "f32 J");
 }
 
+// Shear areas. The reference values are closed forms evaluated here, not typed numbers: Cowper
+// (1966) for the rectangle, the solid circle and the thin circular tube; the energy (Pilkey)
+// coefficient of the solid circle, 6 (1 + nu)^2 / (7 + 14 nu + 8 nu^2), and 5/6 for the rectangle
+// at nu = 0. The sources were not read (see PROVENANCE.md). The relative tolerance is 1 per cent.
+
+type ShearFn = fn(&[[f64; 2]], &[[usize; 3]], f64, &mut [f64]) -> Result<ShearAreas<f64>, Error>;
+
+const METHODS: [ShearFn; 2] = [shear_areas_pilkey, shear_areas_cowper];
+
+impl Mesh {
+    fn shear(&self, f: ShearFn, nu: f64) -> ShearAreas<f64> {
+        let mut work = vec![0.0; shear_work_len(self.nodes.len())];
+        f(&self.nodes, &self.triangles, nu, &mut work).unwrap()
+    }
+}
+
+/// Both ends of the range of Poisson's ratio and two values inside it.
+const RATIOS: [f64; 4] = [-0.9, 0.0, 0.3, 0.5];
+
+fn rectangle(a: f64, b: f64) -> Mesh {
+    grid(&lines(&[0.0, a], &[24]), &lines(&[0.0, b], &[24]), |_, _| {
+        true
+    })
+}
+
+#[test]
+fn cowper_rectangle_and_circle() {
+    let square = rectangle(1.0, 1.0);
+    let tall = rectangle(1.0, 2.0);
+    let circle = ellipse(1.0, 1.0, 0.0, 12, 64);
+    for nu in RATIOS {
+        let expected = 10.0 * (1.0 + nu) / (12.0 + 11.0 * nu);
+        for mesh in [&square, &tall] {
+            let s = mesh.shear(shear_areas_cowper, nu);
+            near(s.ky, expected, 0.01, "Cowper rectangle ky");
+            near(s.kz, expected, 0.01, "Cowper rectangle kz");
+        }
+        let s = circle.shear(shear_areas_cowper, nu);
+        let expected = 6.0 * (1.0 + nu) / (7.0 + 6.0 * nu);
+        near(s.ky, expected, 0.01, "Cowper circle ky");
+        near(s.kz, expected, 0.01, "Cowper circle kz");
+    }
+}
+
+#[test]
+fn pilkey_rectangle_and_circle() {
+    let s = rectangle(1.0, 2.0).shear(shear_areas_pilkey, 0.0);
+    near(s.ky, 5.0 / 6.0, 0.01, "rectangle ky");
+    near(s.kz, 5.0 / 6.0, 0.01, "rectangle kz");
+    near(s.asy, 2.0 * s.ky, 1e-9, "rectangle area");
+    let circle = ellipse(1.0, 1.0, 0.0, 12, 64);
+    for nu in RATIOS {
+        let expected = 6.0 * (1.0 + nu).powi(2) / (7.0 + 14.0 * nu + 8.0 * nu * nu);
+        let s = circle.shear(shear_areas_pilkey, nu);
+        near(s.ky, expected, 0.01, "energy circle ky");
+        near(s.kz, expected, 0.01, "energy circle kz");
+    }
+}
+
+#[test]
+fn cowper_thin_tube() {
+    let tube = ellipse(1.0, 1.0, 0.98, 2, 128);
+    for nu in [0.0, 0.3] {
+        let expected = 2.0 * (1.0 + nu) / (4.0 + 3.0 * nu);
+        near(
+            tube.shear(shear_areas_cowper, nu).ky,
+            expected,
+            0.01,
+            "Cowper tube",
+        );
+    }
+}
+
+#[test]
+fn shear_areas_move_and_scale() {
+    // An angle: not symmetric and not on principal axes.
+    let base = grid(
+        &lines(&[0.0, 0.2, 1.0], &[2, 8]),
+        &lines(&[0.0, 0.2, 2.0], &[2, 16]),
+        |x, y| x < 0.2 || y < 0.2,
+    );
+    let moved = Mesh {
+        nodes: base
+            .nodes
+            .iter()
+            .map(|p| [2.0 * p[0] + 50.0, 2.0 * p[1] - 7.0])
+            .collect(),
+        triangles: base.triangles.clone(),
+    };
+    for f in METHODS {
+        let (a, b) = (base.shear(f, 0.3), moved.shear(f, 0.3));
+        near(b.asy, 4.0 * a.asy, 1e-8, "asy");
+        near(b.asz, 4.0 * a.asz, 1e-8, "asz");
+        assert!(a.ky > 0.0 && a.ky < 1.0 && a.kz > a.ky, "{a:?}");
+    }
+}
+
+#[test]
+fn bad_shear_input_is_an_error() {
+    let mesh = rectangle(1.0, 1.0);
+    let mut work = vec![0.0; shear_work_len(mesh.nodes.len())];
+    for f in METHODS {
+        for nu in [-1.0, -2.0, 0.500_001, f64::NAN, f64::INFINITY] {
+            let out = f(&mesh.nodes, &mesh.triangles, nu, &mut work);
+            assert!(
+                matches!(
+                    out,
+                    Err(Error::InvalidInput {
+                        name: "poisson_ratio",
+                        ..
+                    })
+                ),
+                "{nu}: {out:?}"
+            );
+        }
+        let short = f(&mesh.nodes, &mesh.triangles, 0.3, &mut work[1..]);
+        assert!(matches!(
+            short,
+            Err(Error::InvalidInput { name: "work", .. })
+        ));
+        assert!(f(&mesh.nodes, &[], 0.3, &mut work).is_err());
+    }
+}
+
 /// All three functions give the same error.
 fn refused(nodes: &[[f64; 2]], triangles: &[[usize; 3]], work: usize) -> Error {
     let mut work = vec![0.0; work];
