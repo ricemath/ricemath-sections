@@ -73,6 +73,7 @@ pub mod batch;
 pub mod channel_tee;
 pub mod circular;
 pub mod composite;
+pub mod fem;
 pub mod hollow_box_ellipse;
 pub mod i_shape;
 pub mod plastic;

@@ -1,6 +1,6 @@
 # X40: finite-element torsion constant, warping constant and shear areas (audit)
 
-Status: audit only. Written for row SECTIONS-X40-FEM-TORSION-CONSTANT-WARPING-RS-1.
+Status: J, shear centre and Cw are built (row SECTIONS-X40-FEM-TORSION-CONSTANT-WARPING-RS-2); shear areas are not. The audit below the table header was written for row ...-RS-1 and describes the state before the build.
 Searched: `src/` (all modules), `PLAN.md`, `PROVENANCE.md`, `AGENTS.md`, `README.md`, `CHANGELOG.md`. No ADR file exists in this repository.
 
 ## Decisions and licences found
@@ -17,9 +17,9 @@ Searched: `src/` (all modules), `PLAN.md`, `PROVENANCE.md`, `AGENTS.md`, `README
 
 | Function | Status | Evidence |
 |---|---|---|
-| Torsion constant J, any shape (FEM, Prandtl stress function) | to-build | Not present: `src/torsion.rs` has only `torsion_circle` (l.38), `torsion_hollow_circle` (l.76), `torsion_ellipse` (l.119), `torsion_equilateral_triangle` (l.157), `torsion_rectangle` (l.196), `torsion_thin_wall_closed` (l.260), `torsion_thin_wall_open_approx` (l.306). All are closed forms for fixed shapes; none takes a polygon. Deferred at `PLAN.md:54`. |
-| Warping constant Cw, any shape (FEM) | to-build for general shapes | Present only as thin-wall closed forms for three shapes: `IShape::warping_constant` (`src/i_shape.rs:95`), `Channel::warping_constant` (`src/channel_tee.rs:210`), `ZShape::warping_constant` (`src/angle_z.rs:438`). Not present for `Angle`, `Tee`, polygons, composites. The existing functions stay unchanged. |
-| Shear centre, any shape (needed by Cw) | to-build for general shapes | Present as closed forms: `IShape::shear_centre_y` (`src/i_shape.rs:64`), `Channel::shear_centre_x` (`src/channel_tee.rs:183`), `Tee::shear_centre_y` (`src/channel_tee.rs:343`), `Angle::shear_centre` (`src/angle_z.rs:198`), `ZShape::shear_centre` (`src/angle_z.rs:409`). Not present for polygons or composites. |
+| Torsion constant J, any shape (FEM, warping function) | built | `src/fem.rs`: `pub fn torsion_constant_fem<T: Float>(nodes: &[[T; 2]], triangles: &[[usize; 3]], work: &mut [T]) -> Result<T, Error>` |
+| Warping constant Cw, any shape (FEM) | built | `src/fem.rs`: `pub fn warping_constant_fem<T: Float>(nodes: &[[T; 2]], triangles: &[[usize; 3]], work: &mut [T]) -> Result<T, Error>`. The thin-wall closed forms of `IShape`, `Channel` and `ZShape` are unchanged. |
+| Shear centre, any shape (needed by Cw) | built | `src/fem.rs`: `pub fn shear_centre_trefftz<T: Float>(nodes: &[[T; 2]], triangles: &[[usize; 3]], work: &mut [T]) -> Result<[T; 2], Error>`. The closed forms of the fixed shapes are unchanged. |
 | Shear area Asy | to-build | No function of this meaning in `src/` (no `shear_area`, no `Asy`). `PLAN.md:46,75`: none in 0.1. |
 | Shear area Asz | to-build | Same as Asy. |
 
@@ -32,3 +32,10 @@ Every row is to-build, so the audit does not end the task at step 2. Steps 4 and
 3. `AGENTS.md` section 1.1: Pilkey 2002 and Cowper 1966 need a `PROVENANCE.md` row first.
 
 Owner decision: the audit doc is the whole deliverable for this row. The fixture and the ignored tests are planned in later rows.
+
+## Build notes (row RS-2)
+
+- The work size is `pub const fn fem_work_len(nodes: usize) -> usize`. The module is `ricemath_sections::fem`; it has no re-export at the crate root and no file in `spec/`.
+- Only Trefftz's shear centre is given. It does not depend on Poisson's ratio.
+- The earlier row wrote no ignored tests and no FEM fixture. The tests (`tests/fem.rs`) use the J rows of `tests/fixtures/torsion.tsv` and the thin-wall references of `tests/data/`, with their own discretisation tolerances (1 to 3 per cent), not the rounding tolerance of those files.
+- The thin-wall Cw of an I section leaves out `b^3 t^3 / 144` of each flange; the FEM value includes it.
