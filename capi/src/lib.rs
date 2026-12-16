@@ -682,13 +682,11 @@ unsafe fn fem_inputs<'a, T>(
     triangles: *const usize,
     triangle_count: usize,
 ) -> Result<FemMesh<'a, T>, Fault> {
-    // SAFETY: the caller guarantees both arrays; each helper checks null and length.
-    unsafe {
-        Ok((
-            pairs(nodes, node_count, "nodes")?,
-            array(triangles.cast::<[usize; 3]>(), triangle_count, "triangles")?,
-        ))
-    }
+    // SAFETY: the caller guarantees the node array; `pairs` checks null and length.
+    let n = unsafe { pairs(nodes, node_count, "nodes") }?;
+    // SAFETY: the caller guarantees the triangle array; `array` checks null and length.
+    let t = unsafe { array(triangles.cast::<[usize; 3]>(), triangle_count, "triangles") }?;
+    Ok((n, t))
 }
 const FEM_ARGS: &[&str] = &["nodes", "node_count", "triangles", "triangle_count", "out"];
 const SHEAR_ARGS: &[&str] = &[
