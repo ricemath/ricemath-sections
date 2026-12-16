@@ -220,3 +220,22 @@ Fix R3-2 (tests only, no change to `src/`): D7.3 yes, F7 closed; D2.14 yes
 annular sector, rounded hollow rectangle, filleted I, ZShape and Angle shear centre); two runs give the
 same bytes. `cargo test --offline --test doc_examples --test sverif`: 11 and 47 passed. Ignored tests it
 turns on: none.
+
+Recheck 3 findings (2026-12-15):
+
+- F1, F2, F4: stay closed; their tests are in the passing `sverif` run, and `grep -c batch_kernel spec/batch.md`
+  gives 4.
+- F3: closed (D1.8, D2.x and D7.7 rows; D7.7 keeps one SKIPPED rerun, see its row).
+- F5: its warping and batch parts stay closed (`CHANGELOG.md:30-31`).
+- F6: closed. The 111 doctests pass and the D45 lines are in `src/`. Note for the owner, unchanged: D45 as
+  written says closed forms compute in f64; the code computes in `T`, and the docs and CHANGELOG say so.
+- F7: closed. Each hit of the D7.3 grep is an input or has a reason comment.
+- F8: closed (D5.13 row).
+- F9 (D1.16, grade B): open. `CircularSector::annular`, `HollowRectangle::rounded` and
+  `IShape::symmetric_filleted` are beyond 0.1, are named in no CHANGELOG entry and are not in PLAN.md as
+  added. Expected: dod.md D1.16. A doc finding, so no ignored test. The code is not changed.
+
+Still not checkable: D2.4 route X against an upstream module is SKIPPED (the upstream is a textbook and two
+oracle tools; there is no module to call). The numpy route X check of D2.4 passes.
+
+SVERIF: B 2026-12-15 5925ccea
