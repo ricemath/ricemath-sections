@@ -274,11 +274,12 @@ fn torsion_load<T: Float>(e: &Element<T>) -> [T; 3] {
 }
 
 /// Solves the Neumann problem with the element load `load` into `w` (normalized coordinates).
-/// `rest` holds 4 values for each node.
+/// `rest` holds 4 values for each node. `project` removes the mean of the residual.
 fn solve<T: Float>(
     mesh: &Mesh<'_, T>,
     w: &mut [T],
     rest: &mut [T],
+    project: bool,
     load: impl Fn(&Element<T>) -> [T; 3],
 ) -> Result<(), Error> {
     let n = w.len();
@@ -329,6 +330,14 @@ fn solve<T: Float>(
         for (r, &q) in r.iter_mut().zip(&*q) {
             *r -= alpha * q;
         }
+        if project {
+            // The matrix has the constants as its null space. A rounding residual in that
+            // direction cannot be reduced and would make the iteration diverge.
+            let (total, count) = r
+                .iter()
+                .fold((T::ZERO, T::ZERO), |(s, c), &v| (s + v, c + T::ONE));
+            r.iter_mut().for_each(|r| *r -= total / count);
+        }
         let mut next = T::ZERO;
         for (&r, &d) in r.iter().zip(&*diag) {
             next += r * r / d;
@@ -340,13 +349,6 @@ fn solve<T: Float>(
         }
     }
     // Rounding can stop the residual above the tight target, mainly in f32.
-    #[cfg(feature = "std")]
-    std::eprintln!(
-        "DBG n={n} rr={:?} ref={:?} sum={:?}",
-        inner(r, r).to_f64(),
-        reference.to_f64(),
-        r.iter().fold(T::ZERO, |s, &v| s + v).to_f64()
-    );
     if inner(r, r) <= loose {
         Ok(())
     } else {
@@ -369,7 +371,7 @@ fn prepare<'a, 'w, T: Float>(
     };
     let (w, rest) = work.split_at_mut(nodes.len());
     check_connected(triangles, w)?;
-    solve(&mesh, w, rest, torsion_load)?;
+    solve(&mesh, w, rest, false, torsion_load)?;
     Ok((mesh, w))
 }
 
@@ -653,12 +655,12 @@ fn shear_area<T: Float>(
     method: ShearMethod,
 ) -> Result<T, Error> {
     let &Force { a, b, mu, area, .. } = force;
-    solve(mesh, f0, rest, |e| {
+    solve(mesh, f0, rest, true, |e| {
         let f = [0, 1, 2].map(|k| a * e.x[k] + b * e.y[k]);
         let twelfth = e.area / T::from_f64(12.0);
         f.map(|v| twelfth * (v + sum(f)))
     })?;
-    solve(mesh, f1, rest, |e| {
+    solve(mesh, f1, rest, true, |e| {
         let (mut hx, mut hy) = (T::ZERO, T::ZERO);
         quadrature(e, |x, y, weight| {
             let [px, py] = particular(a, b, x, y);
@@ -734,7 +736,7 @@ fn shear_areas<T: Float>(
     let n = nodes.len();
     let (torsion, rest) = work.split_at_mut(n);
     check_connected(triangles, torsion)?;
-    solve(&mesh, torsion, rest, torsion_load)?;
+    solve(&mesh, torsion, rest, false, torsion_load)?;
     let (f0, rest) = rest.split_at_mut(n);
     let (f1, rest) = rest.split_at_mut(n);
     let zero = T::ZERO;
