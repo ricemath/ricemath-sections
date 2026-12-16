@@ -1641,7 +1641,7 @@ Some items of the Rust library have no C function. The list is in the Technical 
   ```
 
   ```text
-  TODO4
+  status=0 asy=0.989461 asz=0.989461 ky=0.989461 kz=0.989461
   ```
 
 - **Method:** The energy method (Pilkey), as the expansion note defines it.
@@ -1674,7 +1674,7 @@ Some items of the Rust library have no C function. The list is in the Technical 
   ```
 
   ```text
-  TODO5
+  status=0 asy=1 asz=1 ky=1 kz=1
   ```
 
 - **Method:** Cowper (1966), as the expansion note defines it.
