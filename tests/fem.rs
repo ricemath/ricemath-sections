@@ -372,10 +372,14 @@ fn cowper_rectangle() {
 }
 
 #[test]
-fn cowper_circle() {
+fn cowper_circle_and_thin_tube() {
     let circle = ellipse(1.0, 1.0, 0.0, 8, 44);
     coefficients(&circle, shear_areas_cowper, &RATIOS, |nu| {
         6.0 * (1.0 + nu) / (7.0 + 6.0 * nu)
+    });
+    let tube = ellipse(1.0, 1.0, 0.98, 2, 80);
+    coefficients(&tube, shear_areas_cowper, &[0.0, 0.3], |nu| {
+        2.0 * (1.0 + nu) / (4.0 + 3.0 * nu)
     });
 }
 
@@ -388,14 +392,6 @@ fn pilkey_rectangle_and_circle() {
     let circle = ellipse(1.0, 1.0, 0.0, 8, 44);
     coefficients(&circle, shear_areas_pilkey, &RATIOS, |nu| {
         6.0 * (1.0 + nu).powi(2) / (7.0 + 14.0 * nu + 8.0 * nu * nu)
-    });
-}
-
-#[test]
-fn cowper_thin_tube() {
-    let tube = ellipse(1.0, 1.0, 0.98, 2, 80);
-    coefficients(&tube, shear_areas_cowper, &[0.0, 0.3], |nu| {
-        2.0 * (1.0 + nu) / (4.0 + 3.0 * nu)
     });
 }
 
