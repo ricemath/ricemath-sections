@@ -690,6 +690,26 @@ fn principal_with_zero_product() {
     }
 }
 
+/// D3.17: theta of `principal` is in (-pi/2, pi/2] for 1000 moment sets from a fixed seed.
+#[test]
+fn principal_theta_range_over_1000_sets() {
+    let mut state = 20261215_u64;
+    // A linear congruential generator; a value in [-1, 1).
+    let mut next = move || {
+        state = state
+            .wrapping_mul(6_364_136_223_846_793_005)
+            .wrapping_add(1);
+        let top = u32::try_from(state >> 32).expect("32 bits");
+        f64::from(top) / f64::from(1_u32 << 31) - 1.0
+    };
+    let half_pi = core::f64::consts::FRAC_PI_2;
+    for _ in 0..1000 {
+        let (ixx, iyy, ixy) = (next() + 2.0, next() + 2.0, next());
+        let theta = principal(Moments { ixx, iyy, ixy }).theta;
+        assert!(theta > -half_pi && theta <= half_pi, "{ixx} {iyy} {ixy}");
+    }
+}
+
 /// D4.8: `IShape::symmetric` equals `IShape::new` with equal flanges exactly.
 #[test]
 fn symmetric_i_equals_general_i() {
