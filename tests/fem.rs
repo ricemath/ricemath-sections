@@ -330,6 +330,112 @@ fn single_precision_agrees() {
     near(f64::from(j), mesh.j(), 1e-4, "f32 J");
 }
 
+// Shear areas. The reference values are closed forms evaluated here: Cowper (1966) for the
+// rectangle, solid circle and thin tube; the energy (Pilkey) coefficient of the solid circle and,
+// at nu = 0, the rectangle. Sources not read (see PROVENANCE.md). Relative tolerance: 1 per cent.
+
+type ShearFn = fn(&[[f64; 2]], &[[usize; 3]], f64, &mut [f64]) -> Result<ShearAreas<f64>, Error>;
+
+const METHODS: [ShearFn; 2] = [shear_areas_pilkey, shear_areas_cowper];
+
+impl Mesh {
+    fn shear(&self, f: ShearFn, nu: f64) -> ShearAreas<f64> {
+        let mut work = vec![0.0; shear_work_len(self.nodes.len())];
+        f(&self.nodes, &self.triangles, nu, &mut work).unwrap()
+    }
+}
+
+/// Both ends of the range of Poisson's ratio and two values inside it.
+const RATIOS: [f64; 4] = [-0.5, 0.0, 0.3, 0.5];
+
+fn rectangle(a: f64, b: f64) -> Mesh {
+    let side = |length| lines(&[0.0, length], &[14]);
+    grid(&side(a), &side(b), |_, _| true)
+}
+
+/// Both coefficients of `mesh` are within 1 per cent of `expected(nu)`.
+fn coefficients(mesh: &Mesh, f: ShearFn, ratios: &[f64], expected: impl Fn(f64) -> f64) {
+    for &nu in ratios {
+        let s = mesh.shear(f, nu);
+        near(s.ky, expected(nu), 0.01, "ky");
+        near(s.kz, expected(nu), 0.01, "kz");
+    }
+}
+
+#[test]
+fn cowper_rectangle() {
+    for mesh in [rectangle(1.0, 1.0), rectangle(1.0, 2.0)] {
+        coefficients(&mesh, shear_areas_cowper, &RATIOS, |nu| {
+            10.0 * (1.0 + nu) / (12.0 + 11.0 * nu)
+        });
+    }
+}
+
+#[test]
+fn cowper_circle_and_thin_tube() {
+    let circle = ellipse(1.0, 1.0, 0.0, 8, 44);
+    coefficients(&circle, shear_areas_cowper, &RATIOS, |nu| {
+        6.0 * (1.0 + nu) / (7.0 + 6.0 * nu)
+    });
+    let tube = ellipse(1.0, 1.0, 0.98, 2, 80);
+    coefficients(&tube, shear_areas_cowper, &[0.0, 0.3], |nu| {
+        2.0 * (1.0 + nu) / (4.0 + 3.0 * nu)
+    });
+}
+
+#[test]
+fn pilkey_rectangle_and_circle() {
+    let tall = rectangle(1.0, 2.0);
+    coefficients(&tall, shear_areas_pilkey, &[0.0], |_| 5.0 / 6.0);
+    let s = tall.shear(shear_areas_pilkey, 0.0);
+    near(s.asy, 2.0 * s.ky, 1e-9, "rectangle area");
+    let circle = ellipse(1.0, 1.0, 0.0, 8, 44);
+    coefficients(&circle, shear_areas_pilkey, &RATIOS, |nu| {
+        6.0 * (1.0 + nu).powi(2) / (7.0 + 14.0 * nu + 8.0 * nu * nu)
+    });
+}
+
+#[test]
+fn shear_areas_move_and_scale() {
+    // An angle: not symmetric and not on principal axes.
+    let base = grid(
+        &lines(&[0.0, 0.2, 1.0], &[2, 8]),
+        &lines(&[0.0, 0.2, 2.0], &[2, 16]),
+        |x, y| x < 0.2 || y < 0.2,
+    );
+    let moved = Mesh {
+        nodes: base
+            .nodes
+            .iter()
+            .map(|p| [2.0 * p[0] + 50.0, 2.0 * p[1] - 7.0])
+            .collect(),
+        triangles: base.triangles.clone(),
+    };
+    for f in METHODS {
+        let (a, b) = (base.shear(f, 0.3), moved.shear(f, 0.3));
+        near(b.asy, 4.0 * a.asy, 1e-8, "asy");
+        near(b.asz, 4.0 * a.asz, 1e-8, "asz");
+        assert!(a.ky > 0.0 && a.ky < 1.0 && a.kz > a.ky, "{a:?}");
+    }
+}
+
+#[test]
+fn bad_shear_input_is_an_error() {
+    let mesh = rectangle(1.0, 1.0);
+    let mut work = vec![0.0; shear_work_len(mesh.nodes.len())];
+    for f in METHODS {
+        // Just inside the open end of the range there is still a result.
+        assert!(mesh.shear(f, -0.999).asy > 0.0);
+        for nu in [-1.0, -2.0, 0.500_001, f64::NAN, f64::INFINITY] {
+            let error = f(&mesh.nodes, &mesh.triangles, nu, &mut work).unwrap_err();
+            assert!(error.to_string().contains("poisson_ratio"), "{nu}: {error}");
+        }
+        let short = f(&mesh.nodes, &mesh.triangles, 0.3, &mut work[1..]).unwrap_err();
+        assert!(short.to_string().contains("work"), "{short}");
+        assert!(f(&mesh.nodes, &[], 0.3, &mut work).is_err());
+    }
+}
+
 /// All three functions give the same error.
 fn refused(nodes: &[[f64; 2]], triangles: &[[usize; 3]], work: usize) -> Error {
     let mut work = vec![0.0; work];

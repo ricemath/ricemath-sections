@@ -1,5 +1,5 @@
 //! Finite-element solver for the Saint-Venant warping function of a triangulated cross-section of any
-//! shape: torsion constant, shear centre and warping constant.
+//! shape: torsion constant, shear centre, warping constant and shear areas.
 //!
 //! # Method
 //! The warping function `w` satisfies `laplacian(w) = 0` in the section and
@@ -11,6 +11,14 @@
 //! no first moment about either centroidal axis (Trefftz's definition; it does not depend on
 //! Poisson's ratio). The warping constant is the integral of the square of the warping function about
 //! that pole, with its mean removed.
+//!
+//! # Shear areas
+//! `y` of `Asy` is the first coordinate of `nodes`, `z` of `Asz` the second. For a unit force
+//! through the shear centre the stress is `grad f + nu / (1 + nu) h` less its torsion part:
+//! `laplacian(f)` is minus the axial stress rate, `h` a quadratic compatibility field and `nu`
+//! Poisson's ratio. [`shear_areas_pilkey`] takes the area from the strain energy,
+//! [`shear_areas_cowper`] from Cowper's mean shear angle. They agree at `nu = 0` for a section
+//! that is symmetric about an axis of the force.
 //!
 //! # Accuracy
 //! The results are approximations. The error falls with the square of the element size on a smooth
@@ -28,6 +36,9 @@
 //! Pilkey, W. D. (2002), *Analysis and Design of Elastic Beams*, finite-element analysis of
 //! Saint-Venant torsion (locator: missing; read: none). The code is written from the boundary-value
 //! problem above.
+//!
+//! Cowper, G. R. (1966), The shear coefficient in Timoshenko's beam theory, *Journal of Applied
+//! Mechanics* (locator: missing; read: none).
 
 use crate::float::Float;
 use crate::input::Error;
@@ -251,8 +262,29 @@ fn inner<T: Float>(u: &[T], v: &[T]) -> T {
     u.iter().zip(v).fold(T::ZERO, |s, (&a, &b)| s + a * b)
 }
 
-/// Solves for the warping function about the centroid into `w` (normalized coordinates).
-fn solve<T: Float>(mesh: &Mesh<'_, T>, w: &mut [T], rest: &mut [T]) -> Result<(), Error> {
+/// `s u + t v`, corner by corner.
+fn combine<T: Float>(s: T, u: [T; 3], t: T, v: [T; 3]) -> [T; 3] {
+    let ([u0, u1, u2], [v0, v1, v2]) = (u, v);
+    [s * u0 + t * v0, s * u1 + t * v1, s * u2 + t * v2]
+}
+
+/// The element load of the warping function about the centroid.
+fn torsion_load<T: Float>(e: &Element<T>) -> [T; 3] {
+    // The load is exact: the gradients are constant and x, y are linear.
+    let sign = if e.det > T::ZERO { T::HALF } else { -T::HALF };
+    let (xm, ym) = (e.mean_x(), e.mean_y());
+    combine(sign * ym, e.b, -sign * xm, e.c)
+}
+
+/// Solves the Neumann problem with the element load `load` into `w` (normalized coordinates).
+/// `rest` holds 4 values for each node. `project` removes the mean of the residual.
+fn solve<T: Float>(
+    mesh: &Mesh<'_, T>,
+    w: &mut [T],
+    rest: &mut [T],
+    project: bool,
+    load: impl Fn(&Element<T>) -> [T; 3],
+) -> Result<(), Error> {
     let n = w.len();
     let (r, rest) = rest.split_at_mut(n);
     let (p, rest) = rest.split_at_mut(n);
@@ -262,11 +294,7 @@ fn solve<T: Float>(mesh: &Mesh<'_, T>, w: &mut [T], rest: &mut [T]) -> Result<()
     q.fill(T::ZERO);
     diag.fill(T::ZERO);
     for e in mesh.elements() {
-        // The load is exact: the gradients are constant and x, y are linear.
-        let sign = if e.det > T::ZERO { T::HALF } else { -T::HALF };
-        let (xm, ym) = (e.mean_x(), e.mean_y());
-        for ((&i, &b), &c) in e.ids.iter().zip(&e.b).zip(&e.c) {
-            let load = sign * (ym * b - xm * c);
+        for (((&i, &b), &c), load) in e.ids.iter().zip(&e.b).zip(&e.c).zip(load(&e)) {
             add(r, i, load);
             add(q, i, load.abs());
             add(diag, i, (b * b + c * c) / (T::from_f64(4.0) * e.area));
@@ -305,6 +333,17 @@ fn solve<T: Float>(mesh: &Mesh<'_, T>, w: &mut [T], rest: &mut [T]) -> Result<()
         for (r, &q) in r.iter_mut().zip(&*q) {
             *r -= alpha * q;
         }
+        if project {
+            // The matrix has the constants as its null space. A rounding residual in that
+            // direction cannot be reduced and would make the iteration diverge.
+            let (total, count) = r
+                .iter()
+                .fold((T::ZERO, T::ZERO), |(s, c), &v| (s + v, c + T::ONE));
+            let mean = total / count;
+            for r in r.iter_mut() {
+                *r -= mean;
+            }
+        }
         let mut next = T::ZERO;
         for (&r, &d) in r.iter().zip(&*diag) {
             next += r * r / d;
@@ -338,7 +377,7 @@ fn prepare<'a, 'w, T: Float>(
     };
     let (w, rest) = work.split_at_mut(nodes.len());
     check_connected(triangles, w)?;
-    solve(&mesh, w, rest)?;
+    solve(&mesh, w, rest, false, torsion_load)?;
     Ok((mesh, w))
 }
 
@@ -519,4 +558,250 @@ pub fn warping_constant_fem<T: Float>(
         cw += e.product(v, v);
     }
     rescale(cw, mesh.scale, 6, "warping_constant")
+}
+
+/// Number of values the work slice of the shear-area functions must hold (saturating).
+///
+/// # Usage
+/// Size the `work` argument of those functions; a count without unit, for every `nodes`.
+///
+/// # Examples
+/// ```
+/// assert_eq!(ricemath_sections::fem::shear_work_len(4), 28);
+/// ```
+///
+/// # See also
+/// [`fem_work_len`]. Citation: none (an implementation detail of this crate).
+#[must_use]
+pub const fn shear_work_len(nodes: usize) -> usize {
+    nodes.saturating_mul(7)
+}
+
+/// Shear areas and shear coefficients of a section.
+///
+/// # Usage
+/// Units: `asy` and `asz` are in the length unit of the mesh squared; `ky` and `kz` have no unit
+/// (shear area divided by the area of the mesh). Valid as the result of a shear-area function.
+///
+/// Citation: Cowper (1966), *Journal of Applied Mechanics* (locator: missing; read: none).
+///
+/// # Examples
+/// ```
+/// let s = ricemath_sections::fem::ShearAreas { asy: 5.0, asz: 5.0, ky: 0.5, kz: 0.5 };
+/// assert!(s.asy / s.ky > 9.0);
+/// ```
+///
+/// # See also
+/// [`torsion_constant_fem`].
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct ShearAreas<T> {
+    /// Shear area for a force along the first coordinate.
+    pub asy: T,
+    /// Shear area for a force along the second coordinate.
+    pub asz: T,
+    /// Shear coefficient `asy / area`.
+    pub ky: T,
+    /// Shear coefficient `asz / area`.
+    pub kz: T,
+}
+
+/// Calls `f(x, y, weight)` at the points of a rule that is exact to degree 4 on the triangle
+/// (the product of two 3-point Gauss-Legendre rules on the collapsed square).
+fn quadrature<T: Float>(e: &Element<T>, mut f: impl FnMut(T, T, T)) {
+    let d = T::from_f64(0.15).sqrt();
+    let side = T::from_f64(5.0) / T::from_f64(18.0);
+    let middle = T::from_f64(4.0) / T::from_f64(9.0);
+    let rule = [(T::HALF - d, side), (T::HALF, middle), (T::HALF + d, side)];
+    let double = e.area + e.area;
+    for (u, wu) in rule {
+        for (v, wv) in rule {
+            let n = [T::ONE - u, u * (T::ONE - v), u * v];
+            f(dot(n, e.x), dot(n, e.y), double * u * wu * wv);
+        }
+    }
+}
+
+/// The quadratic field with `curl = bx - ay` and no divergence.
+fn particular<T: Float>(a: T, b: T, x: T, y: T) -> [T; 2] {
+    [a * y * y * T::HALF, b * x * x * T::HALF]
+}
+
+/// The shear area (normalized) of the force along `unit`, for the axial stress rate `a x + b y`.
+/// `work` holds the stress functions for `nu = 0` and for the Poisson part, then 4 values for each
+/// node. `mu` is `nu / (1 + nu)`; `cowper` selects the definition.
+fn shear_area<T: Float>(
+    mesh: &Mesh<'_, T>,
+    torsion: &[T],
+    work: &mut [T],
+    [a, b, mu]: [T; 3],
+    [ux, uy]: [T; 2],
+    cowper: bool,
+) -> Result<T, Error> {
+    let (f0, rest) = work.split_at_mut(torsion.len());
+    let (f1, rest) = rest.split_at_mut(torsion.len());
+    solve(mesh, f0, rest, true, |e| {
+        let f = combine(a, e.x, b, e.y);
+        f.map(|v| e.area / T::from_f64(12.0) * (v + sum(f)))
+    })?;
+    solve(mesh, f1, rest, true, |e| {
+        let (mut hx, mut hy) = (T::ZERO, T::ZERO);
+        quadrature(e, |x, y, weight| {
+            let [px, py] = particular(a, b, x, y);
+            hx += weight * px;
+            hy += weight * py;
+        });
+        combine(hx, e.b, hy, e.c).map(|v| -v / e.det)
+    })?;
+    let area = mesh.elements().fold(T::ZERO, |s, e| s + e.area);
+    // At each point: the weight, the position, grad f0, the shear stress before the torsion part
+    // and grad w of the torsion function.
+    let visit = |f: &mut dyn FnMut(T, [[T; 2]; 4])| {
+        for e in mesh.elements() {
+            let ((g0x, g0y), (g1x, g1y)) = (e.gradient(f0), e.gradient(f1));
+            let (wx, wy) = e.gradient(torsion);
+            quadrature(&e, |x, y, weight| {
+                let [hx, hy] = particular(a, b, x, y);
+                let stress = [g0x + mu * (g1x + hx), g0y + mu * (g1y + hy)];
+                f(weight, [[x, y], [g0x, g0y], stress, [wx, wy]]);
+            });
+        }
+    };
+    // The torsion part of the stress: c times (grad w + (-y, x)).
+    let (mut cross, mut polar) = (T::ZERO, T::ZERO);
+    visit(&mut |weight, [[x, y], _, [sx, sy], [wx, wy]]| {
+        let (tx, ty) = (wx - y, wy + x);
+        cross += weight * (sx * tx + sy * ty);
+        polar += weight * (tx * tx + ty * ty);
+    });
+    let c = cross / polar;
+    let mut total = if cowper { T::ONE / area } else { T::ZERO };
+    visit(&mut |weight, [[x, y], [g0x, g0y], [sx, sy], [wx, wy]]| {
+        total += weight
+            * if cowper {
+                // Shear modulus times the gradient of the axial warping.
+                let (half, squares) = (mu * T::HALF, (x * x - y * y) * T::HALF);
+                let gx = sx + half * (a * squares + b * x * y) - c * wx;
+                let gy = sy + half * (a * x * y - b * squares) - c * wy;
+                (g0x - ux / area) * gx + (g0y - uy / area) * gy
+            } else {
+                let (rx, ry) = (sx - c * (wx - y), sy - c * (wy + x));
+                rx * rx + ry * ry
+            };
+    });
+    if total > T::ZERO && total.is_finite() {
+        Ok(T::ONE / total)
+    } else {
+        Err(Error::OutOfRange { name: "shear_area" })
+    }
+}
+
+fn shear_areas<T: Float>(
+    nodes: &[[T; 2]],
+    triangles: &[[usize; 3]],
+    poisson_ratio: T,
+    work: &mut [T],
+    cowper: bool,
+) -> Result<ShearAreas<T>, Error> {
+    // A NaN fails the first comparison.
+    if !(poisson_ratio > -T::ONE && poisson_ratio <= T::HALF) {
+        return Err(invalid("poisson_ratio", "must be above -1 and at most 0.5"));
+    }
+    let mesh = check_mesh(nodes, triangles)?;
+    let Some(work) = work.get_mut(..shear_work_len(nodes.len())) else {
+        return Err(invalid("work", "shorter than shear_work_len(nodes)"));
+    };
+    let (torsion, work) = work.split_at_mut(nodes.len());
+    check_connected(triangles, torsion)?;
+    solve(&mesh, torsion, work, false, torsion_load)?;
+    let zero = T::ZERO;
+    let (mut area, mut ixx, mut iyy, mut ixy) = (zero, zero, zero, zero);
+    for e in mesh.elements() {
+        area += e.area;
+        ixx += e.product(e.y, e.y);
+        iyy += e.product(e.x, e.x);
+        ixy += e.product(e.x, e.y);
+    }
+    let det = ixx * iyy - ixy * ixy;
+    if det <= T::EPSILON * ixx * iyy {
+        return Err(Error::ZeroArea);
+    }
+    let mu = poisson_ratio / (T::ONE + poisson_ratio);
+    let mut one = |a: T, b: T, unit| shear_area(&mesh, torsion, work, [a, b, mu], unit, cowper);
+    let along_y = one(ixx / det, -ixy / det, [T::ONE, zero])?;
+    let along_z = one(-ixy / det, iyy / det, [zero, T::ONE])?;
+    Ok(ShearAreas {
+        asy: rescale(along_y, mesh.scale, 2, "shear_area")?,
+        asz: rescale(along_z, mesh.scale, 2, "shear_area")?,
+        ky: along_y / area,
+        kz: along_z / area,
+    })
+}
+
+/// Shear areas of a triangulated section by the strain-energy method (Pilkey), by finite elements.
+///
+/// # Usage
+/// Units: `nodes` in one length unit; the shear areas are in that unit squared; the coefficients
+/// and `poisson_ratio` have no unit. Valid for `-1 < poisson_ratio <= 0.5` and a connected mesh of
+/// at least 2 triangles of nonzero area, with or without holes (see the [module](self) for the
+/// axes and the mesh rules). `work` holds at least [`shear_work_len`]`(nodes.len())` values.
+///
+/// Citation: Pilkey (2002), *Analysis and Design of Elastic Beams* (locator: missing; read: none).
+///
+/// # Examples
+/// ```
+/// use ricemath_sections::fem::shear_areas_pilkey;
+/// let nodes = [[0.0_f64, 0.0], [1.0, 0.0], [1.0, 1.0], [0.0, 1.0], [0.5, 0.5]];
+/// let triangles = [[0, 1, 4], [1, 2, 4], [2, 3, 4], [3, 0, 4]];
+/// let mut work = [0.0; 35];
+/// let s = shear_areas_pilkey(&nodes, &triangles, 0.3, &mut work)?;
+/// assert!((s.asy - s.asz).abs() < 1e-9 && s.ky > 0.5 && s.ky <= 1.01);
+/// # Ok::<(), ricemath_sections::Error>(())
+/// ```
+///
+/// # See also
+/// [`shear_areas_cowper`].
+///
+/// # Errors
+/// [`Error::InvalidInput`] for a `poisson_ratio` outside the range or a short `work`; else the
+/// errors of [`torsion_constant_fem`].
+pub fn shear_areas_pilkey<T: Float>(
+    nodes: &[[T; 2]],
+    triangles: &[[usize; 3]],
+    poisson_ratio: T,
+    work: &mut [T],
+) -> Result<ShearAreas<T>, Error> {
+    shear_areas(nodes, triangles, poisson_ratio, work, false)
+}
+
+/// Shear areas of a triangulated section by Cowper's definition, by finite elements.
+///
+/// # Usage
+/// Units, axes, valid range and `work` as for [`shear_areas_pilkey`].
+///
+/// Citation: Cowper (1966), The shear coefficient in Timoshenko's beam theory, *Journal of Applied
+/// Mechanics* (locator: missing; read: none).
+///
+/// # Examples
+/// ```
+/// use ricemath_sections::fem::shear_areas_cowper;
+/// let nodes = [[0.0_f64, 0.0], [1.0, 0.0], [1.0, 1.0], [0.0, 1.0], [0.5, 0.5]];
+/// let triangles = [[0, 1, 4], [1, 2, 4], [2, 3, 4], [3, 0, 4]];
+/// let mut work = [0.0; 35];
+/// let s = shear_areas_cowper(&nodes, &triangles, 0.3, &mut work)?;
+/// assert!((s.asy - s.asz).abs() < 1e-9 && s.ky > 0.5 && s.ky <= 1.01);
+/// # Ok::<(), ricemath_sections::Error>(())
+/// ```
+///
+/// # See also
+/// [`shear_areas_pilkey`].
+///
+/// # Errors
+/// The errors of [`shear_areas_pilkey`].
+pub fn shear_areas_cowper<T: Float>(
+    nodes: &[[T; 2]],
+    triangles: &[[usize; 3]],
+    poisson_ratio: T,
+    work: &mut [T],
+) -> Result<ShearAreas<T>, Error> {
+    shear_areas(nodes, triangles, poisson_ratio, work, true)
 }
