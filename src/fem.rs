@@ -340,6 +340,13 @@ fn solve<T: Float>(
         }
     }
     // Rounding can stop the residual above the tight target, mainly in f32.
+    #[cfg(feature = "std")]
+    std::eprintln!(
+        "DBG n={n} rr={:?} ref={:?} sum={:?}",
+        inner(r, r).to_f64(),
+        reference.to_f64(),
+        r.iter().fold(T::ZERO, |s, &v| s + v).to_f64()
+    );
     if inner(r, r) <= loose {
         Ok(())
     } else {
