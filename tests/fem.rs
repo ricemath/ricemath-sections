@@ -177,7 +177,7 @@ fn ellipse_j_matches_fixture() {
     assert!(rows.len() >= 3);
     for (p, j) in rows.into_iter().take(4) {
         // The parameters are the full axes.
-        let mesh = ellipse(p[0] / 2.0, p[1] / 2.0, 0.0, 16, 80);
+        let mesh = ellipse(p[0] / 2.0, p[1] / 2.0, 0.0, 10, 56);
         near(mesh.j(), j, 0.02, "ellipse J");
     }
 }
@@ -228,11 +228,11 @@ fn i_mesh(v: &[f64]) -> Mesh {
             if w[1] - w[0] <= tw * 1.5 {
                 2
             } else {
-                cells(60.0 * (w[1] - w[0]) / large)
+                cells(36.0 * (w[1] - w[0]) / large)
             }
         })
         .collect();
-    let y = lines(&[0.0, tb, d - tt, d], &[2, 120, 2]);
+    let y = lines(&[0.0, tb, d - tt, d], &[2, 70, 2]);
     grid(&lines(&x, &parts), &y, |x, y| {
         x.abs() < tw / 2.0 || (y < tb && x.abs() < bb / 2.0) || (y > d - tt && x.abs() < bt / 2.0)
     })
@@ -282,8 +282,8 @@ fn channel_matches_thin_wall_reference() {
     // The same formulas as the data row, at four times its wall thickness to limit the mesh.
     let shape = ricemath_sections::channel_tee::Channel::new(d, bf, tf, tw).unwrap();
     let mesh = grid(
-        &lines(&[0.0, tw, bf], &[2, 80]),
-        &lines(&[0.0, tf, d - tf, d], &[2, 160, 2]),
+        &lines(&[0.0, tw, bf], &[2, 48]),
+        &lines(&[0.0, tf, d - tf, d], &[2, 96, 2]),
         |x, y| x < tw || y < tf || y > d - tf,
     );
     near(mesh.cw(), shape.warping_constant(), 0.03, "channel Cw");
