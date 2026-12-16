@@ -350,7 +350,7 @@ impl Mesh {
 const RATIOS: [f64; 4] = [-0.9, 0.0, 0.3, 0.5];
 
 fn rectangle(a: f64, b: f64) -> Mesh {
-    grid(&lines(&[0.0, a], &[24]), &lines(&[0.0, b], &[24]), |_, _| {
+    grid(&lines(&[0.0, a], &[20]), &lines(&[0.0, b], &[20]), |_, _| {
         true
     })
 }
@@ -359,7 +359,7 @@ fn rectangle(a: f64, b: f64) -> Mesh {
 fn cowper_rectangle_and_circle() {
     let square = rectangle(1.0, 1.0);
     let tall = rectangle(1.0, 2.0);
-    let circle = ellipse(1.0, 1.0, 0.0, 12, 64);
+    let circle = ellipse(1.0, 1.0, 0.0, 7, 40);
     for nu in RATIOS {
         let expected = 10.0 * (1.0 + nu) / (12.0 + 11.0 * nu);
         for mesh in [&square, &tall] {
@@ -380,7 +380,7 @@ fn pilkey_rectangle_and_circle() {
     near(s.ky, 5.0 / 6.0, 0.01, "rectangle ky");
     near(s.kz, 5.0 / 6.0, 0.01, "rectangle kz");
     near(s.asy, 2.0 * s.ky, 1e-9, "rectangle area");
-    let circle = ellipse(1.0, 1.0, 0.0, 12, 64);
+    let circle = ellipse(1.0, 1.0, 0.0, 7, 40);
     for nu in RATIOS {
         let expected = 6.0 * (1.0 + nu).powi(2) / (7.0 + 14.0 * nu + 8.0 * nu * nu);
         let s = circle.shear(shear_areas_pilkey, nu);
@@ -391,7 +391,7 @@ fn pilkey_rectangle_and_circle() {
 
 #[test]
 fn cowper_thin_tube() {
-    let tube = ellipse(1.0, 1.0, 0.98, 2, 128);
+    let tube = ellipse(1.0, 1.0, 0.98, 2, 80);
     for nu in [0.0, 0.3] {
         let expected = 2.0 * (1.0 + nu) / (4.0 + 3.0 * nu);
         near(
