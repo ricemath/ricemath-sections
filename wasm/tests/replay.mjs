@@ -91,11 +91,11 @@ for (const kind of ['f64', 'f32']) {
     f.call('torsion_thin_wall_closed', [12, 4, 0.2, 3, 0.2])[0]);
   const meshNodes = [];
   const meshTriangles = [];
-  for (let j = 0; j <= 4; j++) for (let i = 0; i <= 8; i++) meshNodes.push([i / 4, j / 4]);
-  for (let j = 0; j < 4; j++) {
-    for (let i = 0; i < 8; i++) {
-      const a = j * 9 + i;
-      meshTriangles.push([a, a + 1, a + 10], [a, a + 10, a + 9]);
+  for (let j = 0; j <= 8; j++) for (let i = 0; i <= 16; i++) meshNodes.push([i / 8, j / 8]);
+  for (let j = 0; j < 8; j++) {
+    for (let i = 0; i < 16; i++) {
+      const a = j * 17 + i;
+      meshTriangles.push([a, a + 1, a + 18], [a, a + 18, a + 17]);
     }
   }
   const meshArgs = [meshNodes.length, ...meshNodes.flat(), ...meshTriangles.flat()];
