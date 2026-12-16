@@ -220,11 +220,8 @@ mod tests {
             let part = parts.next().expect("output of each example");
             let (index, body) = part.split_once('\n').unwrap_or((part, ""));
             assert_eq!(index.trim(), i.to_string());
-            if body.trim_end() != e.expected {
-                println!("TMP {}: {}", e.title, body.trim_end());
-            }
+            assert_eq!(body.trim_end(), e.expected, "{}", e.title);
         }
-        panic!("TMP");
         std::fs::remove_dir_all(&dir).ok();
     }
 }

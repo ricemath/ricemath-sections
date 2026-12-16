@@ -1540,7 +1540,7 @@ Some items of the Rust library have no C function. The list is in the Technical 
   ```
 
   ```text
-  TODO1
+  status=0 j=0.166667
   ```
 
 - **Method:** Linear triangle finite elements for the warping function. See `docs/expansion/x40-fem-torsion-constant-warping.md`.
@@ -1573,8 +1573,10 @@ Some items of the Rust library have no C function. The list is in the Technical 
   ```
 
   ```text
-  TODO2
+  status=0 cw=0
   ```
+
+  This mesh is too coarse to show warping, so Cw is 0. Use a finer mesh for a real section.
 
 - **Method:** It integrates the square of the warping function about the shear centre.
 
@@ -1606,7 +1608,7 @@ Some items of the Rust library have no C function. The list is in the Technical 
   ```
 
   ```text
-  TODO3
+  status=0 x=0.5 y=0.5
   ```
 
 - **Method:** Trefftz's definition, from the warping function.
