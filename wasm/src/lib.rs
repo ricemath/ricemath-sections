@@ -18,7 +18,7 @@ use core::ffi::{CStr, c_char};
 use ricemath_sections::transform::{Moments, Principal};
 use ricemath_sections::{
     Error, Float, Section, Shape, angle_z, basic, channel_tee, circular, composite,
-    hollow_box_ellipse, i_shape, plastic, polygon, segment, straight, torsion, transform,
+    fem, hollow_box_ellipse, i_shape, plastic, polygon, segment, straight, torsion, transform,
 };
 use ricemath_sections_capi::{
     error_status, rm_sections_status_name, rm_sections_version, section_to_c,
@@ -77,8 +77,8 @@ pub fn error_record(e: &Error) -> RmSectionsError {
     r
 }
 
-/// Names of function numbers 0 to 31, in call order.
-pub const FUNCTION_NAMES: [&CStr; 32] = [
+/// Names of function numbers 0 to 36, in call order.
+pub const FUNCTION_NAMES: [&CStr; 37] = [
     c"rectangle",
     c"circle",
     c"hollow_circle",
@@ -111,6 +111,11 @@ pub const FUNCTION_NAMES: [&CStr; 32] = [
     c"shift",
     c"rotate",
     c"principal",
+    c"fem_torsion_constant",
+    c"fem_warping_constant",
+    c"fem_shear_centre",
+    c"fem_shear_areas_pilkey",
+    c"fem_shear_areas_cowper",
 ];
 
 /// A rejected call, or a core error.
@@ -343,6 +348,68 @@ fn torsion_of<T: Float>(function: u32, args: &[f64]) -> Result<T, Fault> {
     }
 }
 
+type Mesh<T> = (Vec<[T; 2]>, Vec<[usize; 3]>);
+
+/// Reads `node_count, x0, y0, ..., i0, j0, k0, ...` into nodes and triangles.
+fn mesh_of<T: Float>(args: &[f64]) -> Result<Mesh<T>, Fault> {
+    let count = whole_u32(*args.first().ok_or(Fault::BadCall("wrong argument count"))?)
+        .ok_or(Fault::BadCall("bad node count"))? as usize;
+    let rest = args.get(1..).ok_or(Fault::BadCall("wrong argument count"))?;
+    let split = count
+        .checked_mul(2)
+        .filter(|n| *n <= rest.len())
+        .ok_or(Fault::BadCall("wrong argument count"))?;
+    let (node_values, index_values) = rest.split_at(split);
+    if index_values.len() % 3 != 0 {
+        return Err(Fault::BadCall("wrong argument count"));
+    }
+    let triangles = index_values
+        .chunks_exact(3)
+        .map(|t| {
+            let index = |i: usize| {
+                t.get(i)
+                    .copied()
+                    .and_then(whole_u32)
+                    .map(|v| v as usize)
+                    .ok_or(Fault::BadCall("bad node index"))
+            };
+            Ok([index(0)?, index(1)?, index(2)?])
+        })
+        .collect::<Result<Vec<_>, Fault>>()?;
+    Ok((pairs(node_values)?, triangles))
+}
+
+fn fem_of<T: Float>(function: u32, args: &[f64]) -> Result<Vec<f64>, Fault> {
+    let shear = function >= 35;
+    let (nu, mesh_args) = if shear {
+        (
+            at::<T>(args, 0)?,
+            args.get(1..).ok_or(Fault::BadCall("wrong argument count"))?,
+        )
+    } else {
+        (T::from_f64(0.0), args)
+    };
+    let (nodes, triangles) = mesh_of::<T>(mesh_args)?;
+    let mut work = vec![T::from_f64(0.0); fem::shear_work_len(nodes.len())];
+    let values = match function {
+        32 => vec![fem::torsion_constant_fem(&nodes, &triangles, &mut work).map_err(Fault::Core)?],
+        33 => vec![fem::warping_constant_fem(&nodes, &triangles, &mut work).map_err(Fault::Core)?],
+        34 => fem::shear_centre_trefftz(&nodes, &triangles, &mut work)
+            .map_err(Fault::Core)?
+            .to_vec(),
+        _ => {
+            let s = if function == 35 {
+                fem::shear_areas_pilkey(&nodes, &triangles, nu, &mut work)
+            } else {
+                fem::shear_areas_cowper(&nodes, &triangles, nu, &mut work)
+            }
+            .map_err(Fault::Core)?;
+            vec![s.asy, s.asz, s.ky, s.kz]
+        }
+    };
+    Ok(values.into_iter().map(Float::to_f64).collect())
+}
+
 fn moments<T: Float>(args: &[f64]) -> Result<Moments<T>, Fault> {
     Ok(Moments {
         ixx: at(args, 0)?,
@@ -405,6 +472,7 @@ fn dispatch<T: Float>(function: u32, args: &[f64]) -> Result<Vec<f64>, Fault> {
                 .map(Float::to_f64)
                 .collect())
         }
+        32..=36 => fem_of::<T>(function, args),
         _ => Err(Fault::BadCall("unknown function")),
     }
 }
@@ -521,13 +589,13 @@ pub extern "C" fn rm_sections_wasm_error_ptr() -> u32 {
     STATE.with(|cell| addr(core::ptr::addr_of!(cell.borrow().error).cast()))
 }
 
-/// Number of function numbers (`32`).
+/// Number of function numbers (`37`).
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_sections_wasm_function_count() -> u32 {
-    32
+    37
 }
 
-/// Address of the function name, or `0` when `function` is above 31.
+/// Address of the function name, or `0` when `function` is above 36.
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_sections_wasm_function_name(function: u32) -> u32 {
     FUNCTION_NAMES
@@ -973,7 +1041,7 @@ mod tests {
 
     #[test]
     fn bad_calls_return_100_and_an_empty_result() {
-        assert_bad(32, &[], "unknown function");
+        assert_bad(37, &[], "unknown function");
         assert_bad(0, &[1.0, 2.0, 3.0], "wrong argument count");
         assert_bad(19, &[0.0, 0.0, 1.0, 0.0, 1.0], "odd pair list");
         assert_bad(8, &[2.5, 1.0], "bad sides");
@@ -1012,7 +1080,7 @@ mod tests {
 
     #[test]
     fn names_follow_the_fixture_lists() {
-        assert_eq!(FUNCTION_NAMES.len(), 32);
+        assert_eq!(FUNCTION_NAMES.len(), 37);
         let src = include_str!("../../tests/fixtures.rs");
         let mut from = 0;
         for name in FUNCTION_NAMES.iter().take(28) {
@@ -1024,8 +1092,8 @@ mod tests {
                 .unwrap_or_else(|| panic!("missing {needle}"));
             from += at + needle.len();
         }
-        assert_eq!(rm_sections_wasm_function_count(), 32);
-        assert_eq!(rm_sections_wasm_function_name(32), 0);
+        assert_eq!(rm_sections_wasm_function_count(), 37);
+        assert_eq!(rm_sections_wasm_function_name(37), 0);
         assert_eq!(FUNCTION_NAMES[0].to_bytes(), b"rectangle");
         assert_eq!(
             FUNCTION_NAMES[27].to_bytes(),
@@ -1033,6 +1101,60 @@ mod tests {
         );
         assert_eq!(FUNCTION_NAMES[28].to_bytes(), b"polygon_plastic");
         assert_eq!(FUNCTION_NAMES[31].to_bytes(), b"principal");
+        assert_eq!(FUNCTION_NAMES[32].to_bytes(), b"fem_torsion_constant");
+        assert_eq!(FUNCTION_NAMES[36].to_bytes(), b"fem_shear_areas_cowper");
+    }
+
+    fn fem_each<T: Widen>() {
+        // Rectangle 2 by 1, split in 2 by 2 cells of two triangles.
+        let mut nodes = Vec::new();
+        for j in 0..3_u32 {
+            for i in 0..3_u32 {
+                nodes.push([T::from_f64(f64::from(i)), T::from_f64(f64::from(j) / 2.0)]);
+            }
+        }
+        let mut tris = Vec::new();
+        for j in 0..2_usize {
+            for i in 0..2_usize {
+                let a = j * 3 + i;
+                tris.push([a, a + 1, a + 4]);
+                tris.push([a, a + 4, a + 3]);
+            }
+        }
+        let mut mesh = vec![9.0];
+        mesh.extend(nodes.iter().flat_map(|p| p.map(Float::to_f64)));
+        mesh.extend(tris.iter().flatten().map(|v| *v as f64));
+        let mut work = vec![T::from_f64(0.0); fem::shear_work_len(9)];
+        let nu = 0.3;
+        let mut shear = vec![T::from_f64(nu).to_f64()];
+        shear.extend(&mesh);
+        check::<T>(
+            32,
+            &mesh,
+            widen_all(&[fem::torsion_constant_fem(&nodes, &tris, &mut work).unwrap()]),
+        );
+        check::<T>(
+            33,
+            &mesh,
+            widen_all(&[fem::warping_constant_fem(&nodes, &tris, &mut work).unwrap()]),
+        );
+        check::<T>(
+            34,
+            &mesh,
+            widen_all(&fem::shear_centre_trefftz(&nodes, &tris, &mut work).unwrap()),
+        );
+        let p = fem::shear_areas_pilkey(&nodes, &tris, T::from_f64(nu), &mut work).unwrap();
+        check::<T>(35, &shear, widen_all(&[p.asy, p.asz, p.ky, p.kz]));
+        let c = fem::shear_areas_cowper(&nodes, &tris, T::from_f64(nu), &mut work).unwrap();
+        check::<T>(36, &shear, widen_all(&[c.asy, c.asz, c.ky, c.kz]));
+        assert_bad(32, &[9.0, 0.0], "wrong argument count");
+        assert_bad(32, &[1.5], "bad node count");
+    }
+
+    #[test]
+    fn fem_functions_match_the_core_bits() {
+        fem_each::<f64>();
+        fem_each::<f32>();
     }
 
     #[test]

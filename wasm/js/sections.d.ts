@@ -32,6 +32,8 @@ export interface Part {
   params: number[];
   dx: number; dy: number; angle: number; weight: number;
 }
+export interface ShearAreas { asy: number; asz: number; ky: number; kz: number }
+export interface ShearCentre { x: number; y: number }
 export interface Functions {
   call(name: string, args: ArrayLike<number>): Float64Array;
   rectangle(width: number, height: number): Section;
@@ -62,6 +64,11 @@ export interface Functions {
   torsionRectangle(width: number, height: number): number;
   torsionThinWallClosed(enclosedArea: number, segments: [number, number][]): number;
   torsionThinWallOpenApprox(segments: [number, number][]): number;
+  femTorsionConstant(nodes: [number, number][], triangles: [number, number, number][]): number;
+  femWarpingConstant(nodes: [number, number][], triangles: [number, number, number][]): number;
+  femShearCentre(nodes: [number, number][], triangles: [number, number, number][]): ShearCentre;
+  femShearAreasPilkey(nodes: [number, number][], triangles: [number, number, number][], poissonRatio: number): ShearAreas;
+  femShearAreasCowper(nodes: [number, number][], triangles: [number, number, number][], poissonRatio: number): ShearAreas;
   polygonPlastic(vertices: [number, number][]): Plastic;
   shift(moments: Moments, area: number, dx: number, dy: number): Moments;
   rotate(moments: Moments, angle: number): Moments;
