@@ -1126,7 +1126,11 @@ mod tests {
         }
         let mut mesh = vec![9.0];
         mesh.extend(nodes.iter().flat_map(|p| p.map(Float::to_f64)));
-        mesh.extend(tris.iter().flatten().map(|v| *v as f64));
+        mesh.extend(
+            tris.iter()
+                .flatten()
+                .map(|v| f64::from(u32::try_from(*v).unwrap())),
+        );
         let mut work = vec![T::from_f64(0.0); fem::shear_work_len(9)];
         let nu = 0.3;
         let mut shear = vec![T::from_f64(nu).to_f64()];

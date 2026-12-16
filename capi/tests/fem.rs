@@ -1,9 +1,4 @@
 //! C ABI of the finite-element functions agrees with the Rust results.
-#![allow(
-    clippy::float_cmp,
-    clippy::unwrap_used,
-    reason = "a test compares exact results and may panic"
-)]
 
 use core::ptr::{null, null_mut};
 use ricemath_sections::fem;
