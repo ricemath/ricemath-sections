@@ -17,8 +17,8 @@ use core::cell::RefCell;
 use core::ffi::{CStr, c_char};
 use ricemath_sections::transform::{Moments, Principal};
 use ricemath_sections::{
-    Error, Float, Section, Shape, angle_z, basic, channel_tee, circular, composite,
-    fem, hollow_box_ellipse, i_shape, plastic, polygon, segment, straight, torsion, transform,
+    Error, Float, Section, Shape, angle_z, basic, channel_tee, circular, composite, fem,
+    hollow_box_ellipse, i_shape, plastic, polygon, segment, straight, torsion, transform,
 };
 use ricemath_sections_capi::{
     error_status, rm_sections_status_name, rm_sections_version, section_to_c,
@@ -354,7 +354,9 @@ type Mesh<T> = (Vec<[T; 2]>, Vec<[usize; 3]>);
 fn mesh_of<T: Float>(args: &[f64]) -> Result<Mesh<T>, Fault> {
     let count = whole_u32(*args.first().ok_or(Fault::BadCall("wrong argument count"))?)
         .ok_or(Fault::BadCall("bad node count"))? as usize;
-    let rest = args.get(1..).ok_or(Fault::BadCall("wrong argument count"))?;
+    let rest = args
+        .get(1..)
+        .ok_or(Fault::BadCall("wrong argument count"))?;
     let split = count
         .checked_mul(2)
         .filter(|n| *n <= rest.len())
@@ -384,7 +386,8 @@ fn fem_of<T: Float>(function: u32, args: &[f64]) -> Result<Vec<f64>, Fault> {
     let (nu, mesh_args) = if shear {
         (
             at::<T>(args, 0)?,
-            args.get(1..).ok_or(Fault::BadCall("wrong argument count"))?,
+            args.get(1..)
+                .ok_or(Fault::BadCall("wrong argument count"))?,
         )
     } else {
         (T::from_f64(0.0), args)
