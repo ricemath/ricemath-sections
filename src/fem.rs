@@ -265,12 +265,18 @@ fn inner<T: Float>(u: &[T], v: &[T]) -> T {
     u.iter().zip(v).fold(T::ZERO, |s, (&a, &b)| s + a * b)
 }
 
+/// `s u + t v`, corner by corner.
+fn combine<T: Float>(s: T, u: [T; 3], t: T, v: [T; 3]) -> [T; 3] {
+    let ([u0, u1, u2], [v0, v1, v2]) = (u, v);
+    [s * u0 + t * v0, s * u1 + t * v1, s * u2 + t * v2]
+}
+
 /// The element load of the warping function about the centroid.
 fn torsion_load<T: Float>(e: &Element<T>) -> [T; 3] {
     // The load is exact: the gradients are constant and x, y are linear.
     let sign = if e.det > T::ZERO { T::HALF } else { -T::HALF };
     let (xm, ym) = (e.mean_x(), e.mean_y());
-    [0, 1, 2].map(|k| sign * (ym * e.b[k] - xm * e.c[k]))
+    combine(sign * ym, e.b, -sign * xm, e.c)
 }
 
 /// Solves the Neumann problem with the element load `load` into `w` (normalized coordinates).
@@ -336,7 +342,10 @@ fn solve<T: Float>(
             let (total, count) = r
                 .iter()
                 .fold((T::ZERO, T::ZERO), |(s, c), &v| (s + v, c + T::ONE));
-            r.iter_mut().for_each(|r| *r -= total / count);
+            let mean = total / count;
+            for r in r.iter_mut() {
+                *r -= mean;
+            }
         }
         let mut next = T::ZERO;
         for (&r, &d) in r.iter().zip(&*diag) {
@@ -660,7 +669,7 @@ fn shear_area<T: Float>(
 ) -> Result<T, Error> {
     let &Force { a, b, mu, area, .. } = force;
     solve(mesh, f0, rest, true, |e| {
-        let f = [0, 1, 2].map(|k| a * e.x[k] + b * e.y[k]);
+        let f = combine(a, e.x, b, e.y);
         let twelfth = e.area / T::from_f64(12.0);
         f.map(|v| twelfth * (v + sum(f)))
     })?;
@@ -671,7 +680,7 @@ fn shear_area<T: Float>(
             hx += weight * px;
             hy += weight * py;
         });
-        [0, 1, 2].map(|k| -(e.b[k] * hx + e.c[k] * hy) / e.det)
+        combine(hx, e.b, hy, e.c).map(|v| -v / e.det)
     })?;
     // The torsion part of the stress: c times (grad w + (-y, x)).
     let (mut cross, mut polar) = (T::ZERO, T::ZERO);
