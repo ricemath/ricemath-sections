@@ -655,27 +655,27 @@ fn shear_area<T: Float>(
     let area = mesh.elements().fold(T::ZERO, |s, e| s + e.area);
     // At each point: the weight, the position, grad f0, the shear stress before the torsion part
     // and grad w of the torsion function.
-    let visit = |f: &mut dyn FnMut(T, [T; 2], [T; 2], [T; 2], [T; 2])| {
+    let visit = |f: &mut dyn FnMut(T, [[T; 2]; 4])| {
         for e in mesh.elements() {
             let ((g0x, g0y), (g1x, g1y)) = (e.gradient(f0), e.gradient(f1));
             let (wx, wy) = e.gradient(torsion);
             quadrature(&e, |x, y, weight| {
                 let [hx, hy] = particular(a, b, x, y);
                 let stress = [g0x + mu * (g1x + hx), g0y + mu * (g1y + hy)];
-                f(weight, [x, y], [g0x, g0y], stress, [wx, wy]);
+                f(weight, [[x, y], [g0x, g0y], stress, [wx, wy]]);
             });
         }
     };
     // The torsion part of the stress: c times (grad w + (-y, x)).
     let (mut cross, mut polar) = (T::ZERO, T::ZERO);
-    visit(&mut |weight, [x, y], _, [sx, sy], [wx, wy]| {
+    visit(&mut |weight, [[x, y], _, [sx, sy], [wx, wy]]| {
         let (tx, ty) = (wx - y, wy + x);
         cross += weight * (sx * tx + sy * ty);
         polar += weight * (tx * tx + ty * ty);
     });
     let c = cross / polar;
     let mut total = if cowper { T::ONE / area } else { T::ZERO };
-    visit(&mut |weight, [x, y], [g0x, g0y], [sx, sy], [wx, wy]| {
+    visit(&mut |weight, [[x, y], [g0x, g0y], [sx, sy], [wx, wy]]| {
         total += weight
             * if cowper {
                 // Shear modulus times the gradient of the axial warping.
