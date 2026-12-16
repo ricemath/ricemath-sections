@@ -93,7 +93,7 @@ fn ellipse(a: f64, b: f64, inner: f64, rings: usize, around: usize) -> Mesh {
     for r in first..=rings {
         let f = inner + (1.0 - inner) * real(r) / real(rings);
         for k in 0..around {
-            let t = std::f64::consts::TAU * real(k) / real(around);
+            let t = core::f64::consts::TAU * real(k) / real(around);
             mesh.nodes.push([f * a * t.cos(), f * b * t.sin()]);
         }
     }
@@ -176,7 +176,7 @@ fn ellipse_j_matches_fixture() {
         .collect();
     assert!(rows.len() >= 3);
     for (p, j) in rows.into_iter().take(4) {
-        // The parameters are read as full axes; the fixture value confirms it.
+        // The parameters are the full axes.
         let mesh = ellipse(p[0] / 2.0, p[1] / 2.0, 0.0, 16, 80);
         near(mesh.j(), j, 0.02, "ellipse J");
     }
@@ -186,7 +186,7 @@ fn ellipse_j_matches_fixture() {
 fn hole_tube_j_and_centre() {
     // A round tube does not warp: J is the polar second moment.
     let tube = ellipse(1.0, 1.0, 0.6, 6, 96);
-    let exact = std::f64::consts::PI / 2.0 * (1.0 - 0.6_f64.powi(4));
+    let exact = core::f64::consts::PI / 2.0 * (1.0 - 0.6_f64.powi(4));
     near(tube.j(), exact, 0.005, "tube J");
     let [x, y] = tube.centre();
     assert!(x.abs() < 1e-9 && y.abs() < 1e-9, "{x} {y}");
