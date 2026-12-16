@@ -693,7 +693,7 @@ fn principal_with_zero_product() {
 /// D3.17: theta of `principal` is in (-pi/2, pi/2] for 1000 moment sets from a fixed seed.
 #[test]
 fn principal_theta_range_over_1000_sets() {
-    let mut state = 20261215_u64;
+    let mut state = 20_261_215_u64;
     // A linear congruential generator; a value in [-1, 1).
     let mut next = move || {
         state = state
