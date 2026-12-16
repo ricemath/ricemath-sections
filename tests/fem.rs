@@ -350,65 +350,54 @@ impl Mesh {
 const RATIOS: [f64; 4] = [-0.5, 0.0, 0.3, 0.5];
 
 fn rectangle(a: f64, b: f64) -> Mesh {
-    grid(
-        &lines(&[0.0, a], &[14]),
-        &lines(&[0.0, b], &[14]),
-        |_, _| true,
-    )
+    let side = |length| lines(&[0.0, length], &[14]);
+    grid(&side(a), &side(b), |_, _| true)
+}
+
+/// Both coefficients of `mesh` are within 1 per cent of `expected(nu)`.
+fn coefficients(mesh: &Mesh, f: ShearFn, ratios: &[f64], expected: impl Fn(f64) -> f64) {
+    for &nu in ratios {
+        let s = mesh.shear(f, nu);
+        near(s.ky, expected(nu), 0.01, "ky");
+        near(s.kz, expected(nu), 0.01, "kz");
+    }
 }
 
 #[test]
 fn cowper_rectangle() {
-    let square = rectangle(1.0, 1.0);
-    let tall = rectangle(1.0, 2.0);
-    for nu in RATIOS {
-        let expected = 10.0 * (1.0 + nu) / (12.0 + 11.0 * nu);
-        for mesh in [&square, &tall] {
-            let s = mesh.shear(shear_areas_cowper, nu);
-            near(s.ky, expected, 0.01, "Cowper rectangle ky");
-            near(s.kz, expected, 0.01, "Cowper rectangle kz");
-        }
+    for mesh in [rectangle(1.0, 1.0), rectangle(1.0, 2.0)] {
+        coefficients(&mesh, shear_areas_cowper, &RATIOS, |nu| {
+            10.0 * (1.0 + nu) / (12.0 + 11.0 * nu)
+        });
     }
 }
 
 #[test]
 fn cowper_circle() {
     let circle = ellipse(1.0, 1.0, 0.0, 8, 44);
-    for nu in RATIOS {
-        let s = circle.shear(shear_areas_cowper, nu);
-        let expected = 6.0 * (1.0 + nu) / (7.0 + 6.0 * nu);
-        near(s.ky, expected, 0.01, "Cowper circle ky");
-        near(s.kz, expected, 0.01, "Cowper circle kz");
-    }
+    coefficients(&circle, shear_areas_cowper, &RATIOS, |nu| {
+        6.0 * (1.0 + nu) / (7.0 + 6.0 * nu)
+    });
 }
 
 #[test]
 fn pilkey_rectangle_and_circle() {
-    let s = rectangle(1.0, 2.0).shear(shear_areas_pilkey, 0.0);
-    near(s.ky, 5.0 / 6.0, 0.01, "rectangle ky");
-    near(s.kz, 5.0 / 6.0, 0.01, "rectangle kz");
+    let tall = rectangle(1.0, 2.0);
+    coefficients(&tall, shear_areas_pilkey, &[0.0], |_| 5.0 / 6.0);
+    let s = tall.shear(shear_areas_pilkey, 0.0);
     near(s.asy, 2.0 * s.ky, 1e-9, "rectangle area");
     let circle = ellipse(1.0, 1.0, 0.0, 8, 44);
-    for nu in RATIOS {
-        let expected = 6.0 * (1.0 + nu).powi(2) / (7.0 + 14.0 * nu + 8.0 * nu * nu);
-        let s = circle.shear(shear_areas_pilkey, nu);
-        near(s.ky, expected, 0.01, "energy circle ky");
-        near(s.kz, expected, 0.01, "energy circle kz");
-    }
+    coefficients(&circle, shear_areas_pilkey, &RATIOS, |nu| {
+        6.0 * (1.0 + nu).powi(2) / (7.0 + 14.0 * nu + 8.0 * nu * nu)
+    });
 }
 
 #[test]
 fn cowper_thin_tube() {
     let tube = ellipse(1.0, 1.0, 0.98, 2, 80);
-    for nu in [0.0, 0.3] {
-        let expected = 2.0 * (1.0 + nu) / (4.0 + 3.0 * nu);
-        near(
-            tube.shear(shear_areas_cowper, nu).ky,
-            expected,
-            0.01,
-            "Cowper tube",
-        );
-    }
+    coefficients(&tube, shear_areas_cowper, &[0.0, 0.3], |nu| {
+        2.0 * (1.0 + nu) / (4.0 + 3.0 * nu)
+    });
 }
 
 #[test]
