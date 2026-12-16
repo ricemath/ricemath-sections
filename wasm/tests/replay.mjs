@@ -89,6 +89,24 @@ for (const kind of ['f64', 'f32']) {
     Array.from(f.call('i_shape', [10, 6, 1, 4, 1, 1]), toBits));
   equal(f.torsionThinWallClosed(12, [[4, 0.2], [3, 0.2]]),
     f.call('torsion_thin_wall_closed', [12, 4, 0.2, 3, 0.2])[0]);
+  const meshNodes = [];
+  const meshTriangles = [];
+  for (let j = 0; j <= 4; j++) for (let i = 0; i <= 8; i++) meshNodes.push([i / 4, j / 4]);
+  for (let j = 0; j < 4; j++) {
+    for (let i = 0; i < 8; i++) {
+      const a = j * 9 + i;
+      meshTriangles.push([a, a + 1, a + 10], [a, a + 10, a + 9]);
+    }
+  }
+  const meshArgs = [meshNodes.length, ...meshNodes.flat(), ...meshTriangles.flat()];
+  equal(f.femTorsionConstant(meshNodes, meshTriangles), f.call('fem_torsion_constant', meshArgs)[0]);
+  equal(f.femWarpingConstant(meshNodes, meshTriangles), f.call('fem_warping_constant', meshArgs)[0]);
+  equal(Object.values(f.femShearCentre(meshNodes, meshTriangles)), Array.from(f.call('fem_shear_centre', meshArgs)));
+  equal(Object.values(f.femShearAreasCowper(meshNodes, meshTriangles, 0.3)),
+    Array.from(f.call('fem_shear_areas_cowper', [0.3, ...meshArgs])));
+  equal(Object.values(f.femShearAreasPilkey(meshNodes, meshTriangles, 0.3)),
+    Array.from(f.call('fem_shear_areas_pilkey', [0.3, ...meshArgs])));
+  assert.ok(Math.abs(f.femTorsionConstant(meshNodes, meshTriangles) / f.torsionRectangle(2, 1) - 1) < 0.03);
   equal(Object.values(f.polygonPlastic(vertices)), Array.from(f.call('polygon_plastic', vertices.flat())));
   const moments = { ixx: 72, iyy: 32, ixy: 0 };
   equal(Object.values(f.shift(moments, 24, 2, 3)), Array.from(f.call('shift', [72, 32, 0, 24, 2, 3])));
