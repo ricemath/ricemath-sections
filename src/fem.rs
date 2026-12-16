@@ -621,7 +621,11 @@ fn quadrature<T: Float>(e: &Element<T>, mut f: impl FnMut(T, T, T)) {
     for (u, wu) in rule {
         for (v, wv) in rule {
             let n = [T::ONE - u, u * (T::ONE - v), u * v];
-            f(dot(n, e.x), dot(n, e.y), T::from_f64(2.0) * e.area * u * wu * wv);
+            f(
+                dot(n, e.x),
+                dot(n, e.y),
+                T::from_f64(2.0) * e.area * u * wu * wv,
+            );
         }
     }
 }

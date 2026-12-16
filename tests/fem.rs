@@ -350,9 +350,11 @@ impl Mesh {
 const RATIOS: [f64; 4] = [-0.5, 0.0, 0.3, 0.5];
 
 fn rectangle(a: f64, b: f64) -> Mesh {
-    grid(&lines(&[0.0, a], &[14]), &lines(&[0.0, b], &[14]), |_, _| {
-        true
-    })
+    grid(
+        &lines(&[0.0, a], &[14]),
+        &lines(&[0.0, b], &[14]),
+        |_, _| true,
+    )
 }
 
 #[test]
