@@ -26,7 +26,7 @@ bytes and now also checks route X (D2.4). Rows changed: "(recheck R2)".
 
 Recheck 3 (SECTIONS-SVERIF-4-RECHECK-3, base 5925ccea, date 2026-12-15): after the merge of fix rows R3-1,
 R3-2 and R3-3. `cargo test --offline --test sverif --test doc_examples` passes with no ignored test
-(`sverif`: 50 passed, then one test added for D3.17, run alone with `principal_`: 2 passed);
+(`sverif`: 50 passed; then one test added for D3.17, and `bash tools/gate.sh` ends `GATE GREEN`, exit 0);
 `cargo test --doc --offline`: `111 passed; 0 failed`. `python3 -I tools/sverif/fresh_points.py --date
 2026-12-08` (mpmath 1.3.0, numpy 2.3.5) writes 336 rows, the same bytes as before, with routes S and X equal.
 F1-F8 stay closed. One new doc finding, F9 (D1.16, grade B). Rows changed: "(recheck 3)".
