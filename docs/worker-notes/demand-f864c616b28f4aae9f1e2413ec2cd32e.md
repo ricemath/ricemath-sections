@@ -2,3 +2,4 @@ Plan: add FEM shear areas Asy, Asz (energy method and Cowper) in src/fem.rs, tes
 Why: task RS-3; reuse the mesh and solver of RS-2.
 - start: reading src/fem.rs, tests/fem.rs, PROVENANCE.md.
 - 2026-12-16T07:13:57Z launcher: no commit for 60 s; 91 s elapsed. Files changed so far: docs/worker-notes/demand-f864c616b28f4aae9f1e2413ec2cd32e.md.
+- 2026-12-16T07:19:01Z launcher: no commit for 60 s; 395 s elapsed. Files changed so far: PROVENANCE.md, docs/expansion/x40-fem-torsion-constant-warping.md, docs/worker-notes/demand-f864c616b28f4aae9f1e2413ec2cd32e.md, src/fem.rs, tests/fem.rs.
