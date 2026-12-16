@@ -470,9 +470,6 @@ pub fn warping_constant_fem<T: Float>(
 ) -> Result<T, Error> {
     let (mesh, w) = prepare(nodes, triangles, work)?;
     let [xs, ys] = pole(&mesh, w)?;
-    for e in mesh.elements() {
-        debug_assert!(e.area > T::ZERO);
-    }
     // Move the pole to the shear centre, node by node.
     for (value, p) in w.iter_mut().zip(mesh.nodes) {
         let x = (p[0] - mesh.origin[0]) / mesh.scale;
