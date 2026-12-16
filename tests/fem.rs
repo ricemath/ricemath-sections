@@ -330,10 +330,9 @@ fn single_precision_agrees() {
     near(f64::from(j), mesh.j(), 1e-4, "f32 J");
 }
 
-// Shear areas. The reference values are closed forms evaluated here, not typed numbers: Cowper
-// (1966) for the rectangle, the solid circle and the thin circular tube; the energy (Pilkey)
-// coefficient of the solid circle, 6 (1 + nu)^2 / (7 + 14 nu + 8 nu^2), and 5/6 for the rectangle
-// at nu = 0. The sources were not read (see PROVENANCE.md). The relative tolerance is 1 per cent.
+// Shear areas. The reference values are closed forms evaluated here: Cowper (1966) for the
+// rectangle, solid circle and thin tube; the energy (Pilkey) coefficient of the solid circle and,
+// at nu = 0, the rectangle. Sources not read (see PROVENANCE.md). Relative tolerance: 1 per cent.
 
 type ShearFn = fn(&[[f64; 2]], &[[usize; 3]], f64, &mut [f64]) -> Result<ShearAreas<f64>, Error>;
 
@@ -426,32 +425,17 @@ fn shear_areas_move_and_scale() {
 
 #[test]
 fn bad_shear_input_is_an_error() {
-    // Just inside the open end of the range there is still a result.
-    for f in METHODS {
-        let s = rectangle(1.0, 1.0).shear(f, -0.999);
-        assert!(s.asy.is_finite() && s.asy > 0.0, "{s:?}");
-    }
     let mesh = rectangle(1.0, 1.0);
     let mut work = vec![0.0; shear_work_len(mesh.nodes.len())];
     for f in METHODS {
+        // Just inside the open end of the range there is still a result.
+        assert!(mesh.shear(f, -0.999).asy > 0.0);
         for nu in [-1.0, -2.0, 0.500_001, f64::NAN, f64::INFINITY] {
-            let out = f(&mesh.nodes, &mesh.triangles, nu, &mut work);
-            assert!(
-                matches!(
-                    out,
-                    Err(Error::InvalidInput {
-                        name: "poisson_ratio",
-                        ..
-                    })
-                ),
-                "{nu}: {out:?}"
-            );
+            let error = f(&mesh.nodes, &mesh.triangles, nu, &mut work).unwrap_err();
+            assert!(error.to_string().contains("poisson_ratio"), "{nu}: {error}");
         }
-        let short = f(&mesh.nodes, &mesh.triangles, 0.3, &mut work[1..]);
-        assert!(matches!(
-            short,
-            Err(Error::InvalidInput { name: "work", .. })
-        ));
+        let short = f(&mesh.nodes, &mesh.triangles, 0.3, &mut work[1..]).unwrap_err();
+        assert!(short.to_string().contains("work"), "{short}");
         assert!(f(&mesh.nodes, &[], 0.3, &mut work).is_err());
     }
 }

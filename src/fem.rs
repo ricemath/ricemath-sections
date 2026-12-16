@@ -13,14 +13,11 @@
 //! that pole, with its mean removed.
 //!
 //! # Shear areas
-//! The beam axis is normal to the section. `y` of `Asy` is the first coordinate of `nodes` and `z`
-//! of `Asz` is the second. For a unit shear force along one of them through the shear centre, the
-//! shear stress is `grad f + nu / (1 + nu) h` less its torsion part, where `laplacian(f)` is minus
-//! the rate of the axial stress and `h` is a quadratic field that meets the compatibility
-//! equations (`nu` is Poisson's ratio). The same elements and solver give `f`. Two definitions are
-//! given, because they differ: [`shear_areas_pilkey`] takes the shear area from the strain energy
-//! of the shear stresses; [`shear_areas_cowper`] takes it from Cowper's mean shear angle (mean
-//! transverse displacement and mean rotation of the section). They agree at `nu = 0` for a section
+//! `y` of `Asy` is the first coordinate of `nodes`, `z` of `Asz` the second. For a unit force
+//! through the shear centre the stress is `grad f + nu / (1 + nu) h` less its torsion part:
+//! `laplacian(f)` is minus the axial stress rate, `h` a quadratic compatibility field and `nu`
+//! Poisson's ratio. [`shear_areas_pilkey`] takes the area from the strain energy,
+//! [`shear_areas_cowper`] from Cowper's mean shear angle. They agree at `nu = 0` for a section
 //! that is symmetric about an axis of the force.
 //!
 //! # Accuracy
@@ -563,12 +560,10 @@ pub fn warping_constant_fem<T: Float>(
     rescale(cw, mesh.scale, 6, "warping_constant")
 }
 
-/// Number of values the work slice of the shear-area functions must hold for a mesh of `nodes`
-/// nodes (saturating).
+/// Number of values the work slice of the shear-area functions must hold (saturating).
 ///
 /// # Usage
-/// Size the `work` argument of [`shear_areas_pilkey`] and [`shear_areas_cowper`]. The value is a
-/// count, without unit; valid for every `nodes`.
+/// Size the `work` argument of those functions; a count without unit, for every `nodes`.
 ///
 /// # Examples
 /// ```
@@ -579,18 +574,14 @@ pub fn warping_constant_fem<T: Float>(
 /// [`fem_work_len`]. Citation: none (an implementation detail of this crate).
 #[must_use]
 pub const fn shear_work_len(nodes: usize) -> usize {
-    nodes.saturating_mul(SHEAR_PER_NODE)
+    nodes.saturating_mul(7)
 }
-
-/// Number of values of work space of the shear areas for each node.
-const SHEAR_PER_NODE: usize = 7;
 
 /// Shear areas and shear coefficients of a section.
 ///
 /// # Usage
 /// Units: `asy` and `asz` are in the length unit of the mesh squared; `ky` and `kz` have no unit
-/// (shear area divided by the area of the mesh). `y` is the first coordinate of the mesh and `z`
-/// the second. Valid as the result of [`shear_areas_pilkey`] or [`shear_areas_cowper`].
+/// (shear area divided by the area of the mesh). Valid as the result of a shear-area function.
 ///
 /// Citation: Cowper (1966), *Journal of Applied Mechanics* (locator: missing; read: none).
 ///
