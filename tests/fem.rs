@@ -26,12 +26,25 @@ impl Mesh {
     }
 }
 
+fn real(n: usize) -> f64 {
+    f64::from(u32::try_from(n).expect("small count"))
+}
+
+/// The smallest count of cells, at most 1000, that is not below `x`.
+fn cells(x: f64) -> usize {
+    (1..1000).find(|&n| real(n) >= x - 1e-9).unwrap_or(1000)
+}
+
+fn single(x: f64) -> f32 {
+    x.to_string().parse().expect("number")
+}
+
 /// Grid lines: each interval between two breaks is cut into its number of parts.
 fn lines(breaks: &[f64], parts: &[usize]) -> Vec<f64> {
     let mut out = vec![breaks[0]];
     for (w, &n) in breaks.windows(2).zip(parts) {
         for i in 1..=n {
-            out.push(w[0] + (w[1] - w[0]) * i as f64 / n as f64);
+            out.push(w[0] + (w[1] - w[0]) * real(i) / real(n));
         }
     }
     out
@@ -46,7 +59,10 @@ fn grid(xs: &[f64], ys: &[f64], inside: impl Fn(f64, f64) -> bool) -> Mesh {
     };
     for i in 0..xs.len() - 1 {
         for j in 0..ys.len() - 1 {
-            if !inside((xs[i] + xs[i + 1]) / 2.0, (ys[j] + ys[j + 1]) / 2.0) {
+            if !inside(
+                f64::midpoint(xs[i], xs[i + 1]),
+                f64::midpoint(ys[j], ys[j + 1]),
+            ) {
                 continue;
             }
             let c = [(i, j), (i + 1, j), (i + 1, j + 1), (i, j + 1)].map(|(a, b)| {
@@ -70,14 +86,14 @@ fn ellipse(a: f64, b: f64, inner: f64, rings: usize, around: usize) -> Mesh {
         nodes: vec![],
         triangles: vec![],
     };
-    let first = if inner > 0.0 { 0 } else { 1 };
+    let first = usize::from(inner <= 0.0);
     if first == 1 {
         mesh.nodes.push([0.0, 0.0]);
     }
     for r in first..=rings {
-        let f = inner + (1.0 - inner) * r as f64 / rings as f64;
+        let f = inner + (1.0 - inner) * real(r) / real(rings);
         for k in 0..around {
-            let t = std::f64::consts::TAU * k as f64 / around as f64;
+            let t = std::f64::consts::TAU * real(k) / real(around);
             mesh.nodes.push([f * a * t.cos(), f * b * t.sin()]);
         }
     }
@@ -132,7 +148,7 @@ fn rectangle_j_matches_fixture() {
     assert!(rows.len() >= 3, "{}", rows.len());
     for (p, j) in rows.into_iter().take(4) {
         let short = p[0].min(p[1]);
-        let n = [p[0], p[1]].map(|side| (16.0 * side / short).round() as usize);
+        let n = [p[0], p[1]].map(|side| cells(16.0 * side / short));
         let mesh = grid(
             &lines(&[0.0, p[0]], &n[..1]),
             &lines(&[0.0, p[1]], &n[1..]),
@@ -212,7 +228,7 @@ fn i_mesh(v: &[f64]) -> Mesh {
             if w[1] - w[0] <= tw * 1.5 {
                 2
             } else {
-                (60.0 * (w[1] - w[0]) / large).ceil() as usize
+                cells(60.0 * (w[1] - w[0]) / large)
             }
         })
         .collect();
@@ -307,7 +323,7 @@ fn single_precision_agrees() {
     let nodes: Vec<[f32; 2]> = mesh
         .nodes
         .iter()
-        .map(|p| [p[0] as f32, p[1] as f32])
+        .map(|p| [single(p[0]), single(p[1])])
         .collect();
     let mut work = vec![0.0_f32; fem_work_len(nodes.len())];
     let j = torsion_constant_fem(&nodes, &mesh.triangles, &mut work).unwrap();

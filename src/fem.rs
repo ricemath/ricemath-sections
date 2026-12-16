@@ -48,8 +48,20 @@ const PER_NODE: usize = 5;
 ///
 /// # See also
 /// [`torsion_constant_fem`]. Citation: none (an implementation detail of this crate).
+#[must_use]
 pub const fn fem_work_len(nodes: usize) -> usize {
     nodes.saturating_mul(PER_NODE)
+}
+
+/// Value `i`; the indices are checked once, in `check_mesh`.
+fn at<T: Float>(v: &[T], i: usize) -> T {
+    v.get(i).copied().unwrap_or(T::ZERO)
+}
+
+fn add<T: Float>(v: &mut [T], i: usize, value: T) {
+    if let Some(slot) = v.get_mut(i) {
+        *slot += value;
+    }
 }
 
 /// One triangle in normalized coordinates (origin at the centroid, unit size).
@@ -68,7 +80,7 @@ struct Element<T> {
 
 impl<T: Float> Element<T> {
     fn gradient(&self, w: &[T]) -> (T, T) {
-        let v = self.ids.map(|i| w[i]);
+        let v = self.ids.map(|i| at(w, i));
         (dot(self.b, v) / self.det, dot(self.c, v) / self.det)
     }
 
@@ -104,8 +116,9 @@ struct Mesh<'a, T> {
 
 impl<T: Float> Mesh<'_, T> {
     fn element(&self, ids: [usize; 3]) -> Element<T> {
-        let x = ids.map(|i| (self.nodes[i][0] - self.origin[0]) / self.scale);
-        let y = ids.map(|i| (self.nodes[i][1] - self.origin[1]) / self.scale);
+        let corners = ids.map(|i| self.local(self.nodes.get(i).copied().unwrap_or(self.origin)));
+        let x = corners.map(|p| p[0]);
+        let y = corners.map(|p| p[1]);
         let b = [y[1] - y[2], y[2] - y[0], y[0] - y[1]];
         let c = [x[2] - x[1], x[0] - x[2], x[1] - x[0]];
         let det = c[2] * b[1] - c[1] * b[2];
@@ -118,6 +131,13 @@ impl<T: Float> Mesh<'_, T> {
             det,
             area: det.abs() * T::HALF,
         }
+    }
+
+    /// A point in normalized coordinates.
+    fn local(&self, p: [T; 2]) -> [T; 2] {
+        let [x, y] = p;
+        let [ox, oy] = self.origin;
+        [(x - ox) / self.scale, (y - oy) / self.scale]
     }
 
     fn elements(&self) -> impl Iterator<Item = Element<T>> + '_ {
@@ -146,11 +166,11 @@ fn check_mesh<'a, T: Float>(
     if triangles.iter().flatten().any(|&i| i >= nodes.len()) {
         return Err(invalid("triangles", "a node index is out of range"));
     }
-    let base = nodes[0];
+    let base = nodes.first().copied().unwrap_or([T::ZERO; 2]);
     let mut scale = T::ZERO;
     for p in nodes {
-        for axis in 0..2 {
-            let d = (p[axis] - base[axis]).abs();
+        for (&v, &origin) in p.iter().zip(&base) {
+            let d = (v - origin).abs();
             if d > scale {
                 scale = d;
             }
@@ -171,8 +191,8 @@ fn check_mesh<'a, T: Float>(
     let (mut area, mut sx, mut sy) = (T::ZERO, T::ZERO, T::ZERO);
     for e in mesh.elements() {
         let mut longest = T::ZERO;
-        for i in 0..3 {
-            let edge = e.b[i] * e.b[i] + e.c[i] * e.c[i];
+        for (&b, &c) in e.b.iter().zip(&e.c) {
+            let edge = b * b + c * c;
             if edge > longest {
                 longest = edge;
             }
@@ -180,29 +200,38 @@ fn check_mesh<'a, T: Float>(
         if e.det.abs() <= T::from_f64(8.0) * T::EPSILON * longest {
             return Err(Error::ZeroArea);
         }
-        area = area + e.area;
-        sx = sx + e.area * e.mean_x();
-        sy = sy + e.area * e.mean_y();
+        area += e.area;
+        sx += e.area * e.mean_x();
+        sy += e.area * e.mean_y();
     }
-    mesh.origin = [base[0] + sx / area * scale, base[1] + sy / area * scale];
+    let [bx, by] = base;
+    mesh.origin = [bx + sx / area * scale, by + sy / area * scale];
     Ok(mesh)
 }
 
 /// Refuses a mesh with unused nodes or with separate pieces. `mark` has one value for each node.
 fn check_connected<T: Float>(triangles: &[[usize; 3]], mark: &mut [T]) -> Result<(), Error> {
     mark.fill(T::ZERO);
-    mark[triangles[0][0]] = T::ONE;
+    if let Some(first) = triangles.first() {
+        add(mark, first[0], T::ONE);
+    }
     let mut forward = true;
     loop {
         let mut changed = false;
-        for k in 0..triangles.len() {
-            let t = triangles[if forward { k } else { triangles.len() - 1 - k }];
-            if t.iter().any(|&i| mark[i] > T::HALF) {
-                for i in t {
-                    changed |= mark[i] < T::HALF;
-                    mark[i] = T::ONE;
+        let mut spread = |t: &[usize; 3]| {
+            if t.iter().any(|&i| at(mark, i) > T::HALF) {
+                for &i in t {
+                    if at(mark, i) < T::HALF {
+                        add(mark, i, T::ONE);
+                        changed = true;
+                    }
                 }
             }
+        };
+        if forward {
+            triangles.iter().for_each(&mut spread);
+        } else {
+            triangles.iter().rev().for_each(&mut spread);
         }
         if !changed {
             break;
@@ -236,11 +265,11 @@ fn solve<T: Float>(mesh: &Mesh<'_, T>, w: &mut [T], rest: &mut [T]) -> Result<()
         // The load is exact: the gradients are constant and x, y are linear.
         let sign = if e.det > T::ZERO { T::HALF } else { -T::HALF };
         let (xm, ym) = (e.mean_x(), e.mean_y());
-        for (k, &i) in e.ids.iter().enumerate() {
-            let load = sign * (ym * e.b[k] - xm * e.c[k]);
-            r[i] = r[i] + load;
-            q[i] = q[i] + load.abs();
-            diag[i] = diag[i] + (e.b[k] * e.b[k] + e.c[k] * e.c[k]) / (T::from_f64(4.0) * e.area);
+        for ((&i, &b), &c) in e.ids.iter().zip(&e.b).zip(&e.c) {
+            let load = sign * (ym * b - xm * c);
+            add(r, i, load);
+            add(q, i, load.abs());
+            add(diag, i, (b * b + c * c) / (T::from_f64(4.0) * e.area));
         }
     }
     // The size of the load before cancellation: a circle has a load of rounding noise only.
@@ -248,8 +277,8 @@ fn solve<T: Float>(mesh: &Mesh<'_, T>, w: &mut [T], rest: &mut [T]) -> Result<()
     let tight = T::from_f64(16.0) * T::EPSILON;
     let target = tight * tight * reference;
     let loose = T::EPSILON * reference;
-    for i in 0..n {
-        p[i] = r[i] / diag[i];
+    for ((p, &r), &d) in p.iter_mut().zip(&*r).zip(&*diag) {
+        *p = r / d;
     }
     let mut rz = inner(r, p);
     let limit = n.saturating_mul(10).saturating_add(200);
@@ -260,9 +289,9 @@ fn solve<T: Float>(mesh: &Mesh<'_, T>, w: &mut [T], rest: &mut [T]) -> Result<()
         q.fill(T::ZERO);
         for e in mesh.elements() {
             let (gx, gy) = e.gradient(p);
-            for (k, &i) in e.ids.iter().enumerate() {
-                let flux = e.b[k] * gx + e.c[k] * gy;
-                q[i] = q[i] + if e.det > T::ZERO { flux } else { -flux } * T::HALF;
+            let half = if e.det > T::ZERO { T::HALF } else { -T::HALF };
+            for ((&i, &b), &c) in e.ids.iter().zip(&e.b).zip(&e.c) {
+                add(q, i, (b * gx + c * gy) * half);
             }
         }
         let curvature = inner(p, q);
@@ -270,18 +299,20 @@ fn solve<T: Float>(mesh: &Mesh<'_, T>, w: &mut [T], rest: &mut [T]) -> Result<()
             break;
         }
         let alpha = rz / curvature;
-        for i in 0..n {
-            w[i] = w[i] + alpha * p[i];
-            r[i] = r[i] - alpha * q[i];
+        for (w, &p) in w.iter_mut().zip(&*p) {
+            *w += alpha * p;
+        }
+        for (r, &q) in r.iter_mut().zip(&*q) {
+            *r -= alpha * q;
         }
         let mut next = T::ZERO;
-        for i in 0..n {
-            next = next + r[i] * r[i] / diag[i];
+        for (&r, &d) in r.iter().zip(&*diag) {
+            next += r * r / d;
         }
         let beta = next / rz;
         rz = next;
-        for i in 0..n {
-            p[i] = r[i] / diag[i] + beta * p[i];
+        for ((p, &r), &d) in p.iter_mut().zip(&*r).zip(&*diag) {
+            *p = r / d + beta * *p;
         }
     }
     // Rounding can stop the residual above the tight target, mainly in f32.
@@ -330,12 +361,12 @@ fn pole<T: Float>(mesh: &Mesh<'_, T>, w: &[T]) -> Result<[T; 2], Error> {
     let zero = T::ZERO;
     let (mut ixx, mut iyy, mut ixy, mut wx, mut wy) = (zero, zero, zero, zero, zero);
     for e in mesh.elements() {
-        let v = e.ids.map(|i| w[i]);
-        ixx = ixx + e.product(e.y, e.y);
-        iyy = iyy + e.product(e.x, e.x);
-        ixy = ixy + e.product(e.x, e.y);
-        wx = wx + e.product(v, e.x);
-        wy = wy + e.product(v, e.y);
+        let v = e.ids.map(|i| at(w, i));
+        ixx += e.product(e.y, e.y);
+        iyy += e.product(e.x, e.x);
+        ixy += e.product(e.x, e.y);
+        wx += e.product(v, e.x);
+        wy += e.product(v, e.y);
     }
     let det = ixx * iyy - ixy * ixy;
     if det <= T::EPSILON * ixx * iyy {
@@ -387,8 +418,7 @@ pub fn torsion_constant_fem<T: Float>(
         let (xm, ym) = (e.mean_x(), e.mean_y());
         let dx = e.x.map(|x| x - xm);
         let dy = e.y.map(|y| y - ym);
-        j = j
-            + e.area * ((gx - ym) * (gx - ym) + (gy + xm) * (gy + xm))
+        j += e.area * ((gx - ym) * (gx - ym) + (gy + xm) * (gy + xm))
             + e.product(dx, dx)
             + e.product(dy, dy);
     }
@@ -427,7 +457,9 @@ pub fn shear_centre_trefftz<T: Float>(
 ) -> Result<[T; 2], Error> {
     let (mesh, w) = prepare(nodes, triangles, work)?;
     let local = pole(&mesh, w)?;
-    let out = [0, 1].map(|k| mesh.origin[k] + local[k] * mesh.scale);
+    let [ox, oy] = mesh.origin;
+    let [x, y] = local;
+    let out = [ox + x * mesh.scale, oy + y * mesh.scale];
     if out.iter().all(|v| v.is_finite()) {
         Ok(out)
     } else {
@@ -471,21 +503,20 @@ pub fn warping_constant_fem<T: Float>(
     let (mesh, w) = prepare(nodes, triangles, work)?;
     let [xs, ys] = pole(&mesh, w)?;
     // Move the pole to the shear centre, node by node.
-    for (value, p) in w.iter_mut().zip(mesh.nodes) {
-        let x = (p[0] - mesh.origin[0]) / mesh.scale;
-        let y = (p[1] - mesh.origin[1]) / mesh.scale;
-        *value = *value + xs * y - ys * x;
+    for (value, &p) in w.iter_mut().zip(mesh.nodes) {
+        let [x, y] = mesh.local(p);
+        *value += xs * y - ys * x;
     }
     let (mut area, mut first) = (T::ZERO, T::ZERO);
     for e in mesh.elements() {
-        area = area + e.area;
-        first = first + e.area * sum(e.ids.map(|i| w[i])) / T::from_f64(3.0);
+        area += e.area;
+        first += e.area * sum(e.ids.map(|i| at(w, i))) / T::from_f64(3.0);
     }
     let mean = first / area;
     let mut cw = T::ZERO;
     for e in mesh.elements() {
-        let v = e.ids.map(|i| w[i] - mean);
-        cw = cw + e.product(v, v);
+        let v = e.ids.map(|i| at(w, i) - mean);
+        cw += e.product(v, v);
     }
     rescale(cw, mesh.scale, 6, "warping_constant")
 }
