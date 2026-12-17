@@ -236,6 +236,7 @@ shape! { rm_sections_rectangle, rm_sections_rectangle_f32, Rectangle::new(width:
 shape! { rm_sections_circle, rm_sections_circle_f32, Circle::new(diameter: T) }
 shape! { rm_sections_hollow_circle, rm_sections_hollow_circle_f32, HollowCircle::new(diameter: T, thickness: T) }
 shape! { rm_sections_hollow_rectangle, rm_sections_hollow_rectangle_f32, HollowRectangle::new(width: T, height: T, thickness: T) }
+shape! { rm_sections_hollow_rectangle_rounded, rm_sections_hollow_rectangle_rounded_f32, HollowRectangle::rounded(width: T, height: T, thickness: T, outer_radius: T) }
 shape! { rm_sections_ellipse, rm_sections_ellipse_f32, Ellipse::new(width: T, height: T) }
 shape! { rm_sections_hollow_ellipse, rm_sections_hollow_ellipse_f32, HollowEllipse::new(width: T, height: T, inner_width: T, inner_height: T) }
 shape! { rm_sections_triangle, rm_sections_triangle_f32, Triangle::new(base: T, height: T, apex_offset: T) }
@@ -246,6 +247,7 @@ shape! { rm_sections_circular_segment, rm_sections_circular_segment_f32, Circula
 shape! { rm_sections_semicircle, rm_sections_semicircle_f32, Semicircle::new(diameter: T) }
 shape! { rm_sections_i_shape, rm_sections_i_shape_f32, IShape::new( depth: T, top_width: T, top_thickness: T, bottom_width: T, bottom_thickness: T, web_thickness: T) }
 shape! { rm_sections_i_shape_symmetric, rm_sections_i_shape_symmetric_f32, IShape::symmetric(depth: T, flange_width: T, flange_thickness: T, web_thickness: T) }
+shape! { rm_sections_i_shape_symmetric_filleted, rm_sections_i_shape_symmetric_filleted_f32, IShape::symmetric_filleted(depth: T, flange_width: T, flange_thickness: T, web_thickness: T, root_radius: T) }
 shape! { rm_sections_channel, rm_sections_channel_f32, Channel::new(depth: T, flange_width: T, flange_thickness: T, web_thickness: T) }
 shape! { rm_sections_tee, rm_sections_tee_f32, Tee::new(depth: T, flange_width: T, flange_thickness: T, web_thickness: T) }
 shape! { rm_sections_angle, rm_sections_angle_f32, Angle::new(leg_x: T, leg_y: T, thickness: T) }
@@ -1283,6 +1285,7 @@ mod tests {
         rm_sections_circle, rm_sections_circle_f32 => Circle::new(2.0);
         rm_sections_hollow_circle, rm_sections_hollow_circle_f32 => HollowCircle::new(1.0, 0.1);
         rm_sections_hollow_rectangle, rm_sections_hollow_rectangle_f32 => HollowRectangle::new(4.0, 6.0, 1.0);
+        rm_sections_hollow_rectangle_rounded, rm_sections_hollow_rectangle_rounded_f32 => HollowRectangle::rounded(4.0, 6.0, 1.0, 1.5);
         rm_sections_ellipse, rm_sections_ellipse_f32 => Ellipse::new(2.0, 4.0);
         rm_sections_hollow_ellipse, rm_sections_hollow_ellipse_f32 => HollowEllipse::new(4.0, 2.0, 2.0, 1.0);
         rm_sections_triangle, rm_sections_triangle_f32 => Triangle::new(6.0, 6.0, 3.0);
@@ -1293,6 +1296,7 @@ mod tests {
         rm_sections_semicircle, rm_sections_semicircle_f32 => Semicircle::new(2.0);
         rm_sections_i_shape, rm_sections_i_shape_f32 => IShape::new(10.0, 6.0, 1.0, 4.0, 0.5, 0.5);
         rm_sections_i_shape_symmetric, rm_sections_i_shape_symmetric_f32 => IShape::symmetric(10.0, 6.0, 1.0, 0.5);
+        rm_sections_i_shape_symmetric_filleted, rm_sections_i_shape_symmetric_filleted_f32 => IShape::symmetric_filleted(10.0, 6.0, 1.0, 0.5, 0.75);
         rm_sections_channel, rm_sections_channel_f32 => Channel::new(10.0, 4.0, 1.0, 1.0);
         rm_sections_tee, rm_sections_tee_f32 => Tee::new(10.0, 4.0, 1.0, 2.0);
         rm_sections_angle, rm_sections_angle_f32 => Angle::new(4.0, 3.0, 1.0);
