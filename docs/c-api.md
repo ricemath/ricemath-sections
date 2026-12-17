@@ -354,7 +354,7 @@ Some items of the Rust library have no C function. The list is in the Technical 
 
 ### `hollow_rectangle_rounded` (`rm_sections_hollow_rectangle_rounded`)
 
-- **In plain words:** Makes a rectangular tube with rounded outer corners. Use it for a box beam with rounded corners.
+- **In plain words:** Makes a rectangular tube with round outer corners. Use it for a square or rectangular tube from a mill.
 
 - **Call:**
 
@@ -805,7 +805,7 @@ Some items of the Rust library have no C function. The list is in the Technical 
 
 ### `i_shape_symmetric_filleted` (`rm_sections_i_shape_symmetric_filleted`)
 
-- **In plain words:** Makes an I beam with two equal flanges and root fillets where the web meets each flange. Use it for a rolled I beam with fillets.
+- **In plain words:** Makes an equal-flange I beam with rounded inside corners. Use it for a rolled I beam from a mill.
 
 - **Call:**
 

@@ -191,7 +191,9 @@ mod tests {
             "i_shape" => {
                 "depth top_width top_thickness bottom_width bottom_thickness web_thickness out"
             }
-            "i_shape_symmetric_filleted" => "depth flange_width flange_thickness web_thickness root_radius out",
+            "i_shape_symmetric_filleted" => {
+                "depth flange_width flange_thickness web_thickness root_radius out"
+            }
             "hollow_rectangle_rounded" => "width height thickness outer_radius out",
             "i_shape_symmetric" | "channel" | "tee" | "z_shape" => {
                 "depth flange_width flange_thickness web_thickness out"
