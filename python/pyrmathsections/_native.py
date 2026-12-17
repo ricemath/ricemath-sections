@@ -51,7 +51,8 @@ circular_segment:ddS semicircle:dS i_shape:ddddddS i_shape_symmetric:ddddS chann
 tee:ddddS angle:dddS angle_equal:ddS z_shape:ddddS polygon:DnS polygon_plastic:DnP
 composite:AnS torsion_circle:dD torsion_hollow_circle:ddD torsion_ellipse:ddD
 torsion_equilateral_triangle:dD torsion_rectangle:ddD torsion_thin_wall_closed:dDnD
-torsion_thin_wall_open_approx:DnD shift:ddddddM rotate:ddddM principal:dddR fem_torsion_constant:DnInD
+torsion_thin_wall_open_approx:DnD shift:ddddddM rotate:ddddM principal:dddR
+fem_torsion_constant:DnInD
 fem_warping_constant:DnInD fem_shear_centre:DnInD fem_shear_areas_pilkey:DnIndH
 fem_shear_areas_cowper:DnIndH""".strip().split()
 
