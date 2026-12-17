@@ -491,11 +491,6 @@ package body Ricemath_Sections.Fem is
       return Failed (Range_Error ("warping_function"));
    end Run_Solve;
 
-   function Short_Work (Have, Need : Natural; Reason : String) return Boolean
-   is (Have < Need);
-   --  Reason is checked by the caller. This wrapper keeps the comparison
-   --  in one place. The parameter is read so the text stays with the check.
-   pragma Unreferenced (Short_Work, Reason);
 
    function Integrate_J
      (Work          : Reals;
