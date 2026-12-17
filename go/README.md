@@ -246,6 +246,16 @@ Not in this language: `Angle::shear_centre`, `ZShape::shear_centre`, `ZShape::wa
 - **Errors:** An input is not a finite number greater than 0 (`InvalidInput`; the checks run in the order of the inputs: width, height, thickness). Also fails when the wall is not less than half of the width or half of the height. Test the error with `errors.Is(err, sections.ErrInvalidInput)`, or get the fields with `errors.As`. Correct the input that the error names.
 - **Method:** It checks the inputs and stores them.
 
+### `NewHollowRectangleRounded`
+
+**In plain words:** Makes a rectangular tube with round outer corners. Use it for a square or rectangular tube from a mill.
+
+- **Call:** `sections.NewHollowRectangleRounded(width, height, thickness, outerRadius T) (HollowRectangle[T], error)`
+- **Inputs:** `width` and `height` are the outside sizes; lengths. `thickness` is the wall; a length. `outerRadius` is the radius of the outside corners; a length. Each must be a finite number greater than 0.
+- **Result:** Go type `(HollowRectangle[T], error)`. A shape value. Call `Shape::section` on it to get the numbers.
+- **Errors:** An input is not a finite number greater than 0 (`InvalidInput`). Also fails when the wall is not less than half of the width or half of the height, or when `outerRadius` is too large for the outside size. Test the error with `errors.Is(err, sections.ErrInvalidInput)`, or get the fields with `errors.As`. Correct the input that the error names.
+- **Method:** It checks the inputs and stores them.
+
 ### `NewEllipse`
 
 **In plain words:** Makes a solid oval. Use it for an oval bar.
@@ -408,6 +418,16 @@ Not in this language: `Angle::shear_centre`, `ZShape::shear_centre`, `ZShape::wa
 - **Result:** Go type `(IShape[T], error)`. A shape value. Call `Shape::section` on it to get the numbers.
 - **Errors:** An input is not a finite number greater than 0 (`InvalidInput`; the checks run in the order of the inputs: depth, flange_width, flange_thickness, web_thickness). Also fails when `flange_thickness` is not less than half of `depth`, or when `web_thickness` is not less than `flange_width`. Test the error with `errors.Is(err, sections.ErrInvalidInput)`, or get the fields with `errors.As`. Correct the input that the error names.
 - **Method:** It checks the inputs and stores them.
+
+### `NewIShapeSymmetricFilleted`
+
+**In plain words:** Makes an equal-flange I beam with rounded inside corners. Use it for a rolled I beam from a mill.
+
+- **Call:** `sections.NewIShapeSymmetricFilleted(depth, flangeWidth, flangeThickness, webThickness, rootRadius T) (IShape[T], error)`
+- **Inputs:** `depth` is the total height, with both flanges; a length. `flangeWidth` is the width of the flange, with the web; a length. `flangeThickness` is the thickness of a flange; a length. `webThickness` is the thickness of the web; a length. `rootRadius` is the radius of the four inside corners; a length. Each must be a finite number greater than 0. Also `2*rootRadius < depth - 2*flangeThickness` and `2*rootRadius < flangeWidth - webThickness`.
+- **Result:** Go type `(IShape[T], error)`. A shape value. Call `Shape::section` on it to get the numbers.
+- **Errors:** An input is not a finite number greater than 0 (`InvalidInput`; the checks run in the order of the inputs: depth, flange_width, flange_thickness, web_thickness, root_radius). Also fails when `root_radius` is too large for the web and the flanges. Test the error with `errors.Is(err, sections.ErrInvalidInput)`, or get the fields with `errors.As`. Correct the input that the error names.
+- **Method:** It checks the inputs. Each fillet adds a square of side r and removes a quarter disc.
 
 ### `NewChannel`
 
@@ -607,6 +627,16 @@ Not in this language: `Angle::shear_centre`, `ZShape::shear_centre`, `ZShape::wa
 - **Call:** `x.Depth(...) (?)` where `x` is a `IShape[T]`
 - **Inputs:** none.
 - **Result:** Go type `(Section[T], error)`. The total depth, in the length unit that you used.
+- **Errors:** none. The function never fails.
+- **Method:** It returns the stored value.
+
+### `IShape.RootRadius`
+
+**In plain words:** Tells you the root radius of the fillets that the shape stores. Use it to check a shape that you made.
+
+- **Call:** `x.RootRadius() T` where `x` is a `IShape[T]`
+- **Inputs:** none.
+- **Result:** Go type `T`. The root radius, in the length unit that you used. Zero for a shape without fillets.
 - **Errors:** none. The function never fails.
 - **Method:** It returns the stored value.
 
