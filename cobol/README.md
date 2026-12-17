@@ -496,6 +496,18 @@ Each function also has a float form whose name ends in `_f32`. Lengths use one u
 
 **Result:** A shape value. Call `Shape::section` on it to get the numbers.
 
+### Finite element functions
+
+These work on a triangle mesh of the section. Each takes the node pairs x, y, the number of nodes, the node numbers of the triangles (three per triangle, each `BINARY-DOUBLE UNSIGNED`, the first node is 0) and the number of triangles.
+
+| Call | Extra input | Result |
+|---|---|---|
+| `rm_sections_fem_torsion_constant` | none | one number, the torsion constant, unit^4 |
+| `rm_sections_fem_warping_constant` | none | one number, the warping constant, unit^6 |
+| `rm_sections_fem_shear_centre` | none | two numbers, x and y of the shear centre, a length |
+| `rm_sections_fem_shear_areas_pilkey` | Poisson's ratio | `RM-SHEAR-AREAS`: shear areas in unit^2 and their factors |
+| `rm_sections_fem_shear_areas_cowper` | Poisson's ratio | `RM-SHEAR-AREAS`: shear areas in unit^2 and their factors |
+
 Not in this language: `Angle::leg_x`, `Angle::leg_y`, `Angle::thickness`, `Angle::shear_centre`, `ZShape::depth`, `ZShape::flange_width`, `ZShape::flange_thickness`, `ZShape::web_thickness`, `ZShape::shear_centre`, `ZShape::warping_constant`, `Circle::diameter`, `HollowCircle::diameter`, `HollowCircle::thickness`, `Rectangle::width`, `Rectangle::height`, `Channel::shear_centre_x`, `Channel::warping_constant`, `Tee::shear_centre_y`, `CircularSector::annular`, `CircularSector::inner_radius`, `CircularSector::radius`, `CircularSector::half_angle`, `Semicircle::diameter`, `Composite::add`, `Composite::section`, `HollowRectangle::rounded`, `IShape::shear_centre_y`, `IShape::warping_constant`, `IShape::symmetric_filleted`, `IShape::root_radius`, `IShape::depth`, `IShape::top_width`, `IShape::top_thickness`, `IShape::bottom_width`, `IShape::bottom_thickness`, `IShape::web_thickness`, `CircularSegment::radius`, `CircularSegment::half_angle`, `polygon_batch`, `rectangle_batch`, `batch_kernel`
 
 ## Release notes
