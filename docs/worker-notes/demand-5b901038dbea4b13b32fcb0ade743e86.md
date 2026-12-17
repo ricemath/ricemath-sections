@@ -6,3 +6,4 @@ Plan: compare the two page texts, align them to the page-check rule, confirm C a
 
 Tapered flanges and channel/tee/angle fillets stay later work; do not add them.
 - 2026-12-17T15:24:45Z launcher: no commit for 61 s; 93 s elapsed. Files changed so far: docs/worker-notes/demand-5b901038dbea4b13b32fcb0ade743e86.md, fortran/example/rectangle.f90, fortran/fpm.toml, fortran/src/ricemath_sections.f90, fortran/test/replay.f90.
+- 2026-12-17T15:25:47Z launcher: no commit for 60 s; 155 s elapsed. Files changed so far: docs/worker-notes/demand-5b901038dbea4b13b32fcb0ade743e86.md, fortran/example/rectangle.f90, fortran/fpm.toml, fortran/src/ricemath_sections.f90, fortran/test/replay.f90.
