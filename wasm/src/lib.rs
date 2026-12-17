@@ -77,8 +77,8 @@ pub fn error_record(e: &Error) -> RmSectionsError {
     r
 }
 
-/// Names of function numbers 0 to 36, in call order.
-pub const FUNCTION_NAMES: [&CStr; 37] = [
+/// Names of function numbers 0 to 38, in call order.
+pub const FUNCTION_NAMES: [&CStr; 39] = [
     c"rectangle",
     c"circle",
     c"hollow_circle",
@@ -116,6 +116,8 @@ pub const FUNCTION_NAMES: [&CStr; 37] = [
     c"fem_shear_centre",
     c"fem_shear_areas_pilkey",
     c"fem_shear_areas_cowper",
+    c"i_shape_symmetric_filleted",
+    c"hollow_rectangle_rounded",
 ];
 
 /// A rejected call, or a core error.
@@ -233,6 +235,19 @@ fn shape_of<T: Float>(shape: u32, dims: &[f64]) -> Result<Section<T>, Fault> {
         16 => built(angle_z::Angle::new(x(0)?, x(1)?, x(2)?)),
         17 => built(angle_z::Angle::equal(x(0)?, x(1)?)),
         18 => built(angle_z::ZShape::new(x(0)?, x(1)?, x(2)?, x(3)?)),
+        37 => built(i_shape::IShape::symmetric_filleted(
+            x(0)?,
+            x(1)?,
+            x(2)?,
+            x(3)?,
+            x(4)?,
+        )),
+        38 => built(hollow_box_ellipse::HollowRectangle::rounded(
+            x(0)?,
+            x(1)?,
+            x(2)?,
+            x(3)?,
+        )),
         _ => Err(Fault::BadCall("bad shape")),
     }
 }
@@ -595,10 +610,10 @@ pub extern "C" fn rm_sections_wasm_error_ptr() -> u32 {
 /// Number of function numbers (`37`).
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_sections_wasm_function_count() -> u32 {
-    37
+    39
 }
 
-/// Address of the function name, or `0` when `function` is above 36.
+/// Address of the function name, or `0` when `function` is above 38.
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_sections_wasm_function_name(function: u32) -> u32 {
     FUNCTION_NAMES
@@ -1083,7 +1098,7 @@ mod tests {
 
     #[test]
     fn names_follow_the_fixture_lists() {
-        assert_eq!(FUNCTION_NAMES.len(), 37);
+        assert_eq!(FUNCTION_NAMES.len(), 39);
         let src = include_str!("../../tests/fixtures.rs");
         let mut from = 0;
         for name in FUNCTION_NAMES.iter().take(28) {
