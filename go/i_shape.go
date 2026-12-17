@@ -1,6 +1,6 @@
 package sections
 
-// IShape is an I shape with two centred flanges and a web, without fillets or taper. Frame: the origin is the lower-left corner of the
+// IShape is an I shape with two centered flanges and a web, without fillets or taper. Frame: the origin is the lower-left corner of the
 // bounding box [0, max(topWidth, bottomWidth)] x [0, depth]; both flanges and the web share its vertical centreline. Formulas: the moments
 // sum the bottom flange, web and top flange as disjoint rectangles about their common centroid; the plastic moduli use their exact
 // equal-area lines. Source: textbook closed forms (read: none). Errors: the constructors give ErrInvalidInput; Section gives ErrOutOfRange.

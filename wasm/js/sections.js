@@ -41,6 +41,7 @@ const sectionFields = [
 /** @typedef {{ixx: number, iyy: number, ixy: number}} MomentsArg */
 /** @typedef {{shape: string, params: number[], dx: number, dy: number, angle: number, weight: number}} PartArg */
 /** @typedef {[number, number][]} Vertices */
+/** @typedef {[number, number, number][]} Triangles */
 /**
  * @typedef {object} RawExports Exports of the module that this file calls.
  * @property {WebAssembly.Memory} memory
@@ -98,7 +99,8 @@ async function packagedBytes() {
  * @returns {Promise<import('./sections.js').Sections>} See sections.d.ts for result types.
  */
 export async function load(source) {
-  const made = await WebAssembly.instantiate(source ?? await packagedBytes(), {});
+  /** @type {WebAssembly.Instance | WebAssembly.WebAssemblyInstantiatedSource} */
+  const made = await WebAssembly.instantiate(/** @type {any} */ (source ?? await packagedBytes()), {});
   const instance = made instanceof WebAssembly.Instance ? made : made.instance;
   const exports = /** @type {RawExports} */ (/** @type {unknown} */ (instance.exports));
   const decoder = new TextDecoder();
@@ -169,6 +171,22 @@ export async function load(source) {
         call("torsion_thin_wall_closed", [area, ...segments.flat()])[0],
       torsionThinWallOpenApprox: (/** @type {Vertices} */ segments) =>
         call("torsion_thin_wall_open_approx", segments.flat())[0],
+      femTorsionConstant: (/** @type {Vertices} */ nodes, /** @type {Triangles} */ triangles) =>
+        call("fem_torsion_constant", [nodes.length, ...nodes.flat(), ...triangles.flat()])[0],
+      femWarpingConstant: (/** @type {Vertices} */ nodes, /** @type {Triangles} */ triangles) =>
+        call("fem_warping_constant", [nodes.length, ...nodes.flat(), ...triangles.flat()])[0],
+      femShearCentre: (/** @type {Vertices} */ nodes, /** @type {Triangles} */ triangles) => {
+        const [x, y] = call("fem_shear_centre", [nodes.length, ...nodes.flat(), ...triangles.flat()]);
+        return { x, y };
+      },
+      femShearAreasPilkey: (/** @type {Vertices} */ nodes, /** @type {Triangles} */ triangles,
+        /** @type {number} */ poissonRatio) =>
+        objectOf(["asy", "asz", "ky", "kz"],
+          call("fem_shear_areas_pilkey", [poissonRatio, nodes.length, ...nodes.flat(), ...triangles.flat()])),
+      femShearAreasCowper: (/** @type {Vertices} */ nodes, /** @type {Triangles} */ triangles,
+        /** @type {number} */ poissonRatio) =>
+        objectOf(["asy", "asz", "ky", "kz"],
+          call("fem_shear_areas_cowper", [poissonRatio, nodes.length, ...nodes.flat(), ...triangles.flat()])),
       polygonPlastic: (/** @type {Vertices} */ vertices) =>
         objectOf(["zpx", "zpy", "xPna", "yPna"], call("polygon_plastic", vertices.flat())),
       shift: (/** @type {MomentsArg} */ m, /** @type {number} */ area, /** @type {number} */ dx, /** @type {number} */ dy) =>

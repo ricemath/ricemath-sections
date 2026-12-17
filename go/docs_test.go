@@ -99,13 +99,23 @@ func TestDocsGoNamesEveryItem(t *testing.T) {
 				continue
 			}
 			// Parse the existing coverage map instead of maintaining a second list.
-			forms := assign.Rhs[0].(*ast.CompositeLit)
+			forms, ok := assign.Rhs[0].(*ast.CompositeLit)
+			if !ok {
+				t.Fatal("torsion_test.go: forms is not a composite literal")
+			}
 			for _, element := range forms.Elts {
-				value := element.(*ast.KeyValueExpr).Value
-				if generic, ok := value.(*ast.IndexExpr); ok {
+				pair, ok := element.(*ast.KeyValueExpr)
+				if !ok {
+					t.Fatal("torsion_test.go: a forms element is not a key: value pair")
+				}
+				value := pair.Value
+				if generic, isGeneric := value.(*ast.IndexExpr); isGeneric {
 					value = generic.X
 				}
-				form := value.(*ast.Ident)
+				form, ok := value.(*ast.Ident)
+				if !ok {
+					t.Fatal("torsion_test.go: a forms value is not a name")
+				}
 				count++
 				if !strings.Contains(guide, "`"+form.Name+"`") {
 					t.Errorf("docs/go.md: missing Go form %s", form.Name)

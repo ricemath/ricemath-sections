@@ -15,6 +15,8 @@ function tarball = build_pkg(out_dir, mex_file)
     copyfile(fullfile(root, 'matlab', 'src', '*.m'), inst);
     copyfile(fullfile(root, 'matlab', 'generated', '+ricemath', '+sections'), ...
              fullfile(inst, '+ricemath', '+sections'));
+    copyfile(fullfile(root, 'matlab', 'src', '+ricemath', '+sections', '*.m'), ...
+             fullfile(inst, '+ricemath', '+sections'));
     copyfile(mex_file, inst);
     copyfile(fullfile(root, 'matlab', 'pkg', 'DESCRIPTION'), stage);
     copyfile(fullfile(root, 'LICENSE-MIT'), stage);

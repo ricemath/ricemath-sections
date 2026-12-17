@@ -1136,6 +1136,10 @@ area 2280 cx 57 cy 100 ixx 13756000 iyy 1238040
 
 - **Method:** It checks the inputs and stores them.
 
+## Finite-element functions
+
+`nodes` is N by 2 (x, y) and `triangles` is M by 3 (node numbers from 1). In `ricemath.sections`, `fem_torsion_constant(nodes, triangles)` gives J, `fem_warping_constant` gives Cw and `fem_shear_centre` gives `[x y]`. `fem_shear_areas_pilkey(nodes, triangles, poisson_ratio)` and `fem_shear_areas_cowper` give a struct `asy, asz, ky, kz`.
+
 ## Errors
 
 A call can fail for two reasons. The input can be wrong for the shape, or the arguments can be of a wrong class or size.

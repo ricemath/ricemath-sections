@@ -99,6 +99,8 @@ typedef struct rm_sections_plastic_f32 { float zpx, zpy, x_pna, y_pna; } rm_sect
 /* params uses the corresponding shape function's argument order; unused slots are ignored. */
 typedef struct rm_sections_part { uint32_t shape; double params[6]; double dx, dy, angle, weight; } rm_sections_part;
 typedef struct rm_sections_part_f32 { uint32_t shape; float params[6]; float dx, dy, angle, weight; } rm_sections_part_f32;
+typedef struct rm_sections_shear_areas { double asy, asz, ky, kz; } rm_sections_shear_areas;
+typedef struct rm_sections_shear_areas_f32 { float asy, asz, ky, kz; } rm_sections_shear_areas_f32;
 typedef struct rm_sections_moments { double ixx, iyy, ixy; } rm_sections_moments;
 typedef struct rm_sections_moments_f32 { float ixx, iyy, ixy; } rm_sections_moments_f32;
 /* Use struct tags: the principal functions share these names in C. */
@@ -169,6 +171,17 @@ int32_t rm_sections_torsion_thin_wall_closed(double enclosed_area, const double 
 int32_t rm_sections_torsion_thin_wall_open_approx(const double *segments, size_t count, double *out, rm_sections_error_detail *detail);
 int32_t rm_sections_torsion_thin_wall_closed_f32(float enclosed_area, const float *segments, size_t count, float *out, rm_sections_error_detail *detail);
 int32_t rm_sections_torsion_thin_wall_open_approx_f32(const float *segments, size_t count, float *out, rm_sections_error_detail *detail);
+/* Finite-element torsion: nodes are node_count pairs x, y; triangles are triangle_count triples of size_t node indices. */
+int32_t rm_sections_fem_torsion_constant(const double *nodes, size_t node_count, const size_t *triangles, size_t triangle_count, double *out, rm_sections_error_detail *detail);
+int32_t rm_sections_fem_warping_constant(const double *nodes, size_t node_count, const size_t *triangles, size_t triangle_count, double *out, rm_sections_error_detail *detail);
+int32_t rm_sections_fem_shear_centre(const double *nodes, size_t node_count, const size_t *triangles, size_t triangle_count, double *out, rm_sections_error_detail *detail); /* out: 2 values x, y */
+int32_t rm_sections_fem_shear_areas_pilkey(const double *nodes, size_t node_count, const size_t *triangles, size_t triangle_count, double poisson_ratio, rm_sections_shear_areas *out, rm_sections_error_detail *detail);
+int32_t rm_sections_fem_shear_areas_cowper(const double *nodes, size_t node_count, const size_t *triangles, size_t triangle_count, double poisson_ratio, rm_sections_shear_areas *out, rm_sections_error_detail *detail);
+int32_t rm_sections_fem_torsion_constant_f32(const float *nodes, size_t node_count, const size_t *triangles, size_t triangle_count, float *out, rm_sections_error_detail *detail);
+int32_t rm_sections_fem_warping_constant_f32(const float *nodes, size_t node_count, const size_t *triangles, size_t triangle_count, float *out, rm_sections_error_detail *detail);
+int32_t rm_sections_fem_shear_centre_f32(const float *nodes, size_t node_count, const size_t *triangles, size_t triangle_count, float *out, rm_sections_error_detail *detail); /* out: 2 values x, y */
+int32_t rm_sections_fem_shear_areas_pilkey_f32(const float *nodes, size_t node_count, const size_t *triangles, size_t triangle_count, float poisson_ratio, rm_sections_shear_areas_f32 *out, rm_sections_error_detail *detail);
+int32_t rm_sections_fem_shear_areas_cowper_f32(const float *nodes, size_t node_count, const size_t *triangles, size_t triangle_count, float poisson_ratio, rm_sections_shear_areas_f32 *out, rm_sections_error_detail *detail);
 /* Transform. */
 int32_t rm_sections_shift(double ixx, double iyy, double ixy, double area, double dx, double dy, rm_sections_moments *out, rm_sections_error_detail *detail);
 int32_t rm_sections_rotate(double ixx, double iyy, double ixy, double angle, rm_sections_moments *out, rm_sections_error_detail *detail);

@@ -41,7 +41,9 @@ The same library is also in other languages. Use the Languages line at the top o
 - Python: `pip install pyrmathsections` ([guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/python.md)).
 - JavaScript: `npm install @ricemath/sections` ([guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/wasm.md)).
 - Go: no release yet, and `go get` does not work yet. Build it from a checkout ([guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/go.md)).
-- C, Perl, MATLAB and Octave, and Excel: in this repository, in no package registry. Build them from a checkout ([C](https://github.com/ricemath/ricemath-sections/blob/main/docs/c-api.md), [Perl](https://github.com/ricemath/ricemath-sections/blob/main/docs/perl.md), [MATLAB and Octave](https://github.com/ricemath/ricemath-sections/blob/main/docs/matlab.md), [Excel add-in](https://github.com/ricemath/ricemath-sections/blob/main/docs/excel.md), [Excel XLL add-in](https://github.com/ricemath/ricemath-sections/blob/main/docs/excel-xll.md)).
+- Ada: `alr with ricemath_sections`; native Ada 2022 ([guide](docs/ada.md)).
+- Perl: `cpanm Math::RiceMath::Sections` ([guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/perl.md)).
+- C, MATLAB and Octave, and Excel: in this repository, in no package registry. Build them from a checkout ([C](https://github.com/ricemath/ricemath-sections/blob/main/docs/c-api.md), [MATLAB and Octave](https://github.com/ricemath/ricemath-sections/blob/main/docs/matlab.md), [Excel add-in](https://github.com/ricemath/ricemath-sections/blob/main/docs/excel.md), [Excel XLL add-in](https://github.com/ricemath/ricemath-sections/blob/main/docs/excel-xll.md)).
 
 ## Quick start
 
@@ -53,7 +55,8 @@ This program calculates the properties of an I beam section.
 use ricemath_sections::{Error, IShape, Shape};
 
 fn main() -> Result<(), Error> {
-    // Depth 10, flange width 6, flange thickness 1, web thickness 0.5 (one length unit).
+    // Depth 10, flange width 6, flange thickness 1,
+    // web thickness 0.5 (one length unit).
     let s = IShape::symmetric(10.0_f64, 6.0, 1.0, 0.5)?.section()?;
     assert!((s.area - 16.0).abs() < 1e-12); // L^2
     assert!((s.ixx - 3184.0 / 12.0).abs() < 1e-9); // L^4
@@ -70,7 +73,10 @@ use ricemath_sections::{Error, Rectangle, Shape, polygon};
 
 fn main() {
     let bad = Rectangle::new(-1.0_f64, 2.0);
-    assert!(matches!(bad, Err(Error::InvalidInput { name: "width", .. })));
+    assert!(matches!(
+        bad,
+        Err(Error::InvalidInput { name: "width", .. })
+    ));
     let two = polygon(&[[0.0_f64, 0.0], [1.0, 0.0]]);
     assert!(matches!(two, Err(Error::TooFewVertices { count: 2 })));
     let line = polygon(&[[0.0_f64, 0.0], [1.0, 0.0], [2.0, 0.0]]);

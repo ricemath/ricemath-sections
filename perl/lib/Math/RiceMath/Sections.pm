@@ -220,81 +220,1292 @@ for my $row (@TABLE) {
 1;
 __END__
 
+=encoding utf8
+
 =head1 NAME
 
-Math::RiceMath::Sections - Geometric properties of plane cross sections
+Math::RiceMath::Sections - Area, centroid, second moments, section moduli and torsion constants of plane cross sections
+
+=head1 VERSION
+
+This document describes version v0.1.1.
+
+=head1 SYNOPSIS
+
+    use strict;
+    use warnings;
+    use Math::RiceMath::Sections qw(hollow_circle torsion_rectangle principal);
+
+    my $pipe = hollow_circle( 100, 5 );
+    printf "pipe: area=%.6f ixx=%.6f\n", @{$pipe}{qw(area ixx)};
+    printf "torsion rectangle: j=%.6f\n", torsion_rectangle( 4, 6 );
+    my $axes = principal( { ixx => 4, iyy => 1, ixy => 0.5 } );
+    printf "principal: i1=%.6f i2=%.6f theta=%.6f\n", @{$axes}{qw(i1 i2 theta)};
 
 =head1 DESCRIPTION
 
-FFI::Platypus binding to the RiceMath Sections C library. Each function has an
-C<_f32> twin using C<float>. Results are numbers or hash refs. C<vertices> and
-C<segments> are array refs of C<[x, y]> and C<[length, thickness]> pairs respectively;
-C<m> is a hash ref with C<ixx>, C<iyy>, C<ixy>. Computes geometry only.
+This module calculates the geometric properties of flat cross sections.
+It gives the area, the centroid, the second moments, the section moduli and the torsion constants.
+It has functions for standard shapes, for any polygon and for built-up composite sections.
+It also moves and turns second moments, and finds the principal axes.
+
+The module does not do the math itself.
+It calls the verified Rust core through the C<ricemath-sections-capi> C shared library.
+It uses L<FFI::Platypus> for the calls.
+Prebuilt binaries are at L<https://github.com/ricemath/ricemath-sections/releases>.
+You can also set C<RICEMATH_SECTIONS_LIB> to the full path of the library file.
+
+Each function has an C<_f32> twin that uses C<float>.
+The library has no units.
+Use one length unit for all inputs.
+
+=head1 INSTALLATION
+
+Install the prebuilt C<ricemath-sections-capi> shared library from L<https://github.com/ricemath/ricemath-sections/releases>.
+Then set C<RICEMATH_SECTIONS_LIB> to its full path, or put it in a system library folder.
+Then install the module:
+
+    cpanm Math::RiceMath::Sections
+
+The module needs Perl 5.20 or later and L<FFI::Platypus> 2.00 or later.
+If the module finds no library file, it throws C<Math::RiceMath::Sections::Error::LibraryNotFound>.
+
+=head1 EXPORTS
+
+The module exports nothing by default.
+Every function is in C<@EXPORT_OK>.
+Name the functions that you want in the C<use> line:
+
+    use Math::RiceMath::Sections qw(rectangle polygon);
+
+You can also call a function by its full name, for example C<Math::RiceMath::Sections::rectangle(2, 3)>.
 
 =head1 FUNCTIONS
 
-=head2 torsion_circle, torsion_hollow_circle, torsion_ellipse, torsion_equilateral_triangle, torsion_rectangle, torsion_thin_wall_closed, torsion_thin_wall_open_approx and their _f32 twins
+Each function returns one value and throws an exception object when it fails.
+Arguments are positional.
+A section is a hash ref with 24 keys.
+See L</NUMBER TYPES AND ACCURACY>.
 
-Each returns a torsion constant (a number): C<torsion_circle(diameter)>,
-C<torsion_hollow_circle(diameter, thickness)>, C<torsion_ellipse(width, height)>,
-C<torsion_equilateral_triangle(side)>, C<torsion_rectangle(width, height)>,
-C<torsion_thin_wall_closed(enclosed_area, segments)> and
-C<torsion_thin_wall_open_approx(segments)>.
+=head2 rectangle
 
-=head2 shift, rotate, principal and their _f32 twins
+Makes a solid rectangle. Use it for a plank, a bar or a slab.
 
-C<shift(m, area, dx, dy)> applies the parallel-axis rule; C<rotate(m, angle)> turns axes
-by radians. Both return C<ixx>, C<iyy>, C<ixy>. C<principal(m)> returns C<i1>, C<i2>, C<theta>.
+Call form: C<rectangle($width, $height)>. Single precision: C<rectangle_f32>.
 
-=head2 polygon_plastic, polygon and their _f32 twins
+Inputs:
 
-C<polygon_plastic(vertices)> returns a hash ref with C<zpx>, C<zpy>, C<x_pna> and
-C<y_pna>. C<polygon(vertices)> returns a hash ref with the 24 fields of the section struct.
+=over 4
 
-=head2 rectangle, circle, hollow_circle, hollow_rectangle and their _f32 twins
+=item C<width> of C<rectangle>
 
-Each returns a section hash ref: C<rectangle(width, height)>,
-C<circle(diameter)>,
-C<hollow_circle(diameter, thickness)>,
-C<hollow_rectangle(width, height, thickness)>.
+number; It must be a finite number greater than 0.
 
-=head2 ellipse, hollow_ellipse, triangle, trapezoid and their _f32 twins
+=item C<height> of C<rectangle>
 
-Each returns a section hash ref: C<ellipse(width, height)>,
-C<hollow_ellipse(width, height, inner_width, inner_height)>,
-C<triangle(base, height, apex_offset)>,
-C<trapezoid(bottom_width, top_width, height)>.
+number; It must be a finite number greater than 0.
 
-=head2 regular_polygon, circular_sector, circular_segment, semicircle and their _f32 twins
+=back
 
-Each returns a section hash ref: C<regular_polygon(sides, circumradius)>,
-C<circular_sector(radius, half_angle)>,
-C<circular_segment(radius, half_angle)>,
-C<semicircle(diameter)>.
+Returns: A hash ref with the 24 section fields (see L</NUMBER TYPES AND ACCURACY>).
 
-=head2 i_shape, i_shape_symmetric, channel, tee and their _f32 twins
+Errors: An input is not a finite number greater than 0 (C<InvalidInput>; the checks run in the order of the inputs: width, height). The error class is listed under L</ERRORS>.
 
-Each returns a section hash ref: C<i_shape(depth, top_width, top_thickness, bottom_width, bottom_thickness, web_thickness)>,
-C<i_shape_symmetric(depth, flange_width, flange_thickness, web_thickness)>,
-C<channel(depth, flange_width, flange_thickness, web_thickness)>,
-C<tee(depth, flange_width, flange_thickness, web_thickness)>.
+Example:
 
-=head2 angle, angle_equal, z_shape, composite and their _f32 twins
+    my $result = rectangle($width, $height);
 
-Each returns a section hash ref: C<angle(leg_x, leg_y, thickness)>,
-C<angle_equal(leg, thickness)>,
-C<z_shape(depth, flange_width, flange_thickness, web_thickness)>,
-C<composite(parts)>.
+=head2 rectangle_f32
 
-For C<regular_polygon>, C<sides> is an unsigned 32-bit integer. For C<composite>,
-C<parts> is an array ref of hash refs with C<shape> (the C header's shape number),
-C<params> (up to six dimensions in the shape function's argument order), C<dx>,
-C<dy>, C<angle> and C<weight>. Unused parameters are padded with zero.
-The part's shape is turned about its origin, moved, then weighted (negative for a hole).
+Single precision twin of C<rectangle>. It rounds its inputs to C<float> and computes in C<float>. Call form: C<rectangle_f32($width, $height)>. Inputs, results and errors are the same as for C<rectangle>.
+
+=head2 circle
+
+Makes a solid round bar. Use it for a rod or a shaft.
+
+Call form: C<circle($diameter)>. Single precision: C<circle_f32>.
+
+Inputs:
+
+=over 4
+
+=item C<diameter> of C<circle>
+
+number; It must be a finite number greater than 0.
+
+=back
+
+Returns: A hash ref with the 24 section fields (see L</NUMBER TYPES AND ACCURACY>).
+
+Errors: An input is not a finite number greater than 0 (C<InvalidInput>; the checks run in the order of the inputs: diameter). The error class is listed under L</ERRORS>.
+
+Example:
+
+    my $result = circle($diameter);
+
+=head2 circle_f32
+
+Single precision twin of C<circle>. It rounds its inputs to C<float> and computes in C<float>. Call form: C<circle_f32($diameter)>. Inputs, results and errors are the same as for C<circle>.
+
+=head2 hollow_circle
+
+Makes a round pipe. Use it when you know the outer diameter and the wall.
+
+Call form: C<hollow_circle($diameter, $thickness)>. Single precision: C<hollow_circle_f32>.
+
+Inputs:
+
+=over 4
+
+=item C<diameter> of C<hollow_circle>
+
+number; 
+
+=item C<thickness> of C<hollow_circle>
+
+number; 
+
+=back
+
+Returns: A hash ref with the 24 section fields (see L</NUMBER TYPES AND ACCURACY>).
+
+Errors: An input is not a finite number greater than 0 (C<InvalidInput>; the checks run in the order of the inputs: diameter, thickness). Also fails when C<thickness> is not less than half of C<diameter>. The error class is listed under L</ERRORS>.
+
+Example:
+
+    my $result = hollow_circle($diameter, $thickness);
+
+=head2 hollow_circle_f32
+
+Single precision twin of C<hollow_circle>. It rounds its inputs to C<float> and computes in C<float>. Call form: C<hollow_circle_f32($diameter, $thickness)>. Inputs, results and errors are the same as for C<hollow_circle>.
+
+=head2 hollow_rectangle
+
+Makes a rectangular tube with sharp corners. Use it for a box beam.
+
+Call form: C<hollow_rectangle($width, $height, $thickness)>. Single precision: C<hollow_rectangle_f32>.
+
+Inputs:
+
+=over 4
+
+=item C<width> of C<hollow_rectangle>
+
+number; 
+
+=item C<height> of C<hollow_rectangle>
+
+number; 
+
+=item C<thickness> of C<hollow_rectangle>
+
+number; 
+
+=back
+
+Returns: A hash ref with the 24 section fields (see L</NUMBER TYPES AND ACCURACY>).
+
+Errors: An input is not a finite number greater than 0 (C<InvalidInput>; the checks run in the order of the inputs: width, height, thickness). Also fails when the wall is not less than half of the width or half of the height. The error class is listed under L</ERRORS>.
+
+Example:
+
+    my $result = hollow_rectangle($width, $height, $thickness);
+
+=head2 hollow_rectangle_f32
+
+Single precision twin of C<hollow_rectangle>. It rounds its inputs to C<float> and computes in C<float>. Call form: C<hollow_rectangle_f32($width, $height, $thickness)>. Inputs, results and errors are the same as for C<hollow_rectangle>.
+
+=head2 ellipse
+
+Makes a solid oval. Use it for an oval bar.
+
+Call form: C<ellipse($width, $height)>. Single precision: C<ellipse_f32>.
+
+Inputs:
+
+=over 4
+
+=item C<width> of C<ellipse>
+
+number; It must be a finite number greater than 0.
+
+=item C<height> of C<ellipse>
+
+number; It must be a finite number greater than 0.
+
+=back
+
+Returns: A hash ref with the 24 section fields (see L</NUMBER TYPES AND ACCURACY>).
+
+Errors: An input is not a finite number greater than 0 (C<InvalidInput>; the checks run in the order of the inputs: width, height). The error class is listed under L</ERRORS>.
+
+Example:
+
+    my $result = ellipse($width, $height);
+
+=head2 ellipse_f32
+
+Single precision twin of C<ellipse>. It rounds its inputs to C<float> and computes in C<float>. Call form: C<ellipse_f32($width, $height)>. Inputs, results and errors are the same as for C<ellipse>.
+
+=head2 hollow_ellipse
+
+Makes an oval tube. Use it when you know the outer and the inner oval sizes.
+
+Call form: C<hollow_ellipse($width, $height, $inner_width, $inner_height)>. Single precision: C<hollow_ellipse_f32>.
+
+Inputs:
+
+=over 4
+
+=item C<width> of C<hollow_ellipse>
+
+number; It must be a finite number greater than 0.
+
+=item C<height> of C<hollow_ellipse>
+
+number; It must be a finite number greater than 0.
+
+=item C<inner_width> of C<hollow_ellipse>
+
+number; It must be a finite number greater than 0.
+
+=item C<inner_height> of C<hollow_ellipse>
+
+number; It must be a finite number greater than 0.
+
+=back
+
+Returns: A hash ref with the 24 section fields (see L</NUMBER TYPES AND ACCURACY>).
+
+Errors: An input is not a finite number greater than 0 (C<InvalidInput>; the checks run in the order of the inputs: width, height, inner_width, inner_height). Also fails when an inner size is not less than its outer size. The error class is listed under L</ERRORS>.
+
+Example:
+
+    my $result = hollow_ellipse($width, $height, $inner_width, $inner_height);
+
+=head2 hollow_ellipse_f32
+
+Single precision twin of C<hollow_ellipse>. It rounds its inputs to C<float> and computes in C<float>. Call form: C<hollow_ellipse_f32($width, $height, $inner_width, $inner_height)>. Inputs, results and errors are the same as for C<hollow_ellipse>.
+
+=head2 triangle
+
+Makes a triangle. Use it for a gusset or a wedge.
+
+Call form: C<triangle($base, $height, $apex_offset)>. Single precision: C<triangle_f32>.
+
+Inputs:
+
+=over 4
+
+=item C<base> of C<triangle>
+
+number; It must be a finite number greater than 0.
+
+=item C<height> of C<triangle>
+
+number; It must be a finite number greater than 0.
+
+=item C<apex_offset> of C<triangle>
+
+number; any finite number.
+
+=back
+
+Returns: A hash ref with the 24 section fields (see L</NUMBER TYPES AND ACCURACY>).
+
+Errors: An input is not a finite number greater than 0 (C<InvalidInput>; the checks run in the order of the inputs: base, height). Also fails when C<apex_offset> is NaN or infinite. The error class is listed under L</ERRORS>.
+
+Example:
+
+    my $result = triangle($base, $height, $apex_offset);
+
+=head2 triangle_f32
+
+Single precision twin of C<triangle>. It rounds its inputs to C<float> and computes in C<float>. Call form: C<triangle_f32($base, $height, $apex_offset)>. Inputs, results and errors are the same as for C<triangle>.
+
+=head2 trapezoid
+
+Makes a trapezoid with two parallel edges. Use it for a sloped bank or a tapered bar.
+
+Call form: C<trapezoid($bottom_width, $top_width, $height)>. Single precision: C<trapezoid_f32>.
+
+Inputs:
+
+=over 4
+
+=item C<bottom_width> of C<trapezoid>
+
+number; It must be a finite number greater than 0.
+
+=item C<top_width> of C<trapezoid>
+
+number; It must be a finite number greater than 0.
+
+=item C<height> of C<trapezoid>
+
+number; It must be a finite number greater than 0.
+
+=back
+
+Returns: A hash ref with the 24 section fields (see L</NUMBER TYPES AND ACCURACY>).
+
+Errors: An input is not a finite number greater than 0 (C<InvalidInput>; the checks run in the order of the inputs: bottom_width, top_width, height). The error class is listed under L</ERRORS>.
+
+Example:
+
+    my $result = trapezoid($bottom_width, $top_width, $height);
+
+=head2 trapezoid_f32
+
+Single precision twin of C<trapezoid>. It rounds its inputs to C<float> and computes in C<float>. Call form: C<trapezoid_f32($bottom_width, $top_width, $height)>. Inputs, results and errors are the same as for C<trapezoid>.
+
+=head2 regular_polygon
+
+Makes a shape with equal sides and equal angles, such as a hexagon. Use it for a hex bar or a nut.
+
+Call form: C<regular_polygon($sides, $circumradius)>. Single precision: C<regular_polygon_f32>.
+
+Inputs:
+
+=over 4
+
+=item C<sides> of C<regular_polygon>
+
+integer, 3 or more
+
+=item C<circumradius> of C<regular_polygon>
+
+number; It must be a finite number greater than 0.
+
+=back
+
+Returns: A hash ref with the 24 section fields (see L</NUMBER TYPES AND ACCURACY>).
+
+Errors: An input is not a finite number greater than 0 (C<InvalidInput>; the checks run in the order of the inputs: sides, circumradius). Also fails when C<sides> is less than 3. The error class is listed under L</ERRORS>.
+
+Example:
+
+    my $result = regular_polygon($sides, $circumradius);
+
+=head2 regular_polygon_f32
+
+Single precision twin of C<regular_polygon>. It rounds its inputs to C<float> and computes in C<float>. Call form: C<regular_polygon_f32($sides, $circumradius)>. Inputs, results and errors are the same as for C<regular_polygon>.
+
+=head2 circular_sector
+
+Makes a pie slice of a disc. Use it for a wedge of a round part.
+
+Call form: C<circular_sector($radius, $half_angle)>. Single precision: C<circular_sector_f32>.
+
+Inputs:
+
+=over 4
+
+=item C<radius> of C<circular_sector>
+
+number; It must be a finite number greater than 0.
+
+=item C<half_angle> of C<circular_sector>
+
+number; greater than 0 and not more than pi.
+
+=back
+
+Returns: A hash ref with the 24 section fields (see L</NUMBER TYPES AND ACCURACY>).
+
+Errors: An input is not a finite number greater than 0 (C<InvalidInput>; the checks run in the order of the inputs: radius, half_angle). Also fails when C<half_angle> is not greater than 0 or is greater than pi. The error class is listed under L</ERRORS>.
+
+Example:
+
+    my $result = circular_sector($radius, $half_angle);
+
+=head2 circular_sector_f32
+
+Single precision twin of C<circular_sector>. It rounds its inputs to C<float> and computes in C<float>. Call form: C<circular_sector_f32($radius, $half_angle)>. Inputs, results and errors are the same as for C<circular_sector>.
+
+=head2 circular_segment
+
+Makes the cap of a disc that a straight cut leaves. Use it for the filled part of a part-full pipe.
+
+Call form: C<circular_segment($radius, $half_angle)>. Single precision: C<circular_segment_f32>.
+
+Inputs:
+
+=over 4
+
+=item C<radius> of C<circular_segment>
+
+number; It must be a finite number greater than 0.
+
+=item C<half_angle> of C<circular_segment>
+
+number; greater than 0 and not more than pi.
+
+=back
+
+Returns: A hash ref with the 24 section fields (see L</NUMBER TYPES AND ACCURACY>).
+
+Errors: An input is not a finite number greater than 0 (C<InvalidInput>; the checks run in the order of the inputs: radius, half_angle). Also fails when C<half_angle> is not greater than 0 or is greater than pi. The error class is listed under L</ERRORS>.
+
+Example:
+
+    my $result = circular_segment($radius, $half_angle);
+
+=head2 circular_segment_f32
+
+Single precision twin of C<circular_segment>. It rounds its inputs to C<float> and computes in C<float>. Call form: C<circular_segment_f32($radius, $half_angle)>. Inputs, results and errors are the same as for C<circular_segment>.
+
+=head2 semicircle
+
+Makes a half disc. Use it for half of a round bar.
+
+Call form: C<semicircle($diameter)>. Single precision: C<semicircle_f32>.
+
+Inputs:
+
+=over 4
+
+=item C<diameter> of C<semicircle>
+
+number; It must be a finite number greater than 0.
+
+=back
+
+Returns: A hash ref with the 24 section fields (see L</NUMBER TYPES AND ACCURACY>).
+
+Errors: An input is not a finite number greater than 0 (C<InvalidInput>; the checks run in the order of the inputs: diameter). The error class is listed under L</ERRORS>.
+
+Example:
+
+    my $result = semicircle($diameter);
+
+=head2 semicircle_f32
+
+Single precision twin of C<semicircle>. It rounds its inputs to C<float> and computes in C<float>. Call form: C<semicircle_f32($diameter)>. Inputs, results and errors are the same as for C<semicircle>.
+
+=head2 i_shape
+
+Makes an I beam whose top and bottom flanges can differ. Use it for a built-up girder.
+
+Call form: C<i_shape($depth, $top_width, $top_thickness, $bottom_width, $bottom_thickness, $web_thickness)>. Single precision: C<i_shape_f32>.
+
+Inputs:
+
+=over 4
+
+=item C<depth> of C<i_shape>
+
+number; 
+
+=item C<top_width> of C<i_shape>
+
+number; 
+
+=item C<top_thickness> of C<i_shape>
+
+number; 
+
+=item C<bottom_width> of C<i_shape>
+
+number; 
+
+=item C<bottom_thickness> of C<i_shape>
+
+number; 
+
+=item C<web_thickness> of C<i_shape>
+
+number; 
+
+=back
+
+Returns: A hash ref with the 24 section fields (see L</NUMBER TYPES AND ACCURACY>).
+
+Errors: An input is not a finite number greater than 0 (C<InvalidInput>; the checks run in the order of the inputs: depth, top_width, top_thickness, bottom_width, bottom_thickness, web_thickness). Also fails when the flanges together are not less than C<depth>, or when C<web_thickness> is not less than a flange width. The error class is listed under L</ERRORS>.
+
+Example:
+
+    my $result = i_shape($depth, $top_width, $top_thickness, $bottom_width, $bottom_thickness, $web_thickness);
+
+=head2 i_shape_f32
+
+Single precision twin of C<i_shape>. It rounds its inputs to C<float> and computes in C<float>. Call form: C<i_shape_f32($depth, $top_width, $top_thickness, $bottom_width, $bottom_thickness, $web_thickness)>. Inputs, results and errors are the same as for C<i_shape>.
+
+=head2 i_shape_symmetric
+
+Makes an I beam with two equal flanges. Use it for a rolled I beam with sharp corners.
+
+Call form: C<i_shape_symmetric($depth, $flange_width, $flange_thickness, $web_thickness)>. Single precision: C<i_shape_symmetric_f32>.
+
+Inputs:
+
+=over 4
+
+=item C<depth> of C<i_shape_symmetric>
+
+number; It must be a finite number greater than 0.
+
+=item C<flange_width> of C<i_shape_symmetric>
+
+number; It must be a finite number greater than 0.
+
+=item C<flange_thickness> of C<i_shape_symmetric>
+
+number; It must be a finite number greater than 0.
+
+=item C<web_thickness> of C<i_shape_symmetric>
+
+number; It must be a finite number greater than 0.
+
+=back
+
+Returns: A hash ref with the 24 section fields (see L</NUMBER TYPES AND ACCURACY>).
+
+Errors: An input is not a finite number greater than 0 (C<InvalidInput>; the checks run in the order of the inputs: depth, flange_width, flange_thickness, web_thickness). Also fails when C<flange_thickness> is not less than half of C<depth>, or when C<web_thickness> is not less than C<flange_width>. The error class is listed under L</ERRORS>.
+
+Example:
+
+    my $result = i_shape_symmetric($depth, $flange_width, $flange_thickness, $web_thickness);
+
+=head2 i_shape_symmetric_f32
+
+Single precision twin of C<i_shape_symmetric>. It rounds its inputs to C<float> and computes in C<float>. Call form: C<i_shape_symmetric_f32($depth, $flange_width, $flange_thickness, $web_thickness)>. Inputs, results and errors are the same as for C<i_shape_symmetric>.
+
+=head2 channel
+
+Makes a C-shaped channel with two flanges on one side of the web. Use it for a purlin or a rail.
+
+Call form: C<channel($depth, $flange_width, $flange_thickness, $web_thickness)>. Single precision: C<channel_f32>.
+
+Inputs:
+
+=over 4
+
+=item C<depth> of C<channel>
+
+number; It must be a finite number greater than 0.
+
+=item C<flange_width> of C<channel>
+
+number; It must be a finite number greater than 0.
+
+=item C<flange_thickness> of C<channel>
+
+number; It must be a finite number greater than 0.
+
+=item C<web_thickness> of C<channel>
+
+number; It must be a finite number greater than 0.
+
+=back
+
+Returns: A hash ref with the 24 section fields (see L</NUMBER TYPES AND ACCURACY>).
+
+Errors: An input is not a finite number greater than 0 (C<InvalidInput>; the checks run in the order of the inputs: depth, flange_width, flange_thickness, web_thickness). Also fails when C<flange_thickness> is not less than half of C<depth>, or when C<web_thickness> is not less than C<flange_width>. The error class is listed under L</ERRORS>.
+
+Example:
+
+    my $result = channel($depth, $flange_width, $flange_thickness, $web_thickness);
+
+=head2 channel_f32
+
+Single precision twin of C<channel>. It rounds its inputs to C<float> and computes in C<float>. Call form: C<channel_f32($depth, $flange_width, $flange_thickness, $web_thickness)>. Inputs, results and errors are the same as for C<channel>.
+
+=head2 tee
+
+Makes a T shape: one flange on top of a stem. Use it for a cut beam or a rib.
+
+Call form: C<tee($depth, $flange_width, $flange_thickness, $web_thickness)>. Single precision: C<tee_f32>.
+
+Inputs:
+
+=over 4
+
+=item C<depth> of C<tee>
+
+number; It must be a finite number greater than 0.
+
+=item C<flange_width> of C<tee>
+
+number; It must be a finite number greater than 0.
+
+=item C<flange_thickness> of C<tee>
+
+number; It must be a finite number greater than 0.
+
+=item C<web_thickness> of C<tee>
+
+number; It must be a finite number greater than 0.
+
+=back
+
+Returns: A hash ref with the 24 section fields (see L</NUMBER TYPES AND ACCURACY>).
+
+Errors: An input is not a finite number greater than 0 (C<InvalidInput>; the checks run in the order of the inputs: depth, flange_width, flange_thickness, web_thickness). Also fails when C<flange_thickness> is not less than C<depth>, or when C<web_thickness> is not less than C<flange_width>. The error class is listed under L</ERRORS>.
+
+Example:
+
+    my $result = tee($depth, $flange_width, $flange_thickness, $web_thickness);
+
+=head2 tee_f32
+
+Single precision twin of C<tee>. It rounds its inputs to C<float> and computes in C<float>. Call form: C<tee_f32($depth, $flange_width, $flange_thickness, $web_thickness)>. Inputs, results and errors are the same as for C<tee>.
+
+=head2 angle
+
+Makes an L-shaped angle with two legs that can differ. Use it for an angle iron.
+
+Call form: C<angle($leg_x, $leg_y, $thickness)>. Single precision: C<angle_f32>.
+
+Inputs:
+
+=over 4
+
+=item C<leg_x> of C<angle>
+
+number; It must be a finite number greater than 0.
+
+=item C<leg_y> of C<angle>
+
+number; It must be a finite number greater than 0.
+
+=item C<thickness> of C<angle>
+
+number; It must be a finite number greater than 0.
+
+=back
+
+Returns: A hash ref with the 24 section fields (see L</NUMBER TYPES AND ACCURACY>).
+
+Errors: An input is not a finite number greater than 0 (C<InvalidInput>; the checks run in the order of the inputs: leg_x, leg_y, thickness). Also fails when C<thickness> is not less than C<leg_x> or C<leg_y>. The error class is listed under L</ERRORS>.
+
+Example:
+
+    my $result = angle($leg_x, $leg_y, $thickness);
+
+=head2 angle_f32
+
+Single precision twin of C<angle>. It rounds its inputs to C<float> and computes in C<float>. Call form: C<angle_f32($leg_x, $leg_y, $thickness)>. Inputs, results and errors are the same as for C<angle>.
+
+=head2 angle_equal
+
+Makes an L-shaped angle with two equal legs.
+
+Call form: C<angle_equal($leg, $thickness)>. Single precision: C<angle_equal_f32>.
+
+Inputs:
+
+=over 4
+
+=item C<leg> of C<angle_equal>
+
+number; It must be a finite number greater than 0.
+
+=item C<thickness> of C<angle_equal>
+
+number; It must be a finite number greater than 0.
+
+=back
+
+Returns: A hash ref with the 24 section fields (see L</NUMBER TYPES AND ACCURACY>).
+
+Errors: An input is not a finite number greater than 0 (C<InvalidInput>; the checks run in the order of the inputs: leg, thickness). Also fails when C<thickness> is not less than C<leg>. The error class is listed under L</ERRORS>.
+
+Example:
+
+    my $result = angle_equal($leg, $thickness);
+
+=head2 angle_equal_f32
+
+Single precision twin of C<angle_equal>. It rounds its inputs to C<float> and computes in C<float>. Call form: C<angle_equal_f32($leg, $thickness)>. Inputs, results and errors are the same as for C<angle_equal>.
+
+=head2 z_shape
+
+Makes a Z shape: two flanges that point to opposite sides of the web. Use it for a Z purlin.
+
+Call form: C<z_shape($depth, $flange_width, $flange_thickness, $web_thickness)>. Single precision: C<z_shape_f32>.
+
+Inputs:
+
+=over 4
+
+=item C<depth> of C<z_shape>
+
+number; It must be a finite number greater than 0.
+
+=item C<flange_width> of C<z_shape>
+
+number; It must be a finite number greater than 0.
+
+=item C<flange_thickness> of C<z_shape>
+
+number; It must be a finite number greater than 0.
+
+=item C<web_thickness> of C<z_shape>
+
+number; It must be a finite number greater than 0.
+
+=back
+
+Returns: A hash ref with the 24 section fields (see L</NUMBER TYPES AND ACCURACY>).
+
+Errors: An input is not a finite number greater than 0 (C<InvalidInput>; the checks run in the order of the inputs: depth, flange_width, flange_thickness, web_thickness). Also fails when C<flange_thickness> is not less than half of C<depth>, or when C<web_thickness> is not less than C<flange_width>. The error class is listed under L</ERRORS>.
+
+Example:
+
+    my $result = z_shape($depth, $flange_width, $flange_thickness, $web_thickness);
+
+=head2 z_shape_f32
+
+Single precision twin of C<z_shape>. It rounds its inputs to C<float> and computes in C<float>. Call form: C<z_shape_f32($depth, $flange_width, $flange_thickness, $web_thickness)>. Inputs, results and errors are the same as for C<z_shape>.
+
+=head2 composite
+
+Starts an empty composite section. Use it before you add the parts of a built-up shape.
+
+Call form: C<composite($parts)>. Single precision: C<composite_f32>.
+
+Inputs:
+
+=over 4
+
+=item C<parts> of C<composite>
+
+array ref of part hash refs (see the composite notes below)
+
+=back
+
+Returns: A hash ref with the 24 section fields (see L</NUMBER TYPES AND ACCURACY>).
+
+Errors: none. The function never fails. The error class is listed under L</ERRORS>.
+
+Example:
+
+    my $result = composite($parts);
+
+=head2 composite_f32
+
+Single precision twin of C<composite>. It rounds its inputs to C<float> and computes in C<float>. Call form: C<composite_f32($parts)>. Inputs, results and errors are the same as for C<composite>.
+
+=head2 torsion_circle
+
+Tells you how well a solid round bar resists twisting.
+
+Call form: C<torsion_circle($diameter)>. Single precision: C<torsion_circle_f32>.
+
+Inputs:
+
+=over 4
+
+=item C<diameter> of C<torsion_circle>
+
+number; It must be a finite number greater than 0.
+
+=back
+
+Returns: A number: the torsion constant C<J>.
+
+Errors: C<diameter> is not a finite number greater than 0 (C<InvalidInput>), or the result is out of range (C<OutOfRange>). The error class is listed under L</ERRORS>.
+
+Example:
+
+    my $result = torsion_circle($diameter);
+
+=head2 torsion_circle_f32
+
+Single precision twin of C<torsion_circle>. It rounds its inputs to C<float> and computes in C<float>. Call form: C<torsion_circle_f32($diameter)>. Inputs, results and errors are the same as for C<torsion_circle>.
+
+=head2 torsion_hollow_circle
+
+Tells you how well a round pipe resists twisting.
+
+Call form: C<torsion_hollow_circle($diameter, $thickness)>. Single precision: C<torsion_hollow_circle_f32>.
+
+Inputs:
+
+=over 4
+
+=item C<diameter> of C<torsion_hollow_circle>
+
+number; It must be a finite number greater than 0.
+
+=item C<thickness> of C<torsion_hollow_circle>
+
+number; It must be a finite number greater than 0.
+
+=back
+
+Returns: A number: the torsion constant C<J>.
+
+Errors: An input is not a finite number greater than 0, or C<thickness> is not less than half of C<diameter> (C<InvalidInput>), or the result is out of range (C<OutOfRange>). The error class is listed under L</ERRORS>.
+
+Example:
+
+    my $result = torsion_hollow_circle($diameter, $thickness);
+
+=head2 torsion_hollow_circle_f32
+
+Single precision twin of C<torsion_hollow_circle>. It rounds its inputs to C<float> and computes in C<float>. Call form: C<torsion_hollow_circle_f32($diameter, $thickness)>. Inputs, results and errors are the same as for C<torsion_hollow_circle>.
+
+=head2 torsion_ellipse
+
+Tells you how well a solid oval bar resists twisting.
+
+Call form: C<torsion_ellipse($width, $height)>. Single precision: C<torsion_ellipse_f32>.
+
+Inputs:
+
+=over 4
+
+=item C<width> of C<torsion_ellipse>
+
+number; It must be a finite number greater than 0.
+
+=item C<height> of C<torsion_ellipse>
+
+number; It must be a finite number greater than 0.
+
+=back
+
+Returns: A number: the torsion constant C<J>.
+
+Errors: An input is not a finite number greater than 0 (C<InvalidInput>), or the result is out of range (C<OutOfRange>). The error class is listed under L</ERRORS>.
+
+Example:
+
+    my $result = torsion_ellipse($width, $height);
+
+=head2 torsion_ellipse_f32
+
+Single precision twin of C<torsion_ellipse>. It rounds its inputs to C<float> and computes in C<float>. Call form: C<torsion_ellipse_f32($width, $height)>. Inputs, results and errors are the same as for C<torsion_ellipse>.
+
+=head2 torsion_equilateral_triangle
+
+Tells you how well a bar with an equal-sided triangle section resists twisting.
+
+Call form: C<torsion_equilateral_triangle($side)>. Single precision: C<torsion_equilateral_triangle_f32>.
+
+Inputs:
+
+=over 4
+
+=item C<side> of C<torsion_equilateral_triangle>
+
+number; It must be a finite number greater than 0.
+
+=back
+
+Returns: A number: the torsion constant C<J>.
+
+Errors: C<side> is not a finite number greater than 0 (C<InvalidInput>), or the result is out of range (C<OutOfRange>). The error class is listed under L</ERRORS>.
+
+Example:
+
+    my $result = torsion_equilateral_triangle($side);
+
+=head2 torsion_equilateral_triangle_f32
+
+Single precision twin of C<torsion_equilateral_triangle>. It rounds its inputs to C<float> and computes in C<float>. Call form: C<torsion_equilateral_triangle_f32($side)>. Inputs, results and errors are the same as for C<torsion_equilateral_triangle>.
+
+=head2 torsion_rectangle
+
+Tells you how well a solid rectangular bar resists twisting.
+
+Call form: C<torsion_rectangle($width, $height)>. Single precision: C<torsion_rectangle_f32>.
+
+Inputs:
+
+=over 4
+
+=item C<width> of C<torsion_rectangle>
+
+number; It must be a finite number greater than 0.
+
+=item C<height> of C<torsion_rectangle>
+
+number; It must be a finite number greater than 0.
+
+=back
+
+Returns: A number: the torsion constant C<J>.
+
+Errors: An input is not a finite number greater than 0 (C<InvalidInput>), or the result is out of range (C<OutOfRange>). The error class is listed under L</ERRORS>.
+
+Example:
+
+    my $result = torsion_rectangle($width, $height);
+
+=head2 torsion_rectangle_f32
+
+Single precision twin of C<torsion_rectangle>. It rounds its inputs to C<float> and computes in C<float>. Call form: C<torsion_rectangle_f32($width, $height)>. Inputs, results and errors are the same as for C<torsion_rectangle>.
+
+=head2 torsion_thin_wall_closed
+
+Tells you how well a thin closed tube of any shape resists twisting. Use it for a box or a hull that is not round.
+
+Call form: C<torsion_thin_wall_closed($enclosed_area, $segments)>. Single precision: C<torsion_thin_wall_closed_f32>.
+
+Inputs:
+
+=over 4
+
+=item C<enclosed_area> of C<torsion_thin_wall_closed>
+
+number; finite and greater than 0.
+
+=item C<segments> of C<torsion_thin_wall_closed>
+
+array ref of C<[length, thickness]> pairs
+
+=back
+
+Returns: A number: the torsion constant C<J>.
+
+Errors: C<enclosed_area> is not finite and greater than 0, or C<segments> is empty or holds a bad number (C<InvalidInput>), or the result is not finite or is 0 (C<OutOfRange>). The library does not check that the wall is thin or closed.
+
+Example:
+
+    my $result = torsion_thin_wall_closed($enclosed_area, $segments);
+
+=head2 torsion_thin_wall_closed_f32
+
+Single precision twin of C<torsion_thin_wall_closed>. It rounds its inputs to C<float> and computes in C<float>. Call form: C<torsion_thin_wall_closed_f32($enclosed_area, $segments)>. Inputs, results and errors are the same as for C<torsion_thin_wall_closed>.
+
+=head2 torsion_thin_wall_open_approx
+
+Gives a close value for how well a thin open section resists twisting. Use it for an angle, a channel or an I shape made of thin strips.
+
+Call form: C<torsion_thin_wall_open_approx($segments)>. Single precision: C<torsion_thin_wall_open_approx_f32>.
+
+Inputs:
+
+=over 4
+
+=item C<segments> of C<torsion_thin_wall_open_approx>
+
+array ref of C<[length, thickness]> pairs
+
+=back
+
+Returns: A number: the torsion constant C<J>.
+
+Errors: C<segments> is empty or holds a bad number (C<InvalidInput>), or the result is not finite or is 0 (C<OutOfRange>). The library does not check that the strips are thin.
+
+Example:
+
+    my $result = torsion_thin_wall_open_approx($segments);
+
+=head2 torsion_thin_wall_open_approx_f32
+
+Single precision twin of C<torsion_thin_wall_open_approx>. It rounds its inputs to C<float> and computes in C<float>. Call form: C<torsion_thin_wall_open_approx_f32($segments)>. Inputs, results and errors are the same as for C<torsion_thin_wall_open_approx>.
+
+=head2 shift
+
+Moves second moments from the centroid to a parallel axis. Use it when you need the moment about an axis that is not through the centroid.
+
+Call form: C<shift($m, $area, $dx, $dy)>. Single precision: C<shift_f32>.
+
+Inputs:
+
+=over 4
+
+=item C<m> of C<shift>
+
+hash ref with C<ixx>, C<iyy> and C<ixy>
+
+=item C<area> of C<shift>
+
+number; 
+
+=item C<dx> of C<shift>
+
+number; 
+
+=item C<dy> of C<shift>
+
+number; 
+
+=back
+
+Returns: A hash ref with C<ixx>, C<iyy> and C<ixy>.
+
+Errors: It does not check its inputs. A NaN or infinite input gives a NaN or infinite field.
+
+Example:
+
+    my $result = shift($m, $area, $dx, $dy);
+
+=head2 shift_f32
+
+Single precision twin of C<shift>. It rounds its inputs to C<float> and computes in C<float>. Call form: C<shift_f32($m, $area, $dx, $dy)>. Inputs, results and errors are the same as for C<shift>.
+
+=head2 rotate
+
+Turns the axes by an angle and gives the new second moments. Use it when your load is not along the axes of the shape.
+
+Call form: C<rotate($m, $angle)>. Single precision: C<rotate_f32>.
+
+Inputs:
+
+=over 4
+
+=item C<m> of C<rotate>
+
+hash ref with C<ixx>, C<iyy> and C<ixy>
+
+=item C<angle> of C<rotate>
+
+number; the turn of the axes, in radians, counterclockwise
+
+=back
+
+Returns: A hash ref with C<ixx>, C<iyy> and C<ixy>.
+
+Errors: It does not check its inputs. A NaN or infinite input gives a NaN or infinite field.
+
+Example:
+
+    my $result = rotate($m, $angle);
+
+=head2 rotate_f32
+
+Single precision twin of C<rotate>. It rounds its inputs to C<float> and computes in C<float>. Call form: C<rotate_f32($m, $angle)>. Inputs, results and errors are the same as for C<rotate>.
+
+=head2 principal
+
+Finds the largest and smallest second moments and the angle of the largest. Use it to find the weak and the strong direction of a shape.
+
+Call form: C<principal($m)>. Single precision: C<principal_f32>.
+
+Inputs:
+
+=over 4
+
+=item C<m> of C<principal>
+
+hash ref with C<ixx>, C<iyy> and C<ixy>
+
+=back
+
+Returns: A hash ref with C<i1>, C<i2> and C<theta>.
+
+Errors: It does not check its inputs. A NaN or infinite input gives a NaN or infinite field.
+
+Example:
+
+    my $result = principal($m);
+
+=head2 principal_f32
+
+Single precision twin of C<principal>. It rounds its inputs to C<float> and computes in C<float>. Call form: C<principal_f32($m)>. Inputs, results and errors are the same as for C<principal>.
+
+=head2 polygon_plastic
+
+Gives the plastic section moduli and the two lines that split the area into equal halves. Use it when you design for full yield of the section.
+
+Call form: C<polygon_plastic($vertices)>. Single precision: C<polygon_plastic_f32>.
+
+Inputs:
+
+=over 4
+
+=item C<vertices> of C<polygon_plastic>
+
+array ref of C<[x, y]> pairs; at least 3 pairs; each coordinate must be finite
+
+=back
+
+Returns: A hash ref with C<zpx>, C<zpy>, C<x_pna> and C<y_pna>.
+
+Errors: There are fewer than 3 points (C<TooFewVertices>), a coordinate is NaN or infinite (C<InvalidInput>), the area is 0 (C<ZeroArea>), or a result is out of range (C<OutOfRange>). The error class is listed under L</ERRORS>.
+
+Example:
+
+    my $result = polygon_plastic($vertices);
+
+=head2 polygon_plastic_f32
+
+Single precision twin of C<polygon_plastic>. It rounds its inputs to C<float> and computes in C<float>. Call form: C<polygon_plastic_f32($vertices)>. Inputs, results and errors are the same as for C<polygon_plastic>.
+
+=head2 polygon
+
+Gives the section numbers of any flat shape that you describe by its corner points. Use it when no standard shape fits.
+
+Call form: C<polygon($vertices)>. Single precision: C<polygon_f32>.
+
+Inputs:
+
+=over 4
+
+=item C<vertices> of C<polygon>
+
+array ref of C<[x, y]> pairs; at least 3 pairs; each coordinate must be finite
+
+=back
+
+Returns: A hash ref with the 24 section fields (see L</NUMBER TYPES AND ACCURACY>).
+
+Errors: There are fewer than 3 points (C<TooFewVertices>), a coordinate is NaN or infinite (C<InvalidInput>), the area is 0 (C<ZeroArea>), or a result is out of range (C<OutOfRange>). The library does not check that the edges cross.
+
+Example:
+
+    my $result = polygon($vertices);
+
+=head2 polygon_f32
+
+Single precision twin of C<polygon>. It rounds its inputs to C<float> and computes in C<float>. Call form: C<polygon_f32($vertices)>. Inputs, results and errors are the same as for C<polygon>.
+
+=head2 Composite parts
+
+For C<regular_polygon>, C<sides> is an unsigned 32-bit integer.
+For C<composite>, C<parts> is an array ref of hash refs.
+Each part has C<shape> (the C header's shape number), C<params> (up to six dimensions in the shape function's argument order), C<dx>, C<dy>, C<angle> and C<weight>.
+Unused parameters are padded with zero.
+The part's shape is turned about its origin, moved, then weighted.
+Use a negative weight for a hole.
 
 =head1 ERRORS
 
-A non-zero C status throws L<Math::RiceMath::Sections::Error> with the C detail fields.
-Missing libraries throw C<Math::RiceMath::Sections::Error::LibraryNotFound>.
+A non-zero C status throws an object of a class under C<Math::RiceMath::Sections::Error::>.
+Every class inherits from L<Math::RiceMath::Sections::Error>.
+Catch an exception with C<eval> and test its class with C<-E<gt>isa>.
+
+=over 4
+
+=item C<Math::RiceMath::Sections::Error::InvalidInput>
+
+A dimension or other input is not valid.
+The C<field> method names the input.
+
+=item C<Math::RiceMath::Sections::Error::TooFewVertices>
+
+A polygon has fewer than 3 vertices.
+
+=item C<Math::RiceMath::Sections::Error::ZeroArea>
+
+A polygon has zero area, or a composite has no positive area.
+
+=item C<Math::RiceMath::Sections::Error::OutOfRange>
+
+A result is outside the range of the number type.
+
+=item C<Math::RiceMath::Sections::Error::NullPointer>
+
+The C library got a null pointer.
+
+=item C<Math::RiceMath::Sections::Error::Panic>
+
+The C library caught a panic.
+
+=item C<Math::RiceMath::Sections::Error::UnknownError>
+
+The C library gave an error kind that the module does not know.
+
+=item C<Math::RiceMath::Sections::Error::LibraryNotFound>
+
+The module found no C library file.
+Set C<RICEMATH_SECTIONS_LIB>.
+This error has C<kind_name> and C<reason> only.
+
+=back
+
+An error object has these methods:
+
+=over 4
+
+=item C<status>
+
+The C status code.
+It is C<kind + 256 * (position + 1)> when a position is present.
+
+=item C<kind>, C<kind_name>
+
+The error kind as a number and as a name.
+
+=item C<position>
+
+The zero-based place of the bad argument, or C<undef>.
+
+=item C<field>, C<reason>
+
+The name of the bad input, and the text of the cause.
+
+=item C<expected>, C<found>, C<index>, C<expected_value>, C<found_value>
+
+Details.
+Each is C<undef> when the C library gives no value.
+A valid 0 is not C<undef>.
+
+=item C<message>
+
+The text of the error.
+An object turns into this text when you use it as a string.
+
+=item C<new(%fields)>, C<throw(%fields)>
+
+C<new> makes an object.
+C<throw> throws it.
+
+=back
+
+A wrong argument count gives an ordinary Perl exception.
+
+=head1 NUMBER TYPES AND ACCURACY
+
+All numbers are Perl numbers.
+A function without a suffix computes in C<double> (64-bit).
+A function with the suffix C<_f32> rounds its inputs to C<float> (32-bit), computes in C<float>, and returns Perl numbers.
+Use one length unit for all inputs.
+Then areas are in unit^2, section moduli in unit^3, and second moments and torsion constants in unit^4.
+Angles are in radians.
+
+A section is a hash ref with these 24 keys: C<area>, C<cx>, C<cy>, C<ixx>, C<iyy>, C<ixy>, C<polar>, C<i1>, C<i2>, C<theta>, C<rx>, C<ry>, C<r1>, C<r2>, C<c_left>, C<c_right>, C<c_bottom>, C<c_top>, C<zx_bottom>, C<zx_top>, C<zy_left>, C<zy_right>, C<zpx> and C<zpy>.
+C<polar> is C<ixx + iyy>.
+It is not the torsion constant.
+C<zpx> and C<zpy> are NaN when there is no closed form.
+Test them with C<POSIX::isnan>.
+
+A plastic result has C<zpx>, C<zpy>, C<x_pna> and C<y_pna>.
+A moments result has C<ixx>, C<iyy> and C<ixy>.
+A principal result has C<i1>, C<i2> and C<theta>.
+A torsion function returns one number, the torsion constant C<J>.
+
+C<vertices> is an array ref of C<[x, y]> pairs.
+The last point joins to the first.
+Either direction is accepted.
+A polygon needs at least 3 vertices and a nonzero area.
+The library does not check that edges cross.
+C<segments> is an array ref of C<[length, thickness]> pairs.
+C<m> is a hash ref with C<ixx>, C<iyy> and C<ixy>.
+C<sides> is an integer of 3 or more.
+Half angles are in (0, pi].
+A standard shape has its origin at the lower-left corner of its bounding box.
+A polygon or a composite keeps your frame.
+
+The tests compare every result field of every function with the Rust core.
+The Perl result has the same bits as the Rust result, for C<double> and for C<float>.
+The error codes and the detail fields are the same.
+The largest difference from the Rust core is 0.
+
+=head1 SEE ALSO
+
+L<Math::RiceMath::Sections::Error>, L<Math::RiceMath::Sections::FFI>, L<Math::RiceMath>,
+L<https://github.com/ricemath/ricemath-sections/blob/HEAD/docs/perl.md>,
+L<https://ricemath.com/>
+
+=head1 SUPPORT
+
+Report bugs and ask questions at L<https://github.com/ricemath/ricemath-sections/issues>.
+Read this documentation at L<https://metacpan.org/pod/Math::RiceMath::Sections>.
+
+=head1 AUTHOR
+
+Kevin J. Rice E<lt>info@ricemath.comE<gt>
+
+=head1 COPYRIGHT AND LICENSE
+
+Copyright (c) Kevin J. Rice.
+This library is licensed under MIT OR Apache-2.0.
+See L<https://justanyone.com>.
 
 =cut

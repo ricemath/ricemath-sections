@@ -81,12 +81,12 @@ jobs:
           else
             libs+=(-ldl -lpthread)
           fi
-          cc -std=c99 -Wall -Wextra -Werror -pedantic "${arch[@]}" \
+          cc -std=c99 -Wall -Wextra -Werror -pedantic ${arch[@]+"${arch[@]}"} \
             -I "stage/$PACKAGE/include" capi/tests/smoke.c \
-            "stage/$PACKAGE/lib/$STATIC" "${libs[@]}" -o target/c-smoke-static
-          cc -std=c99 -Wall -Wextra -Werror -pedantic "${arch[@]}" \
+            "stage/$PACKAGE/lib/$STATIC" ${libs[@]+"${libs[@]}"} -o target/c-smoke-static
+          cc -std=c99 -Wall -Wextra -Werror -pedantic ${arch[@]+"${arch[@]}"} \
             -I "stage/$PACKAGE/include" capi/tests/smoke.c \
-            -L "stage/$PACKAGE/lib" -lricemath_sections_capi "${libs[@]}" -o target/c-smoke-shared
+            -L "stage/$PACKAGE/lib" -lricemath_sections_capi ${libs[@]+"${libs[@]}"} -o target/c-smoke-shared
           # The Intel macOS job checks linking on an ARM host. Native jobs also run.
           if [[ "$TARGET" == "$(rustc -vV | sed -n 's/^host: //p')" ]]; then
             target/c-smoke-static
@@ -103,7 +103,7 @@ jobs:
           $vcvars = Join-Path $vs 'VC\Auxiliary\Build\vcvars64.bat'
           Copy-Item "stage/$env:PACKAGE/lib/ricemath_sections_capi.dll" target/
           $command = "`"$vcvars`" && cl /nologo /W3 /I stage\$env:PACKAGE\include capi\tests\smoke.c stage\$env:PACKAGE\lib\ricemath_sections_capi.dll.lib /Fe:target\c-smoke.exe && target\c-smoke.exe"
-          & cmd /d /s /c "`"$command`""
+          & cmd /d /s /c $command
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Pack archives with fixed order, modes and timestamps
         run: |
@@ -175,7 +175,7 @@ jobs:
             if [[ "$target" == *windows* ]]; then extension=zip; fi
             expected+=("ricemath-sections-capi-${version}-${target}.${extension}")
           done
-          diff -u <(printf '%s\n' "${expected[@]}" | LC_ALL=C sort) \
+          diff -u <(printf '%s\n' ${expected[@]+"${expected[@]}"} | LC_ALL=C sort) \
             <(find dist -mindepth 1 -maxdepth 1 -printf '%f\n' | LC_ALL=C sort)
       - name: Generate and verify checksums, then attach release assets
         shell: bash

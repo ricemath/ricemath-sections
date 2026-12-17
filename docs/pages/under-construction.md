@@ -16,12 +16,6 @@ Under construction. The package will be an R package that gives the same section
 
 Under construction. The package will be a Java package that gives the same section numbers as the Rust library, as Java classes. Until then, use the Python or C page (python/README.md or docs/c-api.md).
 
-<a id="ada"></a>
-
-## Ada
-
-Under construction. The package will be an Ada package that gives the same section numbers as the Rust library, as Ada subprograms. Until then, use the C page (docs/c-api.md).
-
 <a id="kotlin"></a>
 
 ## Kotlin

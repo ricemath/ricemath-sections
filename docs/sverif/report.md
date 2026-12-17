@@ -24,6 +24,13 @@ R2-1, R2-2, R2-3 and R2-4. `cargo test --offline --test sverif` gives `46 passed
 `python3 -I tools/sverif/fresh_points.py --date 2026-12-08` (mpmath 1.3.0, numpy 2.3.5) writes the same tsv
 bytes and now also checks route X (D2.4). Rows changed: "(recheck R2)".
 
+Recheck 3 (SECTIONS-SVERIF-4-RECHECK-3, base 5925ccea, date 2026-12-15): after the merge of fix rows R3-1,
+R3-2 and R3-3. `cargo test --offline --test sverif --test doc_examples` passes with no ignored test
+(`sverif`: 50 passed; then one test added for D3.17, and `bash tools/gate.sh` ends `GATE GREEN`, exit 0);
+`cargo test --doc --offline`: `111 passed; 0 failed`. `python3 -I tools/sverif/fresh_points.py --date
+2026-12-08` (mpmath 1.3.0, numpy 2.3.5) writes 336 rows, the same bytes as before, with routes S and X equal.
+F1-F8 stay closed. One new doc finding, F9 (D1.16, grade B). Rows changed: "(recheck 3)".
+
 ## Statements
 
 "yes" means checked here with the named evidence. "SKIPPED" means not checked in this row; all SKIPPED
@@ -46,10 +53,10 @@ statements form finding F3.
 | D1.13 | yes | `grep -L 'status: implemented' spec/*.yaml` prints nothing; 30 files |
 | D1.14 | yes | `grep -rnE 'todo!\|unimplemented!\|panic!\|not implemented' src/ capi/src wasm/src python/pyo3/src`: only test code (`capi/src/lib.rs:1094`, `wasm/src/lib.rs:1024`); none in `src/` |
 | D1.15 | yes | (recheck 1) `spec/batch.md` (added by SVERIF-FIX-2) names `polygon_batch`, `rectangle_batch` and `batch_kernel` (`grep -c batch_kernel spec/batch.md` gives 4) with `status: implemented`: F2 part closed |
-| D1.16 | yes | (fix R2-4) CHANGELOG.md:6 names `ZShape::warping_constant` (`src/angle_z.rs:410`), `Channel::warping_constant` (`src/channel_tee.rs:196`) and `IShape::warping_constant` (`src/i_shape.rs:90`) under Unreleased as added after 0.1 (thin-wall midline model); PLAN.md:45-46 and :54 keep 0.1 without a warping constant. Batch is named (CHANGELOG.md:5); no fillet, rounded corner or annular sector in `src/`. Finding F5 closed |
+| D1.16 | no | (recheck 3) warping and batch are named (`CHANGELOG.md:30-31`, in the Rust 0.1.0 entry), but `CircularSector::annular` (`src/circular.rs:117`), `HollowRectangle::rounded` (`src/hollow_box_ellipse.rs:115`) and `IShape::symmetric_filleted` (`src/i_shape.rs:255`) are public and `grep -rniE 'annular\|fillet\|rounded (corner\|hollow\|rect)' CHANGELOG.md PLAN.md` finds only PLAN.md:43-44 and :55, which call fillets and rounded corners later work. Finding F9. The earlier claim below that `src/` has no such item is wrong. Earlier text: (fix R2-4) CHANGELOG.md:6 names `ZShape::warping_constant` (`src/angle_z.rs:410`), `Channel::warping_constant` (`src/channel_tee.rs:196`) and `IShape::warping_constant` (`src/i_shape.rs:90`) under Unreleased as added after 0.1 (thin-wall midline model); PLAN.md:45-46 and :54 keep 0.1 without a warping constant. Batch is named (CHANGELOG.md:5); no fillet, rounded corner or annular sector in `src/`. Finding F5 closed |
 | D1.17 | yes | (recheck 1) PLAN.md:41-46 "Adjustments": no tapered flange and no HSS rounded corner (sharp corners only, later work); no FEM, no warping constant, no shear area (no FEM in 0.1); sectionproperties source not read |
 | D1.18 | yes | the `pub use` lines of `src/lib.rs` name geometry items only |
-| D1.19 | yes | `src/lib.rs:52-54`: `forbid(unsafe_code)` without `simd`, `deny` with it, `no_std` without `std`; `cargo tree` not run |
+| D1.19 | yes | (recheck 3) `cargo tree --offline -p ricemath-sections -e normal` prints only `libm v0.2.16` under the crate. `src/lib.rs:52-54`: `forbid(unsafe_code)` without `simd`, `deny` with it, `no_std` without `std`; `cargo tree` not run |
 | D1.20 | yes | `Vec` only in `src/simd/x86_64.rs:219` and `src/simd/aarch64.rs:202` modules under `#[cfg(all(test, feature = "std"))]` |
 | D2.1 | yes | `fresh_points_f64_agree_with_route_o`, `fresh_points_f32_agree_with_route_o`: 19 constructors at new points, `k eps scale` of `tests/common` |
 | D2.2 | yes | same tests, every derived field with the fixture-header checks |
@@ -81,7 +88,7 @@ statements form finding F3.
 | D3.14 | yes | `torsion_input_errors`: 7 functions, every input at 0, -1, NaN, +inf, -inf; f32 results above MAX and below MIN_POSITIVE are `OutOfRange` |
 | D3.15 | yes | `thin_wall_empty_slice_is_an_error` |
 | D3.16 | yes | `torsion_rectangle_ends_at_any_aspect` (5 s limit) |
-| D3.17 | yes | `principal_with_zero_product` (bit compare, 3 cases); the 1000-set theta range not run |
+| D3.17 | yes | `principal_with_zero_product` (bit compare, 3 cases); (recheck 3) `principal_theta_range_over_1000_sets` (fixed seed) passes: theta in (-pi/2, pi/2] |
 | D3.18 | yes | InvalidInput and OutOfRange in `tests/sverif.rs`; TooFewVertices and ZeroArea through the error rows of the fresh points (`error` column) |
 | D3.19 | yes | `special_values_never_panic`: constructors, polygon, polygon_plastic, torsion, shift, rotate, principal, Composite, warping constants and shear centres at NaN, +-inf, subnormal, MAX, -0.0, f32 and f64 (RegularPolygon sides = `u32::MAX`: answers, F1 closed in recheck 1) |
 | D4.1 | yes | `scale_by_two_for_every_item` (19 constructors, 7 torsion functions) |
@@ -114,7 +121,7 @@ statements form finding F3.
 | D5.10 | yes | name scan of `python/tests`: 32 functions, four errors |
 | D5.11 | yes | (recheck 1) `python/pyo3/tests/test_open_shapes.py:11` names i_shape, i_shape_symmetric, channel, tee, angle_equal, z_shape; `test_shape_matches_fixture` (line 82) compares each with the fixture (SVERIF-FIX-2): F2 part closed |
 | D5.12 | yes | (recheck 2) gate step "Python: package tests under pytest": `30 passed in 1.39s` (`python/tests/test_package.py:21` checks `__init__.pyi` names); step "Python: wheel build ... and replay": `2 passed` (`test_replay.py`) and `355 passed, 2 warnings` (pyo3 tests, `test_basic_shapes.py` checks the stub `_native_pyo3.pyi`); C, wasm and Go replays as D5.3, D5.6, D5.8. The gate ends `GATE GREEN`, exit 0 |
-| D5.13 | yes | (fix R3-1) `grep -li warping docs/c-api.md docs/python.md docs/go.md docs/wasm.md` prints all four files: each has one line "Not in the binding" that names `ZShape::warping_constant`, `Channel::warping_constant` and `IShape::warping_constant` (`docs/c-api.md:91`, `docs/python.md:139`, `docs/go.md:62`, `docs/wasm.md:112`). No binding function is added. Finding F8 closed |
+| D5.13 | yes | (recheck 3) the four documents of the grep below still name warping; `go/README.md:184`, `python/README.md:1498`, `wasm/js/README.md:1204` and `docs/c-api.md:1739` also list annular, rounded, filleted and shear centre as not in the language. (fix R3-1) `grep -li warping docs/c-api.md docs/python.md docs/go.md docs/wasm.md` prints all four files: each has one line "Not in the binding" that names `ZShape::warping_constant`, `Channel::warping_constant` and `IShape::warping_constant` (`docs/c-api.md:91`, `docs/python.md:139`, `docs/go.md:62`, `docs/wasm.md:112`). No binding function is added. Finding F8 closed |
 | D6.1 | yes | `python3 -I tools/lint/check_fn_docs.py` prints nothing and exits 0; the gate runs `tests/fn_docs.rs` |
 | D6.2 | yes | (recheck 2) `grep -ciE unit src/*.rs`: every module with a public shape or function states the unit (e.g. `src/lib.rs` 5, `src/basic.rs` 8, `src/torsion.rs` 12, `src/section.rs` 7); `src/float.rs`, `src/input.rs` and `src/rects.rs` have no length item (0 is correct) |
 | D6.3 | yes | (recheck 2) `grep -c '# Errors'` gives 1 or more in each module with a public constructor or function (`src/torsion.rs` 7 for 7 functions, `src/basic.rs` 3, `src/polygon.rs` 1); the gate step "public functions have Usage, Examples, See also and Result Errors rustdoc sections" passes |
@@ -130,7 +137,7 @@ statements form finding F3.
 | D7.4 | yes | `grep -rn '#\[ignore\]\|t.Skip\|pytest.mark.skip' tests go python` prints nothing; (recheck R2) `tests/sverif.rs` has no `#[ignore]` left |
 | D7.5 | yes | (recheck 2) the 33 distinct (spec, `test:` path) pairs of the 30 `spec/*.yaml` files: every path exists and names the item (snake name, or the type name: `CircularSector` 8 times in `tests/annular_sector.rs`, `HollowRectangle` 4 times in `tests/rounded_tube.rs`) |
 | D7.6 | yes | (recheck 2) `head -1 tests/data/*.tsv`: the six files (annular_sector, channel_warping, i_fillet, i_warping, rounded_tube, z_warping) each name `tools/oracle/gen_<name>.py`, and the six generators exist |
-| D7.7 | yes | (recheck 2) scoped run, not the whole crate: `cargo mutants --list` gives 2786 mutants (too long for one row); `cargo mutants --file src/polygon.rs --timeout 120 -- --test polygon` gives `141 mutants tested in 7m: 5 missed, 118 caught, 18 unviable`. The 5 missed are equivalent: `src/polygon.rs:80,83,86,89` `<`/`>` to `<=`/`>=` in the min/max box update (equal value, same result) and `:102` `a < 0` to `a <= 0` (`a == 0` returned at `:99`). The other modules stay for a follow-up row (F3) |
+| D7.7 | yes | (recheck 3) `jq` over `docs/sources/sverif-mutants/mutants.out/outcomes.json` lists 45 `MissedMutant`, as below; the three tests named below pass. 9 of the 45 are caught by those tests (`batch.rs:118`, `plastic.rs:81`, seven in `closed_box`) and 36 are equivalent. `straight.rs:387` `<` to `<=`, not named below, is equivalent by reason (a). A rerun of cargo mutants to confirm the 9 catches was not permitted in this run: SKIPPED, the catch claim rests on R3-3 and on reading the tests. (recheck 2) scoped run, not the whole crate: `cargo mutants --list` gives 2786 mutants (too long for one row); `cargo mutants --file src/polygon.rs --timeout 120 -- --test polygon` gives `141 mutants tested in 7m: 5 missed, 118 caught, 18 unviable`. The 5 missed are equivalent: `src/polygon.rs:80,83,86,89` `<`/`>` to `<=`/`>=` in the min/max box update (equal value, same result) and `:102` `a < 0` to `a <= 0` (`a == 0` returned at `:99`). (R3-3) the other modules of src/ except src/simd/: one keeper run, `cargo mutants --package=ricemath-sections --file=src/<module>.rs ... --timeout=120` for every file of src/ and src/batch/ but polygon.rs and simd/ (no test filter: the keeper accepts none, so the whole test set runs), output `docs/sources/sverif-mutants/mutants.out/outcomes.json`. Count line: `2537 mutants tested: 45 missed, 2121 caught, 367 unviable, 4 timeouts`. Per module (caught/missed/unviable/timeout): angle_z 64/0/23/0, basic 87/0/26/0, batch 26/1/7/0, batch/kernel 117/5/12/0, channel_tee 76/0/15/0, circular 213/3/35/0, composite 113/5/10/0, float 3/0/0/0, hollow_box_ellipse 262/0/41/0, i_shape 230/1/43/0, input 19/0/2/0, plastic 129/7/16/3, rects 147/3/22/0, section 24/1/12/0, segment 167/0/23/0, straight 246/18/43/1, torsion 120/1/25/0, transform 78/0/12/0. The 4 timeouts are caught by the hang: `plastic.rs:158` (`&&` to `||`, `<` to `<=` twice: the bisection never ends) and `straight.rs:338` (`<=` to `>`: `vertex_box` loops 2^32 times). New tests, each catches the named mutants: `regular_polygon_closed_box_matches_vertex_loop_for_each_residue` (`straight.rs:404-407`, the `closed_box` `%`, `+`, `-`, `*` and the two deleted arms), `polygon_batch_counts_vertices_per_polygon` (`batch.rs:118` `/` to `*`), `polygon_plastic_halved_subnormal_area_is_zero` (`plastic.rs:81` `/` to `*`: a doubled area of 5e-324 halves to 0). Equivalent, by reason. (a) A min or max update with `<`/`>` to `<=`/`>=` stores an equal value: `rects.rs:57,60`, `plastic.rs:149,152`, `straight.rs:385,386,388`, `batch/kernel.rs:30-33`, `composite.rs:242-245` (`cover`). (b) A guard at the equal point gives the same value: `section.rs:182` (`i2` 0 either way), `circular.rs:204` (`sin(pi/2)` is exactly 1, so `r sin a` is `r`), `circular.rs:251` (`y_min` 0 either way), `straight.rs:115,116` and `:227,:228` (`a`=0, `b`=`a`, `b2`=`b1` give the same x0 and x_max), `plastic.rs:86` (`a2 == 0` was returned at :81 before), `plastic.rs:120,126` (an edge on the cut adds nothing, and `xa + (xa - xb) 1` is `xa`), `circular.rs:16` (at x = 1 the series and the difference agree to 1 ulp). (c) `composite.rs:170`: weight 0 is refused at :139, so `> 0` and `>= 0` agree. (d) `straight.rs:380` (three: `phi` `-` to `+` before `pi/n` and `+` to `-` before `2 pi k/n`): the first shifts the vertex set by one step 2 pi/n (same set), the second reflects it about the y axis (the box is symmetric in x); `straight.rs:387` `<` to `==`: vertex 0 is the lowest, so `y_min` never needs an update. (e) `batch/kernel.rs:41` `< 0` to `<= 0`: area sum 0 is `ZeroArea` after the scale. (f) `torsion.rs:205` `*` to `/` in the series limit: it moves the stop limit by 1% of 2^-60 lambda5, below 1 ulp of the sum. (g) `i_shape.rs:518` `top_width > bottom_width` to `>=`: at equal widths both branches give the same width. (h) `rects.rs:128` `cut > v` to `>=`: an equal value goes before or after an equal cut, and the sorted array is the same. D7.7 yes; F3 closed |
 | D7.8 | yes | `tools/gate.sh` ends with `GATE GREEN` at the head of this row |
 
 Other checks. Stubs: `grep -rnE 'todo!|unimplemented!|panic!' src/` prints nothing. Unsafe under `src/simd/`:
@@ -149,7 +156,7 @@ and two oracle tools; no upstream module to call (`upstream none` in the tsv hea
 - F2 (D1.15, D5.9, D5.11, grade B): closed in recheck 1. Evidence: `spec/batch.md` names the three batch
   functions; `go/cgo/sectionscgo_test.go:270` `TestZeroAreaAndOutOfRange`; `python/pyo3/tests/test_open_shapes.py`
   calls the six shapes and compares them with the fixture. The gate runs the Go and pyo3 tests.
-- F3 (grade B): open (smaller). The SKIPPED statements of the table: D1.8, D2.4 (route X), D2.7 (route S),
+- F3 (grade B): closed by R3-3 (D7.7 for all modules, see the D7.7 row). Earlier text: The SKIPPED statements of the table: D1.8, D2.4 (route X), D2.7 (route S),
   D2.11, D2.12, D2.14, D5.3-D5.6, D5.8, D5.12, D5.13, D6.2-D6.9, D7.3, D7.5-D7.7. SVERIF-FIX-3 closed
   the D3 and D4 parts. Recheck 1: mpmath 1.3.0 imports with `python3 -I`. D1.16 (no in recheck 1, F5; yes after fix R2-4), D1.17 and D7.1 (now yes) were
   checked again by reading and by command; the rest was not: route X has no upstream module (`upstream none`); the other statements need new tests
@@ -213,3 +220,22 @@ Fix R3-2 (tests only, no change to `src/`): D7.3 yes, F7 closed; D2.14 yes
 annular sector, rounded hollow rectangle, filleted I, ZShape and Angle shear centre); two runs give the
 same bytes. `cargo test --offline --test doc_examples --test sverif`: 11 and 47 passed. Ignored tests it
 turns on: none.
+
+Recheck 3 findings (2026-12-15):
+
+- F1, F2, F4: stay closed; their tests are in the passing `sverif` run, and `grep -c batch_kernel spec/batch.md`
+  gives 4.
+- F3: closed (D1.8, D2.x and D7.7 rows; D7.7 keeps one SKIPPED rerun, see its row).
+- F5: its warping and batch parts stay closed (`CHANGELOG.md:30-31`).
+- F6: closed. The 111 doctests pass and the D45 lines are in `src/`. Note for the owner, unchanged: D45 as
+  written says closed forms compute in f64; the code computes in `T`, and the docs and CHANGELOG say so.
+- F7: closed. Each hit of the D7.3 grep is an input or has a reason comment.
+- F8: closed (D5.13 row).
+- F9 (D1.16, grade B): open. `CircularSector::annular`, `HollowRectangle::rounded` and
+  `IShape::symmetric_filleted` are beyond 0.1, are named in no CHANGELOG entry and are not in PLAN.md as
+  added. Expected: dod.md D1.16. A doc finding, so no ignored test. The code is not changed.
+
+Still not checkable: D2.4 route X against an upstream module is SKIPPED (the upstream is a textbook and two
+oracle tools; there is no module to call). The numpy route X check of D2.4 passes.
+
+SVERIF: B 2026-12-15 5925ccea

@@ -653,6 +653,135 @@ torsion_segments!(
     rm_sections_torsion_thin_wall_closed_f32,
     rm_sections_torsion_thin_wall_open_approx_f32
 );
+/// Shear areas and coefficients in core `ShearAreas` order.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct RmSectionsShearAreas<T> {
+    /// Shear area for a force along the first coordinate.
+    pub asy: T,
+    /// Shear area for a force along the second coordinate.
+    pub asz: T,
+    /// Shear coefficient `asy / area`.
+    pub ky: T,
+    /// Shear coefficient `asz / area`.
+    pub kz: T,
+}
+fn shear_to_c<T>(s: fem::ShearAreas<T>) -> RmSectionsShearAreas<T> {
+    RmSectionsShearAreas {
+        asy: s.asy,
+        asz: s.asz,
+        ky: s.ky,
+        kz: s.kz,
+    }
+}
+type FemMesh<'a, T> = (&'a [[T; 2]], &'a [[usize; 3]]);
+// The caller guarantees the arrays; `pairs` and `array` check null and byte length before reads.
+unsafe fn fem_inputs<'a, T>(
+    nodes: *const T,
+    node_count: usize,
+    triangles: *const usize,
+    triangle_count: usize,
+) -> Result<FemMesh<'a, T>, Fault> {
+    // SAFETY: the caller guarantees the node array; `pairs` checks null and length.
+    let n = unsafe { pairs(nodes, node_count, "nodes") }?;
+    // SAFETY: the caller guarantees the triangle array; `array` checks null and length.
+    let t = unsafe { array(triangles.cast::<[usize; 3]>(), triangle_count, "triangles") }?;
+    Ok((n, t))
+}
+const FEM_ARGS: &[&str] = &["nodes", "node_count", "triangles", "triangle_count", "out"];
+const SHEAR_ARGS: &[&str] = &[
+    "nodes",
+    "node_count",
+    "triangles",
+    "triangle_count",
+    "poisson_ratio",
+    "out",
+];
+macro_rules! fem_exports {
+    ($t:ty; $($name:ident, $out:ty, $core:ident, $len:ident);* $(;)?) => {
+        $(
+        #[doc = concat!("Finite-element result from `fem::", stringify!($core), "`.")]
+        /// `nodes` holds `node_count` pairs `x, y`; `triangles` holds `triangle_count` triples of node indices.
+        /// The work space is allocated inside the call.
+        /// # Safety
+        /// Non-null `nodes` and `triangles` point to that many aligned initialized values, readable for the call.
+        /// A non-null `out` is aligned, writable and disjoint from the inputs.
+        /// `detail` is null or aligned and valid for one write, disjoint from all other arguments.
+        #[unsafe(no_mangle)]
+        pub unsafe extern "C" fn $name(
+            nodes: *const $t,
+            node_count: usize,
+            triangles: *const usize,
+            triangle_count: usize,
+            out: *mut $out,
+            detail: *mut RmSectionsErrorDetail,
+        ) -> i32 {
+            // SAFETY: caller guarantees the arrays and output; helpers check nulls and lengths.
+            let result = unsafe {
+                run_array(out, FEM_ARGS, || {
+                    let (n, t) = fem_inputs(nodes, node_count, triangles, triangle_count)?;
+                    let mut work = vec![0.0; fem::$len(n.len())];
+                    fem::$core(n, t, &mut work).map_err(|e| fault_of(&e, FEM_ARGS))
+                })
+            };
+            finish(result, detail)
+        }
+        )*
+    };
+}
+macro_rules! shear_exports {
+    ($t:ty; $($name:ident, $core:ident);* $(;)?) => {
+        $(
+        #[doc = concat!("Shear areas from `fem::", stringify!($core), "`.")]
+        /// `nodes` holds `node_count` pairs `x, y`; `triangles` holds `triangle_count` triples of node indices.
+        /// The work space is allocated inside the call.
+        /// # Safety
+        /// Non-null `nodes` and `triangles` point to that many aligned initialized values, readable for the call.
+        /// A non-null `out` is aligned, writable and disjoint from the inputs.
+        /// `detail` is null or aligned and valid for one write, disjoint from all other arguments.
+        #[unsafe(no_mangle)]
+        pub unsafe extern "C" fn $name(
+            nodes: *const $t,
+            node_count: usize,
+            triangles: *const usize,
+            triangle_count: usize,
+            poisson_ratio: $t,
+            out: *mut RmSectionsShearAreas<$t>,
+            detail: *mut RmSectionsErrorDetail,
+        ) -> i32 {
+            // SAFETY: caller guarantees the arrays and output; helpers check nulls and lengths.
+            let result = unsafe {
+                run_array(out, SHEAR_ARGS, || {
+                    let (n, t) = fem_inputs(nodes, node_count, triangles, triangle_count)?;
+                    let mut work = vec![0.0; fem::shear_work_len(n.len())];
+                    fem::$core(n, t, poisson_ratio, &mut work)
+                        .map(shear_to_c)
+                        .map_err(|e| fault_of(&e, SHEAR_ARGS))
+                })
+            };
+            finish(result, detail)
+        }
+        )*
+    };
+}
+fem_exports! { f64;
+    rm_sections_fem_torsion_constant, f64, torsion_constant_fem, fem_work_len;
+    rm_sections_fem_warping_constant, f64, warping_constant_fem, fem_work_len;
+    rm_sections_fem_shear_centre, [f64; 2], shear_centre_trefftz, fem_work_len;
+}
+fem_exports! { f32;
+    rm_sections_fem_torsion_constant_f32, f32, torsion_constant_fem, fem_work_len;
+    rm_sections_fem_warping_constant_f32, f32, warping_constant_fem, fem_work_len;
+    rm_sections_fem_shear_centre_f32, [f32; 2], shear_centre_trefftz, fem_work_len;
+}
+shear_exports! { f64;
+    rm_sections_fem_shear_areas_pilkey, shear_areas_pilkey;
+    rm_sections_fem_shear_areas_cowper, shear_areas_cowper;
+}
+shear_exports! { f32;
+    rm_sections_fem_shear_areas_pilkey_f32, shear_areas_pilkey;
+    rm_sections_fem_shear_areas_cowper_f32, shear_areas_cowper;
+}
 macro_rules! transform_exports {
     ($t:ty, $shift:ident, $rotate:ident, $principal:ident) => {
         /// Second moments from `transform::shift`.

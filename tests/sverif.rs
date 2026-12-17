@@ -406,6 +406,13 @@ fn float_cannot_be_implemented_outside_the_crate() {
     let dir = std::path::PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join("sverif_d1_8");
     std::fs::create_dir_all(&dir).expect("scratch dir");
     let rustc = std::env::var("RUSTC").unwrap_or_else(|_| "rustc".into());
+    // Under `cargo test --target T` the rlib is built for T, so the scratch crate must target T too.
+    let tmp_parent = dir.parent().and_then(std::path::Path::parent);
+    let triple = tmp_parent
+        .filter(|root| !root.join("CACHEDIR.TAG").exists())
+        .and_then(|d| d.file_name())
+        .and_then(|n| n.to_str())
+        .map(str::to_owned);
     let build = |name: &str, src: &str| {
         let file = dir.join(format!("{name}.rs"));
         std::fs::write(&file, src).expect("write scratch source");
@@ -418,6 +425,11 @@ fn float_cannot_be_implemented_outside_the_crate() {
                 "--out-dir",
             ])
             .arg(&dir)
+            .args(
+                triple
+                    .iter()
+                    .flat_map(|t| ["--target".to_owned(), t.clone()]),
+            )
             .args(deps.map(|d| format!("-Ldependency={}", d.display())))
             .arg(format!("--extern=ricemath_sections={}", rlib.display()))
             .arg(&file)
@@ -589,6 +601,58 @@ fn regular_polygon_closed_box_continues_the_loop() {
     );
 }
 
+/// D7.7 (F3): the closed-form box of a `RegularPolygon` above 4096 sides (`closed_box`) against
+/// a brute-force loop over the vertices, for each residue of `n mod 4` (the missed mutants
+/// delete the `q = 0` and `q = 1` arms and change the `q` arithmetic).
+#[test]
+fn regular_polygon_closed_box_matches_vertex_loop_for_each_residue() {
+    for n in 4097_u32..=4104 {
+        let (mut x_max, mut y_min, mut y_max) = (f64::MIN, f64::MAX, f64::MIN);
+        for k in 0..n {
+            let f = f64::from(n);
+            let phi = -core::f64::consts::FRAC_PI_2 - core::f64::consts::PI / f
+                + 2.0 * core::f64::consts::PI * f64::from(k) / f;
+            x_max = x_max.max(phi.cos());
+            y_min = y_min.min(phi.sin());
+            y_max = y_max.max(phi.sin());
+        }
+        let s = RegularPolygon::new(n, 1.0_f64)
+            .and_then(|p| p.section())
+            .expect("valid");
+        // 16 eps: the loop and the closed form round differently (a few ulp each).
+        let tol = 16.0 * f64::EPSILON;
+        assert!((s.c_left - x_max).abs() <= tol, "{n}: left {s:?} {x_max}");
+        assert!((s.c_right - x_max).abs() <= tol, "{n}: right {s:?}");
+        assert!((s.c_bottom + y_min).abs() <= tol, "{n}: bottom {s:?}");
+        assert!((s.c_top - y_max).abs() <= tol, "{n}: top {s:?}");
+    }
+}
+
+/// D7.7 (F3): `polygon_batch` takes the vertex count per polygon as `len / polygons`; two
+/// polygons of two vertices are `TooFewVertices { count: 2 }` (the `/` to `*` mutant gives 8).
+#[test]
+fn polygon_batch_counts_vertices_per_polygon() {
+    let x = [0.0_f64, 1.0, 0.0, 1.0];
+    let y = [0.0_f64, 0.0, 1.0, 1.0];
+    let mut out = [Err(Error::ZeroArea), Err(Error::ZeroArea)];
+    ricemath_sections::batch::polygon_batch(&x, &y, 2, &mut out).expect("layout is valid");
+    for r in &out {
+        assert!(
+            matches!(r, Err(Error::TooFewVertices { count: 2 })),
+            "{r:?}"
+        );
+    }
+}
+
+/// D7.7 (F3): `polygon_plastic` tests `a2 / 2 == 0` for the zero area. The doubled area of this
+/// triangle is the smallest subnormal (4e-324 rounds to it); halved it rounds to 0, so the
+/// answer is `ZeroArea` (the `/` to `*` mutant goes on).
+#[test]
+fn polygon_plastic_halved_subnormal_area_is_zero() {
+    let r = polygon_plastic(&[[0.0_f64, 0.0], [2e-162, 0.0], [0.0, 2e-162]]);
+    assert!(matches!(r, Err(Error::ZeroArea)), "{r:?}");
+}
+
 /// D3.13: f32 overflow and underflow are `OutOfRange`; f64 is finite.
 #[test]
 fn f32_range_is_an_error() {
@@ -623,6 +687,26 @@ fn principal_with_zero_product() {
         let p = principal(m);
         assert_eq!(p.theta.to_bits(), want.to_bits(), "{ixx} {iyy}");
         assert_eq!((p.i1, p.i2), (ixx.max(iyy), ixx.min(iyy)));
+    }
+}
+
+/// D3.17: theta of `principal` is in (-pi/2, pi/2] for 1000 moment sets from a fixed seed.
+#[test]
+fn principal_theta_range_over_1000_sets() {
+    let mut state = 20_261_215_u64;
+    // A linear congruential generator; a value in [-1, 1).
+    let mut next = move || {
+        state = state
+            .wrapping_mul(6_364_136_223_846_793_005)
+            .wrapping_add(1);
+        let top = u32::try_from(state >> 32).expect("32 bits");
+        f64::from(top) / f64::from(1_u32 << 31) - 1.0
+    };
+    let half_pi = core::f64::consts::FRAC_PI_2;
+    for _ in 0..1000 {
+        let (ixx, iyy, ixy) = (next() + 2.0, next() + 2.0, next());
+        let theta = principal(Moments { ixx, iyy, ixy }).theta;
+        assert!(theta > -half_pi && theta <= half_pi, "{ixx} {iyy} {ixy}");
     }
 }
 

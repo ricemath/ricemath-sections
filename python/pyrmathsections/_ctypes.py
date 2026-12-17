@@ -1,7 +1,7 @@
 # Copyright (c) 2026 Kevin J. Rice
 """Plane section geometry through the standard-library ctypes C binding."""
 
-from . import _errors, _geometry, _native, _shapes
+from . import _errors, _fem, _geometry, _native, _shapes
 
 __version__: str = _native.LIB.rm_sections_version().decode()
 _exports: list[str] = [
@@ -26,6 +26,12 @@ for _suffix in ("", "_f32"):
     for _name, _function in _geometry.make(_suffix).items():
         globals()[_name + _suffix] = _function
         _exports.append(_name + _suffix)
+for _suffix in ("", "_f32"):
+    for _name, _function in _fem.make(_suffix).items():
+        globals()[_name] = _function
+        _exports.append(_name)
+globals()["ShearAreas"] = _fem.ShearAreas
+_exports.append("ShearAreas")
 for _name in ("Plastic", "Part", "Moments", "Principal", "ShapeKind"):
     globals()[_name] = getattr(_geometry, _name)
     _exports.append(_name)

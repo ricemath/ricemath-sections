@@ -18,10 +18,10 @@ func checkHalfAngle[T Float](a T) error {
 	return checkInput("half_angle", "must be finite, greater than 0 and at most pi", isFinite(a) && a > 0 && a <= piOf[T]())
 }
 
-// CircularSector is a sector of radius R and half angle a (radians), symmetric about the vertical line through its centre, the arc opening
-// upward. Frame: the lower-left corner of the bounding box is the origin. The centre lies on the bottom edge when a is at most pi/2, and
+// CircularSector is a sector of radius R and half angle a (radians), symmetric about the vertical line through its center, the arc opening
+// upward. Frame: the lower-left corner of the bounding box is the origin. The center lies on the bottom edge when a is at most pi/2, and
 // above that edge when a is larger. The half width is R when a is at least pi/2, otherwise R sin(a). Formulas: area a R^2, the centroid a
-// distance 2 R sin(a) / (3 a) above the centre, Ixx = R^4/8 (2 a + sin(2 a)) - A yb^2, Iyy = R^4/8 (2 a - sin(2 a)) (the series for 2 a < 1),
+// distance 2 R sin(a) / (3 a) above the center, Ixx = R^4/8 (2 a + sin(2 a)) - A yb^2, Iyy = R^4/8 (2 a - sin(2 a)) (the series for 2 a < 1),
 // Zpy = 4 R^3 sin^2(a/2) / 3. HasZpx is false (no closed form in this library). Source: textbook closed forms of mechanics of materials
 // (read: none). Errors: NewCircularSector gives ErrInvalidInput; Section gives ErrOutOfRange.
 type CircularSector[T Float] struct{ radius, halfAngle T }

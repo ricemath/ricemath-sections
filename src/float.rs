@@ -138,14 +138,40 @@ pub trait Float:
     fn is_finite(self) -> bool;
 }
 
-/// Native rounding is part of `Float::from_f64`, including overflow and subnormals.
+/// The `f32` nearest to `v`, ties to even: the IEEE 754 conversion in integer operations.
+///
+/// Overflow gives an infinity, small values give subnormals or zero, and a NaN is quiet and
+/// keeps its sign and the top bits of its payload.
 #[inline]
-#[expect(
-    clippy::cast_possible_truncation,
-    reason = "Float requires native f64-to-f32 rounding, including overflow and subnormals"
-)]
 fn round_f32(v: f64) -> f32 {
-    v as f32
+    // The bits of the f64 infinity and of the f32 infinity.
+    const INF64: u64 = 0x7ff0_0000_0000_0000;
+    const INF32: u64 = 0x7f80_0000;
+    let magnitude = v.to_bits() & !(1 << 63);
+    let exponent = magnitude >> 52;
+    let rounded = if magnitude > INF64 {
+        // NaN: set the quiet bit.
+        INF32 | 0x0040_0000 | ((magnitude >> 29) & 0x007f_ffff)
+    } else if exponent > 896 {
+        // Normal in f32: move the exponent bias from 1023 to 127. A carry of the rounding
+        // goes into the exponent; a value that is too large becomes infinity.
+        shift_ties_even(magnitude - (896 << 52), 29).min(INF32)
+    } else {
+        // Subnormal or zero in f32. A shift of 63 gives zero.
+        let significand = (magnitude & ((1 << 52) - 1)) | (1 << 52);
+        shift_ties_even(significand, (926 - exponent).min(63))
+    };
+    let sign = u32::from(v.is_sign_negative()) << 31;
+    // `rounded` is at most 0x7fff_ffff, so the fallback is never used.
+    f32::from_bits(sign | u32::try_from(rounded).unwrap_or(u32::MAX))
+}
+
+/// `x / 2^shift` rounded to the nearest integer, ties to even, for `shift` in `1..=63` and
+/// `x < 2^63`.
+#[inline]
+fn shift_ties_even(x: u64, shift: u64) -> u64 {
+    let below_half = (1 << (shift - 1)) - 1;
+    (x + below_half + ((x >> shift) & 1)) >> shift
 }
 
 macro_rules! impl_float {
@@ -284,5 +310,53 @@ mod tests {
             <f64 as Float>::MIN_POSITIVE.to_bits(),
             f64::MIN_POSITIVE.to_bits()
         );
+    }
+
+    #[test]
+    fn from_f64_rounds_to_nearest_ties_to_even() {
+        let round = |v: f64| <f32 as Float>::from_f64(v).to_bits();
+        // Neighbours `low` and `low + 1`: zero, subnormal, the subnormal-normal boundary,
+        // normal, a carry into the exponent, and the largest finite value below another.
+        for low in [
+            0_u32,
+            1,
+            0x007f_ffff,
+            0x0080_0000,
+            0x3f80_0000,
+            0x3f80_0001,
+            0x3fff_ffff,
+            0x7f7f_fffe,
+        ] {
+            let a = f64::from(f32::from_bits(low));
+            let b = f64::from(f32::from_bits(low + 1));
+            let middle = f64::midpoint(a, b);
+            let even = low + (low & 1);
+            for (v, bits) in [
+                (a, low),
+                (middle.next_down(), low),
+                (middle, even),
+                (middle.next_up(), low + 1),
+                (b, low + 1),
+            ] {
+                assert_eq!(round(v), bits, "{v:e}");
+                assert_eq!(round(-v), bits | 0x8000_0000, "-{v:e}");
+            }
+        }
+    }
+
+    #[test]
+    fn from_f64_overflow_underflow_and_nan() {
+        let round = |v: f64| <f32 as Float>::from_f64(v).to_bits();
+        // Half a unit above the largest finite f32 ties to the even side: infinity.
+        let limit = f64::from(f32::MAX) + f64::from(2.0_f32).powi(103);
+        assert_eq!(round(limit.next_down()), f32::MAX.to_bits());
+        assert_eq!(round(limit), f32::INFINITY.to_bits());
+        assert_eq!(round(f64::MAX), f32::INFINITY.to_bits());
+        assert_eq!(round(f64::NEG_INFINITY), f32::NEG_INFINITY.to_bits());
+        assert_eq!(round(f64::from_bits(1)), 0);
+        assert_eq!(round(-f64::MIN_POSITIVE), 0x8000_0000);
+        assert_eq!(round(-0.0), 0x8000_0000);
+        assert_eq!(round(f64::from_bits(0x7ff0_0000_0000_0001)), 0x7fc0_0000);
+        assert_eq!(round(f64::from_bits(0xfff8_0000_2000_0000)), 0xffc0_0001);
     }
 }

@@ -49,6 +49,11 @@ also take output and optional diagnostic pointers, which the XLL supplies.
 | `SECTIONS.PRINCIPAL` | m (L⁴) | `rm_sections_principal` |
 | `SECTIONS.POLYGON_PLASTIC` | vertices (L, L) | `rm_sections_polygon_plastic` |
 | `SECTIONS.POLYGON` | vertices (L, L) | `rm_sections_polygon` |
+| `SECTIONS.FEM_TORSION_CONSTANT` | nodes (L, L), triangles (node row numbers from 1) | `rm_sections_fem_torsion_constant` |
+| `SECTIONS.FEM_WARPING_CONSTANT` | nodes (L, L), triangles (node row numbers from 1) | `rm_sections_fem_warping_constant` |
+| `SECTIONS.FEM_SHEAR_CENTRE` | nodes (L, L), triangles (node row numbers from 1) | `rm_sections_fem_shear_centre` |
+| `SECTIONS.FEM_SHEAR_AREAS_PILKEY` | nodes (L, L), triangles (node row numbers from 1), poisson_ratio | `rm_sections_fem_shear_areas_pilkey` |
+| `SECTIONS.FEM_SHEAR_AREAS_COWPER` | nodes (L, L), triangles (node row numbers from 1), poisson_ratio | `rm_sections_fem_shear_areas_cowper` |
 
 Torsion functions return J (L⁴), distinct from the polar second moment.
 The open thin-wall function is an approximation; the closed function uses

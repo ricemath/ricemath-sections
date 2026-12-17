@@ -13,7 +13,7 @@ var gl16 = [8][2]float64{
 	{0.9894009349916499, 0.027152459411754096},
 }
 
-// CircularSegment is the area between a horizontal chord and its arc, for radius R and half angle a (radians). Frame: the centre of the
+// CircularSegment is the area between a horizontal chord and its arc, for radius R and half angle a (radians). Frame: the center of the
 // circle is the origin, the chord is at y = R cos a and the arc runs from pi/2 - a to pi/2 + a, then the section is moved so the lower-left
 // corner of the bounding box is the origin. The bounding box is [0, 2 xw] x [0, 2 R sin^2(a/2)], with xw = R when a >= pi/2 and xw = R sin a
 // otherwise. The centroid lies on the axis of symmetry, and Cy is the distance from the chord up to the centroid. Formulas: for a <= pi/2,
@@ -56,7 +56,7 @@ func (s CircularSegment[T]) Section() (Section[T], error) {
 }
 
 // stripSegment gives (area, centroid above the chord, Ixx, Iyy) for a half angle of at most pi/2.
-func stripSegment[T Float](r, alpha T) (T, T, T, T) {
+func stripSegment[T Float](r, alpha T) (area, cy, ixx, iyy T) {
 	two, three := fromF64[T](2), fromF64[T](3)
 	var sa, sm, si, sj T
 	for _, p := range gl16 {
@@ -76,14 +76,14 @@ func stripSegment[T Float](r, alpha T) (T, T, T, T) {
 }
 
 // closedSegment gives the closed forms for a half angle above pi/2, in the same order as stripSegment.
-func closedSegment[T Float](r, alpha T) (T, T, T, T) {
+func closedSegment[T Float](r, alpha T) (area, cy, ixx, iyy T) {
 	two, three, six, eight := fromF64[T](2), fromF64[T](3), fromF64[T](6), fromF64[T](8)
 	sa, ca, s2 := sin(alpha), cos(alpha), sin(two*alpha)
 	r2 := r * r
 	r4 := r2 * r2
-	area := r2 / two * (T(two*alpha) - s2)
+	area = r2 / two * (T(two*alpha) - s2)
 	yb := two * r2 * r * sa * sa * sa / three / area
 	ixxO := T(r4/eight*(T(two*alpha)+s2)) - T(r4*sa*ca*ca*ca/two)
-	iyy := T(r4/eight*(T(two*alpha)-s2)) - T(r4*ca*sa*sa*sa/six)
+	iyy = T(r4/eight*(T(two*alpha)-s2)) - T(r4*ca*sa*sa*sa/six)
 	return area, yb - T(r*ca), ixxO - T(area*yb*yb), iyy
 }

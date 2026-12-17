@@ -39,6 +39,11 @@ principal:i1,i2,theta part:dx,dy,angle,weight""".strip().split():
             layout = [("shape", ct.c_uint32), ("params", scalar * 6), *layout]
         key = kind + suffix
         STRUCTS[key] = type("rm_sections_" + key, (ct.Structure,), {"_fields_": layout})
+    STRUCTS["shear_areas" + suffix] = type(
+        "rm_sections_shear_areas" + suffix,
+        (ct.Structure,),
+        {"_fields_": [(name, scalar) for name in ("asy", "asz", "ky", "kz")]},
+    )
 # Lowercase: scalar, uint32, size; uppercase: pointers to scalar or ABI structs.
 PROTOTYPES = """rectangle:ddS circle:dS hollow_circle:ddS hollow_rectangle:dddS ellipse:ddS
 hollow_ellipse:ddddS triangle:dddS trapezoid:dddS regular_polygon:udS circular_sector:ddS
@@ -46,7 +51,10 @@ circular_segment:ddS semicircle:dS i_shape:ddddddS i_shape_symmetric:ddddS chann
 tee:ddddS angle:dddS angle_equal:ddS z_shape:ddddS polygon:DnS polygon_plastic:DnP
 composite:AnS torsion_circle:dD torsion_hollow_circle:ddD torsion_ellipse:ddD
 torsion_equilateral_triangle:dD torsion_rectangle:ddD torsion_thin_wall_closed:dDnD
-torsion_thin_wall_open_approx:DnD shift:ddddddM rotate:ddddM principal:dddR""".strip().split()
+torsion_thin_wall_open_approx:DnD shift:ddddddM rotate:ddddM principal:dddR
+fem_torsion_constant:DnInD
+fem_warping_constant:DnInD fem_shear_centre:DnInD fem_shear_areas_pilkey:DnIndH
+fem_shear_areas_cowper:DnIndH""".strip().split()
 
 
 class LibraryNotFoundError(OSError):
@@ -82,6 +90,8 @@ def load() -> ct.CDLL:
         names = ("section", "plastic", "part", "moments", "principal")
         types = {"d": scalar, "u": ct.c_uint32, "n": ct.c_size_t}
         types["D"] = ct.POINTER(scalar)
+        types["I"] = ct.POINTER(ct.c_size_t)
+        types["H"] = ct.POINTER(STRUCTS["shear_areas" + suffix])
         types |= {
             code: ct.POINTER(STRUCTS[name + suffix])
             for code, name in zip("SPAMR", names, strict=True)
