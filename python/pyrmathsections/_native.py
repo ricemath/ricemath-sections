@@ -39,6 +39,11 @@ principal:i1,i2,theta part:dx,dy,angle,weight""".strip().split():
             layout = [("shape", ct.c_uint32), ("params", scalar * 6), *layout]
         key = kind + suffix
         STRUCTS[key] = type("rm_sections_" + key, (ct.Structure,), {"_fields_": layout})
+    STRUCTS["shear_areas" + suffix] = type(
+        "rm_sections_shear_areas" + suffix,
+        (ct.Structure,),
+        {"_fields_": [(name, scalar) for name in ("asy", "asz", "ky", "kz")]},
+    )
 # Lowercase: scalar, uint32, size; uppercase: pointers to scalar or ABI structs.
 PROTOTYPES = """rectangle:ddS circle:dS hollow_circle:ddS hollow_rectangle:dddS ellipse:ddS
 hollow_ellipse:ddddS triangle:dddS trapezoid:dddS regular_polygon:udS circular_sector:ddS
@@ -90,6 +95,19 @@ def load() -> ct.CDLL:
             name, params = row.split(":")
             function = getattr(library, "rm_sections_" + name + suffix)
             function.argtypes = [types[token] for token in params] + [ct.POINTER(ERROR_DETAIL)]
+            function.restype = ct.c_int32
+        # FEM functions: nodes, node count, triangle indices, triangle count, [nu], result.
+        pointers = (ct.POINTER(scalar), ct.c_size_t, ct.POINTER(ct.c_size_t), ct.c_size_t)
+        shear = ct.POINTER(STRUCTS["shear_areas" + suffix])
+        for name, result, extra in (
+            ("torsion_constant", ct.POINTER(scalar), ()),
+            ("warping_constant", ct.POINTER(scalar), ()),
+            ("shear_centre", ct.POINTER(scalar), ()),
+            ("shear_areas_pilkey", shear, (scalar,)),
+            ("shear_areas_cowper", shear, (scalar,)),
+        ):
+            function = getattr(library, "rm_sections_fem_" + name + suffix)
+            function.argtypes = [*pointers, *extra, result, ct.POINTER(ERROR_DETAIL)]
             function.restype = ct.c_int32
     for name, params, result in (
         ("error_kind", [ct.c_int32], ct.c_int32),
