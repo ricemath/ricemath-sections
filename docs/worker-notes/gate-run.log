@@ -3509,3 +3509,173 @@ warning: called from
     run_tests at line 12 column 10
 
 test_pkg: 1 of 1 passed
+MATLAB replay: 1338 rows (f64 669, f32 669), 0 differences
+MATLAB replay: 6 derived transform rows, all 32 bound functions covered
+test_replay: 2 of 2 passed
+test_shapes: 28 of 28 passed
+
+== Excel: functions.json matches the JSDoc
+
+== Excel: tsc --strict --noEmit
+
+== Excel: eslint (typescript-eslint strict) and prettier --check
+Checking formatting...
+All matched files use Prettier code style!
+
+== Excel: manifest check
+
+== Excel: custom functions under Node over the wasm module
+TAP version 13
+# Subtest: Given JSDoc, when metadata is checked, then twelve functions match
+ok 1 - Given JSDoc, when metadata is checked, then twelve functions match
+  ---
+  duration_ms: 58.303309
+  type: 'test'
+  ...
+# Subtest: Given changed or missing documentation, when checked, then the function is named
+ok 2 - Given changed or missing documentation, when checked, then the function is named
+  ---
+  duration_ms: 217.707311
+  type: 'test'
+  ...
+# Subtest: Given a manifest, when validated, then namespace, resources and XML are checked
+ok 3 - Given a manifest, when validated, then namespace, resources and XML are checked
+  ---
+  duration_ms: 920.115016
+  type: 'test'
+  ...
+# Subtest: Given metadata, when registering, then the map has exactly its IDs
+ok 4 - Given metadata, when registering, then the map has exactly its IDs
+  ---
+  duration_ms: 4.631034
+  type: 'test'
+  ...
+# Subtest: Given wasm and Office, when ready, then every function is associated after loading
+ok 5 - Given wasm and Office, when ready, then every function is associated after loading
+  ---
+  duration_ms: 102.17869
+  type: 'test'
+  ...
+# Subtest: Given wasm, when dispatching, then Excel preserves f64 results and errors
+    # Subtest: the four functions preserve result bits
+    ok 1 - the four functions preserve result bits
+      ---
+      duration_ms: 2.890128
+      type: 'test'
+      ...
+    # Subtest: invalid dimensions map to NUM with the input name
+    ok 2 - invalid dimensions map to NUM with the input name
+      ---
+      duration_ms: 1.308966
+      type: 'test'
+      ...
+    # Subtest: other faults map to VALUE and unrelated exceptions pass through
+    ok 3 - other faults map to VALUE and unrelated exceptions pass through
+      ---
+      duration_ms: 0.712875
+      type: 'test'
+      ...
+    # Subtest: the Office error factory receives the code and message
+    ok 4 - the Office error factory receives the code and message
+      ---
+      duration_ms: 0.543355
+      type: 'test'
+      ...
+    1..4
+ok 6 - Given wasm, when dispatching, then Excel preserves f64 results and errors
+  ---
+  duration_ms: 17.610248
+  type: 'test'
+  ...
+# Subtest: Given Excel gate steps, when tools are absent, then required-tool failures are explicit and files stay unchanged
+ok 7 - Given Excel gate steps, when tools are absent, then required-tool failures are explicit and files stay unchanged
+  ---
+  duration_ms: 1447.359621
+  type: 'test'
+  ...
+# Subtest: Given scalar and spilled cells, when formatted, then each number has twelve significant digits
+ok 8 - Given scalar and spilled cells, when formatted, then each number has twelve significant digits
+  ---
+  duration_ms: 1.233429
+  type: 'test'
+  ...
+# Subtest: Given the guide, when the example runs over wasm, then every output line matches
+ok 9 - Given the guide, when the example runs over wasm, then every output line matches
+  ---
+  duration_ms: 163.639786
+  type: 'test'
+  ...
+# Subtest: Given one changed output line, when compared, then the guide line is named
+ok 10 - Given one changed output line, when compared, then the guide line is named
+  ---
+  duration_ms: 10.235455
+  type: 'test'
+  ...
+# Subtest: Given the example source, when documented, then the TypeScript block is exact
+ok 11 - Given the example source, when documented, then the TypeScript block is exact
+  ---
+  duration_ms: 2.926946
+  type: 'test'
+  ...
+# Subtest: Given function metadata, when reading the guide, then every ID and required section exists
+ok 12 - Given function metadata, when reading the guide, then every ID and required section exists
+  ---
+  duration_ms: 5.610777
+  type: 'test'
+  ...
+# Subtest: Given each formula on the page, when replayed through the add-in code, then the cell text matches
+ok 13 - Given each formula on the page, when replayed through the add-in code, then the cell text matches
+  ---
+  duration_ms: 15.869606
+  type: 'test'
+  ...
+# Excel replay: 152 f64 rows; unbound: {"rectangle":22,"circle":18,"hollow_circle":25,"hollow_rectangle":29,"ellipse":21,"hollow_ellipse":32,"triangle":27,"trapezoid":28,"regular_polygon":22,"circular_sector":24,"circular_segment":23,"semicircle":16,"i_shape":41,"i_shape_symmetric":29,"channel":30,"tee":30,"angle":27,"angle_equal":21,"z_shape":30,"composite":22}
+# Subtest: Given native results, when replayed through Excel, then every bound f64 row has equal bits or the mapped error
+ok 14 - Given native results, when replayed through Excel, then every bound f64 row has equal bits or the mapped error
+  ---
+  duration_ms: 57.310227
+  type: 'test'
+  ...
+# Subtest: Given the wrapper, when coverage is checked, then only the 25 named later members are unbound
+ok 15 - Given the wrapper, when coverage is checked, then only the 25 named later members are unbound
+  ---
+  duration_ms: 8.180294
+  type: 'test'
+  ...
+# Subtest: Given generated fixtures, when read, then every f64 fixture row occurs in the native stream
+ok 16 - Given generated fixtures, when read, then every f64 fixture row occurs in the native stream
+  ---
+  duration_ms: 43.390954
+  type: 'test'
+  ...
+# Subtest: Given the eight new bindings, when inspected, then each custom function exists
+ok 17 - Given the eight new bindings, when inspected, then each custom function exists
+  ---
+  duration_ms: 0.300576
+  type: 'test'
+  ...
+# Subtest: Given transform inputs and malformed ranges, when called, then bits and mapped errors are preserved
+ok 18 - Given transform inputs and malformed ranges, when called, then bits and mapped errors are preserved
+  ---
+  duration_ms: 6.473037
+  type: 'test'
+  ...
+1..18
+# tests 22
+# suites 0
+# pass 22
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1661.775188
+
+== Excel: add-in build
+
+== XLL: capi static library (windows-gnu)
+   Compiling libm v0.2.16
+   Compiling ricemath-sections v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-135922-575aab8c7dd64099a2ebb03fbeae034f/demand-47f504ac841f4e858a6cc98ea4086b3e-20261216-220043/work)
+   Compiling ricemath-sections-capi v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-135922-575aab8c7dd64099a2ebb03fbeae034f/demand-47f504ac841f4e858a6cc98ea4086b3e-20261216-220043/work/capi)
+    Finished `release` profile [optimized] target(s) in 5.78s
+
+== XLL: cross build with -Werror
