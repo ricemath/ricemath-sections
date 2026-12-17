@@ -1,6 +1,9 @@
 package sections
 
-import "math"
+import (
+	"math"
+	"slices"
+)
 
 // Finite-element torsion, shear centre, warping and shear areas of a triangulated section; port of the Rust module fem
 // (docs/expansion/x40-fem-torsion-constant-warping.md). Sources: Pilkey (2002); Cowper (1966) (locators: missing; read: none).
@@ -23,9 +26,6 @@ func femEps[T Float]() (e T) {
 	for e = 1; T(1+e/2) != 1; e /= 2 {
 	}
 	return
-}
-func femMinPositive[T Float]() T {
-	return T(math.Ldexp(1, map[bool]int{true: -126, false: -1022}[femEps[T]() > 1e-10]))
 }
 func abs[T Float](v T) T              { return max(v, -v) }
 func sum3[T Float](v [3]T) T          { return v[0] + v[1] + v[2] }
@@ -145,16 +145,13 @@ func checkConnected[T Float](triangles [][3]int, mark []T) error {
 		for _, t := range triangles {
 			if mark[t[0]]+mark[t[1]]+mark[t[2]] > 0 {
 				for _, i := range t {
-					changed = changed || mark[i] == 0
-					mark[i] = 1
+					changed, mark[i] = changed || mark[i] == 0, 1
 				}
 			}
 		}
 	}
-	for _, v := range mark {
-		if v == 0 {
-			return femInvalid("triangles", "the mesh has an unused node or separate pieces")
-		}
+	if slices.Contains(mark, 0) {
+		return femInvalid("triangles", "the mesh has an unused node or separate pieces")
 	}
 	return nil
 }
@@ -236,7 +233,7 @@ func femRescale[T Float](value, scale T, power int, name string) (T, error) {
 	for i := 0; i < power; i++ {
 		out *= scale
 	}
-	if isFinite(out) && (abs(out) >= femMinPositive[T]() || abs(value) <= femEps[T]()) {
+	if isFinite(out) && (out != 0 || value == 0) {
 		return out, nil
 	}
 	return 0, &OutOfRangeError{name}
