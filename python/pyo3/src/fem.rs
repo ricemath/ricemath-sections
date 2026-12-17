@@ -31,8 +31,8 @@ impl ShearAreas {
 }
 
 /// Round coordinate pairs like C floats.
-fn narrow_nodes(nodes: &[[f64; 2]]) -> Vec<[f32; 2]> {
-    nodes.iter().map(|&[x, y]| [x.narrow(), y.narrow()]).collect()
+fn narrow_nodes(nodes: Vec<[f64; 2]>) -> Vec<[f32; 2]> {
+    nodes.into_iter().map(|[x, y]| [x.narrow(), y.narrow()]).collect()
 }
 
 /// Define a scalar FEM function and its f32 twin.
@@ -42,13 +42,13 @@ macro_rules! scalar {
         #[pyfunction]
         pub(crate) fn $name(nodes: Vec<[f64; 2]>, triangles: Vec<[usize; 3]>) -> PyResult<f64> {
             let mut work = vec![0.0_f64; fem::fem_work_len(nodes.len())];
-            fem::$core(&nodes, &triangles, &mut work).map_err(|e| to_py(&e))
+            fem::$core(&nodes.into_boxed_slice(), &triangles.into_boxed_slice(), &mut work).map_err(|e| to_py(&e))
         }
         #[doc = concat!("`", stringify!($core), "` in f32.")]
         #[pyfunction]
         pub(crate) fn $name32(nodes: Vec<[f64; 2]>, triangles: Vec<[usize; 3]>) -> PyResult<f64> {
             let mut work = vec![0.0_f32; fem::fem_work_len(nodes.len())];
-            fem::$core(&narrow_nodes(&nodes), &triangles, &mut work)
+            fem::$core(&narrow_nodes(nodes), &triangles.into_boxed_slice(), &mut work)
                 .map(f64::from)
                 .map_err(|e| to_py(&e))
         }
@@ -66,7 +66,7 @@ macro_rules! shear {
             poisson_ratio: f64,
         ) -> PyResult<ShearAreas> {
             let mut work = vec![0.0_f64; fem::shear_work_len(nodes.len())];
-            fem::$core(&nodes, &triangles, poisson_ratio, &mut work)
+            fem::$core(&nodes.into_boxed_slice(), &triangles.into_boxed_slice(), poisson_ratio, &mut work)
                 .map(ShearAreas::from_core)
                 .map_err(|e| to_py(&e))
         }
@@ -78,7 +78,7 @@ macro_rules! shear {
             poisson_ratio: f64,
         ) -> PyResult<ShearAreas> {
             let mut work = vec![0.0_f32; fem::shear_work_len(nodes.len())];
-            fem::$core(&narrow_nodes(&nodes), &triangles, poisson_ratio.narrow(), &mut work)
+            fem::$core(&narrow_nodes(nodes), &triangles.into_boxed_slice(), poisson_ratio.narrow(), &mut work)
                 .map(ShearAreas::from_core)
                 .map_err(|e| to_py(&e))
         }
@@ -94,7 +94,7 @@ shear!(shear_areas_cowper, shear_areas_cowper_f32, shear_areas_cowper);
 #[pyfunction]
 pub(crate) fn shear_centre_trefftz(nodes: Vec<[f64; 2]>, triangles: Vec<[usize; 3]>) -> PyResult<(f64, f64)> {
     let mut work = vec![0.0_f64; fem::fem_work_len(nodes.len())];
-    let [x, y] = fem::shear_centre_trefftz(&nodes, &triangles, &mut work).map_err(|e| to_py(&e))?;
+    let [x, y] = fem::shear_centre_trefftz(&nodes.into_boxed_slice(), &triangles.into_boxed_slice(), &mut work).map_err(|e| to_py(&e))?;
     Ok((x, y))
 }
 
@@ -102,7 +102,7 @@ pub(crate) fn shear_centre_trefftz(nodes: Vec<[f64; 2]>, triangles: Vec<[usize; 
 #[pyfunction]
 pub(crate) fn shear_centre_trefftz_f32(nodes: Vec<[f64; 2]>, triangles: Vec<[usize; 3]>) -> PyResult<(f64, f64)> {
     let mut work = vec![0.0_f32; fem::fem_work_len(nodes.len())];
-    let [x, y] = fem::shear_centre_trefftz(&narrow_nodes(&nodes), &triangles, &mut work)
+    let [x, y] = fem::shear_centre_trefftz(&narrow_nodes(nodes), &triangles.into_boxed_slice(), &mut work)
         .map_err(|e| to_py(&e))?;
     Ok((x.into(), y.into()))
 }
