@@ -58,7 +58,7 @@ package body Ricemath_Sections.Fem is
    function Half_Of (Det : Real) return Real is
      (if Det > 0.0 then 0.5 else -0.5);
    function Combine (S : Real; U : Triple; T : Real; V : Triple) return Triple
-   is ((S * U (1) + T * V (1), S * U (2) + T * V (2), S * U (3) + T * V (3)));
+   is [S * U (1) + T * V (1), S * U (2) + T * V (2), S * U (3) + T * V (3)];
 
    function Slot (Work : Reals; Offset, Index : Natural) return Natural is
      (Work'First + Offset + Index);
@@ -103,8 +103,8 @@ package body Ricemath_Sections.Fem is
          E.X (K) := (P.X - Ox) / Scale;
          E.Y (K) := (P.Y - Oy) / Scale;
       end loop;
-      E.B := (E.Y (2) - E.Y (3), E.Y (3) - E.Y (1), E.Y (1) - E.Y (2));
-      E.C := (E.X (3) - E.X (2), E.X (1) - E.X (3), E.X (2) - E.X (1));
+      E.B := [E.Y (2) - E.Y (3), E.Y (3) - E.Y (1), E.Y (1) - E.Y (2)];
+      E.C := [E.X (3) - E.X (2), E.X (1) - E.X (3), E.X (2) - E.X (1)];
       E.Det := E.C (3) * E.B (2) - E.C (2) * E.B (3);
       E.Area := abs (E.Det) * 0.5;
       return E;
@@ -112,9 +112,9 @@ package body Ricemath_Sections.Fem is
 
    function Values (E : Element; Work : Reals; Offset : Natural) return Triple
    is
-     (Slot (Work, Offset, E.Id (1)),
+     [Slot (Work, Offset, E.Id (1)),
       Slot (Work, Offset, E.Id (2)),
-      Slot (Work, Offset, E.Id (3)));
+      Slot (Work, Offset, E.Id (3)];
 
    function Grad (E : Element; Work : Reals; Offset : Natural) return Node is
       V : constant Triple := Values (E, Work, Offset);
@@ -137,7 +137,7 @@ package body Ricemath_Sections.Fem is
       F : constant Triple := Combine (A, E.X, B, E.Y);
       W : constant Real := E.Area / 12.0;
    begin
-      return Combine (W, F, W * Sum3 (F), (1.0, 1.0, 1.0));
+      return Combine (W, F, W * Sum3 (F), [1.0, 1.0, 1.0]);
    end Axial_Vector;
 
    procedure Quadrature
@@ -146,8 +146,8 @@ package body Ricemath_Sections.Fem is
       D      : constant Real := Sqrt (0.15);
       Side   : constant Real := 5.0 / 18.0;
       Middle : constant Real := 4.0 / 9.0;
-      U_At   : constant Triple := (0.5 - D, 0.5, 0.5 + D);
-      W_At   : constant Triple := (Side, Middle, Side);
+      U_At   : constant Triple := [0.5 - D, 0.5, 0.5 + D];
+      W_At   : constant Triple := [Side, Middle, Side];
       U, V, N1, N2, N3, X, Y, Weight : Real;
    begin
       for I in 1 .. 3 loop
