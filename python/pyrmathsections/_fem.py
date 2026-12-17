@@ -2,10 +2,9 @@
 """Finite-element torsion constant, warping constant, shear centre and shear areas."""
 
 import ctypes as ct
-from itertools import chain
 from collections.abc import Callable, Sequence
-from typing import Any
 from dataclasses import dataclass
+from itertools import chain
 
 from ._errors import check
 from ._native import ERROR_DETAIL, LIB, STRUCTS
@@ -31,7 +30,7 @@ def make(suffix: str) -> dict[str, Callable[..., object]]:
         name: str,
         nodes: Sequence[tuple[float, float]],
         triangles: Sequence[tuple[int, int, int]],
-        out: Any,
+        out: ct.Array,  # type: ignore[type-arg]
         extra: tuple[float, ...] = (),
     ) -> None:
         values = list(chain.from_iterable(nodes))
@@ -50,7 +49,7 @@ def make(suffix: str) -> dict[str, Callable[..., object]]:
             index_data,
             len(triangles),
             *extra,
-            out if isinstance(out, ct.Array) else ct.byref(out),
+            out,
             ct.byref(detail),
         )
         check(code, names, detail)
@@ -60,9 +59,9 @@ def make(suffix: str) -> dict[str, Callable[..., object]]:
             nodes: Sequence[tuple[float, float]],
             triangles: Sequence[tuple[int, int, int]],
         ) -> float:
-            output = scalar()
+            output = (scalar * 1)()
             run(name, nodes, triangles, output)
-            return output.value
+            return float(output[0])
 
         return evaluate
 
@@ -80,9 +79,10 @@ def make(suffix: str) -> dict[str, Callable[..., object]]:
             triangles: Sequence[tuple[int, int, int]],
             poisson_ratio: float,
         ) -> ShearAreas:
-            output = STRUCTS["shear_areas" + suffix]()
+            output = (STRUCTS["shear_areas" + suffix] * 1)()
             run(name, nodes, triangles, output, (poisson_ratio,))
-            return ShearAreas(output.asy, output.asz, output.ky, output.kz)
+            r = output[0]
+            return ShearAreas(r.asy, r.asz, r.ky, r.kz)
 
         return evaluate
 
