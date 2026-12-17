@@ -239,6 +239,17 @@ func femLoadVectors[T Float](m *femMesh[T], w, r, q, diag []T, load func(e *femE
 	})
 }
 
+func femRemoveMean[T Float](r []T) {
+	var total T
+	for _, v := range r {
+		total += v
+	}
+	mean := total / T(len(r))
+	for i := range r {
+		r[i] -= mean
+	}
+}
+
 // solve solves the Neumann problem with the element load into w; rest holds 4 values for each node.
 func solve[T Float](m *femMesh[T], w, rest []T, project bool, load func(e *femElement[T]) [3]T) error {
 	n := len(w)
@@ -278,14 +289,7 @@ func solve[T Float](m *femMesh[T], w, rest []T, project bool, load func(e *femEl
 			r[i] -= alpha * q[i]
 		}
 		if project {
-			var total T
-			for _, v := range r {
-				total += v
-			}
-			mean := total / T(n)
-			for i := range r {
-				r[i] -= mean
-			}
+			femRemoveMean(r)
 		}
 		var next T
 		for i := range r {
