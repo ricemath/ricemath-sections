@@ -398,11 +398,11 @@ export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=-trimpath
 export RICEMATH_REPO_TESTS=1
 # ~/.cache is not writable here: go-build is mode 0700 and owned by another
 # user, and staticcheck and golangci-lint cannot create files under ~/.cache.
-# This run keeps those caches under target/.
+# This run keeps those caches under target/. Later steps keep the default.
 export GOCACHE="$PWD/target/gocache"
-export XDG_CACHE_HOME="$PWD/target/xdg-cache"
-export GOLANGCI_LINT_CACHE="$PWD/target/golangci-lint-cache"
-mkdir -p "$GOCACHE" "$XDG_CACHE_HOME" "$GOLANGCI_LINT_CACHE"
+xdg_cache="$PWD/target/xdg-cache"
+golangci_cache="$PWD/target/golangci-lint-cache"
+mkdir -p "$GOCACHE" "$xdg_cache" "$golangci_cache"
 
 what="Go: build, vet, standard library only (go/)"
 step "$what"
@@ -419,8 +419,8 @@ for tool in gofumpt goimports; do
 done
 what="Go: staticcheck and golangci-lint"
 step "$what"
-(cd go && staticcheck -tags ricemath_capi ./...)
-(cd go && golangci-lint run --build-tags ricemath_capi ./...)
+(cd go && XDG_CACHE_HOME="$xdg_cache" staticcheck -tags ricemath_capi ./...)
+(cd go && GOLANGCI_LINT_CACHE="$golangci_cache" golangci-lint run --build-tags ricemath_capi ./...)
 what="Go: tests with the race detector, benchmarks once"
 step "$what"
 (cd go && CGO_ENABLED=1 go test -tags ricemath_capi -race -count=1 ./... && CGO_ENABLED=1 go test -tags ricemath_capi -run '^$' -bench . -benchtime 1x ./...)
