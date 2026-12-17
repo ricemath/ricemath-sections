@@ -8,7 +8,7 @@ import { test } from 'node:test';
 const gate = readFileSync(new URL('../../tools/gate.sh', import.meta.url), 'utf8');
 const tools = `aarch64-linux-gnu-gcc c++ cargo cc clang-tidy cppcheck g++ gcc go
   gofumpt goimports golangci-lint maturin mh_lint mh_metric mh_style mkoctfile
-  node octave perl perlcritic perltidy prove python3 qemu-aarch64 ruff rustup
+  node octave perl perlcritic perltidy prove python3 qemu-aarch64 R Rscript ruff rustup
   staticcheck tsc wine x86_64-w64-mingw32-gcc`.split(/\s+/);
 const targets = ['aarch64-unknown-linux-gnu', 'thumbv7em-none-eabihf',
   'wasm32-unknown-unknown', 'x86_64-pc-windows-gnu'];
@@ -332,7 +332,7 @@ const providers = {
   mh_lint: 'miss_hit==0.9.44', mh_metric: 'miss_hit==0.9.44', mh_style: 'miss_hit==0.9.44',
   mkoctfile: 'octave-dev', octave: 'octave',
   perlcritic: 'libperl-critic-perl', perltidy: 'perltidy',
-  'qemu-aarch64': 'qemu-user', wine: 'wine',
+  'qemu-aarch64': 'qemu-user', wine: 'wine', R: 'r-base', Rscript: 'r-base',
   'x86_64-w64-mingw32-gcc': 'gcc-mingw-w64-x86-64',
   tsc: 'typescript@5.9.3', eslint: 'eslint@9.39.1', prettier: 'prettier@3.10.1',
 };

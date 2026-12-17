@@ -12,7 +12,7 @@ BASE = "https://github.com/ricemath/ricemath-sections/blob/main/"
 UNDER = BASE + "docs/pages/under-construction.md#"
 LANGUAGE_DATA = (  # a "*" stands for " (under construction)"; the value is a path or an anchor
     "Rust=README.md;Go=go/README.md;Python=python/README.md;"
-    "JavaScript and TypeScript=wasm/js/README.md;C=docs/c-api.md;R*=r;Perl=docs/perl.md;"
+    "JavaScript and TypeScript=wasm/js/README.md;C=docs/c-api.md;R=r/README.md;Perl=docs/perl.md;"
     "Java*=java;Ada*=ada;Kotlin*=kotlin;Fortran*=fortran;MATLAB and Octave=docs/matlab.md;"
     "C# and .NET*=csharp;Excel=docs/excel.md;PHP*=php;Swift*=swift;Visual Basic*=vb;"
     "COBOL=cobol/README.md"
@@ -39,7 +39,14 @@ BANNED = re.split(r"[|]", BANNED)
 TECH = "\n## Technical notes"
 PLAIN = "**In plain words:**"
 LABELS = [PLAIN, "**Inputs:**", "**Result:**", "**It fails when:**", "**Method:**"]
-PAGES = ["README.md", "python/README.md", "wasm/js/README.md", "go/README.md", "cobol/README.md"]
+PAGES = [
+    "README.md",
+    "python/README.md",
+    "wasm/js/README.md",
+    "go/README.md",
+    "r/README.md",
+    "cobol/README.md",
+]
 EXEMPT = ("functions.md", "under-construction.md")
 FLAGS = re.MULTILINE
 

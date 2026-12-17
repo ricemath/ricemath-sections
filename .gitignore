@@ -16,3 +16,5 @@ __pycache__/
 # Build output; never committed.
 /ada/obj/
 /mutants.out/
+/r/src/*.o
+/r/src/*.so

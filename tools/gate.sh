@@ -4,7 +4,7 @@
 # "GATE GREEN".
 set -euo pipefail
 JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"
-export PATH="$JS_TOOLS/node_modules/.bin:$HOME/.local/bin:$HOME/.cargo/bin:$PATH:$HOME/.local/go/bin:$HOME/go/bin:$HOME/perl5/bin"
+export PATH="$JS_TOOLS/node_modules/.bin:$HOME/.local/bin:$HOME/.cargo/bin:$PATH:$HOME/.local/rlang/bin:$HOME/.local/go/bin:$HOME/go/bin:$HOME/perl5/bin"
 cd "$(dirname "$0")/.."
 export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
 export CARGO_NET_OFFLINE=true
@@ -41,7 +41,7 @@ require_target() {
 
 for tool in aarch64-linux-gnu-gcc c++ cargo cc clang-tidy cppcheck g++ gcc go \
   gofumpt goimports golangci-lint maturin mh_lint mh_metric mh_style mkoctfile \
-  node octave perl perlcritic perltidy prove python3 qemu-aarch64 ruff rustup \
+  node octave perl perlcritic perltidy prove python3 qemu-aarch64 R Rscript ruff rustup \
   staticcheck tsc wine x86_64-w64-mingw32-gcc; do
   require_tool "$tool"
 done
@@ -49,6 +49,7 @@ for target in aarch64-unknown-linux-gnu thumbv7em-none-eabihf \
   wasm32-unknown-unknown x86_64-pc-windows-gnu; do
   require_target "$target"
 done
+Rscript -e 'library(testthat)' >/dev/null 2>&1 || fail "required R package testthat is missing"
 perl -MFFI::Platypus -e1 2>/dev/null || fail "required Perl module FFI::Platypus is missing"
 perl -MTest2::V0 -e1 2>/dev/null || fail "required Perl module Test2::V0 is missing"
 PY_INC=$(python3 -c 'import sysconfig; print(sysconfig.get_paths()["include"])')
@@ -399,6 +400,13 @@ target/capi/example > target/capi/example.out
 diff -u target/capi/example.expected target/capi/example.out
 LD_LIBRARY_PATH=target/release target/capi/example-shared > target/capi/example-shared.out
 diff -u target/capi/example.expected target/capi/example-shared.out
+
+step "R: package builds against the C library, tests and fixture replay pass (r/)"
+mkdir -p target/r/lib
+cargo run --offline --locked $J --release --quiet -p ricemath-sections-wasm --example fixture_results > target/r/fixture_results.tsv
+R CMD INSTALL --no-docs --library=target/r/lib r > target/r/install.log 2>&1 || { cat target/r/install.log; exit 1; }
+RICEMATH_SECTIONS_RESULTS="$PWD/target/r/fixture_results.tsv" \
+  Rscript -e '.libPaths(c(normalizePath("target/r/lib"), .libPaths())); library(testthat); library(ricemathsections); res <- test_dir("r/tests/testthat", reporter = "summary", stop_on_failure = TRUE)'
 
 step "WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build (f64 and f32)"
 cargo build --offline --locked $J --release --target wasm32-unknown-unknown -p ricemath-sections-wasm
