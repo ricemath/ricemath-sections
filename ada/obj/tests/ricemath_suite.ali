@@ -1,0 +1,110 @@
+V "GNAT Lib v14"
+A -O1
+A -gnatA
+A -gnat2022
+A -gnatwa
+A -gnatwe
+A -gnata
+A -gnatVa
+A -gnatVF
+A -ffp-contract=off
+A -mtune=generic
+A -march=x86-64
+P ZX
+
+RN
+RV NO_DEFAULT_INITIALIZATION
+RV NO_IMPLEMENTATION_PRAGMAS
+RV NO_ELABORATION_CODE
+
+U ricemath_suite%b	ricemath_suite.adb	007f2774 OO PK
+Z ada.strings.text_buffers%s  a-sttebu.adb	a-sttebu.ali
+W ricemath_tests%s	ricemath_tests.adb	ricemath_tests.ali
+W ricemath_torsion_tests%s  ricemath_torsion_tests.adb  ricemath_torsion_tests.ali
+
+U ricemath_suite%s	ricemath_suite.ads	63717981 EE NE OO PK
+Z ada.strings.text_buffers%s  a-sttebu.adb	a-sttebu.ali
+W aunit%s		aunit.adb		aunit.ali
+W aunit.test_suites%s	aunit-test_suites.adb	aunit-test_suites.ali
+
+D ada.ads		20250523110204 76789da1 ada%s
+D a-calend.ads		20261209135821 478f26d5 ada.calendar%s
+D a-except.ads		20250523110204 e7970cd9 ada.exceptions%s
+D a-finali.ads		20250523110204 bf4f806b ada.finalization%s
+D a-inteio.ads		20250523110204 f64b89a4 ada.integer_text_io%s
+D a-ioexce.ads		20250523110204 40018c65 ada.io_exceptions%s
+D a-stream.ads		20250523110204 119b8fb3 ada.streams%s
+D a-string.ads		20250523110204 90ac6797 ada.strings%s
+D a-sttebu.ads		20250523110204 f1ad67a2 ada.strings.text_buffers%s
+D a-stuten.ads		20250523110204 c6ced0ae ada.strings.utf_encoding%s
+D a-tags.ads		20250523110204 9eaa38c6 ada.tags%s
+D a-textio.ads		20250523110204 34ef47de ada.text_io%s
+D a-tiinio.ads		20250523110204 76699c8f ada.text_io.integer_io%s
+D a-unccon.ads		20250523110204 0e9b276f ada.unchecked_conversion%s
+D ada_containers.ads	20240312145141 11329e00 ada_containers%s
+D ada_containers-aunit_lists.ads  20240312145141 d9ebc89a ada_containers.aunit_lists%s
+D aunit.ads		20240312145141 76cdf7c6 aunit%s
+D aunit-assertions.ads	20240312145141 b7f9ecd6 aunit.assertions%s
+D aunit-io.ads		20240312145141 fb5ed18b aunit.io%s
+D aunit-options.ads	20240312145141 6e5a02a6 aunit.options%s
+D aunit-simple_test_cases.ads  20240312145141 4111c32f aunit.simple_test_cases%s
+D aunit-test_cases.ads	20240312145141 3fb77584 aunit.test_cases%s
+D aunit-test_filters.ads  20240312145141 f10b2127 aunit.test_filters%s
+D aunit-test_results.ads  20240312145141 b44de7dc aunit.test_results%s
+D aunit-test_suites.ads	20240312145141 6821dc24 aunit.test_suites%s
+D aunit-tests.ads	20240312145141 1da11d49 aunit.tests%s
+D aunit-time_measure.ads  20240312145141 d9c247b0 aunit.time_measure%s
+D gnat.ads		20250523110204 b5988c27 gnat%s
+D g-souinf.ads		20250523110204 470146ee gnat.source_info%s
+D interfac.ads		20250523110204 9111f9c1 interfaces%s
+D i-cstrea.ads		20250523110204 ffd01b9d interfaces.c_streams%s
+D ricemath_suite.ads	20261215061735 0b50a5a5 ricemath_suite%s
+D ricemath_suite.adb	20261215061904 19154328 ricemath_suite%b
+D ricemath_tests.ads	20261215061735 b7f8df87 ricemath_tests%s
+D ricemath_torsion_tests.ads  20261215065639 a5c21e7e ricemath_torsion_tests%s
+D system.ads		20250523110204 14286b0f system%s
+D s-crtl.ads		20250523110204 beb39b9e system.crtl%s
+D s-exctab.ads		20250523110204 91bef6ef system.exception_table%s
+D s-ficobl.ads		20250523110204 dc5161d4 system.file_control_block%s
+D s-finmas.ads		20250523110204 28987ac5 system.finalization_masters%s
+D s-finroo.ads		20250523110204 4ff27390 system.finalization_root%s
+D s-parame.ads		20261209135821 a1aeab5c system.parameters%s
+D s-pooglo.ads		20250523110204 91708d21 system.pool_global%s
+D s-putima.ads		20250523110204 17291fe4 system.put_images%s
+D s-secsta.ads		20250523110204 578279f5 system.secondary_stack%s
+D s-soflin.ads		20250523110204 df77073e system.soft_links%s
+D s-stache.ads		20250523110204 0b81c1fe system.stack_checking%s
+D s-stalib.ads		20250523110204 1c9580f6 system.standard_library%s
+D s-stoele.ads		20250523110204 ccded4e8 system.storage_elements%s
+D s-stopoo.ads		20250523110204 e9fa2dd8 system.storage_pools%s
+D s-traent.ads		20250523110204 c81cbf8c system.traceback_entries%s
+D s-unstyp.ads		20250523110204 fa2a7f59 system.unsigned_types%s
+D s-wchcon.ads		20250523110204 d9032363 system.wch_con%s
+G a e
+G c b b b [b ricemath_suite 4 1 none]
+G c Z s b [suite ricemath_suite 4 13 none]
+G r s test_suite [b ricemath_suite 4 1 none] [test_suiteIP aunit__test_suites 82 9 none]
+G r s test_case [b ricemath_suite 4 1 none] [test_caseIP ricemath_tests 7 9 none]
+G r s test_case [b ricemath_suite 4 1 none] [test_caseIP ricemath_torsion_tests 6 9 none]
+G r c none [suite ricemath_suite 4 13 none] [add_test aunit__test_suites 48 14 none]
+X 17 aunit.ads
+34K9*AUnit 48e10 32|1r6 4r26 33|5r21 9r26 11r7 12r7
+X 25 aunit-test_suites.ads
+41K15*Test_Suites 86e22 32|1w12 4r32 33|5r27 9r32 11r13 12r13
+43R9*Test_Suite<26|38R9> 84e14 33|5r39
+44P9*Access_Test_Suite(43R9) 32|4r44 33|9r44
+48U14*Add_Test 33|11s25 12s25
+X 32 ricemath_suite.ads
+3K9*Ricemath_Suite 5l5 5e19 33|4b14 15l5 15t19
+4V13*Suite{25|44P9} 33|9b13 14l8 14t13
+X 33 ricemath_suite.adb
+5r4 Result{25|43R9} 11m35 11r35 12m35 12r35 13m14 13r14
+6r4 Case_1{34|7R9} 11m50 11r50
+7r4 Case_2{35|6R9} 12m50 12r50
+X 34 ricemath_tests.ads
+4K9*Ricemath_Tests 33|1w6 6r21 34|11e19
+7R9*Test_Case<22|41R9> 33|6r36 34|7e69
+X 35 ricemath_torsion_tests.ads
+3K9*Ricemath_Torsion_Tests 33|2w6 7r21 35|9e27
+6R9*Test_Case<22|41R9> 33|7r44 35|6e69
+

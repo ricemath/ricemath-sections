@@ -1,0 +1,187 @@
+V "GNAT Lib v14"
+A -O1
+A -gnatA
+A -gnat2022
+A -gnatwa
+A -gnatwe
+A -gnata
+A -gnatVa
+A -gnatVF
+A -gnaty3
+A -gnatya
+A -gnatyA
+A -gnatyb
+A -gnatyc
+A -gnatyd
+A -gnatye
+A -gnatyf
+A -gnatyh
+A -gnatyi
+A -gnatyk
+A -gnatyl
+A -gnatym
+A -gnatyn
+A -gnatyp
+A -gnatyr
+A -gnatyt
+A -gnatyx
+A -ffp-contract=off
+A -mtune=generic
+A -march=x86-64
+P ZX
+
+RN
+RV NO_DIRECT_BOOLEAN_OPERATORS
+RV NO_FLOATING_POINT
+RV NO_DYNAMIC_SIZED_OBJECTS
+RV NO_IMPLEMENTATION_PRAGMAS
+
+U ricemath_sections.plastic%b  ricemath_sections-plastic.adb  0f8402e5 NE OO PK GE
+W ricemath_sections%s	ricemath_sections.ads	ricemath_sections.ali
+
+U ricemath_sections.plastic%s  ricemath_sections-plastic.ads  3a5fd399 BN EE NE OO PK GE
+W ada%s			ada.ads			ada.ali
+W ada.numerics%s	a-numeri.ads		a-numeri.ali
+Z ada.numerics.aux_float%s  a-nuaufl.ads	a-nuaufl.ali
+Z ada.numerics.aux_generic_float%s
+Z ada.numerics.aux_long_float%s  a-nalofl.ads	a-nalofl.ali
+Z ada.numerics.aux_long_long_float%s  a-nallfl.ads  a-nallfl.ali
+Z ada.numerics.aux_short_float%s  a-nashfl.ads	a-nashfl.ali
+Z ada.numerics.generic_elementary_functions%s
+Z interfaces%s		interfac.ads		interfac.ali
+W ricemath_sections%s	ricemath_sections.ads	ricemath_sections.ali
+W ricemath_sections.errors%s  ricemath_sections-errors.adb  ricemath_sections-errors.ali
+Z ricemath_sections.libm%s  ricemath_sections-libm.adb  ricemath_sections-libm.ali
+W ricemath_sections.polygon%s  ricemath_sections-polygon.adb  ricemath_sections-polygon.ali
+Z ricemath_sections.types%s  ricemath_sections-types.ads  ricemath_sections-types.ali
+
+D ada.ads		20250523110204 76789da1 ada%s
+D a-numeri.ads		20250523110204 84bea7a3 ada.numerics%s
+D a-nuaufl.ads		20250523110204 d3e63031 ada.numerics.aux_float%s
+D a-nagefl.ads		20250523110204 53f456a7 ada.numerics.aux_generic_float%s
+D a-naliop.ads		20250523110204 6b421e5f ada.numerics.aux_linker_options%s
+D a-nalofl.ads		20250523110204 d6c95180 ada.numerics.aux_long_float%s
+D a-nallfl.ads		20250523110204 6ccf65a3 ada.numerics.aux_long_long_float%s
+D a-nashfl.ads		20250523110204 b54ed4fb ada.numerics.aux_short_float%s
+D a-ngelfu.ads		20250523110204 5506716e ada.numerics.generic_elementary_functions%s
+D a-ngelfu.adb		20250523110204 2940142d ada.numerics.generic_elementary_functions%b
+D a-unccon.ads		20250523110204 0e9b276f ada.unchecked_conversion%s
+D interfac.ads		20250523110204 9111f9c1 interfaces%s
+D ricemath_sections.ads	20261215064723 931ce054 ricemath_sections%s
+D ricemath_sections-errors.ads  20261215064723 cf3e661a ricemath_sections.errors%s
+D ricemath_sections-libm.ads  20261215064724 9a941f95 ricemath_sections.libm%s
+D ricemath_sections-libm.adb  20261215064724 de315cec ricemath_sections.libm%b
+D ricemath_sections-plastic.ads  20261215064724 0fee4bdc ricemath_sections.plastic%s
+D ricemath_sections-plastic.adb  20261215064724 006a4939 ricemath_sections.plastic%b
+D ricemath_sections-polygon.ads  20261215064724 69931e0b ricemath_sections.polygon%s
+D ricemath_sections-polygon.adb  20261215064724 211cede1 ricemath_sections.polygon%b
+D ricemath_sections-types.ads  20261215064725 405223d2 ricemath_sections.types%s
+D system.ads		20250523110204 14286b0f system%s
+D s-exctab.ads		20250523110204 91bef6ef system.exception_table%s
+D s-stalib.ads		20250523110204 1c9580f6 system.standard_library%s
+G a e
+G c Z s b [plastic ricemath_sections 6 27 none]
+X 13 ricemath_sections.ads
+3K9*Ricemath_Sections 11e22 17|1r6 2r6 6r9 9r28 29r5 18|1r14 129r5
+X 14 ricemath_sections-errors.ads
+3K27*Errors 45e29 17|2w24 12r15 18|2r8
+16V13*To_Text{11R9} 18|96s17 97s17 110s55 116s40 119s40 122s40 125s40
+23n7*Invalid_Input{22E9} 18|95r17
+23n22*Too_Few_Vertices{22E9} 18|89r41
+23n40*Zero_Area{22E9} 18|107r49 127r30
+23n51*Out_Of_Range{22E9} 18|110r41 116r26 119r26 122r26 125r26
+26R9*Error 41e14 17|12r22
+26e16*Kind{22E9} 18|107m41 127m22
+X 15 ricemath_sections-libm.ads
+18*4 Min_Positive{17|5F9} 18|115r48[19|11[17|9]] 118r48[19|11[17|9]]
+32V13 Is_Finite{boolean} 18|92s17[19|11[17|9]] 92s45[19|11[17|9]] 109s14[19|11[17|9]]
+. 115s14[19|11[17|9]] 118s14[19|11[17|9]] 121s14[19|11[17|9]] 124s14[19|11[17|9]]
+X 17 ricemath_sections-plastic.ads
+5F9 Real 9r55 18|6r22 23r25 29r20 56r31 58r16 60r16 64r16 65r16 85r22
+6k27*Plastic 13|3k9 17|5z9 29l23 29e30 18|1b32 129l23 129t30
+9K12*Geometry[19|7] 10r22 15r21 18|3r8 4r8 86r22
+10A12*Points{19|15A9[9]}<integer> 28r41 18|9r11 22r25 56r11 81r41
+11R9*Plastic_Result 11d25 20e14 28r56 18|81r56
+11b25 Ok{boolean} 13r12 18|89m18 107m18 110m18
+12r7 Fault{14|26R9} 18|89m31 107m31 110m31
+15r13 Value{21|29R9[19|10[17|9]]}
+28V13*Polygon_Plastic{11R9} 28>30 18|81b13 128l8 128t23
+28a30 Vertices{10A12} 18|81b30 82r42 91r16 100r17 100r27 102r25 103r25 112r29
+. 113r29
+X 18 ricemath_sections-plastic.adb
+5R9 Integrals 7e14 25r50 27r20
+6*7 Area{17|5F9} 45m15 45r25 70r45
+6*13 Moment{17|5F9} 46m15 47r17 78r41 79r50
+8V13 At_Point{19|12R9[17|9]} 8b13 9>7 9>19 9>32 9>43 9>49 20l8 20t16 32s15
+. 33s15 58s24 63s15 102s15 103s15
+9a7 V{17|10A12} 12r48 14r29 14r32 16r12 16r15
+9i19 I{natural} 12r63 12r70
+9b32 Clockwise{boolean} 12r33
+9b43 Swap{boolean} 12r24 18r16
+9b49 Mirror{boolean} 12r13 19r24
+11i7 J{natural} 16r25
+13r7 P{19|12R9[17|9]} 16m7 17m7 17r13 17r24 18m7 18r27 18r32 18r42 19r15
+. 19r37 19r46
+14r7 O{19|12R9[17|9]} 17r19 17r30
+21V13 Below{5R9} 21b13 22>7 23>7 24>7 24>18 25>7 54l8 54t13 70s13 78s10 79s12
+22a7 V{17|10A12} 31r21 32r25 33r25 33r40
+23*7 C{17|5F9} 34r25 34r37 35r22 36r45 37r23 38r25 39r45 40r23 43r19 44r19
+24b7 Clockwise{boolean} 32r31 33r50
+24b18 Swap{boolean} 32r42 33r61
+25b7 Mirror{boolean} 32r48 33r67
+27r7 R{5R9} 45m13 45r23 46m13 47r15 53r14
+28r7 A{19|12R9[17|9]} 32m10 34r19 34r43 35r16 36m16 36r30 36r57 37m16 39r23
+. 39r36 39r49 39r63 42r25 43r23 45r33 49r26 49r37
+28r10 B{19|12R9[17|9]} 33m10 34r31 34r49 36r23 36r36 36r49 36r63 38r19 39m16
+. 39r30 39r57 40m16 42r19 44r23 45r39 49r48 49r65
+29*7 Dy{17|5F9} 42m13 45r46 48r17
+29*11 Ua{17|5F9} 43m13 49r32 49r54
+29*15 Ub{17|5F9} 44m13 49r43 49r71
+31i11 I{integer} 32r28 33r29
+55V13 Equal_Area_Line{19|12R9[17|9]} 55b13 56>7 56>19 56>37 56>48 80l8 80t23
+. 112s12 113s12
+56a7 V{17|10A12} 58r34 62r21 63r25 70r20 78r17 79r19
+56*19 Half_Area{17|5F9} 70r52
+56b37 Clockwise{boolean} 58r40 63r31 70r28 78r24 79r27
+56b48 Swap{boolean} 58r51 63r42 70r39 78r35 79r38
+58*7 Lo{17|5F9} 64m10 64r26 68r18 69r25 71m13
+58*11 Hi{17|5F9} 65m10 65r26 68r23 69r44 73m13 77r10 78r20 79r23
+59r7 P{19|12R9[17|9]} 63m10 64r30 65r30
+60*7 Mid{17|5F9} 68m10 69r30 69r38 70r23 71r19 73r19
+62i11 I{integer} 63r28
+82i7 N{natural} 88r10 89r59 101r21 103r47
+83r7 A{19|12R9[17|9]} 102m10 104r22 104r40
+83r10 B{19|12R9[17|9]} 103m10 104r28 104r34
+84r7 Origin{19|12R9[17|9]} 100m7 114r23 114r39
+84r15 X{19|12R9[17|9]} 113m7 114r18 114r34
+84r18 Y{19|12R9[17|9]} 112m7 114r13 114r50
+85*7 A2{17|5F9} 104m10 104r16 106r10 109r25 112r43 112r53 113r43 113r53
+86r7 R{21|29R9[19|10[17|9]]} 114m7 115r25 115r40 118r25 118r40 121r25 124r25
+. 127r42
+91r11 P{19|12R9[17|9]} 92r28 92r56
+101i11 I{integer} 102r35 103r36
+X 19 ricemath_sections-polygon.ads
+7k27*Polygon 17|1w24 9r46 19|33e30
+10K12 Values[21|5] 17|15r30[9] 18|86r31[17|9]
+11K12 Math[15|8] 18|4r17[17|9]
+12R9 Point 18|9r74[17|9] 13r11[17|9] 14r20[17|9] 28r20[17|9] 56r71[17|9]
+. 59r16[17|9] 83r22[17|9] 84r22[17|9]
+13*7 X{17|5F9} 18|17r15[17|9] 17r21[17|9] 18r34[17|9] 19r17[17|9] 36m18[17|9]
+. 36r25[17|9] 36r32[17|9] 36r38[17|9] 39m18[17|9] 39r25[17|9] 39r32[17|9]
+. 39r38[17|9] 45r35[17|9] 45r41[17|9] 49r28[17|9] 49r39[17|9] 49r50[17|9]
+. 49r67[17|9] 92r30[17|9] 104r24[17|9] 104r36[17|9] 114r30[17|9] 114r36[17|9]
+. 114r52[17|9]
+13*10 Y{17|5F9} 18|17r26[17|9] 17r32[17|9] 18r29[17|9] 19r39[17|9] 19r48[17|9]
+. 34r21[17|9] 34r33[17|9] 34r45[17|9] 34r51[17|9] 35r18[17|9] 36r51[17|9]
+. 36r59[17|9] 36r65[17|9] 37m18[17|9] 38r21[17|9] 39r51[17|9] 39r59[17|9]
+. 39r65[17|9] 40m18[17|9] 42r21[17|9] 42r27[17|9] 43r25[17|9] 44r25[17|9]
+. 58r64[17|9] 64r32[17|9] 65r32[17|9] 92r58[17|9] 104r30[17|9] 104r42[17|9]
+. 114r15[17|9] 114r20[17|9] 114r46[17|9]
+15A9 Points(12R9[17|9])<integer> 17|10r31[9]
+X 21 ricemath_sections-types.ads
+29R9 Plastic 17|15r37[19|10[17|9]] 18|86r38[19|10[17|9]]
+30*7 Zpx{17|5F9} 18|115r27[19|10[17|9]] 115r42[19|10[17|9]]
+30*12 Zpy{17|5F9} 18|118r27[19|10[17|9]] 118r42[19|10[17|9]]
+30*17 X_Pna{17|5F9} 18|121r27[19|10[17|9]]
+30*24 Y_Pna{17|5F9} 18|124r27[19|10[17|9]]
+
