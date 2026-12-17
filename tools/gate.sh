@@ -396,10 +396,13 @@ step "WebAssembly: npm README example, section order and links"
 
 export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=-trimpath
 export RICEMATH_REPO_TESTS=1
-# The default cache (~/.cache/go-build) can be mode 0700 and owned by another
-# user, so `go build` cannot create it. This run keeps the cache under target/.
+# ~/.cache is not writable here: go-build is mode 0700 and owned by another
+# user, and staticcheck and golangci-lint cannot create files under ~/.cache.
+# This run keeps those caches under target/.
 export GOCACHE="$PWD/target/gocache"
-mkdir -p "$GOCACHE"
+export XDG_CACHE_HOME="$PWD/target/xdg-cache"
+export GOLANGCI_LINT_CACHE="$PWD/target/golangci-lint-cache"
+mkdir -p "$GOCACHE" "$XDG_CACHE_HOME" "$GOLANGCI_LINT_CACHE"
 
 what="Go: build, vet, standard library only (go/)"
 step "$what"
