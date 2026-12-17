@@ -607,7 +607,7 @@ pub extern "C" fn rm_sections_wasm_error_ptr() -> u32 {
     STATE.with(|cell| addr(core::ptr::addr_of!(cell.borrow().error).cast()))
 }
 
-/// Number of function numbers (`37`).
+/// Number of function numbers (`39`).
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_sections_wasm_function_count() -> u32 {
     39
@@ -1059,7 +1059,7 @@ mod tests {
 
     #[test]
     fn bad_calls_return_100_and_an_empty_result() {
-        assert_bad(37, &[], "unknown function");
+        assert_bad(39, &[], "unknown function");
         assert_bad(0, &[1.0, 2.0, 3.0], "wrong argument count");
         assert_bad(19, &[0.0, 0.0, 1.0, 0.0, 1.0], "odd pair list");
         assert_bad(8, &[2.5, 1.0], "bad sides");
@@ -1110,8 +1110,8 @@ mod tests {
                 .unwrap_or_else(|| panic!("missing {needle}"));
             from += at + needle.len();
         }
-        assert_eq!(rm_sections_wasm_function_count(), 37);
-        assert_eq!(rm_sections_wasm_function_name(37), 0);
+        assert_eq!(rm_sections_wasm_function_count(), 39);
+        assert_eq!(rm_sections_wasm_function_name(39), 0);
         assert_eq!(FUNCTION_NAMES[0].to_bytes(), b"rectangle");
         assert_eq!(
             FUNCTION_NAMES[27].to_bytes(),
