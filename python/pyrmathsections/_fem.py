@@ -51,7 +51,7 @@ def make(suffix: str) -> dict[str, Callable[..., object]]:
             index_data,
             len(triangles),
             *extra,
-            ct.byref(out),
+            out if isinstance(out, ct.Array) else ct.byref(out),
             ct.byref(detail),
         )
         check(code, names, detail)
