@@ -67,7 +67,7 @@ test_that("input the C library rejects gives an R error and the process goes on"
   expect_error(fem_torsion_constant(mesh_nodes, matrix(c(0, 1, 9), ncol = 3L)),
                class = "ricemath_sections_error")
   expect_error(fem_torsion_constant(mesh_nodes, matrix(c(0, 1, -1), ncol = 3L)), "zero-based")
-  expect_error(shift(list(ixx = 1, iyy = 1, ixy = 0), NaN, 0, 0),
+  expect_error(rectangle(-1, 1),
                class = "ricemath_sections_error")
   expect_equal(rectangle(1, 1)$area, 1)
 })
