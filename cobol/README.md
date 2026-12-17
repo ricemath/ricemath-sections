@@ -66,6 +66,19 @@ modulus   33762.302
 ## How to pass values
 
 - A C `double` is `COMP-2`. A C `float` is `COMP-1`. Pass numbers `BY VALUE`.
+- One exception: GnuCOBOL turns a `COMP-1` passed `BY VALUE` into a double, so a `_f32` function reads a wrong number. Put the 4 bytes of the float first in a `COMP-2` filled with zero bytes, and pass that `COMP-2` `BY VALUE`. This works on x86-64 and ARM64. The `double` functions need no such step. Arrays and records of `COMP-1` need no such step.
+
+```cobol
+       01 WIDE         COMP-2.
+       01 WIDE-BYTES REDEFINES WIDE.
+          05 NARROW    COMP-1.
+          05 FILLER    PIC X(4).
+      *> ...
+           MOVE LOW-VALUES TO WIDE-BYTES
+           MOVE 2.5 TO NARROW
+           CALL "rm_sections_circle_f32" USING BY VALUE WIDE
+               BY REFERENCE RM-SECTION-F32 RM-DETAIL RETURNING ST
+```
 - A count (`size_t`) is `BINARY-DOUBLE UNSIGNED`. Pass it `BY VALUE UNSIGNED SIZE IS AUTO`. Do the same for the number of sides (`BINARY-LONG UNSIGNED`).
 - Arrays and result records go `BY REFERENCE`.
 - Points are pairs x, y. Thin-wall segments are pairs length, thickness. Triangle node numbers start at 0.
