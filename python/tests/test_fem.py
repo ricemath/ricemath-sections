@@ -29,7 +29,7 @@ def rectangle(
 @pytest.mark.parametrize("nu", [0.0, 0.3])
 def test_cowper_rectangle(suffix: str, nu: float) -> None:
     """Given a 1 by 2 rectangle, Cowper's shear coefficient is 10(1+nu)/(12+11nu)."""
-    nodes, triangles = rectangle(1.0, 2.0, 8, 16)
+    nodes, triangles = rectangle(1.0, 2.0, 14, 28)
     result = getattr(sections, "shear_areas_cowper" + suffix)(nodes, triangles, nu)
     expected = 10 * (1 + nu) / (12 + 11 * nu)
     assert result.ky == pytest.approx(expected, rel=TOLERANCE)
@@ -39,7 +39,7 @@ def test_cowper_rectangle(suffix: str, nu: float) -> None:
 
 def test_pilkey_rectangle() -> None:
     """Given a rectangle and nu = 0, the energy shear coefficient is 5/6."""
-    nodes, triangles = rectangle(1.0, 2.0, 8, 16)
+    nodes, triangles = rectangle(1.0, 2.0, 14, 28)
     result = sections.shear_areas_pilkey(nodes, triangles, 0.0)
     assert result.ky == pytest.approx(5 / 6, rel=TOLERANCE)
 
@@ -47,7 +47,7 @@ def test_pilkey_rectangle() -> None:
 @pytest.mark.parametrize("suffix", ["", "_f32"])
 def test_torsion_warping_centre(suffix: str) -> None:
     """Given a rectangle, J is near the closed form, Cw is small and the centre is the middle."""
-    nodes, triangles = rectangle(1.0, 2.0, 8, 16)
+    nodes, triangles = rectangle(1.0, 2.0, 14, 28)
     torsion = getattr(sections, "torsion_constant_fem" + suffix)(nodes, triangles)
     exact = getattr(sections, "torsion_rectangle" + suffix)(1.0, 2.0)
     assert torsion == pytest.approx(exact, rel=TORSION_TOLERANCE)
