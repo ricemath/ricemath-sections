@@ -491,7 +491,6 @@ package body Ricemath_Sections.Fem is
       return Failed (Range_Error ("warping_function"));
    end Run_Solve;
 
-
    function Integrate_J
      (Work          : Reals;
       Node_List     : Nodes;
