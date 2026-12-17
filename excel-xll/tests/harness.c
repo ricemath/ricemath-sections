@@ -171,6 +171,11 @@ static XLOPER12 numbers(XLOPER12 *cells, const double *values, int32_t rows, int
     range.val.array.lparray = cells; range.val.array.rows = rows; range.val.array.columns = columns;
     return range;
 }
+static const XLOPER12 *call_mesh(FARPROC proc, size_t i, XLOPER12 *nodes, XLOPER12 *rows)
+{
+    if (i >= 15) { return ((ShearUdf)(void (*)(void))proc)(nodes, rows, 0.3); }
+    return ((MeshUdf)(void (*)(void))proc)(nodes, rows);
+}
 /* One square of two triangles: the UDFs against the C functions. */
 static void check_fem(HMODULE module)
 {
@@ -195,13 +200,10 @@ static void check_fem(HMODULE module)
         if (i == 16) { status = rm_sections_fem_shear_areas_cowper(nodes, 4, triangles, 2, 0.3, &areas, NULL); }
         if (i >= 15) { (void)memcpy(expected, &areas, sizeof areas); count = 4; }
         check(status == 0);
-        const XLOPER12 *value = i >= 15 ? ((ShearUdf)(void (*)(void))proc)(&node_range, &row_range, 0.3)
-                                        : ((MeshUdf)(void (*)(void))proc)(&node_range, &row_range);
-        check(matches(value, 0, expected, count));
+        check(matches(call_mesh(proc, i, &node_range, &row_range), 0, expected, count));
         row_cells[0].val.num = 0.0;
-        value = i >= 15 ? ((ShearUdf)(void (*)(void))proc)(&node_range, &row_range, 0.3)
-                        : ((MeshUdf)(void (*)(void))proc)(&node_range, &row_range);
-        check(value != NULL && value->xltype == xltypeErr && value->val.err == xlerrNum);
+        const XLOPER12 *bad = call_mesh(proc, i, &node_range, &row_range);
+        check(bad != NULL && bad->xltype == xltypeErr && bad->val.err == xlerrNum);
         row_cells[0].val.num = 1.0;
     }
 }
