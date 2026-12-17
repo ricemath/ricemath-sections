@@ -3,10 +3,11 @@ with Ricemath_Sections.Libm;
 
 --  Finite-element torsion, shear centre, warping and shear areas.
 --  Pilkey (2002); Cowper (1966). Locators: missing. Read: none.
+
 generic
    type Real is digits <>;
 package Ricemath_Sections.Fem with
-   SPARK_Mode => Off  --  The element solver uses floating point arithmetic.
+    SPARK_Mode => Off  --  The element solver uses floating point arithmetic.
 is
    package Math is new Ricemath_Sections.Libm (Real);
    --  One node. Indices in a triangle are offsets from the first node.
@@ -60,19 +61,16 @@ is
    --  Saint-Venant J. Work is overwritten and holds Fem_Work_Len values.
    --  Errors: Too_Few_Vertices, Invalid_Input, Zero_Area, Out_Of_Range.
    function Torsion_Constant_Fem
-     (Node_List     : Nodes;
-      Triangle_List : Triangles;
-      Work          : in out Reals) return Real_Result;
+     (Node_List : Nodes; Triangle_List : Triangles; Work : in out Reals)
+      return Real_Result;
    --  Trefftz shear centre in the frame of Node_List. Errors as J.
    function Shear_Centre_Trefftz
-     (Node_List     : Nodes;
-      Triangle_List : Triangles;
-      Work          : in out Reals) return Centre_Result;
+     (Node_List : Nodes; Triangle_List : Triangles; Work : in out Reals)
+      return Centre_Result;
    --  Warping constant about the Trefftz centre. Errors as J.
    function Warping_Constant_Fem
-     (Node_List     : Nodes;
-      Triangle_List : Triangles;
-      Work          : in out Reals) return Real_Result;
+     (Node_List : Nodes; Triangle_List : Triangles; Work : in out Reals)
+      return Real_Result;
    --  Shear areas by strain energy. Poisson_Ratio is in (-1, 0.5].
    --  Work holds Shear_Work_Len values. Asy follows the first coordinate.
    function Shear_Areas_Pilkey
