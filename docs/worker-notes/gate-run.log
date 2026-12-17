@@ -3356,3 +3356,75 @@ ok  	ricemath.com/sections	0.442s
 SKIPPED: gnatcheck
 
 == Ada: gnatprove level 2 (silver) on the SPARK units
+
+== Ada: AUnit tests, Float and Long_Float
+
+OK Ricemath_Sections : Version equals Cargo.toml
+OK Ricemath_Sections : Error texts equal the Rust text
+OK Ricemath_Sections : Constants and structs, both float types
+OK Ricemath_Sections : Fixture reader and replay
+OK Ricemath_Sections : Float polygon and plastic replay and properties
+OK Ricemath_Sections : Long_Float polygon and plastic replay and properties
+OK Ricemath_Sections : Float helpers
+OK Ricemath_Sections : Long_Float helpers
+OK Torsion and transform : Float transform fixture replay
+OK Torsion and transform : Long_Float transform fixture replay
+OK Torsion and transform : Float solid properties
+OK Torsion and transform : Long_Float solid properties
+OK Torsion and transform : Float wall properties
+OK Torsion and transform : Long_Float wall properties
+OK Torsion and transform : Float transform edges
+OK Torsion and transform : Long_Float transform edges
+OK Torsion and transform : Float torsion replay
+OK Torsion and transform : Long_Float torsion replay
+OK Torsion and transform : Float transform
+OK Torsion and transform : Long_Float transform
+OK Ada user page : document code and output
+OK Ada user page : public Ada function coverage
+OK Ada user page : Alire index fields
+
+Total Tests Run:   23
+Successful Tests:  23
+Failed Assertions: 0
+Unexpected Errors: 0
+
+== Python: ruff check and ruff format --check (python/)
+All checks passed!
+29 files already formatted
+
+== Python: package tests under pytest (ctypes over the C library)
+........................................................................ [ 80%]
+.................                                                        [100%]
+89 passed in 1.26s
+
+== Python: wheel build (maturin, pyo3 module), install and replay
+🍹 Building a mixed python/rust project
+🐍 Found CPython 3.14 at /usr/bin/python3
+🔗 Found pyo3 bindings with abi3-py3.11 support
+📡 Using build options bindings from pyproject.toml
+   Compiling pyo3-ffi v0.30.1
+   Compiling pyo3 v0.30.1
+   Compiling ricemath-sections-pyo3 v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-135922-575aab8c7dd64099a2ebb03fbeae034f/demand-47f504ac841f4e858a6cc98ea4086b3e-20261216-220043/work/python/pyo3)
+    Finished `release` profile [optimized] target(s) in 8.36s
+📦 Built wheel for abi3 Python ≥ 3.11 to /home/kevin/.cache/skybuild-keeper-runs/run-135922-575aab8c7dd64099a2ebb03fbeae034f/demand-47f504ac841f4e858a6cc98ea4086b3e-20261216-220043/work/target/wheels/pyrmathsections-0.1.1-cp311-abi3-manylinux_2_34_x86_64.whl
+..                                                                       [100%]
+2 passed in 0.05s
+........................................................................ [ 20%]
+........................................................................ [ 40%]
+........................................................................ [ 60%]
+........................................................................ [ 81%]
+...................................................................      [100%]
+=============================== warnings summary ===============================
+tests/test_batch.py::test_empty_buffers_still_validate_format_and_writeability[]
+tests/test_batch.py::test_empty_buffers_still_validate_format_and_writeability[_f32]
+  /home/kevin/.cache/skybuild-keeper-runs/run-135922-575aab8c7dd64099a2ebb03fbeae034f/demand-47f504ac841f4e858a6cc98ea4086b3e-20261216-220043/work/python/pyo3/tests/test_batch.py:205: DeprecationWarning: The 'u' type code is deprecated and will be removed in Python 3.16
+    (array.array("u"), status),
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+355 passed, 2 warnings in 1.20s
+
+== Python: pyo3 package (python/pyo3): fmt, clippy, build
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.08s
+   Compiling pyo3-ffi v0.30.1
+   Compiling pyo3 v0.30.1
+   Compiling ricemath-sections-pyo3 v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-135922-575aab8c7dd64099a2ebb03fbeae034f/demand-47f504ac841f4e858a6cc98ea4086b3e-20261216-220043/work/python/pyo3)
