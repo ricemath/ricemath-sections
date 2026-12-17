@@ -59,8 +59,8 @@ The output is:
 <!-- expected output of cobol/examples/pipe.cob -->
 ```text
 area      1492.256
-ixx       1688115.103
-modulus   33762.302
+ixx       1688115.177
+modulus   33762.303
 ```
 
 ## How to pass values
