@@ -3679,3 +3679,20 @@ ok 18 - Given transform inputs and malformed ranges, when called, then bits and 
     Finished `release` profile [optimized] target(s) in 5.78s
 
 == XLL: cross build with -Werror
+
+== XLL: clang-tidy and cppcheck
+[1/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-135922-575aab8c7dd64099a2ebb03fbeae034f/demand-47f504ac841f4e858a6cc98ea4086b3e-20261216-220043/work/excel-xll/src/xll.c.
+71651 warnings generated.
+[2/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-135922-575aab8c7dd64099a2ebb03fbeae034f/demand-47f504ac841f4e858a6cc98ea4086b3e-20261216-220043/work/excel-xll/tests/harness.c.
+147761 warnings generated.
+
+== XLL: UDF harness under wine
+wine: created the configuration directory '/home/kevin/.cache/skybuild-keeper-runs/run-135922-575aab8c7dd64099a2ebb03fbeae034f/demand-47f504ac841f4e858a6cc98ea4086b3e-20261216-220043/work/target/xll/wine'
+SECTIONS.TORSION_CIRCLE(4) = 25.1327412287
+SECTIONS.SHIFT({72,32,4},24,2,3) = 288, 128, 148
+SECTIONS.POLYGON_PLASTIC({0,0;4,0;4,6;0,6}) = 36, 24, 2, 3
+SECTIONS.TORSION_CIRCLE(-1) = #NUM!
+XLL replay: 152 f64 rows, 517 unregistered rows, 1338 total rows; differences=0
+XLL: 12 registrations, 12 exact results plus invalid input checks; failures=0
+
+== examples: each docs/examples run block prints its output block (standard-library check)
