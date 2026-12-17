@@ -162,9 +162,7 @@ func solve[T Float](m *femMesh[T], w, rest []T, project bool, load func(e *femEl
 	n := len(w)
 	r, p, q, diag := rest[:n], rest[n:2*n], rest[2*n:3*n], rest[3*n:4*n]
 	clear(w)
-	clear(r)
-	clear(q)
-	clear(diag)
+	clear(rest[:4*n])
 	m.each(func(e *femElement[T]) {
 		l := load(e)
 		for k, i := range e.ids {
@@ -229,10 +227,7 @@ func femPrepare[T Float](nodes [][2]T, triangles [][3]int, work []T, per int) (m
 	return
 }
 func femRescale[T Float](value, scale T, power int, name string) (T, error) {
-	out := value
-	for i := 0; i < power; i++ {
-		out *= scale
-	}
+	out := value * T(math.Pow(float64(scale), float64(power)))
 	if isFinite(out) && (out != 0 || value == 0) {
 		return out, nil
 	}
@@ -270,14 +265,19 @@ func TorsionConstantFem[T Float](nodes [][2]T, triangles [][3]int, work []T) (T,
 	return femRescale(j, m.scale, 4, "torsion_constant")
 }
 
+func femCentred[T Float](nodes [][2]T, triangles [][3]int, work []T) (*femMesh[T], []T, [2]T, error) {
+	m, w, _, err := femPrepare(nodes, triangles, work, 5)
+	if err != nil {
+		return nil, nil, [2]T{}, err
+	}
+	pole, err := femPole(m, w)
+	return m, w, pole, err
+}
+
 // ShearCentreTrefftz gives the shear centre [x, y] of a triangulated section by Trefftz's definition, in the frame of nodes.
 // The errors are those of TorsionConstantFem.
 func ShearCentreTrefftz[T Float](nodes [][2]T, triangles [][3]int, work []T) ([2]T, error) {
-	m, w, _, err := femPrepare(nodes, triangles, work, 5)
-	if err != nil {
-		return [2]T{}, err
-	}
-	l, err := femPole(m, w)
+	m, _, l, err := femCentred(nodes, triangles, work)
 	if err != nil {
 		return [2]T{}, err
 	}
@@ -291,11 +291,7 @@ func ShearCentreTrefftz[T Float](nodes [][2]T, triangles [][3]int, work []T) ([2
 // WarpingConstantFem gives the warping constant Cw of a triangulated section about its Trefftz shear centre.
 // The errors are those of TorsionConstantFem.
 func WarpingConstantFem[T Float](nodes [][2]T, triangles [][3]int, work []T) (T, error) {
-	m, w, _, err := femPrepare(nodes, triangles, work, 5)
-	if err != nil {
-		return 0, err
-	}
-	pole, err := femPole(m, w)
+	m, w, pole, err := femCentred(nodes, triangles, work)
 	if err != nil {
 		return 0, err
 	}
@@ -303,10 +299,9 @@ func WarpingConstantFem[T Float](nodes [][2]T, triangles [][3]int, work []T) (T,
 		q := m.local(p)
 		w[i] += pole[0]*q[1] - pole[1]*q[0]
 	}
-	var first T
+	var first, cw T
 	m.each(func(e *femElement[T]) { first += e.area * sum3(e.values(w)) / 3 })
 	area, _, _, _ := m.inertia()
-	var cw T
 	m.each(func(e *femElement[T]) {
 		v := shift(e.values(w), first/area)
 		cw += e.product(v, v)
