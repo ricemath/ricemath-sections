@@ -1,0 +1,5 @@
+# Link the C library of the repository (capi/). Set these two variables to use another copy.
+RICEMATH_SECTIONS_INCLUDE ?= ../../capi/include
+RICEMATH_SECTIONS_STATIC ?= ../../target/release/libricemath_sections_capi.a
+PKG_CPPFLAGS = -I$(RICEMATH_SECTIONS_INCLUDE)
+PKG_LIBS = $(RICEMATH_SECTIONS_STATIC) -lpthread -ldl -lm
