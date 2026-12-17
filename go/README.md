@@ -59,11 +59,11 @@ func main() {
 		panic(err)
 	}
 	c := sections.NewComposite[float64]()
-	if err := c.Add(solid, 0, 0, 0, 1); err != nil {
+	if err = c.Add(solid, 0, 0, 0, 1); err != nil {
 		panic(err)
 	}
 	// Move the hole to (1, 2), without turning it; negative weight removes it.
-	if err := c.Add(void, 1, 2, 0, -1); err != nil {
+	if err = c.Add(void, 1, 2, 0, -1); err != nil {
 		panic(err)
 	}
 	s, err := c.Section()
