@@ -159,7 +159,7 @@ func (f *failures) scaled(name string, y, y2, factor, tol float64) {
 }
 
 // checkFields is route O and the scale check for every field; y2 has the inputs times 2.
-func checkFields(r *row, y, y2 [24]value, e float64, f *failures) {
+func checkFields(r *row, y, y2 *[24]value, e float64, f *failures) {
 	o, sc := r.values, scales(r.values)
 	for i, name := range fieldNames {
 		a, a2, b := y[i], y2[i], o[i]
@@ -190,7 +190,7 @@ func checkFields(r *row, y, y2 [24]value, e float64, f *failures) {
 }
 
 // checkRelations is route P: the properties of one result.
-func checkRelations(r *row, y [24]value, e float64, f *failures) {
+func checkRelations(r *row, y *[24]value, e float64, f *failures) {
 	area, ixx, iyy, polar := y[0].v, y[3].v, y[4].v, y[6].v
 	i1, i2, theta := y[7].v, y[8].v, y[9].v
 	rel := func(what string, a, b, scale float64) {
@@ -256,8 +256,9 @@ func replay[T Float, V any](t testing.TB, base string, columns []string, item st
 func replaySections[T Float](t testing.TB, item string, f func(p []T) (Section[T], error)) report {
 	t.Helper()
 	return replay(t, "sections", fieldNames, item, f, func(r row, s, s2 Section[T], e float64, out *failures) {
-		checkFields(&r, fields(s), fields(s2), e, out)
-		checkRelations(&r, fields(s), e, out)
+		y, y2 := fields(s), fields(s2)
+		checkFields(&r, &y, &y2, e, out)
+		checkRelations(&r, &y, e, out)
 	})
 }
 
