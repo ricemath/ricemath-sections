@@ -2,7 +2,9 @@
 """Finite-element torsion constant, warping constant, shear centre and shear areas."""
 
 import ctypes as ct
+from itertools import chain
 from collections.abc import Callable, Sequence
+from typing import Any
 from dataclasses import dataclass
 
 from ._errors import check
@@ -21,9 +23,6 @@ class ShearAreas:
     kz: float
 
 
-ShearAreas.__module__ = "pyrmathsections"
-
-
 def make(suffix: str) -> dict[str, Callable[..., object]]:
     """Build the five FEM functions of one precision, named with the suffix."""
     scalar = ct.c_float if suffix else ct.c_double
@@ -32,11 +31,11 @@ def make(suffix: str) -> dict[str, Callable[..., object]]:
         name: str,
         nodes: Sequence[tuple[float, float]],
         triangles: Sequence[tuple[int, int, int]],
-        out: object,
+        out: Any,
         extra: tuple[float, ...] = (),
     ) -> None:
-        values = [v for pair in nodes for v in pair]
-        indices = [i for triangle in triangles for i in triangle]
+        values = list(chain.from_iterable(nodes))
+        indices = list(chain.from_iterable(triangles))
         if any(i < 0 for i in indices):
             message = "triangles: negative index"
             raise ValueError(message)
@@ -94,8 +93,4 @@ def make(suffix: str) -> dict[str, Callable[..., object]]:
         "shear_areas_pilkey": shear_areas("shear_areas_pilkey"),
         "shear_areas_cowper": shear_areas("shear_areas_cowper"),
     }
-    named = {}
-    for name, function in functions.items():
-        function.__name__ = function.__qualname__ = name + suffix
-        named[name + suffix] = function
-    return named
+    return {name + suffix: function for name, function in functions.items()}
