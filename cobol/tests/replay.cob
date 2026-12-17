@@ -52,9 +52,15 @@
        01 A-BITS REDEFINES A-TAB.
           05 A-U                 BINARY-DOUBLE UNSIGNED OCCURS 3600 TIMES.
        01 F-TAB.
-          05 F                   COMP-1 OCCURS 3600 TIMES.
+          05 FS                  COMP-1 OCCURS 3600 TIMES.
        01 F-BITS REDEFINES F-TAB.
           05 F-U                 BINARY-LONG UNSIGNED OCCURS 3600 TIMES.
+      *> A float passed by value: its 32 bits in the low half of a COMP-2,
+      *> because GnuCOBOL widens a COMP-1 argument to double.
+       01 V-TAB.
+          05 F                   COMP-2 OCCURS 3600 TIMES.
+       01 V-BITS REDEFINES V-TAB.
+          05 V-U                 BINARY-DOUBLE UNSIGNED OCCURS 3600 TIMES.
        01 N-COUNT                BINARY-DOUBLE UNSIGNED.
        01 N-TRI                  BINARY-DOUBLE UNSIGNED.
        01 N-SIDES                BINARY-LONG UNSIGNED.
@@ -212,6 +218,7 @@
                    MOVE W-U64 TO A-U(W-NARGS)
                    PERFORM TO-F32
                    MOVE W-U32 TO F-U(W-NARGS)
+                   MOVE W-U32 TO V-U(W-NARGS)
                    ADD 17 TO P
                END-PERFORM
            END-IF.
@@ -607,7 +614,7 @@
                MOVE 1 TO W-NOUT
                COMPUTE N-COUNT = (W-NARGS - 1) / 2
                CALL "rm_sections_torsion_thin_wall_closed_f32" USING
-                   BY VALUE F(1) BY REFERENCE F(2)
+                   BY VALUE F(1) BY REFERENCE FS(2)
                    BY VALUE UNSIGNED SIZE IS AUTO N-COUNT
                    BY REFERENCE OUT-AREA RM-DETAIL RETURNING ST
            WHEN "torsion_thin_wall_open_approx"
@@ -640,32 +647,32 @@
            WHEN "fem_torsion_constant"
                MOVE 1 TO W-NOUT
                CALL "rm_sections_fem_torsion_constant_f32" USING
-                   BY REFERENCE F(2) BY VALUE UNSIGNED SIZE IS AUTO N-COUNT
+                   BY REFERENCE FS(2) BY VALUE UNSIGNED SIZE IS AUTO N-COUNT
                    BY REFERENCE TRI-TAB BY VALUE UNSIGNED SIZE IS AUTO N-TRI
                    BY REFERENCE OUT-AREA RM-DETAIL RETURNING ST
            WHEN "fem_warping_constant"
                MOVE 1 TO W-NOUT
                CALL "rm_sections_fem_warping_constant_f32" USING
-                   BY REFERENCE F(2) BY VALUE UNSIGNED SIZE IS AUTO N-COUNT
+                   BY REFERENCE FS(2) BY VALUE UNSIGNED SIZE IS AUTO N-COUNT
                    BY REFERENCE TRI-TAB BY VALUE UNSIGNED SIZE IS AUTO N-TRI
                    BY REFERENCE OUT-AREA RM-DETAIL RETURNING ST
            WHEN "fem_shear_centre"
                MOVE 2 TO W-NOUT
                CALL "rm_sections_fem_shear_centre_f32" USING
-                   BY REFERENCE F(2) BY VALUE UNSIGNED SIZE IS AUTO N-COUNT
+                   BY REFERENCE FS(2) BY VALUE UNSIGNED SIZE IS AUTO N-COUNT
                    BY REFERENCE TRI-TAB BY VALUE UNSIGNED SIZE IS AUTO N-TRI
                    BY REFERENCE OUT-AREA RM-DETAIL RETURNING ST
            WHEN "fem_shear_areas_pilkey"
                MOVE 4 TO W-NOUT
                CALL "rm_sections_fem_shear_areas_pilkey_f32" USING
-                   BY REFERENCE F(2) BY VALUE UNSIGNED SIZE IS AUTO N-COUNT
+                   BY REFERENCE FS(2) BY VALUE UNSIGNED SIZE IS AUTO N-COUNT
                    BY REFERENCE TRI-TAB BY VALUE UNSIGNED SIZE IS AUTO N-TRI
                    BY VALUE F(W-NARGS)
                    BY REFERENCE OUT-AREA RM-DETAIL RETURNING ST
            WHEN "fem_shear_areas_cowper"
                MOVE 4 TO W-NOUT
                CALL "rm_sections_fem_shear_areas_cowper_f32" USING
-                   BY REFERENCE F(2) BY VALUE UNSIGNED SIZE IS AUTO N-COUNT
+                   BY REFERENCE FS(2) BY VALUE UNSIGNED SIZE IS AUTO N-COUNT
                    BY REFERENCE TRI-TAB BY VALUE UNSIGNED SIZE IS AUTO N-TRI
                    BY VALUE F(W-NARGS)
                    BY REFERENCE OUT-AREA RM-DETAIL RETURNING ST
