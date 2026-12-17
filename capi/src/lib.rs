@@ -1,12 +1,5 @@
 //! C interface for section properties with stateless error codes.
 #![cfg_attr(
-    not(test),
-    expect(
-        clippy::wildcard_imports,
-        reason = "lint standard v1 baseline: refactory clears it"
-    )
-)]
-#![cfg_attr(
     test,
     expect(
         trivial_numeric_casts,
