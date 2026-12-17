@@ -2991,3 +2991,368 @@ test transform::tests::principal_axes_of_a_diagonal_tensor ... ok
 test transform::tests::shift_is_the_parallel_axis_rule ... ok
 test transform::tests::rotate_by_zero_is_bit_for_bit_identity ... ok
 test transform::tests::rotation_keeps_the_invariants ... ok
+test simd::aarch64::tests::neon_matches_scalar_f32 has been running for over 60 seconds
+test simd::aarch64::tests::neon_matches_scalar_f64 has been running for over 60 seconds
+test simd::aarch64::tests::neon_matches_scalar_f64 ... ok
+test simd::aarch64::tests::neon_matches_scalar_f32 ... ok
+
+test result: ok. 27 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 65.04s
+
+     Running tests/batch.rs (target/aarch64-unknown-linux-gnu/debug/build/ricemath-sections/b7d1da10a03f58d0/out/batch-b7d1da10a03f58d0)
+
+running 8 tests
+test kernel_name ... ok
+test layout_errors ... ok
+test edge_lanes ... ok
+test rectangle_fixture_lanes_f64 ... ok
+test rectangle_fixture_lanes_f32 ... ok
+test polygon_fixture_lanes_f32 ... ok
+test chunk_edges ... ok
+test polygon_fixture_lanes_f64 ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.67s
+
+     Running tests/batch_kernels.rs (target/aarch64-unknown-linux-gnu/debug/build/ricemath-sections/aa93011a883803a5/out/batch_kernels-aa93011a883803a5)
+
+running 4 tests
+test special_values ... ok
+test dispatch_matches_scalar_functions ... ok
+test odd_lane_counts ... ok
+test simd_and_forced_scalar_bits_match ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.73s
+
+
+== C library: release build
+    Finished `release` profile [optimized] target(s) in 0.01s
+
+== C library: C99 smoke test
+1592 checks
+
+== C library: header is valid C++11
+
+== C library: example of docs/c-api.md, static and shared library, output as in the document
+
+== WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build (f64 and f32)
+    Finished `release` profile [optimized] target(s) in 0.04s
+types check: 3 exports, 12 declarations, 81 members match
+wasm replay: 1338 fixture rows with equal bits (f64 669, f32 669), 27 wrapper checks
+
+== WebAssembly: example of docs/wasm.md, output as in the document
+
+== WebAssembly: npm README example, section order and links
+TAP version 13
+# Subtest: sections are in the order of the row
+ok 1 - sections are in the order of the row
+  ---
+  duration_ms: 3.58486
+  type: 'test'
+  ...
+# Subtest: every link is absolute https or a \# link in the page, and no line names ricemath-sections-rust
+ok 2 - every link is absolute https or a \# link in the page, and no line names ricemath-sections-rust
+  ---
+  duration_ms: 3.548942
+  type: 'test'
+  ...
+# Subtest: every \# link points to a header of the page
+ok 3 - every \# link points to a header of the page
+  ---
+  duration_ms: 1.78357
+  type: 'test'
+  ...
+# Subtest: each Node block of the Quick start prints the output of its comments
+ok 4 - each Node block of the Quick start prints the output of its comments
+  ---
+  duration_ms: 142.088482
+  type: 'test'
+  ...
+# Subtest: every public function has an example
+ok 5 - every public function has an example
+  ---
+  duration_ms: 1.593333
+  type: 'test'
+  ...
+# Subtest: example of `load` prints the block after it
+ok 6 - example of `load` prints the block after it
+  ---
+  duration_ms: 32.401267
+  type: 'test'
+  ...
+# Subtest: example of `call` prints the block after it
+ok 7 - example of `call` prints the block after it
+  ---
+  duration_ms: 6.65451
+  type: 'test'
+  ...
+# Subtest: example of `rectangle` prints the block after it
+ok 8 - example of `rectangle` prints the block after it
+  ---
+  duration_ms: 5.607454
+  type: 'test'
+  ...
+# Subtest: example of `circle` prints the block after it
+ok 9 - example of `circle` prints the block after it
+  ---
+  duration_ms: 6.566393
+  type: 'test'
+  ...
+# Subtest: example of `hollowCircle` prints the block after it
+ok 10 - example of `hollowCircle` prints the block after it
+  ---
+  duration_ms: 5.912431
+  type: 'test'
+  ...
+# Subtest: example of `hollowRectangle` prints the block after it
+ok 11 - example of `hollowRectangle` prints the block after it
+  ---
+  duration_ms: 4.884821
+  type: 'test'
+  ...
+# Subtest: example of `ellipse` prints the block after it
+ok 12 - example of `ellipse` prints the block after it
+  ---
+  duration_ms: 5.151687
+  type: 'test'
+  ...
+# Subtest: example of `hollowEllipse` prints the block after it
+ok 13 - example of `hollowEllipse` prints the block after it
+  ---
+  duration_ms: 3.228449
+  type: 'test'
+  ...
+# Subtest: example of `triangle` prints the block after it
+ok 14 - example of `triangle` prints the block after it
+  ---
+  duration_ms: 3.316922
+  type: 'test'
+  ...
+# Subtest: example of `trapezoid` prints the block after it
+ok 15 - example of `trapezoid` prints the block after it
+  ---
+  duration_ms: 3.052736
+  type: 'test'
+  ...
+# Subtest: example of `regularPolygon` prints the block after it
+ok 16 - example of `regularPolygon` prints the block after it
+  ---
+  duration_ms: 3.472445
+  type: 'test'
+  ...
+# Subtest: example of `circularSector` prints the block after it
+ok 17 - example of `circularSector` prints the block after it
+  ---
+  duration_ms: 3.942461
+  type: 'test'
+  ...
+# Subtest: example of `circularSegment` prints the block after it
+ok 18 - example of `circularSegment` prints the block after it
+  ---
+  duration_ms: 2.729077
+  type: 'test'
+  ...
+# Subtest: example of `semicircle` prints the block after it
+ok 19 - example of `semicircle` prints the block after it
+  ---
+  duration_ms: 6.58191
+  type: 'test'
+  ...
+# Subtest: example of `iShape` prints the block after it
+ok 20 - example of `iShape` prints the block after it
+  ---
+  duration_ms: 2.585701
+  type: 'test'
+  ...
+# Subtest: example of `iShapeSymmetric` prints the block after it
+ok 21 - example of `iShapeSymmetric` prints the block after it
+  ---
+  duration_ms: 6.143918
+  type: 'test'
+  ...
+# Subtest: example of `channel` prints the block after it
+ok 22 - example of `channel` prints the block after it
+  ---
+  duration_ms: 2.527039
+  type: 'test'
+  ...
+# Subtest: example of `tee` prints the block after it
+ok 23 - example of `tee` prints the block after it
+  ---
+  duration_ms: 2.778323
+  type: 'test'
+  ...
+# Subtest: example of `angle` prints the block after it
+ok 24 - example of `angle` prints the block after it
+  ---
+  duration_ms: 2.692815
+  type: 'test'
+  ...
+# Subtest: example of `angleEqual` prints the block after it
+ok 25 - example of `angleEqual` prints the block after it
+  ---
+  duration_ms: 2.303401
+  type: 'test'
+  ...
+# Subtest: example of `zShape` prints the block after it
+ok 26 - example of `zShape` prints the block after it
+  ---
+  duration_ms: 3.671032
+  type: 'test'
+  ...
+# Subtest: example of `polygon` prints the block after it
+ok 27 - example of `polygon` prints the block after it
+  ---
+  duration_ms: 4.430539
+  type: 'test'
+  ...
+# Subtest: example of Parts: `composite` prints the block after it
+ok 28 - example of Parts: `composite` prints the block after it
+  ---
+  duration_ms: 3.06065
+  type: 'test'
+  ...
+# Subtest: example of `torsionCircle` prints the block after it
+ok 29 - example of `torsionCircle` prints the block after it
+  ---
+  duration_ms: 20.557694
+  type: 'test'
+  ...
+# Subtest: example of `torsionHollowCircle` prints the block after it
+ok 30 - example of `torsionHollowCircle` prints the block after it
+  ---
+  duration_ms: 3.143979
+  type: 'test'
+  ...
+# Subtest: example of `torsionEllipse` prints the block after it
+ok 31 - example of `torsionEllipse` prints the block after it
+  ---
+  duration_ms: 3.097218
+  type: 'test'
+  ...
+# Subtest: example of `torsionEquilateralTriangle` prints the block after it
+ok 32 - example of `torsionEquilateralTriangle` prints the block after it
+  ---
+  duration_ms: 3.187568
+  type: 'test'
+  ...
+# Subtest: example of `torsionRectangle` prints the block after it
+ok 33 - example of `torsionRectangle` prints the block after it
+  ---
+  duration_ms: 3.053258
+  type: 'test'
+  ...
+# Subtest: example of `torsionThinWallClosed` prints the block after it
+ok 34 - example of `torsionThinWallClosed` prints the block after it
+  ---
+  duration_ms: 3.087699
+  type: 'test'
+  ...
+# Subtest: example of `torsionThinWallOpenApprox` prints the block after it
+ok 35 - example of `torsionThinWallOpenApprox` prints the block after it
+  ---
+  duration_ms: 3.130773
+  type: 'test'
+  ...
+# Subtest: example of `polygonPlastic` prints the block after it
+ok 36 - example of `polygonPlastic` prints the block after it
+  ---
+  duration_ms: 3.496058
+  type: 'test'
+  ...
+# Subtest: example of `femTorsionConstant` prints the block after it
+ok 37 - example of `femTorsionConstant` prints the block after it
+  ---
+  duration_ms: 5.320965
+  type: 'test'
+  ...
+# Subtest: example of `femWarpingConstant` prints the block after it
+ok 38 - example of `femWarpingConstant` prints the block after it
+  ---
+  duration_ms: 4.65286
+  type: 'test'
+  ...
+# Subtest: example of `femShearCentre` prints the block after it
+ok 39 - example of `femShearCentre` prints the block after it
+  ---
+  duration_ms: 7.506852
+  type: 'test'
+  ...
+# Subtest: example of `femShearAreasPilkey` prints the block after it
+ok 40 - example of `femShearAreasPilkey` prints the block after it
+  ---
+  duration_ms: 11.550252
+  type: 'test'
+  ...
+# Subtest: example of `femShearAreasCowper` prints the block after it
+ok 41 - example of `femShearAreasCowper` prints the block after it
+  ---
+  duration_ms: 3.086149
+  type: 'test'
+  ...
+# Subtest: example of `shift` prints the block after it
+ok 42 - example of `shift` prints the block after it
+  ---
+  duration_ms: 3.219491
+  type: 'test'
+  ...
+# Subtest: example of `rotate` prints the block after it
+ok 43 - example of `rotate` prints the block after it
+  ---
+  duration_ms: 2.953497
+  type: 'test'
+  ...
+# Subtest: example of `principal` prints the block after it
+ok 44 - example of `principal` prints the block after it
+  ---
+  duration_ms: 3.22835
+  type: 'test'
+  ...
+1..44
+# tests 44
+# suites 0
+# pass 44
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 481.429459
+
+== Go: build, vet, standard library only (go/)
+
+== Go: gofumpt -l and goimports -l print nothing
+
+== Go: staticcheck and golangci-lint
+0 issues.
+
+== Go: tests with the race detector, benchmarks once
+ok  	ricemath.com/sections	3.656s
+ok  	ricemath.com/sections/cgo	1.110s
+?   	ricemath.com/sections/internal/fixture	[no test files]
+PASS
+ok  	ricemath.com/sections	0.005s
+goos: linux
+goarch: amd64
+pkg: ricemath.com/sections/cgo
+cpu: Intel(R) Xeon(R) CPU E5-2699 v4 @ 2.20GHz
+BenchmarkIShapeGo-88      	       1	     60744 ns/op
+BenchmarkIShapeCgo-88     	       1	     40807 ns/op
+BenchmarkPolygonGo-88     	       1	      6388 ns/op
+BenchmarkPolygonCgo-88    	       1	     31548 ns/op
+PASS
+ok  	ricemath.com/sections/cgo	0.014s
+?   	ricemath.com/sections/internal/fixture	[no test files]
+
+== Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x
+
+== Go: the module alone (a copy of go/ outside the repository)
+ok  	ricemath.com/sections	0.442s
+?   	ricemath.com/sections/cgo	[no test files]
+?   	ricemath.com/sections/internal/fixture	[no test files]
+
+== Ada: build with warnings as errors (ada/)
+
+== Ada: gnatformat --check
+
+== Ada: gnatcheck
+SKIPPED: gnatcheck
+
+== Ada: gnatprove level 2 (silver) on the SPARK units
