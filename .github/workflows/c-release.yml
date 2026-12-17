@@ -103,7 +103,7 @@ jobs:
           $vcvars = Join-Path $vs 'VC\Auxiliary\Build\vcvars64.bat'
           Copy-Item "stage/$env:PACKAGE/lib/ricemath_sections_capi.dll" target/
           $command = "`"$vcvars`" && cl /nologo /W3 /I stage\$env:PACKAGE\include capi\tests\smoke.c stage\$env:PACKAGE\lib\ricemath_sections_capi.dll.lib /Fe:target\c-smoke.exe && target\c-smoke.exe"
-          & cmd /d /s /c "`"$command`""
+          & cmd /d /s /c $command
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Pack archives with fixed order, modes and timestamps
         run: |
