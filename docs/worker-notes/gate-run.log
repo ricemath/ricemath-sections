@@ -3696,3 +3696,35 @@ XLL replay: 152 f64 rows, 517 unregistered rows, 1338 total rows; differences=0
 XLL: 12 registrations, 12 exact results plus invalid input checks; failures=0
 
 == examples: each docs/examples run block prints its output block (standard-library check)
+Selftest.md:23: FAIL: rust run block has no text output block
+Selftest.md: Rust / Read an error has no run block with output: FAIL: format
+target/examples-check/tmpl7ochfma/Selftest.md:11 rust (Get a result): FAIL: line 1: expected 'two', got 'one'
+self test: a wrong output block fails and a missing output block fails: PASS
+docs/examples/Angle.md:14 rust (Get a result): PASS
+docs/examples/Angle.md:34 rust (Read an error): PASS
+docs/examples/Angle.md:53 rust (Use f32): PASS
+docs/examples/Angle.md:75 c (Get a result): PASS
+docs/examples/Angle.md:101 c (Read an error): PASS
+docs/examples/Angle.md:122 c (Use f32): PASS
+docs/examples/Angle.md:150 python (Get a result): PASS
+docs/examples/Angle.md:167 python (Read an error): PASS
+docs/examples/Angle.md:186 python (Use f32): PASS
+docs/examples/Angle.md:205 js (Get a result): PASS
+docs/examples/Angle.md:224 js (Read an error): PASS
+docs/examples/Angle.md:245 js (Use f32): PASS
+docs/examples/Angle.md:266 go (Get a result): PASS
+docs/examples/Angle.md:300 go (Read an error): PASS
+docs/examples/Angle.md:327 go (Use f32): PASS
+docs/examples/Angle.md:363 perl (Get a result): PASS
+docs/examples/Angle.md:382 perl (Read an error): PASS
+docs/examples/Angle.md:403 perl (Use f32): PASS
+docs/examples/Angle.md:424 matlab (Get a result): PASS
+docs/examples/Angle.md:439 matlab (Read an error): PASS
+docs/examples/Angle.md:452 matlab (Use f32): PASS
+docs/examples/Angle.md:469 excel (Get a result): PASS
+docs/examples/Angle.md:504 excel (Read an error): PASS
+docs/examples/Angle.md:518 xll (Get a result): PASS
+docs/examples/Angle.md:553 xll (Read an error): PASS
+check_examples: 0 failure(s)
+
+GATE GREEN
