@@ -51,3 +51,7 @@ All are generic over `T: Float`. `nodes: &[[T; 2]]`, `triangles: &[[usize; 3]]` 
 ## Go port
 
 Built in `go/fem.go`, tests `go/fem_test.go`: `TorsionConstantFem`, `WarpingConstantFem`, `ShearCentreTrefftz`, `ShearAreasPilkey`, `ShearAreasCowper`, `FemWorkLen`, `ShearWorkLen`, `ShearAreas`. Same algorithm as Rust, generic over float32 and float64; the tests use the closed forms of `tests/fem.rs` with the same tolerances.
+
+## MATLAB/Octave and Excel
+
+Built: the five functions (not the work sizes) in MATLAB/Octave (`matlab/src/+ricemath/+sections/fem_*.m`, test `matlab/tests/test_fem.m`), Office.js (`excel/src/functions.ts`, `FEM_*`) and the XLL (`excel-xll/src/udf_list.h`, checked in `excel-xll/tests/harness.c`). Triangle node numbers count from 1.

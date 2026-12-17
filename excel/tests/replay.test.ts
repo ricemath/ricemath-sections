@@ -30,11 +30,6 @@ const later = [
   "angleEqual",
   "zShape",
   "composite",
-  "femTorsionConstant",
-  "femWarpingConstant",
-  "femShearCentre",
-  "femShearAreasPilkey",
-  "femShearAreasCowper",
 ];
 const snake = (member: string): string =>
   member.replace(/[A-Z]/g, (c: string): string => `_${c.toLowerCase()}`);

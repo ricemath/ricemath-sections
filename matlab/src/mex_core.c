@@ -261,6 +261,114 @@ static void rm_call(const rm_entry *e, int single, const mxArray *const *args, m
     }
 }
 
+/* Finite-element functions: nodes is N by 2, triangles M by 3 (node numbers from 1). */
+static const char *const rm_fem_names[] = {"fem_torsion_constant", "fem_warping_constant",
+    "fem_shear_centre", "fem_shear_areas_pilkey", "fem_shear_areas_cowper"};
+
+/* One body for the double and the _f32 exports; res holds 4 values of type T. */
+#define RM_FEM_RUN(run, T, areas_type, sfx)                                                     \
+    static int32_t run(int which, const void *xy, size_t n, const size_t *tri, size_t m,        \
+                       double ratio, void *res, rm_sections_error_detail *detail)               \
+    {                                                                                           \
+        areas_type areas = {0};                                                                 \
+        int32_t status;                                                                         \
+        switch (which) {                                                                        \
+        case 0: return rm_sections_fem_torsion_constant##sfx(xy, n, tri, m, res, detail);       \
+        case 1: return rm_sections_fem_warping_constant##sfx(xy, n, tri, m, res, detail);       \
+        case 2: return rm_sections_fem_shear_centre##sfx(xy, n, tri, m, res, detail);           \
+        case 3:                                                                                 \
+            status = rm_sections_fem_shear_areas_pilkey##sfx(xy, n, tri, m, (T)ratio, &areas,   \
+                                                             detail);                           \
+            break;                                                                              \
+        default:                                                                                \
+            status = rm_sections_fem_shear_areas_cowper##sfx(xy, n, tri, m, (T)ratio, &areas,   \
+                                                             detail);                           \
+            break;                                                                              \
+        }                                                                                       \
+        (void)memcpy(res, &areas, sizeof areas);                                                \
+        return status;                                                                          \
+    }
+RM_FEM_RUN(rm_fem_f64, double, rm_sections_shear_areas, )
+RM_FEM_RUN(rm_fem_f32, float, rm_sections_shear_areas_f32, _f32)
+
+static void rm_fem_check(const mxArray *a, size_t columns, int single, const char *name)
+{
+    if (!mxIsNumeric(a) || mxIsComplex(a) || mxIsSparse(a) ||
+        mxGetClassID(a) != (single != 0 ? mxSINGLE_CLASS : mxDOUBLE_CLASS) ||
+        mxGetNumberOfDimensions(a) != 2 || (mxGetNumberOfElements(a) != 0 && mxGetN(a) != columns)) {
+        mexErrMsgIdAndTxt(RM_ID_INVALID, "%s: nodes N by 2, triangles M by 3, ratio scalar", name);
+    }
+}
+
+static void rm_fem_triangles(const mxArray *a, size_t m, size_t *tri, const char *name)
+{
+    for (size_t k = 0; k < 3 * m; k++) {
+        const double v = mxGetClassID(a) == mxSINGLE_CLASS ?
+            (double)((const float *)mxGetData(a))[k] : ((const double *)mxGetData(a))[k];
+        if (!(v >= 1.0 && v <= 4294967295.0 && v == (double)(uint32_t)v)) {
+            mexErrMsgIdAndTxt(RM_ID_INVALID, "%s: triangles must hold node numbers from 1", name);
+            return;
+        }
+        tri[3 * (k % m) + k / m] = (size_t)v - 1;
+    }
+}
+
+static mxArray *rm_fem_array(int single, mwSize columns, const char *res)
+{
+    mxArray *value = mxCreateNumericMatrix(1, columns, single != 0 ? mxSINGLE_CLASS : mxDOUBLE_CLASS,
+                                           mxREAL);
+    (void)memcpy(mxGetData(value), res, (size_t)columns * mxGetElementSize(value));
+    return value;
+}
+
+static void rm_fem(int which, int single, int nargs, const mxArray *const *args, mxArray **plhs)
+{
+    const char *name = rm_fem_names[which];
+    if (nargs != (which >= 3 ? 3 : 2)) {
+        mexErrMsgIdAndTxt(RM_ID_INVALID, "%s: wrong number of arguments", name);
+        return;
+    }
+    rm_fem_check(args[0], 2, single, name);
+    rm_fem_check(args[1], 3, single, name);
+    double ratio = 0.0;
+    if (which >= 3) {
+        rm_fem_check(args[2], 1, single, name);
+        ratio = mxGetNumberOfElements(args[2]) == 1 ? mxGetScalar(args[2]) : -2.0; /* invalid */
+    }
+    const size_t n = mxGetNumberOfElements(args[0]) / 2;
+    const size_t m = mxGetNumberOfElements(args[1]) / 3;
+    const size_t size = mxGetElementSize(args[0]);
+    const char *source = mxGetData(args[0]);
+    char *nodes = mxCalloc(2 * n + 1, size);
+    size_t *tri = mxCalloc(3 * m + 1, sizeof *tri);
+    for (size_t k = 0; k < 2 * n; k++) { /* column-major to x, y pairs */
+        (void)memcpy(nodes + (2 * (k % n) + k / n) * size, source + k * size, size);
+    }
+    rm_fem_triangles(args[1], m, tri, name);
+    double buffer[4] = {0.0};
+    char *res = (char *)buffer;
+    rm_sections_error_detail detail;
+    (void)memset(&detail, 0, sizeof detail);
+    const int32_t status = (single != 0 ? rm_fem_f32 : rm_fem_f64)(which, nodes, n, tri, m, ratio,
+                                                                  res, &detail);
+    mxFree(nodes);
+    mxFree(tri);
+    plhs[1] = mxCreateDoubleMatrix(0, 0, mxREAL);
+    if (status != 0) {
+        plhs[0] = mxCreateDoubleMatrix(0, 0, mxREAL);
+        plhs[1] = rm_error(status, &detail);
+    } else if (which < 3) {
+        plhs[0] = rm_fem_array(single, which == 2 ? 2 : 1, res);
+    } else {
+        const char *fields[] = {"asy", "asz", "ky", "kz"};
+        plhs[0] = mxCreateStructMatrix(1, 1, 4, fields);
+        for (int k = 0; k < 4; k++) {
+            const size_t at = (size_t)k * (single != 0 ? sizeof(float) : sizeof(double));
+            mxSetFieldByNumber(plhs[0], 0, k, rm_fem_array(single, 1, res + at));
+        }
+    }
+}
+
 static void rm_list(mxArray **plhs)
 {
     plhs[0] = mxCreateCellMatrix((mwSize)RM_TABLE_SIZE, 1);
@@ -294,6 +402,12 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
         plhs[1] = mxCreateDoubleMatrix(0, 0, mxREAL);
         rm_list(plhs);
         return;
+    }
+    for (int fem = 0; fem < 5; fem++) {
+        if (strcmp(rm_fem_names[fem], name) == 0) {
+            rm_fem(fem, mxGetScalar(prhs[1]) != 0.0 ? 1 : 0, nrhs - 2, &prhs[2], plhs);
+            return;
+        }
     }
     entry = rm_find(name);
     if (entry == NULL) {

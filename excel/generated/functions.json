@@ -251,6 +251,133 @@
         "type": "any",
         "dimensionality": "matrix"
       }
+    },
+    {
+      "id": "FEM_TORSION_CONSTANT",
+      "name": "FEM_TORSION_CONSTANT",
+      "description": "Finite-element torsion constant of a triangle mesh.",
+      "parameters": [
+        {
+          "name": "nodes",
+          "description": "Rows of x, y in length units, one row for each mesh node.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "triangles",
+          "description": "Rows of three node row numbers, counted from 1.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "FEM_WARPING_CONSTANT",
+      "name": "FEM_WARPING_CONSTANT",
+      "description": "Finite-element warping constant of a triangle mesh.",
+      "parameters": [
+        {
+          "name": "nodes",
+          "description": "Rows of x, y in length units, one row for each mesh node.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "triangles",
+          "description": "Rows of three node row numbers, counted from 1.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "FEM_SHEAR_CENTRE",
+      "name": "FEM_SHEAR_CENTRE",
+      "description": "Finite-element shear centre (Trefftz) of a triangle mesh.",
+      "parameters": [
+        {
+          "name": "nodes",
+          "description": "Rows of x, y in length units, one row for each mesh node.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "triangles",
+          "description": "Rows of three node row numbers, counted from 1.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "FEM_SHEAR_AREAS_PILKEY",
+      "name": "FEM_SHEAR_AREAS_PILKEY",
+      "description": "Finite-element shear areas by the energy method (Pilkey).",
+      "parameters": [
+        {
+          "name": "nodes",
+          "description": "Rows of x, y in length units, one row for each mesh node.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "triangles",
+          "description": "Rows of three node row numbers, counted from 1.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "poisson_ratio",
+          "description": "Poisson's ratio, greater than -1 and at most 0.5.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "FEM_SHEAR_AREAS_COWPER",
+      "name": "FEM_SHEAR_AREAS_COWPER",
+      "description": "Finite-element shear areas by the method of Cowper (1966).",
+      "parameters": [
+        {
+          "name": "nodes",
+          "description": "Rows of x, y in length units, one row for each mesh node.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "triangles",
+          "description": "Rows of three node row numbers, counted from 1.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "poisson_ratio",
+          "description": "Poisson's ratio, greater than -1 and at most 0.5.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
     }
   ]
 }
