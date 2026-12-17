@@ -61,7 +61,7 @@ def make(suffix: str) -> dict[str, Callable[..., object]]:
         ) -> float:
             output = (scalar * 1)()
             run(name, nodes, triangles, output)
-            return float(output[0])
+            return output[0]
 
         return evaluate
 

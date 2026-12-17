@@ -51,7 +51,9 @@ circular_segment:ddS semicircle:dS i_shape:ddddddS i_shape_symmetric:ddddS chann
 tee:ddddS angle:dddS angle_equal:ddS z_shape:ddddS polygon:DnS polygon_plastic:DnP
 composite:AnS torsion_circle:dD torsion_hollow_circle:ddD torsion_ellipse:ddD
 torsion_equilateral_triangle:dD torsion_rectangle:ddD torsion_thin_wall_closed:dDnD
-torsion_thin_wall_open_approx:DnD shift:ddddddM rotate:ddddM principal:dddR""".strip().split()
+torsion_thin_wall_open_approx:DnD shift:ddddddM rotate:ddddM principal:dddR fem_torsion_constant:DnInD
+fem_warping_constant:DnInD fem_shear_centre:DnInD fem_shear_areas_pilkey:DnIndH
+fem_shear_areas_cowper:DnIndH""".strip().split()
 
 
 class LibraryNotFoundError(OSError):
@@ -87,6 +89,8 @@ def load() -> ct.CDLL:
         names = ("section", "plastic", "part", "moments", "principal")
         types = {"d": scalar, "u": ct.c_uint32, "n": ct.c_size_t}
         types["D"] = ct.POINTER(scalar)
+        types["I"] = ct.POINTER(ct.c_size_t)
+        types["H"] = ct.POINTER(STRUCTS["shear_areas" + suffix])
         types |= {
             code: ct.POINTER(STRUCTS[name + suffix])
             for code, name in zip("SPAMR", names, strict=True)
@@ -95,19 +99,6 @@ def load() -> ct.CDLL:
             name, params = row.split(":")
             function = getattr(library, "rm_sections_" + name + suffix)
             function.argtypes = [types[token] for token in params] + [ct.POINTER(ERROR_DETAIL)]
-            function.restype = ct.c_int32
-        # FEM functions: nodes, node count, triangle indices, triangle count, [nu], result.
-        pointers = (ct.POINTER(scalar), ct.c_size_t, ct.POINTER(ct.c_size_t), ct.c_size_t)
-        shear = ct.POINTER(STRUCTS["shear_areas" + suffix])
-        for name, result, extra in (
-            ("torsion_constant", ct.POINTER(scalar), ()),
-            ("warping_constant", ct.POINTER(scalar), ()),
-            ("shear_centre", ct.POINTER(scalar), ()),
-            ("shear_areas_pilkey", shear, (scalar,)),
-            ("shear_areas_cowper", shear, (scalar,)),
-        ):
-            function = getattr(library, "rm_sections_fem_" + name + suffix)
-            function.argtypes = [*pointers, *extra, result, ct.POINTER(ERROR_DETAIL)]
             function.restype = ct.c_int32
     for name, params, result in (
         ("error_kind", [ct.c_int32], ct.c_int32),
