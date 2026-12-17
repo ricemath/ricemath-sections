@@ -56,6 +56,31 @@ static XLOPER12 *vector(int32_t status, const double *values, size_t count)
     result.xltype = xltypeMulti; result.val.array.lparray = cells;
     result.val.array.rows = 1; result.val.array.columns = (int32_t)count; return &result;
 }
+/* A mesh: rows of x, y and rows of three node row numbers counted from 1. */
+typedef struct { double *nodes; size_t *triangles; size_t node_count, triangle_count; } Mesh;
+static void mesh_free(Mesh *mesh)
+{
+    free(mesh->nodes);
+    free(mesh->triangles);
+}
+static int32_t mesh_read(XLOPER12 *nodes, XLOPER12 *triangles, Mesh *mesh)
+{
+    size_t length = 0;
+    if (array_values(nodes, &mesh->nodes, 2, &length) == 0) { return RM_SECTIONS_UNKNOWN_ERROR; }
+    mesh->node_count = length / 2;
+    double *corners = NULL;
+    if (array_values(triangles, &corners, 3, &length) == 0) { return RM_SECTIONS_UNKNOWN_ERROR; }
+    mesh->triangle_count = length / 3;
+    mesh->triangles = malloc((length == 0 ? 1 : length) * sizeof *mesh->triangles);
+    int32_t status = mesh->triangles == NULL ? RM_SECTIONS_UNKNOWN_ERROR : 0;
+    for (size_t i = 0; status == 0 && i < length; ++i) {
+        const double v = corners[i];
+        if (v >= 1.0 && v <= 4294967295.0 && v == (double)(uint32_t)v) { mesh->triangles[i] = (size_t)v - 1; }
+        else { status = RM_SECTIONS_INVALID_INPUT; }
+    }
+    free(corners);
+    return status;
+}
 /* Each shape supplies its checked C call and Excel signature. */
 #define PARAM_CIRCLE double diameter
 #define PARAM_HOLLOW_CIRCLE double diameter, double thickness
@@ -68,6 +93,18 @@ static XLOPER12 *vector(int32_t status, const double *values, size_t count)
 #define PARAM_PRINCIPAL XLOPER12 *input
 #define PARAM_PLASTIC XLOPER12 *input
 #define PARAM_POLYGON XLOPER12 *input
+#define PARAM_FEM_J XLOPER12 *nodes, XLOPER12 *triangles
+#define PARAM_FEM_CW PARAM_FEM_J
+#define PARAM_FEM_CENTRE PARAM_FEM_J
+#define PARAM_FEM_SHEAR XLOPER12 *nodes, XLOPER12 *triangles, double poisson_ratio
+#define TYPE_FEM_J "QQQ$"
+#define TYPE_FEM_CW "QQQ$"
+#define TYPE_FEM_CENTRE "QQQ$"
+#define TYPE_FEM_SHEAR "QQQB$"
+#define ARG_FEM_J "nodes,triangles"
+#define ARG_FEM_CW "nodes,triangles"
+#define ARG_FEM_CENTRE "nodes,triangles"
+#define ARG_FEM_SHEAR "nodes,triangles,poisson_ratio"
 #define TYPE_CIRCLE "QB$"
 #define TYPE_HOLLOW_CIRCLE "QBB$"
 #define TYPE_ELLIPSE "QBB$"
@@ -103,6 +140,12 @@ static XLOPER12 *vector(int32_t status, const double *values, size_t count)
 #define CALL_PRINCIPAL(fn) MOMENTS_INPUT struct rm_sections_principal out = {0}; int32_t status = fn(values[0], values[1], values[2], &out, NULL); double data[3]; memcpy(data, &out, sizeof data); free(values); return vector(status, data, 3)
 #define CALL_PLASTIC(fn) INPUT(2) rm_sections_plastic out = {0}; int32_t status = fn(values, count / 2, &out, NULL); double data[4]; memcpy(data, &out, sizeof data); free(values); return vector(status, data, 4)
 #define CALL_POLYGON(fn) INPUT(2) rm_sections_section out = {0}; int32_t status = fn(values, count / 2, &out, NULL); double data[24]; memcpy(data, &out, sizeof data); free(values); return vector(status, data, 24)
+#define MESH_INPUT Mesh mesh = {0}; int32_t status = mesh_read(nodes, triangles, &mesh);
+#define MESH_ARGS mesh.nodes, mesh.node_count, mesh.triangles, mesh.triangle_count
+#define CALL_FEM_J(fn) MESH_INPUT double out = 0; if (status == 0) { status = fn(MESH_ARGS, &out, NULL); } mesh_free(&mesh); return scalar(status, out)
+#define CALL_FEM_CW(fn) CALL_FEM_J(fn)
+#define CALL_FEM_CENTRE(fn) MESH_INPUT double data[2] = {0}; if (status == 0) { status = fn(MESH_ARGS, data, NULL); } mesh_free(&mesh); return vector(status, data, 2)
+#define CALL_FEM_SHEAR(fn) MESH_INPUT rm_sections_shear_areas out = {0}; if (status == 0) { status = fn(MESH_ARGS, poisson_ratio, &out, NULL); } double data[4]; memcpy(data, &out, sizeof data); mesh_free(&mesh); return vector(status, data, 4)
 #define UDF(name, id, shape, help) \
     __declspec(dllexport) XLOPER12 *WINAPI xll_##name(PARAM_##shape); \
     __declspec(dllexport) XLOPER12 *WINAPI xll_##name(PARAM_##shape) { CALL_##shape(rm_sections_##name); }

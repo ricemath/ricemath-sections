@@ -15,14 +15,14 @@
 #include "xll_abi.h"
 #include "ricemath_sections.h"
 
-static unsigned seen[12];
+static unsigned seen[17];
 static unsigned failures;
 static unsigned frees;
 static int fail_registration;
 static int fail_name;
-static const char *const names[] = {"TORSION_CIRCLE", "TORSION_HOLLOW_CIRCLE", "TORSION_ELLIPSE", "TORSION_EQUILATERAL_TRIANGLE", "TORSION_RECTANGLE", "TORSION_THIN_WALL_CLOSED", "TORSION_THIN_WALL_OPEN_APPROX", "SHIFT", "ROTATE", "PRINCIPAL", "POLYGON_PLASTIC", "POLYGON"};
+static const char *const names[] = {"TORSION_CIRCLE", "TORSION_HOLLOW_CIRCLE", "TORSION_ELLIPSE", "TORSION_EQUILATERAL_TRIANGLE", "TORSION_RECTANGLE", "TORSION_THIN_WALL_CLOSED", "TORSION_THIN_WALL_OPEN_APPROX", "SHIFT", "ROTATE", "PRINCIPAL", "POLYGON_PLASTIC", "POLYGON", "FEM_TORSION_CONSTANT", "FEM_WARPING_CONSTANT", "FEM_SHEAR_CENTRE", "FEM_SHEAR_AREAS_PILKEY", "FEM_SHEAR_AREAS_COWPER"};
 static const char *const types[] = {"QB$", "QBB$", "QBB$", "QB$", "QBB$", "QBQ$", "QQ$", "QQBBB$", "QQB$", "QQ$", "QQ$", "QQ$"};
-static const char *const symbols[] = {"xll_torsion_circle", "xll_torsion_hollow_circle", "xll_torsion_ellipse", "xll_torsion_equilateral_triangle", "xll_torsion_rectangle", "xll_torsion_thin_wall_closed", "xll_torsion_thin_wall_open_approx", "xll_shift", "xll_rotate", "xll_principal", "xll_polygon_plastic", "xll_polygon"};
+static const char *const symbols[] = {"xll_torsion_circle", "xll_torsion_hollow_circle", "xll_torsion_ellipse", "xll_torsion_equilateral_triangle", "xll_torsion_rectangle", "xll_torsion_thin_wall_closed", "xll_torsion_thin_wall_open_approx", "xll_shift", "xll_rotate", "xll_principal", "xll_polygon_plastic", "xll_polygon", "xll_fem_torsion_constant", "xll_fem_warping_constant", "xll_fem_shear_centre", "xll_fem_shear_areas_pilkey", "xll_fem_shear_areas_cowper"};
 static void check(int ok)
 {
     if (ok == 0) { ++failures; }
@@ -162,6 +162,49 @@ static void check_large_slice(HMODULE module)
     check(rm_sections_torsion_thin_wall_open_approx(pairs, 300, &expected, NULL) == 0);
     check(matches(((Slice)(void (*)(void))proc)(&range), 0, &expected, 1));
 }
+typedef XLOPER12 *(WINAPI *MeshUdf)(XLOPER12 *, XLOPER12 *);
+typedef XLOPER12 *(WINAPI *ShearUdf)(XLOPER12 *, XLOPER12 *, double);
+static XLOPER12 numbers(XLOPER12 *cells, const double *values, int32_t rows, int32_t columns)
+{
+    for (int32_t i = 0; i < rows * columns; ++i) { cells[i].xltype = xltypeNum; cells[i].val.num = values[i]; }
+    XLOPER12 range = {.xltype = xltypeMulti};
+    range.val.array.lparray = cells; range.val.array.rows = rows; range.val.array.columns = columns;
+    return range;
+}
+/* One square of two triangles: the UDFs against the C functions. */
+static void check_fem(HMODULE module)
+{
+    const double nodes[] = {0, 0, 1, 0, 1, 1, 0, 1};
+    const double rows[] = {1, 2, 3, 1, 3, 4};
+    const size_t triangles[] = {0, 1, 2, 0, 2, 3};
+    XLOPER12 node_cells[8] = {0};
+    XLOPER12 row_cells[6] = {0};
+    XLOPER12 node_range = numbers(node_cells, nodes, 4, 2);
+    XLOPER12 row_range = numbers(row_cells, rows, 2, 3);
+    double expected[4] = {0};
+    rm_sections_shear_areas areas = {0};
+    for (size_t i = 12; i < 17; ++i) {
+        FARPROC proc = GetProcAddress(module, symbols[i]);
+        if (proc == NULL) { check(0); return; }
+        size_t count = 1;
+        int32_t status = 0;
+        if (i == 12) { status = rm_sections_fem_torsion_constant(nodes, 4, triangles, 2, expected, NULL); }
+        if (i == 13) { status = rm_sections_fem_warping_constant(nodes, 4, triangles, 2, expected, NULL); }
+        if (i == 14) { status = rm_sections_fem_shear_centre(nodes, 4, triangles, 2, expected, NULL); count = 2; }
+        if (i == 15) { status = rm_sections_fem_shear_areas_pilkey(nodes, 4, triangles, 2, 0.3, &areas, NULL); }
+        if (i == 16) { status = rm_sections_fem_shear_areas_cowper(nodes, 4, triangles, 2, 0.3, &areas, NULL); }
+        if (i >= 15) { (void)memcpy(expected, &areas, sizeof areas); count = 4; }
+        check(status == 0);
+        const XLOPER12 *value = i >= 15 ? ((ShearUdf)(void (*)(void))proc)(&node_range, &row_range, 0.3)
+                                        : ((MeshUdf)(void (*)(void))proc)(&node_range, &row_range);
+        check(matches(value, 0, expected, count));
+        row_cells[0].val.num = 0.0;
+        value = i >= 15 ? ((ShearUdf)(void (*)(void))proc)(&node_range, &row_range, 0.3)
+                        : ((MeshUdf)(void (*)(void))proc)(&node_range, &row_range);
+        check(value != NULL && value->xltype == xltypeErr && value->val.err == xlerrNum);
+        row_cells[0].val.num = 1.0;
+    }
+}
 int main(int argc, char **argv)
 {
     if (argc < 3) { return 1; }
@@ -184,6 +227,7 @@ int main(int argc, char **argv)
     }
     check_added(module);
     check_large_slice(module);
+    check_fem(module);
     failures += check_docs(module);
     failures += replay(module, argv[2]);
     XLOPER12 action = {.val.num = 1.0, .xltype = xltypeNum};
@@ -191,6 +235,6 @@ int main(int argc, char **argv)
     action.val.num = 2.0; check(info(&action)->val.err == xlerrValue);
     check(info(NULL)->val.err == xlerrValue); check(close_xll() == 1);
     check(FreeLibrary(module) != 0);
-    (void)printf("XLL: 12 registrations, 12 exact results plus invalid input checks; failures=%u\n", failures);
+    (void)printf("XLL: 17 registrations, 17 exact results plus invalid input checks; failures=%u\n", failures);
     return failures != 0 ? 1 : 0;
 }

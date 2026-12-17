@@ -11,3 +11,8 @@ UDF(rotate, ROTATE, ROTATE, "Rotate axes. Moments in length^4, angle in radians;
 UDF(principal, PRINCIPAL, PRINCIPAL, "Principal moments. Moments and results in length^4; result angle in radians.")
 UDF(polygon_plastic, POLYGON_PLASTIC, PLASTIC, "Polygon plastic properties. Vertices in length; moduli in length^3 and neutral axes in length.")
 UDF(polygon, POLYGON, POLYGON, "Polygon section. Vertices in length; area in length^2, moments in length^4, moduli in length^3, angles in radians.")
+UDF(fem_torsion_constant, FEM_TORSION_CONSTANT, FEM_J, "Mesh torsion constant. Nodes in length, triangle node rows from 1; result in length^4.")
+UDF(fem_warping_constant, FEM_WARPING_CONSTANT, FEM_CW, "Mesh warping constant. Nodes in length, triangle node rows from 1; result in length^6.")
+UDF(fem_shear_centre, FEM_SHEAR_CENTRE, FEM_CENTRE, "Mesh shear centre. Nodes in length, triangle node rows from 1; result x, y in length.")
+UDF(fem_shear_areas_pilkey, FEM_SHEAR_AREAS_PILKEY, FEM_SHEAR, "Mesh shear areas, energy method. Result asy, asz in length^2, ky, kz.")
+UDF(fem_shear_areas_cowper, FEM_SHEAR_AREAS_COWPER, FEM_SHEAR, "Mesh shear areas, Cowper. Result asy, asz in length^2, ky, kz.")
