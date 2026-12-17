@@ -104,7 +104,13 @@ Python manages these for each call. See [the C API](c-api.md) for argument order
 | `torsion_rectangle` | `torsion_rectangle_f32` | `rm_sections_torsion_rectangle` / `rm_sections_torsion_rectangle_f32` | `float` |
 | `torsion_thin_wall_closed` | `torsion_thin_wall_closed_f32` | `rm_sections_torsion_thin_wall_closed` / `rm_sections_torsion_thin_wall_closed_f32` | `float` |
 | `torsion_thin_wall_open_approx` | `torsion_thin_wall_open_approx_f32` | `rm_sections_torsion_thin_wall_open_approx` / `rm_sections_torsion_thin_wall_open_approx_f32` | `float` |
-| `shift` | `shift_f32` | `rm_sections_shift` / `rm_sections_shift_f32` | `Moments` |
+| `torsion_constant_fem` | `torsion_constant_fem_f32` | `rm_sections_fem_torsion_constant` / `rm_sections_fem_torsion_constant_f32` | `float` |
+| `warping_constant_fem` | `warping_constant_fem_f32` | `rm_sections_fem_warping_constant` / `rm_sections_fem_warping_constant_f32` | `float` |
+| `shear_centre_trefftz` | `shear_centre_trefftz_f32` | `rm_sections_fem_shear_centre` / `rm_sections_fem_shear_centre_f32` | `tuple[float, float]` |
+| `shear_areas_pilkey` | `shear_areas_pilkey_f32` | `rm_sections_fem_shear_areas_pilkey` / `rm_sections_fem_shear_areas_pilkey_f32` | `ShearAreas` |
+| `shear_areas_cowper` | `shear_areas_cowper_f32` | `rm_sections_fem_shear_areas_cowper` / `rm_sections_fem_shear_areas_cowper_f32` | `ShearAreas` |
+| `shift` | `shift_f32` | `rm_sections_shift` / `rm_sections_shift_f32` | `ShearAreas` | Immutable `asy`, `asz`, `ky`, `kz`. |
+| `Moments` |
 | `rotate` | `rotate_f32` | `rm_sections_rotate` / `rm_sections_rotate_f32` | `Moments` |
 | `principal` | `principal_f32` | `rm_sections_principal` / `rm_sections_principal_f32` | `Principal` |
 

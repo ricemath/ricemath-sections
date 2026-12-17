@@ -75,6 +75,7 @@ An `int` is a whole number. `None` means that a value is not available.
 - Beam shapes: [i_shape](#i_shape), [i_shape_symmetric](#i_shape_symmetric), [channel](#channel), [tee](#tee), [z_shape](#z_shape), [angle](#angle), [angle_equal](#angle_equal).
 - Polygons and composites: [polygon](#polygon), [polygon_plastic](#polygon_plastic), [composite](#composite).
 - Torsion constants: [torsion_circle](#torsion_circle), [torsion_hollow_circle](#torsion_hollow_circle), [torsion_ellipse](#torsion_ellipse), [torsion_equilateral_triangle](#torsion_equilateral_triangle), [torsion_rectangle](#torsion_rectangle), [torsion_thin_wall_closed](#torsion_thin_wall_closed), [torsion_thin_wall_open_approx](#torsion_thin_wall_open_approx).
+- Finite elements: [torsion_constant_fem](#torsion_constant_fem), [warping_constant_fem](#warping_constant_fem), [shear_centre_trefftz](#shear_centre_trefftz), [shear_areas_pilkey](#shear_areas_pilkey), [shear_areas_cowper](#shear_areas_cowper).
 - Axis transforms: [shift](#shift), [rotate](#rotate), [principal](#principal).
 
 All lengths use the same unit, called L below. L² is area; L³ is a section modulus.
@@ -1358,6 +1359,211 @@ torsion: 426.667
 ```
 
 **Method:** It sums length times thickness cubed over all strips, then divides by 3.
+
+### `torsion_constant_fem`
+
+**In plain words:** Gives the torsion constant of a section of any shape, from a triangle mesh. Use it when no closed form exists.
+
+**Call:**
+
+```text
+torsion_constant_fem(nodes: Sequence[tuple[float, float]], triangles: Sequence[tuple[int, int, int]]) -> float
+torsion_constant_fem_f32(nodes: Sequence[tuple[float, float]], triangles: Sequence[tuple[int, int, int]]) -> float
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `nodes` | `Sequence[tuple[float, float]]` | L | the `(x, y)` points of the mesh, in your length unit. | At least 3 points; each number finite. |
+| `triangles` | `Sequence[tuple[int, int, int]]` | none | three point numbers for each triangle, counted from 0. Either turning direction is allowed. | At least 1 triangle; each number below the point count; no zero-area triangle. |
+
+**Result:** A `float`: the torsion constant, in L⁴.
+
+**Errors:** `InvalidInputError` (`ValueError`): an input breaks a limit above. Correct that input.
+`OutOfRangeError` (`ArithmeticError`): the solver or the result is outside the number range; rescale lengths or use the form without `_f32`.
+Wrong Python argument types can raise `TypeError`; use the types in the call.
+
+**Example:**
+
+```python
+import pyrmathsections as sections
+
+nodes = [(0.0, 0.0), (1.0, 0.0), (2.0, 0.0), (0.0, 1.0), (1.0, 1.0), (2.0, 1.0)]
+triangles = [(0, 1, 4), (0, 4, 3), (1, 2, 5), (1, 5, 4)]
+print(f"torsion: {sections.torsion_constant_fem(nodes, triangles):.4f}")
+```
+
+```text
+torsion: 0.6667
+```
+
+**Method:** It solves the Saint-Venant warping problem on linear triangles and takes twice the energy of the stress function. A finer mesh gives a closer value.
+
+### `warping_constant_fem`
+
+**In plain words:** Gives the warping constant of a section of any shape, from a triangle mesh.
+
+**Call:**
+
+```text
+warping_constant_fem(nodes: Sequence[tuple[float, float]], triangles: Sequence[tuple[int, int, int]]) -> float
+warping_constant_fem_f32(nodes: Sequence[tuple[float, float]], triangles: Sequence[tuple[int, int, int]]) -> float
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `nodes` | `Sequence[tuple[float, float]]` | L | the `(x, y)` points of the mesh, in your length unit. | At least 3 points; each number finite. |
+| `triangles` | `Sequence[tuple[int, int, int]]` | none | three point numbers for each triangle, counted from 0. Either turning direction is allowed. | At least 1 triangle; each number below the point count; no zero-area triangle. |
+
+**Result:** A `float`: the warping constant, in L⁶.
+
+**Errors:** `InvalidInputError` (`ValueError`): an input breaks a limit above. Correct that input.
+`OutOfRangeError` (`ArithmeticError`): the solver or the result is outside the number range; rescale lengths or use the form without `_f32`.
+Wrong Python argument types can raise `TypeError`; use the types in the call.
+
+**Example:**
+
+```python
+import pyrmathsections as sections
+
+nodes = [(0.0, 0.0), (1.0, 0.0), (2.0, 0.0), (0.0, 1.0), (1.0, 1.0), (2.0, 1.0)]
+triangles = [(0, 1, 4), (0, 4, 3), (1, 2, 5), (1, 5, 4)]
+print(f"warping: {sections.warping_constant_fem(nodes, triangles):.4f}")
+```
+
+```text
+warping: 0.0077
+```
+
+**Method:** It solves the warping problem about the shear centre and integrates the square of the warping function over the mesh.
+
+### `shear_centre_trefftz`
+
+**In plain words:** Gives the shear centre of a section of any shape, from a triangle mesh.
+
+**Call:**
+
+```text
+shear_centre_trefftz(nodes: Sequence[tuple[float, float]], triangles: Sequence[tuple[int, int, int]]) -> tuple[float, float]
+shear_centre_trefftz_f32(nodes: Sequence[tuple[float, float]], triangles: Sequence[tuple[int, int, int]]) -> tuple[float, float]
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `nodes` | `Sequence[tuple[float, float]]` | L | the `(x, y)` points of the mesh, in your length unit. | At least 3 points; each number finite. |
+| `triangles` | `Sequence[tuple[int, int, int]]` | none | three point numbers for each triangle, counted from 0. Either turning direction is allowed. | At least 1 triangle; each number below the point count; no zero-area triangle. |
+
+**Result:** A `tuple` of two `float` values: the `x` and `y` of the shear centre, in your length unit.
+
+**Errors:** `InvalidInputError` (`ValueError`): an input breaks a limit above. Correct that input.
+`OutOfRangeError` (`ArithmeticError`): the solver or the result is outside the number range; rescale lengths or use the form without `_f32`.
+Wrong Python argument types can raise `TypeError`; use the types in the call.
+
+**Example:**
+
+```python
+import pyrmathsections as sections
+
+nodes = [(0.0, 0.0), (1.0, 0.0), (2.0, 0.0), (0.0, 1.0), (1.0, 1.0), (2.0, 1.0)]
+triangles = [(0, 1, 4), (0, 4, 3), (1, 2, 5), (1, 5, 4)]
+x, y = sections.shear_centre_trefftz(nodes, triangles)
+print(f"centre: {x:.4f} {y:.4f}")
+```
+
+```text
+centre: 1.0000 0.5000
+```
+
+**Method:** It uses Trefftz's definition: the point about which a shear force causes no twist.
+
+### `shear_areas_pilkey`
+
+**In plain words:** Gives the shear area for a force along each axis of a section of any shape, from a triangle mesh. It uses the energy method.
+
+**Call:**
+
+```text
+shear_areas_pilkey(nodes: Sequence[tuple[float, float]], triangles: Sequence[tuple[int, int, int]], poisson_ratio: float) -> ShearAreas
+shear_areas_pilkey_f32(nodes: Sequence[tuple[float, float]], triangles: Sequence[tuple[int, int, int]], poisson_ratio: float) -> ShearAreas
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `nodes` | `Sequence[tuple[float, float]]` | L | the `(x, y)` points of the mesh, in your length unit. | At least 3 points; each number finite. |
+| `triangles` | `Sequence[tuple[int, int, int]]` | none | three point numbers for each triangle, counted from 0. Either turning direction is allowed. | At least 1 triangle; each number below the point count; no zero-area triangle. |
+| `poisson_ratio` | `float` | none | Poisson's ratio of the material. | Greater than -1 and at most 0.5. |
+
+**Result:** An immutable `ShearAreas` object: `asy` and `asz` are the shear areas for a force along the first and second coordinate, in L². `ky` and `kz` are `asy` and `asz` divided by the area of the mesh.
+
+**Errors:** `InvalidInputError` (`ValueError`): an input breaks a limit above. Correct that input.
+`OutOfRangeError` (`ArithmeticError`): the solver or the result is outside the number range; rescale lengths or use the form without `_f32`.
+Wrong Python argument types can raise `TypeError`; use the types in the call.
+
+**Example:**
+
+```python
+import pyrmathsections as sections
+
+nodes = [(0.0, 0.0), (1.0, 0.0), (2.0, 0.0), (0.0, 1.0), (1.0, 1.0), (2.0, 1.0)]
+triangles = [(0, 1, 4), (0, 4, 3), (1, 2, 5), (1, 5, 4)]
+result = sections.shear_areas_pilkey(nodes, triangles, 0.3)
+print(f"asy: {result.asy:.4f} asz: {result.asz:.4f}")
+```
+
+```text
+asy: 1.9381 asz: 1.7486
+```
+
+**Method:** It equates the shear strain energy of the stress field to the energy of a uniform shear stress on the shear area.
+
+### `shear_areas_cowper`
+
+**In plain words:** Gives the shear area for a force along each axis of a section of any shape, from a triangle mesh. It uses Cowper's 1966 mean shear angle.
+
+**Call:**
+
+```text
+shear_areas_cowper(nodes: Sequence[tuple[float, float]], triangles: Sequence[tuple[int, int, int]], poisson_ratio: float) -> ShearAreas
+shear_areas_cowper_f32(nodes: Sequence[tuple[float, float]], triangles: Sequence[tuple[int, int, int]], poisson_ratio: float) -> ShearAreas
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `nodes` | `Sequence[tuple[float, float]]` | L | the `(x, y)` points of the mesh, in your length unit. | At least 3 points; each number finite. |
+| `triangles` | `Sequence[tuple[int, int, int]]` | none | three point numbers for each triangle, counted from 0. Either turning direction is allowed. | At least 1 triangle; each number below the point count; no zero-area triangle. |
+| `poisson_ratio` | `float` | none | Poisson's ratio of the material. | Greater than -1 and at most 0.5. |
+
+**Result:** An immutable `ShearAreas` object: `asy` and `asz` are the shear areas for a force along the first and second coordinate, in L². `ky` and `kz` are `asy` and `asz` divided by the area of the mesh.
+
+**Errors:** `InvalidInputError` (`ValueError`): an input breaks a limit above. Correct that input.
+`OutOfRangeError` (`ArithmeticError`): the solver or the result is outside the number range; rescale lengths or use the form without `_f32`.
+Wrong Python argument types can raise `TypeError`; use the types in the call.
+
+**Example:**
+
+```python
+import pyrmathsections as sections
+
+nodes = [(0.0, 0.0), (1.0, 0.0), (2.0, 0.0), (0.0, 1.0), (1.0, 1.0), (2.0, 1.0)]
+triangles = [(0, 1, 4), (0, 4, 3), (1, 2, 5), (1, 5, 4)]
+result = sections.shear_areas_cowper(nodes, triangles, 0.3)
+print(f"ky: {result.ky:.4f} kz: {result.kz:.4f}")
+```
+
+```text
+ky: 0.9765 kz: 1.0000
+```
+
+**Method:** It uses the mean displacement plus the least-squares plane fit of the warping, as in Cowper's paper.
 
 ### `shift`
 

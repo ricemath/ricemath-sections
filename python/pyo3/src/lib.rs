@@ -5,6 +5,8 @@
 mod batch;
 #[rustfmt::skip]
 mod geometry;
+#[rustfmt::skip]
+mod fem;
 
 use errors::to_py;
 use pyo3::prelude::*;
@@ -216,6 +218,7 @@ fn native_pyo3(py: Python<'_>, m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add("LibraryNotFoundError", py.get_type::<errors::LibraryNotFoundError>())?;
     m.add("SECTION_FIELDS", pyo3::types::PyTuple::new(py, FIELDS)?)?;
     geometry::register(m)?;
+    fem::register(m)?;
     batch::register(m)?;
     add!(i_shape, i_shape_f32, i_shape_symmetric, i_shape_symmetric_f32, channel, channel_f32, tee, tee_f32, z_shape, z_shape_f32, angle, angle_f32, angle_equal, angle_equal_f32, rectangle,rectangle_f32, circle, circle_f32, hollow_circle, hollow_circle_f32, hollow_rectangle, hollow_rectangle_f32, ellipse, ellipse_f32, hollow_ellipse, hollow_ellipse_f32, triangle, triangle_f32, trapezoid, trapezoid_f32, regular_polygon, regular_polygon_f32, circular_sector, circular_sector_f32, circular_segment, circular_segment_f32, semicircle, semicircle_f32);
     Ok(())
