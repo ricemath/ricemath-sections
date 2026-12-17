@@ -109,7 +109,7 @@ func TestDocsGoNamesEveryItem(t *testing.T) {
 					t.Fatal("torsion_test.go: a forms element is not a key: value pair")
 				}
 				value := pair.Value
-				if generic, ok := value.(*ast.IndexExpr); ok {
+				if generic, isGeneric := value.(*ast.IndexExpr); isGeneric {
 					value = generic.X
 				}
 				form, ok := value.(*ast.Ident)

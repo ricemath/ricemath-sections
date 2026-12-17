@@ -5,7 +5,7 @@ import (
 	"slices"
 )
 
-// Finite-element torsion, shear centre, warping and shear areas of a triangulated section; port of the Rust module fem
+// Finite-element torsion, shear center, warping and shear areas of a triangulated section; port of the Rust module fem
 // (docs/expansion/x40-fem-torsion-constant-warping.md). Sources: Pilkey (2002); Cowper (1966) (locators: missing; read: none).
 
 // FemWorkLen gives the number of values the work slice of TorsionConstantFem, ShearCentreTrefftz and WarpingConstantFem must hold.
@@ -54,7 +54,7 @@ type femElement[T Float] struct {
 }
 
 func (e *femElement[T]) values(w []T) [3]T { return [3]T{w[e.ids[0]], w[e.ids[1]], w[e.ids[2]]} }
-func (e *femElement[T]) gradient(w []T) (T, T) {
+func (e *femElement[T]) gradient(w []T) (gx, gy T) {
 	v := e.values(w)
 	return dot3(e.b, v) / e.det, dot3(e.c, v) / e.det
 }
@@ -278,16 +278,16 @@ func TorsionConstantFem[T Float](nodes [][2]T, triangles [][3]int, work []T) (T,
 	return femRescale(j, m.scale, 4, "torsion_constant")
 }
 
-func femCentred[T Float](nodes [][2]T, triangles [][3]int, work []T) (*femMesh[T], []T, [2]T, error) {
-	m, w, _, err := femPrepare(nodes, triangles, work, 5)
+func femCentred[T Float](nodes [][2]T, triangles [][3]int, work []T) (m *femMesh[T], w []T, pole [2]T, err error) {
+	m, w, _, err = femPrepare(nodes, triangles, work, 5)
 	if err != nil {
 		return nil, nil, [2]T{}, err
 	}
-	pole, err := femPole(m, w)
+	pole, err = femPole(m, w)
 	return m, w, pole, err
 }
 
-// ShearCentreTrefftz gives the shear centre [x, y] of a triangulated section by Trefftz's definition, in the frame of nodes.
+// ShearCentreTrefftz gives the shear center [x, y] of a triangulated section by Trefftz's definition, in the frame of nodes.
 // The errors are those of TorsionConstantFem.
 func ShearCentreTrefftz[T Float](nodes [][2]T, triangles [][3]int, work []T) ([2]T, error) {
 	m, _, l, err := femCentred(nodes, triangles, work)
@@ -301,7 +301,7 @@ func ShearCentreTrefftz[T Float](nodes [][2]T, triangles [][3]int, work []T) ([2
 	return [2]T{}, &OutOfRangeError{"shear_centre"}
 }
 
-// WarpingConstantFem gives the warping constant Cw of a triangulated section about its Trefftz shear centre.
+// WarpingConstantFem gives the warping constant Cw of a triangulated section about its Trefftz shear center.
 // The errors are those of TorsionConstantFem.
 func WarpingConstantFem[T Float](nodes [][2]T, triangles [][3]int, work []T) (T, error) {
 	m, w, pole, err := femCentred(nodes, triangles, work)
