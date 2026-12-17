@@ -39,7 +39,14 @@ BANNED = re.split(r"[|]", BANNED)
 TECH = "\n## Technical notes"
 PLAIN = "**In plain words:**"
 LABELS = [PLAIN, "**Inputs:**", "**Result:**", "**It fails when:**", "**Method:**"]
-PAGES = ["README.md", "python/README.md", "wasm/js/README.md", "go/README.md", "r/README.md", "cobol/README.md"]
+PAGES = [
+    "README.md",
+    "python/README.md",
+    "wasm/js/README.md",
+    "go/README.md",
+    "r/README.md",
+    "cobol/README.md",
+]
 EXEMPT = ("functions.md", "under-construction.md")
 FLAGS = re.MULTILINE
 
