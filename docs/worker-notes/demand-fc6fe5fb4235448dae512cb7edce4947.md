@@ -1,2 +1,3 @@
 - Plan: read x41 doc; if nothing built, add a line saying so and stop (RESULT: COMPLETE).
 - Done: capi/src/lib.rs shape! + both_precisions entries, header prototypes, replay.rs rows for hollow_rectangle_rounded and i_shape_symmetric_filleted. Next: run cargo tests for capi.
+- Added docs/c-api.md sections + table rows; EXPECTED_ROUNDED/EXPECTED_FILLET placeholders must be replaced with real program output.

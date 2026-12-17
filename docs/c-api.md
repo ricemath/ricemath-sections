@@ -155,6 +155,7 @@ The f64 function is `rm_sections_<function>`. The f32 function has the ending `_
 | [`rm_sections_circle`](#circle-rm_sections_circle) | Makes a solid round bar. |
 | [`rm_sections_hollow_circle`](#hollow_circle-rm_sections_hollow_circle) | Makes a round pipe. |
 | [`rm_sections_hollow_rectangle`](#hollow_rectangle-rm_sections_hollow_rectangle) | Makes a rectangular tube with sharp corners. |
+| [`rm_sections_hollow_rectangle_rounded`](#hollow_rectangle_rounded-rm_sections_hollow_rectangle_rounded) | Makes a rectangular tube with rounded outer corners. |
 | [`rm_sections_ellipse`](#ellipse-rm_sections_ellipse) | Makes a solid oval. |
 | [`rm_sections_hollow_ellipse`](#hollow_ellipse-rm_sections_hollow_ellipse) | Makes an oval tube. |
 | [`rm_sections_triangle`](#triangle-rm_sections_triangle) | Makes a triangle. |
@@ -165,6 +166,7 @@ The f64 function is `rm_sections_<function>`. The f32 function has the ending `_
 | [`rm_sections_semicircle`](#semicircle-rm_sections_semicircle) | Makes a half disc. |
 | [`rm_sections_i_shape`](#i_shape-rm_sections_i_shape) | Makes an I beam whose top and bottom flanges can differ. |
 | [`rm_sections_i_shape_symmetric`](#i_shape_symmetric-rm_sections_i_shape_symmetric) | Makes an I beam with two equal flanges. |
+| [`rm_sections_i_shape_symmetric_filleted`](#i_shape_symmetric_filleted-rm_sections_i_shape_symmetric_filleted) | Makes an I beam with two equal flanges and root fillets. |
 | [`rm_sections_channel`](#channel-rm_sections_channel) | Makes a C-shaped channel with two flanges on one side of the web. |
 | [`rm_sections_tee`](#tee-rm_sections_tee) | Makes a T shape: one flange on top of a stem. |
 | [`rm_sections_angle`](#angle-rm_sections_angle) | Makes an L-shaped angle with two legs that can differ. |
@@ -346,6 +348,48 @@ Some items of the Rust library have no C function. The list is in the Technical 
 
   ```text
   status=0 area=5600 ixx=27786666.67 zx_top=277866.6667
+  ```
+
+- **Method:** It checks the inputs and stores them.
+
+### `hollow_rectangle_rounded` (`rm_sections_hollow_rectangle_rounded`)
+
+- **In plain words:** Makes a rectangular tube with rounded outer corners. Use it for a box beam with rounded corners.
+
+- **Call:**
+
+  ```c
+  int32_t rm_sections_hollow_rectangle_rounded(double width, double height, double thickness, double outer_radius, rm_sections_section *out, rm_sections_error_detail *detail);
+  int32_t rm_sections_hollow_rectangle_rounded_f32(float width, float height, float thickness, float outer_radius, rm_sections_section_f32 *out, rm_sections_error_detail *detail);
+  ```
+
+  The `_f32` form takes `float` values and the `_f32` struct. It is the same in all other ways.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `width` | double | length | the outer size along x | a length. It must be a finite number greater than 0 |
+  | `height` | double | length | the outer size along y | a length. It must be a finite number greater than 0 |
+  | `thickness` | double | length | the wall | less than `outer_radius`; a length. It must be a finite number greater than 0 |
+  | `outer_radius` | double | length | the outer corner radius | at most half of `width` and of `height`; a length. It must be a finite number greater than 0 |
+  | `out` | rm_sections_section * | see Result | The result. Not NULL. You own the memory. Written only when the status is 0. | Must not overlap an input array |
+  | `detail` | rm_sections_error_detail * | none | The error record. The caller owns it. The library writes all of it once. | May be NULL |
+
+- **Result:** The `int32_t` status: 0 for success, otherwise an error code. On success `*out` is a `rm_sections_section` with the `double` fields `area`, `cx`, `cy`, `ixx`, `iyy`, `ixy`, `polar`, `i1`, `i2`, `theta`, `rx`, `ry`, `r1`, `r2`, `c_left`, `c_right`, `c_bottom`, `c_top`, `zx_bottom`, `zx_top`, `zy_left`, `zy_right`, `zpx`, `zpy`. `area` is in length^2. `cx` and `cy` are lengths. `ixx`, `iyy`, `ixy`, `polar`, `i1` and `i2` are in length^4. `theta` is in radians. `rx`, `ry`, `r1`, `r2`, `c_left`, `c_right`, `c_bottom` and `c_top` are lengths. `zx_bottom`, `zx_top`, `zy_left`, `zy_right`, `zpx` and `zpy` are in length^3. `zpx` and `zpy` are NaN where the library has no closed form; test them with `isnan`.
+
+- **Errors:** An input is not a finite number greater than 0 (`RM_SECTIONS_INVALID_INPUT`). Also fails when `thickness` is not less than `outer_radius`, or when `outer_radius` is more than half of `width` or of `height`. A NULL pointer gives `RM_SECTIONS_NULL_POINTER`. A fault inside the library gives `RM_SECTIONS_PANIC`. The function returns `kind + 256 * (position + 1)`, so decode it with `rm_sections_error_kind`. Correct the input that `detail->field` names. `*out` does not change.
+
+- **Example:**
+
+  ```c
+  rm_sections_section s;
+  int32_t status = rm_sections_hollow_rectangle_rounded(100.0, 200.0, 10.0, 20.0, &s, NULL);
+  printf("status=%d area=%.10g ixx=%.10g\n", (int)status, s.area, s.ixx);
+  ```
+
+  ```text
+  status=0 area=5342.477796 ixx=25309667.62
   ```
 
 - **Method:** It checks the inputs and stores them.
@@ -755,6 +799,49 @@ Some items of the Rust library have no C function. The list is in the Technical 
 
   ```text
   status=0 area=6660 ixx=104584500 zx_top=697230
+  ```
+
+- **Method:** It checks the inputs and stores them.
+
+### `i_shape_symmetric_filleted` (`rm_sections_i_shape_symmetric_filleted`)
+
+- **In plain words:** Makes an I beam with two equal flanges and root fillets where the web meets each flange. Use it for a rolled I beam with fillets.
+
+- **Call:**
+
+  ```c
+  int32_t rm_sections_i_shape_symmetric_filleted(double depth, double flange_width, double flange_thickness, double web_thickness, double root_radius, rm_sections_section *out, rm_sections_error_detail *detail);
+  int32_t rm_sections_i_shape_symmetric_filleted_f32(float depth, float flange_width, float flange_thickness, float web_thickness, float root_radius, rm_sections_section_f32 *out, rm_sections_error_detail *detail);
+  ```
+
+  The `_f32` form takes `float` values and the `_f32` struct. It is the same in all other ways.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `depth` | double | length | the total height, with both flanges | a length. It must be a finite number greater than 0 |
+  | `flange_width` | double | length | the width of the flange, with the web | a length. It must be a finite number greater than 0 |
+  | `flange_thickness` | double | length | the thickness of a flange | less than half of `depth`; a length. It must be a finite number greater than 0 |
+  | `web_thickness` | double | length | the thickness of the web | less than `flange_width`; a length. It must be a finite number greater than 0 |
+  | `root_radius` | double | length | the fillet radius at each root | a length. It must be a finite number greater than 0. It is at most `depth` minus twice `flange_thickness`, and at most `flange_width` minus `web_thickness` |
+  | `out` | rm_sections_section * | see Result | The result. Not NULL. You own the memory. Written only when the status is 0. | Must not overlap an input array |
+  | `detail` | rm_sections_error_detail * | none | The error record. The caller owns it. The library writes all of it once. | May be NULL |
+
+- **Result:** The `int32_t` status: 0 for success, otherwise an error code. On success `*out` is a `rm_sections_section` with the `double` fields `area`, `cx`, `cy`, `ixx`, `iyy`, `ixy`, `polar`, `i1`, `i2`, `theta`, `rx`, `ry`, `r1`, `r2`, `c_left`, `c_right`, `c_bottom`, `c_top`, `zx_bottom`, `zx_top`, `zy_left`, `zy_right`, `zpx`, `zpy`. `area` is in length^2. `cx` and `cy` are lengths. `ixx`, `iyy`, `ixy`, `polar`, `i1` and `i2` are in length^4. `theta` is in radians. `rx`, `ry`, `r1`, `r2`, `c_left`, `c_right`, `c_bottom` and `c_top` are lengths. `zx_bottom`, `zx_top`, `zy_left`, `zy_right`, `zpx` and `zpy` are in length^3. `zpx` and `zpy` are NaN where the library has no closed form; test them with `isnan`.
+
+- **Errors:** An input is not a finite number greater than 0 (`RM_SECTIONS_INVALID_INPUT`; the checks run in the order of the inputs: depth, flange_width, flange_thickness, web_thickness, root_radius). Also fails when `flange_thickness` is not less than half of `depth`, when `web_thickness` is not less than `flange_width`, or when `root_radius` is too large for the flange or the web. A NULL pointer gives `RM_SECTIONS_NULL_POINTER`. A fault inside the library gives `RM_SECTIONS_PANIC`. The function returns `kind + 256 * (position + 1)`, so decode it with `rm_sections_error_kind`. Correct the input that `detail->field` names. `*out` does not change.
+
+- **Example:**
+
+  ```c
+  rm_sections_section s;
+  int32_t status = rm_sections_i_shape_symmetric_filleted(300.0, 150.0, 15.0, 8.0, 12.0, &s, NULL);
+  printf("status=%d area=%.10g ixx=%.10g\n", (int)status, s.area, s.ixx);
+  ```
+
+  ```text
+  status=0 area=6783.610658 ixx=106749359.6
   ```
 
 - **Method:** It checks the inputs and stores them.
