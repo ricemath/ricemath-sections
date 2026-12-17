@@ -83,142 +83,31 @@ Limits of the cells: a range is a block of numbers, with no blanks, text or Bool
 | `SECTIONS.PRINCIPAL` | [PRINCIPAL](#principal) | m | a row of cells |
 | `SECTIONS.POLYGON_PLASTIC` | [POLYGON_PLASTIC](#polygon_plastic) | vertices | a row of cells |
 | `SECTIONS.POLYGON` | [POLYGON](#polygon) | vertices | a row of cells |
-| `SECTIONS.FEM_TORSION_CONSTANT` | [FEM_TORSION_CONSTANT](#fem_torsion_constant) | nodes, triangles | one number |
-| `SECTIONS.FEM_WARPING_CONSTANT` | [FEM_WARPING_CONSTANT](#fem_warping_constant) | nodes, triangles | one number |
-| `SECTIONS.FEM_SHEAR_CENTRE` | [FEM_SHEAR_CENTRE](#fem_shear_centre) | nodes, triangles | a row of cells |
-| `SECTIONS.FEM_SHEAR_AREAS_PILKEY` | [FEM_SHEAR_AREAS_PILKEY](#fem_shear_areas_pilkey) | nodes, triangles, poisson_ratio | a row of cells |
-| `SECTIONS.FEM_SHEAR_AREAS_COWPER` | [FEM_SHEAR_AREAS_COWPER](#fem_shear_areas_cowper) | nodes, triangles, poisson_ratio | a row of cells |
+| `SECTIONS.FEM_TORSION_CONSTANT` | [FEM_TORSION_CONSTANT](#finite-element-functions) | nodes, triangles | one number |
+| `SECTIONS.FEM_WARPING_CONSTANT` | [FEM_WARPING_CONSTANT](#finite-element-functions) | nodes, triangles | one number |
+| `SECTIONS.FEM_SHEAR_CENTRE` | [FEM_SHEAR_CENTRE](#finite-element-functions) | nodes, triangles | a row of cells |
+| `SECTIONS.FEM_SHEAR_AREAS_PILKEY` | [FEM_SHEAR_AREAS_PILKEY](#finite-element-functions) | nodes, triangles, poisson_ratio | a row of cells |
+| `SECTIONS.FEM_SHEAR_AREAS_COWPER` | [FEM_SHEAR_AREAS_COWPER](#finite-element-functions) | nodes, triangles, poisson_ratio | a row of cells |
 
 Not in this language: Shape::section, Angle::new, Angle::equal, Angle::leg_x, Angle::leg_y, Angle::thickness, Angle::shear_centre, ZShape::new, ZShape::depth, ZShape::flange_width, ZShape::flange_thickness, ZShape::web_thickness, ZShape::shear_centre, ZShape::warping_constant, Circle::new, Circle::diameter, HollowCircle::new, HollowCircle::diameter, HollowCircle::thickness, Rectangle::new, Rectangle::width, Rectangle::height, Channel::new, Channel::shear_centre_x, Channel::warping_constant, Tee::new, Tee::shear_centre_y, CircularSector::new, CircularSector::annular, CircularSector::inner_radius, CircularSector::radius, CircularSector::half_angle, Semicircle::new, Semicircle::diameter, Composite::new, Composite::add, Composite::section, Ellipse::new, HollowEllipse::new, HollowRectangle::new, HollowRectangle::rounded, IShape::shear_centre_y, IShape::warping_constant, IShape::new, IShape::symmetric, IShape::symmetric_filleted, IShape::root_radius, IShape::depth, IShape::top_width, IShape::top_thickness, IShape::bottom_width, IShape::bottom_thickness, IShape::web_thickness, CircularSegment::new, CircularSegment::radius, CircularSegment::half_angle, RegularPolygon::new, Trapezoid::new, Triangle::new, polygon_batch, rectangle_batch, batch_kernel.
 
 The Excel functions give torsion constants, moment changes, the section of a polygon, and torsion, warping and shear numbers of a triangle mesh. The standard shapes (such as `Rectangle` or `IShape`) and the composite section are not in Excel. Use `POLYGON` with the corner points of the shape instead.
 
-### `FEM_TORSION_CONSTANT`
+### Finite-element functions
 
-- **In plain words:** Tells you how well a section of any shape resists twisting.
+These functions use 3-node triangles. `nodes` is a range of 2 columns (x, y of each node, in L). `triangles` is a range of 3 columns (node row numbers, counted from 1). `poisson_ratio` is greater than -1 and at most 0.5.
 
-- **Call:** type `=SECTIONS.FEM_TORSION_CONSTANT(nodes, triangles)` in a cell. Excel uses double precision (`f64`) only. Your list separator can be `;` in some locales.
+The results are J (L⁴), Cw (L⁶), the shear centre `x, y` (L), or one row `asy, asz` (L²), `ky, kz`. Pilkey uses the energy method; Cowper is the method of 1966. A bad mesh or value gives `#NUM!`; a wrong number of columns gives `#VALUE!`.
 
-- **Inputs:**
-
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `nodes` | range, 2 columns | L | x, y of each mesh node | finite numbers |
-  | `triangles` | range, 3 columns | none | the three node row numbers of each triangle, counted from 1 | whole numbers |
-
-- **Result:** The torsion constant J, in L⁴.
-
-- **Errors:** A bad mesh or value gives `#NUM!` (invalid_input). A range with the wrong number of columns gives `#VALUE!` (bad_call).
-
-- **Example:** a unit square cut into two triangles. A mesh this coarse shows the call only; use a fine mesh for a result.
+The examples use a unit square of two triangles. They show the call only; use a fine mesh for a result.
 
 ```text
 =SECTIONS.FEM_TORSION_CONSTANT({0,0;1,0;1,1;0,1},{1,2,3;1,3,4}) | 0.166666666667
-```
-
-- **Method:** It uses finite elements on 3-node triangles.
-
-### `FEM_WARPING_CONSTANT`
-
-- **In plain words:** Gives the warping constant of a section of any shape.
-
-- **Call:** type `=SECTIONS.FEM_WARPING_CONSTANT(nodes, triangles)` in a cell. Excel uses double precision (`f64`) only. Your list separator can be `;` in some locales.
-
-- **Inputs:**
-
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `nodes` | range, 2 columns | L | x, y of each mesh node | finite numbers |
-  | `triangles` | range, 3 columns | none | the three node row numbers of each triangle, counted from 1 | whole numbers |
-
-- **Result:** The warping constant Cw, in L⁶.
-
-- **Errors:** A bad mesh or value gives `#NUM!` (invalid_input). A range with the wrong number of columns gives `#VALUE!` (bad_call).
-
-- **Example:** a unit square cut into two triangles. A mesh this coarse shows the call only; use a fine mesh for a result.
-
-```text
 =SECTIONS.FEM_WARPING_CONSTANT({0,0;1,0;1,1;0,1},{1,2,3;1,3,4}) | 0.00000000000
-```
-
-- **Method:** It uses finite elements on 3-node triangles.
-
-### `FEM_SHEAR_CENTRE`
-
-- **In plain words:** Finds the point where a shear force causes no twist (Trefftz definition).
-
-- **Call:** type `=SECTIONS.FEM_SHEAR_CENTRE(nodes, triangles)` in a cell. Excel uses double precision (`f64`) only. Your list separator can be `;` in some locales.
-
-- **Inputs:**
-
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `nodes` | range, 2 columns | L | x, y of each mesh node | finite numbers |
-  | `triangles` | range, 3 columns | none | the three node row numbers of each triangle, counted from 1 | whole numbers |
-
-- **Result:** One row `[x, y]`, in L.
-
-- **Errors:** A bad mesh or value gives `#NUM!` (invalid_input). A range with the wrong number of columns gives `#VALUE!` (bad_call).
-
-- **Example:** a unit square cut into two triangles. A mesh this coarse shows the call only; use a fine mesh for a result.
-
-```text
 =SECTIONS.FEM_SHEAR_CENTRE({0,0;1,0;1,1;0,1},{1,2,3;1,3,4}) | 0.500000000000, 0.500000000000
-```
-
-- **Method:** It uses finite elements on 3-node triangles.
-
-### `FEM_SHEAR_AREAS_PILKEY`
-
-- **In plain words:** Gives the shear areas of a section of any shape by the energy method (Pilkey).
-
-- **Call:** type `=SECTIONS.FEM_SHEAR_AREAS_PILKEY(nodes, triangles, poisson_ratio)` in a cell. Excel uses double precision (`f64`) only. Your list separator can be `;` in some locales.
-
-- **Inputs:**
-
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `nodes` | range, 2 columns | L | x, y of each mesh node | finite numbers |
-  | `triangles` | range, 3 columns | none | the three node row numbers of each triangle, counted from 1 | whole numbers |
-  | `poisson_ratio` | number | none | Poisson's ratio | greater than -1 and at most 0.5 |
-
-- **Result:** One row `[asy, asz, ky, kz]`: areas in L² and shear coefficients.
-
-- **Errors:** A bad mesh or value gives `#NUM!` (invalid_input). A range with the wrong number of columns gives `#VALUE!` (bad_call).
-
-- **Example:** a unit square cut into two triangles. A mesh this coarse shows the call only; use a fine mesh for a result.
-
-```text
 =SECTIONS.FEM_SHEAR_AREAS_PILKEY({0,0;1,0;1,1;0,1},{1,2,3;1,3,4},0.3) | 0.989461358314, 0.989461358314, 0.989461358314, 0.989461358314
-```
-
-- **Method:** It uses finite elements on 3-node triangles.
-
-### `FEM_SHEAR_AREAS_COWPER`
-
-- **In plain words:** Gives the shear areas of a section of any shape by the method of Cowper (1966).
-
-- **Call:** type `=SECTIONS.FEM_SHEAR_AREAS_COWPER(nodes, triangles, poisson_ratio)` in a cell. Excel uses double precision (`f64`) only. Your list separator can be `;` in some locales.
-
-- **Inputs:**
-
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `nodes` | range, 2 columns | L | x, y of each mesh node | finite numbers |
-  | `triangles` | range, 3 columns | none | the three node row numbers of each triangle, counted from 1 | whole numbers |
-  | `poisson_ratio` | number | none | Poisson's ratio | greater than -1 and at most 0.5 |
-
-- **Result:** One row `[asy, asz, ky, kz]`: areas in L² and shear coefficients.
-
-- **Errors:** A bad mesh or value gives `#NUM!` (invalid_input). A range with the wrong number of columns gives `#VALUE!` (bad_call).
-
-- **Example:** a unit square cut into two triangles. A mesh this coarse shows the call only; use a fine mesh for a result.
-
-```text
 =SECTIONS.FEM_SHEAR_AREAS_COWPER({0,0;1,0;1,1;0,1},{1,2,3;1,3,4},0.3) | 1.00000000000, 1.00000000000, 1.00000000000, 1.00000000000
 ```
-
-- **Method:** It uses finite elements on 3-node triangles.
 
 ### `TORSION_CIRCLE`
 

@@ -1138,15 +1138,7 @@ area 2280 cx 57 cy 100 ixx 13756000 iyy 1238040
 
 ## Finite-element functions
 
-These functions take a triangle mesh: `nodes` is N by 2 (x, y) and `triangles` is M by 3 (node numbers counted from 1). Poisson's ratio is greater than -1 and at most 0.5. With two outputs, `[r, err] = ...` gives the error as a struct.
-
-| Call | Result |
-|---|---|
-| `ricemath.sections.fem_torsion_constant(nodes, triangles)` | J, length^4 |
-| `ricemath.sections.fem_warping_constant(nodes, triangles)` | Cw, length^6 |
-| `ricemath.sections.fem_shear_centre(nodes, triangles)` | `[x y]` (Trefftz) |
-| `ricemath.sections.fem_shear_areas_pilkey(nodes, triangles, poisson_ratio)` | struct `asy, asz, ky, kz` |
-| `ricemath.sections.fem_shear_areas_cowper(nodes, triangles, poisson_ratio)` | struct `asy, asz, ky, kz` |
+`nodes` is N by 2 (x, y) and `triangles` is M by 3 (node numbers from 1). In `ricemath.sections`, `fem_torsion_constant(nodes, triangles)` gives J, `fem_warping_constant` gives Cw and `fem_shear_centre` gives `[x y]`. `fem_shear_areas_pilkey(nodes, triangles, poisson_ratio)` and `fem_shear_areas_cowper` give a struct `asy, asz, ky, kz`.
 
 ## Errors
 

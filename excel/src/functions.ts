@@ -171,10 +171,8 @@ export function polygon(vertices: number[][]): (number | string)[][] {
 
 function mesh(nodes: number[][], triangles: number[][]): [[number, number][], Triple[]] {
   const corners = triangles.map((row: number[]): Triple => {
-    const [a, b, c] = row;
-    const good = (v: number | undefined): v is number =>
-      v !== undefined && Number.isInteger(v) && v >= 1;
-    if (row.length !== 3 || !good(a) || !good(b) || !good(c))
+    const [a = 0, b = 0, c = 0] = row;
+    if (row.length !== 3 || ![a, b, c].every((v: number) => Number.isInteger(v) && v >= 1))
       throw new SectionsError(
         STATUS.INVALID_INPUT,
         "invalid_input",

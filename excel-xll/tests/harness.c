@@ -164,47 +164,34 @@ static void check_large_slice(HMODULE module)
 }
 typedef XLOPER12 *(WINAPI *MeshUdf)(XLOPER12 *, XLOPER12 *);
 typedef XLOPER12 *(WINAPI *ShearUdf)(XLOPER12 *, XLOPER12 *, double);
-static XLOPER12 numbers(XLOPER12 *cells, const double *values, int32_t rows, int32_t columns)
-{
-    for (int32_t i = 0; i < rows * columns; ++i) { cells[i].xltype = xltypeNum; cells[i].val.num = values[i]; }
-    XLOPER12 range = {.xltype = xltypeMulti};
-    range.val.array.lparray = cells; range.val.array.rows = rows; range.val.array.columns = columns;
-    return range;
-}
-static const XLOPER12 *call_mesh(FARPROC proc, size_t i, XLOPER12 *nodes, XLOPER12 *rows)
-{
-    if (i >= 15) { return ((ShearUdf)(void (*)(void))proc)(nodes, rows, 0.3); }
-    return ((MeshUdf)(void (*)(void))proc)(nodes, rows);
-}
 /* One square of two triangles: the UDFs against the C functions. */
 static void check_fem(HMODULE module)
 {
     const double nodes[] = {0, 0, 1, 0, 1, 1, 0, 1};
-    const double rows[] = {1, 2, 3, 1, 3, 4};
     const size_t triangles[] = {0, 1, 2, 0, 2, 3};
-    XLOPER12 node_cells[8] = {0};
-    XLOPER12 row_cells[6] = {0};
-    XLOPER12 node_range = numbers(node_cells, nodes, 4, 2);
-    XLOPER12 row_range = numbers(row_cells, rows, 2, 3);
-    double expected[4] = {0};
-    rm_sections_shear_areas areas = {0};
-    for (size_t i = 12; i < 17; ++i) {
-        FARPROC proc = GetProcAddress(module, symbols[i]);
+    XLOPER12 cells[14] = {0};
+    for (int i = 0; i < 14; ++i) { cells[i].xltype = xltypeNum; cells[i].val.num = i < 8 ? nodes[i] : (double)triangles[i - 8] + 1; }
+    XLOPER12 xy = {.val.array = {.lparray = cells, .rows = 4, .columns = 2}, .xltype = xltypeMulti};
+    XLOPER12 tri = {.val.array = {.lparray = cells + 8, .rows = 2, .columns = 3}, .xltype = xltypeMulti};
+    double expected[5][4] = {{0}};
+    rm_sections_shear_areas areas[2] = {{0}};
+    check(rm_sections_fem_torsion_constant(nodes, 4, triangles, 2, expected[0], NULL) == 0);
+    check(rm_sections_fem_warping_constant(nodes, 4, triangles, 2, expected[1], NULL) == 0);
+    check(rm_sections_fem_shear_centre(nodes, 4, triangles, 2, expected[2], NULL) == 0);
+    check(rm_sections_fem_shear_areas_pilkey(nodes, 4, triangles, 2, 0.3, &areas[0], NULL) == 0);
+    check(rm_sections_fem_shear_areas_cowper(nodes, 4, triangles, 2, 0.3, &areas[1], NULL) == 0);
+    for (int i = 0; i < 2; ++i) { (void)memcpy(expected[3 + i], &areas[i], sizeof areas[i]); }
+    const size_t counts[] = {1, 1, 2, 4, 4};
+    for (size_t i = 0; i < 5; ++i) {
+        FARPROC proc = GetProcAddress(module, symbols[12 + i]);
         if (proc == NULL) { check(0); return; }
-        size_t count = 1;
-        int32_t status = 0;
-        if (i == 12) { status = rm_sections_fem_torsion_constant(nodes, 4, triangles, 2, expected, NULL); }
-        if (i == 13) { status = rm_sections_fem_warping_constant(nodes, 4, triangles, 2, expected, NULL); }
-        if (i == 14) { status = rm_sections_fem_shear_centre(nodes, 4, triangles, 2, expected, NULL); count = 2; }
-        if (i == 15) { status = rm_sections_fem_shear_areas_pilkey(nodes, 4, triangles, 2, 0.3, &areas, NULL); }
-        if (i == 16) { status = rm_sections_fem_shear_areas_cowper(nodes, 4, triangles, 2, 0.3, &areas, NULL); }
-        if (i >= 15) { (void)memcpy(expected, &areas, sizeof areas); count = 4; }
-        check(status == 0);
-        check(matches(call_mesh(proc, i, &node_range, &row_range), 0, expected, count));
-        row_cells[0].val.num = 0.0;
-        const XLOPER12 *bad = call_mesh(proc, i, &node_range, &row_range);
-        check(bad != NULL && bad->xltype == xltypeErr && bad->val.err == xlerrNum);
-        row_cells[0].val.num = 1.0;
+        for (int bad = 0; bad < 2; ++bad) {
+            cells[8].val.num = bad != 0 ? 0.0 : 1.0; /* node row 0 is invalid */
+            const XLOPER12 *got = i >= 3 ? ((ShearUdf)(void (*)(void))proc)(&xy, &tri, 0.3)
+                                         : ((MeshUdf)(void (*)(void))proc)(&xy, &tri);
+            if (bad == 0) { check(matches(got, 0, expected[i], counts[i])); }
+            else { check(got != NULL && got->xltype == xltypeErr && got->val.err == xlerrNum); }
+        }
     }
 }
 int main(int argc, char **argv)

@@ -58,11 +58,7 @@ static XLOPER12 *vector(int32_t status, const double *values, size_t count)
 }
 /* A mesh: rows of x, y and rows of three node row numbers counted from 1. */
 typedef struct { double *nodes; size_t *triangles; size_t node_count, triangle_count; } Mesh;
-static void mesh_free(Mesh *mesh)
-{
-    free(mesh->nodes);
-    free(mesh->triangles);
-}
+static void mesh_free(Mesh *mesh) { free(mesh->nodes); free(mesh->triangles); }
 static int32_t mesh_read(XLOPER12 *nodes, XLOPER12 *triangles, Mesh *mesh)
 {
     size_t length = 0;
@@ -94,15 +90,12 @@ static int32_t mesh_read(XLOPER12 *nodes, XLOPER12 *triangles, Mesh *mesh)
 #define PARAM_PLASTIC XLOPER12 *input
 #define PARAM_POLYGON XLOPER12 *input
 #define PARAM_FEM_J XLOPER12 *nodes, XLOPER12 *triangles
-#define PARAM_FEM_CW PARAM_FEM_J
 #define PARAM_FEM_CENTRE PARAM_FEM_J
 #define PARAM_FEM_SHEAR XLOPER12 *nodes, XLOPER12 *triangles, double poisson_ratio
 #define TYPE_FEM_J "QQQ$"
-#define TYPE_FEM_CW "QQQ$"
 #define TYPE_FEM_CENTRE "QQQ$"
 #define TYPE_FEM_SHEAR "QQQB$"
 #define ARG_FEM_J "nodes,triangles"
-#define ARG_FEM_CW "nodes,triangles"
 #define ARG_FEM_CENTRE "nodes,triangles"
 #define ARG_FEM_SHEAR "nodes,triangles,poisson_ratio"
 #define TYPE_CIRCLE "QB$"
@@ -143,7 +136,6 @@ static int32_t mesh_read(XLOPER12 *nodes, XLOPER12 *triangles, Mesh *mesh)
 #define MESH_INPUT Mesh mesh = {0}; int32_t status = mesh_read(nodes, triangles, &mesh);
 #define MESH_ARGS mesh.nodes, mesh.node_count, mesh.triangles, mesh.triangle_count
 #define CALL_FEM_J(fn) MESH_INPUT double out = 0; if (status == 0) { status = fn(MESH_ARGS, &out, NULL); } mesh_free(&mesh); return scalar(status, out)
-#define CALL_FEM_CW(fn) CALL_FEM_J(fn)
 #define CALL_FEM_CENTRE(fn) MESH_INPUT double data[2] = {0}; if (status == 0) { status = fn(MESH_ARGS, data, NULL); } mesh_free(&mesh); return vector(status, data, 2)
 #define CALL_FEM_SHEAR(fn) MESH_INPUT rm_sections_shear_areas out = {0}; if (status == 0) { status = fn(MESH_ARGS, poisson_ratio, &out, NULL); } double data[4]; memcpy(data, &out, sizeof data); mesh_free(&mesh); return vector(status, data, 4)
 #define UDF(name, id, shape, help) \
