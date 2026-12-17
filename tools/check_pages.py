@@ -14,7 +14,7 @@ LANGUAGE_DATA = (  # a "*" stands for " (under construction)"; the value is a pa
     "Rust=README.md;Go=go/README.md;Python=python/README.md;"
     "JavaScript and TypeScript=wasm/js/README.md;C=docs/c-api.md;R*=r;Perl=docs/perl.md;"
     "Java*=java;Ada*=ada;Kotlin*=kotlin;Fortran*=fortran;MATLAB and Octave=docs/matlab.md;"
-    "C# and .NET*=csharp;Excel=docs/excel.md;PHP*=php;Swift*=swift;Visual Basic*=vb"
+    "C# and .NET*=csharp;Excel=docs/excel.md;PHP*=php;Swift*=swift;Visual Basic*=vb;COBOL=cobol/README.md"
 )
 LANGUAGES = "**Languages:** " + " | ".join(
     f"[{n.replace('*', ' (under construction)')}]({(UNDER if n.endswith('*') else BASE) + t})"
@@ -38,7 +38,7 @@ BANNED = re.split(r"[|]", BANNED)
 TECH = "\n## Technical notes"
 PLAIN = "**In plain words:**"
 LABELS = [PLAIN, "**Inputs:**", "**Result:**", "**It fails when:**", "**Method:**"]
-PAGES = ["README.md", "python/README.md", "wasm/js/README.md", "go/README.md"]
+PAGES = ["README.md", "python/README.md", "wasm/js/README.md", "go/README.md", "cobol/README.md"]
 EXEMPT = ("functions.md", "under-construction.md")
 FLAGS = re.MULTILINE
 
