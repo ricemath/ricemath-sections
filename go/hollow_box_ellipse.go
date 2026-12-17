@@ -26,13 +26,14 @@ func (b box[T]) Height() T { return b.height }
 // (read: none). Errors: NewHollowRectangle gives ErrInvalidInput; Section gives ErrOutOfRange.
 type HollowRectangle[T Float] struct {
 	box[T]
-	thickness T
+	thickness   T
+	outerRadius T
 }
 
 // NewHollowRectangle checks width, height and thickness (finite and positive), then that thickness is less than half of the width and of
 // the height.
 func NewHollowRectangle[T Float](width, height, thickness T) (HollowRectangle[T], error) {
-	return checked(HollowRectangle[T]{box[T]{width, height}, thickness},
+	return checked(HollowRectangle[T]{box[T]{width, height}, thickness, 0},
 		checkLength("width", width), checkLength("height", height), checkLength("thickness", thickness),
 		checkWall("thickness", thickness, width), checkWall("thickness", thickness, height))
 }
@@ -42,6 +43,9 @@ func (r HollowRectangle[T]) Thickness() T { return r.thickness }
 
 // Section gives the properties, including Zpx and Zpy, or ErrOutOfRange.
 func (r HollowRectangle[T]) Section() (Section[T], error) {
+	if r.outerRadius > 0 {
+		return r.rounded()
+	}
 	b, h, t, innerH := r.width, r.height, r.thickness, r.height-T(fromF64[T](2)*r.thickness)
 	return sectionOfRects([]rect[T]{{0, 0, b, t}, {0, h - t, b, t}, {0, t, t, innerH}, {b - t, t, t, innerH}})
 }
@@ -105,5 +109,46 @@ func (e HollowEllipse[T]) Section() (Section[T], error) {
 		iyy: pi / four * (T(b*da*(T(a*a)+T(a*ai)+T(ai*ai))) + T(ai*ai*ai*db)),
 		zpx: four / three * (T(a*db*(b+bi)) + T(bi*bi*da)),
 		zpy: four / three * (T(b*da*(a+ai)) + T(ai*ai*db)), hasZpx: true, hasZpy: true,
+	})
+}
+
+// NewHollowRectangleRounded makes a hollow rectangle with concentric rounded corners. It checks the sharp dimensions first, then
+// outer_radius: finite and positive, then thickness below outer_radius, then 2 outer_radius below width and below height.
+func NewHollowRectangleRounded[T Float](width, height, thickness, outerRadius T) (HollowRectangle[T], error) {
+	r, err := NewHollowRectangle(width, height, thickness)
+	if err != nil {
+		return HollowRectangle[T]{}, err
+	}
+	r.outerRadius = outerRadius
+	return checked(r, checkLength("outer_radius", outerRadius), checkLess("outer_radius", thickness, outerRadius),
+		checkWall("outer_radius", outerRadius, width), checkWall("outer_radius", outerRadius, height))
+}
+
+// OuterRadius is the outer corner radius, or zero for sharp corners.
+func (r HollowRectangle[T]) OuterRadius() T { return r.outerRadius }
+
+// rounded gives the section with quarter annuli at the corners. The formulas are the closed forms in the Rust crate, transcribed here,
+// with ri = outer_radius - thickness.
+func (r HollowRectangle[T]) rounded() (Section[T], error) {
+	b, h, t, ro := r.width, r.height, r.thickness, r.outerRadius
+	ri := ro - t
+	two, three, four, pi := fromF64[T](2), fromF64[T](3), fromF64[T](4), piOf[T]()
+	a := pi * t * (ro + ri) / four
+	s1 := t * (ro*ro + ro*ri + ri*ri) / three
+	s2 := pi * t * (ro + ri) * (ro*ro + ri*ri) / fromF64[T](16)
+	dx := b/two - ro
+	dy := h/two - ro
+	moments := func(dim, d, other T) (T, T) {
+		wallA := four * other * t
+		offset := (dim - t) / two
+		i := wallA*(offset*offset+t*t/fromF64[T](12)) + four/three*t*d*d*d + four*(a*d*d+two*d*s1+s2)
+		z := wallA*offset + two*t*d*d + four*(a*d+s1)
+		return i, z
+	}
+	ixx, zpx := moments(h, dy, dx)
+	iyy, zpy := moments(b, dx, dy)
+	return finish(local[T]{
+		area: four*t*(dx+dy) + four*a, cx: b / two, cy: h / two, ixx: ixx, iyy: iyy, xMax: b, yMax: h,
+		zpx: zpx, zpy: zpy, hasZpx: true, hasZpy: true,
 	})
 }
