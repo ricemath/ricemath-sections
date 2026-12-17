@@ -1,0 +1,635 @@
+#!/usr/bin/env bash
+# The gate: every check of the repository. Run from anywhere: nice -n 10 tools/gate.sh
+# Offline on purpose: nothing here may reach the network. The last line of a green run is
+# "GATE GREEN".
+set -euo pipefail
+JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"
+export PATH="$JS_TOOLS/node_modules/.bin:$HOME/.local/bin:$HOME/.cargo/bin:$PATH:$HOME/.local/go/bin:$HOME/go/bin:$HOME/perl5/bin"
+cd "$(dirname "$0")/.."
+export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
+export CARGO_NET_OFFLINE=true
+J="-j 2"
+
+step() { printf '\n== %s\n' "$*"; }
+
+fail() { printf 'gate: ERROR: %s\n' "$*" >&2; exit 1; }
+require_tool() { command -v "$1" >/dev/null 2>&1 || fail "required tool $1 is not installed"; }
+target_listed() {
+  [[ $'\n'"$1"$'\n' == *$'\n'"$2"$'\n'* ]]
+}
+# The active toolchain is the one the host builds use. A required target may be
+# installed only on another toolchain (the windows staticlib is built with that one).
+require_target() {
+  local installed line name
+  installed=$(rustup target list --installed) || fail "cannot list installed Rust targets"
+  if target_listed "$installed" "$1"; then
+    return 0
+  fi
+  while IFS= read -r line; do
+    name=${line%% *}
+    [ -n "$name" ] || continue
+    installed=$(rustup "+$name" target list --installed 2>/dev/null) || continue
+    if target_listed "$installed" "$1"; then
+      if [ "$1" = x86_64-pc-windows-gnu ]; then
+        WINDOWS_TOOLCHAIN=$name
+      fi
+      return 0
+    fi
+  done < <(rustup toolchain list 2>/dev/null || true)
+  fail "required Rust target $1 is not installed (rustup target add $1)"
+}
+
+for tool in aarch64-linux-gnu-gcc c++ cargo cc clang-tidy cppcheck g++ gcc go \
+  gofumpt goimports golangci-lint maturin mh_lint mh_metric mh_style mkoctfile \
+  node octave perl perlcritic perltidy prove python3 qemu-aarch64 ruff rustup \
+  staticcheck tsc wine x86_64-w64-mingw32-gcc; do
+  require_tool "$tool"
+done
+for target in aarch64-unknown-linux-gnu thumbv7em-none-eabihf \
+  wasm32-unknown-unknown x86_64-pc-windows-gnu; do
+  require_target "$target"
+done
+perl -MFFI::Platypus -e1 2>/dev/null || fail "required Perl module FFI::Platypus is missing"
+perl -MTest2::V0 -e1 2>/dev/null || fail "required Perl module Test2::V0 is missing"
+PY_INC=$(python3 -c 'import sysconfig; print(sysconfig.get_paths()["include"])')
+[ -f "$PY_INC/Python.h" ] || fail "required Python header Python.h is missing"
+python3 -c 'import pytest' 2>/dev/null || fail "required Python module pytest is missing"
+[ -d /usr/aarch64-linux-gnu ] || fail "required sysroot /usr/aarch64-linux-gnu is missing"
+for tool in eslint prettier; do require_tool "$tool"; done
+for package in @types/node typescript-eslint; do
+  [ -d "$JS_TOOLS/node_modules/$package" ] || fail "required JavaScript package $package is missing"
+done
+cargo fmt --version >/dev/null || fail "required Rust component rustfmt is missing"
+cargo clippy --version >/dev/null || fail "required Rust component clippy is missing"
+
+step "gate prerequisite regression tests"
+node --test .github/workflows/gate-prerequisites.mjs
+
+step "workflow actions are pinned by full commit hash"
+node --input-type=module <<'JS'
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+const folder = '.github/workflows';
+for (const file of existsSync(folder) ? readdirSync(folder).filter(f => f.endsWith('.yml')) : []) {
+  for (const [i, line] of readFileSync(`${folder}/${file}`, 'utf8').split('\n').entries()) {
+    if (/^\s*(?:-\s*)?uses:/.test(line) &&
+        !/^\s*(?:-\s*)?uses: [\w.-]+\/[\w.-]+(?:\/[\w./-]+)?@[a-fA-F0-9]{40} # \S.*$/.test(line)) {
+      console.error(`gate: ERROR: ${folder}/${file}:${i + 1}: action must use a full commit hash and # TAG`);
+      process.exitCode = 1;
+    }
+  }
+}
+JS
+
+step "wheels.yml: py-v* trigger, publish job with trusted publishing"
+python3 -I <<'PY'
+import re
+from pathlib import Path
+
+path = Path(".github/workflows/wheels.yml")
+text = path.read_text(encoding="utf-8")
+
+
+def require(condition, message):
+    if not condition:
+        raise SystemExit(f"gate: ERROR: {path}: {message}")
+
+
+# Trigger: only py-v* tags (and workflow_dispatch); no v* tag trigger.
+require(re.search(r'^\s+tags: \["py-v\*"\]\s*$', text, re.MULTILINE), "tags trigger must be py-v*")
+require(not re.search(r'tags: \[?["\']?v\*', text), "a v* tag trigger must not start wheels.yml")
+require(re.search(r"^  workflow_dispatch:\s*$", text, re.MULTILINE), "workflow_dispatch trigger is missing")
+
+# Split the jobs by their top-level keys under "jobs:".
+jobs_text = text.split("\njobs:\n", 1)[1]
+blocks = dict(
+    (m.group(1), m.group(2))
+    for m in re.finditer(r"^  ([A-Za-z_][\w-]*):\n((?:(?:    .*|)\n)*)", jobs_text, re.MULTILINE)
+)
+require("publish" in blocks, "job publish is missing")
+publish = blocks["publish"]
+build_jobs = [name for name in blocks if name != "publish"]
+require(build_jobs, "the build jobs are missing")
+needs = re.search(r"^    needs: (.+)$", publish, re.MULTILINE)
+require(needs is not None, "job publish must have needs")
+needed = [item.strip() for item in re.sub(r"[\[\]]", "", needs.group(1)).split(",")]
+require(set(build_jobs) <= set(needed), "job publish must need the build jobs")
+require("startsWith(github.ref, 'refs/tags/py-v')" in publish, "publish must run only for refs/tags/py-v")
+require(re.search(r"^      url: https://pypi\.org/p/pyrmathsections$", publish, re.MULTILINE),
+        "publish environment url must be https://pypi.org/p/pyrmathsections")
+require(re.search(r"^      name: pypi$", publish, re.MULTILINE), "publish environment must be pypi")
+require("pypa/gh-action-pypi-publish@" in publish, "publish must use pypa/gh-action-pypi-publish")
+require("packages-dir: dist" in publish, "publish must set packages-dir: dist")
+require("pyproject.toml" in publish and "GITHUB_REF_NAME" in publish,
+        "publish must check the version against the tag")
+
+# id-token: write only in publish.
+for name, block in blocks.items():
+    has_id_token = "id-token: write" in block
+    require(has_id_token == (name == "publish"), f"job {name} must {'have' if name == 'publish' else 'not have'} id-token: write")
+print("wheels.yml: py-v* trigger and publish job as required")
+PY
+
+step "release files: CITATION.cff and .zenodo.json"
+python3 -I <<'PY'
+import json
+import re
+from pathlib import Path
+
+
+def require(condition, message):
+    if not condition:
+        raise SystemExit(f"gate: ERROR: {message}")
+
+
+# Read the simple scalar fields used by the repository's citation format.
+citation = Path("CITATION.cff").read_text(encoding="utf-8")
+
+
+def scalar(key):
+    values = re.findall(rf"^{re.escape(key)}: *(.+)$", citation, re.MULTILINE)
+    require(len(values) == 1, f"CITATION.cff must have one {key}")
+    value = values[0].strip()
+    return json.loads(value) if value.startswith('"') else value
+
+
+require(scalar("cff-version") == "1.2.0", "CITATION.cff cff-version must be 1.2.0")
+title = scalar("title")
+require(isinstance(title, str) and bool(title), "CITATION.cff title must not be empty")
+require(scalar("license") == "MIT OR Apache-2.0", "CITATION.cff license must be MIT OR Apache-2.0")
+for key, value in re.findall(
+    r'^\s*(?:-\s*)?(orcid|doi|date-released):([^\n]*)$', citation, re.MULTILINE
+):
+    require(value.strip() == '""', f"CITATION.cff {key} must be absent or empty")
+
+zenodo = json.loads(Path(".zenodo.json").read_text(encoding="utf-8"))
+require(zenodo.get("title") == title, ".zenodo.json title must match CITATION.cff")
+require(zenodo.get("license") == "MIT OR Apache-2.0", ".zenodo.json license must be MIT OR Apache-2.0")
+for key in ("doi", "publication_date"):
+    require(zenodo.get(key) == "", f".zenodo.json {key} must be empty")
+creators = zenodo.get("creators")
+require(isinstance(creators, list) and bool(creators), ".zenodo.json creators must be a nonempty list")
+for creator in creators:
+    require(isinstance(creator, dict) and creator.get("orcid") == "", ".zenodo.json creator orcid must be empty")
+PY
+
+step "crates.io package: file list and size"
+python3 -I <<'PY'
+import os
+import subprocess
+import tarfile
+import tempfile
+
+# Extra paths of the Cargo.toml include list (data folders outside src/, tests/, examples/).
+EXTRA = ()
+FILES = (
+    "Cargo.toml", "Cargo.toml.orig", "Cargo.lock", ".cargo_vcs_info.json", "README.md",
+    "LICENSE-MIT", "LICENSE-APACHE", "NOTICE", "PROVENANCE.md", "CHANGELOG.md", "CITATION.cff",
+)
+REQUIRED = ("Cargo.toml", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "src/lib.rs")
+LIMIT = 5000000
+
+
+def fail(message):
+    raise SystemExit(f"gate: ERROR: {message}")
+
+
+def allowed(path):
+    if path in FILES or path.startswith(("src/", "tests/", "examples/")):
+        return True
+    return any(path == extra or path.startswith(extra.rstrip("/") + "/") for extra in EXTRA)
+
+
+run = subprocess.run(
+    ["cargo", "package", "--list", "--allow-dirty", "--offline"],
+    capture_output=True, text=True, check=False,
+)
+if run.returncode != 0:
+    fail(f"cargo package --list failed (exit {run.returncode}): {run.stderr.strip()}")
+paths = [line.strip() for line in run.stdout.splitlines() if line.strip()]
+for path in paths:
+    if not allowed(path):
+        fail(f"crates.io package lists a path that is not allowed: {path}")
+for path in REQUIRED:
+    if path not in paths:
+        fail(f"crates.io package does not list {path}")
+handle, archive = tempfile.mkstemp(suffix=".tar.gz")
+os.close(handle)
+try:
+    with tarfile.open(archive, "w:gz") as tar:
+        for path in paths:
+            if os.path.isfile(path):
+                tar.add(path)
+    size = os.path.getsize(archive)
+finally:
+    os.remove(archive)
+if size > LIMIT:
+    fail(f"crates.io package archive is {size} bytes, more than {LIMIT}")
+print(f"crates.io package: {len(paths)} files, archive {size} bytes")
+PY
+
+step "python/pyproject.toml has the version of Cargo.toml (standard-library check, with its self-test)"
+python3 -I <<'PY'
+import tomllib
+from pathlib import Path
+
+
+def differs(cargo, pyproject):
+    crate = tomllib.loads(cargo)["package"]["version"]
+    python = tomllib.loads(pyproject)["project"]["version"]
+    if crate == python:
+        return None
+    return f"python/pyproject.toml version {python} differs from Cargo.toml version {crate}"
+
+
+# Self-test: equal versions pass, each difference fails.
+for version, bad in (("1.2.3", False), ("1.2.2", True), ("1.2.30", True)):
+    found = differs('[package]\nversion = "1.2.3"\n', f'[project]\nversion = "{version}"\n')
+    if (found is not None) != bad:
+        raise SystemExit(f"gate: ERROR: self-test of the version check failed for {version}")
+
+message = differs(
+    Path("Cargo.toml").read_text(encoding="utf-8"),
+    Path("python/pyproject.toml").read_text(encoding="utf-8"),
+)
+if message:
+    raise SystemExit(f"gate: ERROR: {message}")
+PY
+
+step "no retired macOS runner in a workflow file (standard-library check)"
+python3 -I tools/check_runners.py --self-test
+python3 -I tools/check_runners.py
+
+step "no bad GitHub Action pin in a workflow file (standard-library check)"
+python3 -I tools/check_action_pins.py --self-test
+python3 -I tools/check_action_pins.py
+
+step "workflow jobs that run pip install set up Python first (standard-library check)"
+python3 -I tools/check_setup_python.py --self-test
+python3 -I tools/check_setup_python.py
+
+step "npm workflow: publish only on tag npm-v*, manual run is a dry run (standard-library check)"
+python3 -I tools/check_npm_workflow.py --self-test
+python3 -I tools/check_npm_workflow.py .github/workflows/npm.yml
+
+step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
+python3 -I tools/check_fixtures.py
+
+step "user pages: plain words, footer, banned text (standard-library check, with its self-test)"
+python3 -I tools/check_pages.py --self-test
+python3 -I tools/check_pages.py
+
+step "each public item has a spec, each spec names an item of a module (standard-library check)"
+python3 -I tools/check_specs.py
+
+step "public functions have Usage, Examples, See also and Result Errors rustdoc sections"
+python3 -I tools/lint/check_fn_docs.py
+
+step "cargo fmt --check"
+cargo fmt --all --check
+
+step "cargo clippy -D warnings"
+cargo clippy --offline --locked $J --workspace --all-targets -- -D warnings
+
+step "lint standard v1"
+python3 -I tools/lint/check_lints.py
+python3 -I tools/lint/check_lints.py --self-test
+step "C lint v1"
+C_INC="-I capi/include"; C_HEADERS="capi/include/*.h"; C_FILES=$(find capi -name '*.c' 2>/dev/null | sort)
+if [ -z "$C_FILES" ]; then echo "SKIPPED: no C files"
+else
+  W="-Wall -Wextra -Wpedantic -Werror"
+  cargo build --offline --locked $J --release --manifest-path capi/Cargo.toml
+  for f in $C_FILES; do gcc -std=c99 $W -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer $C_INC -c "$f" -o /dev/null; done
+  for h in $C_HEADERS; do echo "#include \"$h\"" | gcc -std=c11 $W -fsyntax-only -I . -x c -; echo "#include \"$h\"" | g++ -std=c++11 $W -fsyntax-only -I . -x c++ -; done
+  if [ -f capi/tests/smoke.c ]; then gcc -std=c99 -g -fsanitize=address,undefined -fno-sanitize-recover=all $C_INC capi/tests/smoke.c target/release/lib*_capi.a -ldl -lpthread -lm -o target/release/lint-asan; target/release/lint-asan > /dev/null; fi
+  clang-tidy --config-file=tools/lint/clang-tidy.yaml --quiet $C_FILES -- -std=c99 $C_INC
+  cppcheck --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c99 --quiet $C_INC $C_FILES
+fi
+step "JavaScript lint v1"
+for f in $(find wasm js tools \( -name '*.js' -o -name '*.mjs' \) 2>/dev/null | sort); do node --check "$f"; done
+if [ -n "$(find wasm/js -name '*.js' 2>/dev/null)" ]; then tsc -p tools/lint/tsconfig.lint.json; fi
+step "Python: package name prefix is pyrmath"
+a='py''rm'; b='PY''RM'
+if git grep -n -I -P "${a}(?!ath)|${b}(?!ATH)" -- . ':!.git-msg' ':!docs/planning/'; then fail "old Python name prefix: rename to pyrmath"; fi
+step "Python lint v1"
+ruff check --config tools/lint/ruff-baseline.toml $(find tools tests -name '*.py' | sort)
+step "shell lint v1"
+for f in $(find tools -name '*.sh' | sort); do bash -n "$f"; done
+
+step "cargo test"
+cargo test --offline --locked $J --workspace
+
+step "validation report matches committed output"
+cargo run --offline --locked $J --example validation_report -- target/validation-report.json
+cmp docs/validation-report.json target/validation-report.json
+
+step "cargo test --no-default-features (no_std mode on the host)"
+cargo test --offline --locked $J --no-default-features
+
+step "cargo doc, warnings are errors"
+RUSTDOCFLAGS="-D warnings" cargo doc --offline --locked $J --workspace --no-deps
+
+step "no_std build for a microcontroller target (thumbv7em-none-eabihf)"
+cargo build --offline --locked $J --no-default-features --target thumbv7em-none-eabihf
+
+step "SIMD feature: clippy and tests with --features simd"
+cargo clippy --offline --locked $J -p ricemath-sections --all-targets --features simd -- -D warnings
+cargo test --offline --locked $J -p ricemath-sections --features simd
+cargo build --offline --locked $J -p ricemath-sections --no-default-features --features simd
+
+step "SIMD: batch tests with the scalar kernel forced"
+RICEMATH_SECTIONS_BATCH_KERNEL=scalar cargo test --offline --locked $J -p ricemath-sections --features simd --test batch --test batch_kernels
+
+step "SIMD: aarch64 NEON kernels pass clippy and build without std (aarch64-unknown-linux-gnu)"
+cargo clippy --offline --locked $J -p ricemath-sections --features simd --target aarch64-unknown-linux-gnu --all-targets -- -D warnings
+cargo build --offline --locked $J -p ricemath-sections --features simd --lib --no-default-features --target aarch64-unknown-linux-gnu
+
+step "SIMD: aarch64 batch tests under qemu-user"
+QEMU=qemu-aarch64
+  CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER=aarch64-linux-gnu-gcc \
+    CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_RUNNER="$QEMU -L /usr/aarch64-linux-gnu" \
+    cargo test --offline --locked $J -p ricemath-sections --features simd --target aarch64-unknown-linux-gnu --lib --test batch --test batch_kernels
+
+step "C library: release build"
+cargo build --offline --locked $J --release -p ricemath-sections-capi
+mkdir -p target/capi
+
+step "C library: C99 smoke test"
+cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/smoke.c target/release/libricemath_sections_capi.a -ldl -lpthread -lm -o target/capi/smoke
+target/capi/smoke
+
+step "C library: header is valid C++11"
+printf '#include "ricemath_sections.h"\n' | c++ -std=c++11 -Wall -Wextra -Werror -fsyntax-only -I capi/include -x c++ -
+
+step "C library: example of docs/c-api.md, static and shared library, output as in the document"
+cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/examples/example.c target/release/libricemath_sections_capi.a -ldl -lpthread -lm -o target/capi/example
+cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/examples/example.c -L target/release -lricemath_sections_capi -lm -o target/capi/example-shared
+awk '$0 == "<!-- expected output of capi/examples/example.c -->" { m = 1; next }
+  m && !f && $0 == "```text" { f = 1; next }
+  f && $0 == "```" { exit }
+  f { print }' docs/c-api.md > target/capi/example.expected
+test -s target/capi/example.expected
+target/capi/example > target/capi/example.out
+diff -u target/capi/example.expected target/capi/example.out
+LD_LIBRARY_PATH=target/release target/capi/example-shared > target/capi/example-shared.out
+diff -u target/capi/example.expected target/capi/example-shared.out
+
+step "WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build (f64 and f32)"
+cargo build --offline --locked $J --release --target wasm32-unknown-unknown -p ricemath-sections-wasm
+mkdir -p target/wasm
+cp target/wasm32-unknown-unknown/release/ricemath_sections_wasm.wasm target/wasm/ricemath_sections_wasm.wasm
+node wasm/tests/check-types.mjs target/wasm/ricemath_sections_wasm.wasm
+cargo run --offline --locked $J --quiet -p ricemath-sections-wasm --example fixture_results > target/wasm/fixture_results.tsv
+node wasm/tests/replay.mjs target/wasm/ricemath_sections_wasm.wasm < target/wasm/fixture_results.tsv
+
+step "WebAssembly: example of docs/wasm.md, output as in the document"
+  node wasm/js/example.mjs target/wasm/ricemath_sections_wasm.wasm > target/wasm/example.actual
+  awk '$0 == "<!-- expected output of wasm/js/example.mjs -->" { m = 1; next }
+    m && !f && $0 == "```text" { f = 1; next }
+    f && $0 == "```" { exit }
+    f { print }' docs/wasm.md > target/wasm/example.expected
+  test -s target/wasm/example.expected
+  diff -u target/wasm/example.expected target/wasm/example.actual
+
+step "WebAssembly: npm README example, section order and links"
+  node --test wasm/tests/readme.mjs
+
+export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=-trimpath
+export RICEMATH_REPO_TESTS=1
+# ~/.cache is not writable here: go-build is mode 0700 and owned by another
+# user, and staticcheck and golangci-lint cannot create files under ~/.cache.
+# This run keeps those caches under target/.
+export GOCACHE="$PWD/target/gocache"
+export XDG_CACHE_HOME="$PWD/target/xdg-cache"
+export GOLANGCI_LINT_CACHE="$PWD/target/golangci-lint-cache"
+mkdir -p "$GOCACHE" "$XDG_CACHE_HOME" "$GOLANGCI_LINT_CACHE"
+
+what="Go: build, vet, standard library only (go/)"
+step "$what"
+test ! -e go/go.sum
+if grep -q '^require' go/go.mod; then echo "go/go.mod has a require line"; exit 1; fi
+for f in go/testdata/fixtures/*; do
+  cmp -s "$f" "tests/fixtures/${f##*/}" || { echo "$f differs from tests/fixtures/${f##*/}"; exit 1; }
+done
+(cd go && go build ./... && go vet -tags ricemath_capi ./...)
+what="Go: gofumpt -l and goimports -l print nothing"
+step "$what"
+for tool in gofumpt goimports; do
+  out=$("$tool" -l go); [ -z "$out" ] || { printf '%s -l:\n%s\n' "$tool" "$out"; exit 1; }
+done
+what="Go: staticcheck and golangci-lint"
+step "$what"
+(cd go && staticcheck -tags ricemath_capi ./...)
+(cd go && golangci-lint run --build-tags ricemath_capi ./...)
+what="Go: tests with the race detector, benchmarks once"
+step "$what"
+(cd go && CGO_ENABLED=1 go test -tags ricemath_capi -race -count=1 ./... && CGO_ENABLED=1 go test -tags ricemath_capi -run '^$' -bench . -benchtime 1x ./...)
+what="Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x"
+step "$what"
+for pair in linux/arm64 darwin/arm64 windows/amd64 js/wasm linux/s390x; do
+  (cd go && CGO_ENABLED=0 GOOS="${pair%/*}" GOARCH="${pair#*/}" go build ./...)
+done
+(cd go && CGO_ENABLED=0 GOOS=linux GOARCH=s390x go vet ./...)
+
+step "Go: the module alone (a copy of go/ outside the repository)"
+tmp=$(mktemp -d)
+git archive --format=tar HEAD go | tar -xf - -C "$tmp"
+(cd "$tmp/go" && unset RICEMATH_REPO_TESTS && export CGO_ENABLED=0 \
+  && test "$(go list -m)" = ricemath.com/sections \
+  && go build ./... && go vet ./... && go test -count=1 ./... && go mod tidy -diff)
+rm -rf "$tmp"
+
+ADA_OBJ="$PWD/target/ada"
+step "Ada: build with warnings as errors (ada/)"
+if command -v gprbuild >/dev/null 2>&1; then
+  gprbuild -P ada/ricemath_sections.gpr -XRICEMATH_ADA_OBJ="$ADA_OBJ" -q
+else echo "SKIPPED: gprbuild"; fi
+step "Ada: gnatformat --check"
+if command -v gnatformat >/dev/null 2>&1; then
+  gnatformat --check -P ada/ricemath_sections.gpr -XRICEMATH_ADA_OBJ="$ADA_OBJ"
+else echo "SKIPPED: gnatformat"; fi
+step "Ada: gnatcheck"
+if command -v gnatcheck >/dev/null 2>&1; then
+  gnatcheck -P ada/ricemath_sections.gpr -XRICEMATH_ADA_OBJ="$ADA_OBJ" -rules -from=ada/gnatcheck.rules
+else echo "SKIPPED: gnatcheck"; fi
+step "Ada: gnatprove level 2 (silver) on the SPARK units"
+if command -v gnatprove >/dev/null 2>&1; then
+  gnatprove -P ada/ricemath_sections.gpr -XRICEMATH_ADA_OBJ="$ADA_OBJ" --level=2 --mode=silver -q
+else echo "SKIPPED: gnatprove"; fi
+step "Ada: AUnit tests, Float and Long_Float"
+if command -v gprbuild >/dev/null 2>&1 && gprls -P ada/tests.gpr -XRICEMATH_ADA_OBJ="$ADA_OBJ" >/dev/null 2>&1; then
+  gprbuild -P ada/tests.gpr -XRICEMATH_ADA_OBJ="$ADA_OBJ" -q
+  "$ADA_OBJ/bin/test_main"
+else echo "SKIPPED: aunit"; fi
+
+step "Python: ruff check and ruff format --check (python/)"
+ruff check --config tools/lint/ruff.toml python; ruff format --config tools/lint/ruff.toml --check python
+step "Python: package tests under pytest (ctypes over the C library)"
+mkdir -p target/python
+cargo run --offline --locked $J --quiet -p ricemath-sections-wasm --example fixture_results > target/python/fixture_results.tsv
+PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_SECTIONS_LIB="$PWD/target/release/libricemath_sections_capi.so" RICEMATH_SECTIONS_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
+
+step "Python: wheel build (maturin, pyo3 module), install and replay"
+# Required, not skipped: gate-prerequisites.mjs allows a skip only for absent repository files.
+for licence in LICENSE-MIT LICENSE-APACHE; do
+  cmp "$licence" "python/$licence" || fail "python/$licence differs from $licence"
+done
+rm -rf target/wheels target/wheel-venv target/wheel-run
+mkdir -p target/wheels target/wheel-run
+(cd python && CARGO_TARGET_DIR="$OLDPWD/target/pyo3" maturin build --offline --locked --release -i python3 -o "$OLDPWD/target/wheels")
+set -- target/wheels/pyrmathsections-0.1.1-cp311-abi3-*.whl
+[ "$#" -eq 1 ] && [ -f "$1" ] || fail "expected exactly one pyrmathsections-0.1.1-cp311-abi3-*.whl in target/wheels"
+WHEEL="$PWD/$1"
+python3 -I -m zipfile -l "$WHEEL" | grep -Eq '^pyrmathsections/_native_pyo3[^/ ]*\.(so|pyd) ' \
+  || fail "wheel $1 has no pyrmathsections/_native_pyo3 extension module"
+python3 -m venv --system-site-packages target/wheel-venv
+target/wheel-venv/bin/python -m pip install --quiet --no-deps --no-index "$WHEEL"
+(
+  cd target/wheel-run
+  unset RICEMATH_SECTIONS_LIB PYTHONPATH
+  VENV_PY="$OLDPWD/target/wheel-venv/bin/python"
+  "$VENV_PY" -I -c 'import pathlib, sys, pyrmathsections; from pyrmathsections import _native_pyo3 as n; p = pathlib.Path(n.__file__); sys.exit(0 if pyrmathsections._impl is n and "wheel-venv" in p.parts else f"pyrmathsections uses {pyrmathsections._impl!r} from {p}")'
+  # The replay through the compiled module needs no C library.
+  PYTHONDONTWRITEBYTECODE=1 RICEMATH_SECTIONS_RESULTS="$OLDPWD/target/python/fixture_results.tsv" \
+    "$VENV_PY" -m pytest -q -p no:cacheprovider "$OLDPWD/python/tests/test_replay.py"
+  # The pyo3 tests compare the compiled module with the ctypes layer over the self-built C library.
+  PYTHONDONTWRITEBYTECODE=1 RICEMATH_SECTIONS_LIB="$OLDPWD/target/release/libricemath_sections_capi.so" \
+    RICEMATH_SECTIONS_RESULTS="$OLDPWD/target/python/fixture_results.tsv" \
+    "$VENV_PY" -m pytest -q -p no:cacheprovider --rootdir "$OLDPWD/python/pyo3" "$OLDPWD/python/pyo3/tests"
+)
+
+what="Python: pyo3 package (python/pyo3): fmt, clippy, build"
+step "$what"
+export CARGO_TARGET_DIR="$PWD/target/pyo3"
+cargo fmt --manifest-path python/pyo3/Cargo.toml --check
+cargo clippy --offline --locked $J --manifest-path python/pyo3/Cargo.toml --all-targets -- -D warnings
+cargo build --offline --locked $J --release --manifest-path python/pyo3/Cargo.toml
+unset CARGO_TARGET_DIR
+
+PERL_FILES=$(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) | sort)
+
+step "Perl: perl -c and podchecker (perl/)"
+for f in $PERL_FILES; do perl -Iperl/lib -c "$f"; done
+for f in $(find perl -type f -name '*.pm' | sort); do
+  if ! out=$(podchecker -warnings -warnings "$f" 2>&1); then
+    printf '%s\n' "$out"; exit 1
+  fi
+  printf '%s\n' "$out"
+  if [[ "$out" == *'*** WARNING'* || "$out" == *'*** ERROR'* ]]; then exit 1; fi
+done
+
+step "Perl: perlcritic severity 3 with perl/.perlcriticrc"
+# Enforce documented exceptions.
+perl -ne '
+  if (/\#\#\s*no\s+critic\b/ &&
+      !/\#\# no critic \([A-Za-z]\w*(?:::\w+)*\) -- \S/) {
+    die "$ARGV:$.: lint exception requires a named policy and -- reason\n";
+  }
+  close ARGV if eof;
+' $PERL_FILES
+perlcritic --profile perl/.perlcriticrc $PERL_FILES
+
+step "Perl: perltidy -st shows no change"
+for f in $PERL_FILES; do
+  perltidy --profile=perl/.perltidyrc -st "$f" | diff -u "$f" -
+done
+
+step "Perl: tests and standalone CPAN tarball outside the repository"
+cargo build --offline --locked $J --release -p ricemath-sections-capi
+mkdir -p target/perl
+cargo run --offline --locked $J --quiet -p ricemath-sections-wasm --example fixture_results > target/perl/fixture_results.tsv
+RICEMATH_SECTIONS_LIB="$PWD/target/release/libricemath_sections_capi.so" RICEMATH_SECTIONS_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
+
+step "MATLAB: generated files match the C header"
+python3 -I tools/matlab/gen_mex.py --check
+
+step "MATLAB: miss_hit mh_style, mh_lint, mh_metric --ci (matlab/)"
+BAD_PRAGMA=$(grep -rnE 'mh:ignore_style|pragma Justify' matlab --include='*.m' 2>/dev/null |
+  grep -vE 'mh:ignore_style.* -- [^ ]|pragma Justify\([a-z_]+, "[^"]+", "[^"]+"\)' || true)
+if [ -n "$BAD_PRAGMA" ]; then echo "lint exception without a reason:"; echo "$BAD_PRAGMA"; exit 1; fi
+for mh_tool in mh_style mh_lint mh_metric; do
+  if [ "$mh_tool" = mh_metric ]; then "$mh_tool" --ci matlab; else "$mh_tool" matlab; fi
+done
+
+step "MATLAB: MEX gateway C lint"
+OCT_INC=$(mkoctfile -p OCTINCLUDEDIR)
+M_INC="-Icapi/include -Imatlab/src -Imatlab/generated -isystem $OCT_INC"
+gcc -std=c99 -Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer $M_INC -c matlab/src/mex_core.c -o /dev/null
+clang-tidy --config-file=tools/lint/clang-tidy.yaml --quiet matlab/src/mex_core.c -- -std=c99 $M_INC
+cppcheck --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c99 --quiet -Icapi/include -Imatlab/src -Imatlab/generated matlab/src/mex_core.c
+
+step "MATLAB: mkoctfile --mex build and Octave tests"
+cargo build --offline --locked $J --release -p ricemath-sections-capi
+mkdir -p target/matlab
+CFLAGS="-std=c99 -Wall -Wextra -Werror" mkoctfile --mex -Icapi/include -Imatlab/src -Imatlab/generated matlab/src/mex_core.c target/release/libricemath_sections_capi.a -ldl -lpthread -lm -o target/matlab/ricemath_sections_mex.mex
+cargo run --offline --locked $J --quiet -p ricemath-sections-wasm --example fixture_results > target/matlab/fixture_results.tsv
+RICEMATH_SECTIONS_RESULTS="$PWD/target/matlab/fixture_results.tsv" octave --no-gui --no-window-system --norc --quiet --eval "addpath('matlab/src', 'matlab/generated', 'target/matlab', 'matlab/tests'); exit(run_tests())"
+
+step "Excel: functions.json matches the JSDoc"
+if [ ! -f excel/tools/addin.mjs ]; then echo "SKIPPED: excel/tools/addin.mjs is not present"
+else node excel/tools/addin.mjs functions-json --check; fi
+
+step "Excel: tsc --strict --noEmit"
+tsc -p excel/tsconfig.json --noEmit
+tsc --noEmit --strict --target ES2022 --module NodeNext --erasableSyntaxOnly \
+  --rewriteRelativeImportExtensions --verbatimModuleSyntax --noUncheckedIndexedAccess \
+  --types node --typeRoots "$JS_TOOLS/node_modules/@types" excel/tests/*.test.ts
+
+step "Excel: eslint (typescript-eslint strict) and prettier --check"
+# Require a named rule and a reason for each lint exception.
+perl -ne '
+  if (/eslint-disable/ &&
+      !m{// eslint-disable-next-line [@\w/-]+(?:,\s*[@\w/-]+)* -- \S}) {
+    die "$ARGV:$.: lint exception requires a named rule and -- reason\n";
+  }
+  close ARGV if eof;
+' $(find excel -type f \( -name '*.ts' -o -name '*.mjs' -o -name '*.js' \) | sort)
+  eslint --config excel/eslint.config.mjs --max-warnings 0 excel/src excel/tests
+prettier --config excel/package.json --check excel
+
+step "Excel: manifest check"
+if [ ! -f excel/manifest.xml ]; then echo "SKIPPED: excel/manifest.xml is not present"
+else node excel/tools/addin.mjs check-manifest; fi
+
+step "Excel: custom functions under Node over the wasm module"
+RICEMATH_SECTIONS_WASM="$PWD/target/wasm/ricemath_sections_wasm.wasm" \
+  RICEMATH_SECTIONS_RESULTS="$PWD/target/wasm/fixture_results.tsv" \
+  node --experimental-strip-types --test excel/tests/*.test.ts
+
+step "Excel: add-in build"
+if [ ! -f excel/tools/addin.mjs ]; then echo "SKIPPED: excel/tools/addin.mjs is not present"
+else node excel/tools/addin.mjs build target/excel/dist; fi
+
+XLL_CC=x86_64-w64-mingw32-gcc
+XLL_TARGET=x86_64-pc-windows-gnu
+XLL_FLAGS="-std=c11 -O2 -Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer -Icapi/include -Iexcel-xll/src"
+step "XLL: capi static library (windows-gnu)"
+XLL_CARGO=(cargo)
+if [ -n "${WINDOWS_TOOLCHAIN:-}" ]; then
+  XLL_CARGO=(cargo "+$WINDOWS_TOOLCHAIN")
+fi
+"${XLL_CARGO[@]}" build --offline --locked $J --release --target "$XLL_TARGET" -p ricemath-sections-capi
+step "XLL: cross build with -Werror"
+mkdir -p target/xll
+XLL_LIB="target/$XLL_TARGET/release/libricemath_sections_capi.a"
+NATIVE=$("${XLL_CARGO[@]}" rustc --offline --locked $J --release --target "$XLL_TARGET" -p ricemath-sections-capi --crate-type staticlib -- --print native-static-libs 2>&1 | sed -n 's/^.*native-static-libs: //p' | tail -n 1)
+NATIVE=${NATIVE:--lkernel32 -ladvapi32 -lntdll -luserenv -lws2_32 -lbcrypt}
+$XLL_CC $XLL_FLAGS -static-libgcc -shared excel-xll/src/xll.c "$XLL_LIB" $NATIVE -o target/xll/ricemath_sections.xll
+$XLL_CC $XLL_FLAGS -static-libgcc excel-xll/tests/harness.c "$XLL_LIB" $NATIVE -o target/xll/harness.exe
+step "XLL: clang-tidy and cppcheck"
+XLL_INC=$($XLL_CC -print-sysroot)/include
+if [ ! -f "$XLL_INC/windows.h" ]; then XLL_INC=/usr/x86_64-w64-mingw32/include; fi
+clang-tidy --config-file=excel-xll/.clang-tidy --quiet excel-xll/src/xll.c excel-xll/tests/harness.c -- --target=x86_64-w64-mingw32 -std=c11 -Icapi/include -Iexcel-xll/src -isystem "$XLL_INC"
+cppcheck --platform=win64 --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c11 --quiet -Icapi/include -Iexcel-xll/src excel-xll/src/xll.c excel-xll/tests/harness.c
+step "XLL: UDF harness under wine"
+    cargo run --offline --locked $J --quiet -p ricemath-sections-wasm --example fixture_results > target/xll/fixture_results.tsv
+    WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" wine target/xll/harness.exe target/xll/ricemath_sections.xll target/xll/fixture_results.tsv tests/fixtures
+
+step "examples: each docs/examples run block prints its output block (standard-library check)"
+mkdir -p target/examples-check/tmp target/examples-check/cache
+TMPDIR="$PWD/target/examples-check/tmp" XDG_CACHE_HOME="$PWD/target/examples-check/cache" \
+  GOCACHE="$PWD/target/examples-check/cache/go" python3 -I tools/check_examples.py --self-test
+TMPDIR="$PWD/target/examples-check/tmp" XDG_CACHE_HOME="$PWD/target/examples-check/cache" \
+  GOCACHE="$PWD/target/examples-check/cache/go" python3 -I tools/check_examples.py
+
+printf '\nGATE GREEN\n'
