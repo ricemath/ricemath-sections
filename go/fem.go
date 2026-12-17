@@ -2,17 +2,13 @@ package sections
 
 import "math"
 
-// Finite-element torsion constant, shear centre, warping constant and shear areas of a triangulated section of any shape. Go port of
-// the Rust module ricemath_sections::fem (docs/expansion/x40-fem-torsion-constant-warping.md). The Saint-Venant warping function solves a
-// Neumann problem on linear triangles by preconditioned conjugate gradients; the caller gives a work slice. Sources: Pilkey (2002),
-// Analysis and Design of Elastic Beams; Cowper (1966), The shear coefficient in Timoshenko's beam theory (locators: missing; read: none).
-
+// Finite-element torsion, shear centre, warping and shear areas of a triangulated section; port of the Rust module fem
+// (docs/expansion/x40-fem-torsion-constant-warping.md). Sources: Pilkey (2002); Cowper (1966) (locators: missing; read: none).
 // FemWorkLen gives the number of values the work slice of TorsionConstantFem, ShearCentreTrefftz and WarpingConstantFem must hold.
 func FemWorkLen(nodes int) int { return satMul(nodes, 5) }
 
 // ShearWorkLen gives the number of values the work slice of the shear-area functions must hold.
 func ShearWorkLen(nodes int) int { return satMul(nodes, 7) }
-
 func satMul(a, b int) int {
 	if a > math.MaxInt/b {
 		return math.MaxInt
@@ -23,39 +19,21 @@ func satMul(a, b int) int {
 // ShearAreas holds the shear areas and shear coefficients of a section (Ky = Asy / area, Kz = Asz / area).
 type ShearAreas[T Float] struct{ Asy, Asz, Ky, Kz T }
 
-func femEps[T Float]() T {
-	e := T(1)
-	for T(1+e/2) != 1 {
-		e /= 2
+func femEps[T Float]() (e T) {
+	for e = 1; T(1+e/2) != 1; e /= 2 {
 	}
-	return e
+	return
 }
-
 func femMinPositive[T Float]() T {
-	if femEps[T]() > 1e-10 {
-		return T(math.Ldexp(1, -126))
-	}
-	return T(math.Ldexp(1, -1022))
+	return T(math.Ldexp(1, map[bool]int{true: -126, false: -1022}[femEps[T]() > 1e-10]))
 }
-
-func abs[T Float](v T) T {
-	if v < 0 {
-		return -v
-	}
-	return v
-}
-
-func sum3[T Float](v [3]T) T { return v[0] + v[1] + v[2] }
-
-func dot3[T Float](u, v [3]T) T { return u[0]*v[0] + u[1]*v[1] + u[2]*v[2] }
-
-// shift gives v - s in each entry.
+func abs[T Float](v T) T              { return max(v, -v) }
+func sum3[T Float](v [3]T) T          { return v[0] + v[1] + v[2] }
+func dot3[T Float](u, v [3]T) T       { return u[0]*v[0] + u[1]*v[1] + u[2]*v[2] }
 func shift[T Float](v [3]T, s T) [3]T { return [3]T{v[0] - s, v[1] - s, v[2] - s} }
-
 func combine[T Float](s T, u [3]T, t T, v [3]T) [3]T {
 	return [3]T{s*u[0] + t*v[0], s*u[1] + t*v[1], s*u[2] + t*v[2]}
 }
-
 func inner[T Float](u, v []T) T {
 	var s T
 	for i := range u {
@@ -71,23 +49,14 @@ type femElement[T Float] struct {
 }
 
 func (e *femElement[T]) values(w []T) [3]T { return [3]T{w[e.ids[0]], w[e.ids[1]], w[e.ids[2]]} }
-
 func (e *femElement[T]) gradient(w []T) (T, T) {
 	v := e.values(w)
 	return dot3(e.b, v) / e.det, dot3(e.c, v) / e.det
 }
-
-func (e *femElement[T]) meanX() T { return sum3(e.x) / 3 }
-func (e *femElement[T]) meanY() T { return sum3(e.y) / 3 }
-
+func (e *femElement[T]) meanX() T            { return sum3(e.x) / 3 }
+func (e *femElement[T]) meanY() T            { return sum3(e.y) / 3 }
 func (e *femElement[T]) product(u, v [3]T) T { return e.area / 12 * (dot3(u, v) + sum3(u)*sum3(v)) }
-
-func (e *femElement[T]) half() T {
-	if e.det > 0 {
-		return 0.5
-	}
-	return -0.5
-}
+func (e *femElement[T]) half() T             { return T(math.Copysign(0.5, float64(e.det))) }
 
 type femMesh[T Float] struct {
 	nodes     [][2]T
@@ -99,7 +68,6 @@ type femMesh[T Float] struct {
 func (m *femMesh[T]) local(p [2]T) [2]T {
 	return [2]T{(p[0] - m.origin[0]) / m.scale, (p[1] - m.origin[1]) / m.scale}
 }
-
 func (m *femMesh[T]) each(f func(e *femElement[T])) {
 	for _, ids := range m.triangles {
 		var x, y [3]T
@@ -113,8 +81,6 @@ func (m *femMesh[T]) each(f func(e *femElement[T])) {
 		f(&femElement[T]{ids, x, y, b, c, det, abs(det) * 0.5})
 	}
 }
-
-// inertia gives the area and the second moments Ixx, Iyy, Ixy about the centroid, in local units.
 func (m *femMesh[T]) inertia() (area, ixx, iyy, ixy T) {
 	m.each(func(e *femElement[T]) {
 		area += e.area
@@ -124,9 +90,7 @@ func (m *femMesh[T]) inertia() (area, ixx, iyy, ixy T) {
 	})
 	return
 }
-
 func femInvalid(name, reason string) error { return &InvalidInputError{name, reason} }
-
 func checkMesh[T Float](nodes [][2]T, triangles [][3]int) (*femMesh[T], error) {
 	if len(nodes) < 3 {
 		return nil, &TooFewVerticesError{len(nodes)}
@@ -173,8 +137,6 @@ func checkMesh[T Float](nodes [][2]T, triangles [][3]int) (*femMesh[T], error) {
 	m.origin = [2]T{nodes[0][0] + sx/area*scale, nodes[0][1] + sy/area*scale}
 	return m, nil
 }
-
-// checkConnected marks the nodes reached from the first triangle, using mark as scratch space.
 func checkConnected[T Float](triangles [][3]int, mark []T) error {
 	clear(mark)
 	mark[triangles[0][0]] = 1
@@ -196,12 +158,9 @@ func checkConnected[T Float](triangles [][3]int, mark []T) error {
 	}
 	return nil
 }
-
 func torsionLoad[T Float](e *femElement[T]) [3]T {
 	return combine(e.half()*e.meanY(), e.b, -e.half()*e.meanX(), e.c)
 }
-
-// solve solves the Neumann problem with the element load into w; rest holds 4 values for each node.
 func solve[T Float](m *femMesh[T], w, rest []T, project bool, load func(e *femElement[T]) [3]T) error {
 	n := len(w)
 	r, p, q, diag := rest[:n], rest[n:2*n], rest[2*n:3*n], rest[3*n:4*n]
@@ -259,8 +218,6 @@ func solve[T Float](m *femMesh[T], w, rest []T, project bool, load func(e *femEl
 	}
 	return &OutOfRangeError{"warping_function"}
 }
-
-// femPrepare checks the input and solves the torsion problem into w; rest is the unused part of work (per values per node in all).
 func femPrepare[T Float](nodes [][2]T, triangles [][3]int, work []T, per int) (m *femMesh[T], w, rest []T, err error) {
 	if m, err = checkMesh(nodes, triangles); err != nil {
 		return
@@ -274,7 +231,6 @@ func femPrepare[T Float](nodes [][2]T, triangles [][3]int, work []T, per int) (m
 	}
 	return
 }
-
 func femRescale[T Float](value, scale T, power int, name string) (T, error) {
 	out := value
 	for i := 0; i < power; i++ {
@@ -285,7 +241,6 @@ func femRescale[T Float](value, scale T, power int, name string) (T, error) {
 	}
 	return 0, &OutOfRangeError{name}
 }
-
 func femPole[T Float](m *femMesh[T], w []T) ([2]T, error) {
 	_, ixx, iyy, ixy := m.inertia()
 	var wx, wy T
@@ -361,8 +316,6 @@ func WarpingConstantFem[T Float](nodes [][2]T, triangles [][3]int, work []T) (T,
 	})
 	return femRescale(cw, m.scale, 6, "warping_constant")
 }
-
-// femQuadrature applies the 3 by 3 Gauss-Legendre rule on the collapsed square of the triangle.
 func femQuadrature[T Float](e *femElement[T], f func(x, y, weight T)) {
 	d := T(math.Sqrt(0.15))
 	rule := [3][2]T{{0.5 - d, fromF64[T](5.0) / 18}, {0.5, fromF64[T](4.0) / 9}, {0.5 + d, fromF64[T](5.0) / 18}}
@@ -374,7 +327,6 @@ func femQuadrature[T Float](e *femElement[T], f func(x, y, weight T)) {
 		}
 	}
 }
-
 func femParticular[T Float](a, b, x, y T) [2]T { return [2]T{a * y * y * 0.5, b * x * x * 0.5} }
 
 // femShearArea gives 1/As for the stress rate a x + b y, the unit force and mu = nu/(1+nu), in local units.
@@ -437,7 +389,6 @@ func femShearArea[T Float](m *femMesh[T], torsion, work []T, abm [3]T, unit [2]T
 	}
 	return 0, &OutOfRangeError{"shear_area"}
 }
-
 func femShearAreas[T Float](nodes [][2]T, triangles [][3]int, nu T, work []T, cowper bool) (ShearAreas[T], error) {
 	var zero ShearAreas[T]
 	if math.IsNaN(float64(nu)) || nu <= -1 || nu > 0.5 {
