@@ -324,7 +324,6 @@ static mxArray *rm_fem_array(int single, mwSize columns, const char *res)
 static void rm_fem(int which, int single, int nargs, const mxArray *const *args, mxArray **plhs)
 {
     const char *name = rm_fem_names[which];
-    const char *fields[] = {"asy", "asz", "ky", "kz"};
     if (nargs != (which >= 3 ? 3 : 2)) {
         mexErrMsgIdAndTxt(RM_ID_INVALID, "%s: wrong number of arguments", name);
         return;
@@ -361,6 +360,7 @@ static void rm_fem(int which, int single, int nargs, const mxArray *const *args,
     } else if (which < 3) {
         plhs[0] = rm_fem_array(single, which == 2 ? 2 : 1, res);
     } else {
+        const char *fields[] = {"asy", "asz", "ky", "kz"};
         plhs[0] = mxCreateStructMatrix(1, 1, 4, fields);
         for (int k = 0; k < 4; k++) {
             const size_t at = (size_t)k * (single != 0 ? sizeof(float) : sizeof(double));
