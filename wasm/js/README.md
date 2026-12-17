@@ -78,6 +78,7 @@ console.log(m.f64.circle(10).area);
 | [`circle`](#circle) | Makes a solid round bar. |
 | [`hollowCircle`](#hollowcircle) | Makes a round pipe. |
 | [`hollowRectangle`](#hollowrectangle) | Makes a rectangular tube with sharp corners. |
+| [`hollowRectangleRounded`](#hollowrectanglerounded) | Makes a rectangular tube with round outer corners. |
 | [`ellipse`](#ellipse) | Makes a solid oval. |
 | [`hollowEllipse`](#hollowellipse) | Makes an oval tube. |
 | [`triangle`](#triangle) | Makes a triangle. |
@@ -290,6 +291,38 @@ Some items of the Rust library have no function here, for example the getters of
 
   ```text
   5600 27786666.666666668 277866.6666666667
+  ```
+
+- **Method:** It checks the inputs and stores them.
+
+### `hollowRectangleRounded`
+
+- **In plain words:** Makes a rectangular tube with round outer corners. Use it for a square or rectangular tube from a mill.
+
+- **Call:** `m.f64.hollowRectangleRounded(width: number, height: number, thickness: number, outerRadius: number): Section`. `m.f32.hollowRectangleRounded` takes the same arguments, rounds each one to single precision (f32) and gives f32 values as JavaScript numbers.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | width | number | length | the outer size along x | a length. It must be a finite number greater than 0 |
+  | height | number | length | the outer size along y | a length. It must be a finite number greater than 0 |
+  | thickness | number | length | the wall | less than `outerRadius`; a length. It must be a finite number greater than 0 |
+  | outerRadius | number | length | the outer corner radius | at most half of `width` and of `height`; a length. It must be a finite number greater than 0 |
+
+- **Result:** a frozen `Section` object of `number` fields: `area`, `cx`, `cy`, `ixx`, `iyy`, `ixy`, `polar`, `i1`, `i2`, `theta`, `rx`, `ry`, `r1`, `r2`, `c_left`, `c_right`, `c_bottom`, `c_top`, `zx_bottom`, `zx_top`, `zy_left`, `zy_right`, `zpx`, `zpy`. `area` is in length^2. `cx` and `cy` are lengths. `ixx`, `iyy`, `ixy`, `polar`, `i1` and `i2` are in length^4. `theta` is in radians. `rx`, `ry`, `r1`, `r2`, `c_left`, `c_right`, `c_bottom` and `c_top` are lengths. `zx_bottom`, `zx_top`, `zy_left`, `zy_right`, `zpx` and `zpy` are in length^3. `zpx` and `zpy` are `null` where the library has no closed form.
+
+- **Errors:** An input is not a finite number greater than 0 (`invalid_input`; the checks run in the order of the inputs: width, height, thickness, outerRadius). Also fails when the wall is not less than `outerRadius`, or when `outerRadius` is more than half of the width or of the height. The call throws a `SectionsError`; read its `code`, `input` and `reason`. Correct the input that `input` names.
+
+- **Example:**
+
+  ```js
+  const s = m.f64.hollowRectangleRounded(100, 200, 10, 20);
+  console.log(s.area, s.ixx, s.zx_top);
+  ```
+
+  ```text
+  EXPECTED_PLACEHOLDER
   ```
 
 - **Method:** It checks the inputs and stores them.
@@ -631,7 +664,7 @@ Some items of the Rust library have no function here, for example the getters of
   ```
 
   ```text
-  EXPECTED_PLACEHOLDER
+  6783.6106578830695 106749359.62679675 711662.3975119784
   ```
 
 - **Method:** It checks the inputs and stores them.
