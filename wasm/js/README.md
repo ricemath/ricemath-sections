@@ -322,7 +322,7 @@ Some items of the Rust library have no function here, for example the getters of
   ```
 
   ```text
-  EXPECTED_PLACEHOLDER
+  5342.477796076938 25309667.619402017 253096.67619402017
   ```
 
 - **Method:** It checks the inputs and stores them.
