@@ -225,11 +225,8 @@ func torsionLoad[T Float](e *femElement[T]) [3]T {
 	return combine(sign*e.meanY(), e.b, -sign*e.meanX(), e.c)
 }
 
-// solve solves the Neumann problem with the element load into w; rest holds 4 values for each node.
-func solve[T Float](m *femMesh[T], w, rest []T, project bool, load func(e *femElement[T]) [3]T) error {
-	n := len(w)
-	r, p, q, diag := rest[:n], rest[n:2*n], rest[2*n:3*n], rest[3*n:4*n]
-	for i := 0; i < n; i++ {
+func femLoadVectors[T Float](m *femMesh[T], w, r, q, diag []T, load func(e *femElement[T]) [3]T) {
+	for i := range w {
 		w[i], r[i], q[i], diag[i] = 0, 0, 0, 0
 	}
 	m.each(func(e *femElement[T]) {
@@ -240,6 +237,13 @@ func solve[T Float](m *femMesh[T], w, rest []T, project bool, load func(e *femEl
 			diag[i] += (e.b[k]*e.b[k] + e.c[k]*e.c[k]) / (4 * e.area)
 		}
 	})
+}
+
+// solve solves the Neumann problem with the element load into w; rest holds 4 values for each node.
+func solve[T Float](m *femMesh[T], w, rest []T, project bool, load func(e *femElement[T]) [3]T) error {
+	n := len(w)
+	r, p, q, diag := rest[:n], rest[n:2*n], rest[2*n:3*n], rest[3*n:4*n]
+	femLoadVectors(m, w, r, q, diag, load)
 	eps := femEps[T]()
 	reference := inner(q, q)
 	tight := 16 * eps
@@ -506,7 +510,7 @@ func femShearArea[T Float](m *femMesh[T], torsion, work []T, abm [3]T, unit [2]T
 
 func femShearAreas[T Float](nodes [][2]T, triangles [][3]int, nu T, work []T, cowper bool) (ShearAreas[T], error) {
 	var zero ShearAreas[T]
-	if !(nu > -1 && nu <= 0.5) {
+	if math.IsNaN(float64(nu)) || nu <= -1 || nu > 0.5 {
 		return zero, femInvalid("poisson_ratio", "must be above -1 and at most 0.5")
 	}
 	m, err := checkMesh(nodes, triangles)
