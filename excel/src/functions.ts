@@ -230,7 +230,11 @@ export function fem_shear_centre(nodes: number[][], triangles: number[][]): numb
  * @param poisson_ratio Poisson's ratio, greater than -1 and at most 0.5.
  * @returns One row of asy, asz in length^2 and ky, kz without a unit.
  */
-export function fem_shear_areas_pilkey(nodes: number[][], triangles: number[][], poisson_ratio: number): number[][] {
+export function fem_shear_areas_pilkey(
+  nodes: number[][],
+  triangles: number[][],
+  poisson_ratio: number,
+): number[][] {
   return call(() => {
     const r = engine().f64.femShearAreasPilkey(...mesh(nodes, triangles), poisson_ratio);
     return [[r.asy, r.asz, r.ky, r.kz]];
@@ -245,7 +249,11 @@ export function fem_shear_areas_pilkey(nodes: number[][], triangles: number[][],
  * @param poisson_ratio Poisson's ratio, greater than -1 and at most 0.5.
  * @returns One row of asy, asz in length^2 and ky, kz without a unit.
  */
-export function fem_shear_areas_cowper(nodes: number[][], triangles: number[][], poisson_ratio: number): number[][] {
+export function fem_shear_areas_cowper(
+  nodes: number[][],
+  triangles: number[][],
+  poisson_ratio: number,
+): number[][] {
   return call(() => {
     const r = engine().f64.femShearAreasCowper(...mesh(nodes, triangles), poisson_ratio);
     return [[r.asy, r.asz, r.ky, r.kz]];

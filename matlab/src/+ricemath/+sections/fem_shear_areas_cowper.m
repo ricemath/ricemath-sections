@@ -13,5 +13,6 @@ function [out, err] = fem_shear_areas_cowper(nodes, triangles, poisson_ratio)
     %
     % Copyright (c) 2026 Kevin J. Rice
 
-    [out, err] = ricemath_sections_call('fem_shear_areas_cowper', nargout, nodes, triangles, poisson_ratio);
+    [out, err] = ricemath_sections_call('fem_shear_areas_cowper', nargout, ...
+                                        nodes, triangles, poisson_ratio);
 end

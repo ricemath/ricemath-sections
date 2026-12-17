@@ -1136,6 +1136,18 @@ area 2280 cx 57 cy 100 ixx 13756000 iyy 1238040
 
 - **Method:** It checks the inputs and stores them.
 
+## Finite-element functions
+
+These functions take a triangle mesh: `nodes` is N by 2 (x, y) and `triangles` is M by 3 (node numbers counted from 1). Poisson's ratio is greater than -1 and at most 0.5. With two outputs, `[r, err] = ...` gives the error as a struct.
+
+| Call | Result |
+|---|---|
+| `ricemath.sections.fem_torsion_constant(nodes, triangles)` | J, length^4 |
+| `ricemath.sections.fem_warping_constant(nodes, triangles)` | Cw, length^6 |
+| `ricemath.sections.fem_shear_centre(nodes, triangles)` | `[x y]` (Trefftz) |
+| `ricemath.sections.fem_shear_areas_pilkey(nodes, triangles, poisson_ratio)` | struct `asy, asz, ky, kz` |
+| `ricemath.sections.fem_shear_areas_cowper(nodes, triangles, poisson_ratio)` | struct `asy, asz, ky, kz` |
+
 ## Errors
 
 A call can fail for two reasons. The input can be wrong for the shape, or the arguments can be of a wrong class or size.
