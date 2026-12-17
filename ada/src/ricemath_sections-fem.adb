@@ -60,19 +60,19 @@ package body Ricemath_Sections.Fem is
    function Combine (S : Real; U : Triple; T : Real; V : Triple) return Triple
    is ((S * U (1) + T * V (1), S * U (2) + T * V (2), S * U (3) + T * V (3)));
 
-   function At (Work : Reals; Offset, Index : Natural) return Natural is
+   function Slot (Work : Reals; Offset, Index : Natural) return Natural is
      (Work'First + Offset + Index);
    function Slot (Work : Reals; Offset, Index : Natural) return Real is
-     (Work (At (Work, Offset, Index)));
+     (Work (Slot (Work, Offset, Index)));
    procedure Set_Slot
      (Work : in out Reals; Offset, Index : Natural; Value : Real) is
    begin
-      Work (At (Work, Offset, Index)) := Value;
+      Work (Slot (Work, Offset, Index)) := Value;
    end Set_Slot;
    procedure Add_Slot
      (Work : in out Reals; Offset, Index : Natural; Value : Real)
    is
-      Place : constant Natural := At (Work, Offset, Index);
+      Place : constant Natural := Slot (Work, Offset, Index);
    begin
       Work (Place) := Work (Place) + Value;
    end Add_Slot;
