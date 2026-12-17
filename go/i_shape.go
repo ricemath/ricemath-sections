@@ -6,7 +6,7 @@ package sections
 // equal-area lines. Source: textbook closed forms (read: none). Errors: the constructors give ErrInvalidInput; Section gives ErrOutOfRange.
 type IShape[T Float] struct {
 	depth, topWidth, topThickness, bottomWidth, bottomThickness, webThickness T
-	rootRadius                                                   T
+	rootRadius                                                                T
 }
 
 // NewIShape makes an I shape with independent flanges. It checks the six dimensions (finite and positive) in parameter order, then that
