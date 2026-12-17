@@ -181,7 +181,7 @@ import (
 | [`Composite.Add`](#compositeadd) | Adds one part to a composite section, in a place that you choose. |
 | [`Composite.Section`](#compositesection) | Gives the section numbers of all parts together. |
 
-Not in this language: `Angle::shear_centre`, `ZShape::shear_centre`, `ZShape::warping_constant`, `Channel::shear_centre_x`, `Channel::warping_constant`, `Tee::shear_centre_y`, `CircularSector::annular`, `CircularSector::inner_radius`, `HollowRectangle::rounded`, `IShape::shear_centre_y`, `IShape::warping_constant`, `IShape::symmetric_filleted`, `IShape::root_radius`, `polygon_batch`, `rectangle_batch`, `batch_kernel`.
+Not in this language: `Angle::shear_centre`, `ZShape::shear_centre`, `ZShape::warping_constant`, `Channel::shear_centre_x`, `Channel::warping_constant`, `Tee::shear_centre_y`, `CircularSector::annular`, `CircularSector::inner_radius`, `IShape::shear_centre_y`, `IShape::warping_constant`, `polygon_batch`, `rectangle_batch`, `batch_kernel`.
 
 ### `Shape.Section`
 
