@@ -1,5 +1,5 @@
 name = "ricemath-sections"
-version = "0.1.0"
+version = "0.1.1"
 license = "MIT OR Apache-2.0"
 author = "Kevin J. Rice"
 description = "Fortran binding of the ricemath-sections C library: cross-section properties"
