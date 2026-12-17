@@ -1,6 +1,5 @@
-#!/usr/bin/env python3
 # Copyright (c) 2026 Kevin J. Rice
-"""Given a triangle mesh, the FEM functions agree with the closed forms checked by the Rust tests."""
+"""Given a triangle mesh, the FEM functions agree with the closed forms of the Rust tests."""
 
 import pyrmathsections as sections
 import pytest

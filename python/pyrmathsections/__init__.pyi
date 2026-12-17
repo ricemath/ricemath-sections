@@ -28,17 +28,6 @@ class ZeroAreaError(SectionsError, ValueError): ...
 class OutOfRangeError(SectionsError, ArithmeticError): ...
 
 __all__ = [
-    "ShearAreas",
-    "shear_areas_cowper",
-    "shear_areas_cowper_f32",
-    "shear_areas_pilkey",
-    "shear_areas_pilkey_f32",
-    "shear_centre_trefftz",
-    "shear_centre_trefftz_f32",
-    "torsion_constant_fem",
-    "torsion_constant_fem_f32",
-    "warping_constant_fem",
-    "warping_constant_fem_f32",
     "InvalidInputError",
     "LibraryNotFoundError",
     "Moments",
@@ -49,6 +38,7 @@ __all__ = [
     "Section",
     "SectionsError",
     "ShapeKind",
+    "ShearAreas",
     "TooFewVerticesError",
     "ZeroAreaError",
     "angle",
@@ -91,12 +81,20 @@ __all__ = [
     "rotate_f32",
     "semicircle",
     "semicircle_f32",
+    "shear_areas_cowper",
+    "shear_areas_cowper_f32",
+    "shear_areas_pilkey",
+    "shear_areas_pilkey_f32",
+    "shear_centre_trefftz",
+    "shear_centre_trefftz_f32",
     "shift",
     "shift_f32",
     "tee",
     "tee_f32",
     "torsion_circle",
     "torsion_circle_f32",
+    "torsion_constant_fem",
+    "torsion_constant_fem_f32",
     "torsion_ellipse",
     "torsion_ellipse_f32",
     "torsion_equilateral_triangle",
@@ -113,6 +111,8 @@ __all__ = [
     "trapezoid_f32",
     "triangle",
     "triangle_f32",
+    "warping_constant_fem",
+    "warping_constant_fem_f32",
     "z_shape",
     "z_shape_f32",
 ]
@@ -309,13 +309,41 @@ def rotate(moments: Moments, angle: float) -> Moments: ...
 def rotate_f32(moments: Moments, angle: float) -> Moments: ...
 def principal(moments: Moments) -> Principal: ...
 def principal_f32(moments: Moments) -> Principal: ...
-def torsion_constant_fem(nodes: Sequence[tuple[float, float]], triangles: Sequence[tuple[int, int, int]]) -> float: ...
-def torsion_constant_fem_f32(nodes: Sequence[tuple[float, float]], triangles: Sequence[tuple[int, int, int]]) -> float: ...
-def warping_constant_fem(nodes: Sequence[tuple[float, float]], triangles: Sequence[tuple[int, int, int]]) -> float: ...
-def warping_constant_fem_f32(nodes: Sequence[tuple[float, float]], triangles: Sequence[tuple[int, int, int]]) -> float: ...
-def shear_centre_trefftz(nodes: Sequence[tuple[float, float]], triangles: Sequence[tuple[int, int, int]]) -> tuple[float, float]: ...
-def shear_centre_trefftz_f32(nodes: Sequence[tuple[float, float]], triangles: Sequence[tuple[int, int, int]]) -> tuple[float, float]: ...
-def shear_areas_pilkey(nodes: Sequence[tuple[float, float]], triangles: Sequence[tuple[int, int, int]], poisson_ratio: float) -> ShearAreas: ...
-def shear_areas_pilkey_f32(nodes: Sequence[tuple[float, float]], triangles: Sequence[tuple[int, int, int]], poisson_ratio: float) -> ShearAreas: ...
-def shear_areas_cowper(nodes: Sequence[tuple[float, float]], triangles: Sequence[tuple[int, int, int]], poisson_ratio: float) -> ShearAreas: ...
-def shear_areas_cowper_f32(nodes: Sequence[tuple[float, float]], triangles: Sequence[tuple[int, int, int]], poisson_ratio: float) -> ShearAreas: ...
+def torsion_constant_fem(
+    nodes: Sequence[tuple[float, float]], triangles: Sequence[tuple[int, int, int]]
+) -> float: ...
+def torsion_constant_fem_f32(
+    nodes: Sequence[tuple[float, float]], triangles: Sequence[tuple[int, int, int]]
+) -> float: ...
+def warping_constant_fem(
+    nodes: Sequence[tuple[float, float]], triangles: Sequence[tuple[int, int, int]]
+) -> float: ...
+def warping_constant_fem_f32(
+    nodes: Sequence[tuple[float, float]], triangles: Sequence[tuple[int, int, int]]
+) -> float: ...
+def shear_centre_trefftz(
+    nodes: Sequence[tuple[float, float]], triangles: Sequence[tuple[int, int, int]]
+) -> tuple[float, float]: ...
+def shear_centre_trefftz_f32(
+    nodes: Sequence[tuple[float, float]], triangles: Sequence[tuple[int, int, int]]
+) -> tuple[float, float]: ...
+def shear_areas_pilkey(
+    nodes: Sequence[tuple[float, float]],
+    triangles: Sequence[tuple[int, int, int]],
+    poisson_ratio: float,
+) -> ShearAreas: ...
+def shear_areas_pilkey_f32(
+    nodes: Sequence[tuple[float, float]],
+    triangles: Sequence[tuple[int, int, int]],
+    poisson_ratio: float,
+) -> ShearAreas: ...
+def shear_areas_cowper(
+    nodes: Sequence[tuple[float, float]],
+    triangles: Sequence[tuple[int, int, int]],
+    poisson_ratio: float,
+) -> ShearAreas: ...
+def shear_areas_cowper_f32(
+    nodes: Sequence[tuple[float, float]],
+    triangles: Sequence[tuple[int, int, int]],
+    poisson_ratio: float,
+) -> ShearAreas: ...
