@@ -1,19 +1,12 @@
 //! C interface for section properties with stateless error codes.
-#![cfg_attr(
-    test,
-    expect(
-        trivial_numeric_casts,
-        clippy::borrow_as_ptr,
-        clippy::undocumented_unsafe_blocks,
-        clippy::items_after_statements,
-        clippy::too_many_lines,
-        clippy::lossy_float_literal,
-        reason = "lint standard v1 baseline: refactory clears it"
-    )
-)]
 
 use core::ffi::c_char;
-use ricemath_sections::*;
+use ricemath_sections::{
+    Angle, Channel, Circle, CircularSector, CircularSegment, Composite, Ellipse, Error, Float,
+    HollowCircle, HollowEllipse, HollowRectangle, IShape, Moments, Principal, Rectangle,
+    RegularPolygon, Section, Semicircle, Shape, Tee, Trapezoid, Triangle, VERSION, ZShape, fem,
+    plastic, polygon, torsion, transform,
+};
 /// Status: ok.
 pub const RM_SECTIONS_OK: i32 = 0;
 /// Status: invalid input.

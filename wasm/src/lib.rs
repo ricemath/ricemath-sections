@@ -3,15 +3,6 @@
 //! One instance per thread. A panic is a trap. The module imports nothing.
 //! Argument lists are `f64`; the `f32` call rounds each float argument to `f32`.
 
-#![cfg_attr(
-    test,
-    expect(
-        clippy::too_many_lines,
-        clippy::assert_is_empty,
-        clippy::undocumented_unsafe_blocks,
-        reason = "lint standard v1 baseline: refactory clears it"
-    )
-)]
 
 use core::cell::RefCell;
 use core::ffi::{CStr, c_char};
