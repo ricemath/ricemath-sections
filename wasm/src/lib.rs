@@ -455,6 +455,13 @@ fn dispatch<T: Float>(function: u32, args: &[f64]) -> Result<Vec<f64>, Fault> {
             }
             Ok(section_values(&shape_of::<T>(function, args)?))
         }
+        37 | 38 => {
+            let arity = if function == 37 { 5 } else { 4 };
+            if args.len() != arity {
+                return Err(Fault::BadCall("wrong argument count"));
+            }
+            Ok(section_values(&shape_of::<T>(function, args)?))
+        }
         19 => Ok(section_values(&polygon_of::<T>(args)?)),
         20 => Ok(section_values(&composite_of::<T>(args)?)),
         21..=27 => Ok(vec![torsion_of::<T>(function, args)?.to_f64()]),
