@@ -41,9 +41,13 @@ All are generic over `T: Float`. `nodes: &[[T; 2]]`, `triangles: &[[usize; 3]]` 
 - Sections of more than one material: the crate has no material data.
 - Closed-form shear areas of the fixed shapes: the task asks for sections of any shape.
 - Fixture rows: `AGENTS.md` section 2 does not let a row change `tests/fixtures/` or `tools/`. The earlier rows wrote no ignored shear tests and no FEM fixture; J is checked against `tests/fixtures/torsion.tsv`.
-- Ports (C, Go, Perl and others) and `README.md`: later tasks.
+- Ports (C, Perl and others) and `README.md`: later tasks. The Go port is built (see below).
 
 ## Notes on torsion and warping
 
 - The thin-wall Cw of an I section leaves out `b^3 t^3 / 144` of each flange; the FEM value includes it.
 - The J, Cw and shear-centre tests use their own discretisation tolerances (1 to 3 per cent).
+
+## Go port
+
+Built in `go/fem.go`, tests `go/fem_test.go`: `TorsionConstantFem`, `WarpingConstantFem`, `ShearCentreTrefftz`, `ShearAreasPilkey`, `ShearAreasCowper`, `FemWorkLen`, `ShearWorkLen`, `ShearAreas`. Same algorithm as Rust, generic over float32 and float64; the tests use the closed forms of `tests/fem.rs` with the same tolerances.
