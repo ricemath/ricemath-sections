@@ -332,7 +332,7 @@ const providers = {
   mh_lint: 'miss_hit==0.9.44', mh_metric: 'miss_hit==0.9.44', mh_style: 'miss_hit==0.9.44',
   mkoctfile: 'octave-dev', octave: 'octave',
   perlcritic: 'libperl-critic-perl', perltidy: 'perltidy',
-  'qemu-aarch64': 'qemu-user', wine: 'wine',
+  'qemu-aarch64': 'qemu-user', wine: 'wine', R: 'r-base', Rscript: 'r-base',
   'x86_64-w64-mingw32-gcc': 'gcc-mingw-w64-x86-64',
   tsc: 'typescript@5.9.3', eslint: 'eslint@9.39.1', prettier: 'prettier@3.10.1',
 };
