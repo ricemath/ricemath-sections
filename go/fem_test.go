@@ -62,8 +62,8 @@ func (g femGrid) work(n int) []float64 { return make([]float64, n*len(g.nodes)) 
 func TestFemTorsionCentreWarping(t *testing.T) {
 	g := femRect(3, 1, 48, 16)
 	j, err := TorsionConstantFem(g.nodes, g.triangles, g.work(5))
-	want, _ := TorsionRectangle(3.0, 1.0)
-	rejectBasic(t, err != nil, j < want*(1-1e-9))
+	want, wantErr := TorsionRectangle(3.0, 1.0)
+	rejectBasic(t, err != nil, wantErr != nil, j < want*(1-1e-9))
 	femNear(t, "rectangle J", j, want, 0.01)
 	tube := femRing(0.6, 6, 96)
 	j, err = TorsionConstantFem(tube.nodes, tube.triangles, tube.work(5))
@@ -76,8 +76,8 @@ func TestFemTorsionCentreWarping(t *testing.T) {
 	for i := range g.nodes {
 		g.nodes[i] = [2]float64{3*g.nodes[i][0] + 50, 3*g.nodes[i][1] - 7}
 	}
-	c, _ = ShearCentreTrefftz(g.nodes, g.triangles, g.work(5))
-	rejectBasic(t, math.Abs(c[0]-54.5) > 1e-8, math.Abs(c[1]-(-5.5)) > 1e-8)
+	c, err = ShearCentreTrefftz(g.nodes, g.triangles, g.work(5))
+	rejectBasic(t, err != nil, math.Abs(c[0]-54.5) > 1e-8, math.Abs(c[1]-(-5.5)) > 1e-8)
 }
 
 func TestFemShearAreasMatchClosedForms(t *testing.T) {
@@ -94,7 +94,8 @@ func TestFemShearAreasMatchClosedForms(t *testing.T) {
 		femNear(t, "pilkey circle", s.Ky, 6*(1+nu)*(1+nu)/(7+14*nu+8*nu*nu), 0.01)
 		femNear(t, "area", s.Asy, math.Pi*s.Ky, 0.01)
 	}
-	s, _ := ShearAreasPilkey(r.nodes, r.triangles, 0, r.work(7))
+	s, err := ShearAreasPilkey(r.nodes, r.triangles, 0, r.work(7))
+	rejectBasic(t, err != nil)
 	femNear(t, "pilkey rectangle", s.Ky, 5.0/6, 0.01)
 }
 
@@ -103,8 +104,8 @@ func TestFemSinglePrecisionAndErrors(t *testing.T) {
 	tri := [][3]int{{0, 1, 2}, {0, 2, 3}}
 	nodes := [][2]float32{{0, 0}, {1, 0}, {1, 1}, {0, 1}}
 	j32, err := TorsionConstantFem(nodes, tri, make([]float32, FemWorkLen(4)))
-	j64, _ := TorsionConstantFem(n, tri, make([]float64, 20))
-	rejectBasic(t, err != nil, FemWorkLen(4) != 20, ShearWorkLen(4) != 28, FemWorkLen(math.MaxInt) != math.MaxInt)
+	j64, err64 := TorsionConstantFem(n, tri, make([]float64, 20))
+	rejectBasic(t, err != nil, err64 != nil, FemWorkLen(4) != 20, ShearWorkLen(4) != 28, FemWorkLen(math.MaxInt) != math.MaxInt)
 	femNear(t, "float32 J", float64(j32), j64, 1e-3)
 	for i, c := range []struct{ err, want error }{
 		{first(TorsionConstantFem(n[:2], tri, make([]float64, 20))), ErrTooFewVertices},
