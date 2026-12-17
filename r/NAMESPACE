@@ -1,4 +1,4 @@
-useDynLib(ricemathsections, .registration = TRUE)
+useDynLib(ricemathsections, .registration = TRUE, .fixes = "C_")
 export(angle, angle_equal, channel, circle, circular_sector, circular_segment, composite, ellipse)
 export(fem_shear_areas_cowper, fem_shear_areas_pilkey, fem_shear_centre, fem_torsion_constant)
 export(fem_warping_constant, hollow_circle, hollow_ellipse, hollow_rectangle, i_shape)
