@@ -316,6 +316,32 @@ ruff check --config tools/lint/ruff-baseline.toml $(find tools tests -name '*.py
 step "shell lint v1"
 for f in $(find tools -name '*.sh' | sort); do bash -n "$f"; done
 
+step "COBOL: GnuCOBOL 3 or later (cobol/)"
+require_tool cobc
+cobc_version=$(cobc --version | sed -n '1s/^.* //p')
+[[ ${cobc_version%%.*} =~ ^[0-9]+$ ]] && [ "${cobc_version%%.*}" -ge 3 ] \
+  || fail "required tool cobc must be GnuCOBOL 3 or later, found: $cobc_version"
+step "COBOL: replay of the fixtures and C results, rejected input, example output"
+mkdir -p target/cobol
+cargo build --offline --locked $J --release -p ricemath-sections-capi
+cargo run --offline --locked $J --quiet -p ricemath-sections-wasm --example fixture_results > target/cobol/fixture_results.tsv
+cc -std=c99 -Wall -Wextra -Werror -I capi/include cobol/tests/cresults.c target/release/libricemath_sections_capi.a -ldl -lpthread -lm -o target/cobol/cresults
+target/cobol/cresults target/cobol/fixture_results.tsv > target/cobol/results.tsv
+COBC=(cobc -x -free -fstatic-call -fnotrunc -I cobol/copy)
+CAPI_LINK=(target/release/libricemath_sections_capi.a -ldl -lpthread -lm)
+"${COBC[@]}" -o target/cobol/replay cobol/tests/replay.cob "${CAPI_LINK[@]}"
+"${COBC[@]}" -o target/cobol/errors cobol/tests/errors.cob "${CAPI_LINK[@]}"
+"${COBC[@]}" -o target/cobol/pipe cobol/examples/pipe.cob -L target/release -lricemath_sections_capi
+RICEMATH_SECTIONS_RESULTS="$PWD/target/cobol/results.tsv" target/cobol/replay
+target/cobol/errors
+awk '$0 == "<!-- expected output of cobol/examples/pipe.cob -->" { m = 1; next }
+  m && !f && $0 == "```text" { f = 1; next }
+  f && $0 == "```" { exit }
+  f { print }' cobol/README.md > target/cobol/pipe.expected
+test -s target/cobol/pipe.expected
+LD_LIBRARY_PATH=target/release target/cobol/pipe > target/cobol/pipe.out
+diff -u target/cobol/pipe.expected target/cobol/pipe.out
+
 step "cargo test"
 cargo test --offline --locked $J --workspace
 
