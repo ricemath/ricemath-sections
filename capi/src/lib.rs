@@ -1527,7 +1527,6 @@ mod tests {
             fn errors_and_layouts() {
                 let marker: $t = 7.0;
                 let mut j = marker;
-                let one: [[$t; 2]; 1] = [[8.0, 0.01]];
                 let mut axes = RmSectionsPrincipal { i1: marker, i2: marker, theta: marker };
                 // SAFETY: j is a valid writable value.
                 assert_eq!(unsafe { $circle(0.0, &mut j, core::ptr::null_mut()) }, 257);
