@@ -3,7 +3,6 @@
 //! One instance per thread. A panic is a trap. The module imports nothing.
 //! Argument lists are `f64`; the `f32` call rounds each float argument to `f32`.
 
-
 use core::cell::RefCell;
 use core::ffi::{CStr, c_char};
 use ricemath_sections::transform::{Moments, Principal};
@@ -777,7 +776,6 @@ mod tests {
 
     fn each_function<T: Widen>() {
         let t = T::from_f64;
-        let half_pi = core::f64::consts::FRAC_PI_2;
         check::<T>(
             0,
             &[4.0, 6.0],
@@ -823,6 +821,11 @@ mod tests {
             &[2.0, 2.0, 6.0],
             section_bits(&sec(straight::Trapezoid::new(t(2.0), t(2.0), t(6.0)))),
         );
+    }
+
+    fn curved_shapes<T: Widen>() {
+        let t = T::from_f64;
+        let half_pi = core::f64::consts::FRAC_PI_2;
         check::<T>(
             8,
             &[6.0, 1.0],
@@ -865,6 +868,10 @@ mod tests {
                 t(0.5),
             ))),
         );
+    }
+
+    fn built_up_shapes<T: Widen>() {
+        let t = T::from_f64;
         check::<T>(
             14,
             &[10.0, 4.0, 1.0, 1.0],
@@ -911,6 +918,10 @@ mod tests {
             &[0.0, 4.0, 6.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0],
             section_bits(&acc.section().unwrap()),
         );
+    }
+
+    fn torsion_values<T: Widen>() {
+        let t = T::from_f64;
         check::<T>(
             21,
             &[2.0],
@@ -946,6 +957,18 @@ mod tests {
             &[2.0, 0.01],
             widen_all(&[torsion::torsion_thin_wall_open_approx(&[[t(2.0), t(0.01)]]).unwrap()]),
         );
+    }
+
+    fn plastic_and_transforms<T: Widen>() {
+        let t = T::from_f64;
+        let half_pi = core::f64::consts::FRAC_PI_2;
+        let vertices = [
+            [t(0.0), t(0.0)],
+            [t(4.0), t(0.0)],
+            [t(4.0), t(6.0)],
+            [t(0.0), t(6.0)],
+        ];
+        let flat = [0.0, 0.0, 4.0, 0.0, 4.0, 6.0, 0.0, 6.0];
         let plastic = plastic::polygon_plastic(&vertices).unwrap();
         check::<T>(
             28,
@@ -1007,8 +1030,16 @@ mod tests {
 
     #[test]
     fn each_function_matches_the_core_bits() {
-        each_function::<f64>();
-        each_function::<f32>();
+        every_group::<f64>();
+        every_group::<f32>();
+    }
+
+    fn every_group<T: Widen>() {
+        each_function::<T>();
+        curved_shapes::<T>();
+        built_up_shapes::<T>();
+        torsion_values::<T>();
+        plastic_and_transforms::<T>();
     }
 
     fn reason_text(reason: &[c_char; 80]) -> String {
@@ -1025,7 +1056,7 @@ mod tests {
         assert_eq!(run::<f64>(function), RM_SECTIONS_WASM_BAD_CALL);
         STATE.with(|cell| {
             let state = cell.borrow();
-            assert!(state.result.is_empty());
+            assert_eq!(state.result.len(), 0);
             assert_eq!(state.error.status, RM_SECTIONS_WASM_BAD_CALL);
             assert_eq!(state.error.count, 0);
             assert!(state.error.name.iter().all(|byte| *byte == 0));
@@ -1048,7 +1079,7 @@ mod tests {
         assert_eq!(run::<f64>(0), 1);
         let record = STATE.with(|cell| {
             let state = cell.borrow();
-            assert!(state.result.is_empty());
+            assert_eq!(state.result.len(), 0);
             state.error
         });
         let err = basic::Rectangle::new(0.0, 6.0).unwrap_err();
@@ -1065,7 +1096,7 @@ mod tests {
         assert_eq!(run::<f64>(19), 2);
         let record = STATE.with(|cell| {
             let state = cell.borrow();
-            assert!(state.result.is_empty());
+            assert_eq!(state.result.len(), 0);
             state.error
         });
         let err = polygon(&[[0.0, 0.0], [1.0, 0.0]]).unwrap_err();
@@ -1160,6 +1191,7 @@ mod tests {
         // SAFETY: status 100 selects the static `c"bad_call"`; status 1 selects the static
         // string from `rm_sections_status_name`. Both are zero-terminated and live forever.
         let bad = unsafe { CStr::from_ptr(status_name_ptr(RM_SECTIONS_WASM_BAD_CALL)) };
+        // SAFETY: status 1 selects a static zero-terminated string.
         let invalid = unsafe { CStr::from_ptr(status_name_ptr(1)) };
         assert_eq!(bad.to_bytes(), b"bad_call");
         assert_eq!(invalid.to_bytes(), b"invalid_input");
