@@ -2,6 +2,8 @@ import { SectionsError, STATUS } from "../../wasm/js/sections.js";
 import type { Moments } from "../../wasm/js/sections.js";
 import { call, engine } from "./engine.ts";
 
+type Triple = [number, number, number];
+
 /**
  * Torsion constant of a solid circular shaft.
  * @customfunction TORSION_CIRCLE
@@ -165,4 +167,87 @@ export function polygon(vertices: number[][]): (number | string)[][] {
       (value: number | null): number | string => value ?? "",
     ),
   ]);
+}
+
+function mesh(nodes: number[][], triangles: number[][]): [[number, number][], Triple[]] {
+  const corners = triangles.map((row: number[]): Triple => {
+    const [a, b, c] = row;
+    const good = (v: number | undefined): v is number =>
+      v !== undefined && Number.isInteger(v) && v >= 1;
+    if (row.length !== 3 || !good(a) || !good(b) || !good(c))
+      throw new SectionsError(
+        STATUS.INVALID_INPUT,
+        "invalid_input",
+        "triangles",
+        "expected three node row numbers, counted from 1",
+      );
+    return [a - 1, b - 1, c - 1];
+  });
+  return [pairs(nodes), corners];
+}
+
+/**
+ * Finite-element torsion constant of a triangle mesh.
+ * @customfunction FEM_TORSION_CONSTANT
+ * @param nodes Rows of x, y in length units, one row for each mesh node.
+ * @param triangles Rows of three node row numbers, counted from 1.
+ * @returns Torsion constant in length^4.
+ */
+export function fem_torsion_constant(nodes: number[][], triangles: number[][]): number {
+  return call(() => engine().f64.femTorsionConstant(...mesh(nodes, triangles)));
+}
+
+/**
+ * Finite-element warping constant of a triangle mesh.
+ * @customfunction FEM_WARPING_CONSTANT
+ * @param nodes Rows of x, y in length units, one row for each mesh node.
+ * @param triangles Rows of three node row numbers, counted from 1.
+ * @returns Warping constant in length^6.
+ */
+export function fem_warping_constant(nodes: number[][], triangles: number[][]): number {
+  return call(() => engine().f64.femWarpingConstant(...mesh(nodes, triangles)));
+}
+
+/**
+ * Finite-element shear centre (Trefftz) of a triangle mesh.
+ * @customfunction FEM_SHEAR_CENTRE
+ * @param nodes Rows of x, y in length units, one row for each mesh node.
+ * @param triangles Rows of three node row numbers, counted from 1.
+ * @returns One row of x, y in length units.
+ */
+export function fem_shear_centre(nodes: number[][], triangles: number[][]): number[][] {
+  return call(() => {
+    const r = engine().f64.femShearCentre(...mesh(nodes, triangles));
+    return [[r.x, r.y]];
+  });
+}
+
+/**
+ * Finite-element shear areas by the energy method (Pilkey).
+ * @customfunction FEM_SHEAR_AREAS_PILKEY
+ * @param nodes Rows of x, y in length units, one row for each mesh node.
+ * @param triangles Rows of three node row numbers, counted from 1.
+ * @param poisson_ratio Poisson's ratio, greater than -1 and at most 0.5.
+ * @returns One row of asy, asz in length^2 and ky, kz without a unit.
+ */
+export function fem_shear_areas_pilkey(nodes: number[][], triangles: number[][], poisson_ratio: number): number[][] {
+  return call(() => {
+    const r = engine().f64.femShearAreasPilkey(...mesh(nodes, triangles), poisson_ratio);
+    return [[r.asy, r.asz, r.ky, r.kz]];
+  });
+}
+
+/**
+ * Finite-element shear areas by the method of Cowper (1966).
+ * @customfunction FEM_SHEAR_AREAS_COWPER
+ * @param nodes Rows of x, y in length units, one row for each mesh node.
+ * @param triangles Rows of three node row numbers, counted from 1.
+ * @param poisson_ratio Poisson's ratio, greater than -1 and at most 0.5.
+ * @returns One row of asy, asz in length^2 and ky, kz without a unit.
+ */
+export function fem_shear_areas_cowper(nodes: number[][], triangles: number[][], poisson_ratio: number): number[][] {
+  return call(() => {
+    const r = engine().f64.femShearAreasCowper(...mesh(nodes, triangles), poisson_ratio);
+    return [[r.asy, r.asz, r.ky, r.kz]];
+  });
 }

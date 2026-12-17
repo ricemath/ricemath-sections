@@ -22,6 +22,11 @@ const registrations = {
   PRINCIPAL: functions.principal,
   POLYGON_PLASTIC: functions.polygon_plastic,
   POLYGON: functions.polygon,
+  FEM_TORSION_CONSTANT: functions.fem_torsion_constant,
+  FEM_WARPING_CONSTANT: functions.fem_warping_constant,
+  FEM_SHEAR_CENTRE: functions.fem_shear_centre,
+  FEM_SHEAR_AREAS_PILKEY: functions.fem_shear_areas_pilkey,
+  FEM_SHEAR_AREAS_COWPER: functions.fem_shear_areas_cowper,
 };
 
 void Office.onReady(async (): Promise<void> => {
