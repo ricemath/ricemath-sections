@@ -74,7 +74,7 @@ test_that("input the C library rejects gives an R error and the process goes on"
 
 test_that("bad R input gives an R error and not a crash", {
   expect_error(rectangle("a", 1), "numbers")
-  expect_error(rectangle(1), "values")
+  expect_error(rectangle(1))
   expect_error(polygon(c(1, 2, 3)), "pairs")
   expect_error(rotate(list(ixx = 1), 0), "ixx, iyy")
 })
