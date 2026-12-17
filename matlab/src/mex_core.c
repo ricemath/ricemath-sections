@@ -330,10 +330,59 @@ static int32_t rm_fem_f32(int which, const float *nodes, size_t n, const size_t 
     return status;
 }
 
+static void rm_fem_nodes(const mxArray *a, size_t n, double *nodes, float *nodes32)
+{
+    for (size_t i = 0; i < n; i++) {
+        for (size_t j = 0; j < 2; j++) {
+            nodes[2 * i + j] = rm_fem_value(a, i + n * j);
+            nodes32[2 * i + j] = (float)nodes[2 * i + j];
+        }
+    }
+}
+
+static void rm_fem_triangles(const mxArray *a, size_t m, size_t *tri, const char *name)
+{
+    for (size_t k = 0; k < 3 * m; k++) {
+        const double v = rm_fem_value(a, k);
+        if (!(v >= 1.0 && v <= 4294967295.0 && v == (double)(uint32_t)v)) {
+            mexErrMsgIdAndTxt(RM_ID_INVALID, "%s: triangles must hold node numbers from 1", name);
+            return;
+        }
+        tri[3 * (k % m) + k / m] = (size_t)v - 1;
+    }
+}
+
+static mxArray *rm_fem_array(int single, mwSize columns, const double *res, const float *res32)
+{
+    mxArray *value = mxCreateNumericMatrix(1, columns, single != 0 ? mxSINGLE_CLASS : mxDOUBLE_CLASS,
+                                           mxREAL);
+    for (mwSize j = 0; j < columns; j++) {
+        if (single != 0) {
+            ((float *)mxGetData(value))[j] = res32[j];
+        } else {
+            ((double *)mxGetData(value))[j] = res[j];
+        }
+    }
+    return value;
+}
+
+static void rm_fem_output(int which, int single, const double *res, const float *res32,
+                          mxArray **plhs)
+{
+    const char *fields[] = {"asy", "asz", "ky", "kz"};
+    if (which < 3) {
+        plhs[0] = rm_fem_array(single, which == 2 ? 2 : 1, res, res32);
+        return;
+    }
+    plhs[0] = mxCreateStructMatrix(1, 1, 4, fields);
+    for (int k = 0; k < 4; k++) {
+        mxSetFieldByNumber(plhs[0], 0, k, rm_fem_array(single, 1, &res[k], &res32[k]));
+    }
+}
+
 static void rm_fem(int which, int single, int nargs, const mxArray *const *args, mxArray **plhs)
 {
     const char *name = rm_fem_names[which];
-    const char *fields[] = {"asy", "asz", "ky", "kz"};
     if (nargs != (which >= 3 ? 3 : 2)) {
         mexErrMsgIdAndTxt(RM_ID_INVALID, "%s: wrong number of arguments", name);
         return;
@@ -353,23 +402,8 @@ static void rm_fem(int which, int single, int nargs, const mxArray *const *args,
     double *nodes = mxCalloc(2 * n + 1, sizeof *nodes);
     float *nodes32 = mxCalloc(2 * n + 1, sizeof *nodes32);
     size_t *tri = mxCalloc(3 * m + 1, sizeof *tri);
-    for (size_t i = 0; i < n; i++) {
-        for (size_t j = 0; j < 2; j++) {
-            nodes[2 * i + j] = rm_fem_value(args[0], i + n * j);
-            nodes32[2 * i + j] = (float)nodes[2 * i + j];
-        }
-    }
-    for (size_t i = 0; i < m; i++) {
-        for (size_t j = 0; j < 3; j++) {
-            const double v = rm_fem_value(args[1], i + m * j);
-            if (!(v >= 1.0 && v <= 4294967295.0 && v == (double)(uint32_t)v)) {
-                mexErrMsgIdAndTxt(RM_ID_INVALID, "%s: triangles must hold node numbers from 1",
-                                  name);
-                return;
-            }
-            tri[3 * i + j] = (size_t)v - 1;
-        }
-    }
+    rm_fem_nodes(args[0], n, nodes, nodes32);
+    rm_fem_triangles(args[1], m, tri, name);
     double res[4] = {0.0};
     float res32[4] = {0.0f};
     rm_sections_error_detail detail;
@@ -386,26 +420,7 @@ static void rm_fem(int which, int single, int nargs, const mxArray *const *args,
         return;
     }
     plhs[1] = mxCreateDoubleMatrix(0, 0, mxREAL);
-    const mwSize columns = which >= 3 ? 1 : (which == 2 ? 2 : 1);
-    const mxClassID class_id = single != 0 ? mxSINGLE_CLASS : mxDOUBLE_CLASS;
-    if (which >= 3) {
-        plhs[0] = mxCreateStructMatrix(1, 1, 4, fields);
-    }
-    for (int k = 0; k < (which >= 3 ? 4 : 1); k++) {
-        mxArray *value = mxCreateNumericMatrix(1, columns, class_id, mxREAL);
-        for (mwSize j = 0; j < columns; j++) {
-            if (single != 0) {
-                ((float *)mxGetData(value))[j] = res32[(mwSize)k + j];
-            } else {
-                ((double *)mxGetData(value))[j] = res[(mwSize)k + j];
-            }
-        }
-        if (which >= 3) {
-            mxSetFieldByNumber(plhs[0], 0, k, value);
-        } else {
-            plhs[0] = value;
-        }
-    }
+    rm_fem_output(which, single, res, res32, plhs);
 }
 
 static void rm_list(mxArray **plhs)
