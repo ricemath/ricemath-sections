@@ -103,6 +103,11 @@ console.log(m.f64.circle(10).area);
 | [`torsionThinWallClosed`](#torsionthinwallclosed) | Tells you how well a thin closed tube of any shape resists twisting. |
 | [`torsionThinWallOpenApprox`](#torsionthinwallopenapprox) | Gives a close value for how well a thin open section resists twisting. |
 | [`polygonPlastic`](#polygonplastic) | Gives the plastic section moduli and the two lines that split the area into equal halves. |
+| [`femTorsionConstant`](#femtorsionconstant) | Finds the torsion constant of a meshed section. |
+| [`femWarpingConstant`](#femwarpingconstant) | Finds the warping constant of a meshed section. |
+| [`femShearCentre`](#femshearcentre) | Finds the shear centre of a meshed section. |
+| [`femShearAreasPilkey`](#femshearareaspilkey) | Finds shear areas by the energy method. |
+| [`femShearAreasCowper`](#femshearareascowper) | Finds shear areas by Cowper's definition. |
 | [`shift`](#shift) | Moves second moments from the centroid to a parallel axis. |
 | [`rotate`](#rotate) | Turns the axes by an angle and gives the new second moments. |
 | [`principal`](#principal) | Finds the largest and smallest second moments and the angle of the largest. |
@@ -1053,6 +1058,138 @@ Some items of the Rust library have no function here, for example the getters of
   ```
 
 - **Method:** It finds the equal-area lines, then takes the moment of each half about them.
+
+### `femTorsionConstant`
+
+- **In plain words:** Finds the torsion constant of any section that you describe with a mesh of triangles.
+
+- **Call:** `m.f64.femTorsionConstant(nodes: [number, number][], triangles: [number, number, number][]): number`. `m.f32` has the same call.
+
+- **Inputs:** `nodes` is a list of points `[x, y]`. `triangles` is a list of triples of node indices.
+
+- **Result:** a `number`: the torsion constant J, in length^4. A finer mesh gives a more accurate value.
+
+- **Errors:** A bad mesh throws a `SectionsError`.
+
+- **Example:**
+
+  ```js
+  const nodes = [[0, 0], [1, 0], [1, 1], [0, 1], [0.5, 0.5]];
+  const triangles = [[0, 1, 4], [1, 2, 4], [2, 3, 4], [3, 0, 4]];
+  console.log(m.f64.femTorsionConstant(nodes, triangles).toFixed(6));
+  ```
+
+  ```text
+  0.166667
+  ```
+
+- **Method:** Linear triangle finite elements for the warping function.
+
+### `femWarpingConstant`
+
+- **In plain words:** Finds the warping constant of a meshed section.
+
+- **Call:** `m.f64.femWarpingConstant(nodes: [number, number][], triangles: [number, number, number][]): number`. `m.f32` has the same call.
+
+- **Inputs:** The mesh, as for `femTorsionConstant`.
+
+- **Result:** a `number`: the warping constant Cw, in length^6.
+
+- **Errors:** A bad mesh throws a `SectionsError`.
+
+This mesh is too coarse to show warping, so the value is 0.
+
+- **Example:**
+
+  ```js
+  const nodes = [[0, 0], [1, 0], [1, 1], [0, 1], [0.5, 0.5]];
+  const triangles = [[0, 1, 4], [1, 2, 4], [2, 3, 4], [3, 0, 4]];
+  console.log(m.f64.femWarpingConstant(nodes, triangles).toFixed(6));
+  ```
+
+  ```text
+  0.000000
+  ```
+
+- **Method:** It integrates the square of the warping function about the shear centre.
+
+### `femShearCentre`
+
+- **In plain words:** Finds the shear centre of a meshed section.
+
+- **Call:** `m.f64.femShearCentre(nodes: [number, number][], triangles: [number, number, number][]): ShearCentre`. `m.f32` has the same call.
+
+- **Inputs:** The mesh, as for `femTorsionConstant`.
+
+- **Result:** a `ShearCentre` object with the two coordinates of the point.
+
+- **Errors:** A bad mesh throws a `SectionsError`.
+
+- **Example:**
+
+  ```js
+  const nodes = [[0, 0], [1, 0], [1, 1], [0, 1], [0.5, 0.5]];
+  const triangles = [[0, 1, 4], [1, 2, 4], [2, 3, 4], [3, 0, 4]];
+  console.log(Object.values(m.f64.femShearCentre(nodes, triangles)).map((v) => v.toFixed(6)).join(" "));
+  ```
+
+  ```text
+  0.500000 0.500000
+  ```
+
+- **Method:** Trefftz's definition, from the warping function.
+
+### `femShearAreasPilkey`
+
+- **In plain words:** Finds the shear areas of a meshed section by the energy method.
+
+- **Call:** `m.f64.femShearAreasPilkey(nodes: [number, number][], triangles: [number, number, number][], poissonRatio: number): ShearAreas`. `m.f32` has the same call.
+
+- **Inputs:** The mesh, as for `femTorsionConstant`, and Poisson's ratio, above -1 and at most 0.5.
+
+- **Result:** a `ShearAreas` object with the fields `asy`, `asz`, `ky` and `kz`.
+
+- **Errors:** A bad mesh or Poisson's ratio throws a `SectionsError`.
+
+- **Example:**
+
+  ```js
+  const nodes = [[0, 0], [1, 0], [1, 1], [0, 1], [0.5, 0.5]];
+  const triangles = [[0, 1, 4], [1, 2, 4], [2, 3, 4], [3, 0, 4]];
+  console.log(Object.values(m.f64.femShearAreasPilkey(nodes, triangles, 0.3)).map((v) => v.toFixed(6)).join(" "));
+  ```
+
+  ```text
+  0.989461 0.989461 0.989461 0.989461
+  ```
+
+- **Method:** The energy method (Pilkey).
+
+### `femShearAreasCowper`
+
+- **In plain words:** Finds the shear areas of a meshed section by Cowper's definition.
+
+- **Call:** `m.f64.femShearAreasCowper(nodes: [number, number][], triangles: [number, number, number][], poissonRatio: number): ShearAreas`. `m.f32` has the same call.
+
+- **Inputs:** As for `femShearAreasPilkey`.
+
+- **Result:** As for `femShearAreasPilkey`.
+
+- **Errors:** As for `femShearAreasPilkey`.
+
+- **Example:**
+
+  ```js
+  const nodes = [[0, 0], [1, 0], [1, 1], [0, 1], [0.5, 0.5]];
+  const triangles = [[0, 1, 4], [1, 2, 4], [2, 3, 4], [3, 0, 4]];
+  console.log(Object.values(m.f64.femShearAreasCowper(nodes, triangles, 0.3)).map((v) => v.toFixed(6)).join(" "));
+  ```
+
+  ```text
+  1.000000 1.000000 1.000000 1.000000
+  ```
+
+- **Method:** Cowper (1966).
 
 ### `shift`
 

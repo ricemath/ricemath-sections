@@ -1510,6 +1510,175 @@ Some items of the Rust library have no C function. The list is in the Technical 
 
 - **Method:** It solves the eigenvalue problem of the 2 by 2 moment tensor.
 
+### `fem_torsion_constant` (`rm_sections_fem_torsion_constant`)
+
+- **In plain words:** Finds the torsion constant J of any section that you describe with a mesh of triangles.
+
+- **Call:**
+
+  ```c
+  int32_t rm_sections_fem_torsion_constant(const double *nodes, size_t node_count, const size_t *triangles, size_t triangle_count, double *out, rm_sections_error_detail *detail);
+  int32_t rm_sections_fem_torsion_constant_f32(const float *nodes, size_t node_count, const size_t *triangles, size_t triangle_count, float *out, rm_sections_error_detail *detail);
+  ```
+
+  The `_f32` form takes `float` values. It is the same in all other ways.
+
+- **Inputs:** `nodes` holds `node_count` pairs x, y. `triangles` holds `triangle_count` triples of node indices, in either orientation. The other finite-element functions take the same mesh.
+
+- **Result:** The `int32_t` status. On success `*out` is J, length^4. A finer mesh gives a more accurate value.
+
+- **Errors:** A NULL pointer gives `RM_SECTIONS_NULL_POINTER`. A bad mesh gives the status of the Rust error. `*out` does not change.
+
+- **Example:**
+
+  ```c
+  const double nodes[] = {0.0, 0.0, 1.0, 0.0, 1.0, 1.0, 0.0, 1.0, 0.5, 0.5};
+  const size_t tris[] = {0, 1, 4, 1, 2, 4, 2, 3, 4, 3, 0, 4};
+  double j = 0.0;
+  int32_t status = rm_sections_fem_torsion_constant(nodes, 5, tris, 4, &j, NULL);
+  printf("status=%d j=%.6g\n", (int)status, j);
+  ```
+
+  ```text
+  status=0 j=0.166667
+  ```
+
+- **Method:** Linear triangle finite elements for the warping function. See `docs/expansion/x40-fem-torsion-constant-warping.md`.
+
+### `fem_warping_constant` (`rm_sections_fem_warping_constant`)
+
+- **In plain words:** Finds the warping constant Cw of a meshed section.
+
+- **Call:**
+
+  ```c
+  int32_t rm_sections_fem_warping_constant(const double *nodes, size_t node_count, const size_t *triangles, size_t triangle_count, double *out, rm_sections_error_detail *detail);
+  int32_t rm_sections_fem_warping_constant_f32(const float *nodes, size_t node_count, const size_t *triangles, size_t triangle_count, float *out, rm_sections_error_detail *detail);
+  ```
+
+- **Inputs:** The mesh, as for `rm_sections_fem_torsion_constant`.
+
+- **Result:** The `int32_t` status. On success `*out` is Cw, length^6.
+
+- **Errors:** As for `rm_sections_fem_torsion_constant`.
+
+- **Example:**
+
+  ```c
+  const double nodes[] = {0.0, 0.0, 1.0, 0.0, 1.0, 1.0, 0.0, 1.0, 0.5, 0.5};
+  const size_t tris[] = {0, 1, 4, 1, 2, 4, 2, 3, 4, 3, 0, 4};
+  double cw = 0.0;
+  int32_t status = rm_sections_fem_warping_constant(nodes, 5, tris, 4, &cw, NULL);
+  printf("status=%d cw=%.6g\n", (int)status, cw);
+  ```
+
+  ```text
+  status=0 cw=0
+  ```
+
+  This mesh is too coarse to show warping, so Cw is 0. Use a finer mesh for a real section.
+
+- **Method:** It integrates the square of the warping function about the shear centre.
+
+### `fem_shear_centre` (`rm_sections_fem_shear_centre`)
+
+- **In plain words:** Finds the shear centre (Trefftz) of a meshed section.
+
+- **Call:**
+
+  ```c
+  int32_t rm_sections_fem_shear_centre(const double *nodes, size_t node_count, const size_t *triangles, size_t triangle_count, double *out, rm_sections_error_detail *detail);
+  int32_t rm_sections_fem_shear_centre_f32(const float *nodes, size_t node_count, const size_t *triangles, size_t triangle_count, float *out, rm_sections_error_detail *detail);
+  ```
+
+- **Inputs:** The mesh, as for `rm_sections_fem_torsion_constant`.
+
+- **Result:** The `int32_t` status. On success `out` holds 2 values: x, then y.
+
+- **Errors:** As for `rm_sections_fem_torsion_constant`.
+
+- **Example:**
+
+  ```c
+  const double nodes[] = {0.0, 0.0, 1.0, 0.0, 1.0, 1.0, 0.0, 1.0, 0.5, 0.5};
+  const size_t tris[] = {0, 1, 4, 1, 2, 4, 2, 3, 4, 3, 0, 4};
+  double c[2] = {0.0, 0.0};
+  int32_t status = rm_sections_fem_shear_centre(nodes, 5, tris, 4, c, NULL);
+  printf("status=%d x=%.6g y=%.6g\n", (int)status, c[0], c[1]);
+  ```
+
+  ```text
+  status=0 x=0.5 y=0.5
+  ```
+
+- **Method:** Trefftz's definition, from the warping function.
+
+### `fem_shear_areas_pilkey` (`rm_sections_fem_shear_areas_pilkey`)
+
+- **In plain words:** Finds the shear areas and shear coefficients of a meshed section by the energy method.
+
+- **Call:**
+
+  ```c
+  int32_t rm_sections_fem_shear_areas_pilkey(const double *nodes, size_t node_count, const size_t *triangles, size_t triangle_count, double poisson_ratio, rm_sections_shear_areas *out, rm_sections_error_detail *detail);
+  int32_t rm_sections_fem_shear_areas_pilkey_f32(const float *nodes, size_t node_count, const size_t *triangles, size_t triangle_count, float poisson_ratio, rm_sections_shear_areas_f32 *out, rm_sections_error_detail *detail);
+  ```
+
+- **Inputs:** The mesh, as for `rm_sections_fem_torsion_constant`, and Poisson's ratio, above -1 and at most 0.5.
+
+- **Result:** The `int32_t` status. On success `*out` has `asy`, `asz` (areas) and `ky`, `kz` (each shear area divided by the area).
+
+- **Errors:** As for `rm_sections_fem_torsion_constant`. A bad Poisson's ratio gives `RM_SECTIONS_INVALID_INPUT`.
+
+- **Example:**
+
+  ```c
+  const double nodes[] = {0.0, 0.0, 1.0, 0.0, 1.0, 1.0, 0.0, 1.0, 0.5, 0.5};
+  const size_t tris[] = {0, 1, 4, 1, 2, 4, 2, 3, 4, 3, 0, 4};
+  rm_sections_shear_areas s;
+  int32_t status = rm_sections_fem_shear_areas_pilkey(nodes, 5, tris, 4, 0.3, &s, NULL);
+  printf("status=%d asy=%.6g asz=%.6g ky=%.6g kz=%.6g\n", (int)status, s.asy, s.asz, s.ky, s.kz);
+  ```
+
+  ```text
+  status=0 asy=0.989461 asz=0.989461 ky=0.989461 kz=0.989461
+  ```
+
+- **Method:** The energy method (Pilkey), as the expansion note defines it.
+
+### `fem_shear_areas_cowper` (`rm_sections_fem_shear_areas_cowper`)
+
+- **In plain words:** Finds the shear areas and shear coefficients of a meshed section by Cowper's definition.
+
+- **Call:**
+
+  ```c
+  int32_t rm_sections_fem_shear_areas_cowper(const double *nodes, size_t node_count, const size_t *triangles, size_t triangle_count, double poisson_ratio, rm_sections_shear_areas *out, rm_sections_error_detail *detail);
+  int32_t rm_sections_fem_shear_areas_cowper_f32(const float *nodes, size_t node_count, const size_t *triangles, size_t triangle_count, float poisson_ratio, rm_sections_shear_areas_f32 *out, rm_sections_error_detail *detail);
+  ```
+
+- **Inputs:** As for `rm_sections_fem_shear_areas_pilkey`.
+
+- **Result:** As for `rm_sections_fem_shear_areas_pilkey`.
+
+- **Errors:** As for `rm_sections_fem_shear_areas_pilkey`.
+
+- **Example:**
+
+  ```c
+  const double nodes[] = {0.0, 0.0, 1.0, 0.0, 1.0, 1.0, 0.0, 1.0, 0.5, 0.5};
+  const size_t tris[] = {0, 1, 4, 1, 2, 4, 2, 3, 4, 3, 0, 4};
+  rm_sections_shear_areas s;
+  int32_t status = rm_sections_fem_shear_areas_cowper(nodes, 5, tris, 4, 0.3, &s, NULL);
+  printf("status=%d asy=%.6g asz=%.6g ky=%.6g kz=%.6g\n", (int)status, s.asy, s.asz, s.ky, s.kz);
+  ```
+
+  ```text
+  status=0 asy=1 asz=1 ky=1 kz=1
+  ```
+
+- **Method:** Cowper (1966), as the expansion note defines it.
+
 ### `error_kind` (`rm_sections_error_kind`)
 
 - **In plain words:** Gives the kind (1 to 7) that is in an error code.
