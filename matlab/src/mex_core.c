@@ -279,7 +279,7 @@ static void rm_fem_check(const mxArray *a, mwSize columns, int single, const cha
 {
     if (!mxIsNumeric(a) || mxIsComplex(a) || mxIsSparse(a) ||
         mxGetClassID(a) != (single != 0 ? mxSINGLE_CLASS : mxDOUBLE_CLASS) ||
-        mxGetNumberOfDimensions(a) != 2 || (mxGetNumberOfElements(a) != 0 && mxGetN(a) != columns)) {
+        mxGetNumberOfDimensions(a) != 2 || (mxGetNumberOfElements(a) != 0 && mxGetN(a) != (size_t)columns)) {
         mexErrMsgIdAndTxt(RM_ID_INVALID, "%s: nodes must be N by 2 and triangles M by 3", name);
     }
 }
