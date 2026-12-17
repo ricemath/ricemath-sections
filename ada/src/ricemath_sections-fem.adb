@@ -114,7 +114,7 @@ package body Ricemath_Sections.Fem is
    is
      [Slot (Work, Offset, E.Id (1)),
       Slot (Work, Offset, E.Id (2)),
-      Slot (Work, Offset, E.Id (3)];
+      Slot (Work, Offset, E.Id (3))];
 
    function Grad (E : Element; Work : Reals; Offset : Natural) return Node is
       V : constant Triple := Values (E, Work, Offset);
