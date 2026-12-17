@@ -7,6 +7,7 @@ import (
 
 // Finite-element torsion, shear centre, warping and shear areas of a triangulated section; port of the Rust module fem
 // (docs/expansion/x40-fem-torsion-constant-warping.md). Sources: Pilkey (2002); Cowper (1966) (locators: missing; read: none).
+
 // FemWorkLen gives the number of values the work slice of TorsionConstantFem, ShearCentreTrefftz and WarpingConstantFem must hold.
 func FemWorkLen(nodes int) int { return satMul(nodes, 5) }
 
@@ -24,7 +25,9 @@ func satMul(a, b int) int {
 type ShearAreas[T Float] struct{ Asy, Asz, Ky, Kz T }
 
 func femEps[T Float]() (e T) {
-	for e = 1; T(1+e/2) != 1; e /= 2 {
+	e = 1
+	for T(1+e/2) != 1 {
+		e /= 2
 	}
 	return
 }
