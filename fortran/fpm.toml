@@ -1,0 +1,24 @@
+name = "ricemath-sections"
+version = "0.1.1"
+license = "MIT OR Apache-2.0"
+author = "Kevin J. Rice"
+description = "Fortran binding of the ricemath-sections C library: cross-section properties"
+
+[build]
+auto-executables = false
+auto-tests = true
+auto-examples = true
+link = ["ricemath_sections_capi", "dl", "pthread", "m"]
+
+[library]
+source-dir = "src"
+
+[[test]]
+name = "replay"
+source-dir = "test"
+main = "replay.f90"
+
+[[example]]
+name = "rectangle"
+source-dir = "example"
+main = "rectangle.f90"
