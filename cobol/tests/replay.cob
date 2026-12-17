@@ -70,7 +70,7 @@
              10 FILLER           PIC X(8).
              10 PT-U             BINARY-DOUBLE UNSIGNED OCCURS 10 TIMES.
        01 PARTF-TAB.
-          05 PF OCCURS 64 TIMES.
+          05 PART-SINGLE OCCURS 64 TIMES.
              10 PF-SHAPE         BINARY-LONG UNSIGNED.
              10 PF-U             BINARY-LONG UNSIGNED OCCURS 10 TIMES.
       *> output of the row, seen as doubles or as floats
