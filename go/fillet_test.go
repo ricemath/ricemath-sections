@@ -33,8 +33,9 @@ func TestFilletAddsFourCornerPiecesOfAreaOneMinusQuarterPi(t *testing.T) {
 	if math.Abs(g.Area-want) > 1e-12 {
 		t.Errorf("area %g, want %g", g.Area, want)
 	}
-	if math.Abs(g.Cx-5) > 1e-12 || math.Abs(g.Cy-5) > 1e-12 {
-		t.Errorf("centroid (%g, %g), want (5, 5)", g.Cx, g.Cy)
+	// The flange width is 6, so the centroid is at x = 3 and at mid-depth y = 5.
+	if math.Abs(g.Cx-3) > 1e-12 || math.Abs(g.Cy-5) > 1e-12 {
+		t.Errorf("centroid (%g, %g), want (3, 5)", g.Cx, g.Cy)
 	}
 	if !(g.Ixx > s.Ixx && g.Iyy > s.Iyy) {
 		t.Errorf("fillets must add inertia: Ixx %g vs %g, Iyy %g vs %g", g.Ixx, s.Ixx, g.Iyy, s.Iyy)
