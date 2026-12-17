@@ -1,26 +1,12 @@
 //! C interface for section properties with stateless error codes.
-#![cfg_attr(
-    not(test),
-    expect(
-        clippy::wildcard_imports,
-        reason = "lint standard v1 baseline: refactory clears it"
-    )
-)]
-#![cfg_attr(
-    test,
-    expect(
-        trivial_numeric_casts,
-        clippy::borrow_as_ptr,
-        clippy::undocumented_unsafe_blocks,
-        clippy::items_after_statements,
-        clippy::too_many_lines,
-        clippy::lossy_float_literal,
-        reason = "lint standard v1 baseline: refactory clears it"
-    )
-)]
 
 use core::ffi::c_char;
-use ricemath_sections::*;
+use ricemath_sections::{
+    Angle, Channel, Circle, CircularSector, CircularSegment, Composite, Ellipse, Error, Float,
+    HollowCircle, HollowEllipse, HollowRectangle, IShape, Moments, Principal, Rectangle,
+    RegularPolygon, Section, Semicircle, Shape, Tee, Trapezoid, Triangle, VERSION, ZShape, fem,
+    plastic, polygon, torsion, transform,
+};
 /// Status: ok.
 pub const RM_SECTIONS_OK: i32 = 0;
 /// Status: invalid input.
@@ -1304,15 +1290,16 @@ mod tests {
         let mut out = section_to_c(&Rectangle::new(4.0, 6.0).unwrap().section().unwrap());
         let marker = out;
         // SAFETY: out is a valid writable section.
-        assert_eq!(
-            unsafe { rm_sections_regular_polygon(6, 1e-80, &mut out, core::ptr::null_mut()) },
-            4
-        );
+        let status =
+            unsafe { rm_sections_regular_polygon(6, 1e-80, &raw mut out, core::ptr::null_mut()) };
+        assert_eq!(status, 4);
         assert_eq!(out, marker);
         assert_eq!(rm_sections_error_kind(513), 1);
     }
     #[test]
     fn names_version_layouts() {
+        type D = RmSectionsSection<f64>;
+        type F = RmSectionsSection<f32>;
         let names = "ok invalid_input too_few_vertices zero_area out_of_range null_pointer panic unknown_error unknown";
         for (status, name) in [0, 1, 2, 3, 4, 5, 6, 7, 99]
             .into_iter()
@@ -1334,8 +1321,6 @@ mod tests {
         );
         assert_eq!(VERSION_BYTES[VERSION_BYTES.len() - 1], 0);
         assert_eq!(rm_sections_version(), VERSION_BYTES.as_ptr().cast());
-        type D = RmSectionsSection<f64>;
-        type F = RmSectionsSection<f32>;
         assert_eq!(size_of::<D>(), 192);
         assert_eq!(offset_of!(D, zpx), 176);
         assert_eq!(offset_of!(D, zpy), 184);
@@ -1355,8 +1340,10 @@ mod tests {
                 }
     macro_rules! arrays {
         ($test:ident, $t:ty, $polygon:ident, $plastic:ident, $composite:ident, $part_size:expr, $params:expr, $dx:expr, $weight:expr) => {
+            mod $test {
+            use super::*;
             #[test]
-            fn $test() {
+            fn dispatch_matches_core() {
                 dispatch!($t, 0, Rectangle::new(4.0, 6.0), [4.0, 6.0]);
                 dispatch!($t, 1, Circle::new(2.0), [2.0]);
                 dispatch!($t, 2, HollowCircle::new(2.0, 0.1), [2.0, 0.1]);
@@ -1376,6 +1363,9 @@ mod tests {
                 dispatch!($t, 16, Angle::new(4.0, 3.0, 1.0), [4.0, 3.0, 1.0]);
                 dispatch!($t, 17, Angle::equal(3.0, 1.0), [3.0, 1.0]);
                 dispatch!($t, 18, ZShape::new(6.0, 3.0, 1.0, 0.5), [6.0, 3.0, 1.0, 0.5]);
+            }
+            #[test]
+            fn arrays_and_errors() {
                 let vertices: [[$t; 2]; 4] = [[0.0, 0.0], [4.0, 0.0], [4.0, 6.0], [0.0, 6.0]];
                 let marker = section_to_c(&Rectangle::<$t>::new(1.0, 1.0).unwrap().section().unwrap());
                 let mut out = marker;
@@ -1439,16 +1429,20 @@ mod tests {
                     assert_eq!($plastic(vertices.as_ptr().cast(), 2, &mut plastic, core::ptr::null_mut()), 2);
                     assert_eq!(plastic, plastic_marker);
                 }
+            }
+            #[test]
+            fn layouts_and_sides() {
                 assert_eq!(size_of::<RmSectionsPlastic<$t>>(), 4 * size_of::<$t>());
                 assert_eq!(size_of::<RmSectionsPart<$t>>(), $part_size);
                 assert_eq!(offset_of!(RmSectionsPart<$t>, params), $params);
                 assert_eq!(offset_of!(RmSectionsPart<$t>, dx), $dx);
                 assert_eq!(offset_of!(RmSectionsPart<$t>, weight), $weight);
-                for sides in [<$t>::NAN, <$t>::INFINITY, -1.0, 2.5, 4294967296.0] {
+                for sides in [<$t>::NAN, <$t>::INFINITY, -1.0, 2.5, <$t>::powi(2.0, 32)] {
                     assert_eq!(shape_section(8, &[sides; 6]), Err(Error::InvalidInput { name: "sides", reason: "must be a whole number" }));
                 }
-                assert!(matches!(shape_section(8, &[0.0 as $t; 6]), Err(Error::InvalidInput { name: "sides", .. })));
-                assert!(shape_section(0, &[4.0 as $t, 6.0, <$t>::NAN, <$t>::NAN, <$t>::NAN, <$t>::NAN]).is_ok());
+                assert!(matches!(shape_section(8, &[<$t>::default(); 6]), Err(Error::InvalidInput { name: "sides", .. })));
+                assert!(shape_section(0, &[4.0, 6.0, <$t>::NAN, <$t>::NAN, <$t>::NAN, <$t>::NAN]).is_ok());
+            }
             }
         };
     }
@@ -1476,8 +1470,10 @@ mod tests {
     );
     macro_rules! torsion_transform {
         ($test:ident, $t:ty, $circle:ident, $hollow:ident, $ellipse:ident, $tri:ident, $rect:ident, $closed:ident, $open:ident, $shift:ident, $rotate:ident, $principal:ident) => {
+            mod $test {
+            use super::*;
             #[test]
-            fn $test() {
+            fn values_match_core() {
                 let marker: $t = 7.0;
                 let mut j = marker;
                 let one: [[$t; 2]; 1] = [[8.0, 0.01]];
@@ -1526,7 +1522,12 @@ mod tests {
                     assert_eq!($principal(4.0, 1.0, 0.5, &mut axes, core::ptr::null_mut()), 0);
                     bits!(axes, princ; i1, i2, theta);
                 }
-                j = marker;
+            }
+            #[test]
+            fn errors_and_layouts() {
+                let marker: $t = 7.0;
+                let mut j = marker;
+                let mut axes = RmSectionsPrincipal { i1: marker, i2: marker, theta: marker };
                 // SAFETY: j is a valid writable value.
                 assert_eq!(unsafe { $circle(0.0, &mut j, core::ptr::null_mut()) }, 257);
                 assert_eq!(j.to_bits(), marker.to_bits());
@@ -1587,6 +1588,7 @@ mod tests {
                 assert_eq!(offset_of!(RmSectionsPrincipal<$t>, i1), 0);
                 assert_eq!(offset_of!(RmSectionsPrincipal<$t>, i2), size_of::<$t>());
                 assert_eq!(offset_of!(RmSectionsPrincipal<$t>, theta), 2 * size_of::<$t>());
+            }
             }
         };
     }
