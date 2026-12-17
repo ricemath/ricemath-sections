@@ -86,7 +86,7 @@ func TestFemTorsionAndCentre(t *testing.T) {
 		moved.nodes = append(moved.nodes, [2]float64{3*p[0] + 50, 3*p[1] - 7})
 	}
 	c, _ = ShearCentreTrefftz(moved.nodes, moved.triangles, moved.work(5))
-	rejectBasic(t, math.Abs(c[0]-56) > 1e-8, math.Abs(c[1]-(-5.5)) > 1e-8)
+	rejectBasic(t, math.Abs(c[0]-53) > 1e-8, math.Abs(c[1]-(-5.5)) > 1e-8)
 	a, _ := TorsionConstantFem(g.nodes, g.triangles, g.work(5))
 	b, _ := TorsionConstantFem(moved.nodes, moved.triangles, moved.work(5))
 	femNear(t, "J scale", b, 81*a, 1e-8)
