@@ -1,0 +1,5 @@
+# Worker notes: SECTIONS-REFACTORY-23-BASELINE-HARNESS
+
+- Goal: Remove the 2 `NOLINT(bugprone-suspicious-include)` exceptions in `excel-xll/tests/harness.c` (lines 70-71: `#include "replay.c"` and `#include "docs.c"`), update `tools/lint/baseline.txt`, and keep `tools/gate.sh` green with bit-identical behaviour.
+- Constraints: Tests only (no product files), keep `tools/lint/check_lints.py` passing, keep `tools/gate.sh` green.
+- Next: Inspect `tools/gate.sh`, `excel-xll/tests/replay.c`, and `excel-xll/tests/docs.c` to see how `harness.c` is compiled and linted, and determine whether `.h` headers or another clean C structure solves `bugprone-suspicious-include`.
