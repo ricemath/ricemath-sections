@@ -43,12 +43,18 @@ func TestFilletAddsFourCornerPiecesOfAreaOneMinusQuarterPi(t *testing.T) {
 }
 
 func TestTinyFilletIsNearlySharp(t *testing.T) {
-	sharp, _ := NewIShapeSymmetric[float64](10, 6, 1, 0.5)
+	sharp, err := NewIShapeSymmetric[float64](10, 6, 1, 0.5)
+	if err != nil {
+		t.Fatal(err)
+	}
 	f, err := NewIShapeSymmetricFilleted[float64](10, 6, 1, 0.5, 1e-6)
 	if err != nil {
 		t.Fatal(err)
 	}
-	s, _ := sharp.Section()
+	s, err := sharp.Section()
+	if err != nil {
+		t.Fatal(err)
+	}
 	g, err := f.Section()
 	if err != nil {
 		t.Fatal(err)
@@ -83,8 +89,14 @@ func TestRoundedTubeSectionAndLimits(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	sharp, _ := NewHollowRectangle[float64](8, 6, 0.5)
-	ss, _ := sharp.Section()
+	sharp, err := NewHollowRectangle[float64](8, 6, 0.5)
+	if err != nil {
+		t.Fatal(err)
+	}
+	ss, err := sharp.Section()
+	if err != nil {
+		t.Fatal(err)
+	}
 	if !(s.Area > 0 && s.Area < ss.Area) || !(s.Zpx > 0 && s.Zpy > 0) {
 		t.Errorf("rounded area %g must be positive and below sharp area %g", s.Area, ss.Area)
 	}
