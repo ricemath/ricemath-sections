@@ -5,3 +5,5 @@
 - Next: Inspect `tools/gate.sh`, `excel-xll/tests/replay.c`, and `excel-xll/tests/docs.c` to see how `harness.c` is compiled and linted, and determine whether `.h` headers or another clean C structure solves `bugprone-suspicious-include`.
 - Inlined `replay.c` and `docs.c` into `excel-xll/tests/harness.c` and removed `excel-xll/tests/harness.c 2` from `tools/lint/baseline.txt`.
 - `check_lints.py` passed (`1 baseline exceptions`). `clang-tidy` reported one `clang-analyzer-security.ArrayBound` in `docs_line` on `line[strcspn(line, "\r\n")] = '\0';`; added bounds check `if (end < capacity)` and re-running clang-tidy + cppcheck.
+- `clang-tidy` and `cppcheck` both passed cleanly (`FOCUSED LINT OK`).
+- Committing changes and running full `nice -n 10 tools/gate.sh`.
