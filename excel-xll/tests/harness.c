@@ -207,7 +207,8 @@ static int docs_example(HMODULE module, char lines[4][256])
 static int docs_line(FILE *file, char *line, size_t capacity)
 {
     if (fgets(line, (int)capacity, file) == NULL) { return 0; }
-    line[strcspn(line, "\r\n")] = '\0';
+    const size_t end = strcspn(line, "\r\n");
+    if (end < capacity) { line[end] = '\0'; }
     return 1;
 }
 static int docs_compare(FILE *file, const char *const lines[4], size_t *line_number)
