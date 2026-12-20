@@ -32,6 +32,8 @@ const shapes = [
   ["iShape", "i_shape", 6], ["iShapeSymmetric", "i_shape_symmetric", 4],
   ["channel", "channel", 4], ["tee", "tee", 4],
   ["angle", "angle", 3], ["angleEqual", "angle_equal", 2], ["zShape", "z_shape", 4],
+  ["iShapeSymmetricFilleted", "i_shape_symmetric_filleted", 5],
+  ["hollowRectangleRounded", "hollow_rectangle_rounded", 4],
 ];
 const sectionFields = [
   "area", "cx", "cy", "ixx", "iyy", "ixy", "polar", "i1", "i2", "theta",

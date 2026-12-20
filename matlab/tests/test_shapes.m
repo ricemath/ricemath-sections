@@ -16,6 +16,24 @@ end
 %!endfunction
 
 %!test
+%! for use_single = [false true]
+%!   w = 100; h = 60; t = 5; r = 10;
+%!   d = 200; fw = 100; ft = 10; wt = 6; rr = 12;
+%!   if use_single
+%!     w = single(w); h = single(h); t = single(t); r = single(r);
+%!     d = single(d); fw = single(fw); ft = single(ft); wt = single(wt); rr = single(rr);
+%!   end
+%!   rounded = ricemath.sections.hollow_rectangle_rounded(w, h, t, r);
+%!   assert(abs(double(rounded.area) - (100*60 - 90*50 - (4-pi)*(10^2-5^2))) < 2e-3);
+%!   assert(rounded.cx, cast(50, class(w)));
+%!   assert(rounded.cy, cast(30, class(w)));
+%!   filleted = ricemath.sections.i_shape_symmetric_filleted(d, fw, ft, wt, rr);
+%!   assert(abs(double(filleted.area) - (3080 + (4-pi)*12^2)) < 2e-3);
+%!   assert(filleted.cx, cast(50, class(d)));
+%!   assert(filleted.cy, cast(100, class(d)));
+%! end
+%!
+%!test
 %! f = @ricemath.sections.torsion_thin_wall_closed;
 %! assert(bits_of(f(6, [3 .2 2 .3])), '401a95a95a95a95a');
 %! assert(bits_of(f(6, single([3; .2; 2; .3]))), '40d4ad4b');

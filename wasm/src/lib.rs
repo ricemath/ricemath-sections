@@ -67,8 +67,8 @@ pub fn error_record(e: &Error) -> RmSectionsError {
     r
 }
 
-/// Names of function numbers 0 to 36, in call order.
-pub const FUNCTION_NAMES: [&CStr; 37] = [
+/// Names of function numbers 0 to 38, in call order.
+pub const FUNCTION_NAMES: [&CStr; 39] = [
     c"rectangle",
     c"circle",
     c"hollow_circle",
@@ -106,6 +106,8 @@ pub const FUNCTION_NAMES: [&CStr; 37] = [
     c"fem_shear_centre",
     c"fem_shear_areas_pilkey",
     c"fem_shear_areas_cowper",
+    c"i_shape_symmetric_filleted",
+    c"hollow_rectangle_rounded",
 ];
 
 /// A rejected call, or a core error.
@@ -223,6 +225,19 @@ fn shape_of<T: Float>(shape: u32, dims: &[f64]) -> Result<Section<T>, Fault> {
         16 => built(angle_z::Angle::new(x(0)?, x(1)?, x(2)?)),
         17 => built(angle_z::Angle::equal(x(0)?, x(1)?)),
         18 => built(angle_z::ZShape::new(x(0)?, x(1)?, x(2)?, x(3)?)),
+        37 => built(i_shape::IShape::symmetric_filleted(
+            x(0)?,
+            x(1)?,
+            x(2)?,
+            x(3)?,
+            x(4)?,
+        )),
+        38 => built(hollow_box_ellipse::HollowRectangle::rounded(
+            x(0)?,
+            x(1)?,
+            x(2)?,
+            x(3)?,
+        )),
         _ => Err(Fault::BadCall("bad shape")),
     }
 }
@@ -430,6 +445,13 @@ fn dispatch<T: Float>(function: u32, args: &[f64]) -> Result<Vec<f64>, Fault> {
             }
             Ok(section_values(&shape_of::<T>(function, args)?))
         }
+        37 | 38 => {
+            let arity = if function == 37 { 5 } else { 4 };
+            if args.len() != arity {
+                return Err(Fault::BadCall("wrong argument count"));
+            }
+            Ok(section_values(&shape_of::<T>(function, args)?))
+        }
         19 => Ok(section_values(&polygon_of::<T>(args)?)),
         20 => Ok(section_values(&composite_of::<T>(args)?)),
         21..=27 => Ok(vec![torsion_of::<T>(function, args)?.to_f64()]),
@@ -582,13 +604,13 @@ pub extern "C" fn rm_sections_wasm_error_ptr() -> u32 {
     STATE.with(|cell| addr(core::ptr::addr_of!(cell.borrow().error).cast()))
 }
 
-/// Number of function numbers (`37`).
+/// Number of function numbers (`39`).
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_sections_wasm_function_count() -> u32 {
-    37
+    39
 }
 
-/// Address of the function name, or `0` when `function` is above 36.
+/// Address of the function name, or `0` when `function` is above 38.
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_sections_wasm_function_name(function: u32) -> u32 {
     FUNCTION_NAMES
@@ -1066,7 +1088,7 @@ mod tests {
 
     #[test]
     fn bad_calls_return_100_and_an_empty_result() {
-        assert_bad(37, &[], "unknown function");
+        assert_bad(39, &[], "unknown function");
         assert_bad(0, &[1.0, 2.0, 3.0], "wrong argument count");
         assert_bad(19, &[0.0, 0.0, 1.0, 0.0, 1.0], "odd pair list");
         assert_bad(8, &[2.5, 1.0], "bad sides");
@@ -1105,7 +1127,7 @@ mod tests {
 
     #[test]
     fn names_follow_the_fixture_lists() {
-        assert_eq!(FUNCTION_NAMES.len(), 37);
+        assert_eq!(FUNCTION_NAMES.len(), 39);
         let src = include_str!("../../tests/fixtures.rs");
         let mut from = 0;
         for name in FUNCTION_NAMES.iter().take(28) {
@@ -1117,8 +1139,8 @@ mod tests {
                 .unwrap_or_else(|| panic!("missing {needle}"));
             from += at + needle.len();
         }
-        assert_eq!(rm_sections_wasm_function_count(), 37);
-        assert_eq!(rm_sections_wasm_function_name(37), 0);
+        assert_eq!(rm_sections_wasm_function_count(), 39);
+        assert_eq!(rm_sections_wasm_function_name(39), 0);
         assert_eq!(FUNCTION_NAMES[0].to_bytes(), b"rectangle");
         assert_eq!(
             FUNCTION_NAMES[27].to_bytes(),

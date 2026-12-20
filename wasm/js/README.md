@@ -78,6 +78,7 @@ console.log(m.f64.circle(10).area);
 | [`circle`](#circle) | Makes a solid round bar. |
 | [`hollowCircle`](#hollowcircle) | Makes a round pipe. |
 | [`hollowRectangle`](#hollowrectangle) | Makes a rectangular tube with sharp corners. |
+| [`hollowRectangleRounded`](#hollowrectanglerounded) | Makes a rectangular tube with round outer corners. Use it for a square or rectangular tube from a mill. |
 | [`ellipse`](#ellipse) | Makes a solid oval. |
 | [`hollowEllipse`](#hollowellipse) | Makes an oval tube. |
 | [`triangle`](#triangle) | Makes a triangle. |
@@ -88,6 +89,7 @@ console.log(m.f64.circle(10).area);
 | [`semicircle`](#semicircle) | Makes a half disc. |
 | [`iShape`](#ishape) | Makes an I beam whose top and bottom flanges can differ. |
 | [`iShapeSymmetric`](#ishapesymmetric) | Makes an I beam with two equal flanges. |
+| [`iShapeSymmetricFilleted`](#ishapesymmetricfilleted) | Makes an I beam with two equal flanges and root fillets. |
 | [`channel`](#channel) | Makes a C-shaped channel with two flanges on one side of the web. |
 | [`tee`](#tee) | Makes a T shape: one flange on top of a stem. |
 | [`angle`](#angle) | Makes an L-shaped angle with two legs that can differ. |
@@ -289,6 +291,38 @@ Some items of the Rust library have no function here, for example the getters of
 
   ```text
   5600 27786666.666666668 277866.6666666667
+  ```
+
+- **Method:** It checks the inputs and stores them.
+
+### `hollowRectangleRounded`
+
+- **In plain words:** Makes a rectangular tube with round outer corners. Use it for a square or rectangular tube from a mill.
+
+- **Call:** `m.f64.hollowRectangleRounded(width: number, height: number, thickness: number, outerRadius: number): Section`. `m.f32.hollowRectangleRounded` takes the same arguments, rounds each one to single precision (f32) and gives f32 values as JavaScript numbers.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | width | number | length | the outer size along x | a length. It must be a finite number greater than 0 |
+  | height | number | length | the outer size along y | a length. It must be a finite number greater than 0 |
+  | thickness | number | length | the wall | less than `outerRadius`; a length. It must be a finite number greater than 0 |
+  | outerRadius | number | length | the outer corner radius | at most half of `width` and of `height`; a length. It must be a finite number greater than 0 |
+
+- **Result:** a frozen `Section` object of `number` fields: `area`, `cx`, `cy`, `ixx`, `iyy`, `ixy`, `polar`, `i1`, `i2`, `theta`, `rx`, `ry`, `r1`, `r2`, `c_left`, `c_right`, `c_bottom`, `c_top`, `zx_bottom`, `zx_top`, `zy_left`, `zy_right`, `zpx`, `zpy`. `area` is in length^2. `cx` and `cy` are lengths. `ixx`, `iyy`, `ixy`, `polar`, `i1` and `i2` are in length^4. `theta` is in radians. `rx`, `ry`, `r1`, `r2`, `c_left`, `c_right`, `c_bottom` and `c_top` are lengths. `zx_bottom`, `zx_top`, `zy_left`, `zy_right`, `zpx` and `zpy` are in length^3. `zpx` and `zpy` are `null` where the library has no closed form.
+
+- **Errors:** An input is not a finite number greater than 0 (`invalid_input`; the checks run in the order of the inputs: width, height, thickness, outerRadius). Also fails when the wall is not less than `outerRadius`, or when `outerRadius` is more than half of the width or of the height. The call throws a `SectionsError`; read its `code`, `input` and `reason`. Correct the input that `input` names.
+
+- **Example:**
+
+  ```js
+  const s = m.f64.hollowRectangleRounded(100, 200, 10, 20);
+  console.log(s.area, s.ixx, s.zx_top);
+  ```
+
+  ```text
+  5342.477796076938 25309667.619402017 253096.67619402017
   ```
 
 - **Method:** It checks the inputs and stores them.
@@ -598,6 +632,50 @@ Some items of the Rust library have no function here, for example the getters of
 
   ```text
   6660 104584500 697230
+  ```
+
+- **Method:** It checks the inputs and stores them.
+
+### `iShapeSymmetricFilleted`
+
+- **Example:**
+
+  ```js
+  const s = m.f64.iShapeSymmetricFilleted(10, 6, 1, 0.5, 0.75);
+  console.log(s.area, s.ixx, s.zx_top);
+  ```
+
+  ```text
+  16.48285413235574 272.43497521870336 54.48699504374067
+  ```
+
+- **In plain words:** Makes an equal-flange I beam with rounded inside corners. Use it for a rolled I beam from a mill.
+
+- **Call:** `m.f64.iShapeSymmetricFilleted(depth: number, flangeWidth: number, flangeThickness: number, webThickness: number, rootRadius: number): Section`. `m.f32.iShapeSymmetricFilleted` takes the same arguments, rounds each one to single precision (f32) and gives f32 values as JavaScript numbers.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | depth | number | length | the total height, with both flanges | a length. It must be a finite number greater than 0 |
+  | flangeWidth | number | length | the width of the flange, with the web | a length. It must be a finite number greater than 0 |
+  | flangeThickness | number | length | the thickness of a flange | less than half of `depth`; a length. It must be a finite number greater than 0 |
+  | webThickness | number | length | the thickness of the web | less than `flangeWidth`; a length. It must be a finite number greater than 0 |
+  | rootRadius | number | length | the fillet radius at each root | a length. It must be a finite number greater than 0. It is at most `depth` minus twice `flangeThickness`, and at most `flangeWidth` minus `webThickness` |
+
+- **Result:** a frozen `Section` object of `number` fields: `area`, `cx`, `cy`, `ixx`, `iyy`, `ixy`, `polar`, `i1`, `i2`, `theta`, `rx`, `ry`, `r1`, `r2`, `c_left`, `c_right`, `c_bottom`, `c_top`, `zx_bottom`, `zx_top`, `zy_left`, `zy_right`, `zpx`, `zpy`. `area` is in length^2. `cx` and `cy` are lengths. `ixx`, `iyy`, `ixy`, `polar`, `i1` and `i2` are in length^4. `theta` is in radians. `rx`, `ry`, `r1`, `r2`, `c_left`, `c_right`, `c_bottom` and `c_top` are lengths. `zx_bottom`, `zx_top`, `zy_left`, `zy_right`, `zpx` and `zpy` are in length^3. `zpx` and `zpy` are `null` where the library has no closed form.
+
+- **Errors:** An input is not a finite number greater than 0 (`invalid_input`; the checks run in the order of the inputs: depth, flangeWidth, flangeThickness, webThickness, rootRadius). Also fails when `flangeThickness` is not less than half of `depth`, when `webThickness` is not less than `flangeWidth`, or when `rootRadius` is too large for the flange or the web. The call throws a `SectionsError`; read its `code`, `input` and `reason`. Correct the input that `input` names.
+
+- **Example:**
+
+  ```js
+  const s = m.f64.iShapeSymmetricFilleted(300, 150, 15, 8, 12);
+  console.log(s.area, s.ixx, s.zx_top);
+  ```
+
+  ```text
+  6783.6106578830695 106749359.62679675 711662.3975119784
   ```
 
 - **Method:** It checks the inputs and stores them.

@@ -105,6 +105,7 @@ mod tests {
         "circle" => basic::Circle::new(p[0]) => rm_sections_circle, rm_sections_circle_f32;
         "hollow_circle" => basic::HollowCircle::new(p[0], p[1]) => rm_sections_hollow_circle, rm_sections_hollow_circle_f32;
         "hollow_rectangle" => hollow_box_ellipse::HollowRectangle::new(p[0], p[1], p[2]) => rm_sections_hollow_rectangle, rm_sections_hollow_rectangle_f32;
+        "hollow_rectangle_rounded" => hollow_box_ellipse::HollowRectangle::rounded(p[0], p[1], p[2], p[3]) => rm_sections_hollow_rectangle_rounded, rm_sections_hollow_rectangle_rounded_f32;
         "ellipse" => hollow_box_ellipse::Ellipse::new(p[0], p[1]) => rm_sections_ellipse, rm_sections_ellipse_f32;
         "hollow_ellipse" => hollow_box_ellipse::HollowEllipse::new(p[0], p[1], p[2], p[3]) => rm_sections_hollow_ellipse, rm_sections_hollow_ellipse_f32;
         "triangle" => straight::Triangle::new(p[0], p[1], p[2]) => rm_sections_triangle, rm_sections_triangle_f32;
@@ -115,6 +116,7 @@ mod tests {
         "semicircle" => circular::Semicircle::new(p[0]) => rm_sections_semicircle, rm_sections_semicircle_f32;
         "i_shape" => i_shape::IShape::new(p[0], p[1], p[2], p[3], p[4], p[5]) => rm_sections_i_shape, rm_sections_i_shape_f32;
         "i_shape_symmetric" => i_shape::IShape::symmetric(p[0], p[1], p[2], p[3]) => rm_sections_i_shape_symmetric, rm_sections_i_shape_symmetric_f32;
+        "i_shape_symmetric_filleted" => i_shape::IShape::symmetric_filleted(p[0], p[1], p[2], p[3], p[4]) => rm_sections_i_shape_symmetric_filleted, rm_sections_i_shape_symmetric_filleted_f32;
         "channel" => channel_tee::Channel::new(p[0], p[1], p[2], p[3]) => rm_sections_channel, rm_sections_channel_f32;
         "tee" => channel_tee::Tee::new(p[0], p[1], p[2], p[3]) => rm_sections_tee, rm_sections_tee_f32;
         "angle" => angle_z::Angle::new(p[0], p[1], p[2]) => rm_sections_angle, rm_sections_angle_f32;
@@ -189,6 +191,10 @@ mod tests {
             "i_shape" => {
                 "depth top_width top_thickness bottom_width bottom_thickness web_thickness out"
             }
+            "i_shape_symmetric_filleted" => {
+                "depth flange_width flange_thickness web_thickness root_radius out"
+            }
+            "hollow_rectangle_rounded" => "width height thickness outer_radius out",
             "i_shape_symmetric" | "channel" | "tee" | "z_shape" => {
                 "depth flange_width flange_thickness web_thickness out"
             }

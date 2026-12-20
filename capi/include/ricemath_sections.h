@@ -116,6 +116,8 @@ int32_t rm_sections_hollow_circle(double diameter, double thickness, rm_sections
 int32_t rm_sections_hollow_circle_f32(float diameter, float thickness, rm_sections_section_f32 *out, rm_sections_error_detail *detail);
 int32_t rm_sections_hollow_rectangle(double width, double height, double thickness, rm_sections_section *out, rm_sections_error_detail *detail);
 int32_t rm_sections_hollow_rectangle_f32(float width, float height, float thickness, rm_sections_section_f32 *out, rm_sections_error_detail *detail);
+int32_t rm_sections_hollow_rectangle_rounded(double width, double height, double thickness, double outer_radius, rm_sections_section *out, rm_sections_error_detail *detail);
+int32_t rm_sections_hollow_rectangle_rounded_f32(float width, float height, float thickness, float outer_radius, rm_sections_section_f32 *out, rm_sections_error_detail *detail);
 int32_t rm_sections_ellipse(double width, double height, rm_sections_section *out, rm_sections_error_detail *detail);
 int32_t rm_sections_ellipse_f32(float width, float height, rm_sections_section_f32 *out, rm_sections_error_detail *detail);
 int32_t rm_sections_hollow_ellipse(double width, double height, double inner_width, double inner_height, rm_sections_section *out, rm_sections_error_detail *detail);
@@ -136,6 +138,8 @@ int32_t rm_sections_i_shape(double depth, double top_width, double top_thickness
 int32_t rm_sections_i_shape_f32(float depth, float top_width, float top_thickness, float bottom_width, float bottom_thickness, float web_thickness, rm_sections_section_f32 *out, rm_sections_error_detail *detail);
 int32_t rm_sections_i_shape_symmetric(double depth, double flange_width, double flange_thickness, double web_thickness, rm_sections_section *out, rm_sections_error_detail *detail);
 int32_t rm_sections_i_shape_symmetric_f32(float depth, float flange_width, float flange_thickness, float web_thickness, rm_sections_section_f32 *out, rm_sections_error_detail *detail);
+int32_t rm_sections_i_shape_symmetric_filleted(double depth, double flange_width, double flange_thickness, double web_thickness, double root_radius, rm_sections_section *out, rm_sections_error_detail *detail);
+int32_t rm_sections_i_shape_symmetric_filleted_f32(float depth, float flange_width, float flange_thickness, float web_thickness, float root_radius, rm_sections_section_f32 *out, rm_sections_error_detail *detail);
 int32_t rm_sections_channel(double depth, double flange_width, double flange_thickness, double web_thickness, rm_sections_section *out, rm_sections_error_detail *detail);
 int32_t rm_sections_channel_f32(float depth, float flange_width, float flange_thickness, float web_thickness, rm_sections_section_f32 *out, rm_sections_error_detail *detail);
 int32_t rm_sections_tee(double depth, double flange_width, double flange_thickness, double web_thickness, rm_sections_section *out, rm_sections_error_detail *detail);

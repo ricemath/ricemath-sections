@@ -50,6 +50,8 @@ export interface Functions {
   semicircle(diameter: number): Section;
   iShape(depth: number, topWidth: number, topThickness: number, bottomWidth: number, bottomThickness: number, webThickness: number): Section;
   iShapeSymmetric(depth: number, flangeWidth: number, flangeThickness: number, webThickness: number): Section;
+  iShapeSymmetricFilleted(depth: number, flangeWidth: number, flangeThickness: number, webThickness: number, rootRadius: number): Section;
+  hollowRectangleRounded(width: number, height: number, thickness: number, outerRadius: number): Section;
   channel(depth: number, flangeWidth: number, flangeThickness: number, webThickness: number): Section;
   tee(depth: number, flangeWidth: number, flangeThickness: number, webThickness: number): Section;
   angle(legX: number, legY: number, thickness: number): Section;

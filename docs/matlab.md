@@ -115,8 +115,10 @@ The tables list the types. Every number argument is a real, full (not sparse) nu
 | [`hollow_circle`](#hollow_circle) | `ricemath.sections.hollow_circle(diameter, thickness)` | a struct |
 | [`hollow_ellipse`](#hollow_ellipse) | `ricemath.sections.hollow_ellipse(width, height, inner_width, inner_height)` | a struct |
 | [`hollow_rectangle`](#hollow_rectangle) | `ricemath.sections.hollow_rectangle(width, height, thickness)` | a struct |
+| [`hollow_rectangle_rounded`](#hollow_rectangle_rounded) | `ricemath.sections.hollow_rectangle_rounded(width, height, thickness, outer_radius)` | a struct |
 | [`i_shape`](#i_shape) | `ricemath.sections.i_shape(depth, top_width, top_thickness, bottom_width, bottom_thickness, web_thickness)` | a struct |
 | [`i_shape_symmetric`](#i_shape_symmetric) | `ricemath.sections.i_shape_symmetric(depth, flange_width, flange_thickness, web_thickness)` | a struct |
+| [`i_shape_symmetric_filleted`](#i_shape_symmetric_filleted) | `ricemath.sections.i_shape_symmetric_filleted(depth, flange_width, flange_thickness, web_thickness, root_radius)` | a struct |
 | [`polygon`](#polygon) | `ricemath.sections.polygon(xy)` | a struct |
 | [`polygon_plastic`](#polygon_plastic) | `ricemath.sections.polygon_plastic(xy)` | a struct |
 | [`principal`](#principal) | `ricemath.sections.principal(ixx, iyy, ixy)` | a struct |
@@ -476,6 +478,32 @@ area 1500 cx 50 cy 30 ixx 862500 iyy 1962500
 
 - **Method:** It checks the inputs and stores them.
 
+### `hollow_rectangle_rounded`
+
+- **In plain words:** Makes a rectangular tube with round outer corners. Use it for a square or rectangular tube from a mill.
+
+- **Call:** `r = ricemath.sections.hollow_rectangle_rounded(width, height, thickness, outer_radius)`. With two outputs, `[r, err] = ...` gives the error as a struct and does not throw. If any input is `single`, the call works in single precision and every result is `single`.
+
+- **Inputs:** `width` is the outer size along x; a length. `height` is the outer size along y; a length. `thickness` is the wall; a length. `outer_radius` is the radius of the outer corners; a length. Each input must be a finite number greater than 0. `outer_radius` must be greater than `thickness` and less than half of `width` and half of `height`.
+
+- **Result:** A struct with 24 fields, each of the same size as the inputs. L is your length unit. `area` (L²); `cx`, `cy` (L, the centroid); `ixx`, `iyy`, `ixy`, `polar` (L⁴, the second moments, the product of inertia and ixx plus iyy); `ixx_p`, `iyy_p` (L⁴, the second moments about the origin); `rx`, `ry` (L, radii of gyration); `zx_top`, `zx_bottom`, `zy_left`, `zy_right` (L³, elastic section moduli); `zpx`, `zpy` (L³, plastic section moduli); and the bounding box fields.
+
+- **Errors:** An input is not a finite number greater than 0 (`ricemath:sections:invalid_input`; checks run in order: width, height, thickness, outer_radius). Also fails when `outer_radius` is not greater than `thickness`, or not less than half the width or half the height.
+
+- **Example:** the call below prints its result.
+
+```matlab
+r = ricemath.sections.hollow_rectangle_rounded(100, 60, 5, 10);
+fprintf('area %.12g cx %.12g cy %.12g ixx %.12g iyy %.12g\n', r.area, r.cx, r.cy, r.ixx, r.iyy);
+```
+
+```text
+area 1435.61944902 cx 50 cy 30 ixx 808277.554056 iyy 1807687.55955
+```
+
+- **Method:** It checks the inputs and stores them. The inner corner radius is `outer_radius - thickness`.
+
+
 ### `i_shape`
 
 - **In plain words:** Makes an I beam whose top and bottom flanges can differ. Use it for a built-up girder.
@@ -541,6 +569,32 @@ area 3080 cx 50 cy 100 ixx 20982666.6667 iyy 1669906.66667
 ```
 
 - **Method:** It checks the inputs and stores them.
+
+### `i_shape_symmetric_filleted`
+
+- **In plain words:** Makes an equal-flange I beam with rounded inside corners. Use it for a rolled I beam from a mill.
+
+- **Call:** `r = ricemath.sections.i_shape_symmetric_filleted(depth, flange_width, flange_thickness, web_thickness, root_radius)`. With two outputs, `[r, err] = ...` gives the error as a struct and does not throw. If any input is `single`, the call works in single precision and every result is `single`.
+
+- **Inputs:** `depth` is the total height, with both flanges; a length. `flange_width` is the width of the flange, with the web; a length. `flange_thickness` is the thickness of a flange; less than half of `depth`; a length. `web_thickness` is the thickness of the web; less than `flange_width`; a length. `root_radius` is the radius of the four inside corners; a length. All inputs must be finite numbers greater than 0. It must also satisfy `2*r < depth - 2*flange_thickness` and `2*r < flange_width - web_thickness`.
+
+- **Result:** A struct with 24 fields, each of the same size as the inputs. L is your length unit. `area` (L²); `cx`, `cy` (L, the centroid); `ixx`, `iyy`, `ixy`, `polar` (L⁴, the second moments, the product of inertia and ixx plus iyy); and the other section result fields.
+
+- **Errors:** An input is not a finite number greater than 0 (`ricemath:sections:invalid_input`; checks run in order: depth, flange_width, flange_thickness, web_thickness, root_radius). Also fails when `root_radius` is too large for the web or depth.
+
+- **Example:** the call below prints its result.
+
+```matlab
+r = ricemath.sections.i_shape_symmetric_filleted(200, 100, 10, 6, 12);
+fprintf('area %.12g cx %.12g cy %.12g ixx %.12g iyy %.12g\n', r.area, r.cx, r.cy, r.ixx, r.iyy);
+```
+
+```text
+area 3203.61065788 cx 50 cy 100 ixx 21925787.8929 iyy 1674521.04837
+```
+
+- **Method:** It checks the inputs. Each fillet adds a square of side r and removes a quarter disc.
+
 
 ### `polygon`
 
