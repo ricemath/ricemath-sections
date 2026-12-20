@@ -30,7 +30,7 @@ $FUNCTION{regular_polygon}[2] = [0];
 
 sub fixture_functions {
     my @names = sort grep {
-        $_ ne 'shift'
+               $_ ne 'shift'
             && $_ ne 'rotate'
             && $_ ne 'principal'
             && $_ ne 'i_shape_symmetric_filleted'
@@ -172,8 +172,9 @@ sub _parameter_names {
         circular_segment => 'radius half_angle',
         semicircle       => 'diameter',
         i_shape => 'depth top_width top_thickness bottom_width bottom_thickness web_thickness',
-        i_shape_symmetric             => 'depth flange_width flange_thickness web_thickness',
-        i_shape_symmetric_filleted    => 'depth flange_width flange_thickness web_thickness root_radius',
+        i_shape_symmetric          => 'depth flange_width flange_thickness web_thickness',
+        i_shape_symmetric_filleted =>
+            'depth flange_width flange_thickness web_thickness root_radius',
         hollow_rectangle_rounded      => 'width height thickness outer_radius',
         channel                       => 'depth flange_width flange_thickness web_thickness',
         tee                           => 'depth flange_width flange_thickness web_thickness',
