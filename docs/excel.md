@@ -409,7 +409,7 @@ The examples use a unit square of two triangles. They show the call only; use a 
 
 ### `HOLLOW_RECTANGLE_ROUNDED`
 
-- **In plain words:** Gives the section numbers of a rectangular tube with round outer corners. Use it for a square or rectangular tube from a mill.
+- **In plain words:** Makes a rectangular tube with round outer corners. Use it for a square or rectangular tube from a mill.
 
 - **Call:** type `=SECTIONS.HOLLOW_RECTANGLE_ROUNDED(width, height, thickness, outer_radius)` in a cell. Use a cell address or a number for each argument, for example `=SECTIONS.HOLLOW_RECTANGLE_ROUNDED(A1, A2, A3, A4)`. Excel uses double precision (`f64`) only. Your list separator can be `;` in some locales.
 
@@ -436,7 +436,7 @@ The examples use a unit square of two triangles. They show the call only; use a 
 
 ### `I_SHAPE_SYMMETRIC_FILLETED`
 
-- **In plain words:** Gives the section numbers of an I beam with two equal flanges and rounded inside corners where the web meets each flange. Use it for a rolled I beam from a mill.
+- **In plain words:** Makes an equal-flange I beam with rounded inside corners. Use it for a rolled I beam from a mill.
 
 - **Call:** type `=SECTIONS.I_SHAPE_SYMMETRIC_FILLETED(depth, flange_width, flange_thickness, web_thickness, root_radius)` in a cell. Use a cell address or a number for each argument, for example `=SECTIONS.I_SHAPE_SYMMETRIC_FILLETED(A1, A2, A3, A4, A5)`. Excel uses double precision (`f64`) only. Your list separator can be `;` in some locales.
 
