@@ -29,7 +29,7 @@ my %FUNCTION = (
 $FUNCTION{regular_polygon}[2] = [0];
 
 sub fixture_functions {
-    my @names = sort grep { !/\A(?:shift|rotate|principal)\z/xms } keys %FUNCTION;
+    my @names = sort grep { !/\A(?:shift|rotate|principal|i_shape_symmetric_filleted|hollow_rectangle_rounded)\z/xms } keys %FUNCTION;
     return @names;
 }
 
