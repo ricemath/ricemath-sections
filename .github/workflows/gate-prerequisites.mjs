@@ -86,10 +86,13 @@ test('Given no workflow folder, when pins are checked, then the check passes', (
 test('Given the release workflow, when pins are checked, then every action is pinned', (t) => {
   const workflow = readFileSync(new URL('./release-ci.yml', import.meta.url), 'utf8');
   assert.equal(checkPins(t, workflow).status, 0);
-  assert.match(workflow, /run: bash \.github\/workflows\/gate-setup\.sh/);
-  assert.match(workflow, /run: node --test \.github\/workflows\/gate-prerequisites\.mjs/);
-  assert.match(workflow, /run: nice -n 10 tools\/gate\.sh/);
-  assert.doesNotMatch(workflow, /gate\.log|tee |tail -n/);
+  // The gate steps are in release.yml; release-ci.yml is the platform template.
+  const gateWorkflow = readFileSync(new URL('./release.yml', import.meta.url), 'utf8');
+  assert.equal(checkPins(t, gateWorkflow).status, 0);
+  assert.match(gateWorkflow, /run: bash \.github\/workflows\/gate-setup\.sh/);
+  assert.match(gateWorkflow, /run: node --test \.github\/workflows\/gate-prerequisites\.mjs/);
+  assert.match(gateWorkflow, /run: nice -n 10 tools\/gate\.sh/);
+  assert.doesNotMatch(gateWorkflow, /gate\.log|tee |tail -n/);
 });
 for (const action of ['actions/checkout@1234 # v4',
   'actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683']) {
@@ -150,8 +153,8 @@ test('Given the push and PR workflow, when inspected, then it runs the pinned ga
   assert.match(workflow, /node-version: 22/);
   assert.match(workflow, /go-version: '1\.26\.11'\n\s+cache: false/);
   assert.match(workflow, /run: bash \.github\/workflows\/gate-setup\.sh/);
-  assert.match(workflow, /run: node --test \.github\/workflows\/gate-prerequisites\.mjs/);
-  assert.match(workflow, /run: nice -n 10 tools\/gate\.sh/);
+  assert.match(gateWorkflow, /run: node --test \.github\/workflows\/gate-prerequisites\.mjs/);
+  assert.match(gateWorkflow, /run: nice -n 10 tools\/gate\.sh/);
 });
 
 test('Given explicitly empty citation owner fields, when the release step runs, then it passes', (t) => {
@@ -404,7 +407,7 @@ for (const target of targets) {
       (error) => error.message.includes(target));
   });
 }
-for (const workflow of ['release-ci.yml', 'release.yml']) {
+for (const workflow of ['release.yml']) {
   test(`Given ${workflow}, when setup is checked, then it uses the same fixed tool versions`, () => {
     const text = readFileSync(new URL(`./${workflow}`, import.meta.url), 'utf8');
     // The release matrix uses an action input for the same Rust version.
@@ -439,7 +442,7 @@ for (const line of setupText.split('\n').filter((line) => line.startsWith('cargo
   });
 }
 test('Given a gate workflow, when inspected, then its package baseline is Ubuntu 24.04', () => {
-  for (const name of ['ci.yml', 'release-ci.yml', 'release.yml']) {
+  for (const name of ['ci.yml', 'release.yml']) {
     const workflow = readFileSync(new URL(`./${name}`, import.meta.url), 'utf8');
     const gateJob = workflow.split(/\n  (?:gate|check):\n/)[1].split(/\n  [\w-]+:\n/)[0];
     assert.match(gateJob, /^    runs-on: ubuntu-24\.04$/m, name);
