@@ -109,6 +109,7 @@ Each function returns one value and throws an exception object when it fails. Ar
 | [`circle`](#circle) | Makes a solid round bar. |
 | [`hollow_circle`](#hollow_circle) | Makes a round pipe. |
 | [`hollow_rectangle`](#hollow_rectangle) | Makes a rectangular tube with sharp corners. |
+| [`hollow_rectangle_rounded`](#hollow_rectangle_rounded) | Makes a hollow rectangle with rounded outer corners. |
 | [`ellipse`](#ellipse) | Makes a solid oval. |
 | [`hollow_ellipse`](#hollow_ellipse) | Makes an oval tube. |
 | [`triangle`](#triangle) | Makes a triangle. |
@@ -119,6 +120,7 @@ Each function returns one value and throws an exception object when it fails. Ar
 | [`circular_segment`](#circular_segment) | Makes the cap of a disc that a straight cut leaves. |
 | [`i_shape`](#i_shape) | Makes an I beam whose top and bottom flanges can differ. |
 | [`i_shape_symmetric`](#i_shape_symmetric) | Makes an I beam with two equal flanges. |
+| [`i_shape_symmetric_filleted`](#i_shape_symmetric_filleted) | Makes an I beam with four circular root fillets. |
 | [`channel`](#channel) | Makes a C-shaped channel with two flanges on one side of the web. |
 | [`tee`](#tee) | Makes a T shape: one flange on top of a stem. |
 | [`angle`](#angle) | Makes an L-shaped angle with two legs that can differ. |
@@ -190,6 +192,17 @@ Not in this language: `Shape::section`, `Angle::leg_x`, `Angle::leg_y`, `Angle::
 - **Result:** A shape value. Call `Shape::section` on it to get the numbers. Perl gives a number or a hash ref. Fields use the lower case names of the Rust result.
 - **Errors:** An input is not a finite number greater than 0 (`InvalidInput`; the checks run in the order of the inputs: width, height, thickness). Also fails when the wall is not less than half of the width or half of the height. The function throws `Math::RiceMath::Sections::Error::InvalidInput`. Catch it with `eval` and read `$@->field` and `$@->reason`. Correct the input that `field` names.
 - **Method:** It checks the inputs and stores them.
+
+### `hollow_rectangle_rounded`
+
+**In plain words:** Makes a hollow rectangle with rounded outer corners. Use it for a rounded box tube.
+
+- **Call:** `Math::RiceMath::Sections::hollow_rectangle_rounded($width, $height, $thickness, $outer_radius)`. Single precision: `hollow_rectangle_rounded_f32`.
+- **Inputs:** `width`, `height`, and `thickness` are lengths. `outer_radius` must be greater than the wall thickness and less than half the width and half the height. All inputs must be finite and positive.
+- **Units:** lengths L, area L², moments L⁴, moduli L³.
+- **Result:** A shape value with the section fields.
+- **Errors:** `InvalidInput` for invalid dimensions or radius.
+- **Example:** `hollow_rectangle_rounded(6, 4, 0.5, 1)`.
 
 ### `ellipse`
 
@@ -353,6 +366,17 @@ Not in this language: `Shape::section`, `Angle::leg_x`, `Angle::leg_y`, `Angle::
 - **Result:** A shape value. Call `Shape::section` on it to get the numbers. Perl gives a number or a hash ref. Fields use the lower case names of the Rust result.
 - **Errors:** An input is not a finite number greater than 0 (`InvalidInput`; the checks run in the order of the inputs: depth, flange_width, flange_thickness, web_thickness). Also fails when `flange_thickness` is not less than half of `depth`, or when `web_thickness` is not less than `flange_width`. The function throws `Math::RiceMath::Sections::Error::InvalidInput`. Catch it with `eval` and read `$@->field` and `$@->reason`. Correct the input that `field` names.
 - **Method:** It checks the inputs and stores them.
+
+### `i_shape_symmetric_filleted`
+
+**In plain words:** Makes an I beam with two equal flanges and four circular root fillets where the web meets each flange. Use it for a rolled I beam with root radii. The fillets do not change the bounding box.
+
+- **Call:** `Math::RiceMath::Sections::i_shape_symmetric_filleted($depth, $flange_width, $flange_thickness, $web_thickness, $root_radius)`. Single precision: `i_shape_symmetric_filleted_f32`.
+- **Inputs:** `depth`, `flange_width`, `flange_thickness`, `web_thickness`, and `root_radius` are lengths. Each must be finite and greater than 0. The radius must also be less than half the clear web height and half the flange overhang.
+- **Units:** lengths L, area L², moments L⁴, moduli L³.
+- **Result:** A shape value with the section fields.
+- **Errors:** `InvalidInput` for invalid dimensions or radius.
+- **Example:** `i_shape_symmetric_filleted(10, 6, 1, 0.5, 0.75)`.
 
 ### `channel`
 
