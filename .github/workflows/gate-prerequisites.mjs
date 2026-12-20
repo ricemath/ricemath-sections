@@ -153,8 +153,8 @@ test('Given the push and PR workflow, when inspected, then it runs the pinned ga
   assert.match(workflow, /node-version: 22/);
   assert.match(workflow, /go-version: '1\.26\.11'\n\s+cache: false/);
   assert.match(workflow, /run: bash \.github\/workflows\/gate-setup\.sh/);
-  assert.match(gateWorkflow, /run: node --test \.github\/workflows\/gate-prerequisites\.mjs/);
-  assert.match(gateWorkflow, /run: nice -n 10 tools\/gate\.sh/);
+  assert.match(workflow, /run: node --test \.github\/workflows\/gate-prerequisites\.mjs/);
+  assert.match(workflow, /run: nice -n 10 tools\/gate\.sh/);
 });
 
 test('Given explicitly empty citation owner fields, when the release step runs, then it passes', (t) => {
