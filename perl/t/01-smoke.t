@@ -13,7 +13,7 @@ my $S = 'Math::RiceMath::Sections';
 
 # Given the release modules, when parsed, then each version is strict and equal.
 for my $module ( $S, "${S}::FFI", "${S}::Error" ) {
-    is( $module->VERSION, 'v0.1.1', "$module release version" );
+    is( $module->VERSION, 'v0.1.2', "$module release version" );
     ok( version::is_strict( $module->VERSION ), "$module strict version" );
 }
 

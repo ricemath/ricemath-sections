@@ -2,6 +2,11 @@
 
 This file lists what is new in each release, for a user of the library. Dates use the form year-month-day.
 
+## Rust 0.1.2 and Python 0.1.2 - 2026-12-14
+
+- New pages. Each function has a section in plain words with its inputs, its result, its errors and an example.
+- No change to the functions or their results.
+
 ## Python 0.1.1 - 2026-12-11
 
 - The Python package is `pyrmathsections` on PyPI. The module has the same name.
