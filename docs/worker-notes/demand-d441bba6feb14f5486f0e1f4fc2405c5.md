@@ -6,3 +6,4 @@ The page checker passes after syncing both descriptions and removing unavailable
 The full gate passed fixture checks, page checks, lint and C replay; cargo test is running.
 Next I will record the final gate result and finish.
 - 2026-12-20T19:35:42Z launcher: no commit for 60 s; 273 s elapsed. Files changed so far: CHANGELOG.md, CITATION.cff, Cargo.lock, Cargo.toml, README.md, ada/alire.toml, ada/src/ricemath_sections.ads, capi/Cargo.toml, docs/c-api.md, docs/excel.md, docs/matlab.md, docs/perl.md.
+- 2026-12-20T19:36:43Z launcher: no commit for 60 s; 334 s elapsed. Files changed so far: CHANGELOG.md, CITATION.cff, Cargo.lock, Cargo.toml, README.md, ada/alire.toml, ada/src/ricemath_sections.ads, capi/Cargo.toml, docs/c-api.md, docs/excel.md, docs/matlab.md, docs/perl.md.
