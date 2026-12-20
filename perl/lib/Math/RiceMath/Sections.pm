@@ -98,9 +98,12 @@ my @TABLE = (
     [   'i_shape_symmetric', 'section', 'depth', 'flange_width', 'flange_thickness',
         'web_thickness'
     ],
-    [ 'i_shape_symmetric_filleted', 'section', 'depth', 'flange_width', 'flange_thickness',
-        'web_thickness', 'root_radius' ],
-    [ 'hollow_rectangle_rounded', 'section', 'width', 'height', 'thickness', 'outer_radius' ],
+    [   'i_shape_symmetric_filleted', 'section',
+        'depth',                      'flange_width',
+        'flange_thickness',           'web_thickness',
+        'root_radius'
+    ],
+    [ 'hollow_rectangle_rounded', 'section', 'width', 'height', 'thickness',    'outer_radius' ],
     [ 'channel',        'section', 'depth', 'flange_width', 'flange_thickness', 'web_thickness' ],
     [ 'tee',            'section', 'depth', 'flange_width', 'flange_thickness', 'web_thickness' ],
     [ 'angle',          'section', 'leg_x', 'leg_y',        'thickness' ],
