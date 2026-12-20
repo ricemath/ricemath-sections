@@ -27,7 +27,7 @@ await test("Given JSDoc, when metadata is checked, then twelve functions match",
   ) as {
     functions: { id: string; parameters: { dimensionality: string }[]; result: { type: string } }[];
   };
-  assert.equal(data.functions.length, 17);
+  assert.equal(data.functions.length, 19);
   assert.equal(data.functions.find((f) => f.id === "POLYGON")?.result.type, "any");
   assert.equal(
     data.functions.find((f) => f.id === "SHIFT")?.parameters[0]?.dimensionality,
@@ -109,7 +109,7 @@ await test(
       await import("../src/register.ts");
       await ready;
       const functions = await import("../src/functions.ts");
-      assert.equal(associated.size, 17);
+      assert.equal(associated.size, 19);
       assert.equal(associated.get("TORSION_CIRCLE"), functions.torsion_circle);
       assert.ok(functions.torsion_circle(2) > 0);
       assert.throws(() => functions.torsion_circle(0), TypeError);

@@ -89,6 +89,8 @@ static int32_t mesh_read(XLOPER12 *nodes, XLOPER12 *triangles, Mesh *mesh)
 #define PARAM_PRINCIPAL XLOPER12 *input
 #define PARAM_PLASTIC XLOPER12 *input
 #define PARAM_POLYGON XLOPER12 *input
+#define PARAM_HOLLOW_RECT_ROUNDED double width, double height, double thickness, double outer_radius
+#define PARAM_I_SHAPE_FILLETED double depth, double flange_width, double flange_thickness, double web_thickness, double root_radius
 #define PARAM_FEM_J XLOPER12 *nodes, XLOPER12 *triangles
 #define PARAM_FEM_CENTRE PARAM_FEM_J
 #define PARAM_FEM_SHEAR XLOPER12 *nodes, XLOPER12 *triangles, double poisson_ratio
@@ -109,6 +111,8 @@ static int32_t mesh_read(XLOPER12 *nodes, XLOPER12 *triangles, Mesh *mesh)
 #define TYPE_PRINCIPAL "QQ$"
 #define TYPE_PLASTIC "QQ$"
 #define TYPE_POLYGON "QQ$"
+#define TYPE_HOLLOW_RECT_ROUNDED "QBBBB$"
+#define TYPE_I_SHAPE_FILLETED "QBBBBB$"
 #define ARG_CIRCLE "diameter"
 #define ARG_HOLLOW_CIRCLE "diameter,thickness"
 #define ARG_ELLIPSE "width,height"
@@ -120,6 +124,8 @@ static int32_t mesh_read(XLOPER12 *nodes, XLOPER12 *triangles, Mesh *mesh)
 #define ARG_PRINCIPAL "m"
 #define ARG_PLASTIC "vertices"
 #define ARG_POLYGON "vertices"
+#define ARG_HOLLOW_RECT_ROUNDED "width,height,thickness,outer_radius"
+#define ARG_I_SHAPE_FILLETED "depth,flange_width,flange_thickness,web_thickness,root_radius"
 #define CALL_CIRCLE(fn) double out = 0; int32_t status = fn(diameter, &out, NULL); return scalar(status, out)
 #define CALL_HOLLOW_CIRCLE(fn) double out = 0; int32_t status = fn(diameter, thickness, &out, NULL); return scalar(status, out)
 #define CALL_ELLIPSE(fn) double out = 0; int32_t status = fn(width, height, &out, NULL); return scalar(status, out)
@@ -133,6 +139,8 @@ static int32_t mesh_read(XLOPER12 *nodes, XLOPER12 *triangles, Mesh *mesh)
 #define CALL_PRINCIPAL(fn) MOMENTS_INPUT struct rm_sections_principal out = {0}; int32_t status = fn(values[0], values[1], values[2], &out, NULL); double data[3]; memcpy(data, &out, sizeof data); free(values); return vector(status, data, 3)
 #define CALL_PLASTIC(fn) INPUT(2) rm_sections_plastic out = {0}; int32_t status = fn(values, count / 2, &out, NULL); double data[4]; memcpy(data, &out, sizeof data); free(values); return vector(status, data, 4)
 #define CALL_POLYGON(fn) INPUT(2) rm_sections_section out = {0}; int32_t status = fn(values, count / 2, &out, NULL); double data[24]; memcpy(data, &out, sizeof data); free(values); return vector(status, data, 24)
+#define CALL_HOLLOW_RECT_ROUNDED(fn) rm_sections_section out = {0}; int32_t status = fn(width, height, thickness, outer_radius, &out, NULL); double data[24]; memcpy(data, &out, sizeof data); return vector(status, data, 24)
+#define CALL_I_SHAPE_FILLETED(fn) rm_sections_section out = {0}; int32_t status = fn(depth, flange_width, flange_thickness, web_thickness, root_radius, &out, NULL); double data[24]; memcpy(data, &out, sizeof data); return vector(status, data, 24)
 #define MESH_INPUT Mesh mesh = {0}; int32_t status = mesh_read(nodes, triangles, &mesh);
 #define MESH_ARGS mesh.nodes, mesh.node_count, mesh.triangles, mesh.triangle_count
 #define CALL_FEM_J(fn) MESH_INPUT double out = 0; if (status == 0) { status = fn(MESH_ARGS, &out, NULL); } mesh_free(&mesh); return scalar(status, out)

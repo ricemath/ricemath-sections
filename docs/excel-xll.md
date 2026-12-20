@@ -49,6 +49,8 @@ also take output and optional diagnostic pointers, which the XLL supplies.
 | `SECTIONS.PRINCIPAL` | m (L⁴) | `rm_sections_principal` |
 | `SECTIONS.POLYGON_PLASTIC` | vertices (L, L) | `rm_sections_polygon_plastic` |
 | `SECTIONS.POLYGON` | vertices (L, L) | `rm_sections_polygon` |
+| `SECTIONS.HOLLOW_RECTANGLE_ROUNDED` | width, height, thickness, outer_radius (L) | `rm_sections_hollow_rectangle_rounded` |
+| `SECTIONS.I_SHAPE_SYMMETRIC_FILLETED` | depth, flange_width, flange_thickness, web_thickness, root_radius (L) | `rm_sections_i_shape_symmetric_filleted` |
 | `SECTIONS.FEM_TORSION_CONSTANT` | nodes (L, L), triangles (node row numbers from 1) | `rm_sections_fem_torsion_constant` |
 | `SECTIONS.FEM_WARPING_CONSTANT` | nodes (L, L), triangles (node row numbers from 1) | `rm_sections_fem_warping_constant` |
 | `SECTIONS.FEM_SHEAR_CENTRE` | nodes (L, L), triangles (node row numbers from 1) | `rm_sections_fem_shear_centre` |
@@ -81,6 +83,14 @@ The plain polygon function has no plastic moduli; its final two C fields are
 NaN. Use `POLYGON_PLASTIC` for those results. Array results occupy one row;
 reserve enough empty cells for the result (use array entry in Excel versions
 without dynamic arrays).
+
+`HOLLOW_RECTANGLE_ROUNDED` and `I_SHAPE_SYMMETRIC_FILLETED` return the same 24
+fields as `POLYGON`, with `zpx` and `zpy` empty. Example, with the first fields
+shown (the other 21 follow in the order above):
+
+```text
+SECTIONS.HOLLOW_RECTANGLE_ROUNDED(100,200,10,20) = 5342.47779608, ..., ixx 25309667.6194, ..., zx_top 253096.676194, ...
+```
 
 There is no enum selector argument in these 12 UDFs. In the private Excel ABI,
 `xltypeNum=1`, `xltypeStr=2`, `xltypeBool=4`, `xltypeErr=16`, `xltypeMulti=64`,

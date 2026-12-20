@@ -169,6 +169,58 @@ export function polygon(vertices: number[][]): (number | string)[][] {
   ]);
 }
 
+/**
+ * Rectangular tube with round outer corners.
+ * @customfunction HOLLOW_RECTANGLE_ROUNDED
+ * @param width Outer size along x in length units, finite and greater than zero.
+ * @param height Outer size along y in length units, finite and greater than zero.
+ * @param thickness Wall thickness in length units, finite, greater than zero and less than outer_radius.
+ * @param outer_radius Outer corner radius in length units, finite, greater than zero and at most half of width and of height.
+ * @returns One row of 24 cells in the order of POLYGON; the cells that are not computed are blank.
+ */
+export function hollow_rectangle_rounded(
+  width: number,
+  height: number,
+  thickness: number,
+  outer_radius: number,
+): (number | string)[][] {
+  return call(() => [
+    Object.values(engine().f64.hollowRectangleRounded(width, height, thickness, outer_radius)).map(
+      (value: number | null): number | string => value ?? "",
+    ),
+  ]);
+}
+
+/**
+ * I beam with two equal flanges and root fillets.
+ * @customfunction I_SHAPE_SYMMETRIC_FILLETED
+ * @param depth Total height with both flanges, in length units, finite and greater than zero.
+ * @param flange_width Flange width with the web, in length units, finite and greater than zero.
+ * @param flange_thickness Flange thickness in length units, finite, greater than zero and less than half of depth.
+ * @param web_thickness Web thickness in length units, finite, greater than zero and less than flange_width.
+ * @param root_radius Root fillet radius in length units, finite and greater than zero; at most depth minus twice flange_thickness and at most flange_width minus web_thickness.
+ * @returns One row of 24 cells in the order of POLYGON; the cells that are not computed are blank.
+ */
+export function i_shape_symmetric_filleted(
+  depth: number,
+  flange_width: number,
+  flange_thickness: number,
+  web_thickness: number,
+  root_radius: number,
+): (number | string)[][] {
+  return call(() => [
+    Object.values(
+      engine().f64.iShapeSymmetricFilleted(
+        depth,
+        flange_width,
+        flange_thickness,
+        web_thickness,
+        root_radius,
+      ),
+    ).map((value: number | null): number | string => value ?? ""),
+  ]);
+}
+
 function mesh(nodes: number[][], triangles: number[][]): [[number, number][], Triple[]] {
   const corners = triangles.map((row: number[]): Triple => {
     const [a = 0, b = 0, c = 0] = row;

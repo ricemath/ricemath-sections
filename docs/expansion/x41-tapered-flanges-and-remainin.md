@@ -25,3 +25,4 @@ Search: `rg -n -i "fillet|taper|rounded|flange" src` and `pub fn` listing of `sr
   tee and angle fillets. Each needs a new generator in `tools/oracle/` (a tools row) and a spec.
 - Per PLAN.md "Later, not in 0.1", the finite-element torsion work is in `docs/expansion/x40-fem-torsion-constant-warping.md`.
 - No new public function, no new file in `src/`, no change to `tests/`, `spec/` or `tools/`.
+- Excel and XLL (task SECTIONS-X41-TAPERED-FLANGES-AND-REMAININ-MLXL): the two built functions, `HollowRectangle::rounded` and `IShape::symmetric_filleted`, are now in Excel as `HOLLOW_RECTANGLE_ROUNDED` and `I_SHAPE_SYMMETRIC_FILLETED`, and in the XLL. The MATLAB/Octave wrappers already had them. The other 20 later members stay deferred.

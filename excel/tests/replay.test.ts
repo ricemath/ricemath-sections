@@ -8,7 +8,7 @@ import { bits, fixtureRows, numbers, results } from "./lib/fixtures.ts";
 
 type CustomFunction = (...args: never[]) => number | (number | string)[][];
 const bindings: Record<string, CustomFunction> = functions;
-// These 22 wrapper members are deferred by the owner to later Excel work.
+// These 20 wrapper members are deferred by the owner to later Excel work.
 const later = [
   "rectangle",
   "circle",
@@ -24,8 +24,6 @@ const later = [
   "semicircle",
   "iShape",
   "iShapeSymmetric",
-  "hollowRectangleRounded",
-  "iShapeSymmetricFilleted",
   "channel",
   "tee",
   "angle",
@@ -107,7 +105,7 @@ function checkCoverage(members: string[], bound: Record<string, CustomFunction>)
   assert.deepEqual(unbound.sort(), [...later].sort(), "later wrapper members changed");
 }
 
-await test("Given the wrapper, when coverage is checked, then only the 22 named later members are unbound", async (): Promise<void> => {
+await test("Given the wrapper, when coverage is checked, then only the 20 named later members are unbound", async (): Promise<void> => {
   const path = process.env.RICEMATH_SECTIONS_WASM;
   assert.ok(path, "RICEMATH_SECTIONS_WASM must be set");
   const wasm = await load(await readFile(path));
