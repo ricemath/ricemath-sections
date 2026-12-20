@@ -22,6 +22,8 @@ const registrations = {
   PRINCIPAL: functions.principal,
   POLYGON_PLASTIC: functions.polygon_plastic,
   POLYGON: functions.polygon,
+  HOLLOW_RECTANGLE_ROUNDED: functions.hollow_rectangle_rounded,
+  I_SHAPE_SYMMETRIC_FILLETED: functions.i_shape_symmetric_filleted,
   FEM_TORSION_CONSTANT: functions.fem_torsion_constant,
   FEM_WARPING_CONSTANT: functions.fem_warping_constant,
   FEM_SHEAR_CENTRE: functions.fem_shear_centre,

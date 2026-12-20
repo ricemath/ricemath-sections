@@ -8,7 +8,7 @@ import { bits, fixtureRows, numbers, results } from "./lib/fixtures.ts";
 
 type CustomFunction = (...args: never[]) => number | (number | string)[][];
 const bindings: Record<string, CustomFunction> = functions;
-// These 22 wrapper members are deferred by the owner to later Excel work.
+// These 20 wrapper members are deferred by the owner to later Excel work.
 const later = [
   "rectangle",
   "circle",
