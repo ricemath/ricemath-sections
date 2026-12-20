@@ -11,6 +11,8 @@ UDF(rotate, ROTATE, ROTATE, "Rotate axes. Moments in length^4, angle in radians;
 UDF(principal, PRINCIPAL, PRINCIPAL, "Principal moments. Moments and results in length^4; result angle in radians.")
 UDF(polygon_plastic, POLYGON_PLASTIC, PLASTIC, "Polygon plastic properties. Vertices in length; moduli in length^3 and neutral axes in length.")
 UDF(polygon, POLYGON, POLYGON, "Polygon section. Vertices in length; area in length^2, moments in length^4, moduli in length^3, angles in radians.")
+UDF(hollow_rectangle_rounded, HOLLOW_RECTANGLE_ROUNDED, HOLLOW_RECT_ROUNDED, "Rectangular tube with rounded outer corners. Lengths in length; 24 section fields in length, length^2, length^3, length^4 and radians.")
+UDF(i_shape_symmetric_filleted, I_SHAPE_SYMMETRIC_FILLETED, I_SHAPE_FILLETED, "I beam with equal flanges and root fillets. Lengths in length; 24 section fields in length, length^2, length^3, length^4 and radians.")
 UDF(fem_torsion_constant, FEM_TORSION_CONSTANT, FEM_J, "Mesh torsion constant. Nodes in length, triangle node rows from 1; result in length^4.")
 UDF(fem_warping_constant, FEM_WARPING_CONSTANT, FEM_J, "Mesh warping constant. Nodes in length, triangle node rows from 1; result in length^6.")
 UDF(fem_shear_centre, FEM_SHEAR_CENTRE, FEM_CENTRE, "Mesh shear centre. Nodes in length, triangle node rows from 1; result x, y in length.")

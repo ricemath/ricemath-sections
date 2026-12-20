@@ -24,8 +24,6 @@ const later = [
   "semicircle",
   "iShape",
   "iShapeSymmetric",
-  "hollowRectangleRounded",
-  "iShapeSymmetricFilleted",
   "channel",
   "tee",
   "angle",
@@ -107,7 +105,7 @@ function checkCoverage(members: string[], bound: Record<string, CustomFunction>)
   assert.deepEqual(unbound.sort(), [...later].sort(), "later wrapper members changed");
 }
 
-await test("Given the wrapper, when coverage is checked, then only the 22 named later members are unbound", async (): Promise<void> => {
+await test("Given the wrapper, when coverage is checked, then only the 20 named later members are unbound", async (): Promise<void> => {
   const path = process.env.RICEMATH_SECTIONS_WASM;
   assert.ok(path, "RICEMATH_SECTIONS_WASM must be set");
   const wasm = await load(await readFile(path));
