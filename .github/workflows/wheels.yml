@@ -73,11 +73,6 @@ jobs:
             -e IMAGE_RUSTFLAGS -e LIB_CAPI_PACKAGE -e LIB_WASM_PACKAGE -e LIB_PYTHON_PACKAGE -e LIB_REPLAY_EXAMPLE \
             "$IMAGE" $PRE bash /wheel-in-image.sh
       # macOS and Windows: build on the runner with the maturin module, no maturin-action.
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
-        if: matrix.image == ''
-        with:
-          python-version: "3.12"
-          architecture: ${{ matrix.arch }}
       - uses: dtolnay/rust-toolchain@e97e2d8cc328f1b50210efc529dca0028893a2d9 # stable
         if: matrix.image == ''
         with:
