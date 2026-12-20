@@ -1,0 +1,1 @@
+- Plan: read the x41 doc, check which functions are listed as built, then either add python support or add the one-line not-built note. Stop within the time budget.
