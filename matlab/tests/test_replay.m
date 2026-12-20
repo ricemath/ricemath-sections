@@ -38,7 +38,7 @@ function test_replay()
     assert(isempty(err));
     % Transform functions have no R rows in the native fixture emitter.
     fixture_names = setdiff(names, {'shift', 'rotate', 'principal', ...
-                                   'hollow_rectangle_rounded', 'i_shape_symmetric_filleted'});
+                                    'hollow_rectangle_rounded', 'i_shape_symmetric_filleted'});
     for precision = {'f64', 'f32'}
         for k = 1:numel(fixture_names)
             assert(any(strcmp(seen, [precision{1} ':' fixture_names{k}])), ...
