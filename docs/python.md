@@ -89,6 +89,8 @@ Python manages these for each call. See [the C API](c-api.md) for argument order
 | `semicircle` | `semicircle_f32` | `rm_sections_semicircle` / `rm_sections_semicircle_f32` | `Section` |
 | `i_shape` | `i_shape_f32` | `rm_sections_i_shape` / `rm_sections_i_shape_f32` | `Section` |
 | `i_shape_symmetric` | `i_shape_symmetric_f32` | `rm_sections_i_shape_symmetric` / `rm_sections_i_shape_symmetric_f32` | `Section` |
+| `i_shape_symmetric_filleted` | `i_shape_symmetric_filleted_f32` | `rm_sections_i_shape_symmetric_filleted` / `rm_sections_i_shape_symmetric_filleted_f32` | `Section` |
+| `hollow_rectangle_rounded` | `hollow_rectangle_rounded_f32` | `rm_sections_hollow_rectangle_rounded` / `rm_sections_hollow_rectangle_rounded_f32` | `Section` |
 | `channel` | `channel_f32` | `rm_sections_channel` / `rm_sections_channel_f32` | `Section` |
 | `tee` | `tee_f32` | `rm_sections_tee` / `rm_sections_tee_f32` | `Section` |
 | `angle` | `angle_f32` | `rm_sections_angle` / `rm_sections_angle_f32` | `Section` |

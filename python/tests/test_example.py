@@ -47,3 +47,11 @@ def test_documented_api() -> None:
     api = text.split("\n## API\n", 1)[1].split("\n## Threads\n", 1)[0]
     for name in sections.__all__:
         require(f"`{name}`" in api, f"undocumented export: {name}")
+
+
+def test_rounded_and_filleted_shapes_are_callable() -> None:
+    """Given built rounded shapes, when called, then they return positive sections."""
+    rounded = sections.hollow_rectangle_rounded(100.0, 200.0, 5.0, 10.0)
+    filleted = sections.i_shape_symmetric_filleted(300.0, 150.0, 12.0, 8.0, 10.0)
+    require(rounded.area > 0.0, "rounded hollow rectangle area must be positive")
+    require(filleted.area > 0.0, "filleted I shape area must be positive")

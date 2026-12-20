@@ -48,6 +48,7 @@ principal:i1,i2,theta part:dx,dy,angle,weight""".strip().split():
 PROTOTYPES = """rectangle:ddS circle:dS hollow_circle:ddS hollow_rectangle:dddS ellipse:ddS
 hollow_ellipse:ddddS triangle:dddS trapezoid:dddS regular_polygon:udS circular_sector:ddS
 circular_segment:ddS semicircle:dS i_shape:ddddddS i_shape_symmetric:ddddS channel:ddddS
+hollow_rectangle_rounded:ddddS i_shape_symmetric_filleted:dddddS
 tee:ddddS angle:dddS angle_equal:ddS z_shape:ddddS polygon:DnS polygon_plastic:DnP
 composite:AnS torsion_circle:dD torsion_hollow_circle:ddD torsion_ellipse:ddD
 torsion_equilateral_triangle:dD torsion_rectangle:ddD torsion_thin_wall_closed:dDnD

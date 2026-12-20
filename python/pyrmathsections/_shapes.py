@@ -58,6 +58,8 @@ PARAMETERS = {
     "semicircle": "diameter",
     "i_shape": "depth top_width top_thickness bottom_width bottom_thickness web_thickness",
     "i_shape_symmetric": "depth flange_width flange_thickness web_thickness",
+    "i_shape_symmetric_filleted": "depth flange_width flange_thickness web_thickness root_radius",
+    "hollow_rectangle_rounded": "width height thickness outer_radius",
     "channel": "depth flange_width flange_thickness web_thickness",
     "tee": "depth flange_width flange_thickness web_thickness",
     "z_shape": "depth flange_width flange_thickness web_thickness",

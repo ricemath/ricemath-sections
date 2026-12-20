@@ -70,9 +70,9 @@ Use `from collections.abc import Sequence` for the sequence type hints below.
 A sequence is a list or tuple of values. A `float` is a Python floating point number.
 An `int` is a whole number. `None` means that a value is not available.
 
-- Basic shapes: [rectangle](#rectangle), [circle](#circle), [hollow_circle](#hollow_circle), [hollow_rectangle](#hollow_rectangle), [ellipse](#ellipse), [hollow_ellipse](#hollow_ellipse), [triangle](#triangle), [trapezoid](#trapezoid), [regular_polygon](#regular_polygon).
+- Basic shapes: [rectangle](#rectangle), [circle](#circle), [hollow_circle](#hollow_circle), [hollow_rectangle](#hollow_rectangle), [hollow_rectangle_rounded](#hollow_rectangle_rounded), [ellipse](#ellipse), [hollow_ellipse](#hollow_ellipse), [triangle](#triangle), [trapezoid](#trapezoid), [regular_polygon](#regular_polygon).
 - Circular parts: [circular_sector](#circular_sector), [circular_segment](#circular_segment), [semicircle](#semicircle).
-- Beam shapes: [i_shape](#i_shape), [i_shape_symmetric](#i_shape_symmetric), [channel](#channel), [tee](#tee), [z_shape](#z_shape), [angle](#angle), [angle_equal](#angle_equal).
+- Beam shapes: [i_shape](#i_shape), [i_shape_symmetric](#i_shape_symmetric), [i_shape_symmetric_filleted](#i_shape_symmetric_filleted), [channel](#channel), [tee](#tee), [z_shape](#z_shape), [angle](#angle), [angle_equal](#angle_equal).
 - Polygons and composites: [polygon](#polygon), [polygon_plastic](#polygon_plastic), [composite](#composite).
 - Torsion constants: [torsion_circle](#torsion_circle), [torsion_hollow_circle](#torsion_hollow_circle), [torsion_ellipse](#torsion_ellipse), [torsion_equilateral_triangle](#torsion_equilateral_triangle), [torsion_rectangle](#torsion_rectangle), [torsion_thin_wall_closed](#torsion_thin_wall_closed), [torsion_thin_wall_open_approx](#torsion_thin_wall_open_approx).
 - Finite elements: [torsion_constant_fem](#torsion_constant_fem), [warping_constant_fem](#warping_constant_fem), [shear_centre_trefftz](#shear_centre_trefftz), [shear_areas_pilkey](#shear_areas_pilkey), [shear_areas_cowper](#shear_areas_cowper).
@@ -299,6 +299,48 @@ area: 2900.000
 ```
 
 **Method:** It sums four non-overlapping rectangles about the centroid.
+
+### `hollow_rectangle_rounded`
+
+**In plain words:** Makes a rectangular tube with round outer corners. Use it for a square or rectangular tube from a mill.
+
+**Call:**
+
+```text
+hollow_rectangle_rounded(width: float, height: float, thickness: float, outer_radius: float) -> Section
+hollow_rectangle_rounded_f32(width: float, height: float, thickness: float, outer_radius: float) -> Section
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `width` | `float` | L | outer size along x. | Finite and greater than 0. |
+| `height` | `float` | L | outer size along y. | Finite and greater than 0. |
+| `thickness` | `float` | L | wall thickness. | Finite and greater than 0; less than half of width and height. |
+| `outer_radius` | `float` | L | radius of the outer corners. | Finite, greater than thickness, and less than half of width and height. |
+
+**Result:** A `Section` with area in L², distances in L, moduli in L³ and moments in L⁴.
+See the [Section fields](#rectangle).
+
+**Errors:** `InvalidInputError` (`ValueError`): an input breaks a limit above. Correct that input.
+`OutOfRangeError` (`ArithmeticError`): a result is outside the number range; rescale lengths or use the form without `_f32`.
+Wrong Python argument types can raise `TypeError`; use the types in the call.
+
+**Example:**
+
+```python
+import pyrmathsections as sections
+
+result = sections.hollow_rectangle_rounded(100.0, 200.0, 5.0, 10.0)
+print(f"area: {result.area:.3f}")
+```
+
+```text
+area: 2835.619
+```
+
+**Method:** It combines the rounded outer rectangle with an offset inner rectangle.
 
 ### `ellipse`
 
@@ -711,6 +753,49 @@ area: 5808.000
 ```
 
 **Method:** It sums non-overlapping rectangles with the parallel-axis rule.
+
+### `i_shape_symmetric_filleted`
+
+**In plain words:** Makes an equal-flange I beam with rounded inside corners. Use it for a rolled I beam from a mill.
+
+**Call:**
+
+```text
+i_shape_symmetric_filleted(depth: float, flange_width: float, flange_thickness: float, web_thickness: float, root_radius: float) -> Section
+i_shape_symmetric_filleted_f32(depth: float, flange_width: float, flange_thickness: float, web_thickness: float, root_radius: float) -> Section
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `depth` | `float` | L | total height. | Finite and greater than 0. |
+| `flange_width` | `float` | L | width of each flange. | Finite and greater than 0. |
+| `flange_thickness` | `float` | L | thickness of each flange. | Finite and greater than 0; less than half depth. |
+| `web_thickness` | `float` | L | web thickness. | Finite and greater than 0; less than flange width. |
+| `root_radius` | `float` | L | radius of the four inside corners. | Finite and greater than 0; `2 * root_radius` is less than `depth - 2 * flange_thickness` and `flange_width - web_thickness`. |
+
+**Result:** A `Section` with area in L², distances in L, moduli in L³ and moments in L⁴.
+See the [Section fields](#rectangle).
+
+**Errors:** `InvalidInputError` (`ValueError`): an input breaks a limit above. Correct that input.
+`OutOfRangeError` (`ArithmeticError`): a result is outside the number range; rescale lengths or use the form without `_f32`.
+Wrong Python argument types can raise `TypeError`; use the types in the call.
+
+**Example:**
+
+```python
+import pyrmathsections as sections
+
+result = sections.i_shape_symmetric_filleted(300.0, 150.0, 12.0, 8.0, 10.0)
+print(f"area: {result.area:.3f}")
+```
+
+```text
+area: 5893.841
+```
+
+**Method:** It checks the inputs. Each fillet adds a square of side `root_radius` and removes a quarter disc.
 
 ### `channel`
 
