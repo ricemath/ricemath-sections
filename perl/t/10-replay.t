@@ -31,16 +31,16 @@ is( scalar @differences, 0, 'every R line has identical status, bits and detail 
 
 # Given the file, when counted, then END and coverage include both float widths.
 is( scalar @{$rows}, $end, 'R count equals END' );
-is( $end,            1338, 'all generated fixture rows replayed' );
+is( $end,            1414, 'all generated fixture rows replayed' );
 for my $kind (qw(f64 f32)) {
-    is( $counts{$kind}, 669, "$kind row count" );
+    is( $counts{$kind}, 707, "$kind row count" );
     ok( $seen{"$kind:$_"}, "$kind $_ has a fixture line" ) for Replay::fixture_functions();
 }
 
 # Given the complete API, when inspected, then every public function has a replay mapping.
 is( [ sort @Math::RiceMath::Sections::EXPORT_OK ],
     [ sort( Replay::public_functions() ) ],
-    'all 32 functions and their f32 twins mapped'
+    'all 34 functions and their f32 twins mapped'
 );
 
 my ($single) = grep { $_->[0] eq 'f32' && $_->[4] == 0 } @{$rows};

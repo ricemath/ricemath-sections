@@ -10,7 +10,8 @@ my @SECTION = qw(area cx cy ixx iyy ixy polar i1 i2 theta rx ry r1 r2
     c_left c_right c_bottom c_top zx_bottom zx_top zy_left zy_right zpx zpy);
 my @SHAPES = qw(rectangle circle hollow_circle hollow_rectangle ellipse hollow_ellipse
     triangle trapezoid regular_polygon circular_sector circular_segment semicircle
-    i_shape i_shape_symmetric channel tee angle angle_equal z_shape composite polygon);
+    i_shape i_shape_symmetric i_shape_symmetric_filleted hollow_rectangle_rounded
+    channel tee angle angle_equal z_shape composite polygon);
 
 # Function table: public sub name, result fields, positions of integer arguments.
 my %FUNCTION = (
@@ -166,6 +167,8 @@ sub _parameter_names {
         semicircle       => 'diameter',
         i_shape => 'depth top_width top_thickness bottom_width bottom_thickness web_thickness',
         i_shape_symmetric             => 'depth flange_width flange_thickness web_thickness',
+        i_shape_symmetric_filleted    => 'depth flange_width flange_thickness web_thickness root_radius',
+        hollow_rectangle_rounded      => 'width height thickness outer_radius',
         channel                       => 'depth flange_width flange_thickness web_thickness',
         tee                           => 'depth flange_width flange_thickness web_thickness',
         angle                         => 'leg_x leg_y thickness',
