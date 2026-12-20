@@ -53,7 +53,7 @@ my $check = run( $exe, 'distcheck' );
 unlike( $check, qr/(?:Not[ ]in[ ]MANIFEST|No[ ]such[ ]file)/xms, 'distcheck has no missing files' );
 run( $exe, 'dist' );
 my @archives = glob '*.tar.gz';
-is( \@archives, ['Math-RiceMath-Sections-v0.1.1.tar.gz'], 'versioned distribution tarball' );
+is( \@archives, ['Math-RiceMath-Sections-v0.1.2.tar.gz'], 'versioned distribution tarball' );
 
 if (@archives) {
     my $tar = Archive::Tar->new;
@@ -63,7 +63,7 @@ if (@archives) {
     ok( $meta, 'META.json validates as CPAN metadata' );
     my $data = $meta->as_struct;
     is( $data->{'meta-spec'}{version}, 2,        'meta-spec 2' );
-    is( $data->{version},              'v0.1.1', 'strict metadata version' );
+    is( $data->{version},              'v0.1.2', 'strict metadata version' );
     is( $data->{author},               ['Kevin J. Rice <info@ricemath.com>'], 'metadata author' );
     my %licenses = map { $_ => 1 } @{ $data->{license} };
     is( [ sort keys %licenses ], [qw(apache_2_0 mit)], 'dual license metadata' );
@@ -90,7 +90,7 @@ if (@archives) {
     my $unpack = tempdir( TMPDIR => 1, CLEANUP => 1 );
     chdir $unpack;
     ok( $tar->extract, 'standalone tarball extracted' );
-    chdir 'Math-RiceMath-Sections-v0.1.1';
+    chdir 'Math-RiceMath-Sections-v0.1.2';
     local $ENV{RICEMATH_SECTIONS_RESULTS} = undef;
     run( $^X, 'Makefile.PL' );
     run( $exe, '-j', '2', 'test' );

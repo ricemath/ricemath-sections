@@ -34,7 +34,7 @@ pkg('install', '-local', tarball);
 pkg('load', 'ricemath-sections');
 ```
 
-`build_pkg(out_dir, mex_file)` writes `ricemath-sections-0.1.1.tar.gz` in `out_dir`. Choose a folder outside the checkout. The archive holds the compiled MEX file, so it fits only the Octave version and the platform that made it. To remove the package, use `pkg unload ricemath-sections` and `pkg uninstall ricemath-sections`.
+`build_pkg(out_dir, mex_file)` writes `ricemath-sections-0.1.2.tar.gz` in `out_dir`. Choose a folder outside the checkout. The archive holds the compiled MEX file, so it fits only the Octave version and the platform that made it. To remove the package, use `pkg unload ricemath-sections` and `pkg uninstall ricemath-sections`.
 
 **MATLAB.** Build the C static library with the `cargo` command above. Then, in MATLAB, from the repository root on Linux:
 
@@ -91,7 +91,7 @@ rectangle area 6 ixx 2
 circle area 3.14159265359 ixx 0.785398163397
 torsion_circle 1.57079632679
 principal i1 4.41421356237 i2 1.58578643763 theta -0.392699081699
-version 0.1.1
+version 0.1.2
 error empty 1 kind invalid_input code 257 field width
 message invalid input width: must be finite and greater than 0
 ```
@@ -1088,7 +1088,7 @@ area 12 cx 2.33333333333 cy 1.33333333333 ixx 10.6666666667 iyy 20.6666666667
 
 - **Inputs:** none.
 
-- **Result:** A character vector with the version, for example `0.1.1`.
+- **Result:** A character vector with the version, for example `0.1.2`.
 
 - **Errors:** none.
 
@@ -1099,7 +1099,7 @@ fprintf('%s\n', ricemath.sections.version());
 ```
 
 ```text
-0.1.1
+0.1.2
 ```
 
 - **Method:** It returns the version text of the C library.

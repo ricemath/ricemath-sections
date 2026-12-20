@@ -9,7 +9,7 @@ use Config         qw(%Config);
 use Exporter 'import';
 use Math::RiceMath::Sections::Error ();
 use Math::RiceMath::Sections::FFI   ();
-our $VERSION   = 'v0.1.1';
+our $VERSION   = 'v0.1.2';
 our @EXPORT_OK = ();
 
 my $LIBRARY_HERE = File::Basename::dirname( File::Spec->rel2abs(__FILE__) );

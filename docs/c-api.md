@@ -1800,7 +1800,7 @@ Some items of the Rust library have no C function. The list is in the Technical 
   ```
 
   ```text
-  0.1.1
+  0.1.2
   ```
 
 - **Method:** It returns the version of the crate at build time.
