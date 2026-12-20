@@ -298,7 +298,7 @@ func ShearCentreTrefftz[T Float](nodes [][2]T, triangles [][3]int, work []T) ([2
 	if isFinite(out[0]) && isFinite(out[1]) {
 		return out, nil
 	}
-	return [2]T{}, &OutOfRangeError{"shear_centre"}
+	return [2]T{}, &OutOfRangeError{"shear_center"}
 }
 
 // WarpingConstantFem gives the warping constant Cw of a triangulated section about its Trefftz shear center.
