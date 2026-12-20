@@ -646,8 +646,9 @@ Some items of the Rust library have no function here, for example the getters of
   ```
 
   ```text
-  47.54645766055872 834.4675532353068 166.89351064706136
+  16.48285413235574 272.43497521870336 54.48699504374067
   ```
+
 - **In plain words:** Makes an equal-flange I beam with rounded inside corners. Use it for a rolled I beam from a mill.
 
 - **Call:** `m.f64.iShapeSymmetricFilleted(depth: number, flangeWidth: number, flangeThickness: number, webThickness: number, rootRadius: number): Section`. `m.f32.iShapeSymmetricFilleted` takes the same arguments, rounds each one to single precision (f32) and gives f32 values as JavaScript numbers.
