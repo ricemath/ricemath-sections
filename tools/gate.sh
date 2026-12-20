@@ -511,8 +511,8 @@ done
 rm -rf target/wheels target/wheel-venv target/wheel-run
 mkdir -p target/wheels target/wheel-run
 (cd python && CARGO_TARGET_DIR="$OLDPWD/target/pyo3" maturin build --offline --locked --release -i python3 -o "$OLDPWD/target/wheels")
-set -- target/wheels/pyrmathsections-0.1.1-cp311-abi3-*.whl
-[ "$#" -eq 1 ] && [ -f "$1" ] || fail "expected exactly one pyrmathsections-0.1.1-cp311-abi3-*.whl in target/wheels"
+set -- target/wheels/pyrmathsections-0.1.2-cp311-abi3-*.whl
+[ "$#" -eq 1 ] && [ -f "$1" ] || fail "expected exactly one pyrmathsections-0.1.2-cp311-abi3-*.whl in target/wheels"
 WHEEL="$PWD/$1"
 python3 -I -m zipfile -l "$WHEEL" | grep -Eq '^pyrmathsections/_native_pyo3[^/ ]*\.(so|pyd) ' \
   || fail "wheel $1 has no pyrmathsections/_native_pyo3 extension module"
