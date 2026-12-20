@@ -409,9 +409,9 @@ fn float_cannot_be_implemented_outside_the_crate() {
     // Under `cargo test --target T` the rlib is built for T, so the scratch crate must target T too.
     let tmp_parent = dir.parent().and_then(std::path::Path::parent);
     let triple = tmp_parent
-        .filter(|root| !root.join("CACHEDIR.TAG").exists())
         .and_then(|d| d.file_name())
         .and_then(|n| n.to_str())
+        .filter(|name| name.contains('-'))
         .map(str::to_owned);
     let build = |name: &str, src: &str| {
         let file = dir.join(format!("{name}.rs"));

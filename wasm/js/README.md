@@ -78,7 +78,7 @@ console.log(m.f64.circle(10).area);
 | [`circle`](#circle) | Makes a solid round bar. |
 | [`hollowCircle`](#hollowcircle) | Makes a round pipe. |
 | [`hollowRectangle`](#hollowrectangle) | Makes a rectangular tube with sharp corners. |
-| [`hollowRectangleRounded`](#hollowrectanglerounded) | Makes a rectangular tube with round outer corners. |
+| [`hollowRectangleRounded`](#hollowrectanglerounded) | Makes a rectangular tube with round outer corners. Use it for a square or rectangular tube from a mill. |
 | [`ellipse`](#ellipse) | Makes a solid oval. |
 | [`hollowEllipse`](#hollowellipse) | Makes an oval tube. |
 | [`triangle`](#triangle) | Makes a triangle. |
@@ -638,6 +638,16 @@ Some items of the Rust library have no function here, for example the getters of
 
 ### `iShapeSymmetricFilleted`
 
+- **Example:**
+
+  ```js
+  const s = m.f64.iShapeSymmetricFilleted(10, 6, 1, 0.5, 0.75);
+  console.log(s.area, s.ixx, s.zx_top);
+  ```
+
+  ```text
+  47.54645766055872 834.4675532353068 166.89351064706136
+  ```
 - **In plain words:** Makes an equal-flange I beam with rounded inside corners. Use it for a rolled I beam from a mill.
 
 - **Call:** `m.f64.iShapeSymmetricFilleted(depth: number, flangeWidth: number, flangeThickness: number, webThickness: number, rootRadius: number): Section`. `m.f32.iShapeSymmetricFilleted` takes the same arguments, rounds each one to single precision (f32) and gives f32 values as JavaScript numbers.
