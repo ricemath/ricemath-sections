@@ -192,6 +192,8 @@ mod shapes {
     shape!(semicircle, semicircle_f32, Semicircle, (diameter: f64));
     shape!(i_shape, i_shape_f32, IShape, (depth: f64, top_width: f64, top_thickness: f64, bottom_width: f64, bottom_thickness: f64, web_thickness: f64));
     shape!(i_shape_symmetric, i_shape_symmetric_f32, IShape::symmetric, (depth: f64, flange_width: f64, flange_thickness: f64, web_thickness: f64));
+    shape!(i_shape_symmetric_filleted, i_shape_symmetric_filleted_f32, IShape::symmetric_filleted, (depth: f64, flange_width: f64, flange_thickness: f64, web_thickness: f64, root_radius: f64));
+    shape!(hollow_rectangle_rounded, hollow_rectangle_rounded_f32, HollowRectangle::rounded, (width: f64, height: f64, thickness: f64, outer_radius: f64));
     shape!(channel, channel_f32, Channel, (depth: f64, flange_width: f64, flange_thickness: f64, web_thickness: f64));
     shape!(tee, tee_f32, Tee, (depth: f64, flange_width: f64, flange_thickness: f64, web_thickness: f64));
     shape!(z_shape, z_shape_f32, ZShape, (depth: f64, flange_width: f64, flange_thickness: f64, web_thickness: f64));
@@ -220,6 +222,6 @@ fn native_pyo3(py: Python<'_>, m: &Bound<'_, PyModule>) -> PyResult<()> {
     geometry::register(m)?;
     fem::register(m)?;
     batch::register(m)?;
-    add!(i_shape, i_shape_f32, i_shape_symmetric, i_shape_symmetric_f32, channel, channel_f32, tee, tee_f32, z_shape, z_shape_f32, angle, angle_f32, angle_equal, angle_equal_f32, rectangle,rectangle_f32, circle, circle_f32, hollow_circle, hollow_circle_f32, hollow_rectangle, hollow_rectangle_f32, ellipse, ellipse_f32, hollow_ellipse, hollow_ellipse_f32, triangle, triangle_f32, trapezoid, trapezoid_f32, regular_polygon, regular_polygon_f32, circular_sector, circular_sector_f32, circular_segment, circular_segment_f32, semicircle, semicircle_f32);
+    add!(i_shape, i_shape_f32, i_shape_symmetric, i_shape_symmetric_f32, i_shape_symmetric_filleted, i_shape_symmetric_filleted_f32, hollow_rectangle_rounded, hollow_rectangle_rounded_f32, channel, channel_f32, tee, tee_f32, z_shape, z_shape_f32, angle, angle_f32, angle_equal, angle_equal_f32, rectangle,rectangle_f32, circle, circle_f32, hollow_circle, hollow_circle_f32, hollow_rectangle, hollow_rectangle_f32, ellipse, ellipse_f32, hollow_ellipse, hollow_ellipse_f32, triangle, triangle_f32, trapezoid, trapezoid_f32, regular_polygon, regular_polygon_f32, circular_sector, circular_sector_f32, circular_segment, circular_segment_f32, semicircle, semicircle_f32);
     Ok(())
 }
