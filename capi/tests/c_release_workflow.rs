@@ -8,6 +8,11 @@ const TARGETS: [&str; 5] = [
     "aarch64-apple-darwin",
     "x86_64-pc-windows-msvc",
 ];
+const ENV_LINES: [&str; 3] = [
+    "  LIB_CAPI_PACKAGE: ricemath-sections-capi",
+    "  LIB_CAPI_FILE: ricemath_sections_capi",
+    "  LIB_HEADER: ricemath_sections.h",
+];
 const RELEASE_IF: &str = "    if: github.event_name == 'push' && (startsWith(github.ref, 'refs/tags/v') || startsWith(github.ref, 'refs/tags/c-v'))";
 
 const ROOT: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/..");
@@ -43,6 +48,11 @@ fn validate(text: &str) -> Result<(), String> {
             return Err(format!("missing trigger or permission: {required}"));
         }
     }
+    for required in ENV_LINES {
+        if !header.lines().any(|line| line == required) {
+            return Err(format!("missing env value: {required}"));
+        }
+    }
     for line in text.lines() {
         if let Some(action) = line.trim().trim_start_matches("- ").strip_prefix("uses:") {
             let (_, reference) = action.trim().split_once('@').ok_or("action has no pin")?;
@@ -61,8 +71,8 @@ fn validate(text: &str) -> Result<(), String> {
     for required in [
         "fail-fast: false",
         "cargo build --offline --locked --release",
-        "-p ricemath-sections-capi",
-        "ricemath_sections.h",
+        "-p \"$LIB_CAPI_PACKAGE\"",
+        "capi/include/\"$LIB_HEADER\"",
         "capi/tests/smoke.c",
         "if-no-files-found: error",
     ] {
@@ -127,6 +137,17 @@ fn rejects_manual_release_and_unpinned_actions() {
         for bad in [format!("{action}@v7"), action.to_string()] {
             assert!(validate(&text.replacen(line, &bad, 1)).is_err());
         }
+    }
+}
+
+// Given a changed env value, when checked, then validation fails.
+#[test]
+fn rejects_changed_env_values() {
+    let text = workflow().expect("C release workflow exists");
+    for line in ENV_LINES {
+        let (name, value) = line.split_once(": ").expect("env line");
+        let changed = format!("{name}: other-{value}");
+        assert!(validate(&text.replace(line, &changed)).is_err(), "{line}");
     }
 }
 
