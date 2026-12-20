@@ -36,3 +36,4 @@ The crate records no page or equation locator for such a source. The citations a
 | Green's theorem in the plane (textbook calculus) | `polygon`, `polygon_plastic` | none |
 
 Licence of the crate: MIT OR Apache-2.0. See `NOTICE` for the third-party material that checks the crate.
+| https://raw.githubusercontent.com/ricemath/ricemath-roots/15fc77b485c44db343662499f8178473234f911f/.github/workflows/release-ci.yml | 2026-12-20 | df8fada7bfd0d2a1db1da17ad87ca76667f0a3b75bec23892f6b36eb9f967a89 | docs/sources/ci-template/release-ci.yml |
