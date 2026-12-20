@@ -429,7 +429,7 @@ The examples use a unit square of two triangles. They show the call only; use a 
 - **Example:** type the formula in a cell. The first cells of the row are shown here; the other 21 follow in the order above.
 
 ```text
-=SECTIONS.HOLLOW_RECTANGLE_ROUNDED(100,200,10,20) | 5342.47779608, ..., area; ixx 25309667.6194, ..., zx_top 253096.676194, ...
+=SECTIONS.HOLLOW_RECTANGLE_ROUNDED(100,200,10,20) | 5342.47779608, 50.0000000000, 100.000000000, 25309667.6194, 8392706.40765, 0.00000000000, 33702374.0270, 25309667.6194, 8392706.40765, 0.00000000000, 68.8290630972, 39.6350720993, 68.8290630972, 39.6350720993, 50.0000000000, 50.0000000000, 100.000000000, 100.000000000, 253096.676194, 253096.676194, 167854.128153, 167854.128153, 326731.557019, 199607.667216
 ```
 
 - **Method:** It checks the inputs and then uses the closed form of the outer rounded rectangle less the inner rectangle.
@@ -457,7 +457,7 @@ The examples use a unit square of two triangles. They show the call only; use a 
 - **Example:** type the formula in a cell. The first cells of the row are shown here; the other 21 follow in the order above.
 
 ```text
-=SECTIONS.I_SHAPE_SYMMETRIC_FILLETED(300,150,15,8,12) | 6783.61065788, ..., area; ixx 106749359.627, ..., zx_top 711662.397512, ...
+=SECTIONS.I_SHAPE_SYMMETRIC_FILLETED(300,150,15,8,12) | 6783.61065788, 75.0000000000, 150.000000000, 106749359.627, 8455162.31210, 0.00000000000, 115204521.939, 106749359.627, 8455162.31210, 0.00000000000, 125.444661026, 35.3045367798, 125.444661026, 35.3045367798, 75.0000000000, 75.0000000000, 150.000000000, 150.000000000, 711662.397512, 711662.397512, 112735.497495, 112735.497495, 803406.110920, 173895.770526
 ```
 
 - **Method:** It checks the inputs and then uses the closed form of the two flanges, the web and the four root fillets.
