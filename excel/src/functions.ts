@@ -170,12 +170,12 @@ export function polygon(vertices: number[][]): (number | string)[][] {
 }
 
 /**
- * Rectangular tube with rounded outer corners; inner corners are sharp.
+ * Rectangular tube with round outer corners.
  * @customfunction HOLLOW_RECTANGLE_ROUNDED
- * @param width Outer width in length units, finite and greater than zero.
- * @param height Outer height in length units, finite and greater than zero.
- * @param thickness Wall thickness in length units, greater than zero and less than half the smaller side.
- * @param outer_radius Outer corner radius in length units, at least zero and at most half the smaller outer side.
+ * @param width Outer size along x in length units, finite and greater than zero.
+ * @param height Outer size along y in length units, finite and greater than zero.
+ * @param thickness Wall thickness in length units, finite, greater than zero and less than outer_radius.
+ * @param outer_radius Outer corner radius in length units, finite, greater than zero and at most half of width and of height.
  * @returns One row of 24 cells in the order of POLYGON; the cells that are not computed are blank.
  */
 export function hollow_rectangle_rounded(
@@ -194,11 +194,11 @@ export function hollow_rectangle_rounded(
 /**
  * I beam with two equal flanges and root fillets.
  * @customfunction I_SHAPE_SYMMETRIC_FILLETED
- * @param depth Overall depth in length units, finite and greater than zero.
- * @param flange_width Flange width in length units, greater than zero.
- * @param flange_thickness Flange thickness in length units, greater than zero.
- * @param web_thickness Web thickness in length units, greater than zero.
- * @param root_radius Root fillet radius in length units, at least zero.
+ * @param depth Total height with both flanges, in length units, finite and greater than zero.
+ * @param flange_width Flange width with the web, in length units, finite and greater than zero.
+ * @param flange_thickness Flange thickness in length units, finite, greater than zero and less than half of depth.
+ * @param web_thickness Web thickness in length units, finite, greater than zero and less than flange_width.
+ * @param root_radius Root fillet radius in length units, finite and greater than zero; at most depth minus twice flange_thickness and at most flange_width minus web_thickness.
  * @returns One row of 24 cells in the order of POLYGON; the cells that are not computed are blank.
  */
 export function i_shape_symmetric_filleted(

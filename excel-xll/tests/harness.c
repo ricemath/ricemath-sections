@@ -418,6 +418,6 @@ int main(int argc, char **argv)
     action.val.num = 2.0; check(info(&action)->val.err == xlerrValue);
     check(info(NULL)->val.err == xlerrValue); check(close_xll() == 1);
     check(FreeLibrary(module) != 0);
-    (void)printf("XLL: 17 registrations, 17 exact results plus invalid input checks; failures=%u\n", failures);
+    (void)printf("XLL: 19 registrations, 19 exact results plus invalid input checks; failures=%u\n", failures);
     return failures != 0 ? 1 : 0;
 }

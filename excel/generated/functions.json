@@ -253,6 +253,82 @@
       }
     },
     {
+      "id": "HOLLOW_RECTANGLE_ROUNDED",
+      "name": "HOLLOW_RECTANGLE_ROUNDED",
+      "description": "Rectangular tube with rounded outer corners; inner corners are sharp.",
+      "parameters": [
+        {
+          "name": "width",
+          "description": "Outer width in length units, finite and greater than zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "height",
+          "description": "Outer height in length units, finite and greater than zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "thickness",
+          "description": "Wall thickness in length units, greater than zero and less than half the smaller side.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "outer_radius",
+          "description": "Outer corner radius in length units, at least zero and at most half the smaller outer side.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "I_SHAPE_SYMMETRIC_FILLETED",
+      "name": "I_SHAPE_SYMMETRIC_FILLETED",
+      "description": "I beam with two equal flanges and root fillets.",
+      "parameters": [
+        {
+          "name": "depth",
+          "description": "Overall depth in length units, finite and greater than zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "flange_width",
+          "description": "Flange width in length units, greater than zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "flange_thickness",
+          "description": "Flange thickness in length units, greater than zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "web_thickness",
+          "description": "Web thickness in length units, greater than zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "root_radius",
+          "description": "Root fillet radius in length units, at least zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
       "id": "FEM_TORSION_CONSTANT",
       "name": "FEM_TORSION_CONSTANT",
       "description": "Finite-element torsion constant of a triangle mesh.",
