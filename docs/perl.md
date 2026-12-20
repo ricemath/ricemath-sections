@@ -715,7 +715,7 @@ The Rust core, compared with its reference values (60-digit calculations), has a
 
 Newest first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-sections/blob/main/CHANGELOG.md).
 
-### 0.1.1 (not on CPAN)
+### 0.1.2 (not on CPAN)
 
 - The Perl module `Math::RiceMath::Sections` has the version of the Rust crate. It is in this repository only, in no package registry. Build it from a checkout (see [Install](#install)).
 - It gives every shape function, `polygon` and `polygon_plastic`, `composite`, `shift`, `rotate` and `principal`, and the torsion functions, each with an `_f32` form.

@@ -3093,6 +3093,11 @@ See [NOTICE](https://github.com/ricemath/ricemath-sections/blob/main/NOTICE) for
 
 ## Release notes
 
+### Rust 0.1.2 - 2026-12-14
+
+- New pages. Each function has a section in plain words with its inputs, its result, its errors and an example.
+- No change to the functions or their results.
+
 ### Rust 0.1.1 - 2026-12-08
 
 - Each function now says which number type it uses for its work. Closed-form shapes compute in your type (`f32` or `f64`), not in `f64`.

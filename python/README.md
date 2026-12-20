@@ -1770,6 +1770,11 @@ For the same inputs, Python results were also compared bit for bit with the core
 
 ## Release notes
 
+### Python 0.1.2 — 2026-12-14
+
+- New pages. Each function has a section in plain words with its inputs, its result, its errors and an example.
+- No change to the functions or their results.
+
 ### Python 0.1.1 — 2026-12-11
 
 - First PyPI release of `pyrmathsections`. Import it with the same name.

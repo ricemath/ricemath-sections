@@ -4,7 +4,7 @@ build-backend = "maturin"
 
 [project]
 name = "pyrmathsections"
-version = "0.1.1"
+version = "0.1.2"
 description = "Measure the area, balance point, bending and twisting properties of beam and shaft cross sections."
 keywords = ["cross section", "geometry", "beam", "shaft", "area", "centroid", "inertia", "torsion"]
 readme = "README.md"

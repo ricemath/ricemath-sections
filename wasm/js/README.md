@@ -140,7 +140,7 @@ Some items of the Rust library have no function here, for example the getters of
   ```
 
   ```text
-  0.1.1
+  0.1.2
   true
   ```
 
