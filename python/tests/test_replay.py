@@ -96,8 +96,6 @@ FUNCTIONS: dict[str, tuple[Callable[..., object], Callable[[list[float]], tuple[
     "semicircle": (sections.semicircle, tuple),
     "i_shape": (sections.i_shape, tuple),
     "i_shape_symmetric": (sections.i_shape_symmetric, tuple),
-    "i_shape_symmetric_filleted": (sections.i_shape_symmetric_filleted, tuple),
-    "hollow_rectangle_rounded": (sections.hollow_rectangle_rounded, tuple),
     "channel": (sections.channel, tuple),
     "tee": (sections.tee, tuple),
     "angle": (sections.angle, tuple),
