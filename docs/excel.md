@@ -4,7 +4,7 @@
 
 `ricemath-sections` is a library that measures the shape of a cross section. A cross section is the flat face that you see when you cut a beam, a pipe or a bar straight across. The library tells you the area of that face, where its middle is, and how well the shape resists bending and twisting. An engineer, a maker or a student uses these numbers to choose a beam size or to check a part. For example, you give it a pipe with an outside width of 100 mm and a wall of 5 mm. It returns the area, the position of the middle, and the numbers that say how stiff the pipe is in bending. The library only does geometry. It has no table of standard beams, no design rules and no units. You must check your own design.
 
-In Excel you use the library as worksheet functions with the prefix `SECTIONS.`, for example `=SECTIONS.TORSION_CIRCLE(2)`. Excel has 17 of the functions: the torsion constants, the moment changes, the numbers of a polygon section, and the finite-element functions of a triangle mesh.
+In Excel you use the library as worksheet functions with the prefix `SECTIONS.`, for example `=SECTIONS.TORSION_CIRCLE(2)`. Excel has 19 of the functions: the torsion constants, the moment changes, the numbers of a polygon section, the rounded rectangular tube and the filleted I beam, and the finite-element functions of a triangle mesh.
 
 ## Install
 
@@ -83,6 +83,8 @@ Limits of the cells: a range is a block of numbers, with no blanks, text or Bool
 | `SECTIONS.PRINCIPAL` | [PRINCIPAL](#principal) | m | a row of cells |
 | `SECTIONS.POLYGON_PLASTIC` | [POLYGON_PLASTIC](#polygon_plastic) | vertices | a row of cells |
 | `SECTIONS.POLYGON` | [POLYGON](#polygon) | vertices | a row of cells |
+| `SECTIONS.HOLLOW_RECTANGLE_ROUNDED` | [HOLLOW_RECTANGLE_ROUNDED](#hollow_rectangle_rounded) | width, height, thickness, outer_radius | a row of cells |
+| `SECTIONS.I_SHAPE_SYMMETRIC_FILLETED` | [I_SHAPE_SYMMETRIC_FILLETED](#i_shape_symmetric_filleted) | depth, flange_width, flange_thickness, web_thickness, root_radius | a row of cells |
 | `SECTIONS.FEM_TORSION_CONSTANT` | [FEM_TORSION_CONSTANT](#finite-element-functions) | nodes, triangles | one number |
 | `SECTIONS.FEM_WARPING_CONSTANT` | [FEM_WARPING_CONSTANT](#finite-element-functions) | nodes, triangles | one number |
 | `SECTIONS.FEM_SHEAR_CENTRE` | [FEM_SHEAR_CENTRE](#finite-element-functions) | nodes, triangles | a row of cells |
@@ -91,7 +93,7 @@ Limits of the cells: a range is a block of numbers, with no blanks, text or Bool
 
 Not in this language: Shape::section, Angle::new, Angle::equal, Angle::leg_x, Angle::leg_y, Angle::thickness, Angle::shear_centre, ZShape::new, ZShape::depth, ZShape::flange_width, ZShape::flange_thickness, ZShape::web_thickness, ZShape::shear_centre, ZShape::warping_constant, Circle::new, Circle::diameter, HollowCircle::new, HollowCircle::diameter, HollowCircle::thickness, Rectangle::new, Rectangle::width, Rectangle::height, Channel::new, Channel::shear_centre_x, Channel::warping_constant, Tee::new, Tee::shear_centre_y, CircularSector::new, CircularSector::annular, CircularSector::inner_radius, CircularSector::radius, CircularSector::half_angle, Semicircle::new, Semicircle::diameter, Composite::new, Composite::add, Composite::section, Ellipse::new, HollowEllipse::new, HollowRectangle::new, HollowRectangle::rounded, IShape::shear_centre_y, IShape::warping_constant, IShape::new, IShape::symmetric, IShape::symmetric_filleted, IShape::root_radius, IShape::depth, IShape::top_width, IShape::top_thickness, IShape::bottom_width, IShape::bottom_thickness, IShape::web_thickness, CircularSegment::new, CircularSegment::radius, CircularSegment::half_angle, RegularPolygon::new, Trapezoid::new, Triangle::new, polygon_batch, rectangle_batch, batch_kernel.
 
-The Excel functions give torsion constants, moment changes, the section of a polygon, and torsion, warping and shear numbers of a triangle mesh. The standard shapes (such as `Rectangle` or `IShape`) and the composite section are not in Excel. Use `POLYGON` with the corner points of the shape instead.
+The Excel functions give torsion constants, moment changes, the section of a polygon, and torsion, warping and shear numbers of a triangle mesh. Of the standard shapes, only the rounded rectangular tube (`HOLLOW_RECTANGLE_ROUNDED`) and the I beam with root fillets (`I_SHAPE_SYMMETRIC_FILLETED`) are in Excel. The other shapes (such as `Rectangle`, `Channel` or `IShape`) and the composite section are not. Use `POLYGON` with the corner points of those shapes instead.
 
 ### Finite-element functions
 
@@ -404,6 +406,61 @@ The examples use a unit square of two triangles. They show the call only; use a 
 ```
 
 - **Method:** It applies Green's theorem to the edges.
+
+### `HOLLOW_RECTANGLE_ROUNDED`
+
+- **In plain words:** Gives the section numbers of a rectangular tube with round outer corners. Use it for a square or rectangular tube from a mill.
+
+- **Call:** type `=SECTIONS.HOLLOW_RECTANGLE_ROUNDED(width, height, thickness, outer_radius)` in a cell. Use a cell address or a number for each argument, for example `=SECTIONS.HOLLOW_RECTANGLE_ROUNDED(A1, A2, A3, A4)`. Excel uses double precision (`f64`) only. Your list separator can be `;` in some locales.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `width` | number | L | the outer size along x | finite and greater than 0 |
+  | `height` | number | L | the outer size along y | finite and greater than 0 |
+  | `thickness` | number | L | the wall | finite, greater than 0 and less than `outer_radius` |
+  | `outer_radius` | number | L | the outer corner radius | finite, greater than 0 and at most half of `width` and of `height` |
+
+- **Result:** One row of 24 cells, in the same order and with the same units as `POLYGON`. The cells for `zpx` and `zpy` are empty, because the library has no closed form for the plastic moduli of this shape.
+
+- **Errors:** An input is not a finite number greater than 0, or the wall is not less than `outer_radius`, or `outer_radius` is more than half of `width` or of `height` (`#NUM!` (invalid_input)). The cell shows the error. Point at the cell to read the message. A range with the wrong number of columns or rows gives `#VALUE!` (bad_call).
+
+- **Example:** type the formula in a cell. The first cells of the row are shown here; the other 21 follow in the order above.
+
+```text
+=SECTIONS.HOLLOW_RECTANGLE_ROUNDED(100,200,10,20) | 5342.47779608, ..., area; ixx 25309667.6194, ..., zx_top 253096.676194, ...
+```
+
+- **Method:** It checks the inputs and then uses the closed form of the outer rounded rectangle less the inner rectangle.
+
+### `I_SHAPE_SYMMETRIC_FILLETED`
+
+- **In plain words:** Gives the section numbers of an I beam with two equal flanges and rounded inside corners where the web meets each flange. Use it for a rolled I beam from a mill.
+
+- **Call:** type `=SECTIONS.I_SHAPE_SYMMETRIC_FILLETED(depth, flange_width, flange_thickness, web_thickness, root_radius)` in a cell. Use a cell address or a number for each argument, for example `=SECTIONS.I_SHAPE_SYMMETRIC_FILLETED(A1, A2, A3, A4, A5)`. Excel uses double precision (`f64`) only. Your list separator can be `;` in some locales.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `depth` | number | L | the total height, with both flanges | finite and greater than 0 |
+  | `flange_width` | number | L | the width of the flange, with the web | finite and greater than 0 |
+  | `flange_thickness` | number | L | the thickness of a flange | finite, greater than 0 and less than half of `depth` |
+  | `web_thickness` | number | L | the thickness of the web | finite, greater than 0 and less than `flange_width` |
+  | `root_radius` | number | L | the fillet radius at each root | finite and greater than 0; at most `depth` minus twice `flange_thickness`, and at most `flange_width` minus `web_thickness` |
+
+- **Result:** One row of 24 cells, in the same order and with the same units as `POLYGON`. The cells for `zpx` and `zpy` are empty, because the library has no closed form for the plastic moduli of this shape.
+
+- **Errors:** An input is not a finite number greater than 0, or `flange_thickness` is not less than half of `depth`, or `web_thickness` is not less than `flange_width`, or `root_radius` is too large for the flange or the web (`#NUM!` (invalid_input)). The cell shows the error. Point at the cell to read the message. A range with the wrong number of columns or rows gives `#VALUE!` (bad_call).
+
+- **Example:** type the formula in a cell. The first cells of the row are shown here; the other 21 follow in the order above.
+
+```text
+=SECTIONS.I_SHAPE_SYMMETRIC_FILLETED(300,150,15,8,12) | 6783.61065788, ..., area; ixx 106749359.627, ..., zx_top 711662.397512, ...
+```
+
+- **Method:** It checks the inputs and then uses the closed form of the two flanges, the web and the four root fillets.
 
 ## Errors
 
