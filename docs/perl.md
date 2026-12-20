@@ -195,7 +195,7 @@ Not in this language: `Shape::section`, `Angle::leg_x`, `Angle::leg_y`, `Angle::
 
 ### `hollow_rectangle_rounded`
 
-**In plain words:** Makes a hollow rectangle with rounded outer corners. Use it for a rounded box tube.
+**In plain words:** Makes a rectangular tube with round outer corners. Use it for a square or rectangular tube from a mill.
 
 - **Call:** `Math::RiceMath::Sections::hollow_rectangle_rounded($width, $height, $thickness, $outer_radius)`. Single precision: `hollow_rectangle_rounded_f32`.
 - **Inputs:** `width`, `height`, and `thickness` are lengths. `outer_radius` must be greater than the wall thickness and less than half the width and half the height. All inputs must be finite and positive.
@@ -369,7 +369,7 @@ Not in this language: `Shape::section`, `Angle::leg_x`, `Angle::leg_y`, `Angle::
 
 ### `i_shape_symmetric_filleted`
 
-**In plain words:** Makes an I beam with two equal flanges and four circular root fillets where the web meets each flange. Use it for a rolled I beam with root radii. The fillets do not change the bounding box.
+**In plain words:** Makes an equal-flange I beam with rounded inside corners. Use it for a rolled I beam from a mill.
 
 - **Call:** `Math::RiceMath::Sections::i_shape_symmetric_filleted($depth, $flange_width, $flange_thickness, $web_thickness, $root_radius)`. Single precision: `i_shape_symmetric_filleted_f32`.
 - **Inputs:** `depth`, `flange_width`, `flange_thickness`, `web_thickness`, and `root_radius` are lengths. Each must be finite and greater than 0. The radius must also be less than half the clear web height and half the flange overhang.
