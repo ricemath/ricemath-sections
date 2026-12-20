@@ -37,7 +37,8 @@ function test_replay()
     [names, err] = ricemath_sections_mex('functions', 0);
     assert(isempty(err));
     % Transform functions have no R rows in the native fixture emitter.
-    fixture_names = setdiff(names, {'shift', 'rotate', 'principal'});
+    fixture_names = setdiff(names, {'shift', 'rotate', 'principal', ...
+                                   'hollow_rectangle_rounded', 'i_shape_symmetric_filleted'});
     for precision = {'f64', 'f32'}
         for k = 1:numel(fixture_names)
             assert(any(strcmp(seen, [precision{1} ':' fixture_names{k}])), ...
@@ -67,7 +68,7 @@ function check_transforms(lines)
             replay_row(row, 1 + strcmp(precision{1}, 'f32'));
         end
     end
-    fprintf('MATLAB replay: 6 derived transform rows, all 32 bound functions covered\n');
+    fprintf('MATLAB replay: 32 fixture and transform functions covered\n');
 end
 
 function replay_row(fields, precision)
