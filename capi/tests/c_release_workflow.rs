@@ -43,6 +43,11 @@ fn validate(text: &str) -> Result<(), String> {
             return Err(format!("missing trigger or permission: {required}"));
         }
     }
+    for required in ENV_LINES {
+        if !header.lines().any(|line| line == required) {
+            return Err(format!("missing env value: {required}"));
+        }
+    }
     for line in text.lines() {
         if let Some(action) = line.trim().trim_start_matches("- ").strip_prefix("uses:") {
             let (_, reference) = action.trim().split_once('@').ok_or("action has no pin")?;
@@ -61,8 +66,8 @@ fn validate(text: &str) -> Result<(), String> {
     for required in [
         "fail-fast: false",
         "cargo build --offline --locked --release",
-        "-p ricemath-sections-capi",
-        "ricemath_sections.h",
+        "-p \"$LIB_CAPI_PACKAGE\"",
+        "capi/include/\"$LIB_HEADER\"",
         "capi/tests/smoke.c",
         "if-no-files-found: error",
     ] {
