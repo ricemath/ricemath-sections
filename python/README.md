@@ -300,6 +300,48 @@ area: 2900.000
 
 **Method:** It sums four non-overlapping rectangles about the centroid.
 
+### `hollow_rectangle_rounded`
+
+**In plain words:** Makes a rectangular tube with rounded outer corners. Use it for a box beam with rounded edges.
+
+**Call:**
+
+```text
+hollow_rectangle_rounded(width: float, height: float, thickness: float, outer_radius: float) -> Section
+hollow_rectangle_rounded_f32(width: float, height: float, thickness: float, outer_radius: float) -> Section
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `width` | `float` | L | outer size along x. | Finite and greater than 0. |
+| `height` | `float` | L | outer size along y. | Finite and greater than 0. |
+| `thickness` | `float` | L | wall thickness. | Finite and greater than 0; less than half of width and height. |
+| `outer_radius` | `float` | L | radius of each outer corner. | Finite and nonnegative; no greater than half the smaller outer size. |
+
+**Result:** A `Section` with area in L², distances in L, moduli in L³ and moments in L⁴.
+See the [Section fields](#rectangle).
+
+**Errors:** `InvalidInputError` (`ValueError`): an input breaks a limit above. Correct that input.
+`OutOfRangeError` (`ArithmeticError`): a result is outside the number range; rescale lengths or use the form without `_f32`.
+Wrong Python argument types can raise `TypeError`; use the types in the call.
+
+**Example:**
+
+```python
+import pyrmathsections as sections
+
+result = sections.hollow_rectangle_rounded(100.0, 200.0, 5.0, 10.0)
+print(f"area: {result.area:.3f}")
+```
+
+```text
+area: 2978.540
+```
+
+**Method:** It combines the rounded outer rectangle with an offset inner rectangle.
+
 ### `ellipse`
 
 **In plain words:** Makes a solid oval. Use it for an oval bar.
@@ -711,6 +753,49 @@ area: 5808.000
 ```
 
 **Method:** It sums non-overlapping rectangles with the parallel-axis rule.
+
+### `i_shape_symmetric_filleted`
+
+**In plain words:** Makes a symmetric I beam with rounded inside corners where the web meets each flange.
+
+**Call:**
+
+```text
+i_shape_symmetric_filleted(depth: float, flange_width: float, flange_thickness: float, web_thickness: float, root_radius: float) -> Section
+i_shape_symmetric_filleted_f32(depth: float, flange_width: float, flange_thickness: float, web_thickness: float, root_radius: float) -> Section
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `depth` | `float` | L | total height. | Finite and greater than 0. |
+| `flange_width` | `float` | L | width of each flange. | Finite and greater than 0. |
+| `flange_thickness` | `float` | L | thickness of each flange. | Finite and greater than 0; less than half depth. |
+| `web_thickness` | `float` | L | web thickness. | Finite and greater than 0; less than flange width. |
+| `root_radius` | `float` | L | inside radius where web meets flanges. | Finite and nonnegative; fits inside the flange and web geometry. |
+
+**Result:** A `Section` with area in L², distances in L, moduli in L³ and moments in L⁴.
+See the [Section fields](#rectangle).
+
+**Errors:** `InvalidInputError` (`ValueError`): an input breaks a limit above. Correct that input.
+`OutOfRangeError` (`ArithmeticError`): a result is outside the number range; rescale lengths or use the form without `_f32`.
+Wrong Python argument types can raise `TypeError`; use the types in the call.
+
+**Example:**
+
+```python
+import pyrmathsections as sections
+
+result = sections.i_shape_symmetric_filleted(300.0, 150.0, 12.0, 8.0, 10.0)
+print(f"area: {result.area:.3f}")
+```
+
+```text
+area: 5949.416
+```
+
+**Method:** It adds four quarter-circle root fillets to the sharp symmetric I shape using closed-form area and moment contributions.
 
 ### `channel`
 
