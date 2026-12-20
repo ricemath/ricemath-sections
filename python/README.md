@@ -302,7 +302,7 @@ area: 2900.000
 
 ### `hollow_rectangle_rounded`
 
-**In plain words:** Makes a rectangular tube with rounded outer corners. Use it for a box beam with rounded edges.
+**In plain words:** Makes a rectangular tube with round outer corners. Use it for a square or rectangular tube from a mill.
 
 **Call:**
 
@@ -318,7 +318,7 @@ hollow_rectangle_rounded_f32(width: float, height: float, thickness: float, oute
 | `width` | `float` | L | outer size along x. | Finite and greater than 0. |
 | `height` | `float` | L | outer size along y. | Finite and greater than 0. |
 | `thickness` | `float` | L | wall thickness. | Finite and greater than 0; less than half of width and height. |
-| `outer_radius` | `float` | L | radius of each outer corner. | Finite and nonnegative; no greater than half the smaller outer size. |
+| `outer_radius` | `float` | L | radius of the outer corners. | Finite, greater than thickness, and less than half of width and height. |
 
 **Result:** A `Section` with area in L², distances in L, moduli in L³ and moments in L⁴.
 See the [Section fields](#rectangle).
@@ -756,7 +756,7 @@ area: 5808.000
 
 ### `i_shape_symmetric_filleted`
 
-**In plain words:** Makes a symmetric I beam with rounded inside corners where the web meets each flange.
+**In plain words:** Makes an equal-flange I beam with rounded inside corners. Use it for a rolled I beam from a mill.
 
 **Call:**
 
@@ -773,7 +773,7 @@ i_shape_symmetric_filleted_f32(depth: float, flange_width: float, flange_thickne
 | `flange_width` | `float` | L | width of each flange. | Finite and greater than 0. |
 | `flange_thickness` | `float` | L | thickness of each flange. | Finite and greater than 0; less than half depth. |
 | `web_thickness` | `float` | L | web thickness. | Finite and greater than 0; less than flange width. |
-| `root_radius` | `float` | L | inside radius where web meets flanges. | Finite and nonnegative; fits inside the flange and web geometry. |
+| `root_radius` | `float` | L | radius of the four inside corners. | Finite and greater than 0; `2 * root_radius` is less than `depth - 2 * flange_thickness` and `flange_width - web_thickness`. |
 
 **Result:** A `Section` with area in L², distances in L, moduli in L³ and moments in L⁴.
 See the [Section fields](#rectangle).
@@ -795,7 +795,7 @@ print(f"area: {result.area:.3f}")
 area: 5893.841
 ```
 
-**Method:** It adds four quarter-circle root fillets to the sharp symmetric I shape using closed-form area and moment contributions.
+**Method:** It checks the inputs. Each fillet adds a square of side `root_radius` and removes a quarter disc.
 
 ### `channel`
 
