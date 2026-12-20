@@ -98,6 +98,12 @@ my @TABLE = (
     [   'i_shape_symmetric', 'section', 'depth', 'flange_width', 'flange_thickness',
         'web_thickness'
     ],
+    [   'i_shape_symmetric_filleted', 'section',
+        'depth',                      'flange_width',
+        'flange_thickness',           'web_thickness',
+        'root_radius'
+    ],
+    [ 'hollow_rectangle_rounded', 'section', 'width', 'height', 'thickness',    'outer_radius' ],
     [ 'channel',        'section', 'depth', 'flange_width', 'flange_thickness', 'web_thickness' ],
     [ 'tee',            'section', 'depth', 'flange_width', 'flange_thickness', 'web_thickness' ],
     [ 'angle',          'section', 'leg_x', 'leg_y',        'thickness' ],
@@ -770,6 +776,90 @@ Example:
 =head2 i_shape_symmetric_f32
 
 Single precision twin of C<i_shape_symmetric>. It rounds its inputs to C<float> and computes in C<float>. Call form: C<i_shape_symmetric_f32($depth, $flange_width, $flange_thickness, $web_thickness)>. Inputs, results and errors are the same as for C<i_shape_symmetric>.
+
+=head2 i_shape_symmetric_filleted
+
+Makes an I beam with two equal flanges and four circular root fillets where the web meets each flange. Use it for a rolled I beam with root radii. The fillets do not change the bounding box.
+
+Call form: C<i_shape_symmetric_filleted($depth, $flange_width, $flange_thickness, $web_thickness, $root_radius)>. Single precision: C<i_shape_symmetric_filleted_f32>.
+
+Inputs:
+
+=over 4
+
+=item C<depth> of C<i_shape_symmetric_filleted>
+
+number; It must be a finite number greater than 0.
+
+=item C<flange_width> of C<i_shape_symmetric_filleted>
+
+number; It must be a finite number greater than 0.
+
+=item C<flange_thickness> of C<i_shape_symmetric_filleted>
+
+number; It must be a finite number greater than 0.
+
+=item C<web_thickness> of C<i_shape_symmetric_filleted>
+
+number; It must be a finite number greater than 0.
+
+=item C<root_radius> of C<i_shape_symmetric_filleted>
+
+number; It must be a finite number greater than 0 and less than half of the web height and less than half of the gap between the flange and the web.
+
+=back
+
+Returns: A hash ref with the 24 section fields (see L</NUMBER TYPES AND ACCURACY>).
+
+Errors: An input is not valid as listed above (C<InvalidInput>). The symmetric I beam checks run first, then the root radius checks. The error class is listed under L</ERRORS>.
+
+Example:
+
+    my $result = i_shape_symmetric_filleted($depth, $flange_width, $flange_thickness, $web_thickness, $root_radius);
+
+=head2 i_shape_symmetric_filleted_f32
+
+Single precision twin of C<i_shape_symmetric_filleted>. It rounds its inputs to C<float> and computes in C<float>. Call form: C<i_shape_symmetric_filleted_f32($depth, $flange_width, $flange_thickness, $web_thickness, $root_radius)>. Inputs, results and errors are the same as for C<i_shape_symmetric_filleted>.
+
+=head2 hollow_rectangle_rounded
+
+Makes a hollow rectangle with rounded outer corners. Use it for a rounded box tube.
+
+Call form: C<hollow_rectangle_rounded($width, $height, $thickness, $outer_radius)>. Single precision: C<hollow_rectangle_rounded_f32>.
+
+Inputs:
+
+=over 4
+
+=item C<width> of C<hollow_rectangle_rounded>
+
+number; It must be a finite number greater than 0.
+
+=item C<height> of C<hollow_rectangle_rounded>
+
+number; It must be a finite number greater than 0.
+
+=item C<thickness> of C<hollow_rectangle_rounded>
+
+number; It must be a finite number greater than 0.
+
+=item C<outer_radius> of C<hollow_rectangle_rounded>
+
+number; It must be a finite number greater than the wall thickness and less than half of C<width> and half of C<height>.
+
+=back
+
+Returns: A hash ref with the 24 section fields (see L</NUMBER TYPES AND ACCURACY>).
+
+Errors: An input is not valid as listed above (C<InvalidInput>). The error class is listed under L</ERRORS>.
+
+Example:
+
+    my $result = hollow_rectangle_rounded($width, $height, $thickness, $outer_radius);
+
+=head2 hollow_rectangle_rounded_f32
+
+Single precision twin of C<hollow_rectangle_rounded>. It rounds its inputs to C<float> and computes in C<float>. Call form: C<hollow_rectangle_rounded_f32($width, $height, $thickness, $outer_radius)>. Inputs, results and errors are the same as for C<hollow_rectangle_rounded>.
 
 =head2 channel
 

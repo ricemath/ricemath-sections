@@ -40,7 +40,7 @@ for my $kind (qw(f64 f32)) {
 # Given the complete API, when inspected, then every public function has a replay mapping.
 is( [ sort @Math::RiceMath::Sections::EXPORT_OK ],
     [ sort( Replay::public_functions() ) ],
-    'all 32 functions and their f32 twins mapped'
+    'all 34 functions and their f32 twins mapped'
 );
 
 my ($single) = grep { $_->[0] eq 'f32' && $_->[4] == 0 } @{$rows};
