@@ -1049,7 +1049,7 @@ The Rust library, on the same reference rows, has a largest error of 0.1788 of t
 
 Newest first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-sections/blob/main/CHANGELOG.md) and [go/CHANGELOG.md](https://github.com/ricemath/ricemath-sections/blob/main/go/CHANGELOG.md).
 
-### 0.1.1 (not released yet)
+### 0.1.2 (not released yet)
 
 - The Go module `ricemath.com/sections` has the version of the Rust crate. It is not on a registry today, and `go get` does not work yet. Build it from a checkout (see [Install](#install)).
 - It gives every shape constructor, `Polygon` and `PolygonPlastic`, the composite section, `Shift`, `Rotate` and `PrincipalOf`, and the torsion functions.
