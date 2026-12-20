@@ -185,9 +185,9 @@ export function hollow_rectangle_rounded(
   outer_radius: number,
 ): (number | string)[][] {
   return call(() => [
-    Object.values(
-      engine().f64.hollowRectangleRounded(width, height, thickness, outer_radius),
-    ).map((value: number | null): number | string => value ?? ""),
+    Object.values(engine().f64.hollowRectangleRounded(width, height, thickness, outer_radius)).map(
+      (value: number | null): number | string => value ?? "",
+    ),
   ]);
 }
 
