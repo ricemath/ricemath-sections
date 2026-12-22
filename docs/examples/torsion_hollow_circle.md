@@ -21,6 +21,7 @@ fn main() -> Result<(), ricemath_sections::Error> {
 ```
 
 ```text output
+j=3376230.354904781
 ```
 
 ### Read an error
@@ -39,6 +40,7 @@ fn main() {
 ```
 
 ```text output
+InvalidInput { name: "thickness", reason: "must be less than half of the dimension it sits in" }
 ```
 
 ### Use f32
@@ -56,6 +58,7 @@ fn main() -> Result<(), ricemath_sections::Error> {
 ```
 
 ```text output
+j=3376230.5
 ```
 
 ## C
@@ -81,6 +84,7 @@ int main(void) {
 ```
 
 ```text output
+j=3376230.3549047811
 ```
 
 ### Read an error
@@ -101,6 +105,7 @@ int main(void) {
 ```
 
 ```text output
+status=513 invalid_input field=thickness reason=must be less than half of the dimension it sits in
 ```
 
 ### Use f32
@@ -124,6 +129,7 @@ int main(void) {
 ```
 
 ```text output
+j=3376230.5
 ```
 
 ## Python
@@ -140,6 +146,7 @@ print(f"j={j}")
 ```
 
 ```text output
+j=3376230.354904781
 ```
 
 ### Read an error
@@ -157,6 +164,8 @@ except sections.InvalidInputError as error:
 ```
 
 ```text output
+InvalidInputError: status=1 invalid_input
+name=thickness reason=must be less than half of the dimension it sits in
 ```
 
 ### Use f32
@@ -171,6 +180,7 @@ print(f"j={j:.9g}")
 ```
 
 ```text output
+j=3376230.5
 ```
 
 ## JavaScript
@@ -189,6 +199,7 @@ console.log(`j=${j}`);
 ```
 
 ```text output
+j=3376230.354904781
 ```
 
 ### Read an error
@@ -209,6 +220,7 @@ try {
 ```
 
 ```text output
+SectionsError: status=1 code=invalid_input input=thickness reason=must be less than half of the dimension it sits in
 ```
 
 ### Use f32
@@ -225,6 +237,7 @@ console.log(`j=${j}`);
 ```
 
 ```text output
+j=3376230.5
 ```
 
 ## Go
@@ -253,6 +266,7 @@ func main() {
 ```
 
 ```text output
+j=3.376230354904781e+06
 ```
 
 ### Read an error
@@ -279,6 +293,7 @@ func main() {
 ```
 
 ```text output
+InvalidInputError: name=thickness reason=must be less than half of the dimension it sits in
 ```
 
 ### Use f32
@@ -305,6 +320,7 @@ func main() {
 ```
 
 ```text output
+j=3.3762305e+06
 ```
 
 ## Perl
@@ -323,6 +339,7 @@ printf "j=%.15g\n", $j;
 ```
 
 ```text output
+j=3376230.35490478
 ```
 
 ### Read an error
@@ -343,6 +360,7 @@ if ( !$ok ) {
 ```
 
 ```text output
+Math::RiceMath::Sections::Error::InvalidInput: kind=invalid_input field=thickness reason=must be less than half of the dimension it sits in
 ```
 
 ### Use f32
@@ -359,6 +377,7 @@ printf "j=%.9g\n", $j;
 ```
 
 ```text output
+j=3376230.5
 ```
 
 ## MATLAB
@@ -373,6 +392,7 @@ fprintf('j=%.15g\n', j);
 ```
 
 ```text output
+j=3376230.35490478
 ```
 
 ### Read an error
@@ -385,6 +405,7 @@ fprintf('empty=%d kind=%s code=%d field=%s\n', isempty(j), err.kind_name, err.co
 ```
 
 ```text output
+empty=1 kind=invalid_input code=513 field=thickness
 ```
 
 ### Use f32
@@ -397,56 +418,5 @@ fprintf('class=%s j=%.9g\n', class(j), j);
 ```
 
 ```text output
-```
-
-## Excel
-
-### Get a result
-
-This formula calculates the same tube in a cell.
-
-```excel run
-A1: =SECTIONS.TORSION_HOLLOW_CIRCLE(100,5)
-```
-
-```text output
-A1: 3376230.35490
-```
-
-### Read an error
-
-This formula gives a wall of 60 mm, which is not less than half of the 100 mm diameter.
-
-```excel run
-A1: =SECTIONS.TORSION_HOLLOW_CIRCLE(100,60)
-```
-
-```text output
-A1: #NUM!
-```
-
-## Excel XLL
-
-### Get a result
-
-This formula calculates the same tube in a cell.
-
-```xll run
-A1: =SECTIONS.TORSION_HOLLOW_CIRCLE(100,5)
-```
-
-```text output
-A1: 3376230.35490
-```
-
-### Read an error
-
-This formula gives a wall of 60 mm, which is not less than half of the 100 mm diameter.
-
-```xll run
-A1: =SECTIONS.TORSION_HOLLOW_CIRCLE(100,60)
-```
-
-```text output
-A1: #NUM!
+class=single j=3376230.5
 ```
