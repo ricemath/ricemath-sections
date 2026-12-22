@@ -49,6 +49,14 @@ public final class IntegrationTest {
     private static void loader(Path library) throws Exception {
         String classes = Path.of("target/java").toAbsolutePath().toString();
         String filename = System.mapLibraryName("ricemath_sections_capi");
+        String[][] platforms = {
+            {"Linux", "amd64", "linux-x86_64"}, {"Linux", "aarch64", "linux-aarch64"},
+            {"Mac OS X", "x86_64", "macos-x86_64"}, {"Darwin", "arm64", "macos-aarch64"},
+            {"Windows 11", "AMD64", "windows-x86_64"}, {"Windows", "ARM64", "windows-aarch64"}
+        };
+        for (String[] row : platforms) {
+            if (!Native.platform(row[0], row[1]).equals(row[2])) throw new AssertionError("platform " + row[2]);
+        }
         String missing = library.resolveSibling("missing-" + filename).toString();
         success(run(probe(classes, library.toString(), missing)));
         success(run(probe(classes, null, library.toString())));

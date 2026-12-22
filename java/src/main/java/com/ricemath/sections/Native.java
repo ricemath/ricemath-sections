@@ -27,8 +27,12 @@ final class Native {
     private Native() {}
 
     static String platform() {
-        String os = System.getProperty("os.name").toLowerCase(Locale.ROOT);
-        String arch = System.getProperty("os.arch").toLowerCase(Locale.ROOT);
+        return platform(System.getProperty("os.name"), System.getProperty("os.arch"));
+    }
+
+    static String platform(String osName, String architecture) {
+        String os = osName.toLowerCase(Locale.ROOT);
+        String arch = architecture.toLowerCase(Locale.ROOT);
         os = os.startsWith("linux") ? "linux" : os.startsWith("mac") || os.startsWith("darwin")
                 ? "macos" : os.startsWith("windows") ? "windows" : os.replaceAll("[^a-z0-9_-]", "_");
         arch = switch (arch) {
