@@ -151,7 +151,7 @@ def parse(path: Path) -> tuple[list[Block], list[str]]:
     stop = headings[1][0] - 1 if len(headings) > 1 else 1
     if not 1 <= len([ln for ln in lines[1:stop] if ln.strip()]) <= 4:
         errors.append(f"{name}: write two to four sentences under the title")
-    no_error = NO_ERROR_LINE in [ln.strip() for ln in lines[1:stop]]
+    no_error = NO_ERROR_LINE in (ln.strip() for ln in lines[1:stop])
     tree = heading_tree(headings, name, errors, no_error=no_error)
     rel = path.relative_to(ROOT) if path.is_relative_to(ROOT) else path
     k = 0
@@ -485,11 +485,11 @@ def main(argv: list[str]) -> int:
         assert len(blocks) == 1, blocks
         assert any("Selftest.md:23" in e and "no text output block" in e for e in errors), errors
         assert check([path]) == len(errors) + 1, "a wrong output block must fail"
-        for line, subs, bad in [
+        for line, subs, bad in (
             (True, ["Get a result"], False),
             (False, ["Get a result"], True),
             (True, ["Get a result", "Read an error"], True),
-        ]:
+        ):
             hs = [(1, "# T"), (3, "## Rust")] + [(5, "### " + x) for x in subs]
             errs: list[str] = []
             heading_tree(hs, "T.md", errs, no_error=line)
