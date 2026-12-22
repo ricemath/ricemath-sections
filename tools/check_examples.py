@@ -474,9 +474,32 @@ fn main() { println!("three"); }
 """
 
 
+def cell_self_test() -> None:
+    """Exercise scalar, mixed, f32, error and unknown-name formula paths."""
+    cases = [
+        ("TORSION_CIRCLE(2)", "A1: 1.5707963267949\n"),
+        ("SECTIONS.TORSION_THIN_WALL_CLOSED(6,{2,1;4,1})", "A1: 24\n"),
+        ("TORSION_CIRCLE_F32(2)", "A1: 1.57079637050629\n"),
+        ("TORSION_CIRCLE(-2)", "A1: #NUM!\n"),
+    ]
+    blocks = [
+        Block(ROOT / "Selftest.md", 1, "excel", "Excel", "Get a result",
+              "A1: =" + formula, expected, formula)
+        for formula, expected in cases
+    ]
+    outputs = actual_outputs(blocks)
+    for block in blocks:
+        assert outputs[id(block)] == (True, block.expected), (block.code, outputs[id(block)])
+    bad = Block(ROOT / "Selftest.md", 1, "excel", "Excel", "Get a result",
+                "A1: =UNKNOWN(2)", "", "unknown")
+    assert "no Rust form" in cell_program(bad)[1]
+    print("self test: scalar, number and array, f32, bad input, unknown name: PASS")
+
+
 def main(argv: list[str]) -> int:
     """Check every examples file, or run the self test."""
     if "--self-test" in argv:
+        cell_self_test()
         # Show that a wrong output block fails and a missing output block fails.
         WORK.mkdir(parents=True, exist_ok=True)
         path = Path(tempfile.mkdtemp(dir=WORK)) / "Selftest.md"
