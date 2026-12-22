@@ -213,6 +213,8 @@ console.log(`ixx=${s.ixx} iyy=${s.iyy} ixy=${s.ixy}`);
 ```
 
 ```text output
+area=1250 cx=23.971276930210152 cy=31.961702573613536
+ixx=161711.1676260014 iyy=123850.79311883086 ixy=0
 ```
 
 ### Read an error
@@ -233,6 +235,7 @@ try {
 ```
 
 ```text output
+SectionsError: status=1 code=invalid_input input=radius reason=must be finite and greater than 0
 ```
 
 ### Use f32
@@ -250,6 +253,8 @@ console.log(`ixx=${s.ixx} iyy=${s.iyy} ixy=${s.ixy}`);
 ```
 
 ```text output
+area=1250 cx=23.971277236938477 cy=31.961702346801758
+ixx=161711.125 iyy=123850.8125 ixy=0
 ```
 
 ## Go
