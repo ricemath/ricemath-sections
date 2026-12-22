@@ -16,3 +16,4 @@ R and WebAssembly validation passed, including Node fixture replay and documente
 Go race tests passed. The gate is building Go bindings for its cross-platform target matrix; there are still no reported failures.
 Go cross builds and isolated-module tests passed. All 23 Ada tests and 105 Python ctypes tests passed; the Python wheel build completed and its replay checks are next.
 Python wheel validation and pyo3 formatting/lint/build checks passed. The gate is now checking Perl syntax, POD documentation, and lint rules.
+Perl lint/tests and standalone packaging passed. MATLAB generated-file, style, gateway lint, and Octave tests passed; the gate is now validating Excel and XLL before its final examples check.
