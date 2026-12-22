@@ -200,14 +200,14 @@ ixx=510.467163 iyy=23115.8242 ixy=0
 
 ### Get a result
 
-This program loads the wasm module and calls `f64.circular_segment` with a radius of 50 mm and a half angle of 0.5 rad.
+This program loads the wasm module and calls `f64.circularSegment` with a radius of 50 mm and a half angle of 0.5 rad.
 
 ```js run
 import { readFileSync } from "node:fs";
 import { load } from "./sections.js";
 
 const m = await load(readFileSync("ricemath_sections_wasm.wasm"));
-const s = m.f64.circular_segment(50, 0.5);
+const s = m.f64.circularSegment(50, 0.5);
 console.log(`area=${s.area} cx=${s.cx} cy=${s.cy}`);
 console.log(`ixx=${s.ixx} iyy=${s.iyy} ixy=${s.ixy}`);
 ```
@@ -225,7 +225,7 @@ import { load, SectionsError } from "./sections.js";
 
 const m = await load(readFileSync("ricemath_sections_wasm.wasm"));
 try {
-  m.f64.circular_segment(-50, 0.5);
+  m.f64.circularSegment(-50, 0.5);
 } catch (e) {
   if (!(e instanceof SectionsError)) throw e;
   console.log(`${e.name}: status=${e.status} code=${e.code} input=${e.input} reason=${e.reason}`);
@@ -237,14 +237,14 @@ try {
 
 ### Use f32
 
-This program calls `f32.circular_segment` with the same inputs.
+This program calls `f32.circularSegment` with the same inputs.
 
 ```js run
 import { readFileSync } from "node:fs";
 import { load } from "./sections.js";
 
 const m = await load(readFileSync("ricemath_sections_wasm.wasm"));
-const s = m.f32.circular_segment(50, 0.5);
+const s = m.f32.circularSegment(50, 0.5);
 console.log(`area=${s.area} cx=${s.cx} cy=${s.cy}`);
 console.log(`ixx=${s.ixx} iyy=${s.iyy} ixy=${s.ixy}`);
 ```
