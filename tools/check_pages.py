@@ -152,6 +152,8 @@ def check_page(name: str, text: str, funcs: list[str], plain: dict[str, str | No
     secs = sections(text)
     for func in funcs:
         alts = alternatives(func)
+        if alts & omitted:
+            continue
         body = next((secs[a] for a in sorted(alts) if a in secs), None)
         if body is None:
             if not alts & omitted:
@@ -208,6 +210,8 @@ def self_test() -> int:
         assert any(e.startswith(start) for e in errs), (start, errs)
     omitted = good.replace("### polygon", "### other") + "\nNot in this language: polygon\n"
     assert not check_page("p.md", omitted, funcs, plain)
+    collision = good + "\nNot in this language: Rectangle::new\n"
+    assert not check_page("p.md", collision, funcs, plain)
     technical = good.replace(FOOTER, "") + "## Technical notes\n\nSee PLAN.md\n" + FOOTER
     assert not check_page("p.md", technical, funcs, plain)
     assert not check_page("functions.md", f"# F\n{LANGUAGES}\n{FOOTER}", funcs, plain)

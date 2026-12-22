@@ -109,7 +109,9 @@ Coordinates are consecutive x, y pairs. Wall segments are consecutive length, th
 Triangle indices are a flat `long[]`, three nonnegative node indices per triangle.
 An incomplete pair or triple is rejected before calling C. Empty arrays are passed to C for validation.
 
-### rectangle(width, height)
+### rectangle
+
+`Sections.rectangle(width, height)`
 
 **In plain words:** Makes a solid rectangle. Use it for a plank, a bar or a slab.
 
@@ -120,7 +122,9 @@ An incomplete pair or triple is rejected before calling C. Empty arrays are pass
 
 **C functions:** `rm_sections_rectangle`, `rm_sections_rectangle_f32`.
 
-### circle(diameter)
+### circle
+
+`Sections.circle(diameter)`
 
 **In plain words:** Makes a solid round bar. Use it for a rod or a shaft.
 
@@ -130,7 +134,9 @@ An incomplete pair or triple is rejected before calling C. Empty arrays are pass
 
 **C functions:** `rm_sections_circle`, `rm_sections_circle_f32`.
 
-### hollowCircle(diameter, thickness)
+### hollowCircle
+
+`Sections.hollowCircle(diameter, thickness)`
 
 **In plain words:** Makes a round pipe. Use it when you know the outer diameter and the wall.
 
@@ -142,7 +148,9 @@ An incomplete pair or triple is rejected before calling C. Empty arrays are pass
 
 **C functions:** `rm_sections_hollow_circle`, `rm_sections_hollow_circle_f32`.
 
-### hollowRectangle(width, height, thickness)
+### hollowRectangle
+
+`Sections.hollowRectangle(width, height, thickness)`
 
 **In plain words:** Makes a rectangular tube with sharp corners. Use it for a box beam.
 
@@ -155,7 +163,9 @@ An incomplete pair or triple is rejected before calling C. Empty arrays are pass
 
 **C functions:** `rm_sections_hollow_rectangle`, `rm_sections_hollow_rectangle_f32`.
 
-### hollowRectangleRounded(width, height, thickness, outerRadius)
+### hollowRectangleRounded
+
+`Sections.hollowRectangleRounded(width, height, thickness, outerRadius)`
 
 **In plain words:** Makes a rectangular tube with round outer corners. Use it for a square or rectangular tube from a mill.
 
@@ -169,7 +179,9 @@ An incomplete pair or triple is rejected before calling C. Empty arrays are pass
 
 **C functions:** `rm_sections_hollow_rectangle_rounded`, `rm_sections_hollow_rectangle_rounded_f32`.
 
-### ellipse(width, height)
+### ellipse
+
+`Sections.ellipse(width, height)`
 
 **In plain words:** Makes a solid oval. Use it for an oval bar.
 
@@ -180,7 +192,9 @@ An incomplete pair or triple is rejected before calling C. Empty arrays are pass
 
 **C functions:** `rm_sections_ellipse`, `rm_sections_ellipse_f32`.
 
-### hollowEllipse(width, height, innerWidth, innerHeight)
+### hollowEllipse
+
+`Sections.hollowEllipse(width, height, innerWidth, innerHeight)`
 
 **In plain words:** Makes an oval tube. Use it when you know the outer and the inner oval sizes.
 
@@ -193,7 +207,9 @@ An incomplete pair or triple is rejected before calling C. Empty arrays are pass
 
 **C functions:** `rm_sections_hollow_ellipse`, `rm_sections_hollow_ellipse_f32`.
 
-### triangle(base, height, apexOffset)
+### triangle
+
+`Sections.triangle(base, height, apexOffset)`
 
 **In plain words:** Makes a triangle. Use it for a gusset or a wedge.
 
@@ -205,7 +221,9 @@ An incomplete pair or triple is rejected before calling C. Empty arrays are pass
 
 **C functions:** `rm_sections_triangle`, `rm_sections_triangle_f32`.
 
-### trapezoid(bottomWidth, topWidth, height)
+### trapezoid
+
+`Sections.trapezoid(bottomWidth, topWidth, height)`
 
 **In plain words:** Makes a trapezoid with two parallel edges. Use it for a sloped bank or a tapered bar.
 
@@ -217,7 +235,9 @@ An incomplete pair or triple is rejected before calling C. Empty arrays are pass
 
 **C functions:** `rm_sections_trapezoid`, `rm_sections_trapezoid_f32`.
 
-### regularPolygon(sides, circumradius)
+### regularPolygon
+
+`Sections.regularPolygon(sides, circumradius)`
 
 **In plain words:** Makes a shape with equal sides and equal angles, such as a hexagon. Use it for a hex bar or a nut.
 
@@ -228,7 +248,9 @@ An incomplete pair or triple is rejected before calling C. Empty arrays are pass
 
 **C functions:** `rm_sections_regular_polygon`, `rm_sections_regular_polygon_f32`.
 
-### circularSector(radius, halfAngle)
+### circularSector
+
+`Sections.circularSector(radius, halfAngle)`
 
 **In plain words:** Makes a pie slice of a disc. Use it for a wedge of a round part.
 
@@ -239,7 +261,9 @@ An incomplete pair or triple is rejected before calling C. Empty arrays are pass
 
 **C functions:** `rm_sections_circular_sector`, `rm_sections_circular_sector_f32`.
 
-### circularSegment(radius, halfAngle)
+### circularSegment
+
+`Sections.circularSegment(radius, halfAngle)`
 
 **In plain words:** Makes the cap of a disc that a straight cut leaves. Use it for the filled part of a part-full pipe.
 
@@ -250,7 +274,9 @@ An incomplete pair or triple is rejected before calling C. Empty arrays are pass
 
 **C functions:** `rm_sections_circular_segment`, `rm_sections_circular_segment_f32`.
 
-### semicircle(diameter)
+### semicircle
+
+`Sections.semicircle(diameter)`
 
 **In plain words:** Makes a half disc. Use it for half of a round bar.
 
@@ -260,7 +286,9 @@ An incomplete pair or triple is rejected before calling C. Empty arrays are pass
 
 **C functions:** `rm_sections_semicircle`, `rm_sections_semicircle_f32`.
 
-### iShape(depth, topWidth, topThickness, bottomWidth, bottomThickness, webThickness)
+### iShape
+
+`Sections.iShape(depth, topWidth, topThickness, bottomWidth, bottomThickness, webThickness)`
 
 **In plain words:** Makes an I beam whose top and bottom flanges can differ. Use it for a built-up girder.
 
@@ -276,7 +304,9 @@ An incomplete pair or triple is rejected before calling C. Empty arrays are pass
 
 **C functions:** `rm_sections_i_shape`, `rm_sections_i_shape_f32`.
 
-### iShapeSymmetric(depth, flangeWidth, flangeThickness, webThickness)
+### iShapeSymmetric
+
+`Sections.iShapeSymmetric(depth, flangeWidth, flangeThickness, webThickness)`
 
 **In plain words:** Makes an I beam with two equal flanges. Use it for a rolled I beam with sharp corners.
 
@@ -289,7 +319,9 @@ An incomplete pair or triple is rejected before calling C. Empty arrays are pass
 
 **C functions:** `rm_sections_i_shape_symmetric`, `rm_sections_i_shape_symmetric_f32`.
 
-### iShapeSymmetricFilleted(depth, flangeWidth, flangeThickness, webThickness, rootRadius)
+### iShapeSymmetricFilleted
+
+`Sections.iShapeSymmetricFilleted(depth, flangeWidth, flangeThickness, webThickness, rootRadius)`
 
 **In plain words:** Makes an equal-flange I beam with rounded inside corners. Use it for a rolled I beam from a mill.
 
@@ -303,7 +335,9 @@ An incomplete pair or triple is rejected before calling C. Empty arrays are pass
 
 **C functions:** `rm_sections_i_shape_symmetric_filleted`, `rm_sections_i_shape_symmetric_filleted_f32`.
 
-### channel(depth, flangeWidth, flangeThickness, webThickness)
+### channel
+
+`Sections.channel(depth, flangeWidth, flangeThickness, webThickness)`
 
 **In plain words:** Makes a C-shaped channel with two flanges on one side of the web. Use it for a purlin or a rail.
 
@@ -316,7 +350,9 @@ An incomplete pair or triple is rejected before calling C. Empty arrays are pass
 
 **C functions:** `rm_sections_channel`, `rm_sections_channel_f32`.
 
-### tee(depth, flangeWidth, flangeThickness, webThickness)
+### tee
+
+`Sections.tee(depth, flangeWidth, flangeThickness, webThickness)`
 
 **In plain words:** Makes a T shape: one flange on top of a stem. Use it for a cut beam or a rib.
 
@@ -329,7 +365,9 @@ An incomplete pair or triple is rejected before calling C. Empty arrays are pass
 
 **C functions:** `rm_sections_tee`, `rm_sections_tee_f32`.
 
-### angle(legX, legY, thickness)
+### angle
+
+`Sections.angle(legX, legY, thickness)`
 
 **In plain words:** Makes an L-shaped angle with two legs that can differ. Use it for an angle iron.
 
@@ -341,7 +379,9 @@ An incomplete pair or triple is rejected before calling C. Empty arrays are pass
 
 **C functions:** `rm_sections_angle`, `rm_sections_angle_f32`.
 
-### angleEqual(leg, thickness)
+### angleEqual
+
+`Sections.angleEqual(leg, thickness)`
 
 **In plain words:** Makes an L-shaped angle with two equal legs.
 
@@ -352,7 +392,9 @@ An incomplete pair or triple is rejected before calling C. Empty arrays are pass
 
 **C functions:** `rm_sections_angle_equal`, `rm_sections_angle_equal_f32`.
 
-### zShape(depth, flangeWidth, flangeThickness, webThickness)
+### zShape
+
+`Sections.zShape(depth, flangeWidth, flangeThickness, webThickness)`
 
 **In plain words:** Makes a Z shape: two flanges that point to opposite sides of the web. Use it for a Z purlin.
 
@@ -365,7 +407,9 @@ An incomplete pair or triple is rejected before calling C. Empty arrays are pass
 
 **C functions:** `rm_sections_z_shape`, `rm_sections_z_shape_f32`.
 
-### polygon(xy)
+### polygon
+
+`Sections.polygon(xy)`
 
 **In plain words:** Gives the section numbers of any flat shape that you describe by its corner points. Use it when no standard shape fits.
 
@@ -375,7 +419,9 @@ An incomplete pair or triple is rejected before calling C. Empty arrays are pass
 
 **C functions:** `rm_sections_polygon`, `rm_sections_polygon_f32`.
 
-### polygonPlastic(xy)
+### polygonPlastic
+
+`Sections.polygonPlastic(xy)`
 
 **In plain words:** Gives the plastic section moduli and the two lines that split the area into equal halves. Use it when you design for full yield of the section.
 
@@ -385,7 +431,9 @@ An incomplete pair or triple is rejected before calling C. Empty arrays are pass
 
 **C functions:** `rm_sections_polygon_plastic`, `rm_sections_polygon_plastic_f32`.
 
-### composite(parts)
+### composite
+
+`Sections.composite(parts)`
 
 **In plain words:** Gives the section numbers of all parts together.
 
@@ -397,7 +445,9 @@ Supply `Part[]` or `PartF32[]`. Each part stores a `SHAPE_*` identifier, up to s
 
 **C functions:** `rm_sections_composite`, `rm_sections_composite_f32`.
 
-### torsionCircle(diameter)
+### torsionCircle
+
+`Sections.torsionCircle(diameter)`
 
 **In plain words:** Tells you how well a solid round bar resists twisting.
 
@@ -407,7 +457,9 @@ Supply `Part[]` or `PartF32[]`. Each part stores a `SHAPE_*` identifier, up to s
 
 **C functions:** `rm_sections_torsion_circle`, `rm_sections_torsion_circle_f32`.
 
-### torsionHollowCircle(diameter, thickness)
+### torsionHollowCircle
+
+`Sections.torsionHollowCircle(diameter, thickness)`
 
 **In plain words:** Tells you how well a round pipe resists twisting.
 
@@ -418,7 +470,9 @@ Supply `Part[]` or `PartF32[]`. Each part stores a `SHAPE_*` identifier, up to s
 
 **C functions:** `rm_sections_torsion_hollow_circle`, `rm_sections_torsion_hollow_circle_f32`.
 
-### torsionEllipse(width, height)
+### torsionEllipse
+
+`Sections.torsionEllipse(width, height)`
 
 **In plain words:** Tells you how well a solid oval bar resists twisting.
 
@@ -429,7 +483,9 @@ Supply `Part[]` or `PartF32[]`. Each part stores a `SHAPE_*` identifier, up to s
 
 **C functions:** `rm_sections_torsion_ellipse`, `rm_sections_torsion_ellipse_f32`.
 
-### torsionEquilateralTriangle(side)
+### torsionEquilateralTriangle
+
+`Sections.torsionEquilateralTriangle(side)`
 
 **In plain words:** Tells you how well a bar with an equal-sided triangle section resists twisting.
 
@@ -439,7 +495,9 @@ Supply `Part[]` or `PartF32[]`. Each part stores a `SHAPE_*` identifier, up to s
 
 **C functions:** `rm_sections_torsion_equilateral_triangle`, `rm_sections_torsion_equilateral_triangle_f32`.
 
-### torsionRectangle(width, height)
+### torsionRectangle
+
+`Sections.torsionRectangle(width, height)`
 
 **In plain words:** Tells you how well a solid rectangular bar resists twisting.
 
@@ -450,7 +508,9 @@ Supply `Part[]` or `PartF32[]`. Each part stores a `SHAPE_*` identifier, up to s
 
 **C functions:** `rm_sections_torsion_rectangle`, `rm_sections_torsion_rectangle_f32`.
 
-### torsionThinWallClosed(enclosedArea, segments)
+### torsionThinWallClosed
+
+`Sections.torsionThinWallClosed(enclosedArea, segments)`
 
 **In plain words:** Tells you how well a thin closed tube of any shape resists twisting. Use it for a box or a hull that is not round.
 
@@ -461,7 +521,9 @@ Supply `Part[]` or `PartF32[]`. Each part stores a `SHAPE_*` identifier, up to s
 
 **C functions:** `rm_sections_torsion_thin_wall_closed`, `rm_sections_torsion_thin_wall_closed_f32`.
 
-### torsionThinWallOpenApprox(segments)
+### torsionThinWallOpenApprox
+
+`Sections.torsionThinWallOpenApprox(segments)`
 
 **In plain words:** Gives a close value for how well a thin open section resists twisting. Use it for an angle, a channel or an I shape made of thin strips.
 
@@ -471,7 +533,9 @@ Supply `Part[]` or `PartF32[]`. Each part stores a `SHAPE_*` identifier, up to s
 
 **C functions:** `rm_sections_torsion_thin_wall_open_approx`, `rm_sections_torsion_thin_wall_open_approx_f32`.
 
-### femTorsionConstant(nodes, triangles)
+### femTorsionConstant
+
+`Sections.femTorsionConstant(nodes, triangles)`
 
 **In plain words:** Finds the torsion constant from a triangle mesh.
 
@@ -481,7 +545,9 @@ Supply `Part[]` or `PartF32[]`. Each part stores a `SHAPE_*` identifier, up to s
 
 **C functions:** `rm_sections_fem_torsion_constant`, `rm_sections_fem_torsion_constant_f32`.
 
-### femWarpingConstant(nodes, triangles)
+### femWarpingConstant
+
+`Sections.femWarpingConstant(nodes, triangles)`
 
 **In plain words:** Finds the warping constant from a triangle mesh.
 
@@ -491,7 +557,9 @@ Supply `Part[]` or `PartF32[]`. Each part stores a `SHAPE_*` identifier, up to s
 
 **C functions:** `rm_sections_fem_warping_constant`, `rm_sections_fem_warping_constant_f32`.
 
-### femShearCentre(nodes, triangles)
+### femShearCentre
+
+`Sections.femShearCentre(nodes, triangles)`
 
 **In plain words:** Finds the shear centre from a triangle mesh.
 
@@ -501,7 +569,9 @@ Supply `Part[]` or `PartF32[]`. Each part stores a `SHAPE_*` identifier, up to s
 
 **C functions:** `rm_sections_fem_shear_centre`, `rm_sections_fem_shear_centre_f32`.
 
-### femShearAreasPilkey(nodes, triangles, poissonRatio)
+### femShearAreasPilkey
+
+`Sections.femShearAreasPilkey(nodes, triangles, poissonRatio)`
 
 **In plain words:** Finds shear areas and coefficients by the energy method.
 
@@ -511,7 +581,9 @@ Supply `Part[]` or `PartF32[]`. Each part stores a `SHAPE_*` identifier, up to s
 
 **C functions:** `rm_sections_fem_shear_areas_pilkey`, `rm_sections_fem_shear_areas_pilkey_f32`.
 
-### femShearAreasCowper(nodes, triangles, poissonRatio)
+### femShearAreasCowper
+
+`Sections.femShearAreasCowper(nodes, triangles, poissonRatio)`
 
 **In plain words:** Finds shear areas and coefficients with the Poisson correction.
 
@@ -521,7 +593,9 @@ Supply `Part[]` or `PartF32[]`. Each part stores a `SHAPE_*` identifier, up to s
 
 **C functions:** `rm_sections_fem_shear_areas_cowper`, `rm_sections_fem_shear_areas_cowper_f32`.
 
-### shift(ixx, iyy, ixy, area, dx, dy)
+### shift
+
+`Sections.shift(ixx, iyy, ixy, area, dx, dy)`
 
 **In plain words:** Moves second moments from the centroid to a parallel axis. Use it when you need the moment about an axis that is not through the centroid.
 
@@ -533,7 +607,9 @@ Supply `Part[]` or `PartF32[]`. Each part stores a `SHAPE_*` identifier, up to s
 
 **C functions:** `rm_sections_shift`, `rm_sections_shift_f32`.
 
-### rotate(ixx, iyy, ixy, angle)
+### rotate
+
+`Sections.rotate(ixx, iyy, ixy, angle)`
 
 **In plain words:** Turns the axes by an angle and gives the new second moments. Use it when your load is not along the axes of the shape.
 
@@ -544,7 +620,9 @@ Supply `Part[]` or `PartF32[]`. Each part stores a `SHAPE_*` identifier, up to s
 
 **C functions:** `rm_sections_rotate`, `rm_sections_rotate_f32`.
 
-### principal(ixx, iyy, ixy)
+### principal
+
+`Sections.principal(ixx, iyy, ixy)`
 
 **In plain words:** Finds the largest and smallest second moments and the angle of the largest. Use it to find the weak and the strong direction of a shape.
 
@@ -554,19 +632,27 @@ Supply `Part[]` or `PartF32[]`. Each part stores a `SHAPE_*` identifier, up to s
 
 **C functions:** `rm_sections_principal`, `rm_sections_principal_f32`.
 
-### errorKind(code)
+### errorKind
+
+`Sections.errorKind(code)`
 
 Decode an encoded C code to `SectionsException.Kind`. Input is an `int`; result has no units. Calls `rm_sections_error_kind`.
 
-### errorKindName(code)
+### errorKindName
+
+`Sections.errorKindName(code)`
 
 Copy the static C kind name to a Java string. Input is an encoded `int`; result has no units. Calls `rm_sections_error_kind_name`.
 
-### statusName(status)
+### statusName
+
+`Sections.statusName(status)`
 
 Copy the static status name to a Java string. Input is an encoded `int`; result has no units. Calls `rm_sections_status_name`.
 
-### version()
+### version
+
+`Sections.version()`
 
 Return the native version as a Java string. No input or units. Calls `rm_sections_version`.
 
