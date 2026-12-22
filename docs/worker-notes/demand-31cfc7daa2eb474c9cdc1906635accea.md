@@ -9,3 +9,4 @@ The full checker and gate are still running. No example mismatch or gate failure
 python3 -I tools/check_examples.py exited 0 with zero failures; all 42 blocks on the two torsion pages printed PASS. The gate has passed language lint checks and reached cargo test.
 The gate passed cargo tests, 119 doctests, warnings-as-errors documentation, and the microcontroller no_std build. Only the two requested pages and the mandated worker notes differ from the initial merged head.
 Host SIMD tests and forced-scalar tests passed. The gate is now building and testing the aarch64 target; the full examples checker remains green with unchanged recorded outputs.
+Cross-target compilation is still in progress with no reported test failure. I am waiting for the required gate result and keeping the change limited to documentation and these required notes.
