@@ -383,7 +383,7 @@ printf "ixx=%.9g iyy=%.9g ixy=%.9g\n", @{$s}{qw(ixx iyy ixy)};
 This program calls `ricemath.sections.polygon` with the same input.
 
 ```matlab run
-s = ricemath.sections.polygon([0 0; 100 0; 100 200; 0 200]);
+s = ricemath.sections.polygon([0 0 100 0 100 200 0 200]);
 fprintf('area=%.15g cx=%.15g cy=%.15g\n', s.area, s.cx, s.cy);
 fprintf('ixx=%.15g iyy=%.15g ixy=%.15g\n', s.ixx, s.iyy, s.ixy);
 ```
@@ -396,7 +396,7 @@ fprintf('ixx=%.15g iyy=%.15g ixy=%.15g\n', s.ixx, s.iyy, s.ixy);
 This program gives only two vertices, so the polygon has too few vertices.
 
 ```matlab run
-[s, err] = ricemath.sections.polygon([0 0; 100 0]);
+[s, err] = ricemath.sections.polygon([0 0 100 0]);
 fprintf('empty=%d kind=%s code=%d\n', isempty(s), err.kind_name, err.code);
 ```
 
@@ -408,7 +408,7 @@ fprintf('empty=%d kind=%s code=%d\n', isempty(s), err.kind_name, err.code);
 This program gives single inputs, so the f32 function calculates the result.
 
 ```matlab run
-s = ricemath.sections.polygon(single([0 0; 100 0; 100 200; 0 200]));
+s = ricemath.sections.polygon(single([0 0 100 0 100 200 0 200]));
 fprintf('class=%s area=%.9g cx=%.9g cy=%.9g\n', class(s.area), s.area, s.cx, s.cy);
 fprintf('ixx=%.9g iyy=%.9g ixy=%.9g\n', s.ixx, s.iyy, s.ixy);
 ```
