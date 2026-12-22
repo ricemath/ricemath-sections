@@ -184,6 +184,12 @@ public final class BindingTest {
         } catch (SectionsException error) {
             require(error.kind == SectionsException.Kind.TOO_FEW_VERTICES && (error.set & 2) != 0 && error.found == 0, "count detail");
         }
+        try {
+            Sections.polygon(new float[] {0, 0, 1, 1});
+            throw new AssertionError("two vertices accepted");
+        } catch (SectionsException error) {
+            require(error.kind == SectionsException.Kind.TOO_FEW_VERTICES && error.set == 2 && error.found == 2, "nonzero count detail");
+        }
         try { Sections.polygon(new float[] {0, 1, 2}); throw new AssertionError("odd slice accepted"); }
         catch (IllegalArgumentException expected) { require(expected.getMessage().contains("groups"), "slice message"); }
         require(Sections.rectangle(2.0, 3.0).area() == 6.0, "process must continue");

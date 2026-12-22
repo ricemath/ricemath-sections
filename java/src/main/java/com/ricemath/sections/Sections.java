@@ -110,7 +110,7 @@ public final class Sections {
      */
     public record PrincipalF32(float i1, float i2, float theta) {}
 
-    /** Copied shearareas result.
+    /** Copied shear-area result.
      * @param asy asy value in the units described above
      * @param asz asz value in the units described above
      * @param ky ky value in the units described above
@@ -118,7 +118,7 @@ public final class Sections {
      */
     public record ShearAreas(double asy, double asz, double ky, double kz) {}
 
-    /** Copied shearareas result.
+    /** Copied shear-area result.
      * @param asy asy value in the units described above
      * @param asz asz value in the units described above
      * @param ky ky value in the units described above
@@ -1152,7 +1152,7 @@ public final class Sections {
     /** Call {@code rm_sections_fem_warping_constant}.
      * @param nodes nodes input; lengths in one unit and angles in radians
      * @param triangles triangles input; lengths in one unit and angles in radians
-     * @return copied torsion or warping constant in length to the fourth power
+     * @return copied warping constant in length to the sixth power
      * @throws SectionsException if the C library rejects the input
      */
     public static double femWarpingConstant(double[] nodes, long[] triangles) {
@@ -1244,7 +1244,7 @@ public final class Sections {
     /** Call {@code rm_sections_fem_warping_constant_f32}.
      * @param nodes nodes input; lengths in one unit and angles in radians
      * @param triangles triangles input; lengths in one unit and angles in radians
-     * @return copied torsion or warping constant in length to the fourth power
+     * @return copied warping constant in length to the sixth power
      * @throws SectionsException if the C library rejects the input
      */
     public static float femWarpingConstant(float[] nodes, long[] triangles) {

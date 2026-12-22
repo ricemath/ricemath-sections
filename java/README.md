@@ -576,7 +576,7 @@ Supply `Part[]` or `PartF32[]`. Each part stores a `SHAPE_*` identifier, up to s
 
 **In plain words:** Finds shear areas and coefficients by the energy method.
 
-**Inputs:** `nodes` in L and `triangles` as node index triples; `poissonRatio` must be finite and between -1 and 0.5 (excluded).
+**Inputs:** `nodes` in L and `triangles` as node index triples; `poissonRatio` must be finite and greater than -1 and at most 0.5.
 
 **Result:** `ShearAreas` (or `ShearAreasF32`): asy and asz in L², ky and kz without units.
 
@@ -588,7 +588,7 @@ Supply `Part[]` or `PartF32[]`. Each part stores a `SHAPE_*` identifier, up to s
 
 **In plain words:** Finds shear areas and coefficients with the Poisson correction.
 
-**Inputs:** `nodes` in L and `triangles` as node index triples; `poissonRatio` must be finite and between -1 and 0.5 (excluded).
+**Inputs:** `nodes` in L and `triangles` as node index triples; `poissonRatio` must be finite and greater than -1 and at most 0.5.
 
 **Result:** `ShearAreas` (or `ShearAreasF32`): asy and asz in L², ky and kz without units.
 
