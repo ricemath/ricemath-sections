@@ -401,6 +401,21 @@ diff -u target/capi/example.expected target/capi/example.out
 LD_LIBRARY_PATH=target/release target/capi/example-shared > target/capi/example-shared.out
 diff -u target/capi/example.expected target/capi/example-shared.out
 
+step "Java: required JDK tools, Java 22 FFM binding, native replay and user example"
+require_tool javac
+require_tool java
+require_tool javadoc
+mkdir -p target/java
+javac --release 22 -Xlint:all -Werror -d target/java java/src/main/java/com/ricemath/sections/*.java java/src/test/java/com/ricemath/sections/*.java
+javadoc --release 22 -Xdoclint:all -Werror -quiet -d target/java-doc java/src/main/java/com/ricemath/sections/*.java
+cargo run --offline --locked $J --release --quiet -p ricemath-sections-wasm --example fixture_results > target/java-fixture-results.tsv
+cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include java/src/test/c/reference.c target/release/libricemath_sections_capi.a -ldl -lpthread -lm -o target/java-reference
+target/java-reference > target/java-extra-results.txt
+JAVA_NATIVE=(--enable-native-access=ALL-UNNAMED "-Dricemath.sections.lib=$PWD/target/release/libricemath_sections_capi.so" -cp target/java)
+java "${JAVA_NATIVE[@]}" com.ricemath.sections.BindingTest target/java-fixture-results.tsv
+java "${JAVA_NATIVE[@]}" com.ricemath.sections.ExtraTest target/java-extra-results.txt
+java "${JAVA_NATIVE[@]}" com.ricemath.sections.IntegrationTest "$PWD/target/release/libricemath_sections_capi.so"
+
 step "R: package builds against the C library, tests and fixture replay pass (r/)"
 mkdir -p target/r/lib
 cargo run --offline --locked $J --release --quiet -p ricemath-sections-wasm --example fixture_results > target/r/fixture_results.tsv
