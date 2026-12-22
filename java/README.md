@@ -103,7 +103,8 @@ Methods may run concurrently. Do not modify input arrays during a call.
 
 ## Functions
 
-Every method below has both double and float overloads unless stated otherwise.
+Calculation methods below have both double and float overloads.
+The four status and version methods at the end have one signature each.
 A slice is a flat `double[]` or `float[]`; its count is inferred from its length.
 Coordinates are consecutive x, y pairs. Wall segments are consecutive length, thickness pairs.
 Triangle indices are a flat `long[]`, three nonnegative node indices per triangle.

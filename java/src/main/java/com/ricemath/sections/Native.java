@@ -16,7 +16,7 @@ import java.nio.file.StandardCopyOption;
 import java.util.Arrays;
 import java.util.concurrent.ConcurrentHashMap;
 
-// FFM calls are intentionally restricted; the launcher grants native access explicitly.
+// The FFM boundary needs restricted downcalls; callers explicitly enable native access.
 @SuppressWarnings("restricted")
 final class Native {
     private static final Linker LINKER = Linker.nativeLinker();
