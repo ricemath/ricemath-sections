@@ -126,6 +126,26 @@ static int32_t mesh_read(XLOPER12 *nodes, XLOPER12 *triangles, Mesh *mesh)
 #define ARG_POLYGON "vertices"
 #define ARG_HOLLOW_RECT_ROUNDED "width,height,thickness,outer_radius"
 #define ARG_I_SHAPE_FILLETED "depth,flange_width,flange_thickness,web_thickness,root_radius"
+#define PARAM_SECTOR double radius, double half_angle
+#define TYPE_SECTOR TYPE_ELLIPSE
+#define ARG_SECTOR "radius,half_angle"
+#define PARAM_HOLLOW_RECT double width, double height, double thickness
+#define TYPE_HOLLOW_RECT "QBBB$"
+#define ARG_HOLLOW_RECT "width,height,thickness"
+#define PARAM_I_SHAPE double depth, double top_width, double top_thickness, double bottom_width, double bottom_thickness, double web_thickness
+#define TYPE_I_SHAPE "QBBBBBB$"
+#define ARG_I_SHAPE "depth,top_width,top_thickness,bottom_width,bottom_thickness,web_thickness"
+#define PARAM_SEMICIRCLE PARAM_CIRCLE
+#define TYPE_SEMICIRCLE TYPE_CIRCLE
+#define ARG_SEMICIRCLE ARG_CIRCLE
+#define PARAM_TEE double depth, double flange_width, double flange_thickness, double web_thickness
+#define TYPE_TEE TYPE_HOLLOW_RECT_ROUNDED
+#define ARG_TEE "depth,flange_width,flange_thickness,web_thickness"
+#define CALL_SECTOR(fn) rm_sections_section out = {0}; int32_t status = fn(radius, half_angle, &out, NULL); double data[24]; memcpy(data, &out, sizeof data); return vector(status, data, 24)
+#define CALL_HOLLOW_RECT(fn) rm_sections_section out = {0}; int32_t status = fn(width, height, thickness, &out, NULL); double data[24]; memcpy(data, &out, sizeof data); return vector(status, data, 24)
+#define CALL_I_SHAPE(fn) rm_sections_section out = {0}; int32_t status = fn(depth, top_width, top_thickness, bottom_width, bottom_thickness, web_thickness, &out, NULL); double data[24]; memcpy(data, &out, sizeof data); return vector(status, data, 24)
+#define CALL_SEMICIRCLE(fn) rm_sections_section out = {0}; int32_t status = fn(diameter, &out, NULL); double data[24]; memcpy(data, &out, sizeof data); return vector(status, data, 24)
+#define CALL_TEE(fn) rm_sections_section out = {0}; int32_t status = fn(depth, flange_width, flange_thickness, web_thickness, &out, NULL); double data[24]; memcpy(data, &out, sizeof data); return vector(status, data, 24)
 #define CALL_CIRCLE(fn) double out = 0; int32_t status = fn(diameter, &out, NULL); return scalar(status, out)
 #define CALL_HOLLOW_CIRCLE(fn) double out = 0; int32_t status = fn(diameter, thickness, &out, NULL); return scalar(status, out)
 #define CALL_ELLIPSE(fn) double out = 0; int32_t status = fn(width, height, &out, NULL); return scalar(status, out)
