@@ -221,7 +221,7 @@ static unsigned check_f32_row(HMODULE module, size_t row, const double *args, si
     default: return 1;
     }
     if (row >= 36) { outputs = 24; memcpy(data, &section, sizeof section); }
-    double expected[24];
+    double expected[24] = {0};
     for (size_t i = 0; i < outputs; ++i) { expected[i] = (double)data[i]; }
     const int32_t status = rm_sections_error_kind(code);
     if (status == 0) { ++f32_success[row - 25]; }
