@@ -11,3 +11,4 @@ The gate passed cargo tests, 119 doctests, warnings-as-errors documentation, and
 Host SIMD tests and forced-scalar tests passed. The gate is now building and testing the aarch64 target; the full examples checker remains green with unchanged recorded outputs.
 Cross-target compilation is still in progress with no reported test failure. I am waiting for the required gate result and keeping the change limited to documentation and these required notes.
 The emulated aarch64 SIMD tests are slower than host tests; f64 passed and f32 is still running. No new tests were added, and no failure has been reported.
+All aarch64 tests passed, including both emulated SIMD arithmetic tests. The gate also passed C smoke/header/example checks and Java binding checks and has reached R package validation.
