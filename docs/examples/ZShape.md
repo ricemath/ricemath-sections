@@ -24,6 +24,8 @@ fn main() -> Result<(), ricemath_sections::Error> {
 ```
 
 ```text output
+area=3040 cx=76 cy=100
+ixx=18341333.333333336 iyy=2934613.3333333335 ixy=5472000
 ```
 
 ### Read an error
@@ -42,6 +44,7 @@ fn main() {
 ```
 
 ```text output
+InvalidInput { name: "flange_thickness", reason: "must be less than half of the dimension it sits in" }
 ```
 
 ### Use f32
@@ -61,6 +64,8 @@ fn main() -> Result<(), ricemath_sections::Error> {
 ```
 
 ```text output
+area=3040 cx=76 cy=100
+ixx=18341332 iyy=2934613.3 ixy=5472000
 ```
 
 ## C
@@ -87,6 +92,8 @@ int main(void) {
 ```
 
 ```text output
+area=3040 cx=76 cy=100
+ixx=18341333.333333336 iyy=2934613.3333333335 ixy=5472000
 ```
 
 ### Read an error
@@ -107,6 +114,7 @@ int main(void) {
 ```
 
 ```text output
+status=769 invalid_input field=flange_thickness reason=must be less than half of the dimension it sits in
 ```
 
 ### Use f32
@@ -131,6 +139,8 @@ int main(void) {
 ```
 
 ```text output
+area=3040 cx=76 cy=100
+ixx=18341332 iyy=2934613.25 ixy=5472000
 ```
 
 ## Python
@@ -148,6 +158,8 @@ print(f"ixx={s.ixx} iyy={s.iyy} ixy={s.ixy}")
 ```
 
 ```text output
+area=3040.0 cx=76.0 cy=100.0
+ixx=18341333.333333336 iyy=2934613.3333333335 ixy=5472000.0
 ```
 
 ### Read an error
@@ -165,6 +177,8 @@ except sections.InvalidInputError as error:
 ```
 
 ```text output
+InvalidInputError: status=1 invalid_input
+name=flange_thickness reason=must be less than half of the dimension it sits in
 ```
 
 ### Use f32
@@ -180,6 +194,8 @@ print(f"ixx={s.ixx:.9g} iyy={s.iyy:.9g} ixy={s.ixy:.9g}")
 ```
 
 ```text output
+area=3040 cx=76 cy=100
+ixx=18341332 iyy=2934613.25 ixy=5472000
 ```
 
 ## JavaScript
@@ -199,6 +215,8 @@ console.log(`ixx=${s.ixx} iyy=${s.iyy} ixy=${s.ixy}`);
 ```
 
 ```text output
+area=3040 cx=76 cy=100
+ixx=18341333.333333336 iyy=2934613.3333333335 ixy=5472000
 ```
 
 ### Read an error
@@ -219,6 +237,7 @@ try {
 ```
 
 ```text output
+SectionsError: status=1 code=invalid_input input=flange_thickness reason=must be less than half of the dimension it sits in
 ```
 
 ### Use f32
@@ -236,6 +255,8 @@ console.log(`ixx=${s.ixx} iyy=${s.iyy} ixy=${s.ixy}`);
 ```
 
 ```text output
+area=3040 cx=76 cy=100
+ixx=18341332 iyy=2934613.25 ixy=5472000
 ```
 
 ## Go
@@ -270,6 +291,8 @@ func main() {
 ```
 
 ```text output
+area=3040 cx=76 cy=100
+ixx=1.8341333333333336e+07 iyy=2.9346133333333335e+06 ixy=5.472e+06
 ```
 
 ### Read an error
@@ -296,6 +319,7 @@ func main() {
 ```
 
 ```text output
+InvalidInputError: name=flange_thickness reason=must be less than half of the dimension it sits in
 ```
 
 ### Use f32
@@ -328,6 +352,8 @@ func main() {
 ```
 
 ```text output
+area=3040 cx=76 cy=100
+ixx=1.8341332e+07 iyy=2.9346132e+06 ixy=5.472e+06
 ```
 
 ## Perl
@@ -347,6 +373,8 @@ printf "ixx=%.15g iyy=%.15g ixy=%.15g\n", @{$s}{qw(ixx iyy ixy)};
 ```
 
 ```text output
+area=3040 cx=76 cy=100
+ixx=18341333.3333333 iyy=2934613.33333333 ixy=5472000
 ```
 
 ### Read an error
@@ -367,6 +395,7 @@ if ( !$ok ) {
 ```
 
 ```text output
+Math::RiceMath::Sections::Error::InvalidInput: kind=invalid_input field=flange_thickness reason=must be less than half of the dimension it sits in
 ```
 
 ### Use f32
@@ -384,6 +413,8 @@ printf "ixx=%.9g iyy=%.9g ixy=%.9g\n", @{$s}{qw(ixx iyy ixy)};
 ```
 
 ```text output
+area=3040 cx=76 cy=100
+ixx=18341332 iyy=2934613.25 ixy=5472000
 ```
 
 ## MATLAB
@@ -399,6 +430,8 @@ fprintf('ixx=%.15g iyy=%.15g ixy=%.15g\n', s.ixx, s.iyy, s.ixy);
 ```
 
 ```text output
+area=3040 cx=76 cy=100
+ixx=18341333.3333333 iyy=2934613.33333333 ixy=5472000
 ```
 
 ### Read an error
@@ -411,6 +444,7 @@ fprintf('empty=%d kind=%s code=%d field=%s\n', isempty(s), err.kind_name, err.co
 ```
 
 ```text output
+empty=1 kind=invalid_input code=769 field=flange_thickness
 ```
 
 ### Use f32
@@ -424,6 +458,8 @@ fprintf('ixx=%.9g iyy=%.9g ixy=%.9g\n', s.ixx, s.iyy, s.ixy);
 ```
 
 ```text output
+class=single area=3040 cx=76 cy=100
+ixx=18341332 iyy=2934613.25 ixy=5472000
 ```
 
 ## Excel
@@ -437,6 +473,30 @@ A1: =POLYGON({0,0;80,0;80,190;152,190;152,200;72,200;72,10;0,10})
 ```
 
 ```text output
+A1: 3040
+B1: 76
+C1: 100
+D1: 18341333.3333333
+E1: 2934613.33333333
+F1: 5472000
+G1: 21275946.6666667
+H1: 20087022.9834093
+I1: 1188923.6832574
+J1: -0.308815747552781
+K1: 77.6745346515403
+L1: 31.0698138606161
+M1: 81.2869814287976
+N1: 19.7760794107677
+O1: 76
+P1: 76
+Q1: 100
+R1: 100
+S1: 183413.333333333
+T1: 183413.333333333
+U1: 38613.3333333333
+V1: 38613.3333333333
+W1:
+X1:
 ```
 
 ### Read an error
@@ -448,6 +508,7 @@ A1: =POLYGON({0,0;80,0})
 ```
 
 ```text output
+A1: #VALUE!
 ```
 
 ## Excel XLL
@@ -461,6 +522,30 @@ A1: =POLYGON({0,0;80,0;80,190;152,190;152,200;72,200;72,10;0,10})
 ```
 
 ```text output
+A1: 3040
+B1: 76
+C1: 100
+D1: 18341333.3333333
+E1: 2934613.33333333
+F1: 5472000
+G1: 21275946.6666667
+H1: 20087022.9834093
+I1: 1188923.6832574
+J1: -0.308815747552781
+K1: 77.6745346515403
+L1: 31.0698138606161
+M1: 81.2869814287976
+N1: 19.7760794107677
+O1: 76
+P1: 76
+Q1: 100
+R1: 100
+S1: 183413.333333333
+T1: 183413.333333333
+U1: 38613.3333333333
+V1: 38613.3333333333
+W1:
+X1:
 ```
 
 ### Read an error
@@ -472,4 +557,5 @@ A1: =POLYGON({0,0;80,0})
 ```
 
 ```text output
+A1: #NUM!
 ```
