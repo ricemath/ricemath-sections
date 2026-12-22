@@ -102,6 +102,15 @@ def scan(lines: list[str], name: str, errors: list[str]) -> tuple[list[Fence], l
     return fences, headings
 
 
+def section_rule(subs: list[str], no_error: bool) -> str:
+    """Return the text of the broken rule for one language section, or ''."""
+    if no_error:
+        ok = subs in (["Get a result"], ["Get a result", "Use f32"])
+        return "" if ok else "Get a result, [Use f32] and no Read an error"
+    ok = subs[:2] == SUBSECTIONS[:2] and subs[2:] in ([], ["Use f32"])
+    return "" if ok else "Get a result, Read an error, [Use f32]"
+
+
 def heading_tree(
     headings: list[Heading], name: str, errors: list[str], no_error: bool = False
 ) -> dict[str, list[str]]:
@@ -126,11 +135,9 @@ def heading_tree(
     if [lname for lname in order if lname in seen] != seen:
         errors.append(f"{name}: language sections are not in the order {', '.join(order)}")
     for lname, subs in tree.items():
-        if no_error:
-            if subs not in (["Get a result"], ["Get a result", "Use f32"]):
-                errors.append(f"{name}: section {lname} needs Get a result, [Use f32] and no Read an error")
-        elif subs[:2] != SUBSECTIONS[:2] or subs[2:] not in ([], ["Use f32"]):
-            errors.append(f"{name}: section {lname} needs Get a result, Read an error, [Use f32]")
+        need = section_rule(subs, no_error)
+        if need:
+            errors.append(f"{name}: section {lname} needs {need}")
     return tree
 
 
