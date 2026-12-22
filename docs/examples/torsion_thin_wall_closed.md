@@ -1,0 +1,443 @@
+# torsion_thin_wall_closed
+
+`torsion_thin_wall_closed` calculates the torsion constant J of a thin closed tube with the Bredt formula.
+The inputs are the area that the wall mid-line encloses, in length² (here mm²), and the walls.
+Each wall is a pair of mid-line length and thickness, in the same length unit (here mm).
+The result is J in length⁴ (here mm⁴).
+
+## Rust
+
+### Get a result
+
+This program calculates J for a box tube with a mid-line of 100 mm by 200 mm and a wall of 5 mm.
+
+```rust run
+use ricemath_sections::torsion_thin_wall_closed;
+
+fn main() -> Result<(), ricemath_sections::Error> {
+    let walls = [[100.0_f64, 5.0], [200.0, 5.0], [100.0, 5.0], [200.0, 5.0]];
+    let j = torsion_thin_wall_closed(20000.0, &walls)?;
+    println!("j={j}");
+    Ok(())
+}
+```
+
+```text output
+x
+```
+
+### Read an error
+
+This program gives an enclosed area of 0 mm², which is not greater than zero.
+
+```rust run
+use ricemath_sections::torsion_thin_wall_closed;
+
+fn main() {
+    let walls = [[100.0_f64, 5.0], [200.0, 5.0], [100.0, 5.0], [200.0, 5.0]];
+    match torsion_thin_wall_closed(0.0, &walls) {
+        Ok(j) => println!("j={j}"),
+        Err(e) => println!("{e:?}"),
+    }
+}
+```
+
+```text output
+x
+```
+
+### Use f32
+
+This program calculates the same tube in f32.
+
+```rust run
+use ricemath_sections::torsion_thin_wall_closed;
+
+fn main() -> Result<(), ricemath_sections::Error> {
+    let walls = [[100.0_f32, 5.0], [200.0, 5.0], [100.0, 5.0], [200.0, 5.0]];
+    let j = torsion_thin_wall_closed(20000.0_f32, &walls)?;
+    println!("j={j}");
+    Ok(())
+}
+```
+
+```text output
+x
+```
+
+## C
+
+### Get a result
+
+This program calls `rm_sections_torsion_thin_wall_closed` with four walls of 5 mm around a 100 mm by 200 mm mid-line.
+
+```c run
+#include "ricemath_sections.h"
+#include <stdio.h>
+
+int main(void) {
+    const double walls[] = {100, 5, 200, 5, 100, 5, 200, 5};
+    double j;
+    int32_t status = rm_sections_torsion_thin_wall_closed(20000, walls, 4, &j, NULL);
+    if (status != RM_SECTIONS_OK) {
+        printf("error: %s\n", rm_sections_error_kind_name(status));
+        return 1;
+    }
+    printf("j=%.17g\n", j);
+    return 0;
+}
+```
+
+```text output
+x
+```
+
+### Read an error
+
+This program gives an enclosed area of 0 mm², which is not greater than zero.
+
+```c run
+#include "ricemath_sections.h"
+#include <stdio.h>
+
+int main(void) {
+    const double walls[] = {100, 5, 200, 5, 100, 5, 200, 5};
+    double j;
+    rm_sections_error_detail d;
+    int32_t status = rm_sections_torsion_thin_wall_closed(0, walls, 4, &j, &d);
+    printf("status=%d %s field=%s reason=%s\n", (int)status, rm_sections_error_kind_name(status), d.field, d.reason);
+    return 0;
+}
+```
+
+```text output
+x
+```
+
+### Use f32
+
+This program calls `rm_sections_torsion_thin_wall_closed_f32` with the same inputs.
+
+```c run
+#include "ricemath_sections.h"
+#include <stdio.h>
+
+int main(void) {
+    const float walls[] = {100.0F, 5.0F, 200.0F, 5.0F, 100.0F, 5.0F, 200.0F, 5.0F};
+    float j;
+    int32_t status = rm_sections_torsion_thin_wall_closed_f32(20000.0F, walls, 4, &j, NULL);
+    if (status != RM_SECTIONS_OK) {
+        printf("error: %s\n", rm_sections_error_kind_name(status));
+        return 1;
+    }
+    printf("j=%.9g\n", (double)j);
+    return 0;
+}
+```
+
+```text output
+x
+```
+
+## Python
+
+### Get a result
+
+This program calls `torsion_thin_wall_closed` with four walls of 5 mm around a 100 mm by 200 mm mid-line.
+
+```python run
+import pyrmathsections as sections
+
+walls = [[100.0, 5.0], [200.0, 5.0], [100.0, 5.0], [200.0, 5.0]]
+j = sections.torsion_thin_wall_closed(20000.0, walls)
+print(f"j={j}")
+```
+
+```text output
+x
+```
+
+### Read an error
+
+This program gives an enclosed area of 0 mm², which is not greater than zero.
+
+```python run
+import pyrmathsections as sections
+
+walls = [[100.0, 5.0], [200.0, 5.0], [100.0, 5.0], [200.0, 5.0]]
+try:
+    sections.torsion_thin_wall_closed(0.0, walls)
+except sections.InvalidInputError as error:
+    print(f"{type(error).__name__}: status={error.status} {error.status_name}")
+    print(f"name={error.name} reason={error.reason}")
+```
+
+```text output
+x
+```
+
+### Use f32
+
+This program calls `torsion_thin_wall_closed_f32` with the same inputs.
+
+```python run
+import pyrmathsections as sections
+
+walls = [[100.0, 5.0], [200.0, 5.0], [100.0, 5.0], [200.0, 5.0]]
+j = sections.torsion_thin_wall_closed_f32(20000.0, walls)
+print(f"j={j:.9g}")
+```
+
+```text output
+x
+```
+
+## JavaScript
+
+### Get a result
+
+This program loads the wasm module and calls `f64.torsionThinWallClosed` with four walls of 5 mm around a 100 mm by 200 mm mid-line.
+
+```js run
+import { readFileSync } from "node:fs";
+import { load } from "./sections.js";
+
+const m = await load(readFileSync("ricemath_sections_wasm.wasm"));
+const walls = [[100, 5], [200, 5], [100, 5], [200, 5]];
+const j = m.f64.torsionThinWallClosed(20000, walls);
+console.log(`j=${j}`);
+```
+
+```text output
+x
+```
+
+### Read an error
+
+This program gives an enclosed area of 0 mm², which is not greater than zero.
+
+```js run
+import { readFileSync } from "node:fs";
+import { load, SectionsError } from "./sections.js";
+
+const m = await load(readFileSync("ricemath_sections_wasm.wasm"));
+const walls = [[100, 5], [200, 5], [100, 5], [200, 5]];
+try {
+  m.f64.torsionThinWallClosed(0, walls);
+} catch (e) {
+  if (!(e instanceof SectionsError)) throw e;
+  console.log(`${e.name}: status=${e.status} code=${e.code} input=${e.input} reason=${e.reason}`);
+}
+```
+
+```text output
+x
+```
+
+### Use f32
+
+This program calls `f32.torsionThinWallClosed` with the same inputs.
+
+```js run
+import { readFileSync } from "node:fs";
+import { load } from "./sections.js";
+
+const m = await load(readFileSync("ricemath_sections_wasm.wasm"));
+const walls = [[100, 5], [200, 5], [100, 5], [200, 5]];
+const j = m.f32.torsionThinWallClosed(20000, walls);
+console.log(`j=${j}`);
+```
+
+```text output
+x
+```
+
+## Go
+
+### Get a result
+
+This program calls `TorsionThinWallClosed` with four walls of 5 mm around a 100 mm by 200 mm mid-line.
+
+```go run
+package main
+
+import (
+	"fmt"
+
+	sections "ricemath.com/sections"
+)
+
+func main() {
+	walls := [][2]float64{{100, 5}, {200, 5}, {100, 5}, {200, 5}}
+	j, err := sections.TorsionThinWallClosed(20000.0, walls)
+	if err != nil {
+		fmt.Println(err)
+		return
+	}
+	fmt.Printf("j=%v\n", j)
+}
+```
+
+```text output
+x
+```
+
+### Read an error
+
+This program gives an enclosed area of 0 mm², which is not greater than zero.
+
+```go run
+package main
+
+import (
+	"errors"
+	"fmt"
+
+	sections "ricemath.com/sections"
+)
+
+func main() {
+	walls := [][2]float64{{100, 5}, {200, 5}, {100, 5}, {200, 5}}
+	_, err := sections.TorsionThinWallClosed(0.0, walls)
+	var bad *sections.InvalidInputError
+	if errors.As(err, &bad) {
+		fmt.Printf("InvalidInputError: name=%s reason=%s\n", bad.Name, bad.Reason)
+	}
+}
+```
+
+```text output
+x
+```
+
+### Use f32
+
+This program calls `TorsionThinWallClosed` with float32 inputs.
+
+```go run
+package main
+
+import (
+	"fmt"
+
+	sections "ricemath.com/sections"
+)
+
+func main() {
+	walls := [][2]float32{{100, 5}, {200, 5}, {100, 5}, {200, 5}}
+	j, err := sections.TorsionThinWallClosed[float32](20000, walls)
+	if err != nil {
+		fmt.Println(err)
+		return
+	}
+	fmt.Printf("j=%v\n", j)
+}
+```
+
+```text output
+x
+```
+
+## Perl
+
+### Get a result
+
+This program calls `torsion_thin_wall_closed` with four walls of 5 mm around a 100 mm by 200 mm mid-line.
+
+```perl run
+use strict;
+use warnings;
+use Math::RiceMath::Sections qw(torsion_thin_wall_closed);
+
+my $walls = [ [ 100, 5 ], [ 200, 5 ], [ 100, 5 ], [ 200, 5 ] ];
+my $j = torsion_thin_wall_closed( 20000, $walls );
+printf "j=%.15g\n", $j;
+```
+
+```text output
+x
+```
+
+### Read an error
+
+This program gives an enclosed area of 0 mm², which is not greater than zero.
+
+```perl run
+use strict;
+use warnings;
+use Math::RiceMath::Sections qw(torsion_thin_wall_closed);
+
+my $walls = [ [ 100, 5 ], [ 200, 5 ], [ 100, 5 ], [ 200, 5 ] ];
+my $ok = eval { torsion_thin_wall_closed( 0, $walls ); 1 };
+if ( !$ok ) {
+    my $error = $@;
+    printf "%s: kind=%s field=%s reason=%s\n", ref $error, $error->kind_name,
+        $error->field, $error->reason;
+}
+```
+
+```text output
+x
+```
+
+### Use f32
+
+This program calls `torsion_thin_wall_closed_f32` with the same inputs.
+
+```perl run
+use strict;
+use warnings;
+use Math::RiceMath::Sections qw(torsion_thin_wall_closed_f32);
+
+my $walls = [ [ 100, 5 ], [ 200, 5 ], [ 100, 5 ], [ 200, 5 ] ];
+my $j = torsion_thin_wall_closed_f32( 20000, $walls );
+printf "j=%.9g\n", $j;
+```
+
+```text output
+x
+```
+
+## MATLAB
+
+### Get a result
+
+This program calls `ricemath.sections.torsion_thin_wall_closed` with four walls of 5 mm around a 100 mm by 200 mm mid-line.
+
+```matlab run
+walls = [100 5 200 5 100 5 200 5];
+j = ricemath.sections.torsion_thin_wall_closed(20000, walls);
+fprintf('j=%.15g\n', j);
+```
+
+```text output
+x
+```
+
+### Read an error
+
+This program gives an enclosed area of 0 mm², which is not greater than zero.
+
+```matlab run
+walls = [100 5 200 5 100 5 200 5];
+[j, err] = ricemath.sections.torsion_thin_wall_closed(0, walls);
+fprintf('empty=%d kind=%s code=%d field=%s\n', isempty(j), err.kind_name, err.code, err.field);
+```
+
+```text output
+x
+```
+
+### Use f32
+
+This program gives single inputs, so the f32 function calculates the result.
+
+```matlab run
+walls = single([100 5 200 5 100 5 200 5]);
+j = ricemath.sections.torsion_thin_wall_closed(single(20000), walls);
+fprintf('class=%s j=%.9g\n', class(j), j);
+```
+
+```text output
+x
+```
