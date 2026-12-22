@@ -1,7 +1,6 @@
 # principal
 
-Principal is a function that finds the principal second moments of a section.
-It also finds the angle from the x axis to the axis of the larger moment.
+Principal is a function that finds the principal second moments of a section. It also finds the angle from the x axis to the axis of the larger moment.
 The inputs are ixx, iyy and ixy in mm⁴. The result has i1 and i2 in mm⁴, and theta in radians.
 This function has no error result.
 This page has no Excel example yet. New rows add the checker support and the Excel sections later.
@@ -22,6 +21,7 @@ fn main() {
 ```
 
 ```text output
+i1=81622776.6016838 i2=18377223.39831621 theta=-0.1608752771983211
 ```
 
 ### Use f32
@@ -38,6 +38,7 @@ fn main() {
 ```
 
 ```text output
+i1=81622776 i2=18377224 theta=-0.16087528
 ```
 
 ## C
@@ -63,6 +64,7 @@ int main(void) {
 ```
 
 ```text output
+i1=81622776.601683795 i2=18377223.398316208 theta=-0.16087527719832109
 ```
 
 ### Use f32
@@ -86,6 +88,7 @@ int main(void) {
 ```
 
 ```text output
+i1=81622776 i2=18377224 theta=-0.160875276
 ```
 
 ## Python
@@ -102,6 +105,7 @@ print(f"i1={p.i1} i2={p.i2} theta={p.theta}")
 ```
 
 ```text output
+i1=81622776.6016838 i2=18377223.39831621 theta=-0.1608752771983211
 ```
 
 ### Use f32
@@ -116,6 +120,7 @@ print(f"i1={p.i1:.9g} i2={p.i2:.9g} theta={p.theta:.9g}")
 ```
 
 ```text output
+i1=81622776 i2=18377224 theta=-0.160875276
 ```
 
 ## JavaScript
@@ -134,6 +139,7 @@ console.log(`i1=${p.i1} i2=${p.i2} theta=${p.theta}`);
 ```
 
 ```text output
+i1=81622776.6016838 i2=18377223.39831621 theta=-0.1608752771983211
 ```
 
 ### Use f32
@@ -150,6 +156,7 @@ console.log(`i1=${p.i1} i2=${p.i2} theta=${p.theta}`);
 ```
 
 ```text output
+i1=81622776 i2=18377224 theta=-0.16087527573108673
 ```
 
 ## Go
@@ -174,6 +181,7 @@ func main() {
 ```
 
 ```text output
+i1=8.16227766016838e+07 i2=1.8377223398316205e+07 theta=-0.1608752771983211
 ```
 
 ### Use f32
@@ -196,6 +204,7 @@ func main() {
 ```
 
 ```text output
+i1=8.1622776e+07 i2=1.8377224e+07 theta=-0.16087528
 ```
 
 ## Perl
@@ -214,6 +223,7 @@ printf "i1=%.15g i2=%.15g theta=%.15g\n", @{$p}{qw(i1 i2 theta)};
 ```
 
 ```text output
+i1=81622776.6016838 i2=18377223.3983162 theta=-0.160875277198321
 ```
 
 ### Use f32
@@ -230,6 +240,7 @@ printf "i1=%.9g i2=%.9g theta=%.9g\n", @{$p}{qw(i1 i2 theta)};
 ```
 
 ```text output
+i1=81622776 i2=18377224 theta=-0.160875276
 ```
 
 ## MATLAB
@@ -244,6 +255,7 @@ fprintf('i1=%.15g i2=%.15g theta=%.15g\n', p.i1, p.i2, p.theta);
 ```
 
 ```text output
+i1=81622776.6016838 i2=18377223.3983162 theta=-0.160875277198321
 ```
 
 ### Use f32
@@ -256,4 +268,5 @@ fprintf('class=%s i1=%.9g i2=%.9g theta=%.9g\n', class(p.i1), p.i1, p.i2, p.thet
 ```
 
 ```text output
+class=single i1=81622776 i2=18377224 theta=-0.160875276
 ```

@@ -1,7 +1,6 @@
 # polygon_plastic
 
-Polygon_plastic is a function that calculates the plastic moduli of any simple polygon.
-It also finds the two lines that cut the area into equal halves.
+Polygon_plastic is a function that calculates the plastic moduli of any simple polygon. It also finds the two lines that cut the area into equal halves.
 The inputs are at least three corners with x and y in one length unit (here mm).
 The result has zpx and zpy in mm³, and x_pna and y_pna in mm.
 This page has no Excel example yet. New rows add the checker support and the Excel sections later.
@@ -24,6 +23,8 @@ fn main() -> Result<(), ricemath_sections::Error> {
 ```
 
 ```text output
+zpx=1000000 zpy=500000
+x_pna=50 y_pna=100
 ```
 
 ### Read an error
@@ -42,6 +43,7 @@ fn main() {
 ```
 
 ```text output
+TooFewVertices { count: 2 }
 ```
 
 ### Use f32
@@ -60,6 +62,8 @@ fn main() -> Result<(), ricemath_sections::Error> {
 ```
 
 ```text output
+zpx=1000000 zpy=500000
+x_pna=50 y_pna=100
 ```
 
 ## C
@@ -87,6 +91,8 @@ int main(void) {
 ```
 
 ```text output
+zpx=1000000 zpy=500000
+x_pna=50 y_pna=100
 ```
 
 ### Read an error
@@ -108,6 +114,7 @@ int main(void) {
 ```
 
 ```text output
+status=2 too_few_vertices found=2
 ```
 
 ### Use f32
@@ -133,6 +140,8 @@ int main(void) {
 ```
 
 ```text output
+zpx=1000000 zpy=500000
+x_pna=50 y_pna=100
 ```
 
 ## Python
@@ -150,6 +159,8 @@ print(f"x_pna={p.x_pna} y_pna={p.y_pna}")
 ```
 
 ```text output
+zpx=1000000.0 zpy=500000.0
+x_pna=50.0 y_pna=100.0
 ```
 
 ### Read an error
@@ -167,6 +178,8 @@ except sections.TooFewVerticesError as error:
 ```
 
 ```text output
+TooFewVerticesError: status=2 too_few_vertices
+count=2
 ```
 
 ### Use f32
@@ -182,6 +195,8 @@ print(f"x_pna={p.x_pna:.9g} y_pna={p.y_pna:.9g}")
 ```
 
 ```text output
+zpx=1000000 zpy=500000
+x_pna=50 y_pna=100
 ```
 
 ## JavaScript
@@ -201,6 +216,8 @@ console.log(`xPna=${p.xPna} yPna=${p.yPna}`);
 ```
 
 ```text output
+zpx=1000000 zpy=500000
+xPna=50 yPna=100
 ```
 
 ### Read an error
@@ -221,6 +238,7 @@ try {
 ```
 
 ```text output
+SectionsError: status=2 code=too_few_vertices count=2
 ```
 
 ### Use f32
@@ -238,6 +256,8 @@ console.log(`xPna=${p.xPna} yPna=${p.yPna}`);
 ```
 
 ```text output
+zpx=1000000 zpy=500000
+xPna=50 yPna=100
 ```
 
 ## Go
@@ -267,6 +287,8 @@ func main() {
 ```
 
 ```text output
+zpx=1e+06 zpy=500000
+x_pna=50 y_pna=100
 ```
 
 ### Read an error
@@ -293,6 +315,7 @@ func main() {
 ```
 
 ```text output
+TooFewVerticesError: count=2
 ```
 
 ### Use f32
@@ -320,6 +343,8 @@ func main() {
 ```
 
 ```text output
+zpx=1e+06 zpy=500000
+x_pna=50 y_pna=100
 ```
 
 ## Perl
@@ -339,6 +364,8 @@ printf "x_pna=%.15g y_pna=%.15g\n", @{$p}{qw(x_pna y_pna)};
 ```
 
 ```text output
+zpx=1000000 zpy=500000
+x_pna=50 y_pna=100
 ```
 
 ### Read an error
@@ -358,6 +385,7 @@ if ( !$ok ) {
 ```
 
 ```text output
+Math::RiceMath::Sections::Error::TooFewVertices: kind=too_few_vertices found=2
 ```
 
 ### Use f32
@@ -375,6 +403,8 @@ printf "x_pna=%.9g y_pna=%.9g\n", @{$p}{qw(x_pna y_pna)};
 ```
 
 ```text output
+zpx=1000000 zpy=500000
+x_pna=50 y_pna=100
 ```
 
 ## MATLAB
@@ -390,6 +420,8 @@ fprintf('x_pna=%.15g y_pna=%.15g\n', p.x_pna, p.y_pna);
 ```
 
 ```text output
+zpx=1000000 zpy=500000
+x_pna=50 y_pna=100
 ```
 
 ### Read an error
@@ -402,6 +434,7 @@ fprintf('empty=%d kind=%s code=%d\n', isempty(p), err.kind_name, err.code);
 ```
 
 ```text output
+empty=1 kind=too_few_vertices code=2
 ```
 
 ### Use f32
@@ -415,4 +448,6 @@ fprintf('x_pna=%.9g y_pna=%.9g\n', p.x_pna, p.y_pna);
 ```
 
 ```text output
+class=single zpx=1000000 zpy=500000
+x_pna=50 y_pna=100
 ```
