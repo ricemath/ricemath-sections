@@ -14,6 +14,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.util.Arrays;
+import java.util.Locale;
 import java.util.concurrent.ConcurrentHashMap;
 
 // The FFM boundary needs restricted downcalls; callers explicitly enable native access.
@@ -25,6 +26,48 @@ final class Native {
     private static final ConcurrentHashMap<String, MethodHandle> HANDLES = new ConcurrentHashMap<>();
     private Native() {}
 
+    static String platform() {
+        String os = System.getProperty("os.name").toLowerCase(Locale.ROOT);
+        String arch = System.getProperty("os.arch").toLowerCase(Locale.ROOT);
+        os = os.startsWith("linux") ? "linux" : os.startsWith("mac") || os.startsWith("darwin")
+                ? "macos" : os.startsWith("windows") ? "windows" : os.replaceAll("[^a-z0-9_-]", "_");
+        arch = switch (arch) {
+            case "amd64", "x86_64" -> "x86_64";
+            case "arm64", "aarch64" -> "aarch64";
+            default -> arch.replaceAll("[^a-z0-9_-]", "_");
+        };
+        return os + "-" + arch;
+    }
+
+    private static SymbolLookup packed(InputStream input, String filename) throws IOException {
+        Path directory = Files.createTempDirectory("ricemath-sections-");
+        Path extracted = directory.resolve(filename);
+        Arena arena = Arena.ofShared();
+        try {
+            Files.copy(input, extracted, StandardCopyOption.REPLACE_EXISTING);
+            SymbolLookup lookup = SymbolLookup.libraryLookup(extracted, arena);
+            Runtime.getRuntime().addShutdownHook(new Thread(() -> {
+                // Unload before deleting: Windows keeps a loaded DLL locked.
+                arena.close();
+                try {
+                    Files.deleteIfExists(extracted);
+                    Files.deleteIfExists(directory);
+                } catch (IOException failure) {
+                    extracted.toFile().deleteOnExit();
+                    directory.toFile().deleteOnExit();
+                }
+            }, "ricemath-sections-cleanup"));
+            return lookup;
+        } catch (IOException | RuntimeException | Error failure) {
+            arena.close();
+            try {
+                Files.deleteIfExists(extracted);
+                Files.deleteIfExists(directory);
+            } catch (IOException cleanup) { failure.addSuppressed(cleanup); }
+            throw failure;
+        }
+    }
+
     private static SymbolLookup load() {
         String filename = System.mapLibraryName("ricemath_sections_capi");
         String property = System.getProperty("ricemath.sections.lib");
@@ -32,19 +75,13 @@ final class Native {
         String explicit = property != null ? property : environment;
         try {
             if (explicit != null) return SymbolLookup.libraryLookup(Path.of(explicit), Arena.global());
-            try (InputStream packed = Native.class.getResourceAsStream("/native/" + filename)) {
-                if (packed != null) {
-                    Path directory = Files.createTempDirectory("ricemath-sections-");
-                    Path extracted = directory.resolve(filename);
-                    directory.toFile().deleteOnExit();
-                    extracted.toFile().deleteOnExit();
-                    Files.copy(packed, extracted, StandardCopyOption.REPLACE_EXISTING);
-                    return SymbolLookup.libraryLookup(extracted, Arena.global());
-                }
+            try (InputStream resource = Native.class.getResourceAsStream(
+                    "/native/" + platform() + "/" + filename)) {
+                if (resource != null) return packed(resource, filename);
             }
             return SymbolLookup.libraryLookup(filename, Arena.global());
         } catch (IOException | IllegalArgumentException | UnsatisfiedLinkError failure) {
-            UnsatisfiedLinkError error = new UnsatisfiedLinkError("Cannot load " + filename
+            UnsatisfiedLinkError error = new UnsatisfiedLinkError("Cannot load " + filename + " for platform " + platform()
                     + "; set -Dricemath.sections.lib=/path/to/" + filename
                     + " or RICEMATH_SECTIONS_LIB" + (explicit == null ? "" : " (selected " + explicit + ")"));
             error.initCause(failure);
