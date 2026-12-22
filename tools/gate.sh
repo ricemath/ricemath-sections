@@ -405,6 +405,9 @@ step "Java: required JDK tools, Java 22 FFM binding, native replay and user exam
 require_tool javac
 require_tool java
 require_tool javadoc
+require_tool jar
+python3 -I java/check-pom.py
+node --test java/package.test.mjs
 mkdir -p target/java
 javac --release 22 -Xlint:all -Werror -d target/java java/src/main/java/com/ricemath/sections/*.java java/src/test/java/com/ricemath/sections/*.java
 javadoc --release 22 -Xdoclint:all -Werror -quiet -d target/java-doc java/src/main/java/com/ricemath/sections/*.java
@@ -415,6 +418,27 @@ JAVA_NATIVE=(--enable-native-access=ALL-UNNAMED "-Dricemath.sections.lib=$PWD/ta
 java "${JAVA_NATIVE[@]}" com.ricemath.sections.BindingTest target/java-fixture-results.tsv
 java "${JAVA_NATIVE[@]}" com.ricemath.sections.ExtraTest target/java-extra-results.txt
 java "${JAVA_NATIVE[@]}" com.ricemath.sections.IntegrationTest "$PWD/target/release/libricemath_sections_capi.so"
+
+step "Java: bundled host jar replays without a library property or search path"
+mkdir -p target/java-main target/java-resources/native
+javac --release 22 -Xlint:all -Werror -d target/java-main java/src/main/java/com/ricemath/sections/*.java
+JAVA_PLATFORM=$(java "${JAVA_NATIVE[@]}" com.ricemath.sections.IntegrationTest platform)
+mkdir -p "target/java-resources/native/$JAVA_PLATFORM"
+cp target/release/libricemath_sections_capi.so "target/java-resources/native/$JAVA_PLATFORM/"
+jar --create --file target/ricemath-sections.jar -C target/java-main . -C target/java-resources .
+env -u RICEMATH_SECTIONS_LIB -u LD_LIBRARY_PATH -u DYLD_LIBRARY_PATH \
+  -u JAVA_TOOL_OPTIONS -u JDK_JAVA_OPTIONS -u _JAVA_OPTIONS \
+  java --enable-native-access=ALL-UNNAMED -Djava.library.path= \
+  -cp target/ricemath-sections.jar:target/java com.ricemath.sections.BindingTest target/java-fixture-results.tsv
+env -u RICEMATH_SECTIONS_LIB -u LD_LIBRARY_PATH -u DYLD_LIBRARY_PATH \
+  -u JAVA_TOOL_OPTIONS -u JDK_JAVA_OPTIONS -u _JAVA_OPTIONS \
+  java --enable-native-access=ALL-UNNAMED -Djava.library.path= \
+  -cp target/ricemath-sections.jar:target/java com.ricemath.sections.IntegrationTest bundled
+env -u RICEMATH_SECTIONS_LIB -u LD_LIBRARY_PATH -u DYLD_LIBRARY_PATH \
+  -u JAVA_TOOL_OPTIONS -u JDK_JAVA_OPTIONS -u _JAVA_OPTIONS \
+  java --enable-native-access=ALL-UNNAMED -Djava.library.path= \
+  -cp target/ricemath-sections.jar:target/java com.ricemath.sections.ExtraTest target/java-extra-results.txt
+
 
 step "R: package builds against the C library, tests and fixture replay pass (r/)"
 mkdir -p target/r/lib

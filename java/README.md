@@ -10,24 +10,35 @@ These are geometric results. They do not check a design or select a material.
 ## Install
 
 Use Java 22 or later. There is no third-party Java dependency and no JNI.
-Build the C library and Java classes from the [Java source](https://github.com/ricemath/ricemath-sections/tree/main/java):
+Add the dependency; the jar includes the native library:
 
-```sh
-cargo build --offline --locked --release -p ricemath-sections-capi
-mkdir -p target/java
-javac --release 22 -Xlint:all -Werror -d target/java java/src/main/java/com/ricemath/sections/*.java
-jar --create --file target/ricemath-sections.jar -C target/java .
+```xml
+<dependency>
+  <groupId>com.ricemath</groupId>
+  <artifactId>ricemath-sections</artifactId>
+  <version>0.1.2</version>
+</dependency>
 ```
 
-Put this jar on your class path. Supply the matching C library for your operating system.
-Its name is `libricemath_sections_capi.so` on Linux, `libricemath_sections_capi.dylib` on macOS,
-or `ricemath_sections_capi.dll` on Windows.
-The loader selects `-Dricemath.sections.lib=/absolute/path/to/library` first,
-then `RICEMATH_SECTIONS_LIB`, then `/native/<library-file-name>` inside the jar,
-then the system library search path. An explicit property or environment selection that fails
-reports an error; it does not silently load a different version.
-The source jar made above does not contain a native library.
+Gradle (Kotlin DSL):
+
+```kotlin
+implementation("com.ricemath:ricemath-sections:0.1.2")
+```
+
+Included platforms: Linux x86_64 and aarch64 (glibc), macOS x86_64 and aarch64,
+and Windows x86_64. Windows aarch64 is not bundled.
 Start Java with `--enable-native-access=ALL-UNNAMED`.
+
+The loader selects `-Dricemath.sections.lib=/absolute/path/to/library` first,
+then `RICEMATH_SECTIONS_LIB`, then `native/<os>-<arch>/<library-file-name>` inside the jar. An explicit selection that fails reports an error.
+Bundled libraries are extracted into a private temporary directory, unloaded and removed at shutdown.
+A missing platform error names the platform and the `ricemath.sections.lib` override.
+The library file is `libricemath_sections_capi.so` on Linux,
+`libricemath_sections_capi.dylib` on macOS or `ricemath_sections_capi.dll` on Windows.
+
+To build locally without Maven or downloads, run `tools/gate.sh`.
+Its host jar is `target/ricemath-sections.jar`; release jars contain every platform above.
 
 ## Example
 
@@ -58,7 +69,7 @@ public final class Example {
 ```sh
 javac --release 22 -cp target/ricemath-sections.jar Example.java
 java --enable-native-access=ALL-UNNAMED -cp target/ricemath-sections.jar:. \
-  -Dricemath.sections.lib="$PWD/target/release/libricemath_sections_capi.so" Example
+  Example
 ```
 
 Output:

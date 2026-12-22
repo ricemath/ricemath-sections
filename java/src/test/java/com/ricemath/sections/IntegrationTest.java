@@ -49,6 +49,14 @@ public final class IntegrationTest {
     private static void loader(Path library) throws Exception {
         String classes = Path.of("target/java").toAbsolutePath().toString();
         String filename = System.mapLibraryName("ricemath_sections_capi");
+        String[][] platforms = {
+            {"Linux", "amd64", "linux-x86_64"}, {"Linux", "aarch64", "linux-aarch64"},
+            {"Mac OS X", "x86_64", "macos-x86_64"}, {"Darwin", "arm64", "macos-aarch64"},
+            {"Windows 11", "AMD64", "windows-x86_64"}, {"Windows", "ARM64", "windows-aarch64"}
+        };
+        for (String[] row : platforms) {
+            if (!Native.platform(row[0], row[1]).equals(row[2])) throw new AssertionError("platform " + row[2]);
+        }
         String missing = library.resolveSibling("missing-" + filename).toString();
         success(run(probe(classes, library.toString(), missing)));
         success(run(probe(classes, null, library.toString())));
@@ -57,24 +65,33 @@ public final class IntegrationTest {
 
         Path packed = Path.of("target/java-loader-test.jar");
         try (var output = new JarOutputStream(Files.newOutputStream(packed))) {
-            output.putNextEntry(new JarEntry("native/" + filename));
+            output.putNextEntry(new JarEntry("native/" + Native.platform() + "/" + filename));
             Files.copy(library, output);
             output.closeEntry();
         }
         String packedClasses = classes + System.getProperty("path.separator") + packed.toAbsolutePath();
-        success(run(probe(packedClasses, null, null)));
+        Path temporary = Files.createTempDirectory("java-loader-private-");
+        try {
+            ProcessBuilder bundled = probe(packedClasses, null, null);
+            bundled.command().add(1, "-Djava.io.tmpdir=" + temporary.toAbsolutePath());
+            success(run(bundled));
+            try (var remaining = Files.list(temporary)) {
+                if (remaining.findAny().isPresent()) throw new AssertionError("native extraction survived process exit");
+            }
+        } finally { Files.delete(temporary); }
+        ProcessBuilder unsupported = probe(packedClasses, null, null);
+        unsupported.command().add(1, "-Dos.arch=unsupported-cpu");
+        failure(run(unsupported), "unsupported-cpu");
+        ProcessBuilder unsupportedOs = probe(packedClasses, null, null);
+        unsupportedOs.command().add(1, "-Dos.name=UnsupportedOS");
+        failure(run(unsupportedOs), "unsupportedos");
         // Explicit selection also precedes a valid packed library.
         failure(run(probe(packedClasses, missing, null)), filename);
-        ProcessBuilder system = probe(classes, null, null);
-        system.environment().put("LD_LIBRARY_PATH", library.getParent().toString());
-        system.environment().put("DYLD_LIBRARY_PATH", library.getParent().toString());
-        system.environment().put("PATH", library.getParent() + System.getProperty("path.separator") + system.environment().get("PATH"));
-        success(run(system));
         ProcessBuilder absent = probe(classes, null, null);
         absent.environment().remove("LD_LIBRARY_PATH");
         absent.environment().remove("DYLD_LIBRARY_PATH");
         failure(run(absent), filename);
-        System.out.println("loader: property, environment, packed library, system path and diagnostics");
+        System.out.println("loader: property, environment, platform jar, shutdown cleanup and diagnostics");
     }
     // Given the complete user example, when compiled and run, then its printed output matches the page.
     private static void readme(Path library) throws Exception {
@@ -102,6 +119,21 @@ public final class IntegrationTest {
      * @throws Exception on a failed check
      */
     public static void main(String[] args) throws Exception {
+        if (args[0].equals("bundled")) {
+            if (System.getProperty("ricemath.sections.lib") != null
+                    || System.getenv("RICEMATH_SECTIONS_LIB") != null
+                    || !System.getProperty("java.library.path").isEmpty()) {
+                throw new AssertionError("bundled check requires no native overrides or library path");
+            }
+            String origin = Sections.class.getProtectionDomain().getCodeSource().getLocation().getPath();
+            if (!origin.endsWith(".jar")) throw new AssertionError("Sections must come from jar: " + origin);
+            System.out.println("bundled jar loaded: " + Sections.version());
+            return;
+        }
+        if (args[0].equals("platform")) {
+            System.out.println(Native.platform());
+            return;
+        }
         if (args[0].equals("probe")) {
             try { System.out.println("loaded: " + Sections.version()); }
             catch (LinkageError error) { throw new IOException("loader failed", error); }
