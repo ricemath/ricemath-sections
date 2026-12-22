@@ -8,24 +8,18 @@ import { bits, fixtureRows, numbers, results } from "./lib/fixtures.ts";
 
 type CustomFunction = (...args: never[]) => number | (number | string)[][];
 const bindings: Record<string, CustomFunction> = functions;
-// These 20 wrapper members are deferred by the owner to later Excel work.
+// These 14 wrapper members are deferred by the owner to later Excel work.
 const later = [
   "rectangle",
   "circle",
   "hollowCircle",
-  "hollowRectangle",
   "ellipse",
   "hollowEllipse",
   "triangle",
   "trapezoid",
   "regularPolygon",
-  "circularSector",
-  "circularSegment",
-  "semicircle",
-  "iShape",
   "iShapeSymmetric",
   "channel",
-  "tee",
   "angle",
   "angleEqual",
   "zShape",
@@ -105,7 +99,7 @@ function checkCoverage(members: string[], bound: Record<string, CustomFunction>)
   assert.deepEqual(unbound.sort(), [...later].sort(), "later wrapper members changed");
 }
 
-await test("Given the wrapper, when coverage is checked, then only the 20 named later members are unbound", async (): Promise<void> => {
+await test("Given the wrapper, when coverage is checked, then only the 14 named later members are unbound", async (): Promise<void> => {
   const path = process.env.RICEMATH_SECTIONS_WASM;
   assert.ok(path, "RICEMATH_SECTIONS_WASM must be set");
   const wasm = await load(await readFile(path));
@@ -211,4 +205,41 @@ await test("Given transform inputs and malformed ranges, when called, then bits 
     assert.ok(fn);
     assert.throws(() => fn(...([[[1, 2]], 1, 2, 3] as never[])), /#VALUE!/);
   }
+});
+
+await test("Given six shape fixtures, when Excel calls wasm, then all 24 cells preserve bits and blanks", async (): Promise<void> => {
+  const path = process.env.RICEMATH_SECTIONS_WASM;
+  assert.ok(path);
+  const wasm = await load(await readFile(path));
+  setEngine(wasm);
+  const shapes: Record<string, (...args: never[]) => object> = {
+    circular_sector: wasm.f64.circularSector,
+    circular_segment: wasm.f64.circularSegment,
+    hollow_rectangle: wasm.f64.hollowRectangle,
+    i_shape: wasm.f64.iShape,
+    semicircle: wasm.f64.semicircle,
+    tee: wasm.f64.tee,
+  };
+  const counts = new Map<string, number>();
+  for (const row of await results()) {
+    const shape = shapes[row.item];
+    if (!shape || row.status !== 0) continue;
+    const expected = Object.values(shape(...(row.args as never[]))) as (number | null)[];
+    const actual = invoke(row.item, row.args);
+    assert.ok(Array.isArray(actual));
+    assert.equal(actual.length, 1);
+    assert.equal(actual[0]?.length, 24);
+    assert.equal(expected.length, 24);
+    expected.forEach((value: number | null, i: number): void => {
+      const cell = actual[0]?.[i];
+      const label = `${row.item} ${row.caseName} cell ${String(i)}`;
+      if (value === null) assert.equal(cell, "", label);
+      else {
+        assert.equal(typeof cell, "number", label);
+        assert.equal(bits(Number(cell)), bits(value), label);
+      }
+    });
+    counts.set(row.item, (counts.get(row.item) ?? 0) + 1);
+  }
+  for (const name of Object.keys(shapes)) assert.ok((counts.get(name) ?? 0) > 0, name);
 });

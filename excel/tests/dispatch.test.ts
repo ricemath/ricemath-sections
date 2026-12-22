@@ -129,3 +129,41 @@ await test("Given Excel gate steps, when tools are absent, then required-tool fa
   });
   assert.equal(accepted.status, 0, accepted.stderr);
 });
+
+await test("Given six shape functions, when inputs are invalid, then NUM names the input", async (): Promise<void> => {
+  const functions = await import("../src/functions.ts");
+  const bindings: Record<string, (...args: never[]) => unknown> = functions;
+  const path = process.env.RICEMATH_SECTIONS_WASM;
+  assert.ok(path);
+  setEngine(await load(await readFile(path)));
+  const cases: [string, number[], string[]][] = [
+    ["circular_sector", [2, 1], ["radius", "half_angle"]],
+    ["circular_segment", [2, 1], ["radius", "half_angle"]],
+    ["hollow_rectangle", [4, 6, 0.5], ["width", "height", "thickness"]],
+    ["i_shape", [10, 6, 1, 4, 2, 0.5], ["depth", "top_width", "top_thickness", "bottom_width", "bottom_thickness", "web_thickness"]],
+    ["semicircle", [2], ["diameter"]],
+    ["tee", [10, 6, 1, 0.5], ["depth", "flange_width", "flange_thickness", "web_thickness"]],
+  ];
+  for (const [name, args, inputs] of cases) {
+    const fn = bindings[name];
+    assert.ok(fn, `missing custom function for ${name}`);
+    for (const [index, input] of inputs.entries()) {
+      for (const value of [0, -1, NaN, Infinity]) {
+        const invalid = [...args];
+        invalid[index] = value;
+        assert.throws(() => fn(...(invalid as never[])), new RegExp(`#NUM!.*${input}`), name);
+      }
+    }
+  }
+  for (const [name, args, input] of [
+    ["circular_sector", [2, Math.PI + 0.1], "half_angle"],
+    ["circular_segment", [2, Math.PI + 0.1], "half_angle"],
+    ["hollow_rectangle", [4, 6, 2], "thickness"],
+    ["i_shape", [3, 6, 1, 4, 2, 0.5], "flange_thickness"],
+    ["tee", [10, 6, 10, 0.5], "flange_thickness"],
+  ] as const) {
+    const fn = bindings[name];
+    assert.ok(fn);
+    assert.throws(() => fn(...([...args] as never[])), new RegExp(`#NUM!.*${input}`), name);
+  }
+});
