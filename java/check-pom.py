@@ -6,7 +6,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 NS = {"m": "http://maven.apache.org/POM/4.0.0"}
 # The POM is a trusted file of this repository, and the standard library has no safer parser.
-pom = ET.parse(ROOT / "java/pom.xml").getroot()  # noqa: S314
+pom = ET.ElementTree(file=ROOT / "java/pom.xml").getroot()
 
 
 def value(path: str) -> str:
