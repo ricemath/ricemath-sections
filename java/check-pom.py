@@ -6,7 +6,11 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 NS = {"m": "http://maven.apache.org/POM/4.0.0"}
 # The POM is a trusted file of this repository, and the standard library has no safer parser.
-pom = ET.ElementTree(file=ROOT / "java/pom.xml").getroot()
+_root = ET.ElementTree(file=ROOT / "java/pom.xml").getroot()
+if _root is None:
+    NO_ROOT = "POM has no root element"
+    raise SystemExit(NO_ROOT)
+pom: ET.Element = _root
 
 
 def value(path: str) -> str:
