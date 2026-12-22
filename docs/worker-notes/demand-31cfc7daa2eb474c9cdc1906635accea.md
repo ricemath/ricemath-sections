@@ -18,3 +18,4 @@ Go cross builds and isolated-module tests passed. All 23 Ada tests and 105 Pytho
 Python wheel validation and pyo3 formatting/lint/build checks passed. The gate is now checking Perl syntax, POD documentation, and lint rules.
 Perl lint/tests and standalone packaging passed. MATLAB generated-file, style, gateway lint, and Octave tests passed; the gate is now validating Excel and XLL before its final examples check.
 All 22 Excel Node tests passed, and the add-in built successfully. The XLL Windows library and cross build passed; XLL static analysis and its Wine harness are running next.
+XLL static checks and the Wine harness passed with zero replay differences and zero failures. The checker self-test passed by rejecting intentionally wrong examples; the final full examples check is running.
