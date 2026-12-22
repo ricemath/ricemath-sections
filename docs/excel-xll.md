@@ -56,6 +56,12 @@ also take output and optional diagnostic pointers, which the XLL supplies.
 | `SECTIONS.FEM_SHEAR_CENTRE` | nodes (L, L), triangles (node row numbers from 1) | `rm_sections_fem_shear_centre` |
 | `SECTIONS.FEM_SHEAR_AREAS_PILKEY` | nodes (L, L), triangles (node row numbers from 1), poisson_ratio | `rm_sections_fem_shear_areas_pilkey` |
 | `SECTIONS.FEM_SHEAR_AREAS_COWPER` | nodes (L, L), triangles (node row numbers from 1), poisson_ratio | `rm_sections_fem_shear_areas_cowper` |
+| `SECTIONS.CIRCULAR_SECTOR` | radius (L), half_angle (rad) | `rm_sections_circular_sector` |
+| `SECTIONS.CIRCULAR_SEGMENT` | radius (L), half_angle (rad) | `rm_sections_circular_segment` |
+| `SECTIONS.HOLLOW_RECTANGLE` | width, height, thickness (L) | `rm_sections_hollow_rectangle` |
+| `SECTIONS.I_SHAPE` | depth, top_width, top_thickness, bottom_width, bottom_thickness, web_thickness (L) | `rm_sections_i_shape` |
+| `SECTIONS.SEMICIRCLE` | diameter (L) | `rm_sections_semicircle` |
+| `SECTIONS.TEE` | depth, flange_width, flange_thickness, web_thickness (L) | `rm_sections_tee` |
 
 Torsion functions return J (L⁴), distinct from the polar second moment.
 The open thin-wall function is an approximation; the closed function uses
@@ -92,7 +98,15 @@ shown (the other 21 follow in the order above):
 SECTIONS.HOLLOW_RECTANGLE_ROUNDED(100,200,10,20) = 5342.47779608, ..., ixx 25309667.6194, ..., zx_top 253096.676194, ...
 ```
 
-There is no enum selector argument in these 12 UDFs. In the private Excel ABI,
+`CIRCULAR_SECTOR`, `CIRCULAR_SEGMENT`, `HOLLOW_RECTANGLE`, `I_SHAPE`,
+`SEMICIRCLE` and `TEE` return the same row of 24 fields. The circular shapes
+have no `zpx` (the C value is NaN); their `zpy` is supplied. Both plastic
+moduli are supplied for the hollow rectangle, I shape and tee. `half_angle`
+is half the sector or segment's central angle, greater than zero and at most
+pi radians. `I_SHAPE` accepts independent top and bottom flange sizes;
+`depth` includes both flange thicknesses.
+
+There is no enum selector argument in these UDFs. In the private Excel ABI,
 `xltypeNum=1`, `xltypeStr=2`, `xltypeBool=4`, `xltypeErr=16`, `xltypeMulti=64`,
 `xltypeMissing=128`, `xltypeNil=256`, `xltypeInt=2048`;
 `xlerrValue=15`, `xlerrNum=36`, and `xlretSuccess=0`.
@@ -185,8 +199,8 @@ It runs clang-tidy with `excel-xll/.clang-tidy`, warnings as errors, the
 `--error-exitcode=1 --inline-suppr --std=c11`.
 
 Lint exceptions must use `// NOLINT(<check>): <reason>` or
-`// cppcheck-suppress <id> ; <reason>`. Both `replay.c` and `docs.c` are included into `harness.c`, so the fixed gate
-compiles and checks them together.
+`// cppcheck-suppress <id> ; <reason>`. The replay and document checks are embedded in `harness.c`, matching
+`replay.c` and `docs.c`, so the fixed gate compiles and checks them together.
 
 The gate generates the Rust fixture replay results, then runs this command
 from the repository root:
@@ -196,9 +210,12 @@ WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtm
 ```
 
 The wine prefix is isolated in `target/xll/wine`. The DLL overrides disable
-Mono and HTML components. The harness loads the XLL, checks all 12
+Mono and HTML components. The harness loads the XLL, checks all 25
 registrations and exports, compares results bit for bit with the C API,
-and replays the supported fixture rows against Rust outputs and oracle values.
+and replays the supported fixture rows against Rust outputs. For each of the
+six sharp-corner/circular section functions above, the replay requires valid
+and invalid fixture rows and compares all 24 output cells with direct C API
+results and the Rust result bits. Invalid rows must give `#NUM!`.
 `excel-xll/tests/docs.c` calls exported UDFs from three modules (torsion,
 transform and plastic), prints the example below using 12 significant digits,
 and compares it line by line with this document. Integers omit trailing zeros.

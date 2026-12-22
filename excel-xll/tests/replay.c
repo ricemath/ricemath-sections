@@ -4,12 +4,29 @@ typedef XLOPER12 *(WINAPI *Slice)(XLOPER12 *);
 typedef XLOPER12 *(WINAPI *Closed)(double, XLOPER12 *);
 typedef XLOPER12 *(WINAPI *Shift)(XLOPER12 *, double, double, double);
 typedef XLOPER12 *(WINAPI *Rotate)(XLOPER12 *, double);
+typedef XLOPER12 *(WINAPI *Triple)(double, double, double);
+typedef XLOPER12 *(WINAPI *Quad)(double, double, double, double);
+typedef XLOPER12 *(WINAPI *Six)(double, double, double, double, double, double);
+static XLOPER12 *invoke_shape(FARPROC proc, size_t row, const double *args, size_t count)
+{
+    static const size_t counts[] = {2, 2, 3, 6, 1, 4};
+    if (count != counts[row - 19]) { return NULL; }
+    switch (row) {
+    case 19: case 20: return ((Binary)(void (*)(void))proc)(args[0], args[1]);
+    case 21: return ((Triple)(void (*)(void))proc)(args[0], args[1], args[2]);
+    case 22: return ((Six)(void (*)(void))proc)(args[0], args[1], args[2], args[3], args[4], args[5]);
+    case 23: return ((Unary)(void (*)(void))proc)(args[0]);
+    case 24: return ((Quad)(void (*)(void))proc)(args[0], args[1], args[2], args[3]);
+    default: return NULL;
+    }
+}
 static XLOPER12 *invoke(HMODULE module, size_t row, const double *args, size_t count)
 {
     FARPROC proc = GetProcAddress(module, symbols[row]);
     XLOPER12 cells[512] = {0};
     const size_t offset = row == 5 ? 1u : 0u;
     if (proc == NULL || count < offset || count - offset > 512) { return NULL; }
+    if (row >= 19) { return invoke_shape(proc, row, args, count); }
     for (size_t i = offset; i < count; ++i) { cells[i - offset].xltype = xltypeNum; cells[i - offset].val.num = args[i]; }
     XLOPER12 range = {.xltype = xltypeMulti};
     range.val.array.lparray = cells;
@@ -54,6 +71,34 @@ static int matches(const XLOPER12 *value, int status, const double *expected, si
     }
     return count != 0;
 }
+static unsigned shape_success[6];
+static unsigned shape_error[6];
+static unsigned check_shape_row(HMODULE module, size_t row, const double *args, size_t count,
+                                int status, const double *expected, size_t outputs)
+{
+    rm_sections_section section = {0};
+    int32_t code = RM_SECTIONS_UNKNOWN_ERROR;
+    switch (row) {
+    case 19: if (count == 2) { code = rm_sections_circular_sector(args[0], args[1], &section, NULL); } break;
+    case 20: if (count == 2) { code = rm_sections_circular_segment(args[0], args[1], &section, NULL); } break;
+    case 21: if (count == 3) { code = rm_sections_hollow_rectangle(args[0], args[1], args[2], &section, NULL); } break;
+    case 22: if (count == 6) { code = rm_sections_i_shape(args[0], args[1], args[2], args[3], args[4], args[5], &section, NULL); } break;
+    case 23: if (count == 1) { code = rm_sections_semicircle(args[0], &section, NULL); } break;
+    case 24: if (count == 4) { code = rm_sections_tee(args[0], args[1], args[2], args[3], &section, NULL); } break;
+    default: return 1;
+    }
+    if (rm_sections_error_kind(code) != status) { return 1; }
+    if (status != 0) { ++shape_error[row - 19]; return 0; }
+    double data[24];
+    (void)memcpy(data, &section, sizeof data);
+    ++shape_success[row - 19];
+    uint64_t actual_bits[24];
+    uint64_t expected_bits[24];
+    (void)memcpy(actual_bits, data, sizeof actual_bits);
+    (void)memcpy(expected_bits, expected, sizeof expected_bits);
+    if (outputs != 24 || memcmp(actual_bits, expected_bits, sizeof actual_bits) != 0) { return 1; }
+    return matches(invoke(module, row, args, count), 0, data, 24) == 0 ? 1u : 0u;
+}
 static unsigned replay_row(HMODULE module, char **fields, unsigned *replayed, unsigned *skipped)
 {
     size_t row = 0;
@@ -67,7 +112,7 @@ static unsigned replay_row(HMODULE module, char **fields, unsigned *replayed, un
     if (strlen(fields[5]) != 1 || fields[5][0] < '0' || fields[5][0] > '7') { return 1; }
     if (decode(fields[4], args, &count) == 0 || decode(fields[6], expected, &outputs) == 0) { return 1; }
     const unsigned failed = matches(invoke(module, row, args, count), (int)(fields[5][0] - '0'), expected, outputs) == 0 ? 1u : 0u;
-    return failed;
+    return failed + (row >= 19 ? check_shape_row(module, row, args, count, (int)(fields[5][0] - '0'), expected, outputs) : 0u);
 }
 static int split_row(char *line, char **fields)
 {
@@ -104,6 +149,10 @@ static unsigned replay(HMODULE module, const char *path)
     }
     if (ferror(file) != 0 || end != rows || replayed == 0) { ++differences; }
     (void)fclose(file);
+    for (size_t i = 0; i < 6; ++i) {
+        if (shape_success[i] == 0 || shape_error[i] == 0) { ++differences; }
+        (void)printf("XLL shape %s: %u exact 24-cell rows, %u invalid rows\n", names[i + 19], shape_success[i], shape_error[i]);
+    }
     (void)printf("XLL replay: %u f64 rows, %u unregistered rows, %u total rows; differences=%u\n", replayed, skipped, rows, differences);
     return differences;
 }

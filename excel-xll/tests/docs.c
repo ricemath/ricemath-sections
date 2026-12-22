@@ -31,7 +31,8 @@ static int docs_example(HMODULE module, char lines[4][256])
 static int docs_line(FILE *file, char *line, size_t capacity)
 {
     if (fgets(line, (int)capacity, file) == NULL) { return 0; }
-    line[strcspn(line, "\r\n")] = '\0';
+    const size_t end = strcspn(line, "\r\n");
+    if (end < capacity) { line[end] = '\0'; }
     return 1;
 }
 static int docs_compare(FILE *file, const char *const lines[4], size_t *line_number)
@@ -50,6 +51,26 @@ static int docs_compare(FILE *file, const char *const lines[4], size_t *line_num
         }
     }
     return 1;
+}
+static unsigned docs_shape_row(const char *line)
+{
+    static const char *const shape_rows[] = {
+        "| `SECTIONS.CIRCULAR_SECTOR` | radius (L), half_angle (rad) | `rm_sections_circular_sector` |",
+        "| `SECTIONS.CIRCULAR_SEGMENT` | radius (L), half_angle (rad) | `rm_sections_circular_segment` |",
+        "| `SECTIONS.HOLLOW_RECTANGLE` | width, height, thickness (L) | `rm_sections_hollow_rectangle` |",
+        "| `SECTIONS.I_SHAPE` | depth, top_width, top_thickness, bottom_width, bottom_thickness, web_thickness (L) | `rm_sections_i_shape` |",
+        "| `SECTIONS.SEMICIRCLE` | diameter (L) | `rm_sections_semicircle` |",
+        "| `SECTIONS.TEE` | depth, flange_width, flange_thickness, web_thickness (L) | `rm_sections_tee` |"
+    };
+    for (size_t i = 0; i < sizeof shape_rows / sizeof shape_rows[0]; ++i) {
+        char prefix[80];
+        (void)snprintf(prefix, sizeof prefix, "| `SECTIONS.%s` |", names[i + 19]);
+        if (strstr(line, prefix) != NULL && strcmp(line, shape_rows[i]) != 0) {
+            (void)printf("XLL document: incorrect inputs or units for %s\n", prefix);
+            return 1;
+        }
+    }
+    return 0;
 }
 static unsigned check_docs(HMODULE module)
 {
@@ -73,6 +94,7 @@ static unsigned check_docs(HMODULE module)
         for (size_t i = 0; i < sizeof ids / sizeof ids[0]; ++i) {
             if (strstr(line, ids[i]) != NULL) { ++found[i]; }
         }
+        errors |= docs_shape_row(line);
         if (strcmp(line, "<!-- expected output of the XLL harness example -->") == 0) {
             ++markers;
             if (docs_compare(file, expected_lines, &line_number) == 0) { errors = 1; break; }

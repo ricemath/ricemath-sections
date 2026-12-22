@@ -16,14 +16,14 @@
 #include "xll_abi.h"
 #include "ricemath_sections.h"
 
-static unsigned seen[19];
+static unsigned seen[25];
 static unsigned failures;
 static unsigned frees;
 static int fail_registration;
 static int fail_name;
-static const char *const names[] = {"TORSION_CIRCLE", "TORSION_HOLLOW_CIRCLE", "TORSION_ELLIPSE", "TORSION_EQUILATERAL_TRIANGLE", "TORSION_RECTANGLE", "TORSION_THIN_WALL_CLOSED", "TORSION_THIN_WALL_OPEN_APPROX", "SHIFT", "ROTATE", "PRINCIPAL", "POLYGON_PLASTIC", "POLYGON", "FEM_TORSION_CONSTANT", "FEM_WARPING_CONSTANT", "FEM_SHEAR_CENTRE", "FEM_SHEAR_AREAS_PILKEY", "FEM_SHEAR_AREAS_COWPER", "HOLLOW_RECTANGLE_ROUNDED", "I_SHAPE_SYMMETRIC_FILLETED"};
-static const char *const types[] = {"QB$", "QBB$", "QBB$", "QB$", "QBB$", "QBQ$", "QQ$", "QQBBB$", "QQB$", "QQ$", "QQ$", "QQ$", "QQQ$", "QQQ$", "QQQ$", "QQQB$", "QQQB$", "QBBBB$", "QBBBBB$"};
-static const char *const symbols[] = {"xll_torsion_circle", "xll_torsion_hollow_circle", "xll_torsion_ellipse", "xll_torsion_equilateral_triangle", "xll_torsion_rectangle", "xll_torsion_thin_wall_closed", "xll_torsion_thin_wall_open_approx", "xll_shift", "xll_rotate", "xll_principal", "xll_polygon_plastic", "xll_polygon", "xll_fem_torsion_constant", "xll_fem_warping_constant", "xll_fem_shear_centre", "xll_fem_shear_areas_pilkey", "xll_fem_shear_areas_cowper", "xll_hollow_rectangle_rounded", "xll_i_shape_symmetric_filleted"};
+static const char *const names[] = {"TORSION_CIRCLE", "TORSION_HOLLOW_CIRCLE", "TORSION_ELLIPSE", "TORSION_EQUILATERAL_TRIANGLE", "TORSION_RECTANGLE", "TORSION_THIN_WALL_CLOSED", "TORSION_THIN_WALL_OPEN_APPROX", "SHIFT", "ROTATE", "PRINCIPAL", "POLYGON_PLASTIC", "POLYGON", "FEM_TORSION_CONSTANT", "FEM_WARPING_CONSTANT", "FEM_SHEAR_CENTRE", "FEM_SHEAR_AREAS_PILKEY", "FEM_SHEAR_AREAS_COWPER", "HOLLOW_RECTANGLE_ROUNDED", "I_SHAPE_SYMMETRIC_FILLETED", "CIRCULAR_SECTOR", "CIRCULAR_SEGMENT", "HOLLOW_RECTANGLE", "I_SHAPE", "SEMICIRCLE", "TEE"};
+static const char *const types[] = {"QB$", "QBB$", "QBB$", "QB$", "QBB$", "QBQ$", "QQ$", "QQBBB$", "QQB$", "QQ$", "QQ$", "QQ$", "QQQ$", "QQQ$", "QQQ$", "QQQB$", "QQQB$", "QBBBB$", "QBBBBB$", "QBB$", "QBB$", "QBBB$", "QBBBBBB$", "QB$", "QBBBB$"};
+static const char *const symbols[] = {"xll_torsion_circle", "xll_torsion_hollow_circle", "xll_torsion_ellipse", "xll_torsion_equilateral_triangle", "xll_torsion_rectangle", "xll_torsion_thin_wall_closed", "xll_torsion_thin_wall_open_approx", "xll_shift", "xll_rotate", "xll_principal", "xll_polygon_plastic", "xll_polygon", "xll_fem_torsion_constant", "xll_fem_warping_constant", "xll_fem_shear_centre", "xll_fem_shear_areas_pilkey", "xll_fem_shear_areas_cowper", "xll_hollow_rectangle_rounded", "xll_i_shape_symmetric_filleted", "xll_circular_sector", "xll_circular_segment", "xll_hollow_rectangle", "xll_i_shape", "xll_semicircle", "xll_tee"};
 static void check(int ok)
 {
     if (ok == 0) { ++failures; }
@@ -59,6 +59,14 @@ __declspec(dllexport) int WINAPI MdCallBack12(int function, int count, XLOPER12 
         ++seen[i]; matched = 1;
         check(equal(args[0], "test.xll")); check(equal(args[1], symbols[i]));
         check(equal(args[2], types[i])); check(equal(args[6], "ricemath sections"));
+        if (i >= 19) {
+            static const char *const arguments[] = {
+                "radius,half_angle", "radius,half_angle", "width,height,thickness",
+                "depth,top_width,top_thickness,bottom_width,bottom_thickness,web_thickness",
+                "diameter", "depth,flange_width,flange_thickness,web_thickness"
+            };
+            check(equal(args[4], arguments[i - 19]));
+        }
         check(args[5]->xltype == xltypeNum && args[5]->val.num == 1.0);
         check(args[9]->xltype == xltypeStr && args[9]->val.str[0] > 0);
     }
@@ -68,16 +76,34 @@ typedef int (WINAPI *Lifecycle)(void);
 typedef XLOPER12 *(WINAPI *Unary)(double);
 typedef XLOPER12 *(WINAPI *Binary)(double, double);
 typedef XLOPER12 *(WINAPI *Info)(XLOPER12 *);
+/* Fixture replay checks, mirrored in replay.c. */
 typedef XLOPER12 *(WINAPI *Slice)(XLOPER12 *);
 typedef XLOPER12 *(WINAPI *Closed)(double, XLOPER12 *);
 typedef XLOPER12 *(WINAPI *Shift)(XLOPER12 *, double, double, double);
 typedef XLOPER12 *(WINAPI *Rotate)(XLOPER12 *, double);
+typedef XLOPER12 *(WINAPI *Triple)(double, double, double);
+typedef XLOPER12 *(WINAPI *Quad)(double, double, double, double);
+typedef XLOPER12 *(WINAPI *Six)(double, double, double, double, double, double);
+static XLOPER12 *invoke_shape(FARPROC proc, size_t row, const double *args, size_t count)
+{
+    static const size_t counts[] = {2, 2, 3, 6, 1, 4};
+    if (count != counts[row - 19]) { return NULL; }
+    switch (row) {
+    case 19: case 20: return ((Binary)(void (*)(void))proc)(args[0], args[1]);
+    case 21: return ((Triple)(void (*)(void))proc)(args[0], args[1], args[2]);
+    case 22: return ((Six)(void (*)(void))proc)(args[0], args[1], args[2], args[3], args[4], args[5]);
+    case 23: return ((Unary)(void (*)(void))proc)(args[0]);
+    case 24: return ((Quad)(void (*)(void))proc)(args[0], args[1], args[2], args[3]);
+    default: return NULL;
+    }
+}
 static XLOPER12 *invoke(HMODULE module, size_t row, const double *args, size_t count)
 {
     FARPROC proc = GetProcAddress(module, symbols[row]);
     XLOPER12 cells[512] = {0};
     const size_t offset = row == 5 ? 1u : 0u;
     if (proc == NULL || count < offset || count - offset > 512) { return NULL; }
+    if (row >= 19) { return invoke_shape(proc, row, args, count); }
     for (size_t i = offset; i < count; ++i) { cells[i - offset].xltype = xltypeNum; cells[i - offset].val.num = args[i]; }
     XLOPER12 range = {.xltype = xltypeMulti};
     range.val.array.lparray = cells;
@@ -122,6 +148,34 @@ static int matches(const XLOPER12 *value, int status, const double *expected, si
     }
     return count != 0;
 }
+static unsigned shape_success[6];
+static unsigned shape_error[6];
+static unsigned check_shape_row(HMODULE module, size_t row, const double *args, size_t count,
+                                int status, const double *expected, size_t outputs)
+{
+    rm_sections_section section = {0};
+    int32_t code = RM_SECTIONS_UNKNOWN_ERROR;
+    switch (row) {
+    case 19: if (count == 2) { code = rm_sections_circular_sector(args[0], args[1], &section, NULL); } break;
+    case 20: if (count == 2) { code = rm_sections_circular_segment(args[0], args[1], &section, NULL); } break;
+    case 21: if (count == 3) { code = rm_sections_hollow_rectangle(args[0], args[1], args[2], &section, NULL); } break;
+    case 22: if (count == 6) { code = rm_sections_i_shape(args[0], args[1], args[2], args[3], args[4], args[5], &section, NULL); } break;
+    case 23: if (count == 1) { code = rm_sections_semicircle(args[0], &section, NULL); } break;
+    case 24: if (count == 4) { code = rm_sections_tee(args[0], args[1], args[2], args[3], &section, NULL); } break;
+    default: return 1;
+    }
+    if (rm_sections_error_kind(code) != status) { return 1; }
+    if (status != 0) { ++shape_error[row - 19]; return 0; }
+    double data[24];
+    (void)memcpy(data, &section, sizeof data);
+    ++shape_success[row - 19];
+    uint64_t actual_bits[24];
+    uint64_t expected_bits[24];
+    (void)memcpy(actual_bits, data, sizeof actual_bits);
+    (void)memcpy(expected_bits, expected, sizeof expected_bits);
+    if (outputs != 24 || memcmp(actual_bits, expected_bits, sizeof actual_bits) != 0) { return 1; }
+    return matches(invoke(module, row, args, count), 0, data, 24) == 0 ? 1u : 0u;
+}
 static unsigned replay_row(HMODULE module, char **fields, unsigned *replayed, unsigned *skipped)
 {
     size_t row = 0;
@@ -135,7 +189,7 @@ static unsigned replay_row(HMODULE module, char **fields, unsigned *replayed, un
     if (strlen(fields[5]) != 1 || fields[5][0] < '0' || fields[5][0] > '7') { return 1; }
     if (decode(fields[4], args, &count) == 0 || decode(fields[6], expected, &outputs) == 0) { return 1; }
     const unsigned failed = matches(invoke(module, row, args, count), (int)(fields[5][0] - '0'), expected, outputs) == 0 ? 1u : 0u;
-    return failed;
+    return failed + (row >= 19 ? check_shape_row(module, row, args, count, (int)(fields[5][0] - '0'), expected, outputs) : 0u);
 }
 static int split_row(char *line, char **fields)
 {
@@ -172,9 +226,14 @@ static unsigned replay(HMODULE module, const char *path)
     }
     if (ferror(file) != 0 || end != rows || replayed == 0) { ++differences; }
     (void)fclose(file);
+    for (size_t i = 0; i < 6; ++i) {
+        if (shape_success[i] == 0 || shape_error[i] == 0) { ++differences; }
+        (void)printf("XLL shape %s: %u exact 24-cell rows, %u invalid rows\n", names[i + 19], shape_success[i], shape_error[i]);
+    }
     (void)printf("XLL replay: %u f64 rows, %u unregistered rows, %u total rows; differences=%u\n", replayed, skipped, rows, differences);
     return differences;
 }
+/* Included by harness.c: check the user document against exported UDFs. */
 static int docs_example(HMODULE module, char lines[4][256])
 {
     const double circle[] = {4};
@@ -228,6 +287,26 @@ static int docs_compare(FILE *file, const char *const lines[4], size_t *line_num
     }
     return 1;
 }
+static unsigned docs_shape_row(const char *line)
+{
+    static const char *const shape_rows[] = {
+        "| `SECTIONS.CIRCULAR_SECTOR` | radius (L), half_angle (rad) | `rm_sections_circular_sector` |",
+        "| `SECTIONS.CIRCULAR_SEGMENT` | radius (L), half_angle (rad) | `rm_sections_circular_segment` |",
+        "| `SECTIONS.HOLLOW_RECTANGLE` | width, height, thickness (L) | `rm_sections_hollow_rectangle` |",
+        "| `SECTIONS.I_SHAPE` | depth, top_width, top_thickness, bottom_width, bottom_thickness, web_thickness (L) | `rm_sections_i_shape` |",
+        "| `SECTIONS.SEMICIRCLE` | diameter (L) | `rm_sections_semicircle` |",
+        "| `SECTIONS.TEE` | depth, flange_width, flange_thickness, web_thickness (L) | `rm_sections_tee` |"
+    };
+    for (size_t i = 0; i < sizeof shape_rows / sizeof shape_rows[0]; ++i) {
+        char prefix[80];
+        (void)snprintf(prefix, sizeof prefix, "| `SECTIONS.%s` |", names[i + 19]);
+        if (strstr(line, prefix) != NULL && strcmp(line, shape_rows[i]) != 0) {
+            (void)printf("XLL document: incorrect inputs or units for %s\n", prefix);
+            return 1;
+        }
+    }
+    return 0;
+}
 static unsigned check_docs(HMODULE module)
 {
     static const char *const ids[] = {
@@ -250,6 +329,7 @@ static unsigned check_docs(HMODULE module)
         for (size_t i = 0; i < sizeof ids / sizeof ids[0]; ++i) {
             if (strstr(line, ids[i]) != NULL) { ++found[i]; }
         }
+        errors |= docs_shape_row(line);
         if (strcmp(line, "<!-- expected output of the XLL harness example -->") == 0) {
             ++markers;
             if (docs_compare(file, expected_lines, &line_number) == 0) { errors = 1; break; }
@@ -418,6 +498,6 @@ int main(int argc, char **argv)
     action.val.num = 2.0; check(info(&action)->val.err == xlerrValue);
     check(info(NULL)->val.err == xlerrValue); check(close_xll() == 1);
     check(FreeLibrary(module) != 0);
-    (void)printf("XLL: 19 registrations, 19 exact results plus invalid input checks; failures=%u\n", failures);
+    (void)printf("XLL: 25 registrations, 25 exact results plus invalid input checks; failures=%u\n", failures);
     return failures != 0 ? 1 : 0;
 }
