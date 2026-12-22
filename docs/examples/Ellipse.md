@@ -23,6 +23,8 @@ fn main() -> Result<(), ricemath_sections::Error> {
 ```
 
 ```text output
+area=4712.38898038469 cx=50 cy=30
+ixx=1060287.5205865554 iyy=2945243.112740431 ixy=0
 ```
 
 ### Read an error
@@ -41,6 +43,7 @@ fn main() {
 ```
 
 ```text output
+InvalidInput { name: "width", reason: "must be finite and greater than 0" }
 ```
 
 ### Use f32
@@ -59,6 +62,8 @@ fn main() -> Result<(), ricemath_sections::Error> {
 ```
 
 ```text output
+area=4712.389 cx=50 cy=30
+ixx=1060287.5 iyy=2945243.3 ixy=0
 ```
 
 ## C
@@ -85,6 +90,8 @@ int main(void) {
 ```
 
 ```text output
+area=4712.3889803846896 cx=50 cy=30
+ixx=1060287.5205865554 iyy=2945243.112740431 ixy=0
 ```
 
 ### Read an error
@@ -105,6 +112,7 @@ int main(void) {
 ```
 
 ```text output
+status=257 invalid_input field=width reason=must be finite and greater than 0
 ```
 
 ### Use f32
@@ -129,6 +137,8 @@ int main(void) {
 ```
 
 ```text output
+area=4712.38916 cx=50 cy=30
+ixx=1060287.5 iyy=2945243.25 ixy=0
 ```
 
 ## Python
@@ -146,6 +156,8 @@ print(f"ixx={s.ixx} iyy={s.iyy} ixy={s.ixy}")
 ```
 
 ```text output
+area=4712.38898038469 cx=50.0 cy=30.0
+ixx=1060287.5205865554 iyy=2945243.112740431 ixy=0.0
 ```
 
 ### Read an error
@@ -163,6 +175,8 @@ except sections.InvalidInputError as error:
 ```
 
 ```text output
+InvalidInputError: status=1 invalid_input
+name=width reason=must be finite and greater than 0
 ```
 
 ### Use f32
@@ -178,6 +192,8 @@ print(f"ixx={s.ixx:.9g} iyy={s.iyy:.9g} ixy={s.ixy:.9g}")
 ```
 
 ```text output
+area=4712.38916 cx=50 cy=30
+ixx=1060287.5 iyy=2945243.25 ixy=0
 ```
 
 ## JavaScript
@@ -197,6 +213,8 @@ console.log(`ixx=${s.ixx} iyy=${s.iyy} ixy=${s.ixy}`);
 ```
 
 ```text output
+area=4712.38898038469 cx=50 cy=30
+ixx=1060287.5205865554 iyy=2945243.112740431 ixy=0
 ```
 
 ### Read an error
@@ -217,6 +235,7 @@ try {
 ```
 
 ```text output
+SectionsError: status=1 code=invalid_input input=width reason=must be finite and greater than 0
 ```
 
 ### Use f32
@@ -234,6 +253,8 @@ console.log(`ixx=${s.ixx} iyy=${s.iyy} ixy=${s.ixy}`);
 ```
 
 ```text output
+area=4712.38916015625 cx=50 cy=30
+ixx=1060287.5 iyy=2945243.25 ixy=0
 ```
 
 ## Go
@@ -268,6 +289,8 @@ func main() {
 ```
 
 ```text output
+area=4712.38898038469 cx=50 cy=30
+ixx=1.0602875205865554e+06 iyy=2.945243112740431e+06 ixy=0
 ```
 
 ### Read an error
@@ -294,6 +317,7 @@ func main() {
 ```
 
 ```text output
+InvalidInputError: name=width reason=must be finite and greater than 0
 ```
 
 ### Use f32
@@ -326,6 +350,8 @@ func main() {
 ```
 
 ```text output
+area=4712.389 cx=50 cy=30
+ixx=1.0602875e+06 iyy=2.9452432e+06 ixy=0
 ```
 
 ## Perl
@@ -345,6 +371,8 @@ printf "ixx=%.15g iyy=%.15g ixy=%.15g\n", @{$s}{qw(ixx iyy ixy)};
 ```
 
 ```text output
+area=4712.38898038469 cx=50 cy=30
+ixx=1060287.52058656 iyy=2945243.11274043 ixy=0
 ```
 
 ### Read an error
@@ -365,6 +393,7 @@ if ( !$ok ) {
 ```
 
 ```text output
+Math::RiceMath::Sections::Error::InvalidInput: kind=invalid_input field=width reason=must be finite and greater than 0
 ```
 
 ### Use f32
@@ -382,6 +411,8 @@ printf "ixx=%.9g iyy=%.9g ixy=%.9g\n", @{$s}{qw(ixx iyy ixy)};
 ```
 
 ```text output
+area=4712.38916 cx=50 cy=30
+ixx=1060287.5 iyy=2945243.25 ixy=0
 ```
 
 ## MATLAB
@@ -397,6 +428,8 @@ fprintf('ixx=%.15g iyy=%.15g ixy=%.15g\n', s.ixx, s.iyy, s.ixy);
 ```
 
 ```text output
+area=4712.38898038469 cx=50 cy=30
+ixx=1060287.52058656 iyy=2945243.11274043 ixy=0
 ```
 
 ### Read an error
@@ -409,6 +442,7 @@ fprintf('empty=%d kind=%s code=%d field=%s\n', isempty(s), err.kind_name, err.co
 ```
 
 ```text output
+empty=1 kind=invalid_input code=257 field=width
 ```
 
 ### Use f32
@@ -422,6 +456,8 @@ fprintf('ixx=%.9g iyy=%.9g ixy=%.9g\n', s.ixx, s.iyy, s.ixy);
 ```
 
 ```text output
+class=single area=4712.38916 cx=50 cy=30
+ixx=1060287.5 iyy=2945243.25 ixy=0
 ```
 
 ## Excel
@@ -435,6 +471,30 @@ A1: =POLYGON({100,30;93.3,45;75,55.98;50,60;25,55.98;6.699,45;0,30;6.699,15;25,4
 ```
 
 ```text output
+A1: 4499.9372805
+B1: 49.9997574447838
+C1: 29.9997574451541
+D1: 967260.33373432
+E1: 2686813.57702531
+F1: 0.000139253381853166
+G1: 3654073.91075963
+H1: 2686813.57702531
+I1: 967260.33373432
+J1: -1.57079632671391
+K1: 14.6611642350677
+L1: 24.4351796731192
+M1: 24.4351796731192
+N1: 14.6611642350677
+O1: 49.9997574447838
+P1: 50.0002425552162
+Q1: 29.9997574451541
+R1: 30.0002425548459
+S1: 32242.271808453
+T1: 32241.750444717
+U1: 53736.5322220301
+V1: 53736.0108615116
+W1:
+X1:
 ```
 
 ### Read an error
@@ -446,6 +506,7 @@ A1: =POLYGON({0,0;100,0})
 ```
 
 ```text output
+A1: #VALUE!
 ```
 
 ## Excel XLL
@@ -459,6 +520,30 @@ A1: =POLYGON({100,30;93.3,45;75,55.98;50,60;25,55.98;6.699,45;0,30;6.699,15;25,4
 ```
 
 ```text output
+A1: 4499.9372805
+B1: 49.9997574447838
+C1: 29.9997574451541
+D1: 967260.33373432
+E1: 2686813.57702531
+F1: 0.000139253381853166
+G1: 3654073.91075963
+H1: 2686813.57702531
+I1: 967260.33373432
+J1: -1.57079632671391
+K1: 14.6611642350677
+L1: 24.4351796731192
+M1: 24.4351796731192
+N1: 14.6611642350677
+O1: 49.9997574447838
+P1: 50.0002425552162
+Q1: 29.9997574451541
+R1: 30.0002425548459
+S1: 32242.271808453
+T1: 32241.750444717
+U1: 53736.5322220301
+V1: 53736.0108615116
+W1:
+X1:
 ```
 
 ### Read an error
@@ -470,4 +555,5 @@ A1: =POLYGON({0,0;100,0})
 ```
 
 ```text output
+A1: #NUM!
 ```
