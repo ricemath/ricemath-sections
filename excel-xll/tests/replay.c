@@ -220,6 +220,15 @@ static void report_difference(char **fields, unsigned failed, unsigned differenc
 {
     if (failed != 0 && differences < 10) { (void)printf("XLL difference: %s %s\n", fields[2], fields[3]); }
 }
+static unsigned report_f32_coverage(void)
+{
+    unsigned differences = 0;
+    for (size_t i = 0; i < 17; ++i) {
+        if (f32_success[i] == 0) { ++differences; }
+        (void)printf("XLL f32 %s: %u exact rows, %u invalid rows\n", names[i + 25], f32_success[i], f32_error[i]);
+    }
+    return differences;
+}
 static unsigned replay(HMODULE module, const char *path)
 {
     FILE *file = fopen(path, "r");
@@ -246,10 +255,7 @@ static unsigned replay(HMODULE module, const char *path)
         if (shape_success[i] == 0 || shape_error[i] == 0) { ++differences; }
         (void)printf("XLL shape %s: %u exact 24-cell rows, %u invalid rows\n", names[i + 19], shape_success[i], shape_error[i]);
     }
-    for (size_t i = 0; i < 17; ++i) {
-        if (f32_success[i] == 0) { ++differences; }
-        (void)printf("XLL f32 %s: %u exact rows, %u invalid rows\n", names[i + 25], f32_success[i], f32_error[i]);
-    }
+    differences += report_f32_coverage();
     (void)printf("XLL replay: %u f64/f32 rows, %u unregistered rows, %u total rows; differences=%u\n", replayed, skipped, rows, differences);
     return differences;
 }
