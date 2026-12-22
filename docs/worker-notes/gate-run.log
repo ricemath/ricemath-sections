@@ -1,0 +1,3884 @@
+
+== gate prerequisite regression tests
+TAP version 13
+# Subtest: Given missing aarch64-linux-gnu-gcc, when the gate starts, then it fails before cargo
+ok 1 - Given missing aarch64-linux-gnu-gcc, when the gate starts, then it fails before cargo
+  ---
+  duration_ms: 24.431087
+  type: 'test'
+  ...
+# Subtest: Given missing c++, when the gate starts, then it fails before cargo
+ok 2 - Given missing c++, when the gate starts, then it fails before cargo
+  ---
+  duration_ms: 12.83811
+  type: 'test'
+  ...
+# Subtest: Given missing cargo, when the gate starts, then it fails before cargo
+ok 3 - Given missing cargo, when the gate starts, then it fails before cargo
+  ---
+  duration_ms: 9.44149
+  type: 'test'
+  ...
+# Subtest: Given missing cc, when the gate starts, then it fails before cargo
+ok 4 - Given missing cc, when the gate starts, then it fails before cargo
+  ---
+  duration_ms: 11.001544
+  type: 'test'
+  ...
+# Subtest: Given missing clang-tidy, when the gate starts, then it fails before cargo
+ok 5 - Given missing clang-tidy, when the gate starts, then it fails before cargo
+  ---
+  duration_ms: 10.819579
+  type: 'test'
+  ...
+# Subtest: Given missing cppcheck, when the gate starts, then it fails before cargo
+ok 6 - Given missing cppcheck, when the gate starts, then it fails before cargo
+  ---
+  duration_ms: 13.166689
+  type: 'test'
+  ...
+# Subtest: Given missing g++, when the gate starts, then it fails before cargo
+ok 7 - Given missing g++, when the gate starts, then it fails before cargo
+  ---
+  duration_ms: 11.163112
+  type: 'test'
+  ...
+# Subtest: Given missing gcc, when the gate starts, then it fails before cargo
+ok 8 - Given missing gcc, when the gate starts, then it fails before cargo
+  ---
+  duration_ms: 11.103728
+  type: 'test'
+  ...
+# Subtest: Given missing go, when the gate starts, then it fails before cargo
+ok 9 - Given missing go, when the gate starts, then it fails before cargo
+  ---
+  duration_ms: 12.283289
+  type: 'test'
+  ...
+# Subtest: Given missing gofumpt, when the gate starts, then it fails before cargo
+ok 10 - Given missing gofumpt, when the gate starts, then it fails before cargo
+  ---
+  duration_ms: 13.647989
+  type: 'test'
+  ...
+# Subtest: Given missing goimports, when the gate starts, then it fails before cargo
+ok 11 - Given missing goimports, when the gate starts, then it fails before cargo
+  ---
+  duration_ms: 13.535903
+  type: 'test'
+  ...
+# Subtest: Given missing golangci-lint, when the gate starts, then it fails before cargo
+ok 12 - Given missing golangci-lint, when the gate starts, then it fails before cargo
+  ---
+  duration_ms: 12.694354
+  type: 'test'
+  ...
+# Subtest: Given missing maturin, when the gate starts, then it fails before cargo
+ok 13 - Given missing maturin, when the gate starts, then it fails before cargo
+  ---
+  duration_ms: 13.750081
+  type: 'test'
+  ...
+# Subtest: Given missing mh_lint, when the gate starts, then it fails before cargo
+ok 14 - Given missing mh_lint, when the gate starts, then it fails before cargo
+  ---
+  duration_ms: 14.404355
+  type: 'test'
+  ...
+# Subtest: Given missing mh_metric, when the gate starts, then it fails before cargo
+ok 15 - Given missing mh_metric, when the gate starts, then it fails before cargo
+  ---
+  duration_ms: 10.361128
+  type: 'test'
+  ...
+# Subtest: Given missing mh_style, when the gate starts, then it fails before cargo
+ok 16 - Given missing mh_style, when the gate starts, then it fails before cargo
+  ---
+  duration_ms: 10.162909
+  type: 'test'
+  ...
+# Subtest: Given missing mkoctfile, when the gate starts, then it fails before cargo
+ok 17 - Given missing mkoctfile, when the gate starts, then it fails before cargo
+  ---
+  duration_ms: 11.45964
+  type: 'test'
+  ...
+# Subtest: Given missing node, when the gate starts, then it fails before cargo
+ok 18 - Given missing node, when the gate starts, then it fails before cargo
+  ---
+  duration_ms: 10.753281
+  type: 'test'
+  ...
+# Subtest: Given missing octave, when the gate starts, then it fails before cargo
+ok 19 - Given missing octave, when the gate starts, then it fails before cargo
+  ---
+  duration_ms: 9.001208
+  type: 'test'
+  ...
+# Subtest: Given missing perl, when the gate starts, then it fails before cargo
+ok 20 - Given missing perl, when the gate starts, then it fails before cargo
+  ---
+  duration_ms: 9.689145
+  type: 'test'
+  ...
+# Subtest: Given missing perlcritic, when the gate starts, then it fails before cargo
+ok 21 - Given missing perlcritic, when the gate starts, then it fails before cargo
+  ---
+  duration_ms: 9.842254
+  type: 'test'
+  ...
+# Subtest: Given missing perltidy, when the gate starts, then it fails before cargo
+ok 22 - Given missing perltidy, when the gate starts, then it fails before cargo
+  ---
+  duration_ms: 13.542955
+  type: 'test'
+  ...
+# Subtest: Given missing prove, when the gate starts, then it fails before cargo
+ok 23 - Given missing prove, when the gate starts, then it fails before cargo
+  ---
+  duration_ms: 14.774921
+  type: 'test'
+  ...
+# Subtest: Given missing python3, when the gate starts, then it fails before cargo
+ok 24 - Given missing python3, when the gate starts, then it fails before cargo
+  ---
+  duration_ms: 10.666606
+  type: 'test'
+  ...
+# Subtest: Given missing qemu-aarch64, when the gate starts, then it fails before cargo
+ok 25 - Given missing qemu-aarch64, when the gate starts, then it fails before cargo
+  ---
+  duration_ms: 9.943193
+  type: 'test'
+  ...
+# Subtest: Given missing R, when the gate starts, then it fails before cargo
+ok 26 - Given missing R, when the gate starts, then it fails before cargo
+  ---
+  duration_ms: 9.201542
+  type: 'test'
+  ...
+# Subtest: Given missing Rscript, when the gate starts, then it fails before cargo
+ok 27 - Given missing Rscript, when the gate starts, then it fails before cargo
+  ---
+  duration_ms: 10.582229
+  type: 'test'
+  ...
+# Subtest: Given missing ruff, when the gate starts, then it fails before cargo
+ok 28 - Given missing ruff, when the gate starts, then it fails before cargo
+  ---
+  duration_ms: 11.742542
+  type: 'test'
+  ...
+# Subtest: Given missing rustup, when the gate starts, then it fails before cargo
+ok 29 - Given missing rustup, when the gate starts, then it fails before cargo
+  ---
+  duration_ms: 11.013961
+  type: 'test'
+  ...
+# Subtest: Given missing staticcheck, when the gate starts, then it fails before cargo
+ok 30 - Given missing staticcheck, when the gate starts, then it fails before cargo
+  ---
+  duration_ms: 11.205976
+  type: 'test'
+  ...
+# Subtest: Given missing tsc, when the gate starts, then it fails before cargo
+ok 31 - Given missing tsc, when the gate starts, then it fails before cargo
+  ---
+  duration_ms: 10.636035
+  type: 'test'
+  ...
+# Subtest: Given missing wine, when the gate starts, then it fails before cargo
+ok 32 - Given missing wine, when the gate starts, then it fails before cargo
+  ---
+  duration_ms: 10.3023
+  type: 'test'
+  ...
+# Subtest: Given missing x86_64-w64-mingw32-gcc, when the gate starts, then it fails before cargo
+ok 33 - Given missing x86_64-w64-mingw32-gcc, when the gate starts, then it fails before cargo
+  ---
+  duration_ms: 11.396703
+  type: 'test'
+  ...
+# Subtest: Given missing aarch64-unknown-linux-gnu, when the gate starts, then it fails before cargo
+ok 34 - Given missing aarch64-unknown-linux-gnu, when the gate starts, then it fails before cargo
+  ---
+  duration_ms: 27.538814
+  type: 'test'
+  ...
+# Subtest: Given missing thumbv7em-none-eabihf, when the gate starts, then it fails before cargo
+ok 35 - Given missing thumbv7em-none-eabihf, when the gate starts, then it fails before cargo
+  ---
+  duration_ms: 30.588279
+  type: 'test'
+  ...
+# Subtest: Given missing wasm32-unknown-unknown, when the gate starts, then it fails before cargo
+ok 36 - Given missing wasm32-unknown-unknown, when the gate starts, then it fails before cargo
+  ---
+  duration_ms: 29.680682
+  type: 'test'
+  ...
+# Subtest: Given missing x86_64-pc-windows-gnu, when the gate starts, then it fails before cargo
+ok 37 - Given missing x86_64-pc-windows-gnu, when the gate starts, then it fails before cargo
+  ---
+  duration_ms: 30.52014
+  type: 'test'
+  ...
+# Subtest: Given failing rustup, when the gate starts, then it reports the listing failure
+ok 38 - Given failing rustup, when the gate starts, then it reports the listing failure
+  ---
+  duration_ms: 16.952662
+  type: 'test'
+  ...
+# Subtest: Given an unpinned action, when pins are checked, then the check fails
+ok 39 - Given an unpinned action, when pins are checked, then the check fails
+  ---
+  duration_ms: 58.562141
+  type: 'test'
+  ...
+# Subtest: Given a full action pin and tag, when pins are checked, then the check passes
+ok 40 - Given a full action pin and tag, when pins are checked, then the check passes
+  ---
+  duration_ms: 54.82458
+  type: 'test'
+  ...
+# Subtest: Given no workflow folder, when pins are checked, then the check passes
+ok 41 - Given no workflow folder, when pins are checked, then the check passes
+  ---
+  duration_ms: 54.155165
+  type: 'test'
+  ...
+# Subtest: Given the release workflow, when pins are checked, then every action is pinned
+ok 42 - Given the release workflow, when pins are checked, then every action is pinned
+  ---
+  duration_ms: 128.534391
+  type: 'test'
+  ...
+# Subtest: Given invalid pin actions/checkout@1234 \# v4, when checked, then it fails
+ok 43 - Given invalid pin actions/checkout@1234 \# v4, when checked, then it fails
+  ---
+  duration_ms: 56.469981
+  type: 'test'
+  ...
+# Subtest: Given invalid pin actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683, when checked, then it fails
+ok 44 - Given invalid pin actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683, when checked, then it fails
+  ---
+  duration_ms: 65.772509
+  type: 'test'
+  ...
+# Subtest: Given mandatory gate steps, when inspected, then only repository file guards may skip
+ok 45 - Given mandatory gate steps, when inspected, then only repository file guards may skip
+  ---
+  duration_ms: 1.041809
+  type: 'test'
+  ...
+# Subtest: Given the real release files, when the release step runs, then blank owner fields pass
+ok 46 - Given the real release files, when the release step runs, then blank owner fields pass
+  ---
+  duration_ms: 47.203644
+  type: 'test'
+  ...
+# Subtest: Given a filled doi in CITATION.cff, when the release step runs, then it fails
+ok 47 - Given a filled doi in CITATION.cff, when the release step runs, then it fails
+  ---
+  duration_ms: 50.114057
+  type: 'test'
+  ...
+# Subtest: Given a filled doi in .zenodo.json, when the release step runs, then it fails
+ok 48 - Given a filled doi in .zenodo.json, when the release step runs, then it fails
+  ---
+  duration_ms: 65.800647
+  type: 'test'
+  ...
+# Subtest: Given the push and PR workflow, when inspected, then it runs the pinned gate setup and checks
+ok 49 - Given the push and PR workflow, when inspected, then it runs the pinned gate setup and checks
+  ---
+  duration_ms: 65.406498
+  type: 'test'
+  ...
+# Subtest: Given explicitly empty citation owner fields, when the release step runs, then it passes
+ok 50 - Given explicitly empty citation owner fields, when the release step runs, then it passes
+  ---
+  duration_ms: 49.527153
+  type: 'test'
+  ...
+# Subtest: Given invalid citation cff-version, when the release step runs, then it fails
+ok 51 - Given invalid citation cff-version, when the release step runs, then it fails
+  ---
+  duration_ms: 47.775951
+  type: 'test'
+  ...
+# Subtest: Given invalid citation title, when the release step runs, then it fails
+ok 52 - Given invalid citation title, when the release step runs, then it fails
+  ---
+  duration_ms: 42.648292
+  type: 'test'
+  ...
+# Subtest: Given invalid citation license, when the release step runs, then it fails
+ok 53 - Given invalid citation license, when the release step runs, then it fails
+  ---
+  duration_ms: 53.659729
+  type: 'test'
+  ...
+# Subtest: Given invalid citation orcid, when the release step runs, then it fails
+ok 54 - Given invalid citation orcid, when the release step runs, then it fails
+  ---
+  duration_ms: 52.627457
+  type: 'test'
+  ...
+# Subtest: Given invalid citation date-released, when the release step runs, then it fails
+ok 55 - Given invalid citation date-released, when the release step runs, then it fails
+  ---
+  duration_ms: 48.569078
+  type: 'test'
+  ...
+# Subtest: Given invalid citation doi, when the release step runs, then it fails
+ok 56 - Given invalid citation doi, when the release step runs, then it fails
+  ---
+  duration_ms: 50.751286
+  type: 'test'
+  ...
+# Subtest: Given Zenodo title mismatch, when the release step runs, then it fails
+ok 57 - Given Zenodo title mismatch, when the release step runs, then it fails
+  ---
+  duration_ms: 42.55855
+  type: 'test'
+  ...
+# Subtest: Given Zenodo license mismatch, when the release step runs, then it fails
+ok 58 - Given Zenodo license mismatch, when the release step runs, then it fails
+  ---
+  duration_ms: 42.059415
+  type: 'test'
+  ...
+# Subtest: Given Zenodo filled publication_date, when the release step runs, then it fails
+ok 59 - Given Zenodo filled publication_date, when the release step runs, then it fails
+  ---
+  duration_ms: 55.005052
+  type: 'test'
+  ...
+# Subtest: Given Zenodo missing doi, when the release step runs, then it fails
+ok 60 - Given Zenodo missing doi, when the release step runs, then it fails
+  ---
+  duration_ms: 45.787627
+  type: 'test'
+  ...
+# Subtest: Given Zenodo null doi, when the release step runs, then it fails
+ok 61 - Given Zenodo null doi, when the release step runs, then it fails
+  ---
+  duration_ms: 43.182294
+  type: 'test'
+  ...
+# Subtest: Given Zenodo filled creator orcid, when the release step runs, then it fails
+ok 62 - Given Zenodo filled creator orcid, when the release step runs, then it fails
+  ---
+  duration_ms: 52.435532
+  type: 'test'
+  ...
+# Subtest: Given Zenodo filled second creator orcid, when the release step runs, then it fails
+ok 63 - Given Zenodo filled second creator orcid, when the release step runs, then it fails
+  ---
+  duration_ms: 40.66776
+  type: 'test'
+  ...
+# Subtest: Given Zenodo missing creator orcid, when the release step runs, then it fails
+ok 64 - Given Zenodo missing creator orcid, when the release step runs, then it fails
+  ---
+  duration_ms: 49.170278
+  type: 'test'
+  ...
+# Subtest: Given Zenodo empty creators, when the release step runs, then it fails
+ok 65 - Given Zenodo empty creators, when the release step runs, then it fails
+  ---
+  duration_ms: 52.768816
+  type: 'test'
+  ...
+# Subtest: Given malformed Zenodo JSON, when the release step runs, then it fails
+ok 66 - Given malformed Zenodo JSON, when the release step runs, then it fails
+  ---
+  duration_ms: 213.70976
+  type: 'test'
+  ...
+# Subtest: Given the package list of this repository, when the package step runs, then it passes
+ok 67 - Given the package list of this repository, when the package step runs, then it passes
+  ---
+  duration_ms: 187.438014
+  type: 'test'
+  ...
+# Subtest: Given an extra path tools/gate.sh, when the package step runs, then it fails and names it
+ok 68 - Given an extra path tools/gate.sh, when the package step runs, then it fails and names it
+  ---
+  duration_ms: 181.374621
+  type: 'test'
+  ...
+# Subtest: Given a list without LICENSE-MIT, when the package step runs, then it fails
+ok 69 - Given a list without LICENSE-MIT, when the package step runs, then it fails
+  ---
+  duration_ms: 173.395922
+  type: 'test'
+  ...
+# Subtest: Given a failing cargo, when the package step runs, then it fails
+ok 70 - Given a failing cargo, when the package step runs, then it fails
+  ---
+  duration_ms: 56.029037
+  type: 'test'
+  ...
+# Subtest: Given the tag release workflow, when inspected, then only the publish step uses the organization token
+ok 71 - Given the tag release workflow, when inspected, then only the publish step uses the organization token
+  ---
+  duration_ms: 57.482983
+  type: 'test'
+  ...
+# Subtest: Given the release token at job level, when inspected, then the workflow fails the check
+ok 72 - Given the release token at job level, when inspected, then the workflow fails the check
+  ---
+  duration_ms: 133.167619
+  type: 'test'
+  ...
+# Subtest: Given the release token at a second step, when inspected, then the workflow fails the check
+ok 73 - Given the release token at a second step, when inspected, then the workflow fails the check
+  ---
+  duration_ms: 124.548026
+  type: 'test'
+  ...
+# Subtest: Given the Excel sources, when setup selects Prettier, then it uses the passing version
+ok 74 - Given the Excel sources, when setup selects Prettier, then it uses the passing version
+  ---
+  duration_ms: 0.533395
+  type: 'test'
+  ...
+# Subtest: Given wheel installation, when setup provisions Python, then venv and pip are installed
+ok 75 - Given wheel installation, when setup provisions Python, then venv and pip are installed
+  ---
+  duration_ms: 0.351648
+  type: 'test'
+  ...
+# Subtest: Given all gate prerequisites, when setup is checked, then every provider is present
+ok 76 - Given all gate prerequisites, when setup is checked, then every provider is present
+  ---
+  duration_ms: 1.696771
+  type: 'test'
+  ...
+# Subtest: Given removed setup provider for aarch64-linux-gnu-gcc, when checked, then it fails and names aarch64-linux-gnu-gcc
+ok 77 - Given removed setup provider for aarch64-linux-gnu-gcc, when checked, then it fails and names aarch64-linux-gnu-gcc
+  ---
+  duration_ms: 0.604112
+  type: 'test'
+  ...
+# Subtest: Given removed setup provider for c++, when checked, then it fails and names c++
+ok 78 - Given removed setup provider for c++, when checked, then it fails and names c++
+  ---
+  duration_ms: 0.432411
+  type: 'test'
+  ...
+# Subtest: Given removed setup provider for cc, when checked, then it fails and names cc
+ok 79 - Given removed setup provider for cc, when checked, then it fails and names cc
+  ---
+  duration_ms: 0.382761
+  type: 'test'
+  ...
+# Subtest: Given removed setup provider for g++, when checked, then it fails and names g++
+ok 80 - Given removed setup provider for g++, when checked, then it fails and names g++
+  ---
+  duration_ms: 0.393501
+  type: 'test'
+  ...
+# Subtest: Given removed setup provider for gcc, when checked, then it fails and names gcc
+ok 81 - Given removed setup provider for gcc, when checked, then it fails and names gcc
+  ---
+  duration_ms: 0.398146
+  type: 'test'
+  ...
+# Subtest: Given removed setup provider for clang-tidy, when checked, then it fails and names clang-tidy
+ok 82 - Given removed setup provider for clang-tidy, when checked, then it fails and names clang-tidy
+  ---
+  duration_ms: 0.391376
+  type: 'test'
+  ...
+# Subtest: Given removed setup provider for cppcheck, when checked, then it fails and names cppcheck
+ok 83 - Given removed setup provider for cppcheck, when checked, then it fails and names cppcheck
+  ---
+  duration_ms: 0.672979
+  type: 'test'
+  ...
+# Subtest: Given removed setup provider for gofumpt, when checked, then it fails and names gofumpt
+ok 84 - Given removed setup provider for gofumpt, when checked, then it fails and names gofumpt
+  ---
+  duration_ms: 0.552953
+  type: 'test'
+  ...
+# Subtest: Given removed setup provider for goimports, when checked, then it fails and names goimports
+ok 85 - Given removed setup provider for goimports, when checked, then it fails and names goimports
+  ---
+  duration_ms: 0.42412
+  type: 'test'
+  ...
+# Subtest: Given removed setup provider for golangci-lint, when checked, then it fails and names golangci-lint
+ok 86 - Given removed setup provider for golangci-lint, when checked, then it fails and names golangci-lint
+  ---
+  duration_ms: 0.417885
+  type: 'test'
+  ...
+# Subtest: Given removed setup provider for staticcheck, when checked, then it fails and names staticcheck
+ok 87 - Given removed setup provider for staticcheck, when checked, then it fails and names staticcheck
+  ---
+  duration_ms: 0.451317
+  type: 'test'
+  ...
+# Subtest: Given removed setup provider for maturin, when checked, then it fails and names maturin
+ok 88 - Given removed setup provider for maturin, when checked, then it fails and names maturin
+  ---
+  duration_ms: 0.371391
+  type: 'test'
+  ...
+# Subtest: Given removed setup provider for ruff, when checked, then it fails and names ruff
+ok 89 - Given removed setup provider for ruff, when checked, then it fails and names ruff
+  ---
+  duration_ms: 0.36376
+  type: 'test'
+  ...
+# Subtest: Given removed setup provider for mh_lint, when checked, then it fails and names mh_lint
+ok 90 - Given removed setup provider for mh_lint, when checked, then it fails and names mh_lint
+  ---
+  duration_ms: 0.357806
+  type: 'test'
+  ...
+# Subtest: Given removed setup provider for mh_metric, when checked, then it fails and names mh_metric
+ok 91 - Given removed setup provider for mh_metric, when checked, then it fails and names mh_metric
+  ---
+  duration_ms: 0.362668
+  type: 'test'
+  ...
+# Subtest: Given removed setup provider for mh_style, when checked, then it fails and names mh_style
+ok 92 - Given removed setup provider for mh_style, when checked, then it fails and names mh_style
+  ---
+  duration_ms: 0.341817
+  type: 'test'
+  ...
+# Subtest: Given removed setup provider for mkoctfile, when checked, then it fails and names mkoctfile
+ok 93 - Given removed setup provider for mkoctfile, when checked, then it fails and names mkoctfile
+  ---
+  duration_ms: 0.358589
+  type: 'test'
+  ...
+# Subtest: Given removed setup provider for octave, when checked, then it fails and names octave
+ok 94 - Given removed setup provider for octave, when checked, then it fails and names octave
+  ---
+  duration_ms: 0.353814
+  type: 'test'
+  ...
+# Subtest: Given removed setup provider for perlcritic, when checked, then it fails and names perlcritic
+ok 95 - Given removed setup provider for perlcritic, when checked, then it fails and names perlcritic
+  ---
+  duration_ms: 0.424879
+  type: 'test'
+  ...
+# Subtest: Given removed setup provider for perltidy, when checked, then it fails and names perltidy
+ok 96 - Given removed setup provider for perltidy, when checked, then it fails and names perltidy
+  ---
+  duration_ms: 0.35837
+  type: 'test'
+  ...
+# Subtest: Given removed setup provider for qemu-aarch64, when checked, then it fails and names qemu-aarch64
+ok 97 - Given removed setup provider for qemu-aarch64, when checked, then it fails and names qemu-aarch64
+  ---
+  duration_ms: 0.365717
+  type: 'test'
+  ...
+# Subtest: Given removed setup provider for wine, when checked, then it fails and names wine
+ok 98 - Given removed setup provider for wine, when checked, then it fails and names wine
+  ---
+  duration_ms: 0.372248
+  type: 'test'
+  ...
+# Subtest: Given removed setup provider for R, when checked, then it fails and names R
+ok 99 - Given removed setup provider for R, when checked, then it fails and names R
+  ---
+  duration_ms: 0.348556
+  type: 'test'
+  ...
+# Subtest: Given removed setup provider for Rscript, when checked, then it fails and names Rscript
+ok 100 - Given removed setup provider for Rscript, when checked, then it fails and names Rscript
+  ---
+  duration_ms: 0.36749
+  type: 'test'
+  ...
+# Subtest: Given removed setup provider for x86_64-w64-mingw32-gcc, when checked, then it fails and names x86_64-w64-mingw32-gcc
+ok 101 - Given removed setup provider for x86_64-w64-mingw32-gcc, when checked, then it fails and names x86_64-w64-mingw32-gcc
+  ---
+  duration_ms: 0.38094
+  type: 'test'
+  ...
+# Subtest: Given removed setup provider for tsc, when checked, then it fails and names tsc
+ok 102 - Given removed setup provider for tsc, when checked, then it fails and names tsc
+  ---
+  duration_ms: 0.358949
+  type: 'test'
+  ...
+# Subtest: Given removed setup provider for eslint, when checked, then it fails and names eslint
+ok 103 - Given removed setup provider for eslint, when checked, then it fails and names eslint
+  ---
+  duration_ms: 0.373911
+  type: 'test'
+  ...
+# Subtest: Given removed setup provider for prettier, when checked, then it fails and names prettier
+ok 104 - Given removed setup provider for prettier, when checked, then it fails and names prettier
+  ---
+  duration_ms: 0.380685
+  type: 'test'
+  ...
+# Subtest: Given a new gate tool, when setup has no provider, then it fails and names the tool
+ok 105 - Given a new gate tool, when setup has no provider, then it fails and names the tool
+  ---
+  duration_ms: 0.519734
+  type: 'test'
+  ...
+# Subtest: Given removed setup target aarch64-unknown-linux-gnu, when checked, then it fails and names the target
+ok 106 - Given removed setup target aarch64-unknown-linux-gnu, when checked, then it fails and names the target
+  ---
+  duration_ms: 0.554401
+  type: 'test'
+  ...
+# Subtest: Given removed setup target thumbv7em-none-eabihf, when checked, then it fails and names the target
+ok 107 - Given removed setup target thumbv7em-none-eabihf, when checked, then it fails and names the target
+  ---
+  duration_ms: 0.432961
+  type: 'test'
+  ...
+# Subtest: Given removed setup target wasm32-unknown-unknown, when checked, then it fails and names the target
+ok 108 - Given removed setup target wasm32-unknown-unknown, when checked, then it fails and names the target
+  ---
+  duration_ms: 0.399488
+  type: 'test'
+  ...
+# Subtest: Given removed setup target x86_64-pc-windows-gnu, when checked, then it fails and names the target
+ok 109 - Given removed setup target x86_64-pc-windows-gnu, when checked, then it fails and names the target
+  ---
+  duration_ms: 0.404497
+  type: 'test'
+  ...
+# Subtest: Given release.yml, when setup is checked, then it uses the same fixed tool versions
+ok 110 - Given release.yml, when setup is checked, then it uses the same fixed tool versions
+  ---
+  duration_ms: 1.406378
+  type: 'test'
+  ...
+# Subtest: Given removed setup provider for FFI::Platypus, when checked, then it fails and names FFI::Platypus
+ok 111 - Given removed setup provider for FFI::Platypus, when checked, then it fails and names FFI::Platypus
+  ---
+  duration_ms: 0.601027
+  type: 'test'
+  ...
+# Subtest: Given removed setup provider for Test2::V0, when checked, then it fails and names Test2::V0
+ok 112 - Given removed setup provider for Test2::V0, when checked, then it fails and names Test2::V0
+  ---
+  duration_ms: 0.433674
+  type: 'test'
+  ...
+# Subtest: Given removed setup provider for pytest, when checked, then it fails and names pytest
+ok 113 - Given removed setup provider for pytest, when checked, then it fails and names pytest
+  ---
+  duration_ms: 0.43717
+  type: 'test'
+  ...
+# Subtest: Given removed setup provider for Python.h, when checked, then it fails and names Python.h
+ok 114 - Given removed setup provider for Python.h, when checked, then it fails and names Python.h
+  ---
+  duration_ms: 0.415154
+  type: 'test'
+  ...
+# Subtest: Given removed setup provider for pip, when checked, then it fails and names pip
+ok 115 - Given removed setup provider for pip, when checked, then it fails and names pip
+  ---
+  duration_ms: 0.420326
+  type: 'test'
+  ...
+# Subtest: Given removed setup provider for venv, when checked, then it fails and names venv
+ok 116 - Given removed setup provider for venv, when checked, then it fails and names venv
+  ---
+  duration_ms: 0.423544
+  type: 'test'
+  ...
+# Subtest: Given removed setup provider for aarch64 sysroot, when checked, then it fails and names aarch64 sysroot
+ok 117 - Given removed setup provider for aarch64 sysroot, when checked, then it fails and names aarch64 sysroot
+  ---
+  duration_ms: 0.445608
+  type: 'test'
+  ...
+# Subtest: Given removed setup provider for @types/node, when checked, then it fails and names @types/node
+ok 118 - Given removed setup provider for @types/node, when checked, then it fails and names @types/node
+  ---
+  duration_ms: 0.556963
+  type: 'test'
+  ...
+# Subtest: Given removed setup provider for typescript-eslint, when checked, then it fails and names typescript-eslint
+ok 119 - Given removed setup provider for typescript-eslint, when checked, then it fails and names typescript-eslint
+  ---
+  duration_ms: 0.675261
+  type: 'test'
+  ...
+# Subtest: Given removed workflow provider for cargo, when checked, then it fails and names cargo
+ok 120 - Given removed workflow provider for cargo, when checked, then it fails and names cargo
+  ---
+  duration_ms: 0.879342
+  type: 'test'
+  ...
+# Subtest: Given removed workflow provider for go, when checked, then it fails and names go
+ok 121 - Given removed workflow provider for go, when checked, then it fails and names go
+  ---
+  duration_ms: 0.681601
+  type: 'test'
+  ...
+# Subtest: Given removed workflow provider for node, when checked, then it fails and names node
+ok 122 - Given removed workflow provider for node, when checked, then it fails and names node
+  ---
+  duration_ms: 0.658652
+  type: 'test'
+  ...
+# Subtest: Given removed cargo fetch --locked, when checked, then it fails and names Cargo.lock
+ok 123 - Given removed cargo fetch --locked, when checked, then it fails and names Cargo.lock
+  ---
+  duration_ms: 0.882389
+  type: 'test'
+  ...
+# Subtest: Given removed cargo fetch --locked --manifest-path python/pyo3/Cargo.toml, when checked, then it fails and names Cargo.lock
+ok 124 - Given removed cargo fetch --locked --manifest-path python/pyo3/Cargo.toml, when checked, then it fails and names Cargo.lock
+  ---
+  duration_ms: 0.775775
+  type: 'test'
+  ...
+# Subtest: Given a gate workflow, when inspected, then its package baseline is Ubuntu 24.04
+ok 125 - Given a gate workflow, when inspected, then its package baseline is Ubuntu 24.04
+  ---
+  duration_ms: 0.971165
+  type: 'test'
+  ...
+1..125
+# tests 125
+# suites 0
+# pass 125
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3332.033044
+
+== workflow actions are pinned by full commit hash
+
+== wheels.yml: py-v* trigger, publish job with trusted publishing
+wheels.yml: py-v* trigger and publish job as required
+
+== release files: CITATION.cff and .zenodo.json
+
+== crates.io package: file list and size
+crates.io package: 78 files, archive 278189 bytes
+
+== python/pyproject.toml has the version of Cargo.toml (standard-library check, with its self-test)
+
+== no retired macOS runner in a workflow file (standard-library check)
+check_runners self-test: ok
+
+== no bad GitHub Action pin in a workflow file (standard-library check)
+check_action_pins self-test: ok
+
+== workflow jobs that run pip install set up Python first (standard-library check)
+check_setup_python self-test: ok
+
+== npm workflow: publish only on tag npm-v*, manual run is a dry run (standard-library check)
+check_npm_workflow self-test: 6 failure cases and one good file pass
+
+== fixtures match tests/fixtures/MANIFEST (standard-library check)
+check_fixtures: 8 files match tests/fixtures/MANIFEST
+
+== user pages: plain words, footer, banned text (standard-library check, with its self-test)
+check_pages: self-test ok
+check_pages: ok
+
+== each public item has a spec, each spec names an item of a module (standard-library check)
+check_specs: 30 specs, 30 public items implemented, all consistent
+
+== public functions have Usage, Examples, See also and Result Errors rustdoc sections
+
+== cargo fmt --check
+
+== cargo clippy -D warnings
+   Compiling libm v0.2.16
+    Checking ricemath-sections v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-145590-5ae740bfc4c54e8d98f724acac775f22/demand-afd0edf7879a45cfa5368980683cce71-20261222-140905/work)
+    Checking ricemath-sections-capi v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-145590-5ae740bfc4c54e8d98f724acac775f22/demand-afd0edf7879a45cfa5368980683cce71-20261222-140905/work/capi)
+    Checking ricemath-sections-wasm v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-145590-5ae740bfc4c54e8d98f724acac775f22/demand-afd0edf7879a45cfa5368980683cce71-20261222-140905/work/wasm)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 8.69s
+
+== lint standard v1
+lint standard v1: ok, 1 baseline exceptions
+lint standard v1: ok, 1 baseline exceptions
+
+== C lint v1
+   Compiling libm v0.2.16
+   Compiling ricemath-sections v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-145590-5ae740bfc4c54e8d98f724acac775f22/demand-afd0edf7879a45cfa5368980683cce71-20261222-140905/work)
+   Compiling ricemath-sections-capi v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-145590-5ae740bfc4c54e8d98f724acac775f22/demand-afd0edf7879a45cfa5368980683cce71-20261222-140905/work/capi)
+    Finished `release` profile [optimized] target(s) in 6.63s
+[1/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-145590-5ae740bfc4c54e8d98f724acac775f22/demand-afd0edf7879a45cfa5368980683cce71-20261222-140905/work/capi/examples/example.c.
+4129 warnings generated.
+[2/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-145590-5ae740bfc4c54e8d98f724acac775f22/demand-afd0edf7879a45cfa5368980683cce71-20261222-140905/work/capi/tests/smoke.c.
+8250 warnings generated.
+
+== JavaScript lint v1
+
+== Python: package name prefix is pyrmath
+
+== Python lint v1
+All checks passed!
+
+== shell lint v1
+
+== COBOL: GnuCOBOL 3 or later (cobol/)
+
+== COBOL: replay of the fixtures and C results, rejected input, example output
+    Finished `release` profile [optimized] target(s) in 0.01s
+<command-line>: warning: ‘_FORTIFY_SOURCE’ redefined
+<command-line>: note: this is the location of the previous definition
+<command-line>: warning: ‘_FORTIFY_SOURCE’ redefined
+<command-line>: note: this is the location of the previous definition
+<command-line>: warning: ‘_FORTIFY_SOURCE’ redefined
+<command-line>: note: this is the location of the previous definition
+replay: rows      1370
+replay: differences         0
+errors: ok
+
+== cargo test
+   Compiling ricemath-sections v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-145590-5ae740bfc4c54e8d98f724acac775f22/demand-afd0edf7879a45cfa5368980683cce71-20261222-140905/work)
+   Compiling ricemath-sections-capi v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-145590-5ae740bfc4c54e8d98f724acac775f22/demand-afd0edf7879a45cfa5368980683cce71-20261222-140905/work/capi)
+   Compiling ricemath-sections-wasm v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-145590-5ae740bfc4c54e8d98f724acac775f22/demand-afd0edf7879a45cfa5368980683cce71-20261222-140905/work/wasm)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 28.24s
+     Running unittests src/lib.rs (target/debug/build/ricemath-sections/2c337acdaf460cc0/out/ricemath_sections-2c337acdaf460cc0)
+
+running 18 tests
+test basic::tests::values_and_errors ... ok
+test float::tests::constants_conversions_and_flags ... ok
+test float::tests::from_f64_rounds_to_nearest_ties_to_even ... ok
+test float::tests::libm_functions_are_used ... ok
+test input::tests::checks ... ok
+test float::tests::from_f64_overflow_underflow_and_nan ... ok
+test input::tests::errors_display ... ok
+test rects::tests::angle_has_a_negative_product_of_inertia ... ok
+test rects::tests::one_rectangle ... ok
+test rects::tests::tee_of_two_rectangles ... ok
+test rects::tests::thin_walls_keep_their_accuracy ... ok
+test section::tests::fills_the_derived_fields ... ok
+test section::tests::range_rule ... ok
+test tests::version_is_set ... ok
+test transform::tests::principal_axes_of_a_diagonal_tensor ... ok
+test transform::tests::rotate_by_zero_is_bit_for_bit_identity ... ok
+test transform::tests::rotation_keeps_the_invariants ... ok
+test transform::tests::shift_is_the_parallel_axis_rule ... ok
+
+test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/angle_z.rs (target/debug/build/ricemath-sections/0729a2881192c0a2/out/angle_z-0729a2881192c0a2)
+
+running 2 tests
+test replays_and_properties_f32 ... ok
+test replays_and_properties_f64 ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/annular_sector.rs (target/debug/build/ricemath-sections/154e7189f4a9d507/out/annular_sector-154e7189f4a9d507)
+
+running 2 tests
+test annular_f64 ... ok
+test annular_f32 ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/basic.rs (target/debug/build/ricemath-sections/5819069061c6a4f6/out/basic-5819069061c6a4f6)
+
+running 10 tests
+test a_turn_of_the_axes_keeps_the_principal_moments_of_a_rectangle ... ok
+test a_circle_has_equal_principal_moments ... ok
+test hollow_circle_is_the_outer_circle_minus_the_inner_circle ... ok
+test two_halves_of_a_rectangle_give_the_whole ... ok
+test rectangle_replays_the_f64_fixtures ... ok
+test rectangle_replays_the_f32_fixtures ... ok
+test circle_replays_the_f64_fixtures ... ok
+test circle_replays_the_f32_fixtures ... ok
+test hollow_circle_replays_the_f32_fixtures ... ok
+test hollow_circle_replays_the_f64_fixtures ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/batch.rs (target/debug/build/ricemath-sections/7043cb7c20c51d53/out/batch-7043cb7c20c51d53)
+
+running 9 tests
+test kernel_name ... ok
+test default_kernel_is_scalar ... ok
+test edge_lanes ... ok
+test layout_errors ... ok
+test rectangle_fixture_lanes_f64 ... ok
+test chunk_edges ... ok
+test rectangle_fixture_lanes_f32 ... ok
+test polygon_fixture_lanes_f64 ... ok
+test polygon_fixture_lanes_f32 ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/batch_kernels.rs (target/debug/build/ricemath-sections/7d5ab00ade9fa71c/out/batch_kernels-7d5ab00ade9fa71c)
+
+running 4 tests
+test default_dispatch_is_scalar ... ok
+test special_values ... ok
+test odd_lane_counts ... ok
+test dispatch_matches_scalar_functions ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/benchmarks_doc.rs (target/debug/build/ricemath-sections/f1296fd4aabdffa1/out/benchmarks_doc-f1296fd4aabdffa1)
+
+running 1 test
+test benchmark_report_has_all_measurements ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/channel_tee.rs (target/debug/build/ricemath-sections/8274dbc89e9745ab/out/channel_tee-8274dbc89e9745ab)
+
+running 6 tests
+test channel_parts_give_the_whole ... ok
+test tee_parts_give_the_whole ... ok
+test channel_replays_the_f64_fixtures ... ok
+test channel_replays_the_f32_fixtures ... ok
+test tee_replays_the_f64_fixtures ... ok
+test tee_replays_the_f32_fixtures ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/channel_warping.rs (target/debug/build/ricemath-sections/bdd15dc2be2fd150/out/channel_warping-bdd15dc2be2fd150)
+
+running 3 tests
+test thin_wall_properties_for_both_types ... ok
+test oracle_f32_rows ... ok
+test oracle_f64_rows ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/circular.rs (target/debug/build/ricemath-sections/bd55a2be98184c51/out/circular-bd55a2be98184c51)
+
+running 6 tests
+test a_sector_of_half_angle_pi_over_2_is_a_semicircle ... ok
+test two_semicircles_make_a_circle ... ok
+test semicircle_replays_the_f32_fixtures ... ok
+test semicircle_replays_the_f64_fixtures ... ok
+test circular_sector_replays_the_f64_fixtures ... ok
+test circular_sector_replays_the_f32_fixtures ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/composite.rs (target/debug/build/ricemath-sections/590f5f32409a648f/out/composite-590f5f32409a648f)
+
+running 10 tests
+test a_hole_outside_the_solid_is_out_of_range ... ok
+test a_move_of_every_part_moves_only_the_centroid ... ok
+test a_quarter_turn_exchanges_ixx_and_iyy ... ok
+test a_rectangular_hole_matches_the_difference ... ok
+test a_refused_part_changes_nothing ... ok
+test an_unordered_weighted_area_is_zero_area ... ok
+test one_part_with_no_move_and_no_turn_matches_the_part ... ok
+test two_halves_match_the_whole_rectangle ... ok
+test composite_replays_the_f32_fixtures ... ok
+test composite_replays_the_f64_fixtures ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/doc_examples.rs (target/debug/build/ricemath-sections/d226b390ec3c71a8/out/doc_examples-d226b390ec3c71a8)
+
+running 86 tests
+test area_centroid_and_moment_of_inertia_of_standard_shapes_block_1 ... ok
+test moment_of_inertia_of_polygons_and_composite_sections_block_1 ... ok
+test guide_block_bounds_in_eps ... ok
+test principal_axes_and_parallel_axis_theorem_block_1 ... ok
+test readme_example_angle_equal ... ok
+test readme_example_angle_leg_x ... ok
+test readme_example_angle_leg_y ... ok
+test readme_example_angle_shear_centre ... ok
+test readme_example_angle_new ... ok
+test readme_example_angle_thickness ... ok
+test readme_example_batch_kernel ... ok
+test readme_example_channel_new ... ok
+test readme_example_circle_diameter ... ok
+test readme_example_circle_new ... ok
+test readme_example_channel_warping_constant ... ok
+test readme_example_channel_shear_centre_x ... ok
+test readme_example_circularsector_annular ... ok
+test readme_example_circularsector_half_angle ... ok
+test readme_example_circularsector_inner_radius ... ok
+test readme_example_circularsector_new ... ok
+test readme_example_circularsector_radius ... ok
+test readme_example_circularsegment_half_angle ... ok
+test readme_example_circularsegment_new ... ok
+test readme_example_circularsegment_radius ... ok
+test readme_example_composite_add ... ok
+test readme_example_ellipse_new ... ok
+test readme_example_composite_new ... ok
+test readme_example_hollowcircle_diameter ... ok
+test readme_example_composite_section ... ok
+test readme_example_hollowcircle_new ... ok
+test readme_example_hollowcircle_thickness ... ok
+test readme_example_hollowellipse_new ... ok
+test readme_example_hollowrectangle_new ... ok
+test readme_example_hollowrectangle_rounded ... ok
+test readme_example_ishape_bottom_thickness ... ok
+test readme_example_ishape_depth ... ok
+test readme_example_ishape_bottom_width ... ok
+test readme_example_ishape_root_radius ... ok
+test readme_example_ishape_new ... ok
+test readme_example_ishape_shear_centre_y ... ok
+test readme_example_ishape_symmetric ... ok
+test readme_example_ishape_symmetric_filleted ... ok
+test readme_example_ishape_top_thickness ... ok
+test readme_example_ishape_top_width ... ok
+test readme_example_ishape_web_thickness ... ok
+test readme_example_ishape_warping_constant ... ok
+test readme_example_polygon ... ok
+test readme_example_polygon_plastic ... ok
+test readme_example_rectangle_height ... ok
+test readme_example_principal ... ok
+test readme_example_rectangle_new ... ok
+test readme_example_polygon_batch ... ok
+test readme_example_rectangle_width ... ok
+test readme_example_regularpolygon_new ... ok
+test readme_example_rectangle_batch ... ok
+test readme_example_semicircle_new ... ok
+test readme_example_shape_section ... ok
+test readme_example_rotate ... ok
+test readme_example_semicircle_diameter ... ok
+test readme_example_tee_new ... ok
+test readme_example_shift ... ok
+test readme_example_tee_shear_centre_y ... ok
+test readme_example_torsion_circle ... ok
+test readme_example_torsion_equilateral_triangle ... ok
+test readme_example_torsion_ellipse ... ok
+test readme_example_torsion_hollow_circle ... ok
+test readme_example_torsion_rectangle ... ok
+test readme_example_torsion_thin_wall_closed ... ok
+test readme_example_trapezoid_new ... ok
+test readme_example_torsion_thin_wall_open_approx ... ok
+test guide_rust_blocks_match_their_executable_tests ... ok
+test readme_example_triangle_new ... ok
+test readme_example_zshape_depth ... ok
+test readme_example_zshape_flange_width ... ok
+test readme_example_zshape_flange_thickness ... ok
+test readme_example_zshape_new ... ok
+test readme_handle_invalid_dimensions_and_other_errors ... ok
+test readme_moment_of_inertia_of_an_i_beam_section ... ok
+test readme_example_zshape_web_thickness ... ok
+test readme_example_zshape_shear_centre ... ok
+test readme_example_zshape_warping_constant ... ok
+test st_venant_torsion_constant_block_1 ... ok
+test section_modulus_and_plastic_section_modulus_block_1 ... ok
+test readme_task_groups_have_indexed_guides ... ok
+test readme_function_examples_are_tested_copies ... ok
+test readme_and_guide_links_resolve ... ok
+
+test result: ok. 86 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+
+     Running tests/edge_inputs.rs (target/debug/build/ricemath-sections/7f400d684b1f1655/out/edge_inputs-7f400d684b1f1655)
+
+running 12 tests
+test double::side_counts ... ok
+test double::torsion_arguments ... ok
+test double::slices ... ok
+test double::composites ... ok
+test double::transforms ... ok
+test single::composites ... ok
+test single::side_counts ... ok
+test single::slices ... ok
+test single::transforms ... ok
+test single::torsion_arguments ... ok
+test double::constructors ... ok
+test single::constructors ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/fem.rs (target/debug/build/ricemath-sections/12c2284125864ebf/out/fem-12c2284125864ebf)
+
+running 16 tests
+test bad_meshes_are_errors ... ok
+test hole_tube_j_and_centre ... ok
+test circle_j_matches_fixture ... ok
+test moving_and_scaling_the_mesh ... ok
+test bad_shear_input_is_an_error ... ok
+test rectangle_j_matches_fixture ... ok
+test single_precision_agrees ... ok
+test shear_areas_move_and_scale ... ok
+test wide_flange_keeps_the_thickness_warping ... ok
+test channel_matches_thin_wall_reference ... ok
+test ellipse_j_matches_fixture ... ok
+test cowper_circle_and_thin_tube ... ok
+test i_section_matches_thin_wall_reference ... ok
+test pilkey_rectangle_and_circle ... ok
+test square_with_a_square_hole_is_stiffer_when_solid ... ok
+test cowper_rectangle ... ok
+
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.98s
+
+     Running tests/fixtures.rs (target/debug/build/ricemath-sections/e6a71a98ec74c343/out/fixtures-e6a71a98ec74c343)
+
+running 3 tests
+test both_plastic_files_have_rows ... ok
+test both_torsion_files_hold_the_functions_of_the_plan ... ok
+test both_section_files_hold_the_items_of_the_plan ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/fn_docs.rs (target/debug/build/ricemath-sections/34a61102e2a7ae8f/out/fn_docs-34a61102e2a7ae8f)
+
+running 1 test
+test public_function_docs_are_enforced ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.46s
+
+     Running tests/hollow_box_ellipse.rs (target/debug/build/ricemath-sections/8edbc1f12400029c/out/hollow_box_ellipse-8edbc1f12400029c)
+
+running 9 tests
+test a_round_hollow_ellipse_matches_the_hollow_circle ... ok
+test an_ellipse_of_equal_axes_matches_the_circle ... ok
+test hollow_rectangle_is_the_outer_rectangle_minus_the_inner_rectangle ... ok
+test hollow_rectangle_replays_the_f32_fixtures ... ok
+test hollow_ellipse_replays_the_f32_fixtures ... ok
+test ellipse_replays_the_f32_fixtures ... ok
+test ellipse_replays_the_f64_fixtures ... ok
+test hollow_ellipse_replays_the_f64_fixtures ... ok
+test hollow_rectangle_replays_the_f64_fixtures ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/i_fillet.rs (target/debug/build/ricemath-sections/6f31186de9721186/out/i_fillet-6f31186de9721186)
+
+running 2 tests
+test fillets_f32 ... ok
+test fillets_f64 ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/i_shape.rs (target/debug/build/ricemath-sections/44679cab92e19666/out/i_shape-44679cab92e19666)
+
+running 6 tests
+test unequal_flanges_shift_the_centroid_and_elastic_moduli ... ok
+test symmetric_matches_general_and_rectangle_subtraction ... ok
+test i_shape_symmetric_replays_the_f32_fixtures ... ok
+test i_shape_symmetric_replays_the_f64_fixtures ... ok
+test i_shape_replays_the_f32_fixtures ... ok
+test i_shape_replays_the_f64_fixtures ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/i_warping.rs (target/debug/build/ricemath-sections/5d2fca7adb74970d/out/i_warping-5d2fca7adb74970d)
+
+running 2 tests
+test thin_wall_f64 ... ok
+test thin_wall_f32 ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/plastic.rs (target/debug/build/ricemath-sections/43e992a39974bca3/out/plastic-43e992a39974bca3)
+
+running 5 tests
+test a_rectangle_outline_gives_the_values_of_the_rectangle ... ok
+test each_equal_area_line_of_an_ell_has_half_of_the_area_on_one_side ... ok
+test the_reverse_vertex_order_gives_the_same_result ... ok
+test polygon_plastic_replays_the_f32_fixtures ... ok
+test polygon_plastic_replays_the_f64_fixtures ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/polygon.rs (target/debug/build/ricemath-sections/25d0549200c14a57/out/polygon-25d0549200c14a57)
+
+running 6 tests
+test either_vertex_order_gives_the_same_section ... ok
+test rectangle_outline_matches_the_rectangle ... ok
+test translation_changes_only_the_centroid ... ok
+test rotation_keeps_area_and_principal_moments ... ok
+test polygon_replays_the_f64_fixtures ... ok
+test polygon_replays_the_f32_fixtures ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/properties.rs (target/debug/build/ricemath-sections/f25fe93af88e0253/out/properties-f25fe93af88e0253)
+
+running 18 tests
+test f32_laws::composite_of_halves ... ok
+test f64_laws::composite_of_halves ... ok
+test f32_laws::torsion_laws ... ok
+test f32_laws::principal_invariants ... ok
+test f32_laws::shift_round_trip ... ok
+test f32_laws::regular_polygon_limit ... ok
+test f32_laws::rotate_keeps_invariants ... ok
+test f64_laws::polygon_matches_closed_form ... ok
+test f32_laws::polygon_matches_closed_form ... ok
+test shift_round_trip_cancellation_f32 ... ok
+test shift_round_trip_cancellation_f64 ... ok
+test f64_laws::torsion_laws ... ok
+test f64_laws::principal_invariants ... ok
+test f64_laws::regular_polygon_limit ... ok
+test f64_laws::rotate_keeps_invariants ... ok
+test f64_laws::shift_round_trip ... ok
+test f64_laws::length_scaling ... ok
+test f32_laws::length_scaling ... ok
+
+test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.30s
+
+     Running tests/readme_for_users.rs (target/debug/build/ricemath-sections/d3e48a931818ecf4/out/readme_for_users-d3e48a931818ecf4)
+
+running 5 tests
+test starts_with_the_name_the_languages_line_and_a_plain_description ... ok
+test sections_come_in_the_order_of_the_page ... ok
+test each_function_section_has_all_labels ... ok
+test has_release_notes_with_dates_and_the_footer ... ok
+test has_no_text_about_work_on_the_repository ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/replay_guard.rs (target/debug/build/ricemath-sections/e0bee8ef06252f52/out/replay_guard-e0bee8ef06252f52)
+
+running 12 tests
+test a_wrong_plastic_result_fails - should panic ... ok
+test pairs_makes_vertices ... ok
+test a_wrong_torsion_constant_fails - should panic ... ok
+test the_torsion_helper_accepts_the_polar_moment_of_a_circle ... ok
+test the_torsion_helper_accepts_the_polar_moment_of_a_pipe ... ok
+test a_missing_plastic_modulus_fails - should panic ... ok
+test a_value_off_in_f32_fails - should panic ... ok
+test a_value_off_by_a_small_factor_fails - should panic ... ok
+test a_missing_input_check_or_range_rule_fails - should panic ... ok
+test the_difference_of_two_circles_fails_the_thin_wall_rows - should panic ... ok
+test a_wrong_principal_angle_fails - should panic ... ok
+test a_wrong_function_fails_the_polygon_rows - should panic ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/rounded_tube.rs (target/debug/build/ricemath-sections/2ca7ac6edd6f129e/out/rounded_tube-2ca7ac6edd6f129e)
+
+running 4 tests
+test errors_f32 ... ok
+test errors_f64 ... ok
+test rounded_f32 ... ok
+test rounded_f64 ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/segment.rs (target/debug/build/ricemath-sections/5d427da612577fa4/out/segment-5d427da612577fa4)
+
+running 4 tests
+test complementary_half_angles_make_the_circle ... ok
+test the_area_rises_with_the_half_angle ... ok
+test circular_segment_replays_the_f64_fixtures ... ok
+test circular_segment_replays_the_f32_fixtures ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/straight.rs (target/debug/build/ricemath-sections/39a2612f91efae33/out/straight-39a2612f91efae33)
+
+running 11 tests
+test a_triangle_and_its_mirror_image_share_area_and_moments ... ok
+test a_four_sided_polygon_matches_the_square_and_moments_are_equal ... ok
+test an_equal_trapezoid_matches_the_rectangle ... ok
+test polygon_fixture_counts_are_checked_before_integer_conversion ... ok
+test regular_polygon_replays_the_f64_fixtures ... ok
+test regular_polygon_replays_the_f32_fixtures ... ok
+test trapezoid_replays_the_f32_fixtures ... ok
+test triangle_replays_the_f32_fixtures ... ok
+test trapezoid_replays_the_f64_fixtures ... ok
+test triangle_replays_the_f64_fixtures ... ok
+test interior_density_regressions_remain_in_the_normal_replay ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/sverif.rs (target/debug/build/ricemath-sections/eddc97189cbec706/out/sverif-eddc97189cbec706)
+
+running 51 tests
+test box_corner_at_origin ... ok
+test circle_relations ... ok
+test complement_segments_and_semicircles ... ok
+test channel_and_tee_are_rectangle_sums ... ok
+test composite_hole_outside_the_solid ... ok
+test composite_input_errors ... ok
+test composite_properties ... ok
+test degenerate_equalities ... ok
+test f32_range_is_an_error ... ok
+test first_bad_input_names_the_error ... ok
+test every_constructor_rejects_bad_lengths ... ok
+test half_angle_pi_gives_the_full_circle ... ok
+test hollow_is_outer_minus_inner ... ok
+test every_constructor_answers_subnormal_and_max ... ok
+test inner_not_less_than_outer_is_invalid ... ok
+test parallel_axis_law ... ok
+test monotonic_and_bounded ... ok
+test internal_relations_of_every_section ... ok
+test plastic_modulus_at_least_elastic ... ok
+test plastic_presence_follows_s9 ... ok
+test polygon_input_errors ... ok
+test polygon_batch_counts_vertices_per_polygon ... ok
+test polygon_plastic_halved_subnormal_area_is_zero ... ok
+test polygon_invariants ... ok
+test principal_with_zero_product ... ok
+test principal_theta_range_over_1000_sets ... ok
+test regular_polygon_closed_box_continues_the_loop ... ok
+test regular_polygon_max_sides_answers_in_5_s ... ok
+test regular_polygon_side_counts ... ok
+test rotation_invariants ... ok
+test scale_by_two_for_every_item ... ok
+test regular_polygon_closed_box_matches_vertex_loop_for_each_residue ... ok
+test symmetric_i_equals_general_i ... ok
+test far_from_origin_points_are_present ... ok
+test symmetric_shapes_have_exact_zero_ixy ... ok
+test thin_wall_empty_slice_is_an_error ... ok
+test symmetry_relations ... ok
+test thin_wall_properties ... ok
+test random_moment_sets_agree_with_s6 ... ok
+test torsion_input_errors ... ok
+test special_values_never_panic ... ok
+test triangle_apex_offset_range ... ok
+test fresh_points_f32_agree_with_route_o ... ok
+test torsion_rectangle_ends_at_any_aspect ... ok
+test triangle_mirror ... ok
+test wall_of_half_the_depth_is_invalid ... ok
+test warping_constants_scale_by_64 ... ok
+test spec_formula_points_agree_with_route_o ... ok
+test fresh_points_f64_agree_with_route_o ... ok
+test warping_and_shear_centre_agree_with_spec_formulas ... ok
+test float_cannot_be_implemented_outside_the_crate ... ok
+
+test result: ok. 51 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.21s
+
+     Running tests/torsion.rs (target/debug/build/ricemath-sections/0a14f401f75c090f/out/torsion-0a14f401f75c090f)
+
+running 18 tests
+test circle_f32 ... ok
+test closed_f32 ... ok
+test closed_f64 ... ok
+test circle_f64 ... ok
+test open_f64 ... ok
+test hollow_circle_f64 ... ok
+test open_f32 ... ok
+test rectangle_f64 ... ok
+test solid_properties_f64 ... ok
+test solid_properties_f32 ... ok
+test rectangle_f32 ... ok
+test thin_wall_properties_f32 ... ok
+test thin_wall_properties_f64 ... ok
+test ellipse_f32 ... ok
+test ellipse_f64 ... ok
+test triangle_f32 ... ok
+test hollow_circle_f32 ... ok
+test triangle_f64 ... ok
+
+test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/validation_pages.rs (target/debug/build/ricemath-sections/fafda1273e6bda85/out/validation_pages-fafda1273e6bda85)
+
+running 5 tests
+test citations_are_copied ... ok
+test every_item_has_a_page ... ok
+test routes_are_listed ... ok
+test report_lines_match ... ok
+test row_counts_match_the_fixtures ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.14s
+
+     Running tests/z_warping.rs (target/debug/build/ricemath-sections/fb49006178cb3437/out/z_warping-fb49006178cb3437)
+
+running 4 tests
+test oracle_rows_f32 ... ok
+test oracle_rows_f64 ... ok
+test properties_f32 ... ok
+test properties_f64 ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/debug/build/ricemath-sections-capi/a19827c3782e5967/out/ricemath_sections_capi-a19827c3782e5967)
+
+running 21 tests
+test tests::arrays_f32::arrays_and_errors ... ok
+test tests::arrays_f32::layouts_and_sides ... ok
+test tests::arrays_f32::dispatch_matches_core ... ok
+test tests::arrays_f64::dispatch_matches_core ... ok
+test tests::error_detail_layout ... ok
+test tests::details_f32 ... ok
+test tests::details_f64 ... ok
+test tests::arrays_f64::layouts_and_sides ... ok
+test tests::names_version_layouts ... ok
+test tests::range_codes ... ok
+test tests::arrays_f64::arrays_and_errors ... ok
+test tests::error_detail_core_mapping ... ok
+test tests::panic_detail ... ok
+test tests::error_detail_text_boundaries ... ok
+test tests::torsion_transform_f32::errors_and_layouts ... ok
+test tests::torsion_transform_f32::values_match_core ... ok
+test tests::shapes_f64 ... ok
+test tests::torsion_transform_f64::errors_and_layouts ... ok
+test tests::shapes_f32 ... ok
+test tests::torsion_transform_f64::values_match_core ... ok
+test tests::whole_number_conversion_boundaries ... ok
+
+test result: ok. 21 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/c_release_workflow.rs (target/debug/build/ricemath-sections-capi/badcd2eb5c0d67ce/out/c_release_workflow-badcd2eb5c0d67ce)
+
+running 4 tests
+test documents_prebuilt_archives_and_checksum_verification ... ok
+test rejects_changed_env_values ... ok
+test workflow_builds_archives_and_releases_only_on_tag_pushes ... ok
+test rejects_manual_release_and_unpinned_actions ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/fem.rs (target/debug/build/ricemath-sections-capi/5e6f3ddffab450b7/out/fem-5e6f3ddffab450b7)
+
+running 3 tests
+test errors_use_status_codes ... ok
+test f32_results_equal_rust ... ok
+test f64_results_equal_rust ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/readme_examples.rs (target/debug/build/ricemath-sections-capi/ddb0fbb9e34a2ecf/out/readme_examples-ddb0fbb9e34a2ecf)
+
+running 2 tests
+test tests::every_function_example_prints_the_text_after_it ... ok
+test tests::quick_start_programs_print_the_text_after_them ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.51s
+
+     Running tests/replay.rs (target/debug/build/ricemath-sections-capi/533b945825321a6f/out/replay-533b945825321a6f)
+
+running 3 tests
+test tests::torsion_and_plastic_replay ... ok
+test tests::sections_replay_f64 ... ok
+test tests::sections_replay_f32 ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/threads.rs (target/debug/build/ricemath-sections-capi/bceaee331bce6624/out/threads-bceaee331bce6624)
+
+running 2 tests
+test tests::code_decodes_after_origin_thread_ends ... ok
+test tests::many_threads_give_the_results_of_one_thread ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running unittests src/lib.rs (target/debug/build/ricemath-sections-wasm/fafafda6b1fd3c27/out/ricemath_sections_wasm-fafafda6b1fd3c27)
+
+running 11 tests
+test tests::bad_calls_return_100_and_an_empty_result ... ok
+test tests::core_errors_fill_the_record_and_clear_the_result ... ok
+test tests::error_record_fields ... ok
+test tests::error_record_layout ... ok
+test tests::error_record_text_is_cut_by_bytes_and_zero_terminated ... ok
+test tests::error_record_type_is_owned_by_wasm ... ok
+test tests::names_follow_the_fixture_lists ... ok
+test tests::status_name_of_100_is_bad_call_and_version_matches ... ok
+test tests::whole_number_conversion_boundaries ... ok
+test tests::each_function_matches_the_core_bits ... ok
+test tests::fem_functions_match_the_core_bits ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+   Doc-tests ricemath_sections
+
+running 119 tests
+test src/angle_z.rs - angle_z::Angle<T>::equal (line 84) ... ok
+test src/angle_z.rs - angle_z::Angle<T>::leg_x (line 117) ... ok
+test src/angle_z.rs - angle_z::Angle<T>::shear_centre (line 189) ... ok
+test src/angle_z.rs - angle_z::ZShape<T>::depth (line 305) ... ok
+test src/angle_z.rs - angle_z::Angle<T>::thickness (line 165) ... ok
+test src/angle_z.rs - angle_z::Angle<T>::leg_y (line 141) ... ok
+test src/angle_z.rs - angle_z::ZShape<T>::flange_thickness (line 353) ... ok
+test src/angle_z.rs - angle_z::Angle<T>::new (line 42) ... ok
+test src/angle_z.rs - angle_z::ZShape<T>::flange_width (line 329) ... ok
+test src/angle_z.rs - angle_z::ZShape<T>::shear_centre (line 400) ... ok
+test src/angle_z.rs - angle_z::ZShape<T>::web_thickness (line 377) ... ok
+test src/angle_z.rs - angle_z::ZShape<T>::new (line 262) ... ok
+test src/basic.rs - basic::Circle<T>::diameter (line 188) ... ok
+test src/basic.rs - basic::Circle<T>::new (line 160) ... ok
+test src/basic.rs - basic::HollowCircle<T>::diameter (line 295) ... ok
+test src/angle_z.rs - angle_z::ZShape<T>::warping_constant (line 429) ... ok
+test src/basic.rs - basic::HollowCircle<T>::new (line 260) ... ok
+test src/basic.rs - basic::HollowCircle<T>::thickness (line 320) ... ok
+test src/batch.rs - batch::batch_kernel (line 249) ... ok
+test src/basic.rs - basic::Rectangle<T>::new (line 41) ... ok
+test src/batch.rs - batch::polygon_batch (line 90) ... ok
+test src/basic.rs - basic::Rectangle<T>::width (line 70) ... ok
+test src/basic.rs - basic::Rectangle<T>::height (line 94) ... ok
+test src/batch.rs - batch::rectangle_batch (line 193) ... ok
+test src/channel_tee.rs - channel_tee::Channel<T>::depth (line 26) ... ok
+test src/channel_tee.rs - channel_tee::Channel<T>::flange_thickness (line 68) ... ok
+test src/channel_tee.rs - channel_tee::Channel<T>::flange_width (line 47) ... ok
+test src/channel_tee.rs - channel_tee::Channel<T>::shear_centre_x (line 174) ... ok
+test src/channel_tee.rs - channel_tee::Channel<T>::warping_constant (line 201) ... ok
+test src/channel_tee.rs - channel_tee::Channel<T>::new (line 133) ... ok
+test src/channel_tee.rs - channel_tee::Channel<T>::web_thickness (line 89) ... ok
+test src/channel_tee.rs - channel_tee::Tee<T>::flange_thickness (line 68) ... ok
+test src/channel_tee.rs - channel_tee::Tee<T>::shear_centre_y (line 334) ... ok
+test src/channel_tee.rs - channel_tee::Tee<T>::depth (line 26) ... ok
+test src/channel_tee.rs - channel_tee::Tee<T>::flange_width (line 47) ... ok
+test src/channel_tee.rs - channel_tee::Tee<T>::new (line 294) ... ok
+test src/channel_tee.rs - channel_tee::Tee<T>::web_thickness (line 89) ... ok
+test src/circular.rs - circular::CircularSector<T>::half_angle (line 180) ... ok
+test src/circular.rs - circular::CircularSector<T>::inner_radius (line 138) ... ok
+test src/circular.rs - circular::CircularSector<T>::annular (line 108) ... ok
+test src/circular.rs - circular::CircularSector<T>::radius (line 158) ... ok
+test src/circular.rs - circular::CircularSector<T>::new (line 68) ... ok
+test src/circular.rs - circular::Semicircle<T>::diameter (line 322) ... ok
+test src/circular.rs - circular::Semicircle<T>::new (line 298) ... ok
+test src/composite.rs - composite::Composite (line 26) ... ok
+test src/composite.rs - composite::Composite<T>::add (line 114) ... ok
+test src/composite.rs - composite::Composite<T> (line 254) ... ok
+test src/composite.rs - composite::Composite<T>::new (line 66) ... ok
+test src/composite.rs - composite::Composite<T>::section (line 202) ... ok
+test src/fem.rs - fem::fem_work_len (line 56) ... ok
+test src/fem.rs - fem::ShearAreas (line 589) ... ok
+test src/fem.rs - fem::shear_areas_cowper (line 785) ... ok
+test src/fem.rs - fem::shear_areas_pilkey (line 751) ... ok
+test src/fem.rs - fem::shear_centre_trefftz (line 477) ... ok
+test src/fem.rs - fem::shear_work_len (line 569) ... ok
+test src/hollow_box_ellipse.rs - hollow_box_ellipse::Ellipse<T>::height (line 26) ... ok
+test src/fem.rs - fem::torsion_constant_fem (line 428) ... ok
+test src/float.rs - float::Float (line 58) ... ok
+test src/hollow_box_ellipse.rs - hollow_box_ellipse::Ellipse<T>::new (line 265) ... ok
+test src/fem.rs - fem::warping_constant_fem (line 523) ... ok
+test src/hollow_box_ellipse.rs - hollow_box_ellipse::Ellipse<T>::width (line 26) ... ok
+test src/hollow_box_ellipse.rs - hollow_box_ellipse::HollowEllipse<T>::height (line 26) ... ok
+test src/hollow_box_ellipse.rs - hollow_box_ellipse::HollowEllipse<T>::inner_height (line 26) ... ok
+test src/hollow_box_ellipse.rs - hollow_box_ellipse::HollowEllipse<T>::inner_width (line 26) ... ok
+test src/hollow_box_ellipse.rs - hollow_box_ellipse::HollowEllipse<T>::new (line 365) ... ok
+test src/hollow_box_ellipse.rs - hollow_box_ellipse::HollowEllipse<T>::width (line 26) ... ok
+test src/hollow_box_ellipse.rs - hollow_box_ellipse::HollowRectangle<T>::height (line 26) ... ok
+test src/hollow_box_ellipse.rs - hollow_box_ellipse::HollowRectangle<T>::new (line 68) ... ok
+test src/hollow_box_ellipse.rs - hollow_box_ellipse::HollowRectangle<T>::outer_radius (line 26) ... ok
+test src/hollow_box_ellipse.rs - hollow_box_ellipse::HollowRectangle<T>::rounded (line 107) ... ok
+test src/hollow_box_ellipse.rs - hollow_box_ellipse::HollowRectangle<T>::thickness (line 26) ... ok
+test src/i_shape.rs - i_shape::IShape<T>::bottom_width (line 395) ... ok
+test src/i_shape.rs - i_shape::IShape<T>::depth (line 311) ... ok
+test src/i_shape.rs - i_shape::IShape<T>::bottom_thickness (line 423) ... ok
+test src/hollow_box_ellipse.rs - hollow_box_ellipse::HollowRectangle<T>::width (line 26) ... ok
+test src/i_shape.rs - i_shape::IShape (line 20) ... ok
+test src/i_shape.rs - i_shape::IShape<T>::new (line 130) ... ok
+test src/i_shape.rs - i_shape::IShape<T>::root_radius (line 285) ... ok
+test src/i_shape.rs - i_shape::IShape<T>::shear_centre_y (line 54) ... ok
+test src/i_shape.rs - i_shape::IShape<T>::symmetric (line 193) ... ok
+test src/i_shape.rs - i_shape::IShape<T>::symmetric_filleted (line 245) ... ok
+test src/i_shape.rs - i_shape::IShape<T>::warping_constant (line 85) ... ok
+test src/i_shape.rs - i_shape::IShape<T>::top_thickness (line 367) ... ok
+test src/i_shape.rs - i_shape::IShape<T>::top_width (line 339) ... ok
+test src/i_shape.rs - i_shape::IShape<T>::web_thickness (line 451) ... ok
+test src/input.rs - input::Error (line 14) ... ok
+test src/lib.rs - (line 14) ... ok
+test src/lib.rs - (line 43) ... ok
+test src/plastic.rs - plastic::polygon_plastic (line 47) ... ok
+test src/polygon.rs - polygon::polygon (line 42) ... ok
+test src/section.rs - section::Section (line 21) ... ok
+test src/section.rs - section::Plastic (line 96) ... ok
+test src/section.rs - section::Shape (line 121) ... ok
+test src/segment.rs - segment::CircularSegment (line 37) ... ok
+test src/segment.rs - segment::CircularSegment<T>::radius (line 108) ... ok
+test src/segment.rs - segment::CircularSegment<T>::new (line 72) ... ok
+test src/segment.rs - segment::CircularSegment<T>::section (line 168) ... ok
+test src/straight.rs - straight::RegularPolygon<T>::circumradius (line 21) ... ok
+test src/straight.rs - straight::RegularPolygon<T>::new (line 289) ... ok
+test src/segment.rs - segment::CircularSegment<T>::half_angle (line 134) ... ok
+test src/straight.rs - straight::Trapezoid<T>::bottom_width (line 21) ... ok
+test src/straight.rs - straight::RegularPolygon<T>::sides (line 21) ... ok
+test src/straight.rs - straight::Trapezoid<T>::height (line 21) ... ok
+test src/straight.rs - straight::Trapezoid<T>::new (line 171) ... ok
+test src/straight.rs - straight::Trapezoid<T>::top_width (line 21) ... ok
+test src/straight.rs - straight::Triangle<T>::apex_offset (line 21) ... ok
+test src/straight.rs - straight::Triangle<T>::height (line 21) ... ok
+test src/straight.rs - straight::Triangle<T>::base (line 21) ... ok
+test src/straight.rs - straight::Triangle<T>::new (line 60) ... ok
+test src/torsion.rs - torsion::torsion_circle (line 28) ... ok
+test src/torsion.rs - torsion::torsion_ellipse (line 109) ... ok
+test src/torsion.rs - torsion::torsion_equilateral_triangle (line 147) ... ok
+test src/torsion.rs - torsion::torsion_rectangle (line 186) ... ok
+test src/torsion.rs - torsion::torsion_thin_wall_closed (line 250) ... ok
+test src/torsion.rs - torsion::torsion_thin_wall_open_approx (line 296) ... ok
+test src/transform.rs - transform::rotate (line 104) ... ok
+test src/torsion.rs - torsion::torsion_hollow_circle (line 66) ... ok
+test src/transform.rs - transform::principal (line 154) ... ok
+test src/transform.rs - transform::shift (line 54) ... ok
+
+test result: ok. 119 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+all doctests ran in 1.18s; merged doctests compilation took 1.15s
+   Doc-tests ricemath_sections_capi
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests ricemath_sections_wasm
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+== validation report matches committed output
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.01s
+     Running `target/debug/examples/validation_report target/validation-report.json`
+
+== cargo test --no-default-features (no_std mode on the host)
+   Compiling ricemath-sections v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-145590-5ae740bfc4c54e8d98f724acac775f22/demand-afd0edf7879a45cfa5368980683cce71-20261222-140905/work)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 23.70s
+     Running unittests src/lib.rs (target/debug/build/ricemath-sections/c0acecf02cf7351e/out/ricemath_sections-c0acecf02cf7351e)
+
+running 17 tests
+test basic::tests::values_and_errors ... ok
+test float::tests::constants_conversions_and_flags ... ok
+test float::tests::from_f64_rounds_to_nearest_ties_to_even ... ok
+test float::tests::from_f64_overflow_underflow_and_nan ... ok
+test float::tests::libm_functions_are_used ... ok
+test input::tests::checks ... ok
+test rects::tests::angle_has_a_negative_product_of_inertia ... ok
+test rects::tests::tee_of_two_rectangles ... ok
+test rects::tests::one_rectangle ... ok
+test rects::tests::thin_walls_keep_their_accuracy ... ok
+test section::tests::fills_the_derived_fields ... ok
+test tests::version_is_set ... ok
+test section::tests::range_rule ... ok
+test transform::tests::principal_axes_of_a_diagonal_tensor ... ok
+test transform::tests::rotate_by_zero_is_bit_for_bit_identity ... ok
+test transform::tests::rotation_keeps_the_invariants ... ok
+test transform::tests::shift_is_the_parallel_axis_rule ... ok
+
+test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/angle_z.rs (target/debug/build/ricemath-sections/4c369647d9362a2d/out/angle_z-4c369647d9362a2d)
+
+running 2 tests
+test replays_and_properties_f32 ... ok
+test replays_and_properties_f64 ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/annular_sector.rs (target/debug/build/ricemath-sections/6dbd29f23098adae/out/annular_sector-6dbd29f23098adae)
+
+running 2 tests
+test annular_f32 ... ok
+test annular_f64 ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/basic.rs (target/debug/build/ricemath-sections/0599cd675ddd8013/out/basic-0599cd675ddd8013)
+
+running 10 tests
+test a_circle_has_equal_principal_moments ... ok
+test a_turn_of_the_axes_keeps_the_principal_moments_of_a_rectangle ... ok
+test hollow_circle_is_the_outer_circle_minus_the_inner_circle ... ok
+test two_halves_of_a_rectangle_give_the_whole ... ok
+test rectangle_replays_the_f64_fixtures ... ok
+test circle_replays_the_f32_fixtures ... ok
+test hollow_circle_replays_the_f32_fixtures ... ok
+test hollow_circle_replays_the_f64_fixtures ... ok
+test circle_replays_the_f64_fixtures ... ok
+test rectangle_replays_the_f32_fixtures ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/batch.rs (target/debug/build/ricemath-sections/926c52ea0c6ce6c6/out/batch-926c52ea0c6ce6c6)
+
+running 9 tests
+test default_kernel_is_scalar ... ok
+test kernel_name ... ok
+test edge_lanes ... ok
+test layout_errors ... ok
+test chunk_edges ... ok
+test rectangle_fixture_lanes_f32 ... ok
+test polygon_fixture_lanes_f64 ... ok
+test rectangle_fixture_lanes_f64 ... ok
+test polygon_fixture_lanes_f32 ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/batch_kernels.rs (target/debug/build/ricemath-sections/f8c36240f2028aee/out/batch_kernels-f8c36240f2028aee)
+
+running 4 tests
+test default_dispatch_is_scalar ... ok
+test special_values ... ok
+test odd_lane_counts ... ok
+test dispatch_matches_scalar_functions ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/benchmarks_doc.rs (target/debug/build/ricemath-sections/6908964968302056/out/benchmarks_doc-6908964968302056)
+
+running 1 test
+test benchmark_report_has_all_measurements ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/channel_tee.rs (target/debug/build/ricemath-sections/a542be7b6d517992/out/channel_tee-a542be7b6d517992)
+
+running 6 tests
+test channel_parts_give_the_whole ... ok
+test tee_parts_give_the_whole ... ok
+test channel_replays_the_f32_fixtures ... ok
+test tee_replays_the_f64_fixtures ... ok
+test tee_replays_the_f32_fixtures ... ok
+test channel_replays_the_f64_fixtures ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/channel_warping.rs (target/debug/build/ricemath-sections/75b7fc004ff9714e/out/channel_warping-75b7fc004ff9714e)
+
+running 3 tests
+test thin_wall_properties_for_both_types ... ok
+test oracle_f32_rows ... ok
+test oracle_f64_rows ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/circular.rs (target/debug/build/ricemath-sections/207c824389cae2aa/out/circular-207c824389cae2aa)
+
+running 6 tests
+test a_sector_of_half_angle_pi_over_2_is_a_semicircle ... ok
+test two_semicircles_make_a_circle ... ok
+test circular_sector_replays_the_f32_fixtures ... ok
+test semicircle_replays_the_f32_fixtures ... ok
+test semicircle_replays_the_f64_fixtures ... ok
+test circular_sector_replays_the_f64_fixtures ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/composite.rs (target/debug/build/ricemath-sections/337d4fa92f809ac3/out/composite-337d4fa92f809ac3)
+
+running 10 tests
+test a_quarter_turn_exchanges_ixx_and_iyy ... ok
+test a_rectangular_hole_matches_the_difference ... ok
+test an_unordered_weighted_area_is_zero_area ... ok
+test a_refused_part_changes_nothing ... ok
+test a_hole_outside_the_solid_is_out_of_range ... ok
+test a_move_of_every_part_moves_only_the_centroid ... ok
+test one_part_with_no_move_and_no_turn_matches_the_part ... ok
+test two_halves_match_the_whole_rectangle ... ok
+test composite_replays_the_f64_fixtures ... ok
+test composite_replays_the_f32_fixtures ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/doc_examples.rs (target/debug/build/ricemath-sections/ac47172904e36b05/out/doc_examples-ac47172904e36b05)
+
+running 86 tests
+test area_centroid_and_moment_of_inertia_of_standard_shapes_block_1 ... ok
+test principal_axes_and_parallel_axis_theorem_block_1 ... ok
+test guide_block_bounds_in_eps ... ok
+test moment_of_inertia_of_polygons_and_composite_sections_block_1 ... ok
+test readme_example_angle_leg_y ... ok
+test readme_example_angle_equal ... ok
+test readme_example_angle_new ... ok
+test readme_example_angle_thickness ... ok
+test readme_example_angle_leg_x ... ok
+test readme_example_angle_shear_centre ... ok
+test readme_example_channel_new ... ok
+test readme_example_channel_shear_centre_x ... ok
+test readme_example_batch_kernel ... ok
+test readme_example_circle_diameter ... ok
+test readme_example_circle_new ... ok
+test readme_example_circularsector_annular ... ok
+test readme_example_circularsector_half_angle ... ok
+test readme_example_channel_warping_constant ... ok
+test readme_example_circularsector_inner_radius ... ok
+test readme_example_circularsector_new ... ok
+test readme_example_circularsector_radius ... ok
+test readme_example_circularsegment_half_angle ... ok
+test readme_example_circularsegment_new ... ok
+test readme_example_circularsegment_radius ... ok
+test readme_example_composite_add ... ok
+test readme_example_composite_new ... ok
+test readme_example_ellipse_new ... ok
+test readme_example_composite_section ... ok
+test readme_example_hollowcircle_diameter ... ok
+test readme_example_hollowcircle_new ... ok
+test readme_example_hollowcircle_thickness ... ok
+test readme_example_hollowellipse_new ... ok
+test readme_example_hollowrectangle_rounded ... ok
+test readme_example_hollowrectangle_new ... ok
+test readme_example_ishape_bottom_thickness ... ok
+test readme_example_ishape_bottom_width ... ok
+test readme_example_ishape_new ... ok
+test readme_example_ishape_depth ... ok
+test readme_example_ishape_root_radius ... ok
+test readme_example_ishape_top_thickness ... ok
+test readme_example_ishape_symmetric_filleted ... ok
+test readme_example_ishape_top_width ... ok
+test readme_example_ishape_symmetric ... ok
+test readme_example_ishape_shear_centre_y ... ok
+test readme_example_ishape_warping_constant ... ok
+test readme_example_ishape_web_thickness ... ok
+test readme_example_polygon ... ok
+test readme_example_rectangle_height ... ok
+test readme_example_principal ... ok
+test readme_example_polygon_plastic ... ok
+test readme_example_rectangle_new ... ok
+test readme_example_polygon_batch ... ok
+test readme_example_rectangle_batch ... ok
+test readme_example_rectangle_width ... ok
+test readme_example_regularpolygon_new ... ok
+test readme_example_semicircle_diameter ... ok
+test readme_example_semicircle_new ... ok
+test readme_example_rotate ... ok
+test readme_example_shape_section ... ok
+test readme_example_tee_new ... ok
+test readme_example_shift ... ok
+test readme_example_tee_shear_centre_y ... ok
+test readme_example_torsion_circle ... ok
+test readme_example_torsion_ellipse ... ok
+test readme_example_torsion_equilateral_triangle ... ok
+test readme_example_torsion_hollow_circle ... ok
+test readme_example_trapezoid_new ... ok
+test readme_example_torsion_rectangle ... ok
+test guide_rust_blocks_match_their_executable_tests ... ok
+test readme_example_triangle_new ... ok
+test readme_example_torsion_thin_wall_open_approx ... ok
+test readme_example_torsion_thin_wall_closed ... ok
+test readme_example_zshape_depth ... ok
+test readme_example_zshape_flange_thickness ... ok
+test readme_example_zshape_flange_width ... ok
+test readme_handle_invalid_dimensions_and_other_errors ... ok
+test readme_example_zshape_new ... ok
+test readme_example_zshape_shear_centre ... ok
+test readme_moment_of_inertia_of_an_i_beam_section ... ok
+test readme_example_zshape_web_thickness ... ok
+test readme_example_zshape_warping_constant ... ok
+test st_venant_torsion_constant_block_1 ... ok
+test section_modulus_and_plastic_section_modulus_block_1 ... ok
+test readme_task_groups_have_indexed_guides ... ok
+test readme_function_examples_are_tested_copies ... ok
+test readme_and_guide_links_resolve ... ok
+
+test result: ok. 86 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests/edge_inputs.rs (target/debug/build/ricemath-sections/58b806682a7f2a5a/out/edge_inputs-58b806682a7f2a5a)
+
+running 12 tests
+test double::composites ... ok
+test double::side_counts ... ok
+test double::slices ... ok
+test double::transforms ... ok
+test double::torsion_arguments ... ok
+test single::side_counts ... ok
+test single::composites ... ok
+test single::transforms ... ok
+test single::slices ... ok
+test single::torsion_arguments ... ok
+test single::constructors ... ok
+test double::constructors ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/fem.rs (target/debug/build/ricemath-sections/7c548499e3ee76f5/out/fem-7c548499e3ee76f5)
+
+running 16 tests
+test bad_meshes_are_errors ... ok
+test hole_tube_j_and_centre ... ok
+test circle_j_matches_fixture ... ok
+test moving_and_scaling_the_mesh ... ok
+test bad_shear_input_is_an_error ... ok
+test rectangle_j_matches_fixture ... ok
+test single_precision_agrees ... ok
+test shear_areas_move_and_scale ... ok
+test wide_flange_keeps_the_thickness_warping ... ok
+test cowper_circle_and_thin_tube ... ok
+test i_section_matches_thin_wall_reference ... ok
+test ellipse_j_matches_fixture ... ok
+test pilkey_rectangle_and_circle ... ok
+test channel_matches_thin_wall_reference ... ok
+test square_with_a_square_hole_is_stiffer_when_solid ... ok
+test cowper_rectangle ... ok
+
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.95s
+
+     Running tests/fixtures.rs (target/debug/build/ricemath-sections/c14d21870b3eb689/out/fixtures-c14d21870b3eb689)
+
+running 3 tests
+test both_plastic_files_have_rows ... ok
+test both_torsion_files_hold_the_functions_of_the_plan ... ok
+test both_section_files_hold_the_items_of_the_plan ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/fn_docs.rs (target/debug/build/ricemath-sections/f224952ad942d9d1/out/fn_docs-f224952ad942d9d1)
+
+running 1 test
+test public_function_docs_are_enforced ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.46s
+
+     Running tests/hollow_box_ellipse.rs (target/debug/build/ricemath-sections/1cbe09a8ddd98ead/out/hollow_box_ellipse-1cbe09a8ddd98ead)
+
+running 9 tests
+test a_round_hollow_ellipse_matches_the_hollow_circle ... ok
+test an_ellipse_of_equal_axes_matches_the_circle ... ok
+test hollow_rectangle_is_the_outer_rectangle_minus_the_inner_rectangle ... ok
+test hollow_ellipse_replays_the_f64_fixtures ... ok
+test ellipse_replays_the_f32_fixtures ... ok
+test hollow_ellipse_replays_the_f32_fixtures ... ok
+test ellipse_replays_the_f64_fixtures ... ok
+test hollow_rectangle_replays_the_f32_fixtures ... ok
+test hollow_rectangle_replays_the_f64_fixtures ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/i_fillet.rs (target/debug/build/ricemath-sections/d6927b3a12db8abc/out/i_fillet-d6927b3a12db8abc)
+
+running 2 tests
+test fillets_f32 ... ok
+test fillets_f64 ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/i_shape.rs (target/debug/build/ricemath-sections/27f6216dad67866f/out/i_shape-27f6216dad67866f)
+
+running 6 tests
+test unequal_flanges_shift_the_centroid_and_elastic_moduli ... ok
+test symmetric_matches_general_and_rectangle_subtraction ... ok
+test i_shape_symmetric_replays_the_f32_fixtures ... ok
+test i_shape_replays_the_f32_fixtures ... ok
+test i_shape_symmetric_replays_the_f64_fixtures ... ok
+test i_shape_replays_the_f64_fixtures ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/i_warping.rs (target/debug/build/ricemath-sections/631ce188835ad120/out/i_warping-631ce188835ad120)
+
+running 2 tests
+test thin_wall_f32 ... ok
+test thin_wall_f64 ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/plastic.rs (target/debug/build/ricemath-sections/f6dfa82dafddc541/out/plastic-f6dfa82dafddc541)
+
+running 5 tests
+test a_rectangle_outline_gives_the_values_of_the_rectangle ... ok
+test each_equal_area_line_of_an_ell_has_half_of_the_area_on_one_side ... ok
+test the_reverse_vertex_order_gives_the_same_result ... ok
+test polygon_plastic_replays_the_f32_fixtures ... ok
+test polygon_plastic_replays_the_f64_fixtures ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/polygon.rs (target/debug/build/ricemath-sections/5d9c68b1d9ec2ec4/out/polygon-5d9c68b1d9ec2ec4)
+
+running 6 tests
+test either_vertex_order_gives_the_same_section ... ok
+test rectangle_outline_matches_the_rectangle ... ok
+test rotation_keeps_area_and_principal_moments ... ok
+test translation_changes_only_the_centroid ... ok
+test polygon_replays_the_f64_fixtures ... ok
+test polygon_replays_the_f32_fixtures ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/properties.rs (target/debug/build/ricemath-sections/bef69393b884b9e9/out/properties-bef69393b884b9e9)
+
+running 18 tests
+test f32_laws::composite_of_halves ... ok
+test f64_laws::composite_of_halves ... ok
+test f32_laws::torsion_laws ... ok
+test f32_laws::polygon_matches_closed_form ... ok
+test f32_laws::shift_round_trip ... ok
+test f32_laws::regular_polygon_limit ... ok
+test f32_laws::principal_invariants ... ok
+test f32_laws::rotate_keeps_invariants ... ok
+test f64_laws::polygon_matches_closed_form ... ok
+test shift_round_trip_cancellation_f32 ... ok
+test shift_round_trip_cancellation_f64 ... ok
+test f64_laws::torsion_laws ... ok
+test f64_laws::principal_invariants ... ok
+test f64_laws::shift_round_trip ... ok
+test f32_laws::length_scaling ... ok
+test f64_laws::regular_polygon_limit ... ok
+test f64_laws::rotate_keeps_invariants ... ok
+test f64_laws::length_scaling ... ok
+
+test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.34s
+
+     Running tests/readme_for_users.rs (target/debug/build/ricemath-sections/9f7f9d301d3389f2/out/readme_for_users-9f7f9d301d3389f2)
+
+running 5 tests
+test starts_with_the_name_the_languages_line_and_a_plain_description ... ok
+test each_function_section_has_all_labels ... ok
+test sections_come_in_the_order_of_the_page ... ok
+test has_release_notes_with_dates_and_the_footer ... ok
+test has_no_text_about_work_on_the_repository ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/replay_guard.rs (target/debug/build/ricemath-sections/027147a0c2a8b83c/out/replay_guard-027147a0c2a8b83c)
+
+running 12 tests
+test a_wrong_plastic_result_fails - should panic ... ok
+test a_wrong_torsion_constant_fails - should panic ... ok
+test pairs_makes_vertices ... ok
+test the_torsion_helper_accepts_the_polar_moment_of_a_circle ... ok
+test the_torsion_helper_accepts_the_polar_moment_of_a_pipe ... ok
+test a_missing_plastic_modulus_fails - should panic ... ok
+test a_value_off_by_a_small_factor_fails - should panic ... ok
+test a_missing_input_check_or_range_rule_fails - should panic ... ok
+test the_difference_of_two_circles_fails_the_thin_wall_rows - should panic ... ok
+test a_wrong_principal_angle_fails - should panic ... ok
+test a_wrong_function_fails_the_polygon_rows - should panic ... ok
+test a_value_off_in_f32_fails - should panic ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/rounded_tube.rs (target/debug/build/ricemath-sections/ef8ef39ac36cd27e/out/rounded_tube-ef8ef39ac36cd27e)
+
+running 4 tests
+test errors_f32 ... ok
+test errors_f64 ... ok
+test rounded_f32 ... ok
+test rounded_f64 ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/segment.rs (target/debug/build/ricemath-sections/23784b324df2bf9f/out/segment-23784b324df2bf9f)
+
+running 4 tests
+test complementary_half_angles_make_the_circle ... ok
+test the_area_rises_with_the_half_angle ... ok
+test circular_segment_replays_the_f64_fixtures ... ok
+test circular_segment_replays_the_f32_fixtures ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/straight.rs (target/debug/build/ricemath-sections/a8d7752c01a60b5c/out/straight-a8d7752c01a60b5c)
+
+running 11 tests
+test a_four_sided_polygon_matches_the_square_and_moments_are_equal ... ok
+test a_triangle_and_its_mirror_image_share_area_and_moments ... ok
+test an_equal_trapezoid_matches_the_rectangle ... ok
+test polygon_fixture_counts_are_checked_before_integer_conversion ... ok
+test trapezoid_replays_the_f64_fixtures ... ok
+test trapezoid_replays_the_f32_fixtures ... ok
+test regular_polygon_replays_the_f32_fixtures ... ok
+test triangle_replays_the_f32_fixtures ... ok
+test triangle_replays_the_f64_fixtures ... ok
+test regular_polygon_replays_the_f64_fixtures ... ok
+test interior_density_regressions_remain_in_the_normal_replay ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/sverif.rs (target/debug/build/ricemath-sections/c55174cd29523fab/out/sverif-c55174cd29523fab)
+
+running 51 tests
+test box_corner_at_origin ... ok
+test complement_segments_and_semicircles ... ok
+test channel_and_tee_are_rectangle_sums ... ok
+test circle_relations ... ok
+test composite_hole_outside_the_solid ... ok
+test composite_input_errors ... ok
+test composite_properties ... ok
+test degenerate_equalities ... ok
+test f32_range_is_an_error ... ok
+test first_bad_input_names_the_error ... ok
+test half_angle_pi_gives_the_full_circle ... ok
+test every_constructor_answers_subnormal_and_max ... ok
+test inner_not_less_than_outer_is_invalid ... ok
+test hollow_is_outer_minus_inner ... ok
+test every_constructor_rejects_bad_lengths ... ok
+test parallel_axis_law ... ok
+test internal_relations_of_every_section ... ok
+test monotonic_and_bounded ... ok
+test plastic_presence_follows_s9 ... ok
+test plastic_modulus_at_least_elastic ... ok
+test polygon_batch_counts_vertices_per_polygon ... ok
+test polygon_input_errors ... ok
+test polygon_plastic_halved_subnormal_area_is_zero ... ok
+test polygon_invariants ... ok
+test principal_with_zero_product ... ok
+test regular_polygon_closed_box_continues_the_loop ... ok
+test principal_theta_range_over_1000_sets ... ok
+test regular_polygon_side_counts ... ok
+test regular_polygon_max_sides_answers_in_5_s ... ok
+test rotation_invariants ... ok
+test scale_by_two_for_every_item ... ok
+test regular_polygon_closed_box_matches_vertex_loop_for_each_residue ... ok
+test symmetric_i_equals_general_i ... ok
+test far_from_origin_points_are_present ... ok
+test random_moment_sets_agree_with_s6 ... ok
+test symmetric_shapes_have_exact_zero_ixy ... ok
+test symmetry_relations ... ok
+test thin_wall_empty_slice_is_an_error ... ok
+test thin_wall_properties ... ok
+test torsion_input_errors ... ok
+test triangle_apex_offset_range ... ok
+test torsion_rectangle_ends_at_any_aspect ... ok
+test wall_of_half_the_depth_is_invalid ... ok
+test triangle_mirror ... ok
+test warping_constants_scale_by_64 ... ok
+test fresh_points_f32_agree_with_route_o ... ok
+test spec_formula_points_agree_with_route_o ... ok
+test fresh_points_f64_agree_with_route_o ... ok
+test special_values_never_panic ... ok
+test warping_and_shear_centre_agree_with_spec_formulas ... ok
+test float_cannot_be_implemented_outside_the_crate ... ok
+
+test result: ok. 51 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.25s
+
+     Running tests/torsion.rs (target/debug/build/ricemath-sections/f7385260511ac822/out/torsion-f7385260511ac822)
+
+running 18 tests
+test circle_f32 ... ok
+test circle_f64 ... ok
+test closed_f64 ... ok
+test ellipse_f64 ... ok
+test hollow_circle_f32 ... ok
+test closed_f32 ... ok
+test ellipse_f32 ... ok
+test open_f32 ... ok
+test solid_properties_f32 ... ok
+test thin_wall_properties_f32 ... ok
+test solid_properties_f64 ... ok
+test thin_wall_properties_f64 ... ok
+test hollow_circle_f64 ... ok
+test open_f64 ... ok
+test rectangle_f32 ... ok
+test triangle_f32 ... ok
+test triangle_f64 ... ok
+test rectangle_f64 ... ok
+
+test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/validation_pages.rs (target/debug/build/ricemath-sections/49e38711ad3922e3/out/validation_pages-49e38711ad3922e3)
+
+running 5 tests
+test citations_are_copied ... ok
+test routes_are_listed ... ok
+test every_item_has_a_page ... ok
+test report_lines_match ... ok
+test row_counts_match_the_fixtures ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+
+     Running tests/z_warping.rs (target/debug/build/ricemath-sections/7ebe65a94adbc161/out/z_warping-7ebe65a94adbc161)
+
+running 4 tests
+test oracle_rows_f64 ... ok
+test properties_f32 ... ok
+test oracle_rows_f32 ... ok
+test properties_f64 ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests ricemath_sections
+
+running 119 tests
+test src/angle_z.rs - angle_z::Angle<T>::leg_y (line 141) ... ok
+test src/angle_z.rs - angle_z::Angle<T>::shear_centre (line 189) ... ok
+test src/angle_z.rs - angle_z::Angle<T>::leg_x (line 117) ... ok
+test src/angle_z.rs - angle_z::ZShape<T>::depth (line 305) ... ok
+test src/angle_z.rs - angle_z::Angle<T>::thickness (line 165) ... ok
+test src/angle_z.rs - angle_z::Angle<T>::new (line 42) ... ok
+test src/angle_z.rs - angle_z::Angle<T>::equal (line 84) ... ok
+test src/angle_z.rs - angle_z::ZShape<T>::flange_thickness (line 353) ... ok
+test src/angle_z.rs - angle_z::ZShape<T>::flange_width (line 329) ... ok
+test src/angle_z.rs - angle_z::ZShape<T>::shear_centre (line 400) ... ok
+test src/angle_z.rs - angle_z::ZShape<T>::new (line 262) ... ok
+test src/angle_z.rs - angle_z::ZShape<T>::warping_constant (line 429) ... ok
+test src/basic.rs - basic::Circle<T>::new (line 160) ... ok
+test src/basic.rs - basic::HollowCircle<T>::diameter (line 295) ... ok
+test src/basic.rs - basic::Circle<T>::diameter (line 188) ... ok
+test src/basic.rs - basic::Rectangle<T>::height (line 94) ... ok
+test src/angle_z.rs - angle_z::ZShape<T>::web_thickness (line 377) ... ok
+test src/basic.rs - basic::HollowCircle<T>::thickness (line 320) ... ok
+test src/basic.rs - basic::HollowCircle<T>::new (line 260) ... ok
+test src/basic.rs - basic::Rectangle<T>::width (line 70) ... ok
+test src/batch.rs - batch::batch_kernel (line 249) ... ok
+test src/basic.rs - basic::Rectangle<T>::new (line 41) ... ok
+test src/batch.rs - batch::polygon_batch (line 90) ... ok
+test src/batch.rs - batch::rectangle_batch (line 193) ... ok
+test src/channel_tee.rs - channel_tee::Channel<T>::depth (line 26) ... ok
+test src/channel_tee.rs - channel_tee::Channel<T>::flange_thickness (line 68) ... ok
+test src/channel_tee.rs - channel_tee::Channel<T>::flange_width (line 47) ... ok
+test src/channel_tee.rs - channel_tee::Channel<T>::new (line 133) ... ok
+test src/channel_tee.rs - channel_tee::Channel<T>::shear_centre_x (line 174) ... ok
+test src/channel_tee.rs - channel_tee::Channel<T>::warping_constant (line 201) ... ok
+test src/channel_tee.rs - channel_tee::Channel<T>::web_thickness (line 89) ... ok
+test src/channel_tee.rs - channel_tee::Tee<T>::new (line 294) ... ok
+test src/channel_tee.rs - channel_tee::Tee<T>::flange_thickness (line 68) ... ok
+test src/channel_tee.rs - channel_tee::Tee<T>::flange_width (line 47) ... ok
+test src/circular.rs - circular::CircularSector<T>::annular (line 108) ... ok
+test src/channel_tee.rs - channel_tee::Tee<T>::web_thickness (line 89) ... ok
+test src/channel_tee.rs - channel_tee::Tee<T>::shear_centre_y (line 334) ... ok
+test src/channel_tee.rs - channel_tee::Tee<T>::depth (line 26) ... ok
+test src/circular.rs - circular::CircularSector<T>::half_angle (line 180) ... ok
+test src/circular.rs - circular::CircularSector<T>::new (line 68) ... ok
+test src/composite.rs - composite::Composite (line 26) ... ok
+test src/circular.rs - circular::CircularSector<T>::radius (line 158) ... ok
+test src/circular.rs - circular::Semicircle<T>::diameter (line 322) ... ok
+test src/circular.rs - circular::Semicircle<T>::new (line 298) ... ok
+test src/circular.rs - circular::CircularSector<T>::inner_radius (line 138) ... ok
+test src/composite.rs - composite::Composite<T>::add (line 114) ... ok
+test src/composite.rs - composite::Composite<T> (line 254) ... ok
+test src/composite.rs - composite::Composite<T>::new (line 66) ... ok
+test src/fem.rs - fem::ShearAreas (line 589) ... ok
+test src/composite.rs - composite::Composite<T>::section (line 202) ... ok
+test src/fem.rs - fem::fem_work_len (line 56) ... ok
+test src/fem.rs - fem::shear_areas_cowper (line 785) ... ok
+test src/fem.rs - fem::shear_centre_trefftz (line 477) ... ok
+test src/fem.rs - fem::shear_areas_pilkey (line 751) ... ok
+test src/fem.rs - fem::shear_work_len (line 569) ... ok
+test src/fem.rs - fem::torsion_constant_fem (line 428) ... ok
+test src/fem.rs - fem::warping_constant_fem (line 523) ... ok
+test src/float.rs - float::Float (line 58) ... ok
+test src/hollow_box_ellipse.rs - hollow_box_ellipse::Ellipse<T>::height (line 26) ... ok
+test src/hollow_box_ellipse.rs - hollow_box_ellipse::Ellipse<T>::new (line 265) ... ok
+test src/hollow_box_ellipse.rs - hollow_box_ellipse::Ellipse<T>::width (line 26) ... ok
+test src/hollow_box_ellipse.rs - hollow_box_ellipse::HollowEllipse<T>::height (line 26) ... ok
+test src/hollow_box_ellipse.rs - hollow_box_ellipse::HollowEllipse<T>::inner_height (line 26) ... ok
+test src/hollow_box_ellipse.rs - hollow_box_ellipse::HollowEllipse<T>::inner_width (line 26) ... ok
+test src/hollow_box_ellipse.rs - hollow_box_ellipse::HollowEllipse<T>::width (line 26) ... ok
+test src/hollow_box_ellipse.rs - hollow_box_ellipse::HollowEllipse<T>::new (line 365) ... ok
+test src/hollow_box_ellipse.rs - hollow_box_ellipse::HollowRectangle<T>::outer_radius (line 26) ... ok
+test src/hollow_box_ellipse.rs - hollow_box_ellipse::HollowRectangle<T>::thickness (line 26) ... ok
+test src/hollow_box_ellipse.rs - hollow_box_ellipse::HollowRectangle<T>::height (line 26) ... ok
+test src/hollow_box_ellipse.rs - hollow_box_ellipse::HollowRectangle<T>::rounded (line 107) ... ok
+test src/hollow_box_ellipse.rs - hollow_box_ellipse::HollowRectangle<T>::new (line 68) ... ok
+test src/i_shape.rs - i_shape::IShape<T>::bottom_thickness (line 423) ... ok
+test src/hollow_box_ellipse.rs - hollow_box_ellipse::HollowRectangle<T>::width (line 26) ... ok
+test src/i_shape.rs - i_shape::IShape (line 20) ... ok
+test src/i_shape.rs - i_shape::IShape<T>::depth (line 311) ... ok
+test src/i_shape.rs - i_shape::IShape<T>::bottom_width (line 395) ... ok
+test src/i_shape.rs - i_shape::IShape<T>::new (line 130) ... ok
+test src/i_shape.rs - i_shape::IShape<T>::root_radius (line 285) ... ok
+test src/i_shape.rs - i_shape::IShape<T>::shear_centre_y (line 54) ... ok
+test src/i_shape.rs - i_shape::IShape<T>::symmetric (line 193) ... ok
+test src/i_shape.rs - i_shape::IShape<T>::top_thickness (line 367) ... ok
+test src/i_shape.rs - i_shape::IShape<T>::symmetric_filleted (line 245) ... ok
+test src/i_shape.rs - i_shape::IShape<T>::warping_constant (line 85) ... ok
+test src/i_shape.rs - i_shape::IShape<T>::web_thickness (line 451) ... ok
+test src/i_shape.rs - i_shape::IShape<T>::top_width (line 339) ... ok
+test src/input.rs - input::Error (line 14) ... ok
+test src/lib.rs - (line 43) ... ok
+test src/polygon.rs - polygon::polygon (line 42) ... ok
+test src/lib.rs - (line 14) ... ok
+test src/plastic.rs - plastic::polygon_plastic (line 47) ... ok
+test src/section.rs - section::Plastic (line 96) ... ok
+test src/section.rs - section::Section (line 21) ... ok
+test src/section.rs - section::Shape (line 121) ... ok
+test src/segment.rs - segment::CircularSegment (line 37) ... ok
+test src/segment.rs - segment::CircularSegment<T>::half_angle (line 134) ... ok
+test src/segment.rs - segment::CircularSegment<T>::radius (line 108) ... ok
+test src/segment.rs - segment::CircularSegment<T>::section (line 168) ... ok
+test src/segment.rs - segment::CircularSegment<T>::new (line 72) ... ok
+test src/straight.rs - straight::RegularPolygon<T>::circumradius (line 21) ... ok
+test src/straight.rs - straight::RegularPolygon<T>::new (line 289) ... ok
+test src/straight.rs - straight::Trapezoid<T>::bottom_width (line 21) ... ok
+test src/straight.rs - straight::RegularPolygon<T>::sides (line 21) ... ok
+test src/straight.rs - straight::Trapezoid<T>::new (line 171) ... ok
+test src/straight.rs - straight::Trapezoid<T>::height (line 21) ... ok
+test src/straight.rs - straight::Trapezoid<T>::top_width (line 21) ... ok
+test src/straight.rs - straight::Triangle<T>::apex_offset (line 21) ... ok
+test src/straight.rs - straight::Triangle<T>::base (line 21) ... ok
+test src/straight.rs - straight::Triangle<T>::height (line 21) ... ok
+test src/straight.rs - straight::Triangle<T>::new (line 60) ... ok
+test src/torsion.rs - torsion::torsion_ellipse (line 109) ... ok
+test src/torsion.rs - torsion::torsion_circle (line 28) ... ok
+test src/torsion.rs - torsion::torsion_equilateral_triangle (line 147) ... ok
+test src/torsion.rs - torsion::torsion_hollow_circle (line 66) ... ok
+test src/torsion.rs - torsion::torsion_thin_wall_closed (line 250) ... ok
+test src/torsion.rs - torsion::torsion_rectangle (line 186) ... ok
+test src/transform.rs - transform::principal (line 154) ... ok
+test src/transform.rs - transform::rotate (line 104) ... ok
+test src/transform.rs - transform::shift (line 54) ... ok
+test src/torsion.rs - torsion::torsion_thin_wall_open_approx (line 296) ... ok
+
+test result: ok. 119 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+all doctests ran in 1.10s; merged doctests compilation took 1.07s
+
+== cargo doc, warnings are errors
+    Checking ricemath-sections v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-145590-5ae740bfc4c54e8d98f724acac775f22/demand-afd0edf7879a45cfa5368980683cce71-20261222-140905/work)
+ Documenting ricemath-sections v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-145590-5ae740bfc4c54e8d98f724acac775f22/demand-afd0edf7879a45cfa5368980683cce71-20261222-140905/work)
+    Checking ricemath-sections-capi v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-145590-5ae740bfc4c54e8d98f724acac775f22/demand-afd0edf7879a45cfa5368980683cce71-20261222-140905/work/capi)
+ Documenting ricemath-sections-capi v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-145590-5ae740bfc4c54e8d98f724acac775f22/demand-afd0edf7879a45cfa5368980683cce71-20261222-140905/work/capi)
+ Documenting ricemath-sections-wasm v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-145590-5ae740bfc4c54e8d98f724acac775f22/demand-afd0edf7879a45cfa5368980683cce71-20261222-140905/work/wasm)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.14s
+   Generated /home/kevin/.cache/skybuild-keeper-runs/run-145590-5ae740bfc4c54e8d98f724acac775f22/demand-afd0edf7879a45cfa5368980683cce71-20261222-140905/work/target/doc/ricemath_sections/index.html and 2 other files
+
+== no_std build for a microcontroller target (thumbv7em-none-eabihf)
+   Compiling libm v0.2.16
+   Compiling ricemath-sections v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-145590-5ae740bfc4c54e8d98f724acac775f22/demand-afd0edf7879a45cfa5368980683cce71-20261222-140905/work)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.42s
+
+== SIMD feature: clippy and tests with --features simd
+    Checking ricemath-sections v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-145590-5ae740bfc4c54e8d98f724acac775f22/demand-afd0edf7879a45cfa5368980683cce71-20261222-140905/work)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 4.60s
+   Compiling ricemath-sections v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-145590-5ae740bfc4c54e8d98f724acac775f22/demand-afd0edf7879a45cfa5368980683cce71-20261222-140905/work)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 23.76s
+     Running unittests src/lib.rs (target/debug/build/ricemath-sections/4a6c1fe9efec0976/out/ricemath_sections-4a6c1fe9efec0976)
+
+running 27 tests
+test basic::tests::values_and_errors ... ok
+test float::tests::constants_conversions_and_flags ... ok
+test float::tests::from_f64_overflow_underflow_and_nan ... ok
+test float::tests::libm_functions_are_used ... ok
+test float::tests::from_f64_rounds_to_nearest_ties_to_even ... ok
+test input::tests::errors_display ... ok
+test rects::tests::angle_has_a_negative_product_of_inertia ... ok
+test input::tests::checks ... ok
+test rects::tests::one_rectangle ... ok
+test rects::tests::thin_walls_keep_their_accuracy ... ok
+test section::tests::fills_the_derived_fields ... ok
+test section::tests::range_rule ... ok
+test rects::tests::tee_of_two_rectangles ... ok
+test simd::x86_64::tests::mutants_2_eq_requires_paired_nans_or_equal_bits ... ok
+test simd::x86_64::tests::mutants_2_generator_f32 ... ok
+test simd::x86_64::tests::mutants_2_generator_f64 ... ok
+test simd::x86_64::tests::mutants_2_next_updates_state_and_returns_it ... ok
+test simd::x86_64::tests::mutants_2_same_checks_every_term ... ok
+test tests::version_is_set ... ok
+test simd::x86_64::tests::mutants_3_masks_f32 ... ok
+test transform::tests::principal_axes_of_a_diagonal_tensor ... ok
+test transform::tests::rotate_by_zero_is_bit_for_bit_identity ... ok
+test transform::tests::rotation_keeps_the_invariants ... ok
+test simd::x86_64::tests::mutants_3_masks_f64 ... ok
+test transform::tests::shift_is_the_parallel_axis_rule ... ok
+test simd::x86_64::tests::avx2_matches_scalar_f64 ... ok
+test simd::x86_64::tests::avx2_matches_scalar_f32 ... ok
+
+test result: ok. 27 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.13s
+
+     Running tests/angle_z.rs (target/debug/build/ricemath-sections/734bb8f0fbb9c721/out/angle_z-734bb8f0fbb9c721)
+
+running 2 tests
+test replays_and_properties_f64 ... ok
+test replays_and_properties_f32 ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/annular_sector.rs (target/debug/build/ricemath-sections/149374592472a244/out/annular_sector-149374592472a244)
+
+running 2 tests
+test annular_f64 ... ok
+test annular_f32 ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/basic.rs (target/debug/build/ricemath-sections/cd3f0a0d89609a2f/out/basic-cd3f0a0d89609a2f)
+
+running 10 tests
+test a_circle_has_equal_principal_moments ... ok
+test a_turn_of_the_axes_keeps_the_principal_moments_of_a_rectangle ... ok
+test hollow_circle_is_the_outer_circle_minus_the_inner_circle ... ok
+test two_halves_of_a_rectangle_give_the_whole ... ok
+test circle_replays_the_f64_fixtures ... ok
+test circle_replays_the_f32_fixtures ... ok
+test rectangle_replays_the_f32_fixtures ... ok
+test rectangle_replays_the_f64_fixtures ... ok
+test hollow_circle_replays_the_f64_fixtures ... ok
+test hollow_circle_replays_the_f32_fixtures ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/batch.rs (target/debug/build/ricemath-sections/12fb38795be266d0/out/batch-12fb38795be266d0)
+
+running 8 tests
+test kernel_name ... ok
+test layout_errors ... ok
+test edge_lanes ... ok
+test rectangle_fixture_lanes_f64 ... ok
+test rectangle_fixture_lanes_f32 ... ok
+test polygon_fixture_lanes_f32 ... ok
+test polygon_fixture_lanes_f64 ... ok
+test chunk_edges ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/batch_kernels.rs (target/debug/build/ricemath-sections/b611b7ac72459569/out/batch_kernels-b611b7ac72459569)
+
+running 4 tests
+test special_values ... ok
+test odd_lane_counts ... ok
+test dispatch_matches_scalar_functions ... ok
+test simd_and_forced_scalar_bits_match ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.21s
+
+     Running tests/benchmarks_doc.rs (target/debug/build/ricemath-sections/911bdf1abecc8723/out/benchmarks_doc-911bdf1abecc8723)
+
+running 1 test
+test benchmark_report_has_all_measurements ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/channel_tee.rs (target/debug/build/ricemath-sections/43c7ed94aa71a809/out/channel_tee-43c7ed94aa71a809)
+
+running 6 tests
+test channel_parts_give_the_whole ... ok
+test tee_parts_give_the_whole ... ok
+test tee_replays_the_f32_fixtures ... ok
+test channel_replays_the_f32_fixtures ... ok
+test tee_replays_the_f64_fixtures ... ok
+test channel_replays_the_f64_fixtures ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/channel_warping.rs (target/debug/build/ricemath-sections/062b7133421feba2/out/channel_warping-062b7133421feba2)
+
+running 3 tests
+test thin_wall_properties_for_both_types ... ok
+test oracle_f32_rows ... ok
+test oracle_f64_rows ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/circular.rs (target/debug/build/ricemath-sections/2f23034fdcb575bf/out/circular-2f23034fdcb575bf)
+
+running 6 tests
+test a_sector_of_half_angle_pi_over_2_is_a_semicircle ... ok
+test two_semicircles_make_a_circle ... ok
+test semicircle_replays_the_f32_fixtures ... ok
+test circular_sector_replays_the_f32_fixtures ... ok
+test circular_sector_replays_the_f64_fixtures ... ok
+test semicircle_replays_the_f64_fixtures ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/composite.rs (target/debug/build/ricemath-sections/1384cf0f5bfaede0/out/composite-1384cf0f5bfaede0)
+
+running 10 tests
+test a_hole_outside_the_solid_is_out_of_range ... ok
+test a_rectangular_hole_matches_the_difference ... ok
+test a_move_of_every_part_moves_only_the_centroid ... ok
+test a_quarter_turn_exchanges_ixx_and_iyy ... ok
+test a_refused_part_changes_nothing ... ok
+test an_unordered_weighted_area_is_zero_area ... ok
+test one_part_with_no_move_and_no_turn_matches_the_part ... ok
+test two_halves_match_the_whole_rectangle ... ok
+test composite_replays_the_f32_fixtures ... ok
+test composite_replays_the_f64_fixtures ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/doc_examples.rs (target/debug/build/ricemath-sections/eff7c9300e4f4fb2/out/doc_examples-eff7c9300e4f4fb2)
+
+running 85 tests
+test area_centroid_and_moment_of_inertia_of_standard_shapes_block_1 ... ok
+test guide_block_bounds_in_eps ... ok
+test principal_axes_and_parallel_axis_theorem_block_1 ... ok
+test moment_of_inertia_of_polygons_and_composite_sections_block_1 ... ok
+test readme_example_angle_leg_x ... ok
+test readme_example_angle_equal ... ok
+test readme_example_angle_leg_y ... ok
+test readme_example_angle_shear_centre ... ok
+test readme_example_angle_thickness ... ok
+test readme_example_channel_new ... ok
+test readme_example_angle_new ... ok
+test readme_example_channel_shear_centre_x ... ok
+test readme_example_circle_diameter ... ok
+test readme_example_channel_warping_constant ... ok
+test readme_example_circle_new ... ok
+test readme_example_circularsector_annular ... ok
+test readme_example_circularsector_half_angle ... ok
+test readme_example_circularsector_inner_radius ... ok
+test readme_example_circularsector_new ... ok
+test readme_example_circularsector_radius ... ok
+test readme_example_circularsegment_half_angle ... ok
+test readme_example_circularsegment_new ... ok
+test readme_example_circularsegment_radius ... ok
+test readme_example_composite_new ... ok
+test readme_example_ellipse_new ... ok
+test readme_example_composite_add ... ok
+test readme_example_hollowcircle_diameter ... ok
+test readme_example_composite_section ... ok
+test readme_example_hollowcircle_new ... ok
+test readme_example_hollowcircle_thickness ... ok
+test readme_example_hollowellipse_new ... ok
+test readme_example_hollowrectangle_rounded ... ok
+test readme_example_ishape_bottom_thickness ... ok
+test readme_example_hollowrectangle_new ... ok
+test readme_example_ishape_new ... ok
+test readme_example_ishape_shear_centre_y ... ok
+test readme_example_ishape_bottom_width ... ok
+test readme_example_ishape_depth ... ok
+test readme_example_ishape_root_radius ... ok
+test readme_example_ishape_symmetric ... ok
+test readme_example_ishape_top_thickness ... ok
+test readme_example_ishape_symmetric_filleted ... ok
+test readme_example_ishape_web_thickness ... ok
+test readme_example_ishape_top_width ... ok
+test readme_example_ishape_warping_constant ... ok
+test readme_example_polygon ... ok
+test readme_example_rectangle_height ... ok
+test readme_example_principal ... ok
+test readme_example_rectangle_new ... ok
+test readme_example_rectangle_batch ... ok
+test readme_example_rectangle_width ... ok
+test readme_example_polygon_batch ... ok
+test readme_example_polygon_plastic ... ok
+test readme_example_regularpolygon_new ... ok
+test readme_example_semicircle_diameter ... ok
+test readme_example_rotate ... ok
+test readme_example_shape_section ... ok
+test readme_example_semicircle_new ... ok
+test readme_example_tee_shear_centre_y ... ok
+test readme_example_torsion_circle ... ok
+test readme_example_tee_new ... ok
+test readme_example_shift ... ok
+test readme_example_torsion_equilateral_triangle ... ok
+test readme_example_torsion_hollow_circle ... ok
+test readme_example_torsion_ellipse ... ok
+test readme_example_triangle_new ... ok
+test readme_example_torsion_thin_wall_open_approx ... ok
+test readme_example_trapezoid_new ... ok
+test readme_example_zshape_depth ... ok
+test readme_example_torsion_thin_wall_closed ... ok
+test readme_example_torsion_rectangle ... ok
+test readme_example_zshape_flange_thickness ... ok
+test readme_example_zshape_flange_width ... ok
+test readme_example_zshape_new ... ok
+test readme_example_zshape_shear_centre ... ok
+test readme_handle_invalid_dimensions_and_other_errors ... ok
+test readme_example_zshape_warping_constant ... ok
+test readme_example_zshape_web_thickness ... ok
+test st_venant_torsion_constant_block_1 ... ok
+test section_modulus_and_plastic_section_modulus_block_1 ... ok
+test guide_rust_blocks_match_their_executable_tests ... ok
+test readme_moment_of_inertia_of_an_i_beam_section ... ok
+test readme_task_groups_have_indexed_guides ... ok
+test readme_function_examples_are_tested_copies ... ok
+test readme_and_guide_links_resolve ... ok
+
+test result: ok. 85 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+     Running tests/edge_inputs.rs (target/debug/build/ricemath-sections/5bc2ef7a06e5592d/out/edge_inputs-5bc2ef7a06e5592d)
+
+running 12 tests
+test double::composites ... ok
+test double::constructors ... ok
+test double::torsion_arguments ... ok
+test double::transforms ... ok
+test single::side_counts ... ok
+test single::composites ... ok
+test single::constructors ... ok
+test double::side_counts ... ok
+test double::slices ... ok
+test single::slices ... ok
+test single::torsion_arguments ... ok
+test single::transforms ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/fem.rs (target/debug/build/ricemath-sections/b9a4fc6d1664589b/out/fem-b9a4fc6d1664589b)
+
+running 16 tests
+test bad_meshes_are_errors ... ok
+test hole_tube_j_and_centre ... ok
+test circle_j_matches_fixture ... ok
+test moving_and_scaling_the_mesh ... ok
+test bad_shear_input_is_an_error ... ok
+test rectangle_j_matches_fixture ... ok
+test single_precision_agrees ... ok
+test shear_areas_move_and_scale ... ok
+test i_section_matches_thin_wall_reference ... ok
+test wide_flange_keeps_the_thickness_warping ... ok
+test ellipse_j_matches_fixture ... ok
+test cowper_circle_and_thin_tube ... ok
+test channel_matches_thin_wall_reference ... ok
+test pilkey_rectangle_and_circle ... ok
+test square_with_a_square_hole_is_stiffer_when_solid ... ok
+test cowper_rectangle ... ok
+
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.06s
+
+     Running tests/fixtures.rs (target/debug/build/ricemath-sections/dea362c37814a00a/out/fixtures-dea362c37814a00a)
+
+running 3 tests
+test both_plastic_files_have_rows ... ok
+test both_torsion_files_hold_the_functions_of_the_plan ... ok
+test both_section_files_hold_the_items_of_the_plan ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/fn_docs.rs (target/debug/build/ricemath-sections/912a0cfda6eca63c/out/fn_docs-912a0cfda6eca63c)
+
+running 1 test
+test public_function_docs_are_enforced ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.43s
+
+     Running tests/hollow_box_ellipse.rs (target/debug/build/ricemath-sections/ce1cbecbcccf9274/out/hollow_box_ellipse-ce1cbecbcccf9274)
+
+running 9 tests
+test a_round_hollow_ellipse_matches_the_hollow_circle ... ok
+test an_ellipse_of_equal_axes_matches_the_circle ... ok
+test hollow_rectangle_is_the_outer_rectangle_minus_the_inner_rectangle ... ok
+test ellipse_replays_the_f32_fixtures ... ok
+test ellipse_replays_the_f64_fixtures ... ok
+test hollow_ellipse_replays_the_f32_fixtures ... ok
+test hollow_rectangle_replays_the_f32_fixtures ... ok
+test hollow_rectangle_replays_the_f64_fixtures ... ok
+test hollow_ellipse_replays_the_f64_fixtures ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/i_fillet.rs (target/debug/build/ricemath-sections/b7a36d61f0c51b4f/out/i_fillet-b7a36d61f0c51b4f)
+
+running 2 tests
+test fillets_f32 ... ok
+test fillets_f64 ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/i_shape.rs (target/debug/build/ricemath-sections/4253cc85153aa11e/out/i_shape-4253cc85153aa11e)
+
+running 6 tests
+test unequal_flanges_shift_the_centroid_and_elastic_moduli ... ok
+test symmetric_matches_general_and_rectangle_subtraction ... ok
+test i_shape_symmetric_replays_the_f32_fixtures ... ok
+test i_shape_replays_the_f32_fixtures ... ok
+test i_shape_symmetric_replays_the_f64_fixtures ... ok
+test i_shape_replays_the_f64_fixtures ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/i_warping.rs (target/debug/build/ricemath-sections/48b8e82c432ed49a/out/i_warping-48b8e82c432ed49a)
+
+running 2 tests
+test thin_wall_f64 ... ok
+test thin_wall_f32 ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/plastic.rs (target/debug/build/ricemath-sections/481761dfafd19dd7/out/plastic-481761dfafd19dd7)
+
+running 5 tests
+test each_equal_area_line_of_an_ell_has_half_of_the_area_on_one_side ... ok
+test a_rectangle_outline_gives_the_values_of_the_rectangle ... ok
+test the_reverse_vertex_order_gives_the_same_result ... ok
+test polygon_plastic_replays_the_f32_fixtures ... ok
+test polygon_plastic_replays_the_f64_fixtures ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/polygon.rs (target/debug/build/ricemath-sections/63dc69ae18e361a0/out/polygon-63dc69ae18e361a0)
+
+running 6 tests
+test either_vertex_order_gives_the_same_section ... ok
+test translation_changes_only_the_centroid ... ok
+test rotation_keeps_area_and_principal_moments ... ok
+test rectangle_outline_matches_the_rectangle ... ok
+test polygon_replays_the_f64_fixtures ... ok
+test polygon_replays_the_f32_fixtures ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/properties.rs (target/debug/build/ricemath-sections/a4be6d751087d068/out/properties-a4be6d751087d068)
+
+running 18 tests
+test f32_laws::composite_of_halves ... ok
+test f64_laws::composite_of_halves ... ok
+test f32_laws::torsion_laws ... ok
+test f32_laws::principal_invariants ... ok
+test f32_laws::polygon_matches_closed_form ... ok
+test f32_laws::regular_polygon_limit ... ok
+test f32_laws::rotate_keeps_invariants ... ok
+test f64_laws::polygon_matches_closed_form ... ok
+test f32_laws::shift_round_trip ... ok
+test shift_round_trip_cancellation_f32 ... ok
+test shift_round_trip_cancellation_f64 ... ok
+test f64_laws::torsion_laws ... ok
+test f64_laws::length_scaling ... ok
+test f64_laws::regular_polygon_limit ... ok
+test f64_laws::principal_invariants ... ok
+test f64_laws::rotate_keeps_invariants ... ok
+test f64_laws::shift_round_trip ... ok
+test f32_laws::length_scaling ... ok
+
+test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.28s
+
+     Running tests/readme_for_users.rs (target/debug/build/ricemath-sections/a0267a5c22624ff7/out/readme_for_users-a0267a5c22624ff7)
+
+running 5 tests
+test starts_with_the_name_the_languages_line_and_a_plain_description ... ok
+test each_function_section_has_all_labels ... ok
+test has_release_notes_with_dates_and_the_footer ... ok
+test sections_come_in_the_order_of_the_page ... ok
+test has_no_text_about_work_on_the_repository ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/replay_guard.rs (target/debug/build/ricemath-sections/303b387611519594/out/replay_guard-303b387611519594)
+
+running 12 tests
+test a_wrong_plastic_result_fails - should panic ... ok
+test a_wrong_torsion_constant_fails - should panic ... ok
+test pairs_makes_vertices ... ok
+test the_torsion_helper_accepts_the_polar_moment_of_a_circle ... ok
+test the_torsion_helper_accepts_the_polar_moment_of_a_pipe ... ok
+test a_value_off_by_a_small_factor_fails - should panic ... ok
+test the_difference_of_two_circles_fails_the_thin_wall_rows - should panic ... ok
+test a_wrong_principal_angle_fails - should panic ... ok
+test a_value_off_in_f32_fails - should panic ... ok
+test a_missing_input_check_or_range_rule_fails - should panic ... ok
+test a_wrong_function_fails_the_polygon_rows - should panic ... ok
+test a_missing_plastic_modulus_fails - should panic ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/rounded_tube.rs (target/debug/build/ricemath-sections/5a579b5adf35712d/out/rounded_tube-5a579b5adf35712d)
+
+running 4 tests
+test errors_f64 ... ok
+test rounded_f64 ... ok
+test errors_f32 ... ok
+test rounded_f32 ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/segment.rs (target/debug/build/ricemath-sections/b7f9bdedb4448085/out/segment-b7f9bdedb4448085)
+
+running 4 tests
+test complementary_half_angles_make_the_circle ... ok
+test the_area_rises_with_the_half_angle ... ok
+test circular_segment_replays_the_f64_fixtures ... ok
+test circular_segment_replays_the_f32_fixtures ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/straight.rs (target/debug/build/ricemath-sections/467b5b545a266b23/out/straight-467b5b545a266b23)
+
+running 11 tests
+test a_four_sided_polygon_matches_the_square_and_moments_are_equal ... ok
+test a_triangle_and_its_mirror_image_share_area_and_moments ... ok
+test an_equal_trapezoid_matches_the_rectangle ... ok
+test polygon_fixture_counts_are_checked_before_integer_conversion ... ok
+test regular_polygon_replays_the_f32_fixtures ... ok
+test regular_polygon_replays_the_f64_fixtures ... ok
+test triangle_replays_the_f32_fixtures ... ok
+test triangle_replays_the_f64_fixtures ... ok
+test trapezoid_replays_the_f64_fixtures ... ok
+test trapezoid_replays_the_f32_fixtures ... ok
+test interior_density_regressions_remain_in_the_normal_replay ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/sverif.rs (target/debug/build/ricemath-sections/3f5b05d5b68c804e/out/sverif-3f5b05d5b68c804e)
+
+running 51 tests
+test channel_and_tee_are_rectangle_sums ... ok
+test circle_relations ... ok
+test box_corner_at_origin ... ok
+test composite_hole_outside_the_solid ... ok
+test complement_segments_and_semicircles ... ok
+test composite_input_errors ... ok
+test composite_properties ... ok
+test degenerate_equalities ... ok
+test f32_range_is_an_error ... ok
+test first_bad_input_names_the_error ... ok
+test every_constructor_rejects_bad_lengths ... ok
+test half_angle_pi_gives_the_full_circle ... ok
+test every_constructor_answers_subnormal_and_max ... ok
+test hollow_is_outer_minus_inner ... ok
+test inner_not_less_than_outer_is_invalid ... ok
+test parallel_axis_law ... ok
+test internal_relations_of_every_section ... ok
+test plastic_presence_follows_s9 ... ok
+test monotonic_and_bounded ... ok
+test plastic_modulus_at_least_elastic ... ok
+test polygon_batch_counts_vertices_per_polygon ... ok
+test polygon_input_errors ... ok
+test polygon_plastic_halved_subnormal_area_is_zero ... ok
+test polygon_invariants ... ok
+test principal_with_zero_product ... ok
+test principal_theta_range_over_1000_sets ... ok
+test regular_polygon_closed_box_continues_the_loop ... ok
+test regular_polygon_side_counts ... ok
+test regular_polygon_max_sides_answers_in_5_s ... ok
+test rotation_invariants ... ok
+test scale_by_two_for_every_item ... ok
+test far_from_origin_points_are_present ... ok
+test symmetric_i_equals_general_i ... ok
+test regular_polygon_closed_box_matches_vertex_loop_for_each_residue ... ok
+test symmetric_shapes_have_exact_zero_ixy ... ok
+test symmetry_relations ... ok
+test thin_wall_empty_slice_is_an_error ... ok
+test thin_wall_properties ... ok
+test torsion_input_errors ... ok
+test triangle_apex_offset_range ... ok
+test torsion_rectangle_ends_at_any_aspect ... ok
+test random_moment_sets_agree_with_s6 ... ok
+test special_values_never_panic ... ok
+test triangle_mirror ... ok
+test wall_of_half_the_depth_is_invalid ... ok
+test fresh_points_f32_agree_with_route_o ... ok
+test warping_constants_scale_by_64 ... ok
+test spec_formula_points_agree_with_route_o ... ok
+test fresh_points_f64_agree_with_route_o ... ok
+test warping_and_shear_centre_agree_with_spec_formulas ... ok
+test float_cannot_be_implemented_outside_the_crate ... ok
+
+test result: ok. 51 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.25s
+
+     Running tests/torsion.rs (target/debug/build/ricemath-sections/22c4b0067f7eefab/out/torsion-22c4b0067f7eefab)
+
+running 18 tests
+test closed_f32 ... ok
+test hollow_circle_f32 ... ok
+test circle_f32 ... ok
+test circle_f64 ... ok
+test closed_f64 ... ok
+test ellipse_f32 ... ok
+test ellipse_f64 ... ok
+test solid_properties_f32 ... ok
+test hollow_circle_f64 ... ok
+test solid_properties_f64 ... ok
+test thin_wall_properties_f32 ... ok
+test thin_wall_properties_f64 ... ok
+test rectangle_f32 ... ok
+test open_f32 ... ok
+test open_f64 ... ok
+test triangle_f32 ... ok
+test triangle_f64 ... ok
+test rectangle_f64 ... ok
+
+test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/validation_pages.rs (target/debug/build/ricemath-sections/5d6b9362a4e7929f/out/validation_pages-5d6b9362a4e7929f)
+
+running 5 tests
+test citations_are_copied ... ok
+test routes_are_listed ... ok
+test every_item_has_a_page ... ok
+test report_lines_match ... ok
+test row_counts_match_the_fixtures ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.18s
+
+     Running tests/z_warping.rs (target/debug/build/ricemath-sections/f42a4ea869e6d4ae/out/z_warping-f42a4ea869e6d4ae)
+
+running 4 tests
+test oracle_rows_f64 ... ok
+test properties_f64 ... ok
+test properties_f32 ... ok
+test oracle_rows_f32 ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests ricemath_sections
+
+running 119 tests
+test src/angle_z.rs - angle_z::Angle<T>::equal (line 84) ... ok
+test src/angle_z.rs - angle_z::Angle<T>::thickness (line 165) ... ok
+test src/angle_z.rs - angle_z::Angle<T>::leg_x (line 117) ... ok
+test src/angle_z.rs - angle_z::Angle<T>::shear_centre (line 189) ... ok
+test src/angle_z.rs - angle_z::Angle<T>::leg_y (line 141) ... ok
+test src/angle_z.rs - angle_z::ZShape<T>::flange_thickness (line 353) ... ok
+test src/angle_z.rs - angle_z::ZShape<T>::depth (line 305) ... ok
+test src/angle_z.rs - angle_z::Angle<T>::new (line 42) ... ok
+test src/angle_z.rs - angle_z::ZShape<T>::flange_width (line 329) ... ok
+test src/angle_z.rs - angle_z::ZShape<T>::new (line 262) ... ok
+test src/angle_z.rs - angle_z::ZShape<T>::shear_centre (line 400) ... ok
+test src/angle_z.rs - angle_z::ZShape<T>::warping_constant (line 429) ... ok
+test src/basic.rs - basic::HollowCircle<T>::diameter (line 295) ... ok
+test src/angle_z.rs - angle_z::ZShape<T>::web_thickness (line 377) ... ok
+test src/basic.rs - basic::Circle<T>::new (line 160) ... ok
+test src/basic.rs - basic::Circle<T>::diameter (line 188) ... ok
+test src/basic.rs - basic::HollowCircle<T>::new (line 260) ... ok
+test src/basic.rs - basic::HollowCircle<T>::thickness (line 320) ... ok
+test src/basic.rs - basic::Rectangle<T>::new (line 41) ... ok
+test src/basic.rs - basic::Rectangle<T>::width (line 70) ... ok
+test src/basic.rs - basic::Rectangle<T>::height (line 94) ... ok
+test src/batch.rs - batch::batch_kernel (line 249) ... ok
+test src/batch.rs - batch::rectangle_batch (line 193) ... ok
+test src/batch.rs - batch::polygon_batch (line 90) ... ok
+test src/channel_tee.rs - channel_tee::Channel<T>::flange_thickness (line 68) ... ok
+test src/channel_tee.rs - channel_tee::Channel<T>::depth (line 26) ... ok
+test src/channel_tee.rs - channel_tee::Channel<T>::shear_centre_x (line 174) ... ok
+test src/channel_tee.rs - channel_tee::Channel<T>::flange_width (line 47) ... ok
+test src/channel_tee.rs - channel_tee::Channel<T>::new (line 133) ... ok
+test src/channel_tee.rs - channel_tee::Channel<T>::warping_constant (line 201) ... ok
+test src/channel_tee.rs - channel_tee::Channel<T>::web_thickness (line 89) ... ok
+test src/channel_tee.rs - channel_tee::Tee<T>::flange_thickness (line 68) ... ok
+test src/channel_tee.rs - channel_tee::Tee<T>::flange_width (line 47) ... ok
+test src/channel_tee.rs - channel_tee::Tee<T>::depth (line 26) ... ok
+test src/channel_tee.rs - channel_tee::Tee<T>::web_thickness (line 89) ... ok
+test src/channel_tee.rs - channel_tee::Tee<T>::new (line 294) ... ok
+test src/circular.rs - circular::CircularSector<T>::annular (line 108) ... ok
+test src/channel_tee.rs - channel_tee::Tee<T>::shear_centre_y (line 334) ... ok
+test src/circular.rs - circular::CircularSector<T>::half_angle (line 180) ... ok
+test src/circular.rs - circular::CircularSector<T>::inner_radius (line 138) ... ok
+test src/circular.rs - circular::CircularSector<T>::radius (line 158) ... ok
+test src/circular.rs - circular::CircularSector<T>::new (line 68) ... ok
+test src/circular.rs - circular::Semicircle<T>::diameter (line 322) ... ok
+test src/circular.rs - circular::Semicircle<T>::new (line 298) ... ok
+test src/composite.rs - composite::Composite (line 26) ... ok
+test src/composite.rs - composite::Composite<T> (line 254) ... ok
+test src/composite.rs - composite::Composite<T>::add (line 114) ... ok
+test src/composite.rs - composite::Composite<T>::new (line 66) ... ok
+test src/composite.rs - composite::Composite<T>::section (line 202) ... ok
+test src/fem.rs - fem::fem_work_len (line 56) ... ok
+test src/fem.rs - fem::ShearAreas (line 589) ... ok
+test src/fem.rs - fem::shear_areas_cowper (line 785) ... ok
+test src/fem.rs - fem::shear_areas_pilkey (line 751) ... ok
+test src/fem.rs - fem::shear_centre_trefftz (line 477) ... ok
+test src/fem.rs - fem::shear_work_len (line 569) ... ok
+test src/float.rs - float::Float (line 58) ... ok
+test src/fem.rs - fem::warping_constant_fem (line 523) ... ok
+test src/fem.rs - fem::torsion_constant_fem (line 428) ... ok
+test src/hollow_box_ellipse.rs - hollow_box_ellipse::Ellipse<T>::height (line 26) ... ok
+test src/hollow_box_ellipse.rs - hollow_box_ellipse::Ellipse<T>::new (line 265) ... ok
+test src/hollow_box_ellipse.rs - hollow_box_ellipse::Ellipse<T>::width (line 26) ... ok
+test src/hollow_box_ellipse.rs - hollow_box_ellipse::HollowEllipse<T>::height (line 26) ... ok
+test src/hollow_box_ellipse.rs - hollow_box_ellipse::HollowEllipse<T>::inner_height (line 26) ... ok
+test src/hollow_box_ellipse.rs - hollow_box_ellipse::HollowEllipse<T>::inner_width (line 26) ... ok
+test src/hollow_box_ellipse.rs - hollow_box_ellipse::HollowEllipse<T>::new (line 365) ... ok
+test src/hollow_box_ellipse.rs - hollow_box_ellipse::HollowEllipse<T>::width (line 26) ... ok
+test src/hollow_box_ellipse.rs - hollow_box_ellipse::HollowRectangle<T>::height (line 26) ... ok
+test src/hollow_box_ellipse.rs - hollow_box_ellipse::HollowRectangle<T>::outer_radius (line 26) ... ok
+test src/hollow_box_ellipse.rs - hollow_box_ellipse::HollowRectangle<T>::new (line 68) ... ok
+test src/hollow_box_ellipse.rs - hollow_box_ellipse::HollowRectangle<T>::rounded (line 107) ... ok
+test src/hollow_box_ellipse.rs - hollow_box_ellipse::HollowRectangle<T>::thickness (line 26) ... ok
+test src/i_shape.rs - i_shape::IShape (line 20) ... ok
+test src/hollow_box_ellipse.rs - hollow_box_ellipse::HollowRectangle<T>::width (line 26) ... ok
+test src/i_shape.rs - i_shape::IShape<T>::bottom_width (line 395) ... ok
+test src/i_shape.rs - i_shape::IShape<T>::bottom_thickness (line 423) ... ok
+test src/i_shape.rs - i_shape::IShape<T>::new (line 130) ... ok
+test src/i_shape.rs - i_shape::IShape<T>::shear_centre_y (line 54) ... ok
+test src/i_shape.rs - i_shape::IShape<T>::depth (line 311) ... ok
+test src/i_shape.rs - i_shape::IShape<T>::root_radius (line 285) ... ok
+test src/i_shape.rs - i_shape::IShape<T>::symmetric_filleted (line 245) ... ok
+test src/i_shape.rs - i_shape::IShape<T>::symmetric (line 193) ... ok
+test src/i_shape.rs - i_shape::IShape<T>::top_width (line 339) ... ok
+test src/i_shape.rs - i_shape::IShape<T>::top_thickness (line 367) ... ok
+test src/i_shape.rs - i_shape::IShape<T>::warping_constant (line 85) ... ok
+test src/i_shape.rs - i_shape::IShape<T>::web_thickness (line 451) ... ok
+test src/input.rs - input::Error (line 14) ... ok
+test src/lib.rs - (line 14) ... ok
+test src/lib.rs - (line 43) ... ok
+test src/plastic.rs - plastic::polygon_plastic (line 47) ... ok
+test src/polygon.rs - polygon::polygon (line 42) ... ok
+test src/section.rs - section::Plastic (line 96) ... ok
+test src/section.rs - section::Section (line 21) ... ok
+test src/segment.rs - segment::CircularSegment (line 37) ... ok
+test src/section.rs - section::Shape (line 121) ... ok
+test src/segment.rs - segment::CircularSegment<T>::half_angle (line 134) ... ok
+test src/segment.rs - segment::CircularSegment<T>::new (line 72) ... ok
+test src/segment.rs - segment::CircularSegment<T>::radius (line 108) ... ok
+test src/segment.rs - segment::CircularSegment<T>::section (line 168) ... ok
+test src/straight.rs - straight::RegularPolygon<T>::circumradius (line 21) ... ok
+test src/straight.rs - straight::RegularPolygon<T>::sides (line 21) ... ok
+test src/straight.rs - straight::RegularPolygon<T>::new (line 289) ... ok
+test src/straight.rs - straight::Trapezoid<T>::bottom_width (line 21) ... ok
+test src/straight.rs - straight::Trapezoid<T>::height (line 21) ... ok
+test src/straight.rs - straight::Trapezoid<T>::new (line 171) ... ok
+test src/straight.rs - straight::Triangle<T>::apex_offset (line 21) ... ok
+test src/straight.rs - straight::Trapezoid<T>::top_width (line 21) ... ok
+test src/straight.rs - straight::Triangle<T>::base (line 21) ... ok
+test src/straight.rs - straight::Triangle<T>::height (line 21) ... ok
+test src/straight.rs - straight::Triangle<T>::new (line 60) ... ok
+test src/torsion.rs - torsion::torsion_circle (line 28) ... ok
+test src/torsion.rs - torsion::torsion_ellipse (line 109) ... ok
+test src/torsion.rs - torsion::torsion_equilateral_triangle (line 147) ... ok
+test src/torsion.rs - torsion::torsion_hollow_circle (line 66) ... ok
+test src/torsion.rs - torsion::torsion_rectangle (line 186) ... ok
+test src/torsion.rs - torsion::torsion_thin_wall_closed (line 250) ... ok
+test src/torsion.rs - torsion::torsion_thin_wall_open_approx (line 296) ... ok
+test src/transform.rs - transform::principal (line 154) ... ok
+test src/transform.rs - transform::rotate (line 104) ... ok
+test src/transform.rs - transform::shift (line 54) ... ok
+
+test result: ok. 119 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+all doctests ran in 1.29s; merged doctests compilation took 1.26s
+   Compiling ricemath-sections v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-145590-5ae740bfc4c54e8d98f724acac775f22/demand-afd0edf7879a45cfa5368980683cce71-20261222-140905/work)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.00s
+
+== SIMD: batch tests with the scalar kernel forced
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.02s
+     Running tests/batch.rs (target/debug/build/ricemath-sections/12fb38795be266d0/out/batch-12fb38795be266d0)
+
+running 8 tests
+test kernel_name ... ok
+test layout_errors ... ok
+test edge_lanes ... ok
+test chunk_edges ... ok
+test rectangle_fixture_lanes_f32 ... ok
+test rectangle_fixture_lanes_f64 ... ok
+test polygon_fixture_lanes_f32 ... ok
+test polygon_fixture_lanes_f64 ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/batch_kernels.rs (target/debug/build/ricemath-sections/b611b7ac72459569/out/batch_kernels-b611b7ac72459569)
+
+running 4 tests
+test special_values ... ok
+test odd_lane_counts ... ok
+test dispatch_matches_scalar_functions ... ok
+test simd_and_forced_scalar_bits_match ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.14s
+
+
+== SIMD: aarch64 NEON kernels pass clippy and build without std (aarch64-unknown-linux-gnu)
+   Compiling libm v0.2.16
+    Checking ricemath-sections v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-145590-5ae740bfc4c54e8d98f724acac775f22/demand-afd0edf7879a45cfa5368980683cce71-20261222-140905/work)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 6.00s
+   Compiling libm v0.2.16
+   Compiling ricemath-sections v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-145590-5ae740bfc4c54e8d98f724acac775f22/demand-afd0edf7879a45cfa5368980683cce71-20261222-140905/work)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.16s
+
+== SIMD: aarch64 batch tests under qemu-user
+   Compiling libm v0.2.16
+   Compiling ricemath-sections v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-145590-5ae740bfc4c54e8d98f724acac775f22/demand-afd0edf7879a45cfa5368980683cce71-20261222-140905/work)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 6.61s
+     Running unittests src/lib.rs (target/aarch64-unknown-linux-gnu/debug/build/ricemath-sections/36ea751c72f78a53/out/ricemath_sections-36ea751c72f78a53)
+
+running 29 tests
+test float::tests::constants_conversions_and_flags ... ok
+test float::tests::from_f64_overflow_underflow_and_nan ... ok
+test basic::tests::values_and_errors ... ok
+test float::tests::libm_functions_are_used ... ok
+test float::tests::from_f64_rounds_to_nearest_ties_to_even ... ok
+test input::tests::checks ... ok
+test input::tests::errors_display ... ok
+test rects::tests::angle_has_a_negative_product_of_inertia ... ok
+test rects::tests::one_rectangle ... ok
+test rects::tests::thin_walls_keep_their_accuracy ... ok
+test section::tests::fills_the_derived_fields ... ok
+test rects::tests::tee_of_two_rectangles ... ok
+test section::tests::range_rule ... ok
+test simd::aarch64::tests::eq_accepts_only_matching_bits_or_two_nans_f32 ... ok
+test simd::aarch64::tests::eq_accepts_only_matching_bits_or_two_nans_f64 ... ok
+test simd::aarch64::tests::next_returns_and_updates_exact_state ... ok
+test simd::aarch64::tests::val_covers_specials_and_scales_f64 ... ok
+test simd::aarch64::tests::same_checks_every_lane_field_f64 ... ok
+test simd::aarch64::tests::zeros_have_requested_length_and_positive_zero_f64 ... ok
+test simd::aarch64::tests::zeros_have_requested_length_and_positive_zero_f32 ... ok
+test simd::aarch64::tests::same_checks_every_lane_field_f32 ... ok
+test simd::aarch64::tests::val_covers_specials_and_scales_f32 ... ok
+test transform::tests::principal_axes_of_a_diagonal_tensor ... ok
+test tests::version_is_set ... ok
+test transform::tests::rotate_by_zero_is_bit_for_bit_identity ... ok
+test transform::tests::shift_is_the_parallel_axis_rule ... ok
+test transform::tests::rotation_keeps_the_invariants ... ok
+test simd::aarch64::tests::neon_matches_scalar_f32 has been running for over 60 seconds
+test simd::aarch64::tests::neon_matches_scalar_f64 has been running for over 60 seconds
+test simd::aarch64::tests::neon_matches_scalar_f64 ... ok
+test simd::aarch64::tests::neon_matches_scalar_f32 ... ok
+
+test result: ok. 29 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 77.37s
+
+     Running tests/batch.rs (target/aarch64-unknown-linux-gnu/debug/build/ricemath-sections/215ff44423a18c08/out/batch-215ff44423a18c08)
+
+running 8 tests
+test kernel_name ... ok
+test layout_errors ... ok
+test edge_lanes ... ok
+test rectangle_fixture_lanes_f64 ... ok
+test rectangle_fixture_lanes_f32 ... ok
+test chunk_edges ... ok
+test polygon_fixture_lanes_f64 ... ok
+test polygon_fixture_lanes_f32 ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.68s
+
+     Running tests/batch_kernels.rs (target/aarch64-unknown-linux-gnu/debug/build/ricemath-sections/acb190261c31b809/out/batch_kernels-acb190261c31b809)
+
+running 4 tests
+test special_values ... ok
+test odd_lane_counts ... ok
+test dispatch_matches_scalar_functions ... ok
+test simd_and_forced_scalar_bits_match ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.30s
+
+
+== C library: release build
+    Finished `release` profile [optimized] target(s) in 0.02s
+
+== C library: C99 smoke test
+1592 checks
+
+== C library: header is valid C++11
+
+== C library: example of docs/c-api.md, static and shared library, output as in the document
+
+== Java: required JDK tools, Java 22 FFM binding, native replay and user example
+POM: Central metadata, dual licenses, no dependencies and Cargo version match
+TAP version 13
+# Subtest: Given maven.yml, when inspected, then only v tags publish and all actions are pinned
+ok 1 - Given maven.yml, when inspected, then only v tags publish and all actions are pinned
+  ---
+  duration_ms: 2.44352
+  type: 'test'
+  ...
+# Subtest: Given the C release matrix, when Java platforms are compared, then every native runner is retained and replayed
+ok 2 - Given the C release matrix, when Java platforms are compared, then every native runner is retained and replayed
+  ---
+  duration_ms: 2.945022
+  type: 'test'
+  ...
+# Subtest: Given a POM with missing metadata or a stale version, when validated, then it is rejected
+ok 3 - Given a POM with missing metadata or a stale version, when validated, then it is rejected
+  ---
+  duration_ms: 1071.319681
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1209.125524
+coverage: 82 C functions
+replay: 1338 rows, identical native bits
+errors: copied diagnostics and recovery
+threads: four simultaneous callers
+extras: 20 native comparisons
+README: complete example and error output match
+loader: property, environment, platform jar, shutdown cleanup and diagnostics
+
+== Java: bundled host jar replays without a library property or search path
+coverage: 82 C functions
+replay: 1338 rows, identical native bits
+errors: copied diagnostics and recovery
+threads: four simultaneous callers
+bundled jar loaded: 0.1.2
+extras: 20 native comparisons
+
+== R: package builds against the C library, tests and fixture replay pass (r/)
+
+Attaching package: ‘ricemathsections’
+
+The following object is masked from ‘package:graphics’:
+
+    polygon
+
+api: ........................................
+replay: .............................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................
+
+══ DONE ════════════════════════════════════════════════════════════════════════
+
+== WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build (f64 and f32)
+   Compiling libm v0.2.16
+   Compiling ricemath-sections v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-145590-5ae740bfc4c54e8d98f724acac775f22/demand-afd0edf7879a45cfa5368980683cce71-20261222-140905/work)
+   Compiling ricemath-sections-capi v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-145590-5ae740bfc4c54e8d98f724acac775f22/demand-afd0edf7879a45cfa5368980683cce71-20261222-140905/work/capi)
+   Compiling ricemath-sections-wasm v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-145590-5ae740bfc4c54e8d98f724acac775f22/demand-afd0edf7879a45cfa5368980683cce71-20261222-140905/work/wasm)
+    Finished `release` profile [optimized] target(s) in 8.65s
+types check: 3 exports, 12 declarations, 85 members match
+wasm replay: 1338 fixture rows with equal bits (f64 669, f32 669), 27 wrapper checks
+
+== WebAssembly: example of docs/wasm.md, output as in the document
+
+== WebAssembly: npm README example, section order and links
+TAP version 13
+# Subtest: sections are in the order of the row
+ok 1 - sections are in the order of the row
+  ---
+  duration_ms: 3.480317
+  type: 'test'
+  ...
+# Subtest: every link is absolute https or a \# link in the page, and no line names ricemath-sections-rust
+ok 2 - every link is absolute https or a \# link in the page, and no line names ricemath-sections-rust
+  ---
+  duration_ms: 3.722057
+  type: 'test'
+  ...
+# Subtest: every \# link points to a header of the page
+ok 3 - every \# link points to a header of the page
+  ---
+  duration_ms: 1.816836
+  type: 'test'
+  ...
+# Subtest: each Node block of the Quick start prints the output of its comments
+ok 4 - each Node block of the Quick start prints the output of its comments
+  ---
+  duration_ms: 130.33798
+  type: 'test'
+  ...
+# Subtest: every public function has an example
+ok 5 - every public function has an example
+  ---
+  duration_ms: 0.79666
+  type: 'test'
+  ...
+# Subtest: example of `load` prints the block after it
+ok 6 - example of `load` prints the block after it
+  ---
+  duration_ms: 16.323553
+  type: 'test'
+  ...
+# Subtest: example of `call` prints the block after it
+ok 7 - example of `call` prints the block after it
+  ---
+  duration_ms: 4.118146
+  type: 'test'
+  ...
+# Subtest: example of `rectangle` prints the block after it
+ok 8 - example of `rectangle` prints the block after it
+  ---
+  duration_ms: 4.541925
+  type: 'test'
+  ...
+# Subtest: example of `circle` prints the block after it
+ok 9 - example of `circle` prints the block after it
+  ---
+  duration_ms: 3.677496
+  type: 'test'
+  ...
+# Subtest: example of `hollowCircle` prints the block after it
+ok 10 - example of `hollowCircle` prints the block after it
+  ---
+  duration_ms: 3.763608
+  type: 'test'
+  ...
+# Subtest: example of `hollowRectangle` prints the block after it
+ok 11 - example of `hollowRectangle` prints the block after it
+  ---
+  duration_ms: 8.000254
+  type: 'test'
+  ...
+# Subtest: example of `hollowRectangleRounded` prints the block after it
+ok 12 - example of `hollowRectangleRounded` prints the block after it
+  ---
+  duration_ms: 3.525036
+  type: 'test'
+  ...
+# Subtest: example of `ellipse` prints the block after it
+ok 13 - example of `ellipse` prints the block after it
+  ---
+  duration_ms: 3.047865
+  type: 'test'
+  ...
+# Subtest: example of `hollowEllipse` prints the block after it
+ok 14 - example of `hollowEllipse` prints the block after it
+  ---
+  duration_ms: 3.38359
+  type: 'test'
+  ...
+# Subtest: example of `triangle` prints the block after it
+ok 15 - example of `triangle` prints the block after it
+  ---
+  duration_ms: 3.231673
+  type: 'test'
+  ...
+# Subtest: example of `trapezoid` prints the block after it
+ok 16 - example of `trapezoid` prints the block after it
+  ---
+  duration_ms: 3.726965
+  type: 'test'
+  ...
+# Subtest: example of `regularPolygon` prints the block after it
+ok 17 - example of `regularPolygon` prints the block after it
+  ---
+  duration_ms: 4.320057
+  type: 'test'
+  ...
+# Subtest: example of `circularSector` prints the block after it
+ok 18 - example of `circularSector` prints the block after it
+  ---
+  duration_ms: 2.85761
+  type: 'test'
+  ...
+# Subtest: example of `circularSegment` prints the block after it
+ok 19 - example of `circularSegment` prints the block after it
+  ---
+  duration_ms: 7.675254
+  type: 'test'
+  ...
+# Subtest: example of `semicircle` prints the block after it
+ok 20 - example of `semicircle` prints the block after it
+  ---
+  duration_ms: 9.160565
+  type: 'test'
+  ...
+# Subtest: example of `iShape` prints the block after it
+ok 21 - example of `iShape` prints the block after it
+  ---
+  duration_ms: 3.415148
+  type: 'test'
+  ...
+# Subtest: example of `iShapeSymmetric` prints the block after it
+ok 22 - example of `iShapeSymmetric` prints the block after it
+  ---
+  duration_ms: 3.687873
+  type: 'test'
+  ...
+# Subtest: example of `iShapeSymmetricFilleted` prints the block after it
+ok 23 - example of `iShapeSymmetricFilleted` prints the block after it
+  ---
+  duration_ms: 4.742139
+  type: 'test'
+  ...
+# Subtest: example of `iShapeSymmetricFilleted` prints the block after it
+ok 24 - example of `iShapeSymmetricFilleted` prints the block after it
+  ---
+  duration_ms: 3.957037
+  type: 'test'
+  ...
+# Subtest: example of `channel` prints the block after it
+ok 25 - example of `channel` prints the block after it
+  ---
+  duration_ms: 3.613218
+  type: 'test'
+  ...
+# Subtest: example of `tee` prints the block after it
+ok 26 - example of `tee` prints the block after it
+  ---
+  duration_ms: 3.656503
+  type: 'test'
+  ...
+# Subtest: example of `angle` prints the block after it
+ok 27 - example of `angle` prints the block after it
+  ---
+  duration_ms: 3.866912
+  type: 'test'
+  ...
+# Subtest: example of `angleEqual` prints the block after it
+ok 28 - example of `angleEqual` prints the block after it
+  ---
+  duration_ms: 5.774174
+  type: 'test'
+  ...
+# Subtest: example of `zShape` prints the block after it
+ok 29 - example of `zShape` prints the block after it
+  ---
+  duration_ms: 22.222186
+  type: 'test'
+  ...
+# Subtest: example of `polygon` prints the block after it
+ok 30 - example of `polygon` prints the block after it
+  ---
+  duration_ms: 4.042343
+  type: 'test'
+  ...
+# Subtest: example of Parts: `composite` prints the block after it
+ok 31 - example of Parts: `composite` prints the block after it
+  ---
+  duration_ms: 3.947268
+  type: 'test'
+  ...
+# Subtest: example of `torsionCircle` prints the block after it
+ok 32 - example of `torsionCircle` prints the block after it
+  ---
+  duration_ms: 3.458227
+  type: 'test'
+  ...
+# Subtest: example of `torsionHollowCircle` prints the block after it
+ok 33 - example of `torsionHollowCircle` prints the block after it
+  ---
+  duration_ms: 3.601212
+  type: 'test'
+  ...
+# Subtest: example of `torsionEllipse` prints the block after it
+ok 34 - example of `torsionEllipse` prints the block after it
+  ---
+  duration_ms: 3.339325
+  type: 'test'
+  ...
+# Subtest: example of `torsionEquilateralTriangle` prints the block after it
+ok 35 - example of `torsionEquilateralTriangle` prints the block after it
+  ---
+  duration_ms: 4.00108
+  type: 'test'
+  ...
+# Subtest: example of `torsionRectangle` prints the block after it
+ok 36 - example of `torsionRectangle` prints the block after it
+  ---
+  duration_ms: 3.74903
+  type: 'test'
+  ...
+# Subtest: example of `torsionThinWallClosed` prints the block after it
+ok 37 - example of `torsionThinWallClosed` prints the block after it
+  ---
+  duration_ms: 4.008856
+  type: 'test'
+  ...
+# Subtest: example of `torsionThinWallOpenApprox` prints the block after it
+ok 38 - example of `torsionThinWallOpenApprox` prints the block after it
+  ---
+  duration_ms: 4.36655
+  type: 'test'
+  ...
+# Subtest: example of `polygonPlastic` prints the block after it
+ok 39 - example of `polygonPlastic` prints the block after it
+  ---
+  duration_ms: 21.525766
+  type: 'test'
+  ...
+# Subtest: example of `femTorsionConstant` prints the block after it
+ok 40 - example of `femTorsionConstant` prints the block after it
+  ---
+  duration_ms: 5.58798
+  type: 'test'
+  ...
+# Subtest: example of `femWarpingConstant` prints the block after it
+ok 41 - example of `femWarpingConstant` prints the block after it
+  ---
+  duration_ms: 4.109168
+  type: 'test'
+  ...
+# Subtest: example of `femShearCentre` prints the block after it
+ok 42 - example of `femShearCentre` prints the block after it
+  ---
+  duration_ms: 3.559999
+  type: 'test'
+  ...
+# Subtest: example of `femShearAreasPilkey` prints the block after it
+ok 43 - example of `femShearAreasPilkey` prints the block after it
+  ---
+  duration_ms: 4.40167
+  type: 'test'
+  ...
+# Subtest: example of `femShearAreasCowper` prints the block after it
+ok 44 - example of `femShearAreasCowper` prints the block after it
+  ---
+  duration_ms: 3.014708
+  type: 'test'
+  ...
+# Subtest: example of `shift` prints the block after it
+ok 45 - example of `shift` prints the block after it
+  ---
+  duration_ms: 3.073559
+  type: 'test'
+  ...
+# Subtest: example of `rotate` prints the block after it
+ok 46 - example of `rotate` prints the block after it
+  ---
+  duration_ms: 2.701178
+  type: 'test'
+  ...
+# Subtest: example of `principal` prints the block after it
+ok 47 - example of `principal` prints the block after it
+  ---
+  duration_ms: 4.648926
+  type: 'test'
+  ...
+1..47
+# tests 47
+# suites 0
+# pass 47
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 476.959494
+
+== Go: build, vet, standard library only (go/)
+
+== Go: gofumpt -l and goimports -l print nothing
+
+== Go: staticcheck and golangci-lint
+0 issues.
+
+== Go: tests with the race detector, benchmarks once
+ok  	ricemath.com/sections	3.807s
+ok  	ricemath.com/sections/cgo	1.110s
+?   	ricemath.com/sections/internal/fixture	[no test files]
+PASS
+ok  	ricemath.com/sections	0.010s
+goos: linux
+goarch: amd64
+pkg: ricemath.com/sections/cgo
+cpu: Intel(R) Xeon(R) CPU E5-2699 v4 @ 2.20GHz
+BenchmarkIShapeGo-88      	       1	     37287 ns/op
+BenchmarkIShapeCgo-88     	       1	     52878 ns/op
+BenchmarkPolygonGo-88     	       1	      5103 ns/op
+BenchmarkPolygonCgo-88    	       1	     67941 ns/op
+PASS
+ok  	ricemath.com/sections/cgo	0.021s
+?   	ricemath.com/sections/internal/fixture	[no test files]
+
+== Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x
+
+== Go: the module alone (a copy of go/ outside the repository)
+ok  	ricemath.com/sections	0.464s
+?   	ricemath.com/sections/cgo	[no test files]
+?   	ricemath.com/sections/internal/fixture	[no test files]
+
+== Ada: build with warnings as errors (ada/)
+
+== Ada: gnatformat --check
+
+== Ada: gnatcheck
+SKIPPED: gnatcheck
+
+== Ada: gnatprove level 2 (silver) on the SPARK units
+
+== Ada: AUnit tests, Float and Long_Float
+
+OK Ricemath_Sections : Version equals Cargo.toml
+OK Ricemath_Sections : Error texts equal the Rust text
+OK Ricemath_Sections : Constants and structs, both float types
+OK Ricemath_Sections : Fixture reader and replay
+OK Ricemath_Sections : Float polygon and plastic replay and properties
+OK Ricemath_Sections : Long_Float polygon and plastic replay and properties
+OK Ricemath_Sections : Float helpers
+OK Ricemath_Sections : Long_Float helpers
+OK Torsion and transform : Float transform fixture replay
+OK Torsion and transform : Long_Float transform fixture replay
+OK Torsion and transform : Float solid properties
+OK Torsion and transform : Long_Float solid properties
+OK Torsion and transform : Float wall properties
+OK Torsion and transform : Long_Float wall properties
+OK Torsion and transform : Float transform edges
+OK Torsion and transform : Long_Float transform edges
+OK Torsion and transform : Float torsion replay
+OK Torsion and transform : Long_Float torsion replay
+OK Torsion and transform : Float transform
+OK Torsion and transform : Long_Float transform
+OK Ada user page : document code and output
+OK Ada user page : public Ada function coverage
+OK Ada user page : Alire index fields
+
+Total Tests Run:   23
+Successful Tests:  23
+Failed Assertions: 0
+Unexpected Errors: 0
+
+== Python: ruff check and ruff format --check (python/)
+All checks passed!
+31 files already formatted
+
+== Python: package tests under pytest (ctypes over the C library)
+........................................................................ [ 68%]
+.................................                                        [100%]
+105 passed in 1.31s
+
+== Python: wheel build (maturin, pyo3 module), install and replay
+🍹 Building a mixed python/rust project
+🐍 Found CPython 3.14 at /usr/bin/python3
+🔗 Found pyo3 bindings with abi3-py3.11 support
+📡 Using build options bindings from pyproject.toml
+   Compiling target-lexicon v0.13.6
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+   Compiling libc v0.2.191
+   Compiling pyo3-macros-backend v0.30.1
+   Compiling heck v0.5.0
+   Compiling libm v0.2.16
+   Compiling once_cell v1.21.4
+   Compiling pyo3-build-config v0.30.1
+   Compiling syn v3.0.10
+   Compiling ricemath-sections v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-145590-5ae740bfc4c54e8d98f724acac775f22/demand-afd0edf7879a45cfa5368980683cce71-20261222-140905/work)
+   Compiling pyo3-ffi v0.30.1
+   Compiling pyo3 v0.30.1
+   Compiling pyo3-macros v0.30.1
+   Compiling ricemath-sections-pyo3 v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-145590-5ae740bfc4c54e8d98f724acac775f22/demand-afd0edf7879a45cfa5368980683cce71-20261222-140905/work/python/pyo3)
+    Finished `release` profile [optimized] target(s) in 16.67s
+📦 Built wheel for abi3 Python ≥ 3.11 to /home/kevin/.cache/skybuild-keeper-runs/run-145590-5ae740bfc4c54e8d98f724acac775f22/demand-afd0edf7879a45cfa5368980683cce71-20261222-140905/work/target/wheels/pyrmathsections-0.1.2-cp311-abi3-manylinux_2_34_x86_64.whl
+..                                                                       [100%]
+2 passed in 0.05s
+........................................................................ [ 19%]
+........................................................................ [ 38%]
+........................................................................ [ 58%]
+........................................................................ [ 77%]
+........................................................................ [ 97%]
+..........                                                               [100%]
+=============================== warnings summary ===============================
+tests/test_batch.py::test_empty_buffers_still_validate_format_and_writeability[]
+tests/test_batch.py::test_empty_buffers_still_validate_format_and_writeability[_f32]
+  /home/kevin/.cache/skybuild-keeper-runs/run-145590-5ae740bfc4c54e8d98f724acac775f22/demand-afd0edf7879a45cfa5368980683cce71-20261222-140905/work/python/pyo3/tests/test_batch.py:205: DeprecationWarning: The 'u' type code is deprecated and will be removed in Python 3.16
+    (array.array("u"), status),
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+370 passed, 2 warnings in 1.43s
+
+== Python: pyo3 package (python/pyo3): fmt, clippy, build
+   Compiling target-lexicon v0.13.6
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling pyo3-build-config v0.30.1
+   Compiling pyo3-macros-backend v0.30.1
+   Compiling libc v0.2.191
+   Compiling pyo3-ffi v0.30.1
+   Compiling syn v3.0.10
+   Compiling libm v0.2.16
+   Compiling heck v0.5.0
+   Compiling pyo3 v0.30.1
+    Checking once_cell v1.21.4
+    Checking ricemath-sections v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-145590-5ae740bfc4c54e8d98f724acac775f22/demand-afd0edf7879a45cfa5368980683cce71-20261222-140905/work)
+   Compiling pyo3-macros v0.30.1
+    Checking ricemath-sections-pyo3 v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-145590-5ae740bfc4c54e8d98f724acac775f22/demand-afd0edf7879a45cfa5368980683cce71-20261222-140905/work/python/pyo3)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 14.50s
+   Compiling pyo3-ffi v0.30.1
+   Compiling pyo3 v0.30.1
+   Compiling ricemath-sections-pyo3 v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-145590-5ae740bfc4c54e8d98f724acac775f22/demand-afd0edf7879a45cfa5368980683cce71-20261222-140905/work/python/pyo3)
+    Finished `release` profile [optimized] target(s) in 15.11s
+
+== Perl: perl -c and podchecker (perl/)
+perl/examples/example.pl syntax OK
+perl/lib/Math/RiceMath/Sections/Error.pm syntax OK
+perl/lib/Math/RiceMath/Sections/FFI.pm syntax OK
+perl/lib/Math/RiceMath/Sections.pm syntax OK
+perl/Makefile.PL syntax OK
+perl/t/00-dist.t syntax OK
+perl/t/01-smoke.t syntax OK
+perl/t/02-part2.t syntax OK
+perl/t/10-replay.t syntax OK
+perl/t/20-docs.t syntax OK
+perl/t/21-dist.t syntax OK
+perl/t/22-pod.t syntax OK
+perl/t/lib/Replay.pm syntax OK
+perl/lib/Math/RiceMath/Sections/Error.pm pod syntax OK.
+perl/lib/Math/RiceMath/Sections/FFI.pm pod syntax OK.
+perl/lib/Math/RiceMath/Sections.pm pod syntax OK.
+perl/t/lib/Replay.pm pod syntax OK.
+
+== Perl: perlcritic severity 3 with perl/.perlcriticrc
+perl/examples/example.pl source OK
+perl/lib/Math/RiceMath/Sections/Error.pm source OK
+perl/lib/Math/RiceMath/Sections/FFI.pm source OK
+perl/lib/Math/RiceMath/Sections.pm source OK
+perl/Makefile.PL source OK
+perl/t/00-dist.t source OK
+perl/t/01-smoke.t source OK
+perl/t/02-part2.t source OK
+perl/t/10-replay.t source OK
+perl/t/20-docs.t source OK
+perl/t/21-dist.t source OK
+perl/t/22-pod.t source OK
+perl/t/lib/Replay.pm source OK
+
+== Perl: perltidy -st shows no change
+
+== Perl: tests and standalone CPAN tarball outside the repository
+    Finished `release` profile [optimized] target(s) in 0.01s
+perl/t/00-dist.t .... ok
+perl/t/01-smoke.t ... ok
+perl/t/02-part2.t ... ok
+perl/t/10-replay.t .. ok
+perl/t/20-docs.t .... ok
+perl/t/21-dist.t .... ok
+perl/t/22-pod.t ..... ok
+All tests successful.
+Files=7, Tests=442,  5 wallclock secs ( 0.08 usr  0.02 sys +  4.06 cusr  0.80 csys =  4.96 CPU)
+Result: PASS
+
+== MATLAB: generated files match the C header
+
+== MATLAB: miss_hit mh_style, mh_lint, mh_metric --ci (matlab/)
+MISS_HIT Style Summary: 16 file(s) analysed, everything seems fine; 35 file(s) excluded from analysis
+MISS_HIT Lint Summary: 16 file(s) analysed, everything seems fine; 35 file(s) excluded from analysis
+MISS_HIT Metric Summary: 16 file(s) analysed, everything seems fine; 35 file(s) excluded from analysis
+
+== MATLAB: MEX gateway C lint
+2043 warnings generated.
+
+== MATLAB: mkoctfile --mex build and Octave tests
+    Finished `release` profile [optimized] target(s) in 0.02s
+test_docs: 4 of 4 passed
+test_errors: 7 of 7 passed
+test_fem: 3 of 3 passed
+test_part1: 8 of 8 passed
+warning: doc_cache_create: unusable help text found in file 'ricemath_sections_mex'
+warning: called from
+    doc_cache_create>handle_function at line 98 column 5
+    doc_cache_create>create_cache at line 118 column 6
+    gen_doc_cache_in_dir>@<anonymous> at line 150 column 20
+    doc_cache_create>gen_doc_cache_in_dir at line 151 column 3
+    doc_cache_create at line 62 column 6
+    install>generate_lookfor_cache at line 846 column 5
+    install at line 241 column 7
+    pkg at line 692 column 9
+    __test__ at line 22 column 2
+    test at line 685 column 11
+    run_tests at line 12 column 10
+
+test_pkg: 1 of 1 passed
+MATLAB replay: 1338 rows (f64 669, f32 669), 0 differences
+MATLAB replay: 32 fixture and transform functions covered
+test_replay: 2 of 2 passed
+test_shapes: 29 of 29 passed
+
+== Excel: functions.json matches the JSDoc
+
+== Excel: tsc --strict --noEmit
+
+== Excel: eslint (typescript-eslint strict) and prettier --check
+Checking formatting...
+All matched files use Prettier code style!
+
+== Excel: manifest check
+
+== Excel: custom functions under Node over the wasm module
+TAP version 13
+# Subtest: Given JSDoc, when metadata is checked, then twelve functions match
+ok 1 - Given JSDoc, when metadata is checked, then twelve functions match
+  ---
+  duration_ms: 63.082587
+  type: 'test'
+  ...
+# Subtest: Given changed or missing documentation, when checked, then the function is named
+ok 2 - Given changed or missing documentation, when checked, then the function is named
+  ---
+  duration_ms: 223.72849
+  type: 'test'
+  ...
+# Subtest: Given a manifest, when validated, then namespace, resources and XML are checked
+ok 3 - Given a manifest, when validated, then namespace, resources and XML are checked
+  ---
+  duration_ms: 1050.067871
+  type: 'test'
+  ...
+# Subtest: Given metadata, when registering, then the map has exactly its IDs
+ok 4 - Given metadata, when registering, then the map has exactly its IDs
+  ---
+  duration_ms: 3.820889
+  type: 'test'
+  ...
+# Subtest: Given wasm and Office, when ready, then every function is associated after loading
+ok 5 - Given wasm and Office, when ready, then every function is associated after loading
+  ---
+  duration_ms: 94.154815
+  type: 'test'
+  ...
+# Subtest: Given wasm, when dispatching, then Excel preserves f64 results and errors
+    # Subtest: the four functions preserve result bits
+    ok 1 - the four functions preserve result bits
+      ---
+      duration_ms: 3.955495
+      type: 'test'
+      ...
+    # Subtest: invalid dimensions map to NUM with the input name
+    ok 2 - invalid dimensions map to NUM with the input name
+      ---
+      duration_ms: 1.724852
+      type: 'test'
+      ...
+    # Subtest: other faults map to VALUE and unrelated exceptions pass through
+    ok 3 - other faults map to VALUE and unrelated exceptions pass through
+      ---
+      duration_ms: 0.875514
+      type: 'test'
+      ...
+    # Subtest: the Office error factory receives the code and message
+    ok 4 - the Office error factory receives the code and message
+      ---
+      duration_ms: 0.751754
+      type: 'test'
+      ...
+    1..4
+ok 6 - Given wasm, when dispatching, then Excel preserves f64 results and errors
+  ---
+  duration_ms: 23.297143
+  type: 'test'
+  ...
+# Subtest: Given Excel gate steps, when tools are absent, then required-tool failures are explicit and files stay unchanged
+ok 7 - Given Excel gate steps, when tools are absent, then required-tool failures are explicit and files stay unchanged
+  ---
+  duration_ms: 3045.360016
+  type: 'test'
+  ...
+# Subtest: Given scalar and spilled cells, when formatted, then each number has twelve significant digits
+ok 8 - Given scalar and spilled cells, when formatted, then each number has twelve significant digits
+  ---
+  duration_ms: 2.04746
+  type: 'test'
+  ...
+# Subtest: Given the guide, when the example runs over wasm, then every output line matches
+ok 9 - Given the guide, when the example runs over wasm, then every output line matches
+  ---
+  duration_ms: 164.252225
+  type: 'test'
+  ...
+# Subtest: Given one changed output line, when compared, then the guide line is named
+ok 10 - Given one changed output line, when compared, then the guide line is named
+  ---
+  duration_ms: 7.321604
+  type: 'test'
+  ...
+# Subtest: Given the example source, when documented, then the TypeScript block is exact
+ok 11 - Given the example source, when documented, then the TypeScript block is exact
+  ---
+  duration_ms: 2.20489
+  type: 'test'
+  ...
+# Subtest: Given function metadata, when reading the guide, then every ID and required section exists
+ok 12 - Given function metadata, when reading the guide, then every ID and required section exists
+  ---
+  duration_ms: 4.347005
+  type: 'test'
+  ...
+# Subtest: Given each formula on the page, when replayed through the add-in code, then the cell text matches
+ok 13 - Given each formula on the page, when replayed through the add-in code, then the cell text matches
+  ---
+  duration_ms: 24.550213
+  type: 'test'
+  ...
+# Excel replay: 152 f64 rows; unbound: {"rectangle":22,"circle":18,"hollow_circle":25,"hollow_rectangle":29,"ellipse":21,"hollow_ellipse":32,"triangle":27,"trapezoid":28,"regular_polygon":22,"circular_sector":24,"circular_segment":23,"semicircle":16,"i_shape":41,"i_shape_symmetric":29,"channel":30,"tee":30,"angle":27,"angle_equal":21,"z_shape":30,"composite":22}
+# Subtest: Given native results, when replayed through Excel, then every bound f64 row has equal bits or the mapped error
+ok 14 - Given native results, when replayed through Excel, then every bound f64 row has equal bits or the mapped error
+  ---
+  duration_ms: 74.928987
+  type: 'test'
+  ...
+# Subtest: Given the wrapper, when coverage is checked, then only the 20 named later members are unbound
+ok 15 - Given the wrapper, when coverage is checked, then only the 20 named later members are unbound
+  ---
+  duration_ms: 11.761917
+  type: 'test'
+  ...
+# Subtest: Given generated fixtures, when read, then every f64 fixture row occurs in the native stream
+ok 16 - Given generated fixtures, when read, then every f64 fixture row occurs in the native stream
+  ---
+  duration_ms: 53.847754
+  type: 'test'
+  ...
+# Subtest: Given the eight new bindings, when inspected, then each custom function exists
+ok 17 - Given the eight new bindings, when inspected, then each custom function exists
+  ---
+  duration_ms: 0.57343
+  type: 'test'
+  ...
+# Subtest: Given transform inputs and malformed ranges, when called, then bits and mapped errors are preserved
+ok 18 - Given transform inputs and malformed ranges, when called, then bits and mapped errors are preserved
+  ---
+  duration_ms: 8.654849
+  type: 'test'
+  ...
+1..18
+# tests 22
+# suites 0
+# pass 22
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3266.562821
+
+== Excel: add-in build
+
+== XLL: capi static library (windows-gnu)
+   Compiling libm v0.2.16
+   Compiling ricemath-sections v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-145590-5ae740bfc4c54e8d98f724acac775f22/demand-afd0edf7879a45cfa5368980683cce71-20261222-140905/work)
+   Compiling ricemath-sections-capi v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-145590-5ae740bfc4c54e8d98f724acac775f22/demand-afd0edf7879a45cfa5368980683cce71-20261222-140905/work/capi)
+    Finished `release` profile [optimized] target(s) in 6.55s
+
+== XLL: cross build with -Werror
+
+== XLL: clang-tidy and cppcheck
+[1/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-145590-5ae740bfc4c54e8d98f724acac775f22/demand-afd0edf7879a45cfa5368980683cce71-20261222-140905/work/excel-xll/src/xll.c.
+71651 warnings generated.
+[2/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-145590-5ae740bfc4c54e8d98f724acac775f22/demand-afd0edf7879a45cfa5368980683cce71-20261222-140905/work/excel-xll/tests/harness.c.
+147761 warnings generated.
+
+== XLL: UDF harness under wine
+wine: created the configuration directory '/home/kevin/.cache/skybuild-keeper-runs/run-145590-5ae740bfc4c54e8d98f724acac775f22/demand-afd0edf7879a45cfa5368980683cce71-20261222-140905/work/target/xll/wine'
+SECTIONS.TORSION_CIRCLE(4) = 25.1327412287
+SECTIONS.SHIFT({72,32,4},24,2,3) = 288, 128, 148
+SECTIONS.POLYGON_PLASTIC({0,0;4,0;4,6;0,6}) = 36, 24, 2, 3
+SECTIONS.TORSION_CIRCLE(-1) = #NUM!
+XLL replay: 152 f64 rows, 517 unregistered rows, 1338 total rows; differences=0
+XLL: 19 registrations, 19 exact results plus invalid input checks; failures=0
+
+== examples: each docs/examples run block prints its output block (standard-library check)
+Selftest.md:23: FAIL: rust run block has no text output block
+Selftest.md: Rust / Read an error has no run block with output: FAIL: format
+target/examples-check/tmpt05kmw16/Selftest.md:11 rust (Get a result): FAIL: line 1: expected 'two', got 'one'
+self test: a wrong output block fails and a missing output block fails: PASS
