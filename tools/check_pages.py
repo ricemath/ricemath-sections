@@ -6,6 +6,7 @@ without case, "_" or "::"; a "New" prefix is allowed (Go).
 
 import re
 import sys
+from collections.abc import Mapping
 from pathlib import Path
 
 BASE = "https://github.com/ricemath/ricemath-sections/blob/main/"
@@ -141,7 +142,7 @@ def check_frame(name: str, text: str) -> list[str]:
     return errs
 
 
-def check_page(name: str, text: str, funcs: list[str], plain: dict[str, str | None]) -> list[str]:
+def check_page(name: str, text: str, funcs: list[str], plain: Mapping[str, str | None]) -> list[str]:
     """Return the faults of one user page."""
     errs = check_frame(name, text)
     if name.endswith(EXEMPT):
