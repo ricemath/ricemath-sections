@@ -643,7 +643,8 @@ def cell_calls_self_test() -> None:
         ok, output = outputs[id(block)]
         fields = CELL_CALLS[block.label][2]
         count = 1 if fields is None else len(fields or SECTION_FIELDS)
-        assert ok and "#" not in output, (block.label, output)
+        assert ok, (block.label, output)
+        assert "#" not in output, (block.label, output)
         assert len(output.splitlines()) == count, (block.label, output)
     for formula, message in (
         ("UNKNOWN(2)", "no Rust form"),
@@ -662,7 +663,8 @@ def cell_calls_self_test() -> None:
         block = Block(ROOT / "Selftest.md", 1, "excel", "Excel", "Get a result",
                       "A1: =" + formula, "", formula)
         _, error = cell_program(block)
-        assert error and message in error, (formula, error)
+        assert error, formula
+        assert message in error, (formula, error)
 
 
 def main(argv: list[str]) -> int:
