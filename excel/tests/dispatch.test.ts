@@ -159,7 +159,7 @@ await test("Given six shape functions, when inputs are invalid, then NUM names t
     ["circular_sector", [2, Math.PI + 0.1], "half_angle"],
     ["circular_segment", [2, Math.PI + 0.1], "half_angle"],
     ["hollow_rectangle", [4, 6, 2], "thickness"],
-    ["i_shape", [3, 6, 1, 4, 2, 0.5], "flange_thickness"],
+    ["i_shape", [3, 6, 1, 4, 2, 0.5], "top_thickness"],
     ["tee", [10, 6, 10, 0.5], "flange_thickness"],
   ] as const) {
     const fn = bindings[name];
