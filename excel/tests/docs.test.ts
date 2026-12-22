@@ -173,3 +173,33 @@ await test("Given each formula on the page, when replayed through the add-in cod
   }
   assert.ok(count >= 12 + 7, "every function and the error cases have a replayed formula");
 });
+
+await test("Given six shape functions, when reading the guide, then inputs are in call order with units", async (): Promise<void> => {
+  const document = await readFile(guide, "utf8");
+  const metadata = JSON.parse(
+    await readFile(new URL("../generated/functions.json", import.meta.url), "utf8"),
+  ) as { functions: { id: string; parameters: { name: string }[] }[] };
+  for (const id of [
+    "CIRCULAR_SECTOR",
+    "CIRCULAR_SEGMENT",
+    "HOLLOW_RECTANGLE",
+    "I_SHAPE",
+    "SEMICIRCLE",
+    "TEE",
+  ]) {
+    const fn = metadata.functions.find((entry): boolean => entry.id === id);
+    assert.ok(fn, id);
+    const body = document.split(`### \`${id}\`\n`)[1]?.split("\n### ")[0];
+    assert.ok(body, `${id} section`);
+    assert.ok(
+      body.includes(`=SECTIONS.${id}(${fn.parameters.map((p): string => p.name).join(", ")})`),
+      `${id} call order`,
+    );
+    for (const { name } of fn.parameters) {
+      const unit = name === "half_angle" ? "radians" : "L";
+      assert.ok(body.includes(`| \`${name}\` | ${unit} |`), `${id} ${name} unit`);
+    }
+    assert.match(body, /one row of 24 cells/);
+    assert.match(body, /#NUM!/);
+  }
+});
