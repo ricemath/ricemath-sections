@@ -213,12 +213,12 @@ await test("Given six shape fixtures, when Excel calls wasm, then all 24 cells p
   const wasm = await load(await readFile(path));
   setEngine(wasm);
   const shapes: Record<string, (...args: never[]) => object> = {
-    circular_sector: wasm.f64.circularSector,
-    circular_segment: wasm.f64.circularSegment,
-    hollow_rectangle: wasm.f64.hollowRectangle,
-    i_shape: wasm.f64.iShape,
-    semicircle: wasm.f64.semicircle,
-    tee: wasm.f64.tee,
+    circular_sector: wasm.f64.circularSector.bind(wasm.f64),
+    circular_segment: wasm.f64.circularSegment.bind(wasm.f64),
+    hollow_rectangle: wasm.f64.hollowRectangle.bind(wasm.f64),
+    i_shape: wasm.f64.iShape.bind(wasm.f64),
+    semicircle: wasm.f64.semicircle.bind(wasm.f64),
+    tee: wasm.f64.tee.bind(wasm.f64),
   };
   const counts = new Map<string, number>();
   for (const row of await results()) {

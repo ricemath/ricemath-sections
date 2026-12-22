@@ -4,7 +4,7 @@
 
 `ricemath-sections` is a library that measures the shape of a cross section. A cross section is the flat face that you see when you cut a beam, a pipe or a bar straight across. The library tells you the area of that face, where its middle is, and how well the shape resists bending and twisting. An engineer, a maker or a student uses these numbers to choose a beam size or to check a part. For example, you give it a pipe with an outside width of 100 mm and a wall of 5 mm. It returns the area, the position of the middle, and the numbers that say how stiff the pipe is in bending. The library only does geometry. It has no table of standard beams, no design rules and no units. You must check your own design.
 
-In Excel you use the library as worksheet functions with the prefix `SECTIONS.`, for example `=SECTIONS.TORSION_CIRCLE(2)`. Excel has 25 of the functions: the torsion constants, the moment changes, the numbers of a polygon section, the rounded rectangular tube and the filleted I beam, and the finite-element functions of a triangle mesh.
+In Excel you use the library as worksheet functions with the prefix `SECTIONS.`, for example `=SECTIONS.TORSION_CIRCLE(2)`. Excel has 25 of the functions: the torsion constants, the moment changes, the numbers of a polygon section, eight standard shapes, and the finite-element functions of a triangle mesh.
 
 ## Install
 
@@ -97,7 +97,7 @@ Limits of the cells: a range is a block of numbers, with no blanks, text or Bool
 | `SECTIONS.FEM_SHEAR_AREAS_PILKEY` | [FEM_SHEAR_AREAS_PILKEY](#finite-element-functions) | nodes, triangles, poisson_ratio | a row of cells |
 | `SECTIONS.FEM_SHEAR_AREAS_COWPER` | [FEM_SHEAR_AREAS_COWPER](#finite-element-functions) | nodes, triangles, poisson_ratio | a row of cells |
 
-Not in this language: Shape::section, Angle::new, Angle::equal, Angle::leg_x, Angle::leg_y, Angle::thickness, Angle::shear_centre, ZShape::new, ZShape::depth, ZShape::flange_width, ZShape::flange_thickness, ZShape::web_thickness, ZShape::shear_centre, ZShape::warping_constant, Circle::new, Circle::diameter, HollowCircle::new, HollowCircle::diameter, HollowCircle::thickness, Rectangle::new, Rectangle::width, Rectangle::height, Channel::new, Channel::shear_centre_x, Channel::warping_constant, Composite::new, Composite::add, Composite::section, Ellipse::new, HollowEllipse::new, IShape::shear_centre_y, IShape::warping_constant, IShape::symmetric, IShape::root_radius, RegularPolygon::new, Trapezoid::new, Triangle::new, polygon_batch, rectangle_batch, batch_kernel.
+Not in this language: Shape::section, Angle::new, Angle::equal, Angle::leg_x, Angle::leg_y, Angle::thickness, Angle::shear_centre, ZShape::new, ZShape::depth, ZShape::flange_width, ZShape::flange_thickness, ZShape::web_thickness, ZShape::shear_centre, ZShape::warping_constant, Circle::new, Circle::diameter, HollowCircle::new, HollowCircle::diameter, HollowCircle::thickness, Rectangle::new, Rectangle::width, Rectangle::height, Channel::new, Channel::shear_centre_x, Channel::warping_constant, Composite::new, Composite::add, Composite::section, Ellipse::new, HollowEllipse::new, IShape::shear_centre_y, IShape::warping_constant, IShape::symmetric, IShape::root_radius, RegularPolygon::new, Trapezoid::new, Triangle::new, polygon_batch, rectangle_batch, batch_kernel, Tee::shear_centre_y, CircularSector::annular, CircularSector::inner_radius, CircularSector::radius, CircularSector::half_angle, Semicircle::diameter, IShape::depth, IShape::top_width, IShape::top_thickness, IShape::bottom_width, IShape::bottom_thickness, IShape::web_thickness, CircularSegment::radius, CircularSegment::half_angle.
 
 The Excel functions give torsion constants, moment changes, section properties of polygons and eight standard shapes, and torsion, warping and shear numbers of a triangle mesh. The remaining standard shapes and composite sections are available in the Rust, C and wasm APIs.
 
@@ -415,6 +415,8 @@ The examples use a unit square of two triangles. They show the call only; use a 
 
 ### `CIRCULAR_SECTOR`
 
+**In plain words:** Makes a pie slice of a disc. Use it for a wedge of a round part.
+
 Circular sector symmetric about its vertical axis.
 
 Call `=SECTIONS.CIRCULAR_SECTOR(radius, half_angle)`. Inputs can be numbers or cell addresses; calculations use double precision (`f64`).
@@ -427,6 +429,8 @@ Call `=SECTIONS.CIRCULAR_SECTOR(radius, half_angle)`. Inputs can be numbers or c
 The result spills into one row of 24 cells in the [POLYGON](#polygon) order: area (L²); cx, cy (L); ixx, iyy, ixy, polar, i1, i2 (L⁴); theta (radians); rx, ry, r1, r2 and the four extreme-fibre distances (L); the four elastic and two plastic moduli (L³). Unavailable plastic moduli are blank. Invalid dimensions give `#NUM!` with the input name.
 
 ### `CIRCULAR_SEGMENT`
+
+**In plain words:** Makes the cap of a disc that a straight cut leaves. Use it for the filled part of a part-full pipe.
 
 Circular segment bounded by a chord and an arc.
 
@@ -441,6 +445,8 @@ The result spills into one row of 24 cells in the [POLYGON](#polygon) order: are
 
 ### `HOLLOW_RECTANGLE`
 
+**In plain words:** Makes a rectangular tube with sharp corners. Use it for a box beam.
+
 Rectangular tube with sharp corners.
 
 Call `=SECTIONS.HOLLOW_RECTANGLE(width, height, thickness)`. Inputs can be numbers or cell addresses; calculations use double precision (`f64`).
@@ -454,6 +460,8 @@ Call `=SECTIONS.HOLLOW_RECTANGLE(width, height, thickness)`. Inputs can be numbe
 The result spills into one row of 24 cells in the [POLYGON](#polygon) order: area (L²); cx, cy (L); ixx, iyy, ixy, polar, i1, i2 (L⁴); theta (radians); rx, ry, r1, r2 and the four extreme-fibre distances (L); the four elastic and two plastic moduli (L³). Unavailable plastic moduli are blank. Invalid dimensions give `#NUM!` with the input name.
 
 ### `I_SHAPE`
+
+**In plain words:** Makes an I beam whose top and bottom flanges can differ. Use it for a built-up girder.
 
 I beam with independently sized top and bottom flanges.
 
@@ -472,6 +480,8 @@ The result spills into one row of 24 cells in the [POLYGON](#polygon) order: are
 
 ### `SEMICIRCLE`
 
+**In plain words:** Makes a half disc. Use it for half of a round bar.
+
 Solid semicircle with its diameter on the bottom edge.
 
 Call `=SECTIONS.SEMICIRCLE(diameter)`. Inputs can be numbers or cell addresses; calculations use double precision (`f64`).
@@ -483,6 +493,8 @@ Call `=SECTIONS.SEMICIRCLE(diameter)`. Inputs can be numbers or cell addresses; 
 The result spills into one row of 24 cells in the [POLYGON](#polygon) order: area (L²); cx, cy (L); ixx, iyy, ixy, polar, i1, i2 (L⁴); theta (radians); rx, ry, r1, r2 and the four extreme-fibre distances (L); the four elastic and two plastic moduli (L³). Unavailable plastic moduli are blank. Invalid dimensions give `#NUM!` with the input name.
 
 ### `TEE`
+
+**In plain words:** Makes a T shape: one flange on top of a stem. Use it for a cut beam or a rib.
 
 Tee section with a top flange and a centred web.
 
