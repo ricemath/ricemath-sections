@@ -5,3 +5,4 @@ I will run the focused checker and the configured gate with local temporary and 
 The binding signatures match the existing examples. I added the required Excel notice within each four-sentence introduction and shortened long descriptions; the full examples checker is running.
 Both pages pass structural checks: seven ordered languages, 21 paired run/output blocks, the Excel notice, and descriptions within 25 words. The configured full gate is now running; the checker has not returned yet.
 The gate passed its prerequisites, workflow checks, fixture integrity, page checks, and spec checks, and has reached Rust linting. Both documentation pages retain their original program outputs unchanged.
+The full checker and gate are still running. No example mismatch or gate failure has appeared; Rust linting completed successfully, and runtime validation continues.
