@@ -1,6 +1,0 @@
-SECTIONS-REFACTORY-24-CHECK-POM: drop unused noqa S314 (RUF100)
-
-Parse the POM with ET.ElementTree(file=...), which no ruff config flags,
-so the noqa comment is not needed and RUF100 stays quiet.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
