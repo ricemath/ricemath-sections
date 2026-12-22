@@ -1,6 +1,0 @@
-SECTIONS-EXAMPLES-15: examples for torsion_rectangle and torsion_thin_wall_closed
-
-Seven languages (Rust, C, Python, JavaScript, Go, Perl, MATLAB). Excel and
-Excel XLL are left out: the checker has no Rust form of these functions.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
