@@ -15,3 +15,4 @@ All aarch64 tests passed, including both emulated SIMD arithmetic tests. The gat
 R and WebAssembly validation passed, including Node fixture replay and documented output checks. Go formatting and lint checks passed; the gate is now running Go race tests and benchmarks.
 Go race tests passed. The gate is building Go bindings for its cross-platform target matrix; there are still no reported failures.
 Go cross builds and isolated-module tests passed. All 23 Ada tests and 105 Python ctypes tests passed; the Python wheel build completed and its replay checks are next.
+Python wheel validation and pyo3 formatting/lint/build checks passed. The gate is now checking Perl syntax, POD documentation, and lint rules.
