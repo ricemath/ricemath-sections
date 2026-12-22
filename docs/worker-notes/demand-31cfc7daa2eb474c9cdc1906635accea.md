@@ -12,3 +12,4 @@ Host SIMD tests and forced-scalar tests passed. The gate is now building and tes
 Cross-target compilation is still in progress with no reported test failure. I am waiting for the required gate result and keeping the change limited to documentation and these required notes.
 The emulated aarch64 SIMD tests are slower than host tests; f64 passed and f32 is still running. No new tests were added, and no failure has been reported.
 All aarch64 tests passed, including both emulated SIMD arithmetic tests. The gate also passed C smoke/header/example checks and Java binding checks and has reached R package validation.
+R and WebAssembly validation passed, including Node fixture replay and documented output checks. Go formatting and lint checks passed; the gate is now running Go race tests and benchmarks.
