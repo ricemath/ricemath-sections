@@ -3,7 +3,7 @@
 This function has no error result.
 This page has no Excel example yet.
 `shift` moves centroidal moments in mm⁴ to parallel axes and returns moments in mm⁴.
-The inputs include area in mm² and centroid offsets from the new axes in mm.
+For this 100 mm by 200 mm rectangle, inputs include area in mm² and centroid offsets in mm.
 
 ## Rust
 
