@@ -19,3 +19,5 @@ Python wheel validation and pyo3 formatting/lint/build checks passed. The gate i
 Perl lint/tests and standalone packaging passed. MATLAB generated-file, style, gateway lint, and Octave tests passed; the gate is now validating Excel and XLL before its final examples check.
 All 22 Excel Node tests passed, and the add-in built successfully. The XLL Windows library and cross build passed; XLL static analysis and its Wine harness are running next.
 XLL static checks and the Wine harness passed with zero replay differences and zero failures. The checker self-test passed by rejecting intentionally wrong examples; the final full examples check is running.
+The gate's final full examples check remains in progress without reported mismatches. The earlier direct run already passed every block, including all 42 torsion examples.
+Finished: the configured gate exited 0 with GATE GREEN as its last line, and its examples check reported zero failures. Both pages retain all 42 passing examples, add the required Excel notice, and use shorter descriptions; only these pages and the required worker notes changed.
