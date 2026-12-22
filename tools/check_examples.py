@@ -102,7 +102,7 @@ def scan(lines: list[str], name: str, errors: list[str]) -> tuple[list[Fence], l
     return fences, headings
 
 
-def section_rule(subs: list[str], no_error: bool) -> str:
+def section_rule(subs: list[str], *, no_error: bool) -> str:
     """Return the text of the broken rule for one language section, or ''."""
     if no_error:
         ok = subs in (["Get a result"], ["Get a result", "Use f32"])
@@ -112,7 +112,7 @@ def section_rule(subs: list[str], no_error: bool) -> str:
 
 
 def heading_tree(
-    headings: list[Heading], name: str, errors: list[str], no_error: bool = False
+    headings: list[Heading], name: str, errors: list[str], *, no_error: bool = False
 ) -> dict[str, list[str]]:
     """Return {language: [subsections]} and check the heading names."""
     lang = None
@@ -135,7 +135,7 @@ def heading_tree(
     if [lname for lname in order if lname in seen] != seen:
         errors.append(f"{name}: language sections are not in the order {', '.join(order)}")
     for lname, subs in tree.items():
-        need = section_rule(subs, no_error)
+        need = section_rule(subs, no_error=no_error)
         if need:
             errors.append(f"{name}: section {lname} needs {need}")
     return tree
@@ -152,7 +152,7 @@ def parse(path: Path) -> tuple[list[Block], list[str]]:
     if not 1 <= len([ln for ln in lines[1:stop] if ln.strip()]) <= 4:
         errors.append(f"{name}: write two to four sentences under the title")
     no_error = NO_ERROR_LINE in [ln.strip() for ln in lines[1:stop]]
-    tree = heading_tree(headings, name, errors, no_error)
+    tree = heading_tree(headings, name, errors, no_error=no_error)
     rel = path.relative_to(ROOT) if path.is_relative_to(ROOT) else path
     k = 0
     while k < len(fences):
@@ -492,7 +492,7 @@ def main(argv: list[str]) -> int:
         ]:
             hs = [(1, "# T"), (3, "## Rust")] + [(5, "### " + x) for x in subs]
             errs: list[str] = []
-            heading_tree(hs, "T.md", errs, line)
+            heading_tree(hs, "T.md", errs, no_error=line)
             assert bool(errs) == bad, (line, subs, errs)
         print("self test: a wrong output block fails and a missing output block fails: PASS")
         return 0
