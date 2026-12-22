@@ -1,7 +1,6 @@
 # CircularSegment
 
-CircularSegment is a solid cap of a disc that a straight chord cuts off.
-It calculates the area, the centroid and the second moments of the section.
+CircularSegment is a solid cap of a disc that a straight chord cuts off. It calculates the area, the centroid and the second moments of the section.
 The inputs are the radius in one length unit (here mm) and the half angle in radians.
 The result is a section record: area in mm², centroid in mm, second moments in mm⁴.
 Excel does not support this function yet. New rows add Excel later.
@@ -24,6 +23,8 @@ fn main() -> Result<(), ricemath_sections::Error> {
 ```
 
 ```text output
+area=198.1612689901294 cx=23.971276930210152 cy=2.4616662257325457
+ixx=510.46724415875633 iyy=23115.82660970177 ixy=0
 ```
 
 ### Read an error
@@ -42,6 +43,7 @@ fn main() {
 ```
 
 ```text output
+InvalidInput { name: "radius", reason: "must be finite and greater than 0" }
 ```
 
 ### Use f32
@@ -60,6 +62,8 @@ fn main() -> Result<(), ricemath_sections::Error> {
 ```
 
 ```text output
+area=198.16129 cx=23.971277 cy=2.461666
+ixx=510.46716 iyy=23115.824 ixy=0
 ```
 
 ## C
@@ -86,6 +90,8 @@ int main(void) {
 ```
 
 ```text output
+area=198.1612689901294 cx=23.971276930210152 cy=2.4616662257325457
+ixx=510.46724415875633 iyy=23115.826609701769 ixy=0
 ```
 
 ### Read an error
@@ -106,6 +112,7 @@ int main(void) {
 ```
 
 ```text output
+status=257 invalid_input field=radius reason=must be finite and greater than 0
 ```
 
 ### Use f32
@@ -130,6 +137,8 @@ int main(void) {
 ```
 
 ```text output
+area=198.161285 cx=23.9712772 cy=2.46166611
+ixx=510.467163 iyy=23115.8242 ixy=0
 ```
 
 ## Python
@@ -147,6 +156,8 @@ print(f"ixx={s.ixx} iyy={s.iyy} ixy={s.ixy}")
 ```
 
 ```text output
+area=198.1612689901294 cx=23.971276930210152 cy=2.4616662257325457
+ixx=510.46724415875633 iyy=23115.82660970177 ixy=0.0
 ```
 
 ### Read an error
@@ -164,6 +175,8 @@ except sections.InvalidInputError as error:
 ```
 
 ```text output
+InvalidInputError: status=1 invalid_input
+name=radius reason=must be finite and greater than 0
 ```
 
 ### Use f32
@@ -179,6 +192,8 @@ print(f"ixx={s.ixx:.9g} iyy={s.iyy:.9g} ixy={s.ixy:.9g}")
 ```
 
 ```text output
+area=198.161285 cx=23.9712772 cy=2.46166611
+ixx=510.467163 iyy=23115.8242 ixy=0
 ```
 
 ## JavaScript
@@ -269,6 +284,8 @@ func main() {
 ```
 
 ```text output
+area=198.1612689901294 cx=23.971276930210152 cy=2.4616662257325457
+ixx=510.46724415875633 iyy=23115.82660970177 ixy=0
 ```
 
 ### Read an error
@@ -295,6 +312,7 @@ func main() {
 ```
 
 ```text output
+InvalidInputError: name=radius reason=must be finite and greater than 0
 ```
 
 ### Use f32
@@ -327,6 +345,8 @@ func main() {
 ```
 
 ```text output
+area=198.16129 cx=23.971277 cy=2.461666
+ixx=510.46716 iyy=23115.824 ixy=0
 ```
 
 ## Perl
@@ -346,6 +366,8 @@ printf "ixx=%.15g iyy=%.15g ixy=%.15g\n", @{$s}{qw(ixx iyy ixy)};
 ```
 
 ```text output
+area=198.161268990129 cx=23.9712769302102 cy=2.46166622573255
+ixx=510.467244158756 iyy=23115.8266097018 ixy=0
 ```
 
 ### Read an error
@@ -366,6 +388,7 @@ if ( !$ok ) {
 ```
 
 ```text output
+Math::RiceMath::Sections::Error::InvalidInput: kind=invalid_input field=radius reason=must be finite and greater than 0
 ```
 
 ### Use f32
@@ -383,6 +406,8 @@ printf "ixx=%.9g iyy=%.9g ixy=%.9g\n", @{$s}{qw(ixx iyy ixy)};
 ```
 
 ```text output
+area=198.161285 cx=23.9712772 cy=2.46166611
+ixx=510.467163 iyy=23115.8242 ixy=0
 ```
 
 ## MATLAB
@@ -398,6 +423,8 @@ fprintf('ixx=%.15g iyy=%.15g ixy=%.15g\n', s.ixx, s.iyy, s.ixy);
 ```
 
 ```text output
+area=198.161268990129 cx=23.9712769302102 cy=2.46166622573255
+ixx=510.467244158756 iyy=23115.8266097018 ixy=0
 ```
 
 ### Read an error
@@ -410,6 +437,7 @@ fprintf('empty=%d kind=%s code=%d field=%s\n', isempty(s), err.kind_name, err.co
 ```
 
 ```text output
+empty=1 kind=invalid_input code=257 field=radius
 ```
 
 ### Use f32
@@ -423,4 +451,6 @@ fprintf('ixx=%.9g iyy=%.9g ixy=%.9g\n', s.ixx, s.iyy, s.ixy);
 ```
 
 ```text output
+class=single area=198.161285 cx=23.9712772 cy=2.46166611
+ixx=510.467163 iyy=23115.8242 ixy=0
 ```
