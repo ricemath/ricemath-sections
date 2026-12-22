@@ -116,6 +116,10 @@ public final class IntegrationTest {
      * @throws Exception on a failed check
      */
     public static void main(String[] args) throws Exception {
+        if (args[0].equals("platform")) {
+            System.out.println(Native.platform());
+            return;
+        }
         if (args[0].equals("probe")) {
             try { System.out.println("loaded: " + Sections.version()); }
             catch (LinkageError error) { throw new IOException("loader failed", error); }
