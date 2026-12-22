@@ -20,9 +20,9 @@ import java.util.concurrent.ConcurrentHashMap;
 // The FFM boundary needs restricted downcalls; callers explicitly enable native access.
 @SuppressWarnings("restricted")
 final class Native {
+    private static final SymbolLookup LIBRARY = load();
     private static final Linker LINKER = Linker.nativeLinker();
     static final MemoryLayout SIZE = LINKER.canonicalLayouts().get("size_t");
-    private static final SymbolLookup LIBRARY = load();
     private static final ConcurrentHashMap<String, MethodHandle> HANDLES = new ConcurrentHashMap<>();
     private Native() {}
 
@@ -80,7 +80,7 @@ final class Native {
                 if (resource != null) return packed(resource, filename);
             }
             return SymbolLookup.libraryLookup(filename, Arena.global());
-        } catch (IOException | IllegalArgumentException | UnsatisfiedLinkError failure) {
+        } catch (IOException | RuntimeException | UnsatisfiedLinkError failure) {
             UnsatisfiedLinkError error = new UnsatisfiedLinkError("Cannot load " + filename + " for platform " + platform()
                     + "; set -Dricemath.sections.lib=/path/to/" + filename
                     + " or RICEMATH_SECTIONS_LIB" + (explicit == null ? "" : " (selected " + explicit + ")"));
