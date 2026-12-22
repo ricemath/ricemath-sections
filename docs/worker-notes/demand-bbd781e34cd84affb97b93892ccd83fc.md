@@ -12,3 +12,4 @@ Plan: add NO_ERROR_LINE rule to heading_tree in tools/check_examples.py, self-te
 - 2026-12-22T20:46:24Z launcher: no commit for 60 s; 725 s elapsed. Files changed so far: docs/examples/README.md, docs/worker-notes/demand-bbd781e34cd84affb97b93892ccd83fc.md, tools/check_examples.py.
 - 2026-12-22T20:47:25Z launcher: no commit for 60 s; 785 s elapsed. Files changed so far: docs/examples/README.md, docs/worker-notes/demand-bbd781e34cd84affb97b93892ccd83fc.md, tools/check_examples.py.
 - 2026-12-22T20:48:25Z launcher: no commit for 60 s; 845 s elapsed. Files changed so far: docs/examples/README.md, docs/worker-notes/demand-bbd781e34cd84affb97b93892ccd83fc.md, tools/check_examples.py.
+- 2026-12-22T20:49:26Z launcher: no commit for 60 s; 906 s elapsed. Files changed so far: docs/examples/README.md, docs/worker-notes/demand-bbd781e34cd84affb97b93892ccd83fc.md, tools/check_examples.py.
