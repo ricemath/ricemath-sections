@@ -76,8 +76,7 @@ typedef int (WINAPI *Lifecycle)(void);
 typedef XLOPER12 *(WINAPI *Unary)(double);
 typedef XLOPER12 *(WINAPI *Binary)(double, double);
 typedef XLOPER12 *(WINAPI *Info)(XLOPER12 *);
-/* Included by harness.c so the fixed gate links the replay into the host. */
-#include <stdlib.h>
+/* Fixture replay checks, mirrored in replay.c. */
 typedef XLOPER12 *(WINAPI *Slice)(XLOPER12 *);
 typedef XLOPER12 *(WINAPI *Closed)(double, XLOPER12 *);
 typedef XLOPER12 *(WINAPI *Shift)(XLOPER12 *, double, double, double);
