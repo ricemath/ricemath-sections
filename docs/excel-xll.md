@@ -4,8 +4,8 @@ This page is for the XLL add-in: it installs in 64-bit Excel for Windows desktop
 
 ## Status
 
-The XLL supports **64-bit Excel for Windows desktop only**. It uses double
-precision through the C library. It is not signed and is not published.
+The XLL supports **64-bit Excel for Windows desktop only**. It offers double precision and the single-precision forms listed below
+through the C library. It is not signed and is not published.
 Owner decision D55: this add-in is **never code-signed**.
 
 The results are geometry only, with no shape database, design code checks,
@@ -32,7 +32,7 @@ polygon orientation is accepted; self-intersection is not checked. `m` is a
 single row with three numeric cells: ixx, iyy, ixy (L⁴).
 
 The complete registration list is below. Arguments appear in Excel order.
-C names refer to the f64 functions in [the C API](c-api.md); those functions
+C names without `_f32` refer to the f64 functions in [the C API](c-api.md); those functions
 also take output and optional diagnostic pointers, which the XLL supplies.
 
 | Excel name | Arguments with units | C function |
@@ -62,6 +62,33 @@ also take output and optional diagnostic pointers, which the XLL supplies.
 | `SECTIONS.I_SHAPE` | depth, top_width, top_thickness, bottom_width, bottom_thickness, web_thickness (L) | `rm_sections_i_shape` |
 | `SECTIONS.SEMICIRCLE` | diameter (L) | `rm_sections_semicircle` |
 | `SECTIONS.TEE` | depth, flange_width, flange_thickness, web_thickness (L) | `rm_sections_tee` |
+| `SECTIONS.TORSION_CIRCLE_F32` | diameter (L) | `rm_sections_torsion_circle_f32` |
+| `SECTIONS.TORSION_HOLLOW_CIRCLE_F32` | diameter, thickness (L) | `rm_sections_torsion_hollow_circle_f32` |
+| `SECTIONS.TORSION_ELLIPSE_F32` | width, height: full axes (L) | `rm_sections_torsion_ellipse_f32` |
+| `SECTIONS.TORSION_EQUILATERAL_TRIANGLE_F32` | side (L) | `rm_sections_torsion_equilateral_triangle_f32` |
+| `SECTIONS.TORSION_RECTANGLE_F32` | width, height (L) | `rm_sections_torsion_rectangle_f32` |
+| `SECTIONS.TORSION_THIN_WALL_CLOSED_F32` | enclosed_area (L²), segments (L, L) | `rm_sections_torsion_thin_wall_closed_f32` |
+| `SECTIONS.TORSION_THIN_WALL_OPEN_APPROX_F32` | segments (L, L) | `rm_sections_torsion_thin_wall_open_approx_f32` |
+| `SECTIONS.SHIFT_F32` | m (L⁴), area (L²), dx, dy (L) | `rm_sections_shift_f32` |
+| `SECTIONS.ROTATE_F32` | m (L⁴), angle (rad) | `rm_sections_rotate_f32` |
+| `SECTIONS.PRINCIPAL_F32` | m (L⁴) | `rm_sections_principal_f32` |
+| `SECTIONS.POLYGON_PLASTIC_F32` | vertices (L, L) | `rm_sections_polygon_plastic_f32` |
+| `SECTIONS.CIRCULAR_SECTOR_F32` | radius (L), half_angle (rad) | `rm_sections_circular_sector_f32` |
+| `SECTIONS.CIRCULAR_SEGMENT_F32` | radius (L), half_angle (rad) | `rm_sections_circular_segment_f32` |
+| `SECTIONS.HOLLOW_RECTANGLE_F32` | width, height, thickness (L) | `rm_sections_hollow_rectangle_f32` |
+| `SECTIONS.I_SHAPE_F32` | depth, top_width, top_thickness, bottom_width, bottom_thickness, web_thickness (L) | `rm_sections_i_shape_f32` |
+| `SECTIONS.SEMICIRCLE_F32` | diameter (L) | `rm_sections_semicircle_f32` |
+| `SECTIONS.TEE_F32` | depth, flange_width, flange_thickness, web_thickness (L) | `rm_sections_tee_f32` |
+
+Use an `_F32` form to reproduce the library's single-precision calculation,
+for example `=SECTIONS.TORSION_CIRCLE_F32(4)`. Each numeric input, including
+range cells, is rounded to f32 once before the f32 library call. Each result
+is widened exactly to Excel's double-precision cell value without further
+rounding. Arguments, units, output order, absent plastic moduli (NaN), and
+error mapping match the corresponding function without `_F32`. Use the
+unsuffixed form when you need double precision; `_F32` has fewer significant
+digits and a smaller finite range. The transform forms also preserve the
+core API's behavior for nonfinite inputs.
 
 Torsion functions return J (L⁴), distinct from the polar second moment.
 The open thin-wall function is an approximation; the closed function uses
@@ -210,9 +237,11 @@ WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtm
 ```
 
 The wine prefix is isolated in `target/xll/wine`. The DLL overrides disable
-Mono and HTML components. The harness loads the XLL, checks all 25
+Mono and HTML components. The harness loads the XLL, checks all 42
 registrations and exports, compares results bit for bit with the C API,
-and replays the supported fixture rows against Rust outputs. For each of the
+and replays the supported f64 and f32 fixture rows against Rust outputs.
+All 17 f32 forms are also compared directly with the f32 C API using inputs
+that require rounding; checked functions require invalid-input coverage. For each of the
 six sharp-corner/circular section functions above, the replay requires valid
 and invalid fixture rows and compares all 24 output cells with direct C API
 results and the Rust result bits. Invalid rows must give `#NUM!`.

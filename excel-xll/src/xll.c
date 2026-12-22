@@ -166,6 +166,91 @@ static int32_t mesh_read(XLOPER12 *nodes, XLOPER12 *triangles, Mesh *mesh)
 #define CALL_FEM_J(fn) MESH_INPUT double out = 0; if (status == 0) { status = fn(MESH_ARGS, &out, NULL); } mesh_free(&mesh); return scalar(status, out)
 #define CALL_FEM_CENTRE(fn) MESH_INPUT double data[2] = {0}; if (status == 0) { status = fn(MESH_ARGS, data, NULL); } mesh_free(&mesh); return vector(status, data, 2)
 #define CALL_FEM_SHEAR(fn) MESH_INPUT rm_sections_shear_areas out = {0}; if (status == 0) { status = fn(MESH_ARGS, poisson_ratio, &out, NULL); } double data[4]; memcpy(data, &out, sizeof data); mesh_free(&mesh); return vector(status, data, 4)
+/* Widen the library's f32 results exactly once for Excel's numeric cells.
+ * memcpy avoids treating distinct C result structs as float arrays. */
+static XLOPER12 *result_f32(int32_t status, const void *out, size_t count)
+{
+    float fields[24] = {0};
+    double data[24] = {0};
+    memcpy(fields, out, count * sizeof *fields);
+    for (size_t i = 0; i < count; ++i) { data[i] = (double)fields[i]; }
+    return count == 1 ? scalar(status, data[0]) : vector(status, data, count);
+}
+/* Reuse range coercion, then round each cell once before calling the f32 API. */
+static int array_values_f32(XLOPER12 *input, float **values, size_t columns, size_t *count)
+{
+    double *wide = NULL;
+    if (array_values(input, &wide, columns, count) == 0) { return 0; }
+    *values = malloc((*count == 0 ? 1 : *count) * sizeof **values);
+    if (*values != NULL) {
+        for (size_t i = 0; i < *count; ++i) { (*values)[i] = (float)wide[i]; }
+    }
+    free(wide);
+    return *values != NULL;
+}
+#define F32_CALL(type, n, cleanup, fn, ...) type out = {0}; int32_t status = fn(__VA_ARGS__, &out, NULL); free(cleanup); return result_f32(status, &out, n)
+#define INPUT_F32(cols) float *values = NULL; size_t count = 0; if (array_values_f32(input, &values, cols, &count) == 0) { return scalar(RM_SECTIONS_UNKNOWN_ERROR, 0); }
+#define MOMENTS_F32 INPUT_F32(3) if (count != 3) { free(values); return scalar(RM_SECTIONS_UNKNOWN_ERROR, 0); }
+#define CALL_CIRCLE_F32(fn) F32_CALL(float, 1, NULL, fn, (float)diameter)
+#define CALL_HOLLOW_CIRCLE_F32(fn) F32_CALL(float, 1, NULL, fn, (float)diameter, (float)thickness)
+#define CALL_ELLIPSE_F32(fn) F32_CALL(float, 1, NULL, fn, (float)width, (float)height)
+#define CALL_TRIANGLE_F32(fn) F32_CALL(float, 1, NULL, fn, (float)side)
+#define CALL_CLOSED_F32(fn) INPUT_F32(2) F32_CALL(float, 1, values, fn, (float)area, values, count / 2)
+#define CALL_OPEN_F32(fn) INPUT_F32(2) F32_CALL(float, 1, values, fn, values, count / 2)
+#define CALL_SHIFT_F32(fn) MOMENTS_F32 F32_CALL(rm_sections_moments_f32, 3, values, fn, values[0], values[1], values[2], (float)area, (float)dx, (float)dy)
+#define CALL_ROTATE_F32(fn) MOMENTS_F32 F32_CALL(rm_sections_moments_f32, 3, values, fn, values[0], values[1], values[2], (float)angle)
+#define CALL_PRINCIPAL_F32(fn) MOMENTS_F32 F32_CALL(struct rm_sections_principal_f32, 3, values, fn, values[0], values[1], values[2])
+#define CALL_PLASTIC_F32(fn) INPUT_F32(2) F32_CALL(rm_sections_plastic_f32, 4, values, fn, values, count / 2)
+#define CALL_SECTOR_F32(fn) F32_CALL(rm_sections_section_f32, 24, NULL, fn, (float)radius, (float)half_angle)
+#define CALL_HOLLOW_RECT_F32(fn) F32_CALL(rm_sections_section_f32, 24, NULL, fn, (float)width, (float)height, (float)thickness)
+#define CALL_I_SHAPE_F32(fn) F32_CALL(rm_sections_section_f32, 24, NULL, fn, (float)depth, (float)top_width, (float)top_thickness, (float)bottom_width, (float)bottom_thickness, (float)web_thickness)
+#define CALL_SEMICIRCLE_F32(fn) F32_CALL(rm_sections_section_f32, 24, NULL, fn, (float)diameter)
+#define CALL_TEE_F32(fn) F32_CALL(rm_sections_section_f32, 24, NULL, fn, (float)depth, (float)flange_width, (float)flange_thickness, (float)web_thickness)
+#define PARAM_CIRCLE_F32 PARAM_CIRCLE
+#define TYPE_CIRCLE_F32 TYPE_CIRCLE
+#define ARG_CIRCLE_F32 ARG_CIRCLE
+#define PARAM_HOLLOW_CIRCLE_F32 PARAM_HOLLOW_CIRCLE
+#define TYPE_HOLLOW_CIRCLE_F32 TYPE_HOLLOW_CIRCLE
+#define ARG_HOLLOW_CIRCLE_F32 ARG_HOLLOW_CIRCLE
+#define PARAM_ELLIPSE_F32 PARAM_ELLIPSE
+#define TYPE_ELLIPSE_F32 TYPE_ELLIPSE
+#define ARG_ELLIPSE_F32 ARG_ELLIPSE
+#define PARAM_TRIANGLE_F32 PARAM_TRIANGLE
+#define TYPE_TRIANGLE_F32 TYPE_TRIANGLE
+#define ARG_TRIANGLE_F32 ARG_TRIANGLE
+#define PARAM_CLOSED_F32 PARAM_CLOSED
+#define TYPE_CLOSED_F32 TYPE_CLOSED
+#define ARG_CLOSED_F32 ARG_CLOSED
+#define PARAM_OPEN_F32 PARAM_OPEN
+#define TYPE_OPEN_F32 TYPE_OPEN
+#define ARG_OPEN_F32 ARG_OPEN
+#define PARAM_SHIFT_F32 PARAM_SHIFT
+#define TYPE_SHIFT_F32 TYPE_SHIFT
+#define ARG_SHIFT_F32 ARG_SHIFT
+#define PARAM_ROTATE_F32 PARAM_ROTATE
+#define TYPE_ROTATE_F32 TYPE_ROTATE
+#define ARG_ROTATE_F32 ARG_ROTATE
+#define PARAM_PRINCIPAL_F32 PARAM_PRINCIPAL
+#define TYPE_PRINCIPAL_F32 TYPE_PRINCIPAL
+#define ARG_PRINCIPAL_F32 ARG_PRINCIPAL
+#define PARAM_PLASTIC_F32 PARAM_PLASTIC
+#define TYPE_PLASTIC_F32 TYPE_PLASTIC
+#define ARG_PLASTIC_F32 ARG_PLASTIC
+#define PARAM_SECTOR_F32 PARAM_SECTOR
+#define TYPE_SECTOR_F32 TYPE_SECTOR
+#define ARG_SECTOR_F32 ARG_SECTOR
+#define PARAM_HOLLOW_RECT_F32 PARAM_HOLLOW_RECT
+#define TYPE_HOLLOW_RECT_F32 TYPE_HOLLOW_RECT
+#define ARG_HOLLOW_RECT_F32 ARG_HOLLOW_RECT
+#define PARAM_I_SHAPE_F32 PARAM_I_SHAPE
+#define TYPE_I_SHAPE_F32 TYPE_I_SHAPE
+#define ARG_I_SHAPE_F32 ARG_I_SHAPE
+#define PARAM_SEMICIRCLE_F32 PARAM_SEMICIRCLE
+#define TYPE_SEMICIRCLE_F32 TYPE_SEMICIRCLE
+#define ARG_SEMICIRCLE_F32 ARG_SEMICIRCLE
+#define PARAM_TEE_F32 PARAM_TEE
+#define TYPE_TEE_F32 TYPE_TEE
+#define ARG_TEE_F32 ARG_TEE
 #define UDF(name, id, shape, help) \
     __declspec(dllexport) XLOPER12 *WINAPI xll_##name(PARAM_##shape); \
     __declspec(dllexport) XLOPER12 *WINAPI xll_##name(PARAM_##shape) { CALL_##shape(rm_sections_##name); }
