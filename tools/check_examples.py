@@ -37,6 +37,7 @@ LANGUAGES = [
     ("Ada", "ada"),
 ]
 TAG_OF = dict(LANGUAGES)
+NO_ERROR_LINE = "This function has no error result."
 SUBSECTIONS = ["Get a result", "Read an error", "Use f32"]
 FENCE = re.compile(r"^```(.*)$")
 CARGO = ["cargo", "build", "--offline", "--locked", "-j", "2"]
@@ -101,7 +102,18 @@ def scan(lines: list[str], name: str, errors: list[str]) -> tuple[list[Fence], l
     return fences, headings
 
 
-def heading_tree(headings: list[Heading], name: str, errors: list[str]) -> dict[str, list[str]]:
+def section_rule(subs: list[str], *, no_error: bool) -> str:
+    """Return the text of the broken rule for one language section, or ''."""
+    if no_error:
+        ok = subs in (["Get a result"], ["Get a result", "Use f32"])
+        return "" if ok else "Get a result, [Use f32] and no Read an error"
+    ok = subs[:2] == SUBSECTIONS[:2] and subs[2:] in ([], ["Use f32"])
+    return "" if ok else "Get a result, Read an error, [Use f32]"
+
+
+def heading_tree(
+    headings: list[Heading], name: str, errors: list[str], *, no_error: bool = False
+) -> dict[str, list[str]]:
     """Return {language: [subsections]} and check the heading names."""
     lang = None
     tree: dict[str, list[str]] = {}
@@ -123,8 +135,9 @@ def heading_tree(headings: list[Heading], name: str, errors: list[str]) -> dict[
     if [lname for lname in order if lname in seen] != seen:
         errors.append(f"{name}: language sections are not in the order {', '.join(order)}")
     for lname, subs in tree.items():
-        if subs[:2] != SUBSECTIONS[:2] or subs[2:] not in ([], ["Use f32"]):
-            errors.append(f"{name}: section {lname} needs Get a result, Read an error, [Use f32]")
+        need = section_rule(subs, no_error=no_error)
+        if need:
+            errors.append(f"{name}: section {lname} needs {need}")
     return tree
 
 
@@ -138,7 +151,8 @@ def parse(path: Path) -> tuple[list[Block], list[str]]:
     stop = headings[1][0] - 1 if len(headings) > 1 else 1
     if not 1 <= len([ln for ln in lines[1:stop] if ln.strip()]) <= 4:
         errors.append(f"{name}: write two to four sentences under the title")
-    tree = heading_tree(headings, name, errors)
+    no_error = NO_ERROR_LINE in (ln.strip() for ln in lines[1:stop])
+    tree = heading_tree(headings, name, errors, no_error=no_error)
     rel = path.relative_to(ROOT) if path.is_relative_to(ROOT) else path
     k = 0
     while k < len(fences):
@@ -471,6 +485,15 @@ def main(argv: list[str]) -> int:
         assert len(blocks) == 1, blocks
         assert any("Selftest.md:23" in e and "no text output block" in e for e in errors), errors
         assert check([path]) == len(errors) + 1, "a wrong output block must fail"
+        for line, subs, bad in (
+            (True, ["Get a result"], False),
+            (False, ["Get a result"], True),
+            (True, ["Get a result", "Read an error"], True),
+        ):
+            hs = [(1, "# T"), (3, "## Rust")] + [(5, "### " + x) for x in subs]
+            errs: list[str] = []
+            heading_tree(hs, "T.md", errs, no_error=line)
+            assert bool(errs) == bad, (line, subs, errs)
         print("self test: a wrong output block fails and a missing output block fails: PASS")
         return 0
     files = sorted((ROOT / "docs" / "examples").glob("*.md"))

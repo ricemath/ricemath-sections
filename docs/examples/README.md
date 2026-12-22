@@ -12,6 +12,7 @@ Use these headings exactly as written.
 2. `## <Language>`. Write one section for each language, in this order: Rust, C, Python, JavaScript, Go, Perl, MATLAB, Excel, Excel XLL, Ada.
 3. `### Get a result`. Write one sentence. Then write a run block and a `text output` block. The run block is a complete program with simple, realistic inputs. It prints the result.
 4. `### Read an error`. Write one sentence that names the wrong input. Then write a run block that gives the bad input and prints the error kind and the input that it names. Then write its `text output` block.
+   When the function returns a plain value and checks no input, it has no error. Then write the exact line `This function has no error result.` in the text between the title and the first language section. With this line, each language section has `### Get a result` and optionally `### Use f32`, and has no `### Read an error`. Without this line, the rule above applies.
 5. `### Use f32`. Write this section only when the function accepts f32 and f64. Give the f32 call, a run block and a `text output` block.
 
 The info string of a run block is the tag of its language:
