@@ -31,6 +31,14 @@ The info string of a run block is the tag of its language:
 | Ada | `ada run` |
 
 An Excel or Excel XLL run block holds one line: the cell and its formula, for example `A1: =POLYGON({0,0;100,0;100,10})`.
+The formula name can start with `SECTIONS.` or have no prefix.
+Use numbers and array constants as arguments. Use two columns for vertices and wall segments.
+For SHIFT, ROTATE and PRINCIPAL, use one row of three moments: `{ixx,iyy,ixy}`.
+For example, `A1: =SECTIONS.TORSION_CIRCLE(100)` gives one torsion result cell.
+Use the suffix `_F32` for a calculation in f32, for example `A1: =SECTIONS.TORSION_CIRCLE_F32(100)`.
+The checker converts each f32 result to f64 and shows 15 significant digits.
+A torsion formula gives one cell. Other formulas give a row in the add-in's field order.
+The checker reports FAIL when the argument count or array width is wrong.
 Its output block holds one line for each cell: the cell and the value that the cell shows.
 
 Write all text in ASD-STE100. Put one idea in each sentence. Use the active voice and the simple present tense.
@@ -59,4 +67,4 @@ Other options:
 
 - `--show` prints the actual output of each block.
 - `--update` pastes the actual output into each output block. Read the change before you keep it.
-- `--self-test` shows that a wrong output block fails and that a missing output block fails.
+- `--self-test` checks scalar, number-and-array and f32 formulas, bad input and unknown names. It also checks that wrong and missing output blocks fail.

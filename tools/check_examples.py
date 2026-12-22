@@ -50,8 +50,33 @@ SECTION_FIELDS = [
     "c_left", "c_right", "c_bottom", "c_top", "zx_bottom", "zx_top", "zy_left", "zy_right",
     "zpx", "zpy",
 ]
-# Rust calls that a cell formula can make: Excel name -> Rust expression of the argument.
-CELL_CALLS = {"POLYGON": "ricemath_sections::polygon(&{args})"}
+# Formula name -> (argument widths: 0 = number, 2 = pairs, 3 = moments,
+# Rust expression, output fields or None for a scalar). An empty field list is a section.
+CELL_CALLS = {
+    "POLYGON": ((2,), "polygon({0})", []),
+    "CIRCULAR_SECTOR": ((0, 0), "CircularSector::new({0}, {1}).and_then(|s| s.section())", []),
+    "CIRCULAR_SEGMENT": ((0, 0), "CircularSegment::new({0}, {1}).and_then(|s| s.section())", []),
+    "HOLLOW_RECTANGLE": (
+        (0, 0, 0), "HollowRectangle::new({0}, {1}, {2}).and_then(|s| s.section())", [],
+    ),
+    "I_SHAPE": (
+        (0,) * 6, "IShape::new({0}, {1}, {2}, {3}, {4}, {5}).and_then(|s| s.section())", [],
+    ),
+    "SEMICIRCLE": ((0,), "Semicircle::new({0}).and_then(|s| s.section())", []),
+    "TEE": ((0,) * 4, "Tee::new({0}, {1}, {2}, {3}).and_then(|s| s.section())", []),
+    "POLYGON_PLASTIC": ((2,), "polygon_plastic({0})", ["zpx", "zpy", "x_pna", "y_pna"]),
+    "PRINCIPAL": ((3,), "principal({0})", ["i1", "i2", "theta"]),
+    "ROTATE": ((3, 0), "rotate({0}, {1})", ["ixx", "iyy", "ixy"]),
+    "SHIFT": ((3, 0, 0, 0), "shift({0}, {1}, {2}, {3})", ["ixx", "iyy", "ixy"]),
+    "TORSION_CIRCLE": ((0,), "torsion_circle({0})", None),
+    "TORSION_ELLIPSE": ((0, 0), "torsion_ellipse({0}, {1})", None),
+    "TORSION_EQUILATERAL_TRIANGLE": ((0,), "torsion_equilateral_triangle({0})", None),
+    "TORSION_HOLLOW_CIRCLE": ((0, 0), "torsion_hollow_circle({0}, {1})", None),
+    "TORSION_RECTANGLE": ((0, 0), "torsion_rectangle({0}, {1})", None),
+    "TORSION_THIN_WALL_CLOSED": ((0, 2), "torsion_thin_wall_closed({0}, {1})", None),
+    "TORSION_THIN_WALL_OPEN_APPROX": ((2,), "torsion_thin_wall_open_approx({0})", None),
+}
+CELL_CALLS.update({name + "_F32": form for name, form in list(CELL_CALLS.items())})
 
 
 @dataclass
@@ -326,38 +351,120 @@ def run_rust_programs(programs: list[str], tmp: Path) -> list[Outcome]:
     return out
 
 
-CELL = re.compile(r"^([A-Z]+\d+): =([A-Z_]+)\((.*)\)$")
+CELL = re.compile(r"^([A-Z]+\d+): =(?:SECTIONS\.)?([A-Z_0-9]+)\((.*)\)$")
+NUMBER = re.compile(r"[+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?")
+
+
+def split_cell_args(text: str) -> list[str]:
+    """Split only commas outside a nonnested array constant."""
+    args, start, depth = [], 0, 0
+    for n, char in enumerate(text):
+        if char == "{":
+            depth += 1
+        elif char == "}":
+            depth -= 1
+        elif char == "," and depth == 0:
+            args.append(text[start:n].strip())
+            start = n + 1
+        if depth not in (0, 1):
+            message = "array braces must balance and cannot be nested"
+            raise ValueError(message)
+    if depth:
+        message = "array braces must balance"
+        raise ValueError(message)
+    if text.strip():
+        args.append(text[start:].strip())
+    return args
+
+
+def cell_number(value: str, kind: str) -> str:
+    """Return a finite numeric Rust literal, rounded to the requested input type."""
+    value = value.strip()
+    if not NUMBER.fullmatch(value):
+        message = "each value must be a number"
+        raise ValueError(message)
+    parsed = float(value)
+    if not -float("inf") < parsed < float("inf"):
+        message = "each number must be finite in f64"
+        raise ValueError(message)
+    return f"({parsed!r}_f64 as {kind})"
+
+
+def cell_array(arg: str, width: int, kind: str) -> str:
+    """Return a Rust slice of pairs or a single moments record."""
+    if not (arg.startswith("{") and arg.endswith("}")):
+        message = "expected an array constant"
+        raise ValueError(message)
+    rows = [row.split(",") for row in arg[1:-1].split(";")]
+    if any(len(row) != width for row in rows):
+        message = f"each array row must hold {width} numbers"
+        raise ValueError(message)
+    if width == 3:
+        if len(rows) != 1:
+            message = "moments need one row of three numbers"
+            raise ValueError(message)
+        values = [cell_number(value, kind) for value in rows[0]]
+        return "Moments { " + ", ".join(
+            f"{field}: {value}"
+            for field, value in zip(("ixx", "iyy", "ixy"), values, strict=True)
+        ) + " }"
+    return "&[" + ", ".join(
+        "[" + ", ".join(cell_number(value, kind) for value in row) + "]" for row in rows
+    ) + "]"
+
+
+def cell_arguments(text: str, widths: tuple[int, ...], kind: str) -> list[str]:
+    """Parse numbers and rectangular constants, without evaluating formula text."""
+    args = split_cell_args(text)
+    if len(args) != len(widths):
+        message = f"expected {len(widths)} argument(s), got {len(args)}"
+        raise ValueError(message)
+    return [
+        cell_number(arg, kind) if width == 0 else cell_array(arg, width, kind)
+        for arg, width in zip(args, widths, strict=True)
+    ]
 
 
 def cell_program(block: Block) -> tuple[str, str | None]:
     """Return (Rust program, None) for an Excel or XLL formula block, or ("", error text)."""
     lines = [ln for ln in block.code.split("\n") if ln.strip()]
-    cell = CELL.match(lines[0]) if len(lines) == 1 else None
+    cell = CELL.fullmatch(lines[0]) if len(lines) == 1 else None
     if cell is None:
         return "", "the block must hold one line 'A1: =NAME(args)'"
     _, name, args = cell.groups()
     if name not in CELL_CALLS:
         return "", f"the checker has no Rust form of {name}"
-    m = re.fullmatch(r"\{(.*)\}", args.strip())
-    if not m:
-        return "", "the argument must be an array constant {x,y;x,y;...}"
-    rows = [r.split(",") for r in m.group(1).split(";")]
-    if any(len(r) != 2 for r in rows):
-        return "", "each array row must hold x,y"
-    pts = ", ".join(f"[{float(x)}_f64, {float(y)}_f64]" for x, y in rows)
-    other = "#NUM!" if block.lang == "xll" else "#VALUE!"
-    call = CELL_CALLS[name].format(args=f"[{pts}]")
-    fields = "".join(f'    println!("{{:?}}", s.{f});\n' for f in SECTION_FIELDS)
-    code = (
-        "fn main() {\n"
-        f"    let s = match {call} {{\n"
-        "        Ok(s) => s,\n"
-        "        Err(ricemath_sections::Error::InvalidInput { .. }) => "
-        '{ println!("ERR #NUM!"); return; }\n'
-        f'        Err(_) => {{ println!("ERR {other}"); return; }}\n'
-        "    };\n" + fields + "}\n"
-    )
-    return code, None
+    widths, expression, fields = CELL_CALLS[name]
+    kind = "f32" if name.endswith("_F32") else "f64"
+    try:
+        values = cell_arguments(args, widths, kind)
+    except ValueError as error:
+        return "", f"{name}: {error}"
+    call = expression.format(*values)
+    base = name.removesuffix("_F32")
+    if base in ("SHIFT", "ROTATE", "PRINCIPAL"):
+        result = f"    let s = {call};\n"
+    else:
+        other = "#NUM!" if block.lang == "xll" else "#VALUE!"
+        result = (
+            f"    let s = match {call} {{\n"
+            "        Ok(s) => s,\n"
+            "        Err(ricemath_sections::Error::InvalidInput { .. }) => "
+            '{ println!("ERR #NUM!"); return; }\n'
+            f'        Err(_) => {{ println!("ERR {other}"); return; }}\n'
+            "    };\n"
+        )
+    if fields is None:
+        output = '    println!("{:?}", s as f64);\n'
+    else:
+        # Cast f32 to f64 before Debug prints it; Excel then displays 15 significant digits.
+        output = "".join(
+            f'    println!("{{:?}}", s.{field}'
+            + (".map(|v| v as f64)" if field in ("zpx", "zpy") and not fields else " as f64")
+            + ");\n"
+            for field in (fields or SECTION_FIELDS)
+        )
+    return "use ricemath_sections::*;\nfn main() {\n" + result + output + "}\n", None
 
 
 def cell_text(raw: str) -> str:
@@ -474,9 +581,96 @@ fn main() { println!("three"); }
 """
 
 
+def cell_self_test() -> None:
+    """Given formula blocks, execute Rust and check the add-ins' displayed cells."""
+    cases = [
+        ("TORSION_CIRCLE(2)", "A1: 1.5707963267949\n"),
+        ("SECTIONS.TORSION_THIN_WALL_CLOSED(6,{2,1;4,1})", "A1: 24\n"),
+        ("TORSION_CIRCLE_F32(2)", "A1: 1.57079637050629\n"),
+        ("TORSION_CIRCLE(-2)", "A1: #NUM!\n"),
+        ("SHIFT({4,1,0},2,3,4)", "A1: 36\nB1: 19\nC1: 24\n"),
+        ("ROTATE({4,1,0},0)", "A1: 4\nB1: 1\nC1: 0\n"),
+        ("PRINCIPAL({4,1,0})", "A1: 4\nB1: 1\nC1: 0\n"),
+        ("POLYGON_PLASTIC({0,0;4,0;4,2;0,2})", "A1: 4\nB1: 8\nC1: 2\nD1: 1\n"),
+    ]
+    blocks = [
+        Block(ROOT / "Selftest.md", 1, lang, "Excel", "Get a result",
+              "A1: =" + formula, expected, formula)
+        for formula, expected in cases
+        for lang in ("excel", "xll")
+    ]
+    # Given core faults, each add-in must show its own error mapping.
+    for formula in ("POLYGON({0,0;1,1})", "TORSION_CIRCLE(1e100)"):
+        for lang, error in (("excel", "#VALUE!"), ("xll", "#NUM!")):
+            blocks.append(Block(ROOT / "Selftest.md", 1, lang, "Excel", "Read an error",
+                                "A1: =" + formula, f"A1: {error}\n", formula))
+    outputs = actual_outputs(blocks)
+    for block in blocks:
+        assert outputs[id(block)] == (True, block.expected), (block.code, outputs[id(block)])
+    cell_calls_self_test()
+    print("self test: scalar, number and array, f32, bad input, unknown name: PASS")
+
+
+def cell_calls_self_test() -> None:
+    """Given every supported name, check both precisions and reject malformed arguments."""
+    inputs = {
+        "POLYGON": "{0,0;4,0;4,2;0,2}",
+        "CIRCULAR_SECTOR": "2,1",
+        "CIRCULAR_SEGMENT": "2,1",
+        "HOLLOW_RECTANGLE": "4,6,0.5",
+        "I_SHAPE": "10,6,1,4,0.5,0.5",
+        "SEMICIRCLE": "2",
+        "TEE": "10,4,1,2",
+        "POLYGON_PLASTIC": "{0,0;4,0;4,2;0,2}",
+        "PRINCIPAL": "{4,1,0}",
+        "ROTATE": "{4,1,0},0.3",
+        "SHIFT": "{4,1,0},2,3,4",
+        "TORSION_CIRCLE": "2",
+        "TORSION_ELLIPSE": "4,2",
+        "TORSION_EQUILATERAL_TRIANGLE": "2",
+        "TORSION_HOLLOW_CIRCLE": "4,0.5",
+        "TORSION_RECTANGLE": "4,2",
+        "TORSION_THIN_WALL_CLOSED": "6,{2,1;4,1}",
+        "TORSION_THIN_WALL_OPEN_APPROX": "{2,1;4,1}",
+    }
+    blocks = [
+        Block(ROOT / "Selftest.md", 1, "excel", "Excel", "Get a result",
+              f"A1: =SECTIONS.{name}({inputs[name.removesuffix('_F32')]})", "", name)
+        for name in CELL_CALLS
+    ]
+    outputs = actual_outputs(blocks)
+    for block in blocks:
+        ok, output = outputs[id(block)]
+        fields = CELL_CALLS[block.label][2]
+        count = 1 if fields is None else len(fields or SECTION_FIELDS)
+        assert ok, (block.label, output)
+        assert "#" not in output, (block.label, output)
+        assert len(output.splitlines()) == count, (block.label, output)
+    for formula, message in (
+        ("UNKNOWN(2)", "no Rust form"),
+        ("TORSION_CIRCLE()", "expected 1 argument(s), got 0"),
+        ("TORSION_CIRCLE(2,3)", "expected 1 argument(s), got 2"),
+        ("POLYGON({0,0,0;1,1,1})", "each array row must hold 2"),
+        ("SHIFT({1,2},2,3,4)", "each array row must hold 3"),
+        ("PRINCIPAL({1,2,3;4,5,6})", "moments need one row"),
+        ("TORSION_CIRCLE({2})", "must be a number"),
+        ("POLYGON(2)", "expected an array"),
+        ("POLYGON({0,0;1,1)", "braces must balance"),
+        ("POLYGON({{0,0}})", "cannot be nested"),
+        ("TORSION_CIRCLE(1e999)", "finite in f64"),
+        ("TORSION_CIRCLE(nope)", "must be a number"),
+    ):
+        block = Block(ROOT / "Selftest.md", 1, "excel", "Excel", "Get a result",
+                      "A1: =" + formula, "", formula)
+        _, error = cell_program(block)
+        assert error, formula
+        assert message in error, (formula, error)
+
+
 def main(argv: list[str]) -> int:
     """Check every examples file, or run the self test."""
     if "--self-test" in argv:
+        cell_self_test()
         # Show that a wrong output block fails and a missing output block fails.
         WORK.mkdir(parents=True, exist_ok=True)
         path = Path(tempfile.mkdtemp(dir=WORK)) / "Selftest.md"
