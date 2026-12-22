@@ -11,9 +11,10 @@ pom = ET.parse(ROOT / "java/pom.xml").getroot()
 def value(path):
     """Read a required, nonempty POM element."""
     element = pom.find("/".join("m:" + part for part in path.split("/")), NS)
-    if element is None or not (element.text or "").strip():
+    text = "" if element is None else (element.text or "").strip()
+    if not text:
         raise SystemExit(f"POM is missing {path}")
-    return element.text.strip()
+    return text
 
 
 assert value("modelVersion") == "4.0.0"
@@ -21,7 +22,7 @@ assert value("groupId") == "com.ricemath"
 assert value("artifactId") == "ricemath-sections"
 assert value("version") == tomllib.loads((ROOT / "Cargo.toml").read_text())["package"]["version"]
 assert value("url") == "https://ricemath.com"
-for field in ["name", "description", "developers/developer/name", "scm/connection", "scm/developerConnection", "scm/url"]:
+for field in ("name", "description", "developers/developer/name", "scm/connection", "scm/developerConnection", "scm/url"):
     value(field)
 licenses = pom.findall("m:licenses/m:license", NS)
 assert {item.findtext("m:name", namespaces=NS) for item in licenses} == {"MIT License", "Apache License, Version 2.0"}
