@@ -56,8 +56,12 @@ CELL_CALLS = {
     "POLYGON": ((2,), "polygon({0})", []),
     "CIRCULAR_SECTOR": ((0, 0), "CircularSector::new({0}, {1}).and_then(|s| s.section())", []),
     "CIRCULAR_SEGMENT": ((0, 0), "CircularSegment::new({0}, {1}).and_then(|s| s.section())", []),
-    "HOLLOW_RECTANGLE": ((0, 0, 0), "HollowRectangle::new({0}, {1}, {2}).and_then(|s| s.section())", []),
-    "I_SHAPE": ((0,) * 6, "IShape::new({0}, {1}, {2}, {3}, {4}, {5}).and_then(|s| s.section())", []),
+    "HOLLOW_RECTANGLE": (
+        (0, 0, 0), "HollowRectangle::new({0}, {1}, {2}).and_then(|s| s.section())", [],
+    ),
+    "I_SHAPE": (
+        (0,) * 6, "IShape::new({0}, {1}, {2}, {3}, {4}, {5}).and_then(|s| s.section())", [],
+    ),
     "SEMICIRCLE": ((0,), "Semicircle::new({0}).and_then(|s| s.section())", []),
     "TEE": ((0,) * 4, "Tee::new({0}, {1}, {2}, {3}).and_then(|s| s.section())", []),
     "POLYGON_PLASTIC": ((2,), "polygon_plastic({0})", ["zpx", "zpy", "x_pna", "y_pna"]),
@@ -351,8 +355,8 @@ CELL = re.compile(r"^([A-Z]+\d+): =(?:SECTIONS\.)?([A-Z_0-9]+)\((.*)\)$")
 NUMBER = re.compile(r"[+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?")
 
 
-def cell_arguments(text: str, widths: tuple[int, ...], kind: str) -> list[str]:
-    """Parse numbers and rectangular constants, without evaluating formula text."""
+def split_cell_args(text: str) -> list[str]:
+    """Split only commas outside a nonnested array constant."""
     args, start, depth = [], 0, 0
     for n, char in enumerate(text):
         if char == "{":
@@ -363,45 +367,62 @@ def cell_arguments(text: str, widths: tuple[int, ...], kind: str) -> list[str]:
             args.append(text[start:n].strip())
             start = n + 1
         if depth not in (0, 1):
-            raise ValueError("array braces must balance and cannot be nested")
+            message = "array braces must balance and cannot be nested"
+            raise ValueError(message)
     if depth:
-        raise ValueError("array braces must balance")
+        message = "array braces must balance"
+        raise ValueError(message)
     if text.strip():
         args.append(text[start:].strip())
+    return args
+
+
+def cell_number(value: str, kind: str) -> str:
+    """Return a finite numeric Rust literal, rounded to the requested input type."""
+    value = value.strip()
+    if not NUMBER.fullmatch(value):
+        message = "each value must be a number"
+        raise ValueError(message)
+    parsed = float(value)
+    if not -float("inf") < parsed < float("inf"):
+        message = "each number must be finite in f64"
+        raise ValueError(message)
+    return f"({parsed!r}_f64 as {kind})"
+
+
+def cell_array(arg: str, width: int, kind: str) -> str:
+    """Return a Rust slice of pairs or a single moments record."""
+    if not (arg.startswith("{") and arg.endswith("}")):
+        message = "expected an array constant"
+        raise ValueError(message)
+    rows = [row.split(",") for row in arg[1:-1].split(";")]
+    if any(len(row) != width for row in rows):
+        message = f"each array row must hold {width} numbers"
+        raise ValueError(message)
+    if width == 3:
+        if len(rows) != 1:
+            message = "moments need one row of three numbers"
+            raise ValueError(message)
+        values = [cell_number(value, kind) for value in rows[0]]
+        return "Moments { " + ", ".join(
+            f"{field}: {value}"
+            for field, value in zip(("ixx", "iyy", "ixy"), values, strict=True)
+        ) + " }"
+    return "&[" + ", ".join(
+        "[" + ", ".join(cell_number(value, kind) for value in row) + "]" for row in rows
+    ) + "]"
+
+
+def cell_arguments(text: str, widths: tuple[int, ...], kind: str) -> list[str]:
+    """Parse numbers and rectangular constants, without evaluating formula text."""
+    args = split_cell_args(text)
     if len(args) != len(widths):
-        raise ValueError(f"expected {len(widths)} argument(s), got {len(args)}")
-
-    def number(value: str) -> str:
-        value = value.strip()
-        if not NUMBER.fullmatch(value):
-            raise ValueError("each value must be a number")
-        parsed = float(value)
-        if not -float("inf") < parsed < float("inf"):
-            raise ValueError("each number must be finite in f64")
-        return f"({parsed!r}_f64 as {kind})"
-
-    out = []
-    for n, (arg, width) in enumerate(zip(args, widths, strict=True), 1):
-        if width == 0:
-            out.append(number(arg))
-            continue
-        if not (arg.startswith("{") and arg.endswith("}")):
-            raise ValueError(f"argument {n} must be an array constant")
-        rows = [row.split(",") for row in arg[1:-1].split(";")]
-        if any(len(row) != width for row in rows):
-            raise ValueError(f"argument {n}: each array row must hold {width} numbers")
-        if width == 3:
-            if len(rows) != 1:
-                raise ValueError(f"argument {n}: moments need one row of three numbers")
-            values = [number(value) for value in rows[0]]
-            out.append("Moments { " + ", ".join(
-                f"{field}: {value}" for field, value in zip(("ixx", "iyy", "ixy"), values)
-            ) + " }")
-        else:
-            out.append("&[" + ", ".join(
-                "[" + ", ".join(number(value) for value in row) + "]" for row in rows
-            ) + "]")
-    return out
+        message = f"expected {len(widths)} argument(s), got {len(args)}"
+        raise ValueError(message)
+    return [
+        cell_number(arg, kind) if width == 0 else cell_array(arg, width, kind)
+        for arg, width in zip(args, widths, strict=True)
+    ]
 
 
 def cell_program(block: Block) -> tuple[str, str | None]:
@@ -439,8 +460,8 @@ def cell_program(block: Block) -> tuple[str, str | None]:
         # Cast f32 to f64 before Debug prints it; Excel then displays 15 significant digits.
         output = "".join(
             f'    println!("{{:?}}", s.{field}'
-            + ('.map(|v| v as f64)' if field in ("zpx", "zpy") and not fields else ' as f64')
-            + ');\n'
+            + (".map(|v| v as f64)" if field in ("zpx", "zpy") and not fields else " as f64")
+            + ");\n"
             for field in (fields or SECTION_FIELDS)
         )
     return "use ricemath_sections::*;\nfn main() {\n" + result + output + "}\n", None
