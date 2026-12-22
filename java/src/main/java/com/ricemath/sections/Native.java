@@ -16,6 +16,8 @@ import java.nio.file.StandardCopyOption;
 import java.util.Arrays;
 import java.util.concurrent.ConcurrentHashMap;
 
+// FFM calls are intentionally restricted; the launcher grants native access explicitly.
+@SuppressWarnings("restricted")
 final class Native {
     private static final Linker LINKER = Linker.nativeLinker();
     static final MemoryLayout SIZE = LINKER.canonicalLayouts().get("size_t");

@@ -56,6 +56,10 @@
 8. An item of a module is called by its module path in the tests of its row (for example
    `ricemath_sections::straight::Triangle`). Only the report row adds re-exports at the crate root.
 
+Java binding rows edit `java/`, their gate steps and the user pages. They may add up to 30 files.
+The FFM boundary may use `@SuppressWarnings("restricted")` with a reason comment: FFM
+requires these calls and execution explicitly grants native access. Other warnings remain errors.
+
 ## 4. Citation rule
 
 1. A citation has a source, a locator and a `read` value: `direct` (the author of the spec read it), `via`
