@@ -59,6 +59,15 @@ static unsigned check_docs(HMODULE module)
 #include "udf_list.h"
 #undef UDF
     };
+    static const char *const shape_rows[] = {
+        "| `SECTIONS.CIRCULAR_SECTOR` | radius (L), half_angle (rad) | `rm_sections_circular_sector` |",
+        "| `SECTIONS.CIRCULAR_SEGMENT` | radius (L), half_angle (rad) | `rm_sections_circular_segment` |",
+        "| `SECTIONS.HOLLOW_RECTANGLE` | width, height, thickness (L) | `rm_sections_hollow_rectangle` |",
+        "| `SECTIONS.I_SHAPE` | depth, top_width, top_thickness, bottom_width, bottom_thickness, web_thickness (L) | `rm_sections_i_shape` |",
+        "| `SECTIONS.SEMICIRCLE` | diameter (L) | `rm_sections_semicircle` |",
+        "| `SECTIONS.TEE` | depth, flange_width, flange_thickness, web_thickness (L) | `rm_sections_tee` |"
+    };
+    unsigned shape_found[sizeof shape_rows / sizeof shape_rows[0]] = {0};
     unsigned found[sizeof ids / sizeof ids[0]] = {0};
     char lines[4][256] = {{0}};
     if (docs_example(module, lines) == 0) { (void)puts("XLL document example: invalid exported result"); return 1; }
@@ -74,6 +83,9 @@ static unsigned check_docs(HMODULE module)
         for (size_t i = 0; i < sizeof ids / sizeof ids[0]; ++i) {
             if (strstr(line, ids[i]) != NULL) { ++found[i]; }
         }
+        for (size_t i = 0; i < sizeof shape_rows / sizeof shape_rows[0]; ++i) {
+            if (strcmp(line, shape_rows[i]) == 0) { ++shape_found[i]; }
+        }
         if (strcmp(line, "<!-- expected output of the XLL harness example -->") == 0) {
             ++markers;
             if (docs_compare(file, expected_lines, &line_number) == 0) { errors = 1; break; }
@@ -84,6 +96,9 @@ static unsigned check_docs(HMODULE module)
     if (markers != 1) { (void)puts("XLL document must contain exactly one example marker"); errors = 1; }
     for (size_t i = 0; i < sizeof ids / sizeof ids[0]; ++i) {
         if (found[i] != 1) { (void)printf("XLL document: expected one function table row for %s\n", ids[i]); errors = 1; }
+    }
+    for (size_t i = 0; i < sizeof shape_rows / sizeof shape_rows[0]; ++i) {
+        if (shape_found[i] != 1) { (void)printf("XLL document: incorrect inputs or units for %s\n", shape_rows[i]); errors = 1; }
     }
     return errors;
 }

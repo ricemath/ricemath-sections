@@ -59,6 +59,14 @@ __declspec(dllexport) int WINAPI MdCallBack12(int function, int count, XLOPER12 
         ++seen[i]; matched = 1;
         check(equal(args[0], "test.xll")); check(equal(args[1], symbols[i]));
         check(equal(args[2], types[i])); check(equal(args[6], "ricemath sections"));
+        if (i >= 19) {
+            static const char *const arguments[] = {
+                "radius,half_angle", "radius,half_angle", "width,height,thickness",
+                "depth,top_width,top_thickness,bottom_width,bottom_thickness,web_thickness",
+                "diameter", "depth,flange_width,flange_thickness,web_thickness"
+            };
+            check(equal(args[4], arguments[i - 19]));
+        }
         check(args[5]->xltype == xltypeNum && args[5]->val.num == 1.0);
         check(args[9]->xltype == xltypeStr && args[9]->val.str[0] > 0);
     }
