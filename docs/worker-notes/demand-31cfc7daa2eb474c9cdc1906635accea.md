@@ -6,3 +6,4 @@ The binding signatures match the existing examples. I added the required Excel n
 Both pages pass structural checks: seven ordered languages, 21 paired run/output blocks, the Excel notice, and descriptions within 25 words. The configured full gate is now running; the checker has not returned yet.
 The gate passed its prerequisites, workflow checks, fixture integrity, page checks, and spec checks, and has reached Rust linting. Both documentation pages retain their original program outputs unchanged.
 The full checker and gate are still running. No example mismatch or gate failure has appeared; Rust linting completed successfully, and runtime validation continues.
+python3 -I tools/check_examples.py exited 0 with zero failures; all 42 blocks on the two torsion pages printed PASS. The gate has passed language lint checks and reached cargo test.
