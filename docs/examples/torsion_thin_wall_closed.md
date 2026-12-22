@@ -23,7 +23,7 @@ fn main() -> Result<(), ricemath_sections::Error> {
 ```
 
 ```text output
-x
+j=13333333.333333334
 ```
 
 ### Read an error
@@ -43,7 +43,7 @@ fn main() {
 ```
 
 ```text output
-x
+InvalidInput { name: "enclosed_area", reason: "must be finite and greater than 0" }
 ```
 
 ### Use f32
@@ -62,7 +62,7 @@ fn main() -> Result<(), ricemath_sections::Error> {
 ```
 
 ```text output
-x
+j=13333333
 ```
 
 ## C
@@ -89,7 +89,7 @@ int main(void) {
 ```
 
 ```text output
-x
+j=13333333.333333334
 ```
 
 ### Read an error
@@ -111,7 +111,7 @@ int main(void) {
 ```
 
 ```text output
-x
+status=257 invalid_input field=enclosed_area reason=must be finite and greater than 0
 ```
 
 ### Use f32
@@ -136,7 +136,7 @@ int main(void) {
 ```
 
 ```text output
-x
+j=13333333
 ```
 
 ## Python
@@ -154,7 +154,7 @@ print(f"j={j}")
 ```
 
 ```text output
-x
+j=13333333.333333334
 ```
 
 ### Read an error
@@ -173,7 +173,8 @@ except sections.InvalidInputError as error:
 ```
 
 ```text output
-x
+InvalidInputError: status=1 invalid_input
+name=enclosed_area reason=must be finite and greater than 0
 ```
 
 ### Use f32
@@ -189,7 +190,7 @@ print(f"j={j:.9g}")
 ```
 
 ```text output
-x
+j=13333333
 ```
 
 ## JavaScript
@@ -209,7 +210,7 @@ console.log(`j=${j}`);
 ```
 
 ```text output
-x
+j=13333333.333333334
 ```
 
 ### Read an error
@@ -231,7 +232,7 @@ try {
 ```
 
 ```text output
-x
+SectionsError: status=1 code=invalid_input input=enclosed_area reason=must be finite and greater than 0
 ```
 
 ### Use f32
@@ -249,7 +250,7 @@ console.log(`j=${j}`);
 ```
 
 ```text output
-x
+j=13333333
 ```
 
 ## Go
@@ -279,7 +280,7 @@ func main() {
 ```
 
 ```text output
-x
+j=1.3333333333333334e+07
 ```
 
 ### Read an error
@@ -307,7 +308,7 @@ func main() {
 ```
 
 ```text output
-x
+InvalidInputError: name=enclosed_area reason=must be finite and greater than 0
 ```
 
 ### Use f32
@@ -335,7 +336,7 @@ func main() {
 ```
 
 ```text output
-x
+j=1.3333333e+07
 ```
 
 ## Perl
@@ -355,7 +356,7 @@ printf "j=%.15g\n", $j;
 ```
 
 ```text output
-x
+j=13333333.3333333
 ```
 
 ### Read an error
@@ -377,7 +378,7 @@ if ( !$ok ) {
 ```
 
 ```text output
-x
+Math::RiceMath::Sections::Error::InvalidInput: kind=invalid_input field=enclosed_area reason=must be finite and greater than 0
 ```
 
 ### Use f32
@@ -395,7 +396,7 @@ printf "j=%.9g\n", $j;
 ```
 
 ```text output
-x
+j=13333333
 ```
 
 ## MATLAB
@@ -411,7 +412,7 @@ fprintf('j=%.15g\n', j);
 ```
 
 ```text output
-x
+j=13333333.3333333
 ```
 
 ### Read an error
@@ -425,7 +426,7 @@ fprintf('empty=%d kind=%s code=%d field=%s\n', isempty(j), err.kind_name, err.co
 ```
 
 ```text output
-x
+empty=1 kind=invalid_input code=257 field=enclosed_area
 ```
 
 ### Use f32
@@ -439,5 +440,5 @@ fprintf('class=%s j=%.9g\n', class(j), j);
 ```
 
 ```text output
-x
+class=single j=13333333
 ```
