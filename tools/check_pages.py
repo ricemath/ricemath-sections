@@ -6,6 +6,7 @@ without case, "_" or "::"; a "New" prefix is allowed (Go).
 
 import re
 import sys
+from collections.abc import Mapping
 from pathlib import Path
 
 BASE = "https://github.com/ricemath/ricemath-sections/blob/main/"
@@ -13,7 +14,7 @@ UNDER = BASE + "docs/pages/under-construction.md#"
 LANGUAGE_DATA = (  # a "*" stands for " (under construction)"; the value is a path or an anchor
     "Rust=README.md;Go=go/README.md;Python=python/README.md;"
     "JavaScript and TypeScript=wasm/js/README.md;C=docs/c-api.md;R=r/README.md;Perl=docs/perl.md;"
-    "Java*=java;Ada*=ada;Kotlin*=kotlin;Fortran*=fortran;MATLAB and Octave=docs/matlab.md;"
+    "Java=java/README.md;Ada*=ada;Kotlin*=kotlin;Fortran*=fortran;MATLAB and Octave=docs/matlab.md;"
     "C# and .NET*=csharp;Excel=docs/excel.md;PHP*=php;Swift*=swift;Visual Basic*=vb;"
     "COBOL=cobol/README.md"
 )
@@ -46,6 +47,7 @@ PAGES = [
     "go/README.md",
     "r/README.md",
     "cobol/README.md",
+    "java/README.md",
 ]
 EXEMPT = ("functions.md", "under-construction.md")
 FLAGS = re.MULTILINE
@@ -140,7 +142,9 @@ def check_frame(name: str, text: str) -> list[str]:
     return errs
 
 
-def check_page(name: str, text: str, funcs: list[str], plain: dict[str, str | None]) -> list[str]:
+def check_page(
+    name: str, text: str, funcs: list[str], plain: Mapping[str, str | None]
+) -> list[str]:
     """Return the faults of one user page."""
     errs = check_frame(name, text)
     if name.endswith(EXEMPT):
@@ -151,6 +155,8 @@ def check_page(name: str, text: str, funcs: list[str], plain: dict[str, str | No
     secs = sections(text)
     for func in funcs:
         alts = alternatives(func)
+        if alts & omitted:
+            continue
         body = next((secs[a] for a in sorted(alts) if a in secs), None)
         if body is None:
             if not alts & omitted:
@@ -207,6 +213,8 @@ def self_test() -> int:
         assert any(e.startswith(start) for e in errs), (start, errs)
     omitted = good.replace("### polygon", "### other") + "\nNot in this language: polygon\n"
     assert not check_page("p.md", omitted, funcs, plain)
+    collision = good + "\nNot in this language: Rectangle::new\n"
+    assert not check_page("p.md", collision, funcs, plain)
     technical = good.replace(FOOTER, "") + "## Technical notes\n\nSee PLAN.md\n" + FOOTER
     assert not check_page("p.md", technical, funcs, plain)
     assert not check_page("functions.md", f"# F\n{LANGUAGES}\n{FOOTER}", funcs, plain)
