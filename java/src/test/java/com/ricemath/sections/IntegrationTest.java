@@ -79,16 +79,11 @@ public final class IntegrationTest {
         failure(run(unsupportedOs), "unsupportedos");
         // Explicit selection also precedes a valid packed library.
         failure(run(probe(packedClasses, missing, null)), filename);
-        ProcessBuilder system = probe(classes, null, null);
-        system.environment().put("LD_LIBRARY_PATH", library.getParent().toString());
-        system.environment().put("DYLD_LIBRARY_PATH", library.getParent().toString());
-        system.environment().put("PATH", library.getParent() + System.getProperty("path.separator") + system.environment().get("PATH"));
-        success(run(system));
         ProcessBuilder absent = probe(classes, null, null);
         absent.environment().remove("LD_LIBRARY_PATH");
         absent.environment().remove("DYLD_LIBRARY_PATH");
         failure(run(absent), filename);
-        System.out.println("loader: property, environment, packed library, system path and diagnostics");
+        System.out.println("loader: property, environment, platform jar, shutdown cleanup and diagnostics");
     }
     // Given the complete user example, when compiled and run, then its printed output matches the page.
     private static void readme(Path library) throws Exception {
@@ -116,6 +111,17 @@ public final class IntegrationTest {
      * @throws Exception on a failed check
      */
     public static void main(String[] args) throws Exception {
+        if (args[0].equals("bundled")) {
+            if (System.getProperty("ricemath.sections.lib") != null
+                    || System.getenv("RICEMATH_SECTIONS_LIB") != null
+                    || !System.getProperty("java.library.path").isEmpty()) {
+                throw new AssertionError("bundled check requires no native overrides or library path");
+            }
+            String origin = Sections.class.getProtectionDomain().getCodeSource().getLocation().getPath();
+            if (!origin.endsWith(".jar")) throw new AssertionError("Sections must come from jar: " + origin);
+            System.out.println("bundled jar loaded: " + Sections.version());
+            return;
+        }
         if (args[0].equals("platform")) {
             System.out.println(Native.platform());
             return;

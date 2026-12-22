@@ -433,6 +433,10 @@ env -u RICEMATH_SECTIONS_LIB -u LD_LIBRARY_PATH -u DYLD_LIBRARY_PATH \
 env -u RICEMATH_SECTIONS_LIB -u LD_LIBRARY_PATH -u DYLD_LIBRARY_PATH \
   -u JAVA_TOOL_OPTIONS -u JDK_JAVA_OPTIONS -u _JAVA_OPTIONS \
   java --enable-native-access=ALL-UNNAMED -Djava.library.path= \
+  -cp target/ricemath-sections.jar:target/java com.ricemath.sections.IntegrationTest bundled
+env -u RICEMATH_SECTIONS_LIB -u LD_LIBRARY_PATH -u DYLD_LIBRARY_PATH \
+  -u JAVA_TOOL_OPTIONS -u JDK_JAVA_OPTIONS -u _JAVA_OPTIONS \
+  java --enable-native-access=ALL-UNNAMED -Djava.library.path= \
   -cp target/ricemath-sections.jar:target/java com.ricemath.sections.ExtraTest target/java-extra-results.txt
 
 

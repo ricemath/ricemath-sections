@@ -53,8 +53,8 @@ final class Native {
                     Files.deleteIfExists(extracted);
                     Files.deleteIfExists(directory);
                 } catch (IOException failure) {
-                    extracted.toFile().deleteOnExit();
                     directory.toFile().deleteOnExit();
+                    extracted.toFile().deleteOnExit();
                 }
             }, "ricemath-sections-cleanup"));
             return lookup;
@@ -79,7 +79,7 @@ final class Native {
                     "/native/" + platform() + "/" + filename)) {
                 if (resource != null) return packed(resource, filename);
             }
-            return SymbolLookup.libraryLookup(filename, Arena.global());
+            throw new UnsatisfiedLinkError("Jar has no native library for " + platform());
         } catch (IOException | RuntimeException | UnsatisfiedLinkError failure) {
             UnsatisfiedLinkError error = new UnsatisfiedLinkError("Cannot load " + filename + " for platform " + platform()
                     + "; set -Dricemath.sections.lib=/path/to/" + filename

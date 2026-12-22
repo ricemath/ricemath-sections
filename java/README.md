@@ -31,8 +31,7 @@ and Windows x86_64. Windows aarch64 is not bundled.
 Start Java with `--enable-native-access=ALL-UNNAMED`.
 
 The loader selects `-Dricemath.sections.lib=/absolute/path/to/library` first,
-then `RICEMATH_SECTIONS_LIB`, then `native/<os>-<arch>/<library-file-name>` inside the jar,
-then the system library search path. An explicit selection that fails reports an error.
+then `RICEMATH_SECTIONS_LIB`, then `native/<os>-<arch>/<library-file-name>` inside the jar. An explicit selection that fails reports an error.
 Bundled libraries are extracted into a private temporary directory, unloaded and removed at shutdown.
 A missing platform error names the platform and the `ricemath.sections.lib` override.
 The library file is `libricemath_sections_capi.so` on Linux,
