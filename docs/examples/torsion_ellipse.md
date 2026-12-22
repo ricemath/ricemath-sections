@@ -21,7 +21,7 @@ fn main() -> Result<(), ricemath_sections::Error> {
 ```
 
 ```text output
-X
+j=521987.70244261174
 ```
 
 ### Read an error
@@ -40,7 +40,7 @@ fn main() {
 ```
 
 ```text output
-X
+InvalidInput { name: "width", reason: "must be finite and greater than 0" }
 ```
 
 ### Use f32
@@ -58,7 +58,7 @@ fn main() -> Result<(), ricemath_sections::Error> {
 ```
 
 ```text output
-X
+j=521987.72
 ```
 
 ## C
@@ -84,7 +84,7 @@ int main(void) {
 ```
 
 ```text output
-X
+j=521987.70244261174
 ```
 
 ### Read an error
@@ -105,7 +105,7 @@ int main(void) {
 ```
 
 ```text output
-X
+status=257 invalid_input field=width reason=must be finite and greater than 0
 ```
 
 ### Use f32
@@ -129,7 +129,7 @@ int main(void) {
 ```
 
 ```text output
-X
+j=521987.719
 ```
 
 ## Python
@@ -146,7 +146,7 @@ print(f"j={j}")
 ```
 
 ```text output
-X
+j=521987.70244261174
 ```
 
 ### Read an error
@@ -164,7 +164,8 @@ except sections.InvalidInputError as error:
 ```
 
 ```text output
-X
+InvalidInputError: status=1 invalid_input
+name=width reason=must be finite and greater than 0
 ```
 
 ### Use f32
@@ -179,7 +180,7 @@ print(f"j={j:.9g}")
 ```
 
 ```text output
-X
+j=521987.719
 ```
 
 ## JavaScript
@@ -198,7 +199,7 @@ console.log(`j=${j}`);
 ```
 
 ```text output
-X
+j=521987.70244261174
 ```
 
 ### Read an error
@@ -219,7 +220,7 @@ try {
 ```
 
 ```text output
-X
+SectionsError: status=1 code=invalid_input input=width reason=must be finite and greater than 0
 ```
 
 ### Use f32
@@ -236,7 +237,7 @@ console.log(`j=${j}`);
 ```
 
 ```text output
-X
+j=521987.71875
 ```
 
 ## Go
@@ -265,7 +266,7 @@ func main() {
 ```
 
 ```text output
-X
+j=521987.70244261174
 ```
 
 ### Read an error
@@ -292,7 +293,7 @@ func main() {
 ```
 
 ```text output
-X
+InvalidInputError: name=width reason=must be finite and greater than 0
 ```
 
 ### Use f32
@@ -319,7 +320,7 @@ func main() {
 ```
 
 ```text output
-X
+j=521987.72
 ```
 
 ## Perl
@@ -338,7 +339,7 @@ printf "j=%.15g\n", $j;
 ```
 
 ```text output
-X
+j=521987.702442612
 ```
 
 ### Read an error
@@ -359,7 +360,7 @@ if ( !$ok ) {
 ```
 
 ```text output
-X
+Math::RiceMath::Sections::Error::InvalidInput: kind=invalid_input field=width reason=must be finite and greater than 0
 ```
 
 ### Use f32
@@ -376,7 +377,7 @@ printf "j=%.9g\n", $j;
 ```
 
 ```text output
-X
+j=521987.719
 ```
 
 ## MATLAB
@@ -391,7 +392,7 @@ fprintf('j=%.15g\n', j);
 ```
 
 ```text output
-X
+j=521987.702442612
 ```
 
 ### Read an error
@@ -404,7 +405,7 @@ fprintf('empty=%d kind=%s code=%d field=%s\n', isempty(j), err.kind_name, err.co
 ```
 
 ```text output
-X
+empty=1 kind=invalid_input code=257 field=width
 ```
 
 ### Use f32
@@ -417,5 +418,5 @@ fprintf('class=%s j=%.9g\n', class(j), j);
 ```
 
 ```text output
-X
+class=single j=521987.719
 ```
