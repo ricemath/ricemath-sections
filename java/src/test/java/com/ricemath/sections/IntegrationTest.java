@@ -57,12 +57,26 @@ public final class IntegrationTest {
 
         Path packed = Path.of("target/java-loader-test.jar");
         try (var output = new JarOutputStream(Files.newOutputStream(packed))) {
-            output.putNextEntry(new JarEntry("native/" + filename));
+            output.putNextEntry(new JarEntry("native/" + Native.platform() + "/" + filename));
             Files.copy(library, output);
             output.closeEntry();
         }
         String packedClasses = classes + System.getProperty("path.separator") + packed.toAbsolutePath();
-        success(run(probe(packedClasses, null, null)));
+        Path temporary = Files.createTempDirectory("java-loader-private-");
+        try {
+            ProcessBuilder bundled = probe(packedClasses, null, null);
+            bundled.command().add(1, "-Djava.io.tmpdir=" + temporary.toAbsolutePath());
+            success(run(bundled));
+            try (var remaining = Files.list(temporary)) {
+                if (remaining.findAny().isPresent()) throw new AssertionError("native extraction survived process exit");
+            }
+        } finally { Files.delete(temporary); }
+        ProcessBuilder unsupported = probe(packedClasses, null, null);
+        unsupported.command().add(1, "-Dos.arch=unsupported-cpu");
+        failure(run(unsupported), "unsupported-cpu");
+        ProcessBuilder unsupportedOs = probe(packedClasses, null, null);
+        unsupportedOs.command().add(1, "-Dos.name=UnsupportedOS");
+        failure(run(unsupportedOs), "unsupportedos");
         // Explicit selection also precedes a valid packed library.
         failure(run(probe(packedClasses, missing, null)), filename);
         ProcessBuilder system = probe(classes, null, null);
