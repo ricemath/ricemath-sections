@@ -50,8 +50,29 @@ SECTION_FIELDS = [
     "c_left", "c_right", "c_bottom", "c_top", "zx_bottom", "zx_top", "zy_left", "zy_right",
     "zpx", "zpy",
 ]
-# Rust calls that a cell formula can make: Excel name -> Rust expression of the argument.
-CELL_CALLS = {"POLYGON": "ricemath_sections::polygon(&{args})"}
+# Formula name -> (argument widths: 0 = number, 2 = pairs, 3 = moments,
+# Rust expression, output fields or None for a scalar). An empty field list is a section.
+CELL_CALLS = {
+    "POLYGON": ((2,), "polygon({0})", []),
+    "CIRCULAR_SECTOR": ((0, 0), "CircularSector::new({0}, {1}).and_then(|s| s.section())", []),
+    "CIRCULAR_SEGMENT": ((0, 0), "CircularSegment::new({0}, {1}).and_then(|s| s.section())", []),
+    "HOLLOW_RECTANGLE": ((0, 0, 0), "HollowRectangle::new({0}, {1}, {2}).and_then(|s| s.section())", []),
+    "I_SHAPE": ((0,) * 6, "IShape::new({0}, {1}, {2}, {3}, {4}, {5}).and_then(|s| s.section())", []),
+    "SEMICIRCLE": ((0,), "Semicircle::new({0}).and_then(|s| s.section())", []),
+    "TEE": ((0,) * 4, "Tee::new({0}, {1}, {2}, {3}).and_then(|s| s.section())", []),
+    "POLYGON_PLASTIC": ((2,), "polygon_plastic({0})", ["zpx", "zpy", "x_pna", "y_pna"]),
+    "PRINCIPAL": ((3,), "principal({0})", ["i1", "i2", "theta"]),
+    "ROTATE": ((3, 0), "rotate({0}, {1})", ["ixx", "iyy", "ixy"]),
+    "SHIFT": ((3, 0, 0, 0), "shift({0}, {1}, {2}, {3})", ["ixx", "iyy", "ixy"]),
+    "TORSION_CIRCLE": ((0,), "torsion_circle({0})", None),
+    "TORSION_ELLIPSE": ((0, 0), "torsion_ellipse({0}, {1})", None),
+    "TORSION_EQUILATERAL_TRIANGLE": ((0,), "torsion_equilateral_triangle({0})", None),
+    "TORSION_HOLLOW_CIRCLE": ((0, 0), "torsion_hollow_circle({0}, {1})", None),
+    "TORSION_RECTANGLE": ((0, 0), "torsion_rectangle({0}, {1})", None),
+    "TORSION_THIN_WALL_CLOSED": ((0, 2), "torsion_thin_wall_closed({0}, {1})", None),
+    "TORSION_THIN_WALL_OPEN_APPROX": ((2,), "torsion_thin_wall_open_approx({0})", None),
+}
+CELL_CALLS.update({name + "_F32": form for name, form in list(CELL_CALLS.items())})
 
 
 @dataclass
@@ -326,38 +347,103 @@ def run_rust_programs(programs: list[str], tmp: Path) -> list[Outcome]:
     return out
 
 
-CELL = re.compile(r"^([A-Z]+\d+): =([A-Z_]+)\((.*)\)$")
+CELL = re.compile(r"^([A-Z]+\d+): =(?:SECTIONS\.)?([A-Z_0-9]+)\((.*)\)$")
+NUMBER = re.compile(r"[+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?")
+
+
+def cell_arguments(text: str, widths: tuple[int, ...], kind: str) -> list[str]:
+    """Parse numbers and rectangular constants, without evaluating formula text."""
+    args, start, depth = [], 0, 0
+    for n, char in enumerate(text):
+        if char == "{":
+            depth += 1
+        elif char == "}":
+            depth -= 1
+        elif char == "," and depth == 0:
+            args.append(text[start:n].strip())
+            start = n + 1
+        if depth not in (0, 1):
+            raise ValueError("array braces must balance and cannot be nested")
+    if depth:
+        raise ValueError("array braces must balance")
+    if text.strip():
+        args.append(text[start:].strip())
+    if len(args) != len(widths):
+        raise ValueError(f"expected {len(widths)} argument(s), got {len(args)}")
+
+    def number(value: str) -> str:
+        value = value.strip()
+        if not NUMBER.fullmatch(value):
+            raise ValueError("each value must be a number")
+        parsed = float(value)
+        if not -float("inf") < parsed < float("inf"):
+            raise ValueError("each number must be finite in f64")
+        return f"({parsed!r}_f64 as {kind})"
+
+    out = []
+    for n, (arg, width) in enumerate(zip(args, widths, strict=True), 1):
+        if width == 0:
+            out.append(number(arg))
+            continue
+        if not (arg.startswith("{") and arg.endswith("}")):
+            raise ValueError(f"argument {n} must be an array constant")
+        rows = [row.split(",") for row in arg[1:-1].split(";")]
+        if any(len(row) != width for row in rows):
+            raise ValueError(f"argument {n}: each array row must hold {width} numbers")
+        if width == 3:
+            if len(rows) != 1:
+                raise ValueError(f"argument {n}: moments need one row of three numbers")
+            values = [number(value) for value in rows[0]]
+            out.append("Moments { " + ", ".join(
+                f"{field}: {value}" for field, value in zip(("ixx", "iyy", "ixy"), values)
+            ) + " }")
+        else:
+            out.append("&[" + ", ".join(
+                "[" + ", ".join(number(value) for value in row) + "]" for row in rows
+            ) + "]")
+    return out
 
 
 def cell_program(block: Block) -> tuple[str, str | None]:
     """Return (Rust program, None) for an Excel or XLL formula block, or ("", error text)."""
     lines = [ln for ln in block.code.split("\n") if ln.strip()]
-    cell = CELL.match(lines[0]) if len(lines) == 1 else None
+    cell = CELL.fullmatch(lines[0]) if len(lines) == 1 else None
     if cell is None:
         return "", "the block must hold one line 'A1: =NAME(args)'"
     _, name, args = cell.groups()
     if name not in CELL_CALLS:
         return "", f"the checker has no Rust form of {name}"
-    m = re.fullmatch(r"\{(.*)\}", args.strip())
-    if not m:
-        return "", "the argument must be an array constant {x,y;x,y;...}"
-    rows = [r.split(",") for r in m.group(1).split(";")]
-    if any(len(r) != 2 for r in rows):
-        return "", "each array row must hold x,y"
-    pts = ", ".join(f"[{float(x)}_f64, {float(y)}_f64]" for x, y in rows)
-    other = "#NUM!" if block.lang == "xll" else "#VALUE!"
-    call = CELL_CALLS[name].format(args=f"[{pts}]")
-    fields = "".join(f'    println!("{{:?}}", s.{f});\n' for f in SECTION_FIELDS)
-    code = (
-        "fn main() {\n"
-        f"    let s = match {call} {{\n"
-        "        Ok(s) => s,\n"
-        "        Err(ricemath_sections::Error::InvalidInput { .. }) => "
-        '{ println!("ERR #NUM!"); return; }\n'
-        f'        Err(_) => {{ println!("ERR {other}"); return; }}\n'
-        "    };\n" + fields + "}\n"
-    )
-    return code, None
+    widths, expression, fields = CELL_CALLS[name]
+    kind = "f32" if name.endswith("_F32") else "f64"
+    try:
+        values = cell_arguments(args, widths, kind)
+    except ValueError as error:
+        return "", f"{name}: {error}"
+    call = expression.format(*values)
+    base = name.removesuffix("_F32")
+    if base in ("SHIFT", "ROTATE", "PRINCIPAL"):
+        result = f"    let s = {call};\n"
+    else:
+        other = "#NUM!" if block.lang == "xll" else "#VALUE!"
+        result = (
+            f"    let s = match {call} {{\n"
+            "        Ok(s) => s,\n"
+            "        Err(ricemath_sections::Error::InvalidInput { .. }) => "
+            '{ println!("ERR #NUM!"); return; }\n'
+            f'        Err(_) => {{ println!("ERR {other}"); return; }}\n'
+            "    };\n"
+        )
+    if fields is None:
+        output = '    println!("{:?}", s as f64);\n'
+    else:
+        # Cast f32 to f64 before Debug prints it; Excel then displays 15 significant digits.
+        output = "".join(
+            f'    println!("{{:?}}", s.{field}'
+            + ('.map(|v| v as f64)' if field in ("zpx", "zpy") and not fields else ' as f64')
+            + ');\n'
+            for field in (fields or SECTION_FIELDS)
+        )
+    return "use ricemath_sections::*;\nfn main() {\n" + result + output + "}\n", None
 
 
 def cell_text(raw: str) -> str:
