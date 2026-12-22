@@ -20,10 +20,15 @@ static XLOPER12 *invoke_shape(FARPROC proc, size_t row, const double *args, size
     default: return NULL;
     }
 }
+static size_t base_row(size_t row)
+{
+    if (row >= 36) { return row - 17; }
+    return row >= 25 ? row - 25 : row;
+}
 static XLOPER12 *invoke(HMODULE module, size_t row, const double *args, size_t count)
 {
     FARPROC proc = GetProcAddress(module, symbols[row]);
-    if (row >= 25) { row = row < 36 ? row - 25 : row - 17; }
+    row = base_row(row);
     XLOPER12 cells[512] = {0};
     const size_t offset = row == 5 ? 1u : 0u;
     if (proc == NULL || count < offset || count - offset > 512) { return NULL; }
@@ -164,6 +169,14 @@ static void check_f32(HMODULE module)
         check(check_f32_row(module, i + 25, inputs[i], i == 10 ? 2 : counts[i]) == 0);
         check(f32_error[i] != 0);
     }
+    /* Narrowing can turn a valid double dimension into zero, infinity, or
+     * a wall exactly half the depth; each must retain the f32 core error. */
+    const double underflow[] = {0x1p-150};
+    const double overflow[] = {0x1p128};
+    const double touching_wall[] = {4, 4, 2 - 0x1p-25};
+    check(check_f32_row(module, 25, underflow, 1) == 0);
+    check(check_f32_row(module, 25, overflow, 1) == 0);
+    check(check_f32_row(module, 38, touching_wall, 3) == 0);
     for (size_t row = 30; row <= 35; ++row) {
         FARPROC proc = GetProcAddress(module, symbols[row]);
         if (proc == NULL) { check(0); continue; }
@@ -232,6 +245,10 @@ static unsigned replay(HMODULE module, const char *path)
     for (size_t i = 0; i < 6; ++i) {
         if (shape_success[i] == 0 || shape_error[i] == 0) { ++differences; }
         (void)printf("XLL shape %s: %u exact 24-cell rows, %u invalid rows\n", names[i + 19], shape_success[i], shape_error[i]);
+    }
+    for (size_t i = 0; i < 17; ++i) {
+        if (f32_success[i] == 0) { ++differences; }
+        (void)printf("XLL f32 %s: %u exact rows, %u invalid rows\n", names[i + 25], f32_success[i], f32_error[i]);
     }
     (void)printf("XLL replay: %u f64/f32 rows, %u unregistered rows, %u total rows; differences=%u\n", replayed, skipped, rows, differences);
     return differences;
