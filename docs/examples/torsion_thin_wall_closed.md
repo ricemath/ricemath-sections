@@ -1,15 +1,15 @@
 # torsion_thin_wall_closed
 
 `torsion_thin_wall_closed` calculates the torsion constant J of a thin closed tube with the Bredt formula.
-The inputs are the area that the wall mid-line encloses, in length² (here mm²), and the walls.
-Each wall is a pair of mid-line length and thickness, in the same length unit (here mm).
-The result is J in length⁴ (here mm⁴).
+The inputs are the area inside the wall mid-line in mm² and pairs of wall length and thickness in mm.
+The result is J in mm⁴.
+This page has no Excel example yet.
 
 ## Rust
 
 ### Get a result
 
-This program calculates J for a box tube with a mid-line of 100 mm by 200 mm and a wall of 5 mm.
+This program calculates J for a 100 mm by 200 mm mid-line with a wall thickness of 5 mm.
 
 ```rust run
 use ricemath_sections::torsion_thin_wall_closed;
@@ -69,7 +69,7 @@ j=13333333
 
 ### Get a result
 
-This program calls `rm_sections_torsion_thin_wall_closed` with four walls of 5 mm around a 100 mm by 200 mm mid-line.
+This program calculates J for a 100 mm by 200 mm mid-line with a wall thickness of 5 mm.
 
 ```c run
 #include "ricemath_sections.h"
@@ -143,7 +143,7 @@ j=13333333
 
 ### Get a result
 
-This program calls `torsion_thin_wall_closed` with four walls of 5 mm around a 100 mm by 200 mm mid-line.
+This program calculates J for a 100 mm by 200 mm mid-line with a wall thickness of 5 mm.
 
 ```python run
 import pyrmathsections as sections
@@ -197,7 +197,7 @@ j=13333333
 
 ### Get a result
 
-This program loads the wasm module and calls `f64.torsionThinWallClosed` with four walls of 5 mm around a 100 mm by 200 mm mid-line.
+This program calculates J for a 100 mm by 200 mm mid-line with a wall thickness of 5 mm.
 
 ```js run
 import { readFileSync } from "node:fs";
@@ -257,7 +257,7 @@ j=13333333
 
 ### Get a result
 
-This program calls `TorsionThinWallClosed` with four walls of 5 mm around a 100 mm by 200 mm mid-line.
+This program calculates J for a 100 mm by 200 mm mid-line with a wall thickness of 5 mm.
 
 ```go run
 package main
@@ -343,7 +343,7 @@ j=1.3333333e+07
 
 ### Get a result
 
-This program calls `torsion_thin_wall_closed` with four walls of 5 mm around a 100 mm by 200 mm mid-line.
+This program calculates J for a 100 mm by 200 mm mid-line with a wall thickness of 5 mm.
 
 ```perl run
 use strict;
@@ -403,7 +403,7 @@ j=13333333
 
 ### Get a result
 
-This program calls `ricemath.sections.torsion_thin_wall_closed` with four walls of 5 mm around a 100 mm by 200 mm mid-line.
+This program calculates J for a 100 mm by 200 mm mid-line with a wall thickness of 5 mm.
 
 ```matlab run
 walls = [100 5 200 5 100 5 200 5];

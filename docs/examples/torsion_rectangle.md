@@ -1,9 +1,9 @@
 # torsion_rectangle
 
-`torsion_rectangle` calculates the torsion constant J of a solid rectangular bar.
-It uses the exact series, so it is correct for thick and for thin rectangles.
-The inputs are the width and the height, in one length unit (here mm).
-The result is J in length⁴ (here mm⁴).
+`torsion_rectangle` calculates the torsion constant J of a solid rectangular bar with an exact series.
+The inputs are width and height in mm.
+The result is J in mm⁴.
+This page has no Excel example yet.
 
 ## Rust
 
@@ -188,7 +188,7 @@ j=45736344
 
 ### Get a result
 
-This program loads the wasm module and calls `f64.torsionRectangle` with a width of 100 mm and a height of 200 mm.
+This program calculates J for a rectangle of 100 mm by 200 mm.
 
 ```js run
 import { readFileSync } from "node:fs";
