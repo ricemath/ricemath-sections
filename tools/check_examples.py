@@ -582,25 +582,87 @@ fn main() { println!("three"); }
 
 
 def cell_self_test() -> None:
-    """Exercise scalar, mixed, f32, error and unknown-name formula paths."""
+    """Given formula blocks, execute Rust and check the add-ins' displayed cells."""
     cases = [
         ("TORSION_CIRCLE(2)", "A1: 1.5707963267949\n"),
         ("SECTIONS.TORSION_THIN_WALL_CLOSED(6,{2,1;4,1})", "A1: 24\n"),
         ("TORSION_CIRCLE_F32(2)", "A1: 1.57079637050629\n"),
         ("TORSION_CIRCLE(-2)", "A1: #NUM!\n"),
+        ("SHIFT({4,1,0},2,3,4)", "A1: 36\nB1: 19\nC1: 24\n"),
+        ("ROTATE({4,1,0},0)", "A1: 4\nB1: 1\nC1: 0\n"),
+        ("PRINCIPAL({4,1,0})", "A1: 4\nB1: 1\nC1: 0\n"),
+        ("POLYGON_PLASTIC({0,0;4,0;4,2;0,2})", "A1: 4\nB1: 8\nC1: 2\nD1: 1\n"),
     ]
     blocks = [
-        Block(ROOT / "Selftest.md", 1, "excel", "Excel", "Get a result",
+        Block(ROOT / "Selftest.md", 1, lang, "Excel", "Get a result",
               "A1: =" + formula, expected, formula)
         for formula, expected in cases
+        for lang in ("excel", "xll")
     ]
+    # Given core faults, each add-in must show its own error mapping.
+    for formula in ("POLYGON({0,0;1,1})", "TORSION_CIRCLE(1e100)"):
+        for lang, error in (("excel", "#VALUE!"), ("xll", "#NUM!")):
+            blocks.append(Block(ROOT / "Selftest.md", 1, lang, "Excel", "Read an error",
+                                "A1: =" + formula, f"A1: {error}\n", formula))
     outputs = actual_outputs(blocks)
     for block in blocks:
         assert outputs[id(block)] == (True, block.expected), (block.code, outputs[id(block)])
-    bad = Block(ROOT / "Selftest.md", 1, "excel", "Excel", "Get a result",
-                "A1: =UNKNOWN(2)", "", "unknown")
-    assert "no Rust form" in cell_program(bad)[1]
+    cell_calls_self_test()
     print("self test: scalar, number and array, f32, bad input, unknown name: PASS")
+
+
+def cell_calls_self_test() -> None:
+    """Given every supported name, check both precisions and reject malformed arguments."""
+    inputs = {
+        "POLYGON": "{0,0;4,0;4,2;0,2}",
+        "CIRCULAR_SECTOR": "2,1",
+        "CIRCULAR_SEGMENT": "2,1",
+        "HOLLOW_RECTANGLE": "4,6,0.5",
+        "I_SHAPE": "10,6,1,4,0.5,0.5",
+        "SEMICIRCLE": "2",
+        "TEE": "10,4,1,2",
+        "POLYGON_PLASTIC": "{0,0;4,0;4,2;0,2}",
+        "PRINCIPAL": "{4,1,0}",
+        "ROTATE": "{4,1,0},0.3",
+        "SHIFT": "{4,1,0},2,3,4",
+        "TORSION_CIRCLE": "2",
+        "TORSION_ELLIPSE": "4,2",
+        "TORSION_EQUILATERAL_TRIANGLE": "2",
+        "TORSION_HOLLOW_CIRCLE": "4,0.5",
+        "TORSION_RECTANGLE": "4,2",
+        "TORSION_THIN_WALL_CLOSED": "6,{2,1;4,1}",
+        "TORSION_THIN_WALL_OPEN_APPROX": "{2,1;4,1}",
+    }
+    blocks = [
+        Block(ROOT / "Selftest.md", 1, "excel", "Excel", "Get a result",
+              f"A1: =SECTIONS.{name}({inputs[name.removesuffix('_F32')]})", "", name)
+        for name in CELL_CALLS
+    ]
+    outputs = actual_outputs(blocks)
+    for block in blocks:
+        ok, output = outputs[id(block)]
+        fields = CELL_CALLS[block.label][2]
+        count = 1 if fields is None else len(fields or SECTION_FIELDS)
+        assert ok and "#" not in output, (block.label, output)
+        assert len(output.splitlines()) == count, (block.label, output)
+    for formula, message in (
+        ("UNKNOWN(2)", "no Rust form"),
+        ("TORSION_CIRCLE()", "expected 1 argument(s), got 0"),
+        ("TORSION_CIRCLE(2,3)", "expected 1 argument(s), got 2"),
+        ("POLYGON({0,0,0;1,1,1})", "each array row must hold 2"),
+        ("SHIFT({1,2},2,3,4)", "each array row must hold 3"),
+        ("PRINCIPAL({1,2,3;4,5,6})", "moments need one row"),
+        ("TORSION_CIRCLE({2})", "must be a number"),
+        ("POLYGON(2)", "expected an array"),
+        ("POLYGON({0,0;1,1)", "braces must balance"),
+        ("POLYGON({{0,0}})", "cannot be nested"),
+        ("TORSION_CIRCLE(1e999)", "finite in f64"),
+        ("TORSION_CIRCLE(nope)", "must be a number"),
+    ):
+        block = Block(ROOT / "Selftest.md", 1, "excel", "Excel", "Get a result",
+                      "A1: =" + formula, "", formula)
+        _, error = cell_program(block)
+        assert error and message in error, (formula, error)
 
 
 def main(argv: list[str]) -> int:
