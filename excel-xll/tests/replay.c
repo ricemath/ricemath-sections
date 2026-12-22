@@ -7,23 +7,34 @@ typedef XLOPER12 *(WINAPI *Rotate)(XLOPER12 *, double);
 typedef XLOPER12 *(WINAPI *Triple)(double, double, double);
 typedef XLOPER12 *(WINAPI *Quad)(double, double, double, double);
 typedef XLOPER12 *(WINAPI *Six)(double, double, double, double, double, double);
+static XLOPER12 *invoke_shape(FARPROC proc, size_t row, const double *args, size_t count)
+{
+    static const size_t counts[] = {2, 2, 3, 6, 1, 4};
+    if (count != counts[row - 19]) { return NULL; }
+    switch (row) {
+    case 19: case 20: return ((Binary)(void (*)(void))proc)(args[0], args[1]);
+    case 21: return ((Triple)(void (*)(void))proc)(args[0], args[1], args[2]);
+    case 22: return ((Six)(void (*)(void))proc)(args[0], args[1], args[2], args[3], args[4], args[5]);
+    case 23: return ((Unary)(void (*)(void))proc)(args[0]);
+    case 24: return ((Quad)(void (*)(void))proc)(args[0], args[1], args[2], args[3]);
+    default: return NULL;
+    }
+}
 static XLOPER12 *invoke(HMODULE module, size_t row, const double *args, size_t count)
 {
     FARPROC proc = GetProcAddress(module, symbols[row]);
     XLOPER12 cells[512] = {0};
     const size_t offset = row == 5 ? 1u : 0u;
     if (proc == NULL || count < offset || count - offset > 512) { return NULL; }
+    if (row >= 19) { return invoke_shape(proc, row, args, count); }
     for (size_t i = offset; i < count; ++i) { cells[i - offset].xltype = xltypeNum; cells[i - offset].val.num = args[i]; }
     XLOPER12 range = {.xltype = xltypeMulti};
     range.val.array.lparray = cells;
     range.val.array.columns = row >= 7 && row <= 9 ? 3 : 2;
     range.val.array.rows = (int32_t)((count - offset) / (size_t)range.val.array.columns);
     switch (row) {
-    case 0: case 3: case 23: return count == 1 ? ((Unary)(void (*)(void))proc)(args[0]) : NULL;
-    case 1: case 2: case 4: case 19: case 20: return count == 2 ? ((Binary)(void (*)(void))proc)(args[0], args[1]) : NULL;
-    case 21: return count == 3 ? ((Triple)(void (*)(void))proc)(args[0], args[1], args[2]) : NULL;
-    case 22: return count == 6 ? ((Six)(void (*)(void))proc)(args[0], args[1], args[2], args[3], args[4], args[5]) : NULL;
-    case 24: return count == 4 ? ((Quad)(void (*)(void))proc)(args[0], args[1], args[2], args[3]) : NULL;
+    case 0: case 3: return count == 1 ? ((Unary)(void (*)(void))proc)(args[0]) : NULL;
+    case 1: case 2: case 4: return count == 2 ? ((Binary)(void (*)(void))proc)(args[0], args[1]) : NULL;
     default: break;
     }
     if (row == 5) { return ((Closed)(void (*)(void))proc)(args[0], &range); }
@@ -81,7 +92,11 @@ static unsigned check_shape_row(HMODULE module, size_t row, const double *args, 
     double data[24];
     (void)memcpy(data, &section, sizeof data);
     ++shape_success[row - 19];
-    if (outputs != 24 || memcmp(data, expected, sizeof data) != 0) { return 1; }
+    uint64_t actual_bits[24];
+    uint64_t expected_bits[24];
+    (void)memcpy(actual_bits, data, sizeof actual_bits);
+    (void)memcpy(expected_bits, expected, sizeof expected_bits);
+    if (outputs != 24 || memcmp(actual_bits, expected_bits, sizeof actual_bits) != 0) { return 1; }
     return matches(invoke(module, row, args, count), 0, data, 24) == 0 ? 1u : 0u;
 }
 static unsigned replay_row(HMODULE module, char **fields, unsigned *replayed, unsigned *skipped)
