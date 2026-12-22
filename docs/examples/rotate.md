@@ -26,6 +26,7 @@ fn main() {
 ```
 
 ```text output
+ixx=55174224.313 iyy=28159109.020 ixy=21036774.620 mm^4
 ```
 
 ### Use f32
@@ -47,6 +48,7 @@ fn main() {
 ```
 
 ```text output
+ixx=55174224.000 iyy=28159112.000 ixy=21036774.000 mm^4
 ```
 
 ## C
@@ -74,6 +76,7 @@ int main(void) {
 ```
 
 ```text output
+ixx=55174224.313 iyy=28159109.020 ixy=21036774.620 mm^4
 ```
 
 ### Use f32
@@ -99,6 +102,7 @@ int main(void) {
 ```
 
 ```text output
+ixx=55174224.000 iyy=28159112.000 ixy=21036774.000 mm^4
 ```
 
 ## Python
@@ -120,6 +124,7 @@ print(f"ixx={out.ixx:.3f} iyy={out.iyy:.3f} ixy={out.ixy:.3f} mm^4")
 ```
 
 ```text output
+ixx=55174224.313 iyy=28159109.020 ixy=21036774.620 mm^4
 ```
 
 ### Use f32
@@ -139,6 +144,7 @@ print(f"ixx={out.ixx:.3f} iyy={out.iyy:.3f} ixy={out.ixy:.3f} mm^4")
 ```
 
 ```text output
+ixx=55174224.000 iyy=28159112.000 ixy=21036774.000 mm^4
 ```
 
 ## JavaScript
@@ -162,6 +168,7 @@ console.log(`ixx=${out.ixx.toFixed(3)} iyy=${out.iyy.toFixed(3)} ixy=${out.ixy.t
 ```
 
 ```text output
+ixx=55174224.313 iyy=28159109.020 ixy=21036774.620 mm^4
 ```
 
 ### Use f32
@@ -183,6 +190,7 @@ console.log(`ixx=${out.ixx.toFixed(3)} iyy=${out.iyy.toFixed(3)} ixy=${out.ixy.t
 ```
 
 ```text output
+ixx=55174224.000 iyy=28159112.000 ixy=21036774.000 mm^4
 ```
 
 ## Go
@@ -212,6 +220,7 @@ func main() {
 ```
 
 ```text output
+ixx=55174224.313 iyy=28159109.020 ixy=21036774.620 mm^4
 ```
 
 ### Use f32
@@ -239,6 +248,7 @@ func main() {
 ```
 
 ```text output
+ixx=55174224.000 iyy=28159112.000 ixy=21036774.000 mm^4
 ```
 
 ## Perl
@@ -262,6 +272,7 @@ printf "ixx=%.3f iyy=%.3f ixy=%.3f mm^4\n", $out->{ixx}, $out->{iyy}, $out->{ixy
 ```
 
 ```text output
+ixx=55174224.313 iyy=28159109.020 ixy=21036774.620 mm^4
 ```
 
 ### Use f32
@@ -283,6 +294,7 @@ printf "ixx=%.3f iyy=%.3f ixy=%.3f mm^4\n", $out->{ixx}, $out->{iyy}, $out->{ixy
 ```
 
 ```text output
+ixx=55174224.000 iyy=28159112.000 ixy=21036774.000 mm^4
 ```
 
 ## MATLAB
@@ -299,6 +311,7 @@ fprintf('ixx=%.3f iyy=%.3f ixy=%.3f mm^4\n', out.ixx, out.iyy, out.ixy);
 ```
 
 ```text output
+ixx=55174224.313 iyy=28159109.020 ixy=21036774.620 mm^4
 ```
 
 ### Use f32
@@ -313,4 +326,5 @@ fprintf('ixx=%.3f iyy=%.3f ixy=%.3f mm^4\n', out.ixx, out.iyy, out.ixy);
 ```
 
 ```text output
+ixx=55174224.000 iyy=28159112.000 ixy=21036774.000 mm^4
 ```
