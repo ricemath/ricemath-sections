@@ -140,7 +140,11 @@ await test("Given six shape functions, when inputs are invalid, then NUM names t
     ["circular_sector", [2, 1], ["radius", "half_angle"]],
     ["circular_segment", [2, 1], ["radius", "half_angle"]],
     ["hollow_rectangle", [4, 6, 0.5], ["width", "height", "thickness"]],
-    ["i_shape", [10, 6, 1, 4, 2, 0.5], ["depth", "top_width", "top_thickness", "bottom_width", "bottom_thickness", "web_thickness"]],
+    [
+      "i_shape",
+      [10, 6, 1, 4, 2, 0.5],
+      ["depth", "top_width", "top_thickness", "bottom_width", "bottom_thickness", "web_thickness"],
+    ],
     ["semicircle", [2], ["diameter"]],
     ["tee", [10, 6, 1, 0.5], ["depth", "flange_width", "flange_thickness", "web_thickness"]],
   ];

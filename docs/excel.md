@@ -4,7 +4,7 @@
 
 `ricemath-sections` is a library that measures the shape of a cross section. A cross section is the flat face that you see when you cut a beam, a pipe or a bar straight across. The library tells you the area of that face, where its middle is, and how well the shape resists bending and twisting. An engineer, a maker or a student uses these numbers to choose a beam size or to check a part. For example, you give it a pipe with an outside width of 100 mm and a wall of 5 mm. It returns the area, the position of the middle, and the numbers that say how stiff the pipe is in bending. The library only does geometry. It has no table of standard beams, no design rules and no units. You must check your own design.
 
-In Excel you use the library as worksheet functions with the prefix `SECTIONS.`, for example `=SECTIONS.TORSION_CIRCLE(2)`. Excel has 19 of the functions: the torsion constants, the moment changes, the numbers of a polygon section, the rounded rectangular tube and the filleted I beam, and the finite-element functions of a triangle mesh.
+In Excel you use the library as worksheet functions with the prefix `SECTIONS.`, for example `=SECTIONS.TORSION_CIRCLE(2)`. Excel has 25 of the functions: the torsion constants, the moment changes, the numbers of a polygon section, the rounded rectangular tube and the filleted I beam, and the finite-element functions of a triangle mesh.
 
 ## Install
 
@@ -83,6 +83,12 @@ Limits of the cells: a range is a block of numbers, with no blanks, text or Bool
 | `SECTIONS.PRINCIPAL` | [PRINCIPAL](#principal) | m | a row of cells |
 | `SECTIONS.POLYGON_PLASTIC` | [POLYGON_PLASTIC](#polygon_plastic) | vertices | a row of cells |
 | `SECTIONS.POLYGON` | [POLYGON](#polygon) | vertices | a row of cells |
+| `SECTIONS.CIRCULAR_SECTOR` | [CIRCULAR_SECTOR](#circular_sector) | radius, half_angle | a row of 24 cells |
+| `SECTIONS.CIRCULAR_SEGMENT` | [CIRCULAR_SEGMENT](#circular_segment) | radius, half_angle | a row of 24 cells |
+| `SECTIONS.HOLLOW_RECTANGLE` | [HOLLOW_RECTANGLE](#hollow_rectangle) | width, height, thickness | a row of 24 cells |
+| `SECTIONS.I_SHAPE` | [I_SHAPE](#i_shape) | depth, top_width, top_thickness, bottom_width, bottom_thickness, web_thickness | a row of 24 cells |
+| `SECTIONS.SEMICIRCLE` | [SEMICIRCLE](#semicircle) | diameter | a row of 24 cells |
+| `SECTIONS.TEE` | [TEE](#tee) | depth, flange_width, flange_thickness, web_thickness | a row of 24 cells |
 | `SECTIONS.HOLLOW_RECTANGLE_ROUNDED` | [HOLLOW_RECTANGLE_ROUNDED](#hollow_rectangle_rounded) | width, height, thickness, outer_radius | a row of cells |
 | `SECTIONS.I_SHAPE_SYMMETRIC_FILLETED` | [I_SHAPE_SYMMETRIC_FILLETED](#i_shape_symmetric_filleted) | depth, flange_width, flange_thickness, web_thickness, root_radius | a row of cells |
 | `SECTIONS.FEM_TORSION_CONSTANT` | [FEM_TORSION_CONSTANT](#finite-element-functions) | nodes, triangles | one number |
@@ -91,9 +97,9 @@ Limits of the cells: a range is a block of numbers, with no blanks, text or Bool
 | `SECTIONS.FEM_SHEAR_AREAS_PILKEY` | [FEM_SHEAR_AREAS_PILKEY](#finite-element-functions) | nodes, triangles, poisson_ratio | a row of cells |
 | `SECTIONS.FEM_SHEAR_AREAS_COWPER` | [FEM_SHEAR_AREAS_COWPER](#finite-element-functions) | nodes, triangles, poisson_ratio | a row of cells |
 
-Not in this language: Shape::section, Angle::new, Angle::equal, Angle::leg_x, Angle::leg_y, Angle::thickness, Angle::shear_centre, ZShape::new, ZShape::depth, ZShape::flange_width, ZShape::flange_thickness, ZShape::web_thickness, ZShape::shear_centre, ZShape::warping_constant, Circle::new, Circle::diameter, HollowCircle::new, HollowCircle::diameter, HollowCircle::thickness, Rectangle::new, Rectangle::width, Rectangle::height, Channel::new, Channel::shear_centre_x, Channel::warping_constant, Tee::new, Tee::shear_centre_y, CircularSector::new, CircularSector::annular, CircularSector::inner_radius, CircularSector::radius, CircularSector::half_angle, Semicircle::new, Semicircle::diameter, Composite::new, Composite::add, Composite::section, Ellipse::new, HollowEllipse::new, HollowRectangle::new, IShape::shear_centre_y, IShape::warping_constant, IShape::new, IShape::symmetric, IShape::root_radius, IShape::depth, IShape::top_width, IShape::top_thickness, IShape::bottom_width, IShape::bottom_thickness, IShape::web_thickness, CircularSegment::new, CircularSegment::radius, CircularSegment::half_angle, RegularPolygon::new, Trapezoid::new, Triangle::new, polygon_batch, rectangle_batch, batch_kernel.
+Not in this language: Shape::section, Angle::new, Angle::equal, Angle::leg_x, Angle::leg_y, Angle::thickness, Angle::shear_centre, ZShape::new, ZShape::depth, ZShape::flange_width, ZShape::flange_thickness, ZShape::web_thickness, ZShape::shear_centre, ZShape::warping_constant, Circle::new, Circle::diameter, HollowCircle::new, HollowCircle::diameter, HollowCircle::thickness, Rectangle::new, Rectangle::width, Rectangle::height, Channel::new, Channel::shear_centre_x, Channel::warping_constant, Composite::new, Composite::add, Composite::section, Ellipse::new, HollowEllipse::new, IShape::shear_centre_y, IShape::warping_constant, IShape::symmetric, IShape::root_radius, RegularPolygon::new, Trapezoid::new, Triangle::new, polygon_batch, rectangle_batch, batch_kernel.
 
-The Excel functions give torsion constants, moment changes, the section of a polygon, and torsion, warping and shear numbers of a triangle mesh. Of the standard shapes, only the rounded rectangular tube (`HOLLOW_RECTANGLE_ROUNDED`) and the I beam with root fillets (`I_SHAPE_SYMMETRIC_FILLETED`) are in Excel. The other shapes (such as `Rectangle`, `Channel` or `IShape`) and the composite section are not. Use `POLYGON` with the corner points of those shapes instead.
+The Excel functions give torsion constants, moment changes, section properties of polygons and eight standard shapes, and torsion, warping and shear numbers of a triangle mesh. The remaining standard shapes and composite sections are available in the Rust, C and wasm APIs.
 
 ### Finite-element functions
 
@@ -406,6 +412,90 @@ The examples use a unit square of two triangles. They show the call only; use a 
 ```
 
 - **Method:** It applies Green's theorem to the edges.
+
+### `CIRCULAR_SECTOR`
+
+Circular sector symmetric about its vertical axis.
+
+Call `=SECTIONS.CIRCULAR_SECTOR(radius, half_angle)`. Inputs can be numbers or cell addresses; calculations use double precision (`f64`).
+
+| Input | Unit | Meaning and limits |
+|---|---|---|
+| `radius` | L | Radius in length units, finite and greater than zero. |
+| `half_angle` | radians | Half the sector angle in radians, finite, greater than zero and at most pi. |
+
+The result spills into one row of 24 cells in the [POLYGON](#polygon) order: area (L²); cx, cy (L); ixx, iyy, ixy, polar, i1, i2 (L⁴); theta (radians); rx, ry, r1, r2 and the four extreme-fibre distances (L); the four elastic and two plastic moduli (L³). Unavailable plastic moduli are blank. Invalid dimensions give `#NUM!` with the input name.
+
+### `CIRCULAR_SEGMENT`
+
+Circular segment bounded by a chord and an arc.
+
+Call `=SECTIONS.CIRCULAR_SEGMENT(radius, half_angle)`. Inputs can be numbers or cell addresses; calculations use double precision (`f64`).
+
+| Input | Unit | Meaning and limits |
+|---|---|---|
+| `radius` | L | Radius in length units, finite and greater than zero. |
+| `half_angle` | radians | Half the arc angle in radians, finite, greater than zero and at most pi. |
+
+The result spills into one row of 24 cells in the [POLYGON](#polygon) order: area (L²); cx, cy (L); ixx, iyy, ixy, polar, i1, i2 (L⁴); theta (radians); rx, ry, r1, r2 and the four extreme-fibre distances (L); the four elastic and two plastic moduli (L³). Unavailable plastic moduli are blank. Invalid dimensions give `#NUM!` with the input name.
+
+### `HOLLOW_RECTANGLE`
+
+Rectangular tube with sharp corners.
+
+Call `=SECTIONS.HOLLOW_RECTANGLE(width, height, thickness)`. Inputs can be numbers or cell addresses; calculations use double precision (`f64`).
+
+| Input | Unit | Meaning and limits |
+|---|---|---|
+| `width` | L | Outer width in length units, finite and greater than zero. |
+| `height` | L | Outer height in length units, finite and greater than zero. |
+| `thickness` | L | Wall thickness in length units, finite, positive and less than half of width and height. |
+
+The result spills into one row of 24 cells in the [POLYGON](#polygon) order: area (L²); cx, cy (L); ixx, iyy, ixy, polar, i1, i2 (L⁴); theta (radians); rx, ry, r1, r2 and the four extreme-fibre distances (L); the four elastic and two plastic moduli (L³). Unavailable plastic moduli are blank. Invalid dimensions give `#NUM!` with the input name.
+
+### `I_SHAPE`
+
+I beam with independently sized top and bottom flanges.
+
+Call `=SECTIONS.I_SHAPE(depth, top_width, top_thickness, bottom_width, bottom_thickness, web_thickness)`. Inputs can be numbers or cell addresses; calculations use double precision (`f64`).
+
+| Input | Unit | Meaning and limits |
+|---|---|---|
+| `depth` | L | Total depth in length units, finite and greater than zero. |
+| `top_width` | L | Top flange width in length units, finite and greater than zero. |
+| `top_thickness` | L | Top flange thickness in length units, finite and positive; top_thickness plus bottom_thickness must be less than depth. |
+| `bottom_width` | L | Bottom flange width in length units, finite and greater than zero. |
+| `bottom_thickness` | L | Bottom flange thickness in length units, finite and greater than zero. |
+| `web_thickness` | L | Web thickness in length units, finite, positive and less than both flange widths. |
+
+The result spills into one row of 24 cells in the [POLYGON](#polygon) order: area (L²); cx, cy (L); ixx, iyy, ixy, polar, i1, i2 (L⁴); theta (radians); rx, ry, r1, r2 and the four extreme-fibre distances (L); the four elastic and two plastic moduli (L³). Unavailable plastic moduli are blank. Invalid dimensions give `#NUM!` with the input name.
+
+### `SEMICIRCLE`
+
+Solid semicircle with its diameter on the bottom edge.
+
+Call `=SECTIONS.SEMICIRCLE(diameter)`. Inputs can be numbers or cell addresses; calculations use double precision (`f64`).
+
+| Input | Unit | Meaning and limits |
+|---|---|---|
+| `diameter` | L | Diameter in length units, finite and greater than zero. |
+
+The result spills into one row of 24 cells in the [POLYGON](#polygon) order: area (L²); cx, cy (L); ixx, iyy, ixy, polar, i1, i2 (L⁴); theta (radians); rx, ry, r1, r2 and the four extreme-fibre distances (L); the four elastic and two plastic moduli (L³). Unavailable plastic moduli are blank. Invalid dimensions give `#NUM!` with the input name.
+
+### `TEE`
+
+Tee section with a top flange and a centred web.
+
+Call `=SECTIONS.TEE(depth, flange_width, flange_thickness, web_thickness)`. Inputs can be numbers or cell addresses; calculations use double precision (`f64`).
+
+| Input | Unit | Meaning and limits |
+|---|---|---|
+| `depth` | L | Total depth in length units, finite and greater than zero. |
+| `flange_width` | L | Flange width in length units, finite and greater than zero. |
+| `flange_thickness` | L | Flange thickness in length units, finite, positive and less than depth. |
+| `web_thickness` | L | Web thickness in length units, finite, positive and less than flange_width. |
+
+The result spills into one row of 24 cells in the [POLYGON](#polygon) order: area (L²); cx, cy (L); ixx, iyy, ixy, polar, i1, i2 (L⁴); theta (radians); rx, ry, r1, r2 and the four extreme-fibre distances (L); the four elastic and two plastic moduli (L³). Unavailable plastic moduli are blank. Invalid dimensions give `#NUM!` with the input name.
 
 ### `HOLLOW_RECTANGLE_ROUNDED`
 

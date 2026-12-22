@@ -253,6 +253,180 @@
       }
     },
     {
+      "id": "CIRCULAR_SECTOR",
+      "name": "CIRCULAR_SECTOR",
+      "description": "Circular sector symmetric about its vertical axis.",
+      "parameters": [
+        {
+          "name": "radius",
+          "description": "Radius in length units, finite and greater than zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "half_angle",
+          "description": "Half the sector angle in radians, finite, greater than zero and at most pi.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CIRCULAR_SEGMENT",
+      "name": "CIRCULAR_SEGMENT",
+      "description": "Circular segment bounded by a chord and an arc.",
+      "parameters": [
+        {
+          "name": "radius",
+          "description": "Radius in length units, finite and greater than zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "half_angle",
+          "description": "Half the arc angle in radians, finite, greater than zero and at most pi.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "HOLLOW_RECTANGLE",
+      "name": "HOLLOW_RECTANGLE",
+      "description": "Rectangular tube with sharp corners.",
+      "parameters": [
+        {
+          "name": "width",
+          "description": "Outer width in length units, finite and greater than zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "height",
+          "description": "Outer height in length units, finite and greater than zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "thickness",
+          "description": "Wall thickness in length units, finite, positive and less than half of width and height.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "I_SHAPE",
+      "name": "I_SHAPE",
+      "description": "I beam with independently sized top and bottom flanges.",
+      "parameters": [
+        {
+          "name": "depth",
+          "description": "Total depth in length units, finite and greater than zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "top_width",
+          "description": "Top flange width in length units, finite and greater than zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "top_thickness",
+          "description": "Top flange thickness in length units, finite and positive; top_thickness plus bottom_thickness must be less than depth.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "bottom_width",
+          "description": "Bottom flange width in length units, finite and greater than zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "bottom_thickness",
+          "description": "Bottom flange thickness in length units, finite and greater than zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "web_thickness",
+          "description": "Web thickness in length units, finite, positive and less than both flange widths.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SEMICIRCLE",
+      "name": "SEMICIRCLE",
+      "description": "Solid semicircle with its diameter on the bottom edge.",
+      "parameters": [
+        {
+          "name": "diameter",
+          "description": "Diameter in length units, finite and greater than zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "TEE",
+      "name": "TEE",
+      "description": "Tee section with a top flange and a centred web.",
+      "parameters": [
+        {
+          "name": "depth",
+          "description": "Total depth in length units, finite and greater than zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "flange_width",
+          "description": "Flange width in length units, finite and greater than zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "flange_thickness",
+          "description": "Flange thickness in length units, finite, positive and less than depth.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "web_thickness",
+          "description": "Web thickness in length units, finite, positive and less than flange_width.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
       "id": "HOLLOW_RECTANGLE_ROUNDED",
       "name": "HOLLOW_RECTANGLE_ROUNDED",
       "description": "Rectangular tube with round outer corners.",

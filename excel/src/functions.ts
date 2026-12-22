@@ -170,6 +170,125 @@ export function polygon(vertices: number[][]): (number | string)[][] {
 }
 
 /**
+ * Circular sector symmetric about its vertical axis.
+ * @customfunction CIRCULAR_SECTOR
+ * @param radius Radius in length units, finite and greater than zero.
+ * @param half_angle Half the sector angle in radians, finite, greater than zero and at most pi.
+ * @returns One row of 24 cells in the order of POLYGON; the cells that are not computed are blank.
+ */
+export function circular_sector(radius: number, half_angle: number): (number | string)[][] {
+  return call(() => [
+    Object.values(engine().f64.circularSector(radius, half_angle)).map(
+      (value: number | null): number | string => value ?? "",
+    ),
+  ]);
+}
+
+/**
+ * Circular segment bounded by a chord and an arc.
+ * @customfunction CIRCULAR_SEGMENT
+ * @param radius Radius in length units, finite and greater than zero.
+ * @param half_angle Half the arc angle in radians, finite, greater than zero and at most pi.
+ * @returns One row of 24 cells in the order of POLYGON; the cells that are not computed are blank.
+ */
+export function circular_segment(radius: number, half_angle: number): (number | string)[][] {
+  return call(() => [
+    Object.values(engine().f64.circularSegment(radius, half_angle)).map(
+      (value: number | null): number | string => value ?? "",
+    ),
+  ]);
+}
+
+/**
+ * Rectangular tube with sharp corners.
+ * @customfunction HOLLOW_RECTANGLE
+ * @param width Outer width in length units, finite and greater than zero.
+ * @param height Outer height in length units, finite and greater than zero.
+ * @param thickness Wall thickness in length units, finite, positive and less than half of width and height.
+ * @returns One row of 24 cells in the order of POLYGON; the cells that are not computed are blank.
+ */
+export function hollow_rectangle(
+  width: number,
+  height: number,
+  thickness: number,
+): (number | string)[][] {
+  return call(() => [
+    Object.values(engine().f64.hollowRectangle(width, height, thickness)).map(
+      (value: number | null): number | string => value ?? "",
+    ),
+  ]);
+}
+
+/**
+ * I beam with independently sized top and bottom flanges.
+ * @customfunction I_SHAPE
+ * @param depth Total depth in length units, finite and greater than zero.
+ * @param top_width Top flange width in length units, finite and greater than zero.
+ * @param top_thickness Top flange thickness in length units, finite and positive; top_thickness plus bottom_thickness must be less than depth.
+ * @param bottom_width Bottom flange width in length units, finite and greater than zero.
+ * @param bottom_thickness Bottom flange thickness in length units, finite and greater than zero.
+ * @param web_thickness Web thickness in length units, finite, positive and less than both flange widths.
+ * @returns One row of 24 cells in the order of POLYGON; the cells that are not computed are blank.
+ */
+export function i_shape(
+  depth: number,
+  top_width: number,
+  top_thickness: number,
+  bottom_width: number,
+  bottom_thickness: number,
+  web_thickness: number,
+): (number | string)[][] {
+  return call(() => [
+    Object.values(
+      engine().f64.iShape(
+        depth,
+        top_width,
+        top_thickness,
+        bottom_width,
+        bottom_thickness,
+        web_thickness,
+      ),
+    ).map((value: number | null): number | string => value ?? ""),
+  ]);
+}
+
+/**
+ * Solid semicircle with its diameter on the bottom edge.
+ * @customfunction SEMICIRCLE
+ * @param diameter Diameter in length units, finite and greater than zero.
+ * @returns One row of 24 cells in the order of POLYGON; the cells that are not computed are blank.
+ */
+export function semicircle(diameter: number): (number | string)[][] {
+  return call(() => [
+    Object.values(engine().f64.semicircle(diameter)).map(
+      (value: number | null): number | string => value ?? "",
+    ),
+  ]);
+}
+
+/**
+ * Tee section with a top flange and a centred web.
+ * @customfunction TEE
+ * @param depth Total depth in length units, finite and greater than zero.
+ * @param flange_width Flange width in length units, finite and greater than zero.
+ * @param flange_thickness Flange thickness in length units, finite, positive and less than depth.
+ * @param web_thickness Web thickness in length units, finite, positive and less than flange_width.
+ * @returns One row of 24 cells in the order of POLYGON; the cells that are not computed are blank.
+ */
+export function tee(
+  depth: number,
+  flange_width: number,
+  flange_thickness: number,
+  web_thickness: number,
+): (number | string)[][] {
+  return call(() => [
+    Object.values(engine().f64.tee(depth, flange_width, flange_thickness, web_thickness)).map(
+      (value: number | null): number | string => value ?? "",
+    ),
+  ]);
+}
+
+/**
  * Rectangular tube with round outer corners.
  * @customfunction HOLLOW_RECTANGLE_ROUNDED
  * @param width Outer size along x in length units, finite and greater than zero.
