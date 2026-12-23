@@ -348,6 +348,134 @@ module ricemath_sections
       type(rm_sections_section_f32), intent(out) :: out
       type(rm_sections_error_detail), intent(inout), optional :: detail
     end function rm_sections_i_shape_symmetric_f32
+    integer(c_int32_t) function rm_sections_channel_filleted( &
+        depth, flange_width, flange_thickness, web_thickness, root_radius, &
+        out, detail) &
+        bind(c, name='rm_sections_channel_filleted')
+      import
+      real(c_double), value :: depth
+      real(c_double), value :: flange_width
+      real(c_double), value :: flange_thickness
+      real(c_double), value :: web_thickness
+      real(c_double), value :: root_radius
+      type(rm_sections_section), intent(out) :: out
+      type(rm_sections_error_detail), intent(inout), optional :: detail
+    end function rm_sections_channel_filleted
+    integer(c_int32_t) function rm_sections_channel_filleted_f32( &
+        depth, flange_width, flange_thickness, web_thickness, root_radius, &
+        out, detail) &
+        bind(c, name='rm_sections_channel_filleted_f32')
+      import
+      real(c_float), value :: depth
+      real(c_float), value :: flange_width
+      real(c_float), value :: flange_thickness
+      real(c_float), value :: web_thickness
+      real(c_float), value :: root_radius
+      type(rm_sections_section_f32), intent(out) :: out
+      type(rm_sections_error_detail), intent(inout), optional :: detail
+    end function rm_sections_channel_filleted_f32
+    integer(c_int32_t) function rm_sections_tee_filleted( &
+        depth, flange_width, flange_thickness, web_thickness, root_radius, &
+        out, detail) &
+        bind(c, name='rm_sections_tee_filleted')
+      import
+      real(c_double), value :: depth
+      real(c_double), value :: flange_width
+      real(c_double), value :: flange_thickness
+      real(c_double), value :: web_thickness
+      real(c_double), value :: root_radius
+      type(rm_sections_section), intent(out) :: out
+      type(rm_sections_error_detail), intent(inout), optional :: detail
+    end function rm_sections_tee_filleted
+    integer(c_int32_t) function rm_sections_tee_filleted_f32( &
+        depth, flange_width, flange_thickness, web_thickness, root_radius, &
+        out, detail) &
+        bind(c, name='rm_sections_tee_filleted_f32')
+      import
+      real(c_float), value :: depth
+      real(c_float), value :: flange_width
+      real(c_float), value :: flange_thickness
+      real(c_float), value :: web_thickness
+      real(c_float), value :: root_radius
+      type(rm_sections_section_f32), intent(out) :: out
+      type(rm_sections_error_detail), intent(inout), optional :: detail
+    end function rm_sections_tee_filleted_f32
+    integer(c_int32_t) function rm_sections_angle_filleted( &
+        leg_x, leg_y, thickness, root_radius, &
+        out, detail) &
+        bind(c, name='rm_sections_angle_filleted')
+      import
+      real(c_double), value :: leg_x
+      real(c_double), value :: leg_y
+      real(c_double), value :: thickness
+      real(c_double), value :: root_radius
+      type(rm_sections_section), intent(out) :: out
+      type(rm_sections_error_detail), intent(inout), optional :: detail
+    end function rm_sections_angle_filleted
+    integer(c_int32_t) function rm_sections_angle_filleted_f32( &
+        leg_x, leg_y, thickness, root_radius, &
+        out, detail) &
+        bind(c, name='rm_sections_angle_filleted_f32')
+      import
+      real(c_float), value :: leg_x
+      real(c_float), value :: leg_y
+      real(c_float), value :: thickness
+      real(c_float), value :: root_radius
+      type(rm_sections_section_f32), intent(out) :: out
+      type(rm_sections_error_detail), intent(inout), optional :: detail
+    end function rm_sections_angle_filleted_f32
+    integer(c_int32_t) function rm_sections_i_shape_symmetric_tapered( &
+        depth, flange_width, flange_thickness, web_thickness, slope, &
+        out, detail) &
+        bind(c, name='rm_sections_i_shape_symmetric_tapered')
+      import
+      real(c_double), value :: depth
+      real(c_double), value :: flange_width
+      real(c_double), value :: flange_thickness
+      real(c_double), value :: web_thickness
+      real(c_double), value :: slope
+      type(rm_sections_section), intent(out) :: out
+      type(rm_sections_error_detail), intent(inout), optional :: detail
+    end function rm_sections_i_shape_symmetric_tapered
+    integer(c_int32_t) function rm_sections_i_shape_symmetric_tapered_f32( &
+        depth, flange_width, flange_thickness, web_thickness, slope, &
+        out, detail) &
+        bind(c, name='rm_sections_i_shape_symmetric_tapered_f32')
+      import
+      real(c_float), value :: depth
+      real(c_float), value :: flange_width
+      real(c_float), value :: flange_thickness
+      real(c_float), value :: web_thickness
+      real(c_float), value :: slope
+      type(rm_sections_section_f32), intent(out) :: out
+      type(rm_sections_error_detail), intent(inout), optional :: detail
+    end function rm_sections_i_shape_symmetric_tapered_f32
+    integer(c_int32_t) function rm_sections_channel_tapered( &
+        depth, flange_width, flange_thickness, web_thickness, slope, &
+        out, detail) &
+        bind(c, name='rm_sections_channel_tapered')
+      import
+      real(c_double), value :: depth
+      real(c_double), value :: flange_width
+      real(c_double), value :: flange_thickness
+      real(c_double), value :: web_thickness
+      real(c_double), value :: slope
+      type(rm_sections_section), intent(out) :: out
+      type(rm_sections_error_detail), intent(inout), optional :: detail
+    end function rm_sections_channel_tapered
+    integer(c_int32_t) function rm_sections_channel_tapered_f32( &
+        depth, flange_width, flange_thickness, web_thickness, slope, &
+        out, detail) &
+        bind(c, name='rm_sections_channel_tapered_f32')
+      import
+      real(c_float), value :: depth
+      real(c_float), value :: flange_width
+      real(c_float), value :: flange_thickness
+      real(c_float), value :: web_thickness
+      real(c_float), value :: slope
+      type(rm_sections_section_f32), intent(out) :: out
+      type(rm_sections_error_detail), intent(inout), optional :: detail
+    end function rm_sections_channel_tapered_f32
     integer(c_int32_t) function rm_sections_channel(depth, flange_width, flange_thickness, &
         web_thickness, out, detail) &
         bind(c, name='rm_sections_channel')
