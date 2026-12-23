@@ -32,3 +32,21 @@ validation:
     what: "the replay properties of tests/common/mod.rs (internal relations of the result, the scale check with all lengths times 2, the error rows); and in the test file of the row: IShape::symmetric(d, bf, tf, tw) is equal to IShape::new(d, bf, tf, bf, tf, tw); its area and ixx are those of Rectangle(bf, d) minus two times Rectangle((bf - tw)/2, d - 2 tf), within 64 eps of the outer value; thin-wall tests/i_warping.rs checks symmetric y_sc = d/2, doubled lengths (y_sc times 2, Cw times 64), flange exchange (d - y_sc, unchanged Cw), and positive Cw for both float types; root fillets in tests/i_fillet.rs: area increment (4-pi)r^2, increasing area, inertias and plastic moduli, doubled-length powers, unchanged thin-wall properties and invalid radius checks in both types"
     test: tests/i_shape.rs
 types: [f32, f64]
+
+extensions:
+  symmetric_tapered:
+    signature: "pub fn symmetric_tapered(depth: T, flange_width: T, flange_thickness: T, web_thickness: T, slope: T) -> Result<impl Shape<T>, Error>"
+    status: implemented
+    frame: "Same bounding box as the sharp constructor; lengths in one unit, area unit^2, moments unit^4, moduli unit^3."
+    inputs: "Sharp dimensions checked first; slope >= 0, finite, and 2*(flange_thickness+slope*overhang) < depth; overhang=(flange_width-web_thickness)/2 for I, flange_width-web_thickness for channel; strict limits reject tangency. Zero addition delegates to the sharp result bit for bit."
+    formulas: "t(x)=flange_thickness+slope*x inward from the free flange edge; root thickness t+slope*overhang; exact straight polygon by Green integrals. Derivation in src/tapered.rs."
+    plastic: "None for positive slope; zero preserves both sharp plastic moduli."
+    errors: "InvalidInput for the first invalid sharp dimension, then slope; OutOfRange for unrepresentable properties."
+    source: "Derived linear area strips and Green boundary integrals"
+    locator: missing
+    read: none
+    validation:
+      O: "tests/tapered.rs::references_f64 and references_f32 replay tests/data/tapered.tsv from tools/oracle/gen_tapered.py, 60 digits, bound 128*eps*scale."
+      S: "The generator integrates the entire outline independently and checks raw integrals against O to 1e-40."
+      P: "tests/tapered.rs uses tests/common/mod.rs field ordering and tests/support/formed.rs for dimensional powers, principal invariants, elastic moduli and absent plastic fields; zero limit and invalid argument tests."
+    types: [f32, f64]

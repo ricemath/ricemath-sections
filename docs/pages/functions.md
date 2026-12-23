@@ -1083,6 +1083,109 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 
 **Method:** It returns the name of the kernel that was chosen at build time.
 
+## Circular roots and sloping flanges
+
+### Channel::filleted
+
+**In plain words:** Makes a channel with two rounded inside corners.
+
+**Availability:** Rust.
+
+```rust
+use ricemath_sections::{channel_tee::Channel, Shape};
+let section = Channel::filleted(10.0_f64, 6.0, 1.0, 0.5, 0.4).unwrap().section().unwrap();
+assert!(section.area > 0.0);
+```
+
+**Inputs:** `depth`, `flange_width`, `flange_thickness`, `web_thickness`, `root_radius`, in that order. All lengths use one unit and must be finite and positive, except the radius may be zero. The radius is finite and nonnegative; r < width - web and 2*r < depth - 2*flange thickness. Base thicknesses must fit inside the depth and widths as for the sharp constructor.
+
+**Result:** A shape on which you call `Shape::section`. The origin is the lower left corner. Area uses unit^2, moments unit^4, elastic moduli unit^3. Radius zero gives the sharp shape, with the same bits and plastic moduli. For a positive value the plastic moduli are `None`.
+
+**It fails when:** Base dimensions are invalid, then when root_radius is invalid or reaches its strict fit limit (`InvalidInput`). A result outside the float range gives `OutOfRange` at construction.
+
+**Method:** Exact circular areas and the parallel-axis rule. No table of shapes is used.
+
+### Tee::filleted
+
+**In plain words:** Makes a tee with two rounded corners below the flange.
+
+**Availability:** Rust.
+
+```rust
+use ricemath_sections::{channel_tee::Tee, Shape};
+let section = Tee::filleted(10.0_f64, 6.0, 1.0, 0.5, 0.4).unwrap().section().unwrap();
+assert!(section.area > 0.0);
+```
+
+**Inputs:** `depth`, `flange_width`, `flange_thickness`, `web_thickness`, `root_radius`, in that order. All lengths use one unit and must be finite and positive, except the radius may be zero. The radius is finite and nonnegative; 2*r < width - web and r < depth - flange thickness. Base thicknesses must fit inside the depth and widths as for the sharp constructor.
+
+**Result:** A shape on which you call `Shape::section`. The origin is the lower left corner. Area uses unit^2, moments unit^4, elastic moduli unit^3. Radius zero gives the sharp shape, with the same bits and plastic moduli. For a positive value the plastic moduli are `None`.
+
+**It fails when:** Base dimensions are invalid, then when root_radius is invalid or reaches its strict fit limit (`InvalidInput`). A result outside the float range gives `OutOfRange` at construction.
+
+**Method:** Exact circular areas and the parallel-axis rule. No table of shapes is used.
+
+### Angle::filleted
+
+**In plain words:** Makes an angle with one rounded inside corner.
+
+**Availability:** Rust.
+
+```rust
+use ricemath_sections::{angle_z::Angle, Shape};
+let section = Angle::filleted(6.0_f64, 10.0, 0.5, 0.4).unwrap().section().unwrap();
+assert!(section.area > 0.0);
+```
+
+**Inputs:** `leg_x`, `leg_y`, `thickness`, `root_radius`, in that order. All lengths use one unit and must be finite and positive, except the radius may be zero. The radius is finite and nonnegative; r < leg_x - thickness and r < leg_y - thickness. Base thicknesses must fit inside the depth and widths as for the sharp constructor.
+
+**Result:** A shape on which you call `Shape::section`. The origin is the lower left corner. Area uses unit^2, moments unit^4, elastic moduli unit^3. Radius zero gives the sharp shape, with the same bits and plastic moduli. For a positive value the plastic moduli are `None`.
+
+**It fails when:** Base dimensions are invalid, then when root_radius is invalid or reaches its strict fit limit (`InvalidInput`). A result outside the float range gives `OutOfRange` at construction.
+
+**Method:** Exact circular areas and the parallel-axis rule. No table of shapes is used.
+
+### IShape::symmetric_tapered
+
+**In plain words:** Makes a symmetric I shape with flanges that thicken toward the web.
+
+**Availability:** Rust.
+
+```rust
+use ricemath_sections::{i_shape::IShape, Shape};
+let section = IShape::symmetric_tapered(10.0_f64, 6.0, 1.0, 0.5, 0.1).unwrap().section().unwrap();
+assert!(section.area > 0.0);
+```
+
+**Inputs:** `depth`, `flange_width`, `flange_thickness`, `web_thickness`, `slope`, in that order. All lengths use one unit and must be finite and positive, except the radius may be zero. The slope is finite, nonnegative and dimensionless. Flange thickness is measured at the free edge. At inward distance x, thickness is flange_thickness + slope*x; twice the thickness at the web must be less than depth. Base thicknesses must fit inside the depth and widths as for the sharp constructor.
+
+**Result:** A shape on which you call `Shape::section`. The origin is the lower left corner. Area uses unit^2, moments unit^4, elastic moduli unit^3. Slope zero gives the sharp shape, with the same bits and plastic moduli. For a positive value the plastic moduli are `None`.
+
+**It fails when:** Base dimensions are invalid, then when slope is invalid or reaches its strict fit limit (`InvalidInput`). A result outside the float range gives `OutOfRange` at construction.
+
+**Method:** Exact straight outline integrated by the polygon method. No table of shapes is used.
+
+### Channel::tapered
+
+**In plain words:** Makes a channel with flanges that thicken toward the web.
+
+**Availability:** Rust.
+
+```rust
+use ricemath_sections::{channel_tee::Channel, Shape};
+let section = Channel::tapered(10.0_f64, 6.0, 1.0, 0.5, 0.1).unwrap().section().unwrap();
+assert!(section.area > 0.0);
+```
+
+**Inputs:** `depth`, `flange_width`, `flange_thickness`, `web_thickness`, `slope`, in that order. All lengths use one unit and must be finite and positive, except the radius may be zero. The slope is finite, nonnegative and dimensionless. Flange thickness is measured at the free edge. At inward distance x, thickness is flange_thickness + slope*x; twice the thickness at the web must be less than depth. Base thicknesses must fit inside the depth and widths as for the sharp constructor.
+
+**Result:** A shape on which you call `Shape::section`. The origin is the lower left corner. Area uses unit^2, moments unit^4, elastic moduli unit^3. Slope zero gives the sharp shape, with the same bits and plastic moduli. For a positive value the plastic moduli are `None`.
+
+**It fails when:** Base dimensions are invalid, then when slope is invalid or reaches its strict fit limit (`InvalidInput`). A result outside the float range gives `OutOfRange` at construction.
+
+**Method:** Exact straight outline integrated by the polygon method. No table of shapes is used.
+
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 

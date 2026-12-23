@@ -3124,6 +3124,39 @@ See the full [CHANGELOG.md](https://github.com/ricemath/ricemath-sections/blob/m
 
 Report a fault or ask a question on the [issues page](https://github.com/ricemath/ricemath-sections/issues).
 
+## Circular roots and sloping flanges
+
+### Channel::filleted
+
+**In plain words:** Makes a channel with two rounded inside corners.
+
+See the [inputs, errors and example](docs/pages/functions.md#channelfilleted). Available in Rust.
+
+### Tee::filleted
+
+**In plain words:** Makes a tee with two rounded corners below the flange.
+
+See the [inputs, errors and example](docs/pages/functions.md#teefilleted). Available in Rust.
+
+### Angle::filleted
+
+**In plain words:** Makes an angle with one rounded inside corner.
+
+See the [inputs, errors and example](docs/pages/functions.md#anglefilleted). Available in Rust.
+
+### IShape::symmetric_tapered
+
+**In plain words:** Makes a symmetric I shape with flanges that thicken toward the web.
+
+See the [inputs, errors and example](docs/pages/functions.md#ishapesymmetric_tapered). Available in Rust.
+
+### Channel::tapered
+
+**In plain words:** Makes a channel with flanges that thicken toward the web.
+
+See the [inputs, errors and example](docs/pages/functions.md#channeltapered). Available in Rust.
+
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
