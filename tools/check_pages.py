@@ -48,6 +48,7 @@ PAGES = [
     "r/README.md",
     "cobol/README.md",
     "java/README.md",
+    "csharp/README.md",
 ]
 EXEMPT = ("functions.md", "under-construction.md")
 FLAGS = re.MULTILINE
