@@ -339,12 +339,16 @@ target/cobol/errors
 target/cobol/formed
 "${COBC[@]}" -o target/cobol/rounded cobol/tests/rounded.cob "${CAPI_LINK[@]}"
 target/cobol/rounded
+"${COBC[@]}" -o target/cobol/uncertain cobol/examples/uncertain.cob "${CAPI_LINK[@]}"
+target/cobol/uncertain | grep -qx "uncertain: ok"
 
 step "Fortran: interfaces and generated root/taper references"
 require_tool gfortran
 mkdir -p target/fortran
 gfortran -std=f2018 -Wall -Jtarget/fortran -Itarget/fortran fortran/src/ricemath_sections.f90 fortran/test/formed.f90 "${CAPI_LINK[@]}" -o target/fortran/formed
 (cd fortran && ../target/fortran/formed)
+gfortran -std=f2018 -Wall -Jtarget/fortran -Itarget/fortran fortran/src/ricemath_sections.f90 fortran/test/uncertain.f90 "${CAPI_LINK[@]}" -o target/fortran/uncertain
+target/fortran/uncertain tests/data/uncertain_reference.tsv
 awk '$0 == "<!-- expected output of cobol/examples/pipe.cob -->" { m = 1; next }
   m && !f && $0 == "```text" { f = 1; next }
   f && $0 == "```" { exit }
