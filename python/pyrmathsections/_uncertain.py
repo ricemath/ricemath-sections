@@ -14,7 +14,7 @@ import math
 import warnings
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
-from typing import Any
+from importlib import import_module
 
 # name: (inputs in the order of the plain function, output fields)
 SPECS: dict[str, tuple[tuple[str, ...], tuple[str, ...]]] = {
@@ -46,9 +46,9 @@ class NearLimitWarning(UserWarning):
 class UncertainMoments:
     """Second moments with uncertain values; `unavailable` maps a field name to the reason."""
 
-    ixx: Any
-    iyy: Any
-    ixy: Any
+    ixx: object
+    iyy: object
+    ixy: object
     unavailable: dict[str, str] = field(default_factory=dict, compare=False)
 
 
@@ -114,9 +114,8 @@ def correlation(flat: Sequence[object], std: Sequence[float]) -> list[float] | N
 
 def fail(status: int, name: str, reason: str, detail_count: int = 0) -> Exception:
     """Make the error class of the binding for one C status."""
-    import pyrmathsections as package
-
-    from . import _errors
+    package = import_module("pyrmathsections")
+    _errors = import_module("._errors", __package__)
 
     kind = status & 255
     status_name = {BAD_STD_DEV: "invalid_input", UNAVAILABLE: "unavailable"}.get(kind)
@@ -139,7 +138,8 @@ def propagate(
     flat: Sequence[object],
 ) -> tuple[list[float], list[list[float]], list[int], list[float]]:
     """Call the C function; give values, gradient rows, notes and the nominal inputs."""
-    from ._native import ERROR_DETAIL, LIB
+    native = import_module("._native", __package__)  # loads the C library only now
+    ERROR_DETAIL, LIB = native.ERROR_DETAIL, native.LIB  # noqa: N806
 
     names, outputs = SPECS[base]
     n, m = len(names), len(outputs)
@@ -184,7 +184,7 @@ def uncertain_call(base: str, suffix: str, flat: Sequence[object]) -> object:
         if kind == NOTE_NEAR_LIMIT:
             text = f"near_limit: {where} is within 2 standard deviations of its limit"
             warnings.warn(NearLimitWarning(text), stacklevel=4)
-        total: Any = values[k]
+        total: object = values[k]
         for j, x in enumerate(flat):
             if has_uncertainty(x):
                 total = total + grad[k][j] * (x - nominal[j])  # type: ignore[operator]
@@ -197,11 +197,11 @@ def uncertain_call(base: str, suffix: str, flat: Sequence[object]) -> object:
     return UncertainMoments(*results, unavailable=unavailable)
 
 
-def wrap(base: str, suffix: str, plain: Callable[..., Any]) -> Callable[..., Any]:
+def wrap(base: str, suffix: str, plain: Callable[..., object]) -> Callable[..., object]:
     """Return plain with an extra path for uncertain arguments; the plain path is kept."""
 
     @functools.wraps(plain)
-    def wrapper(*args: Any, **kwargs: Any) -> Any:
+    def wrapper(*args: object, **kwargs: object) -> object:
         if not kwargs and all(type(a) in FAST for a in args):
             return plain(*args)
         flat = inputs_of(base, args, kwargs)
@@ -212,7 +212,7 @@ def wrap(base: str, suffix: str, plain: Callable[..., Any]) -> Callable[..., Any
     return wrapper
 
 
-def install(namespace: dict[str, Any]) -> list[str]:
+def install(namespace: dict[str, object]) -> list[str]:
     """Wrap every in-scope function found in the namespace; return the new public names."""
     for base in SPECS:
         for suffix in ("", "_f32"):
