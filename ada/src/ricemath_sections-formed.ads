@@ -20,7 +20,7 @@ is
    function Angle_Filleted
      (Leg_X, Leg_Y, Thickness, Root_Radius : Real) return Section_Result;
    --  Hollow rectangle with concentric rounded corners. Errors: Invalid_Input
-   --  for width, height, thickness or outer_radius (0 < t < r, 2r < width, 2r < height).
+   --  for width, height, thickness or outer_radius (t < r, 2r < each side).
    function Hollow_Rectangle_Rounded
      (Width, Height, Thickness, Outer_Radius : Real) return Section_Result;
    --  Symmetric I shape with four root fillets. Radius: finite, positive,
