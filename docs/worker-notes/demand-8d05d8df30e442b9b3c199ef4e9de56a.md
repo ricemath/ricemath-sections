@@ -21,3 +21,4 @@ Matched the new Excel error descriptions to the existing engine mapping: invalid
 Implementation and focused verification are complete; the full gate is progressing through the pre-existing cross-platform checks. No source, spec, oracle, reference-data or retained-review files have been altered in this run.
 Final changed-path review contains only the authorized ports, their pages/checker, changelog and required worker notes. Full gate is still in the existing qemu NEON tests; all focused native-port checks remain green.
 Full gate passed the existing 93-second qemu NEON tests, C checks and Java replay; it continues through the remaining language checks. No implementation changes are pending.
+The full gate passed Go formatting, staticcheck, golangci-lint (zero issues), race tests and benchmarks. It is running Go cross-builds before Ada and the remaining binding checks.
