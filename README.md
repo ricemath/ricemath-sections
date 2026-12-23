@@ -3148,7 +3148,7 @@ See the [inputs, errors and example](docs/pages/functions.md#anglefilleted). Ava
 
 **In plain words:** Makes a symmetric I shape with flanges that thicken toward the web.
 
-See the [inputs, errors and example](docs/pages/functions.md#ishapesymmetrictapered). Available in Rust.
+See the [inputs, errors and example](docs/pages/functions.md#ishapesymmetric_tapered). Available in Rust.
 
 ### Channel::tapered
 

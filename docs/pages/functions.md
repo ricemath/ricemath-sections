@@ -1081,9 +1081,8 @@
 
 ```rust
 use ricemath_sections::{channel_tee::Channel, Shape};
-let section = Channel::filleted(10.0_f64, 6.0, 1.0, 0.5, 0.4)?.section()?;
+let section = Channel::filleted(10.0_f64, 6.0, 1.0, 0.5, 0.4).unwrap().section().unwrap();
 assert!(section.area > 0.0);
-# Ok::<(), ricemath_sections::Error>(())
 ```
 
 **Inputs:** `depth`, `flange_width`, `flange_thickness`, `web_thickness`, `root_radius`, in that order. All lengths use one unit and must be finite and positive, except the radius may be zero. The radius is finite and nonnegative; r < width - web and 2*r < depth - 2*flange thickness. Base thicknesses must fit inside the depth and widths as for the sharp constructor.
@@ -1102,9 +1101,8 @@ assert!(section.area > 0.0);
 
 ```rust
 use ricemath_sections::{channel_tee::Tee, Shape};
-let section = Tee::filleted(10.0_f64, 6.0, 1.0, 0.5, 0.4)?.section()?;
+let section = Tee::filleted(10.0_f64, 6.0, 1.0, 0.5, 0.4).unwrap().section().unwrap();
 assert!(section.area > 0.0);
-# Ok::<(), ricemath_sections::Error>(())
 ```
 
 **Inputs:** `depth`, `flange_width`, `flange_thickness`, `web_thickness`, `root_radius`, in that order. All lengths use one unit and must be finite and positive, except the radius may be zero. The radius is finite and nonnegative; 2*r < width - web and r < depth - flange thickness. Base thicknesses must fit inside the depth and widths as for the sharp constructor.
@@ -1123,9 +1121,8 @@ assert!(section.area > 0.0);
 
 ```rust
 use ricemath_sections::{angle_z::Angle, Shape};
-let section = Angle::filleted(6.0_f64, 10.0, 0.5, 0.4)?.section()?;
+let section = Angle::filleted(6.0_f64, 10.0, 0.5, 0.4).unwrap().section().unwrap();
 assert!(section.area > 0.0);
-# Ok::<(), ricemath_sections::Error>(())
 ```
 
 **Inputs:** `leg_x`, `leg_y`, `thickness`, `root_radius`, in that order. All lengths use one unit and must be finite and positive, except the radius may be zero. The radius is finite and nonnegative; r < leg_x - thickness and r < leg_y - thickness. Base thicknesses must fit inside the depth and widths as for the sharp constructor.
@@ -1144,9 +1141,8 @@ assert!(section.area > 0.0);
 
 ```rust
 use ricemath_sections::{i_shape::IShape, Shape};
-let section = IShape::symmetric_tapered(10.0_f64, 6.0, 1.0, 0.5, 0.1)?.section()?;
+let section = IShape::symmetric_tapered(10.0_f64, 6.0, 1.0, 0.5, 0.1).unwrap().section().unwrap();
 assert!(section.area > 0.0);
-# Ok::<(), ricemath_sections::Error>(())
 ```
 
 **Inputs:** `depth`, `flange_width`, `flange_thickness`, `web_thickness`, `slope`, in that order. All lengths use one unit and must be finite and positive, except the radius may be zero. The slope is finite, nonnegative and dimensionless. Flange thickness is measured at the free edge. At inward distance x, thickness is flange_thickness + slope*x; twice the thickness at the web must be less than depth. Base thicknesses must fit inside the depth and widths as for the sharp constructor.
@@ -1165,9 +1161,8 @@ assert!(section.area > 0.0);
 
 ```rust
 use ricemath_sections::{channel_tee::Channel, Shape};
-let section = Channel::tapered(10.0_f64, 6.0, 1.0, 0.5, 0.1)?.section()?;
+let section = Channel::tapered(10.0_f64, 6.0, 1.0, 0.5, 0.1).unwrap().section().unwrap();
 assert!(section.area > 0.0);
-# Ok::<(), ricemath_sections::Error>(())
 ```
 
 **Inputs:** `depth`, `flange_width`, `flange_thickness`, `web_thickness`, `slope`, in that order. All lengths use one unit and must be finite and positive, except the radius may be zero. The slope is finite, nonnegative and dimensionless. Flange thickness is measured at the free edge. At inward distance x, thickness is flange_thickness + slope*x; twice the thickness at the web must be less than depth. Base thicknesses must fit inside the depth and widths as for the sharp constructor.
