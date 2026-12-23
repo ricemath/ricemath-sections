@@ -112,6 +112,7 @@ def test_first_line_and_sections() -> None:
             "Functions",
             "Errors",
             "Number types",
+            "Numbers with an uncertainty",
             "Accuracy",
             "Release notes",
             "Help",

@@ -1,0 +1,5 @@
+python and R: uncertain numbers accepted under the same function names
+
+Python: _uncertain.py wraps torsion_* , shift, rotate (and _f32); plain path unchanged.
+R: rm_r_propagate in ricemath.c and uncertain_call in R/uncertain.R.
+Tests, stub overloads and the user pages are included.

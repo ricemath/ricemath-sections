@@ -571,6 +571,25 @@ Call: `version()`
 
 Not in this language: Shape::section, Angle::leg_x, Angle::leg_y, Angle::thickness, Angle::shear_centre, ZShape::depth, ZShape::flange_width, ZShape::flange_thickness, ZShape::web_thickness, ZShape::shear_centre, ZShape::warping_constant, Circle::diameter, HollowCircle::diameter, HollowCircle::thickness, Rectangle::width, Rectangle::height, Channel::shear_centre_x, Channel::warping_constant, Tee::shear_centre_y, CircularSector::annular, CircularSector::inner_radius, CircularSector::radius, CircularSector::half_angle, Semicircle::diameter, Composite::add, Composite::section, HollowRectangle::rounded, IShape::shear_centre_y, IShape::warping_constant, IShape::symmetric_filleted, IShape::root_radius, IShape::depth, IShape::top_width, IShape::top_thickness, IShape::bottom_width, IShape::bottom_thickness, IShape::web_thickness, CircularSegment::radius, CircularSegment::half_angle, polygon_batch, rectangle_batch, batch_kernel
 
+## Numbers with an uncertainty
+
+Plain calls do not change. `torsion_circle`, `torsion_hollow_circle`, `torsion_ellipse`,
+`torsion_equilateral_triangle`, `torsion_rectangle`, `shift` and `rotate` also accept objects of
+the S3 class `uncertain` in any argument, mixed with plain numbers. The package does not import
+another package. It knows the class name, the accessors `nominal()` and `std_dev()`, an optional
+`covariance(a, b)` and the operators of the class.
+
+```r
+torsion_rectangle(6, 4)                           # plain call
+torsion_rectangle(measured(6, 0.1), measured(4, 0.1))  # uncertain call
+```
+
+The result is made with the operators of your objects, so correlations are kept. A result with
+several fields (`shift`, `rotate`) has an uncertain value in each field; an unavailable field is
+`NA` and the attribute `unavailable` maps its name to the reason (printing shows it). An input
+within 2 standard deviations of its limit gives the full result and a warning of class
+`ricemath_sections_near_limit` that names the input.
+
 ## Number types
 
 Arguments and results are R numbers (64-bit floating point, `double`). The count of sides is a whole number.
