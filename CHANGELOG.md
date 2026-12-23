@@ -3,6 +3,10 @@
 This file lists what is new in each release, for a user of the library. Dates use the form year-month-day.
 
 - Rust additions: channel, tee and angle root fillets, and symmetric I and channel tapered flanges; existing constructors keep their results.
+<<<<<<< HEAD
+=======
+
+>>>>>>> ced619b6bc5e784d413d1183dfec4db17add6766
 - Perl: add finite-element torsion, warping, Trefftz shear centre and Pilkey/Cowper shear areas, in double and single precision.
 
 ## Rust 0.1.2 and Python 0.1.2 - 2026-12-14
