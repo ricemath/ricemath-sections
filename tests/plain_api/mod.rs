@@ -112,12 +112,9 @@ pub(crate) fn header_functions() -> Vec<String> {
 }
 
 fn bits<T: Float>(ty: &str, v: T) -> String {
-    if ty == "f32" {
-        let f = v.to_f64() as f32;
-        format!("{:08x}", f.to_bits())
-    } else {
-        format!("{:016x}", v.to_f64().to_bits())
-    }
+    // An f32 widens to f64 without loss, so the 64 bits pin the f32 result as well.
+    let _ = ty;
+    format!("{:016x}", v.to_f64().to_bits())
 }
 
 fn section_bits<T: Float>(ty: &str, r: Result<Section<T>, ricemath_sections::Error>) -> String {
@@ -159,18 +156,27 @@ fn scalar_bits<T: Float>(ty: &str, r: Result<T, ricemath_sections::Error>) -> St
 
 type Points = &'static [&'static [f64]];
 
-fn run<T: Float>(ty: &str, out: &mut Vec<String>) {
-    let f = |p: &[f64]| -> Vec<T> { p.iter().map(|&v| T::from_f64(v)).collect() };
-    let mut push = |name: &str, pts: Points, g: &dyn Fn(&[T]) -> String| {
-        for p in pts {
-            let point = p
-                .iter()
-                .map(|v| format!("{v:?}"))
-                .collect::<Vec<_>>()
-                .join(" ");
-            out.push(format!("res\t{name}\t{ty}\t{point}\t{}", g(&f(p))));
-        }
-    };
+fn push_case<T: Float>(
+    out: &mut Vec<String>,
+    ty: &str,
+    name: &str,
+    pts: Points,
+    g: &dyn Fn(&[T]) -> String,
+) {
+    for p in pts {
+        let v: Vec<T> = p.iter().map(|&x| T::from_f64(x)).collect();
+        let point = p
+            .iter()
+            .map(|x| format!("{x:?}"))
+            .collect::<Vec<_>>()
+            .join(" ");
+        out.push(format!("res	{name}	{ty}	{point}	{}", g(&v)));
+    }
+}
+
+fn run_shapes<T: Float>(ty: &str, out: &mut Vec<String>) {
+    let mut push =
+        |name: &str, pts: Points, g: &dyn Fn(&[T]) -> String| push_case::<T>(out, ty, name, pts, g);
     let s = section_bits::<T>;
     push(
         "Rectangle::new",
@@ -238,7 +244,9 @@ fn run<T: Float>(ty: &str, out: &mut Vec<String>) {
         "RegularPolygon::new",
         &[&[6.0, 2.0], &[5.0, 3.5], &[8.0, 40.0]],
         &|a| {
-            let n = a[0].to_f64() as u32;
+            let n = (0..=64_u32)
+                .find(|&k| f64::from(k) == a[0].to_f64())
+                .unwrap_or(0);
             s(ty, RegularPolygon::new(n, a[1]).and_then(|x| x.section()))
         },
     );
@@ -331,6 +339,11 @@ fn run<T: Float>(ty: &str, out: &mut Vec<String>) {
             )
         },
     );
+}
+
+fn run_torsion<T: Float>(ty: &str, out: &mut Vec<String>) {
+    let mut push =
+        |name: &str, pts: Points, g: &dyn Fn(&[T]) -> String| push_case::<T>(out, ty, name, pts, g);
     push("torsion_circle", &[&[2.0], &[0.75], &[310.0]], &|a| {
         scalar_bits(ty, torsion_circle(a[0]))
     });
@@ -354,6 +367,11 @@ fn run<T: Float>(ty: &str, out: &mut Vec<String>) {
         &[&[2.0, 3.0], &[0.5, 7.25], &[120.0, 40.5]],
         &|a| scalar_bits(ty, torsion_rectangle(a[0], a[1])),
     );
+}
+
+fn run_moments<T: Float>(ty: &str, out: &mut Vec<String>) {
+    let mut push =
+        |name: &str, pts: Points, g: &dyn Fn(&[T]) -> String| push_case::<T>(out, ty, name, pts, g);
     let m = |a: &[T]| Moments {
         ixx: a[0],
         iyy: a[1],
@@ -405,8 +423,12 @@ fn run<T: Float>(ty: &str, out: &mut Vec<String>) {
 /// Lines `res<TAB>name<TAB>type<TAB>point<TAB>result bits`.
 pub(crate) fn results() -> Vec<String> {
     let mut out = Vec::new();
-    run::<f64>("f64", &mut out);
-    run::<f32>("f32", &mut out);
+    run_shapes::<f64>("f64", &mut out);
+    run_torsion::<f64>("f64", &mut out);
+    run_moments::<f64>("f64", &mut out);
+    run_shapes::<f32>("f32", &mut out);
+    run_torsion::<f32>("f32", &mut out);
+    run_moments::<f32>("f32", &mut out);
     out
 }
 
