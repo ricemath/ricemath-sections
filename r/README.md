@@ -678,3 +678,35 @@ The source is in the [r folder](https://github.com/ricemath/ricemath-sections/tr
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-sections/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-sections/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+### `hollow_rectangle_rounded`
+
+**In plain words:** Makes a rectangular tube with rounded outer corners.
+
+**Call:** `s <- hollow_rectangle_rounded(10.0, 6.0, 1.0, 2.0)`
+
+**Inputs:** `width height thickness outer_radius`. Use one length unit for all dimensions. Outer radius is the radius of the outer corners; the inner corners have that radius less the thickness.
+
+**Result:** A named list. The 24 section properties: area in L², centroid and distances in L, moments in L⁴, moduli in L³, and angles in radians. R uses double precision; no `hollow_rectangle_rounded_f32` form is offered because this binding uses R numeric vectors of doubles.
+
+**It fails when:** Dimensions must be finite and positive. Outer radius must be finite and at least the thickness, and at most half the smaller outer side. Results must fit the number range. An error has class `ricemath_sections_error`.
+
+**Example:** `s <- hollow_rectangle_rounded(10.0, 6.0, 1.0, 2.0); cat(sprintf("%.10g", s$area))` prints `25.42477796`.
+
+**Method:** Exact integration of the outline with its circular arcs.
+
+### `i_shape_symmetric_filleted`
+
+**In plain words:** Makes a symmetric I shape with rounded roots between web and flanges.
+
+**Call:** `s <- i_shape_symmetric_filleted(10.0, 6.0, 1.0, 0.5, 0.4)`
+
+**Inputs:** `depth flange_width flange_thickness web_thickness root_radius`. Use one length unit for all dimensions. Root radius may be zero.
+
+**Result:** A named list. The 24 section properties: area in L², centroid and distances in L, moments in L⁴, moduli in L³, and angles in radians. R uses double precision; no `i_shape_symmetric_filleted_f32` form is offered because this binding uses R numeric vectors of doubles.
+
+**It fails when:** Dimensions must be finite and positive. Root radius must be finite and nonnegative, and roots must fit within the clear runs. Results must fit the number range. An error has class `ricemath_sections_error`.
+
+**Example:** `s <- i_shape_symmetric_filleted(10.0, 6.0, 1.0, 0.5, 0.4); cat(sprintf("%.10g", s$area))` prints `16.13734518`.
+
+**Method:** Exact integration of the outline with its circular arcs.
