@@ -33,6 +33,7 @@
        01 expected-values.
           02 expected usage comp-2 occurs 6 times.
        01 number-text pic x(170).
+       01 number-format pic x(4) value z"%lf".
        01 actual usage comp-2.
        01 scale-value usage comp-2.
        01 epsilon-value usage comp-2.
@@ -74,15 +75,19 @@
                move spaces to number-text
                string function trim(txt(i)) x'00'
                    into number-text end-string
-               call static "strtod" using by reference number-text
-                   by value 0 returning p(i) end-call
+               call static "sscanf" using by reference number-text
+                   by reference number-format p(i) returning st
+               end-call
+               if st not = 1 add 1 to failures end-if
            end-perform
            perform varying i from 1 by 1 until i > 6
                move spaces to number-text
                string function trim(txt(i + 5)) x'00'
                    into number-text end-string
-               call static "strtod" using by reference number-text
-                   by value 0 returning expected(i) end-call
+               call static "sscanf" using by reference number-text
+                   by reference number-format expected(i) returning st
+               end-call
+               if st not = 1 add 1 to failures end-if
            end-perform
            perform call-shape
            if st not = 0 add 1 to failures end-if
