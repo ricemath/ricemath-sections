@@ -6,7 +6,7 @@ use Carp           ();
 use File::Basename ();
 use File::Spec     ();
 use Config         qw(%Config);
-use Scalar::Util   qw(looks_like_number);
+use Scalar::Util   qw(looks_like_number blessed);
 use Exporter 'import';
 use Math::RiceMath::Sections::Error ();
 use Math::RiceMath::Sections::FFI   ();
@@ -250,8 +250,121 @@ sub _throw {
     );
 }
 
+# Uncertain numbers: a record { value => ..., std_dev => ... } in place of a number.
+# The plain call does not change. A record is looked for only in a function that has an
+# uncertain form, and only when an argument is a reference.
+my %UNCERTAIN_NAMES = (
+    shift  => [qw(ixx iyy ixy area dx dy)],
+    rotate => [qw(ixx iyy ixy angle)],
+);
+my @MOMENT_KEYS = qw(ixx iyy ixy);
+
+sub _uncertain_object {
+    my ($x) = @_;
+    return Scalar::Util::blessed($x) && $x->isa('Math::RiceMath::Uncertain');
+}
+
+sub _is_record {
+    my ($x) = @_;
+    return ref $x eq 'HASH' && exists $x->{value} && exists $x->{std_dev};
+}
+
+sub _wants_uncertain {
+    my (@in) = @_;
+    for my $x (@in) {
+        next if !ref $x;
+        Carp::croak( 'an Uncertain object of the RiceMath uncertain library is not accepted: '
+                . 'its correlations would be lost; pass { value => ..., std_dev => ... } records' )
+            if _uncertain_object($x);
+        return 1 if _is_record($x);
+        if ( ref $x eq 'HASH' ) {
+            for my $k (@MOMENT_KEYS) {
+                my $v = $x->{$k};
+                next if !ref $v;
+                Carp::croak('an Uncertain object of the RiceMath uncertain library is not accepted: '
+                        . 'its correlations would be lost' )
+                    if _uncertain_object($v);
+                return 1 if _is_record($v);
+            }
+        }
+    }
+    return 0;
+}
+
+sub _measured {
+    my ( $name, $x ) = @_;
+    if ( _is_record($x) ) {
+        my ( $v, $s ) = @{$x}{qw(value std_dev)};
+        Carp::croak("$name: value must be a number")
+            if !defined $v || !looks_like_number($v);
+        Carp::croak("$name: std_dev must be a number")
+            if !defined $s || !looks_like_number($s);
+        return ( $v, $s );
+    }
+    Carp::croak("$name must be a number or a { value, std_dev } record")
+        if ref $x || !defined $x || !looks_like_number($x);
+    return ( $x, 0 );
+}
+
+sub _call_uncertain {
+    my ( $spec, @in ) = @_;
+    my $names = $spec->{unames};
+    my ( @v, @s );
+    my @flat_in = map { ref $_ eq 'HASH' && !_is_record($_) ? ( @{$_}{@MOMENT_KEYS} ) : $_ } @in;
+    Carp::croak( "$spec->{name} needs " . scalar @{$names} . ' measured inputs' ) if @flat_in != @{$names};
+    for my $i ( 0 .. $#flat_in ) {
+        my ( $v, $s ) = _measured( $names->[$i], $flat_in[$i] );
+        push @v, $v;
+        push @s, $s;
+    }
+    my $f32 = $spec->{f32};
+    my $fmt = $f32 ? 'f*' : 'd*';
+    my $w   = $f32 ? 4    : 8;
+    my ( $n, $m ) = ( scalar @v, scalar @{ $spec->{outs} } );
+    my $bv   = pack( $fmt, @v ) . ( "\0" x 8 );
+    my $bs   = pack( $fmt, @s ) . ( "\0" x 8 );
+    my $ov   = "\0" x ( $w * $m + 8 );
+    my $os   = "\0" x ( $w * $m + 8 );
+    my $on   = "\0" x ( 4 * $m + 8 );
+    my $og   = "\0" x ( $w * $m * $n + 8 );
+    my $detail = Math::RiceMath::Sections::FFI::detail_class()->new;
+    my $fn     = Math::RiceMath::Sections::FFI::function(
+        $spec->{pname},
+        [ ('opaque') x 7, 'record(' . ref($detail) . ')*' ] );
+    my $code = $fn->call( _address( \$bv ), _address( \$bs ), undef, _address( \$ov ),
+        _address( \$os ), _address( \$on ), _address( \$og ), $detail );
+    _throw( $code, $detail ) if $code != 0;
+    my @value = unpack( $fmt, $ov );
+    my @sd    = unpack( $fmt, $os );
+    my @note  = unpack( 'l*', $on );
+    my @grad  = unpack( $fmt, $og );
+    my ( @warnings, %unavailable, %out );
+    for my $k ( 0 .. $m - 1 ) {
+        my $out = $spec->{outs}[$k];
+        my $kind = $note[$k] & 255;
+        my $pos  = $note[$k] >> 8;
+        my $rec  = { value => $value[$k], std_dev => $sd[$k], gradient => [ @grad[ $k * $n .. $k * $n + $n - 1 ] ] };
+        if ( $kind == 2 ) {
+            $rec->{value} = $rec->{std_dev} = undef;
+            $unavailable{$out} = 'no correct std_dev: a formula seam is a jump here';
+        }
+        elsif ( $kind == 1 ) {
+            my $input = $pos ? $names->[ $pos - 1 ] : 'an input';
+            push @warnings, "near_limit: $input is within 2 standard deviations of its limit or of a formula seam ($out)";
+        }
+        $out{$out} = $rec;
+    }
+    Carp::carp($_) for @warnings;
+    if ( $spec->{shape} eq 'scalar' ) {
+        my $r = $out{ $spec->{outs}[0] };
+        return { %{$r}, warnings => \@warnings, unavailable => \%unavailable };
+    }
+    return { %out, warnings => \@warnings, unavailable => \%unavailable };
+}
+
 sub _call {
     my ( $spec, @in ) = @_;
+    return _call_uncertain( $spec, @in ) if $spec->{unames} && _wants_uncertain(@in);
     Carp::croak( "$spec->{name} needs " . @{ $spec->{args} } . ' arguments' )
         if @in != @{ $spec->{args} };
     my ( @flat, @keep );
@@ -285,6 +398,14 @@ for my $row (@TABLE) {
         );
         my $cname = 'rm_sections_' . ( $native{$name} // $name ) . ( $f32 ? '_f32' : q{} );
         @spec{qw(name cname shape args f32)} = ( $pub, $cname, $shape, \@args, $f32 );
+        if ( $name =~ / \A torsion_ (?: circle | hollow_circle | ellipse | equilateral_triangle | rectangle ) \z /xms ) {
+            @spec{qw(unames outs pname)} = ( \@args, ['j'], $cname . '_propagate' );
+        }
+        elsif ( $UNCERTAIN_NAMES{$name} ) {
+            my $stem = $f32 ? $name . '_f32' : $name;
+            @spec{qw(unames outs pname)}
+                = ( $UNCERTAIN_NAMES{$name}, \@MOMENT_KEYS, "rm_sections_${stem}_propagate" );
+        }
         no strict 'refs';    ## no critic (ProhibitNoStrict) -- subs are made from one table
         *{$pub} = sub { return _call( \%spec, @_ ) };
         push @EXPORT_OK, $pub;
