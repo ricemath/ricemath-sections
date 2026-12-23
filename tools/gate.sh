@@ -335,6 +335,14 @@ CAPI_LINK=(target/release/libricemath_sections_capi.a -ldl -lpthread -lm)
 "${COBC[@]}" -o target/cobol/pipe cobol/examples/pipe.cob -L target/release -lricemath_sections_capi
 RICEMATH_SECTIONS_RESULTS="$PWD/target/cobol/results.tsv" target/cobol/replay
 target/cobol/errors
+"${COBC[@]}" -o target/cobol/formed cobol/tests/formed.cob "${CAPI_LINK[@]}"
+target/cobol/formed
+
+step "Fortran: interfaces and generated root/taper references"
+require_tool gfortran
+mkdir -p target/fortran
+gfortran -std=f2018 -Wall -Jtarget/fortran -Itarget/fortran fortran/src/ricemath_sections.f90 fortran/test/replay.f90 "${CAPI_LINK[@]}" -o target/fortran/replay
+(cd fortran && ../target/fortran/replay)
 awk '$0 == "<!-- expected output of cobol/examples/pipe.cob -->" { m = 1; next }
   m && !f && $0 == "```text" { f = 1; next }
   f && $0 == "```" { exit }
@@ -565,7 +573,7 @@ target/wheel-venv/bin/python -m pip install --quiet --no-deps --no-index "$WHEEL
   "$VENV_PY" -I -c 'import pathlib, sys, pyrmathsections; from pyrmathsections import _native_pyo3 as n; p = pathlib.Path(n.__file__); sys.exit(0 if pyrmathsections._impl is n and "wheel-venv" in p.parts else f"pyrmathsections uses {pyrmathsections._impl!r} from {p}")'
   # The replay through the compiled module needs no C library.
   PYTHONDONTWRITEBYTECODE=1 RICEMATH_SECTIONS_RESULTS="$OLDPWD/target/python/fixture_results.tsv" \
-    "$VENV_PY" -m pytest -q -p no:cacheprovider "$OLDPWD/python/tests/test_replay.py"
+    "$VENV_PY" -m pytest -q -p no:cacheprovider "$OLDPWD/python/tests/test_replay.py" "$OLDPWD/python/tests/test_formed.py"
   # The pyo3 tests compare the compiled module with the ctypes layer over the self-built C library.
   PYTHONDONTWRITEBYTECODE=1 RICEMATH_SECTIONS_LIB="$OLDPWD/target/release/libricemath_sections_capi.so" \
     RICEMATH_SECTIONS_RESULTS="$OLDPWD/target/python/fixture_results.tsv" \
