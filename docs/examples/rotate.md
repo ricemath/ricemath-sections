@@ -1,7 +1,6 @@
 # rotate
 
 This function has no error result.
-This page has no Excel example yet.
 `rotate` gives second moments about axes turned counterclockwise by an angle in radians.
 The input and output moments use mm⁴ in these 100 mm by 200 mm rectangle examples.
 
@@ -327,4 +326,60 @@ fprintf('ixx=%.3f iyy=%.3f ixy=%.3f mm^4\n', out.ixx, out.iyy, out.ixy);
 
 ```text output
 ixx=55174224.000 iyy=28159112.000 ixy=21036774.000 mm^4
+```
+
+## Excel
+
+### Get a result
+
+This formula calls `SECTIONS.ROTATE` with the same inputs.
+
+```excel run
+A1: =SECTIONS.ROTATE({66666666.666666664,16666666.666666666,0},0.5)
+```
+```text output
+A1: 55174224.3133702
+B1: 28159109.0199632
+C1: 21036774.6201974
+```
+
+### Use f32
+
+This formula calls `SECTIONS.ROTATE_F32` with the same inputs.
+
+```excel run
+A1: =SECTIONS.ROTATE_F32({66666666.666666664,16666666.666666666,0},0.5)
+```
+```text output
+A1: 55174224
+B1: 28159112
+C1: 21036774
+```
+
+## Excel XLL
+
+### Get a result
+
+This formula calls `SECTIONS.ROTATE` with the same inputs.
+
+```xll run
+A1: =SECTIONS.ROTATE({66666666.666666664,16666666.666666666,0},0.5)
+```
+```text output
+A1: 55174224.3133702
+B1: 28159109.0199632
+C1: 21036774.6201974
+```
+
+### Use f32
+
+This formula calls `SECTIONS.ROTATE_F32` with the same inputs.
+
+```xll run
+A1: =SECTIONS.ROTATE_F32({66666666.666666664,16666666.666666666,0},0.5)
+```
+```text output
+A1: 55174224
+B1: 28159112
+C1: 21036774
 ```

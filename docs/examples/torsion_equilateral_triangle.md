@@ -2,8 +2,6 @@
 
 This function gives the St. Venant torsion constant of a solid equilateral triangle.
 The input is the side length in mm, and the result is J in mm⁴.
-This page has no Excel example yet.
-New rows add the checker support and the Excel sections later.
 
 ## Rust
 
@@ -377,4 +375,74 @@ fprintf('class=%s j=%.9g\n', class(j), j);
 ```
 ```text output
 class=single j=280592.219
+```
+
+## Excel
+
+### Get a result
+
+This formula calls `SECTIONS.TORSION_EQUILATERAL_TRIANGLE` with the same inputs.
+
+```excel run
+A1: =SECTIONS.TORSION_EQUILATERAL_TRIANGLE(60)
+```
+```text output
+A1: 280592.230826158
+```
+
+### Read an error
+
+This formula gives an incorrect side length of 0 mm.
+
+```excel run
+A1: =SECTIONS.TORSION_EQUILATERAL_TRIANGLE(0)
+```
+```text output
+A1: #NUM!
+```
+
+### Use f32
+
+This formula calls `SECTIONS.TORSION_EQUILATERAL_TRIANGLE_F32` with the same inputs.
+
+```excel run
+A1: =SECTIONS.TORSION_EQUILATERAL_TRIANGLE_F32(60)
+```
+```text output
+A1: 280592.21875
+```
+
+## Excel XLL
+
+### Get a result
+
+This formula calls `SECTIONS.TORSION_EQUILATERAL_TRIANGLE` with the same inputs.
+
+```xll run
+A1: =SECTIONS.TORSION_EQUILATERAL_TRIANGLE(60)
+```
+```text output
+A1: 280592.230826158
+```
+
+### Read an error
+
+This formula gives an incorrect side length of 0 mm.
+
+```xll run
+A1: =SECTIONS.TORSION_EQUILATERAL_TRIANGLE(0)
+```
+```text output
+A1: #NUM!
+```
+
+### Use f32
+
+This formula calls `SECTIONS.TORSION_EQUILATERAL_TRIANGLE_F32` with the same inputs.
+
+```xll run
+A1: =SECTIONS.TORSION_EQUILATERAL_TRIANGLE_F32(60)
+```
+```text output
+A1: 280592.21875
 ```

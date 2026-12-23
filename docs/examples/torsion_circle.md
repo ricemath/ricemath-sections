@@ -420,3 +420,73 @@ fprintf('class=%s j=%.9g\n', class(j), j);
 ```text output
 class=single j=613592.312
 ```
+
+## Excel
+
+### Get a result
+
+This formula calls `SECTIONS.TORSION_CIRCLE` with the same inputs.
+
+```excel run
+A1: =SECTIONS.TORSION_CIRCLE(50)
+```
+```text output
+A1: 613592.315154257
+```
+
+### Read an error
+
+This formula gives a diameter of -50 mm, which is not greater than zero.
+
+```excel run
+A1: =SECTIONS.TORSION_CIRCLE(-50)
+```
+```text output
+A1: #NUM!
+```
+
+### Use f32
+
+This formula calls `SECTIONS.TORSION_CIRCLE_F32` with the same inputs.
+
+```excel run
+A1: =SECTIONS.TORSION_CIRCLE_F32(50)
+```
+```text output
+A1: 613592.3125
+```
+
+## Excel XLL
+
+### Get a result
+
+This formula calls `SECTIONS.TORSION_CIRCLE` with the same inputs.
+
+```xll run
+A1: =SECTIONS.TORSION_CIRCLE(50)
+```
+```text output
+A1: 613592.315154257
+```
+
+### Read an error
+
+This formula gives a diameter of -50 mm, which is not greater than zero.
+
+```xll run
+A1: =SECTIONS.TORSION_CIRCLE(-50)
+```
+```text output
+A1: #NUM!
+```
+
+### Use f32
+
+This formula calls `SECTIONS.TORSION_CIRCLE_F32` with the same inputs.
+
+```xll run
+A1: =SECTIONS.TORSION_CIRCLE_F32(50)
+```
+```text output
+A1: 613592.3125
+```

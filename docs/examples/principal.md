@@ -3,7 +3,6 @@
 Principal is a function that finds the principal second moments of a section. It also finds the angle from the x axis to the axis of the larger moment.
 The inputs are ixx, iyy and ixy in mm⁴. The result has i1 and i2 in mm⁴, and theta in radians.
 This function has no error result.
-This page has no Excel example yet. New rows add the checker support and the Excel sections later.
 
 ## Rust
 
@@ -269,4 +268,60 @@ fprintf('class=%s i1=%.9g i2=%.9g theta=%.9g\n', class(p.i1), p.i1, p.i2, p.thet
 
 ```text output
 class=single i1=81622776 i2=18377224 theta=-0.160875276
+```
+
+## Excel
+
+### Get a result
+
+This formula calls `SECTIONS.PRINCIPAL` with the same inputs.
+
+```excel run
+A1: =SECTIONS.PRINCIPAL({80000000,20000000,10000000})
+```
+```text output
+A1: 81622776.6016838
+B1: 18377223.3983162
+C1: -0.160875277198321
+```
+
+### Use f32
+
+This formula calls `SECTIONS.PRINCIPAL_F32` with the same inputs.
+
+```excel run
+A1: =SECTIONS.PRINCIPAL_F32({80000000,20000000,10000000})
+```
+```text output
+A1: 81622776
+B1: 18377224
+C1: -0.160875275731087
+```
+
+## Excel XLL
+
+### Get a result
+
+This formula calls `SECTIONS.PRINCIPAL` with the same inputs.
+
+```xll run
+A1: =SECTIONS.PRINCIPAL({80000000,20000000,10000000})
+```
+```text output
+A1: 81622776.6016838
+B1: 18377223.3983162
+C1: -0.160875277198321
+```
+
+### Use f32
+
+This formula calls `SECTIONS.PRINCIPAL_F32` with the same inputs.
+
+```xll run
+A1: =SECTIONS.PRINCIPAL_F32({80000000,20000000,10000000})
+```
+```text output
+A1: 81622776
+B1: 18377224
+C1: -0.160875275731087
 ```

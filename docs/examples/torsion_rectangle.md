@@ -3,7 +3,6 @@
 `torsion_rectangle` calculates the torsion constant J of a solid rectangular bar with an exact series.
 The inputs are width and height in mm.
 The result is J in mm⁴.
-This page has no Excel example yet.
 
 ## Rust
 
@@ -420,4 +419,74 @@ fprintf('class=%s j=%.9g\n', class(j), j);
 
 ```text output
 class=single j=45736344
+```
+
+## Excel
+
+### Get a result
+
+This formula calls `SECTIONS.TORSION_RECTANGLE` with the same inputs.
+
+```excel run
+A1: =SECTIONS.TORSION_RECTANGLE(100,200)
+```
+```text output
+A1: 45736335.4239141
+```
+
+### Read an error
+
+This formula gives a width of -100 mm, which is not greater than zero.
+
+```excel run
+A1: =SECTIONS.TORSION_RECTANGLE(-100,200)
+```
+```text output
+A1: #NUM!
+```
+
+### Use f32
+
+This formula calls `SECTIONS.TORSION_RECTANGLE_F32` with the same inputs.
+
+```excel run
+A1: =SECTIONS.TORSION_RECTANGLE_F32(100,200)
+```
+```text output
+A1: 45736344
+```
+
+## Excel XLL
+
+### Get a result
+
+This formula calls `SECTIONS.TORSION_RECTANGLE` with the same inputs.
+
+```xll run
+A1: =SECTIONS.TORSION_RECTANGLE(100,200)
+```
+```text output
+A1: 45736335.4239141
+```
+
+### Read an error
+
+This formula gives a width of -100 mm, which is not greater than zero.
+
+```xll run
+A1: =SECTIONS.TORSION_RECTANGLE(-100,200)
+```
+```text output
+A1: #NUM!
+```
+
+### Use f32
+
+This formula calls `SECTIONS.TORSION_RECTANGLE_F32` with the same inputs.
+
+```xll run
+A1: =SECTIONS.TORSION_RECTANGLE_F32(100,200)
+```
+```text output
+A1: 45736344
 ```

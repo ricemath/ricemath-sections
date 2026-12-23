@@ -1,7 +1,6 @@
 # shift
 
 This function has no error result.
-This page has no Excel example yet.
 `shift` moves centroidal moments in mm⁴ to parallel axes and returns moments in mm⁴.
 For this 100 mm by 200 mm rectangle, inputs include area in mm² and centroid offsets in mm.
 
@@ -327,4 +326,60 @@ fprintf('ixx=%.3f iyy=%.3f ixy=%.3f mm^4\n', out.ixx, out.iyy, out.ixy);
 
 ```text output
 ixx=84666672.000 iyy=29166668.000 ixy=-15000000.000 mm^4
+```
+
+## Excel
+
+### Get a result
+
+This formula calls `SECTIONS.SHIFT` with the same inputs.
+
+```excel run
+A1: =SECTIONS.SHIFT({66666666.666666664,16666666.666666666,0},20000,25,-30)
+```
+```text output
+A1: 84666666.6666667
+B1: 29166666.6666667
+C1: -15000000
+```
+
+### Use f32
+
+This formula calls `SECTIONS.SHIFT_F32` with the same inputs.
+
+```excel run
+A1: =SECTIONS.SHIFT_F32({66666666.666666664,16666666.666666666,0},20000,25,-30)
+```
+```text output
+A1: 84666672
+B1: 29166668
+C1: -15000000
+```
+
+## Excel XLL
+
+### Get a result
+
+This formula calls `SECTIONS.SHIFT` with the same inputs.
+
+```xll run
+A1: =SECTIONS.SHIFT({66666666.666666664,16666666.666666666,0},20000,25,-30)
+```
+```text output
+A1: 84666666.6666667
+B1: 29166666.6666667
+C1: -15000000
+```
+
+### Use f32
+
+This formula calls `SECTIONS.SHIFT_F32` with the same inputs.
+
+```xll run
+A1: =SECTIONS.SHIFT_F32({66666666.666666664,16666666.666666666,0},20000,25,-30)
+```
+```text output
+A1: 84666672
+B1: 29166668
+C1: -15000000
 ```

@@ -3,7 +3,6 @@
 Torsion thin wall open approx gives an approximate torsion constant of an open section made of thin strips.
 The input is a list of strips. Each strip has a length and a thickness, in one length unit (here mm).
 The result is the torsion constant J in mm⁴.
-This page has no Excel example yet. New rows add the checker support and the Excel sections later.
 
 ## Rust
 
@@ -423,4 +422,74 @@ fprintf('class=%s j=%.9g\n', class(j), j);
 
 ```text output
 class=single j=35416.668
+```
+
+## Excel
+
+### Get a result
+
+This formula calls `SECTIONS.TORSION_THIN_WALL_OPEN_APPROX` with the same inputs.
+
+```excel run
+A1: =SECTIONS.TORSION_THIN_WALL_OPEN_APPROX({100,10;50,5})
+```
+```text output
+A1: 35416.6666666667
+```
+
+### Read an error
+
+This formula gives a strip thickness of 0 mm, which is not greater than zero.
+
+```excel run
+A1: =SECTIONS.TORSION_THIN_WALL_OPEN_APPROX({100,0})
+```
+```text output
+A1: #NUM!
+```
+
+### Use f32
+
+This formula calls `SECTIONS.TORSION_THIN_WALL_OPEN_APPROX_F32` with the same inputs.
+
+```excel run
+A1: =SECTIONS.TORSION_THIN_WALL_OPEN_APPROX_F32({100,10;50,5})
+```
+```text output
+A1: 35416.66796875
+```
+
+## Excel XLL
+
+### Get a result
+
+This formula calls `SECTIONS.TORSION_THIN_WALL_OPEN_APPROX` with the same inputs.
+
+```xll run
+A1: =SECTIONS.TORSION_THIN_WALL_OPEN_APPROX({100,10;50,5})
+```
+```text output
+A1: 35416.6666666667
+```
+
+### Read an error
+
+This formula gives a strip thickness of 0 mm, which is not greater than zero.
+
+```xll run
+A1: =SECTIONS.TORSION_THIN_WALL_OPEN_APPROX({100,0})
+```
+```text output
+A1: #NUM!
+```
+
+### Use f32
+
+This formula calls `SECTIONS.TORSION_THIN_WALL_OPEN_APPROX_F32` with the same inputs.
+
+```xll run
+A1: =SECTIONS.TORSION_THIN_WALL_OPEN_APPROX_F32({100,10;50,5})
+```
+```text output
+A1: 35416.66796875
 ```
