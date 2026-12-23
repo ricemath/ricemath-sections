@@ -18,7 +18,7 @@ func replayFormed[T Float](t *testing.T, file, kind string, eps float64, build f
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer f.Close()
+	defer closeFormedFile(t, f)
 	sc := bufio.NewScanner(f)
 	sc.Buffer(make([]byte, 1<<20), 1<<20)
 	rows := 0
@@ -31,14 +31,7 @@ func replayFormed[T Float](t *testing.T, file, kind string, eps float64, build f
 		if fl[0] != kind {
 			continue
 		}
-		v := make([]float64, 0, 11)
-		for _, s := range fl[3:] {
-			x, err := strconv.ParseFloat(s, 64)
-			if err != nil {
-				t.Fatal(err)
-			}
-			v = append(v, x)
-		}
+		v := formedNumbers(t, fl[3:])
 		p := make([]T, 5)
 		for i := range p {
 			p[i] = T(v[i])
@@ -163,11 +156,8 @@ func TestFormedDocumentedAreas(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		for _, path := range []string{"../docs/go.md", "README.md"} {
-			data, err := os.ReadFile(path)
-			if err != nil {
-				t.Fatal(err)
-			}
+		for _, path := range []string{"docs/go.md", "go/README.md"} {
+			data := repoFile(t, path)
 			_, body, found := strings.Cut(string(data), "### "+c.name+"\n")
 			if !found {
 				t.Fatalf("%s: missing %s", path, c.name)
@@ -178,4 +168,24 @@ func TestFormedDocumentedAreas(t *testing.T) {
 			}
 		}
 	}
+}
+
+func closeFormedFile(t *testing.T, f *os.File) {
+	t.Helper()
+	if err := f.Close(); err != nil {
+		t.Error(err)
+	}
+}
+
+func formedNumbers(t *testing.T, fields []string) []float64 {
+	t.Helper()
+	values := make([]float64, len(fields))
+	for i, field := range fields {
+		x, err := strconv.ParseFloat(field, 64)
+		if err != nil {
+			t.Fatal(err)
+		}
+		values[i] = x
+	}
+	return values
 }
