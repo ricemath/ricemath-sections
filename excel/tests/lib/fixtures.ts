@@ -34,7 +34,7 @@ export interface ResultRow {
   expected: number[];
 }
 
-export async function results(precision = "f64"): Promise<ResultRow[]> {
+export async function results(): Promise<ResultRow[]> {
   const path = process.env.RICEMATH_SECTIONS_RESULTS;
   assert.ok(path, "RICEMATH_SECTIONS_RESULTS must be set");
   const rows = await fixtureRows(path);
@@ -42,7 +42,7 @@ export async function results(precision = "f64"): Promise<ResultRow[]> {
   const end = rows.at(-1)?.[0];
   assert.equal(end, `END ${String(records.length)}`, "complete native results stream");
   return records
-    .filter((f: string[]): boolean => f[1] === precision)
+    .filter((f: string[]): boolean => f[1] === "f64")
     .map((f: string[]): ResultRow => {
       assert.equal(f.length, 8);
       const [, , item, caseName, args, status, expected] = f;

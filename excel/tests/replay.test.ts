@@ -4,7 +4,7 @@ import { test } from "node:test";
 import { load } from "../../wasm/js/sections.js";
 import { setEngine } from "../src/engine.ts";
 import * as functions from "../src/functions.ts";
-import { bits, fixtureRows, numbers, results } from "./lib/fixtures.ts";
+import { bits, fixtureRows, numbers, results, type ResultRow } from "./lib/fixtures.ts";
 
 type CustomFunction = (...args: never[]) => number | (number | string)[][];
 const bindings: Record<string, CustomFunction> = functions;
@@ -264,8 +264,20 @@ const f32Names = [
   "torsion_thin_wall_open_approx",
 ];
 
+async function f32Results(): Promise<ResultRow[]> {
+  const path = process.env.RICEMATH_SECTIONS_RESULTS;
+  assert.ok(path, "RICEMATH_SECTIONS_RESULTS must be set");
+  const rows = (await fixtureRows(path)).filter((f: string[]): boolean => f[0] === "R" && f[1] === "f32");
+  return rows.map((f: string[]): ResultRow => {
+    assert.equal(f.length, 8);
+    const [, , item, caseName, args, status, expected] = f;
+    assert.ok(item && caseName && args && status && expected);
+    return { item, caseName, args: numbers(args), status: Number(status), expected: numbers(expected) };
+  });
+}
+
 await test("Given native f32 results, when replayed through the _F32 functions, then every row has equal bits or the mapped error", async (): Promise<void> => {
-  const rows = await results("f32");
+  const rows = await f32Results();
   const path = process.env.RICEMATH_SECTIONS_WASM;
   assert.ok(path, "RICEMATH_SECTIONS_WASM must be set");
   setEngine(await load(await readFile(path)));
