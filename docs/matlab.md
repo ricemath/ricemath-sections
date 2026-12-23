@@ -1337,6 +1337,22 @@ Lint exceptions use `%| pragma Justify(mh_metric, "<metric>", "<reason>");` or `
 
 `test_docs.m` checks every listed function, the script text, each output line of the quick start and each example of this page. `test_pkg.m` builds and installs into a temporary prefix, calls a rectangle, uninstalls the package and removes the temporary files. These Octave tests take under one minute.
 
+### Numbers with an uncertainty
+
+Plain calls do not change. Use this part only when you have a measured number with a standard deviation.
+
+A plain call and an uncertain call, side by side. The uncertain call takes one scalar struct with the fields `value` and `std_dev` for each input, in the same order. A plain number and a struct can be mixed. The result has the same value bits, `std_dev`, `gradient` and `unavailable`.
+
+```matlab
+plain = ricemath.sections.torsion_circle(10);
+measured = ricemath.sections.torsion_circle(struct('value', 10, 'std_dev', 0.1));
+% measured.value == plain; measured.std_dev is 39.2699...; measured.gradient is 392.699...
+```
+
+The inputs count as independent. If they are linked, use `gradient` with your own correlation matrix: variance = sum over i and j of g(i) g(j) u(i) u(j) r(i,j). A `std_dev` of 0 is an exact input. A `std_dev` that is negative, infinite or NaN gives an error that names `std_dev`. An array of structs gives an error. Single precision is not supported with structs.
+
+When an input is within 2 standard deviations of its limit, the result is complete and MATLAB calls `warning` with the identifier `ricemath:sections:near_limit`. An output with no correct `std_dev` is NaN, and `unavailable` maps its name to the reason. An `Uncertain` object of the RiceMath uncertain library is a handle inside a plain double, so the library cannot recognize it. Do not pass one.
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 

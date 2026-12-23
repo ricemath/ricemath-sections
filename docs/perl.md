@@ -1046,6 +1046,22 @@ This part is for people who work on the module.
 - `perl/t/20-docs.t` checks the first example and its output. `perl/t/22-pages.t` runs every example of this page and compares its output with the text that follows it. `perl/t/21-dist.t` builds the distribution in a temporary folder.
 - An exception for perlcritic is written `## no critic (Policy::Name) -- reason`.
 
+### Numbers with an uncertainty
+
+Plain calls do not change. Use this part only when you have a measured number with a standard deviation.
+
+A plain call and an uncertain call, side by side. The uncertain call takes one `{ value => ..., std_dev => ... }` hash for each input, in the same order. A plain number and a hash can be mixed. The result has the same value bits, `std_dev`, `gradient`, `warnings` and `unavailable`.
+
+```perl
+my $plain    = torsion_circle(10);
+my $measured = torsion_circle( { value => 10, std_dev => 0.1 } );
+# $measured->{value} == $plain; $measured->{std_dev} is 39.2699...; $measured->{gradient}[0] is 392.699...
+```
+
+The inputs count as independent. If they are linked, use `gradient` with your own correlation matrix: variance = sum over i and j of g[i] g[j] u[i] u[j] r[i][j]. A `std_dev` of 0 is an exact input. A `std_dev` that is negative, infinite or NaN gives an error that names `std_dev`.
+
+When an input is within 2 standard deviations of its limit, the result is complete, `warnings` names the input and the module calls `carp`. An output with no correct `std_dev` is `undef`, and `unavailable` maps its name to the reason. An `Uncertain` object of the RiceMath uncertain library gives an error, because its correlations would be lost.
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
