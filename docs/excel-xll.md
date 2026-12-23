@@ -268,6 +268,19 @@ SECTIONS.TORSION_CIRCLE(-1) = #NUM!
 ```
 ## Root fillets and tapered flanges
 
+| Function | Inputs | C function |
+|---|---|---|
+| `SECTIONS.CHANNEL_FILLETED` | depth, flange_width, flange_thickness, web_thickness, root_radius | `rm_sections_channel_filleted` |
+| `SECTIONS.CHANNEL_FILLETED_F32` | depth, flange_width, flange_thickness, web_thickness, root_radius | `rm_sections_channel_filleted_f32` |
+| `SECTIONS.TEE_FILLETED` | depth, flange_width, flange_thickness, web_thickness, root_radius | `rm_sections_tee_filleted` |
+| `SECTIONS.TEE_FILLETED_F32` | depth, flange_width, flange_thickness, web_thickness, root_radius | `rm_sections_tee_filleted_f32` |
+| `SECTIONS.ANGLE_FILLETED` | leg_x, leg_y, thickness, root_radius | `rm_sections_angle_filleted` |
+| `SECTIONS.ANGLE_FILLETED_F32` | leg_x, leg_y, thickness, root_radius | `rm_sections_angle_filleted_f32` |
+| `SECTIONS.I_SHAPE_SYMMETRIC_TAPERED` | depth, flange_width, flange_thickness, web_thickness, slope | `rm_sections_i_shape_symmetric_tapered` |
+| `SECTIONS.I_SHAPE_SYMMETRIC_TAPERED_F32` | depth, flange_width, flange_thickness, web_thickness, slope | `rm_sections_i_shape_symmetric_tapered_f32` |
+| `SECTIONS.CHANNEL_TAPERED` | depth, flange_width, flange_thickness, web_thickness, slope | `rm_sections_channel_tapered` |
+| `SECTIONS.CHANNEL_TAPERED_F32` | depth, flange_width, flange_thickness, web_thickness, slope | `rm_sections_channel_tapered_f32` |
+
 ### `CHANNEL_FILLETED`
 
 Plain call: `=SECTIONS.CHANNEL_FILLETED(10.0, 6.0, 1.0, 0.5, 0.25)`. The area cell is `16.02682523`.
