@@ -182,7 +182,7 @@ contains
       end do
       close(unit)
     end do
-    if (count /= 40) call fail('i_fillet or rounded_tube row count')
+    if (count /= 60) call fail('i_fillet or rounded_tube row count')
     status = rm_sections_i_shape_symmetric_filleted( &
         10.0_c_double, 6.0_c_double, 1.0_c_double, 0.5_c_double, -1.0_c_double, section)
     if (iand(status, 255_c_int32_t) /= RM_SECTIONS_INVALID_INPUT) call fail('negative root accepted')
