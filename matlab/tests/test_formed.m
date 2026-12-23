@@ -1,4 +1,6 @@
 function seen = test_formed()
+    % Copyright (c) 2026 Kevin J. Rice
+    %
     % TEST_FORMED Given independent references, both precisions meet the Rust bound.
     root = fileparts(fileparts(fileparts(mfilename('fullpath'))));
     count = 0;
