@@ -2,6 +2,7 @@
 
 This file lists what is new in each release, for a user of the library. Dates use the form year-month-day.
 
+- C library, Java and MATLAB or Octave: exports and methods for channel, tee and angle root fillets and symmetric I and channel tapered flanges (`rm_sections_channel_filleted`, `rm_sections_tee_filleted`, `rm_sections_angle_filleted`, `rm_sections_i_shape_symmetric_tapered`, `rm_sections_channel_tapered`, each with an `_f32` form).
 - Rust additions: channel, tee and angle root fillets, and symmetric I and channel tapered flanges; existing constructors keep their results.
 
 ## Rust 0.1.2 and Python 0.1.2 - 2026-12-14

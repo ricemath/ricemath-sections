@@ -347,6 +347,66 @@ An incomplete pair or triple is rejected before calling C. Empty arrays are pass
 
 **C functions:** `rm_sections_i_shape_symmetric_filleted`, `rm_sections_i_shape_symmetric_filleted_f32`.
 
+### channelFilleted
+
+`Sections.channelFilleted(depth, flangeWidth, flangeThickness, webThickness, rootRadius)`
+
+**In plain words:** Same as the Rust constructor of the same kind; see docs/expansion/x41-tapered-flanges-and-remainin.md. Lengths are in one unit; the slope is a plain number.
+
+**Result:** `Section` (or `SectionF32`).
+
+**Errors:** `SectionsException` when an input is not finite or does not fit the shape.
+
+**C functions:** `rm_sections_channel_filleted`, `rm_sections_channel_filleted_f32`.
+
+### teeFilleted
+
+`Sections.teeFilleted(depth, flangeWidth, flangeThickness, webThickness, rootRadius)`
+
+**In plain words:** Same as the Rust constructor of the same kind; see docs/expansion/x41-tapered-flanges-and-remainin.md. Lengths are in one unit; the slope is a plain number.
+
+**Result:** `Section` (or `SectionF32`).
+
+**Errors:** `SectionsException` when an input is not finite or does not fit the shape.
+
+**C functions:** `rm_sections_tee_filleted`, `rm_sections_tee_filleted_f32`.
+
+### angleFilleted
+
+`Sections.angleFilleted(legX, legY, thickness, rootRadius)`
+
+**In plain words:** Same as the Rust constructor of the same kind; see docs/expansion/x41-tapered-flanges-and-remainin.md. Lengths are in one unit; the slope is a plain number.
+
+**Result:** `Section` (or `SectionF32`).
+
+**Errors:** `SectionsException` when an input is not finite or does not fit the shape.
+
+**C functions:** `rm_sections_angle_filleted`, `rm_sections_angle_filleted_f32`.
+
+### iShapeSymmetricTapered
+
+`Sections.iShapeSymmetricTapered(depth, flangeWidth, flangeThickness, webThickness, slope)`
+
+**In plain words:** Same as the Rust constructor of the same kind; see docs/expansion/x41-tapered-flanges-and-remainin.md. Lengths are in one unit; the slope is a plain number.
+
+**Result:** `Section` (or `SectionF32`).
+
+**Errors:** `SectionsException` when an input is not finite or does not fit the shape.
+
+**C functions:** `rm_sections_i_shape_symmetric_tapered`, `rm_sections_i_shape_symmetric_tapered_f32`.
+
+### channelTapered
+
+`Sections.channelTapered(depth, flangeWidth, flangeThickness, webThickness, slope)`
+
+**In plain words:** Same as the Rust constructor of the same kind; see docs/expansion/x41-tapered-flanges-and-remainin.md. Lengths are in one unit; the slope is a plain number.
+
+**Result:** `Section` (or `SectionF32`).
+
+**Errors:** `SectionsException` when an input is not finite or does not fit the shape.
+
+**C functions:** `rm_sections_channel_tapered`, `rm_sections_channel_tapered_f32`.
+
 ### channel
 
 `Sections.channel(depth, flangeWidth, flangeThickness, webThickness)`

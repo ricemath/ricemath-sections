@@ -47,3 +47,5 @@ unequal tapered I flanges, tapered tees, toe rounding, torsion, shear-centre and
 warping models for the new shapes are outside these five constructors. Other
 language bindings remain for their assigned follow-on tasks. The pre-existing
 IShape::symmetric_filleted and HollowRectangle::rounded remain unchanged.
+
+Language status: the five functions are now in the C library (double and f32), Java and MATLAB or Octave. Python, Perl, R, Fortran, COBOL and the Excel XLL do not have them yet.
