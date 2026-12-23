@@ -3,3 +3,4 @@ I will inspect the native ports and the reported Go formatting failure, retainin
 I will run focused checks and the declared project gate, then record evidence for each review criterion.
 Resolved changelog markers and reproduced/fixed gofumpt formatting; full gate is running. Go has reference tests, but Ada additions and remaining native-port documentation/reference coverage still need completion.
 - 2026-12-23T03:55:30Z launcher: no commit for 60 s; 213 s elapsed. Files changed so far: CHANGELOG.md, docs/worker-notes/demand-8d05d8df30e442b9b3c199ef4e9de56a.md, go/fillets.go.
+Added the five Ada constructors and AUnit reference replay, plus WebAssembly/Excel reference and invalid-input checks. Fixing Ada compile issues before focused execution; inherited Rust tests and checker remain untouched.

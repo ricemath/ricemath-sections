@@ -29,7 +29,7 @@ package body Ricemath_Formed_Tests is
                   end loop;
                   Start := Pos;
                   while Pos <= Line'Last and then
-                    Line (Pos) /= ' ' and Line (Pos) /= ASCII.HT loop
+                    Line (Pos) /= ' ' and then Line (Pos) /= ASCII.HT loop
                      Pos := Pos + 1;
                   end loop;
                   return Line (Start .. Pos - 1);

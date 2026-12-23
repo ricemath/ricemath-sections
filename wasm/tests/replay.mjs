@@ -118,3 +118,32 @@ checks++;
 const cargo = await readFile(new URL('../../Cargo.toml', import.meta.url), 'utf8');
 equal(m.version, cargo.match(/^version\s*=\s*"([^"]+)"/m)[1]);
 console.log(`wasm replay: ${n} fixture rows with equal bits (f64 ${counts.f64}, f32 ${counts.f32}), ${checks} wrapper checks`);
+
+// Given independent references, when each formed constructor runs, then it agrees within 128 eps.
+for (const [file, fillet] of [['fillets', true], ['tapered', false]]) {
+  const text = await readFile(new URL(`../../tests/data/${file}.tsv`, import.meta.url), 'utf8');
+  let rows = 0;
+  for (const line of text.split('\n').filter((s) => s && !s.startsWith('#'))) {
+    const [kind, shape, id, ...rest] = line.split(/\s+/);
+    const values = rest.map(Number);
+    const p = values.slice(0, 5);
+    const name = fillet ? `${shape}Filleted` : shape === 'i' ? 'iShapeSymmetricTapered' : 'channelTapered';
+    const args = shape === 'angle' ? [p[1], p[0], p[2], p[4]] : p;
+    const s = m[kind][name](...args);
+    const got = [s.area, s.cx, s.cy, s.ixx, s.iyy, s.ixy];
+    values.slice(5).forEach((want, i) => {
+      const scale = i === 5 ? s.polar : Math.abs(want);
+      assert.ok(Math.abs(got[i] - want) <= 128 * (kind === 'f32' ? 2 ** -23 : 2 ** -52) * scale,
+        `${file} ${kind} ${shape} ${id} ${i}`);
+    });
+    rows++;
+  }
+  assert.equal(rows, fillet ? 42 : 28);
+}
+for (const kind of ['f32', 'f64']) {
+  for (const name of ['channelFilleted', 'teeFilleted', 'iShapeSymmetricTapered', 'channelTapered']) {
+    assert.throws(() => m[kind][name](10, 6, 1, 0.5, -1), SectionsError);
+  }
+  assert.throws(() => m[kind].angleFilleted(6, 10, 0.5, -1), SectionsError);
+}
+console.log('wasm formed references: 70 rows, both precisions, five invalid constructors');
