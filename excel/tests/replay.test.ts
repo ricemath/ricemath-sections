@@ -4,7 +4,7 @@ import { test } from "node:test";
 import { load } from "../../wasm/js/sections.js";
 import { setEngine } from "../src/engine.ts";
 import * as functions from "../src/functions.ts";
-import { bits, fixtureRows, numbers, results } from "./lib/fixtures.ts";
+import { bits, fixtureRows, numbers, results, type ResultRow } from "./lib/fixtures.ts";
 
 type CustomFunction = (...args: never[]) => number | (number | string)[][];
 const bindings: Record<string, CustomFunction> = functions;
@@ -28,9 +28,9 @@ const later = [
 const snake = (member: string): string =>
   member.replace(/[A-Z]/g, (c: string): string => `_${c.toLowerCase()}`);
 
-function invoke(item: string, args: number[]): number | (number | string)[][] {
-  const fn = bindings[item];
-  assert.ok(fn, `missing custom function for ${item}`);
+function invoke(item: string, args: number[], suffix = ""): number | (number | string)[][] {
+  const fn = bindings[item + suffix];
+  assert.ok(fn, `missing custom function for ${item}${suffix}`);
   let inputs: unknown[] = args;
   if (["polygon", "polygon_plastic", "torsion_thin_wall_open_approx"].includes(item)) {
     inputs = [pairs(args)];
@@ -299,4 +299,70 @@ await test("Given formed references, when called through Excel, then all five co
     assert.throws(() => invoke(name, [10, 6, 1, 0.5, -1]), /#NUM!/);
   }
   assert.throws(() => invoke("angle_filleted", [6, 10, 0.5, -1]), /#NUM!/);
+});
+
+const f32Names = [
+  "circular_sector",
+  "circular_segment",
+  "hollow_rectangle",
+  "i_shape",
+  "semicircle",
+  "tee",
+  "polygon_plastic",
+  "torsion_circle",
+  "torsion_ellipse",
+  "torsion_equilateral_triangle",
+  "torsion_hollow_circle",
+  "torsion_rectangle",
+  "torsion_thin_wall_closed",
+  "torsion_thin_wall_open_approx",
+];
+
+async function f32Results(): Promise<ResultRow[]> {
+  const path = process.env.RICEMATH_SECTIONS_RESULTS;
+  assert.ok(path, "RICEMATH_SECTIONS_RESULTS must be set");
+  const rows = (await fixtureRows(path)).filter(
+    (f: string[]): boolean => f[0] === "R" && f[1] === "f32",
+  );
+  return rows.map((f: string[]): ResultRow => {
+    assert.equal(f.length, 8);
+    const [, , item, caseName, args, status, expected] = f;
+    assert.ok(item && caseName && args && status && expected);
+    return {
+      item,
+      caseName,
+      args: numbers(args),
+      status: Number(status),
+      expected: numbers(expected),
+    };
+  });
+}
+
+await test("Given native f32 results, when replayed through the _F32 functions, then every row has equal bits or the mapped error", async (): Promise<void> => {
+  const rows = await f32Results();
+  const path = process.env.RICEMATH_SECTIONS_WASM;
+  assert.ok(path, "RICEMATH_SECTIONS_WASM must be set");
+  setEngine(await load(await readFile(path)));
+  const seen = new Set<string>();
+  for (const row of rows) {
+    if (!f32Names.includes(row.item)) continue;
+    seen.add(row.item);
+    const label = `${row.item}_f32 ${row.caseName}`;
+    if (row.status !== 0) {
+      assert.throws(
+        () => invoke(row.item, row.args, "_f32"),
+        row.status === 1 ? /#NUM!/ : /#VALUE!/,
+        label,
+      );
+      continue;
+    }
+    const value = invoke(row.item, row.args, "_f32");
+    const actual = typeof value === "number" ? [value] : value.flat();
+    assert.equal(actual.length, row.expected.length, label);
+    row.expected.forEach((expected: number, i: number): void => {
+      if (Number.isNaN(expected)) assert.equal(actual[i], "", label);
+      else assert.equal(bits(Number(actual[i])), bits(expected), `${label} field ${String(i)}`);
+    });
+  }
+  assert.deepEqual([...seen].sort(), [...f32Names].sort());
 });

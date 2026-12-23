@@ -101,6 +101,23 @@ Limits of the cells: a range is a block of numbers, with no blanks, text or Bool
 | `SECTIONS.FEM_SHEAR_CENTRE` | [FEM_SHEAR_CENTRE](#finite-element-functions) | nodes, triangles | a row of cells |
 | `SECTIONS.FEM_SHEAR_AREAS_PILKEY` | [FEM_SHEAR_AREAS_PILKEY](#finite-element-functions) | nodes, triangles, poisson_ratio | a row of cells |
 | `SECTIONS.FEM_SHEAR_AREAS_COWPER` | [FEM_SHEAR_AREAS_COWPER](#finite-element-functions) | nodes, triangles, poisson_ratio | a row of cells |
+| `SECTIONS.CIRCULAR_SECTOR_F32` | [CIRCULAR_SECTOR_F32](#single-precision-f32-functions) | radius, half_angle | a row of 24 cells |
+| `SECTIONS.CIRCULAR_SEGMENT_F32` | [CIRCULAR_SEGMENT_F32](#single-precision-f32-functions) | radius, half_angle | a row of 24 cells |
+| `SECTIONS.HOLLOW_RECTANGLE_F32` | [HOLLOW_RECTANGLE_F32](#single-precision-f32-functions) | width, height, thickness | a row of 24 cells |
+| `SECTIONS.I_SHAPE_F32` | [I_SHAPE_F32](#single-precision-f32-functions) | depth, top_width, top_thickness, bottom_width, bottom_thickness, web_thickness | a row of 24 cells |
+| `SECTIONS.SEMICIRCLE_F32` | [SEMICIRCLE_F32](#single-precision-f32-functions) | diameter | a row of 24 cells |
+| `SECTIONS.TEE_F32` | [TEE_F32](#single-precision-f32-functions) | depth, flange_width, flange_thickness, web_thickness | a row of 24 cells |
+| `SECTIONS.POLYGON_PLASTIC_F32` | [POLYGON_PLASTIC_F32](#single-precision-f32-functions) | vertices | a row of cells |
+| `SECTIONS.PRINCIPAL_F32` | [PRINCIPAL_F32](#single-precision-f32-functions) | m | a row of cells |
+| `SECTIONS.ROTATE_F32` | [ROTATE_F32](#single-precision-f32-functions) | m, angle | a row of cells |
+| `SECTIONS.SHIFT_F32` | [SHIFT_F32](#single-precision-f32-functions) | m, area, dx, dy | a row of cells |
+| `SECTIONS.TORSION_CIRCLE_F32` | [TORSION_CIRCLE_F32](#single-precision-f32-functions) | diameter | one number |
+| `SECTIONS.TORSION_ELLIPSE_F32` | [TORSION_ELLIPSE_F32](#single-precision-f32-functions) | width, height | one number |
+| `SECTIONS.TORSION_EQUILATERAL_TRIANGLE_F32` | [TORSION_EQUILATERAL_TRIANGLE_F32](#single-precision-f32-functions) | side | one number |
+| `SECTIONS.TORSION_HOLLOW_CIRCLE_F32` | [TORSION_HOLLOW_CIRCLE_F32](#single-precision-f32-functions) | diameter, thickness | one number |
+| `SECTIONS.TORSION_RECTANGLE_F32` | [TORSION_RECTANGLE_F32](#single-precision-f32-functions) | width, height | one number |
+| `SECTIONS.TORSION_THIN_WALL_CLOSED_F32` | [TORSION_THIN_WALL_CLOSED_F32](#single-precision-f32-functions) | enclosed_area, segments | one number |
+| `SECTIONS.TORSION_THIN_WALL_OPEN_APPROX_F32` | [TORSION_THIN_WALL_OPEN_APPROX_F32](#single-precision-f32-functions) | segments | one number |
 
 Not in this language: Shape::section, Angle::new, Angle::equal, Angle::leg_x, Angle::leg_y, Angle::thickness, Angle::shear_centre, ZShape::new, ZShape::depth, ZShape::flange_width, ZShape::flange_thickness, ZShape::web_thickness, ZShape::shear_centre, ZShape::warping_constant, Circle::new, Circle::diameter, HollowCircle::new, HollowCircle::diameter, HollowCircle::thickness, Rectangle::new, Rectangle::width, Rectangle::height, Channel::new, Channel::shear_centre_x, Channel::warping_constant, Composite::new, Composite::add, Composite::section, Ellipse::new, HollowEllipse::new, IShape::shear_centre_y, IShape::warping_constant, IShape::symmetric, IShape::root_radius, RegularPolygon::new, Trapezoid::new, Triangle::new, polygon_batch, rectangle_batch, batch_kernel, Tee::shear_centre_y, CircularSector::annular, CircularSector::inner_radius, CircularSector::radius, CircularSector::half_angle, Semicircle::diameter, IShape::depth, IShape::top_width, IShape::top_thickness, IShape::bottom_width, IShape::bottom_thickness, IShape::web_thickness, CircularSegment::radius, CircularSegment::half_angle.
 
@@ -569,6 +586,7 @@ The result spills into one row of 24 cells in the [POLYGON](#polygon) order: are
 
 - **Method:** It checks the inputs and then uses the closed form of the two flanges, the web and the four root fillets.
 
+<<<<<<< HEAD
 ### `CHANNEL_FILLETED`
 
 **Call:** `=SECTIONS.CHANNEL_FILLETED(10,6,1,0.5,0.4)`.
@@ -648,6 +666,13 @@ The result spills into one row of 24 cells in the [POLYGON](#polygon) order: are
 **Method:** Exact straight outline integrated by the polygon method. No table of shapes is used.
 
 **Example:** The call above spills a row whose first cell (area) is `19.025000` (six decimal places).
+=======
+### Single-precision (f32) functions
+
+Each of these 17 functions has a second form with the ending `_F32`, for example `SECTIONS.TORSION_CIRCLE_F32(diameter)`: CIRCULAR_SECTOR, CIRCULAR_SEGMENT, HOLLOW_RECTANGLE, I_SHAPE, SEMICIRCLE, TEE, POLYGON_PLASTIC, PRINCIPAL, ROTATE, SHIFT, TORSION_CIRCLE, TORSION_ELLIPSE, TORSION_EQUILATERAL_TRIANGLE, TORSION_HOLLOW_CIRCLE, TORSION_RECTANGLE, TORSION_THIN_WALL_CLOSED and TORSION_THIN_WALL_OPEN_APPROX. The arguments and the order of the results are those of the function without the ending.
+
+Use an `_F32` function when you must get the same bits as the f32 function of the library, for example to compare a result with a single-precision program. Each input is rounded to f32 one time, the library f32 function runs, and the result goes to the cell with no more rounding. The errors are the same as for the f64 function. For all other work, use the f64 function: it has more digits.
+>>>>>>> origin/dev-002
 
 ## Errors
 
@@ -674,8 +699,8 @@ The add-in does not check the numbers for `SHIFT`, `ROTATE` and `PRINCIPAL`. It 
 
 ## Number types
 
-- Excel uses double precision (`f64`) only. There is no single precision (`f32`) in Excel.
-- Each number in a cell is a double number.
+- Each number in a cell is a double number. The functions without an ending use double precision (`f64`).
+- The 17 functions with the ending `_F32` use single precision. See "Single-precision (f32) functions".
 - A function that gives many numbers spills them to the right, into adjacent cells.
 
 ## Accuracy

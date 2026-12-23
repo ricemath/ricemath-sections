@@ -630,6 +630,7 @@
       }
     },
     {
+<<<<<<< HEAD
       "id": "CHANNEL_FILLETED",
       "name": "CHANNEL_FILLETED",
       "description": "Channel with two root fillets on the web.",
@@ -637,10 +638,20 @@
         {
           "name": "depth",
           "description": "Total height with both flanges, in length units, finite and greater than zero.",
+=======
+      "id": "CIRCULAR_SECTOR_F32",
+      "name": "CIRCULAR_SECTOR_F32",
+      "description": "Circular sector symmetric about its vertical axis, in single precision (f32).",
+      "parameters": [
+        {
+          "name": "radius",
+          "description": "Radius in length units, finite and greater than zero.",
+>>>>>>> origin/dev-002
           "type": "number",
           "dimensionality": "scalar"
         },
         {
+<<<<<<< HEAD
           "name": "flange_width",
           "description": "Flange width with the web, in length units, finite and greater than zero.",
           "type": "number",
@@ -661,6 +672,10 @@
         {
           "name": "root_radius",
           "description": "Root radius in length units, finite and not negative; less than the clear run on each side of the root.",
+=======
+          "name": "half_angle",
+          "description": "Half the sector angle in radians, finite, greater than zero and at most pi.",
+>>>>>>> origin/dev-002
           "type": "number",
           "dimensionality": "scalar"
         }
@@ -671,6 +686,7 @@
       }
     },
     {
+<<<<<<< HEAD
       "id": "TEE_FILLETED",
       "name": "TEE_FILLETED",
       "description": "Tee with two root fillets under the flange.",
@@ -678,10 +694,20 @@
         {
           "name": "depth",
           "description": "Total height with both flanges, in length units, finite and greater than zero.",
+=======
+      "id": "CIRCULAR_SEGMENT_F32",
+      "name": "CIRCULAR_SEGMENT_F32",
+      "description": "Circular segment bounded by a chord and an arc, in single precision (f32).",
+      "parameters": [
+        {
+          "name": "radius",
+          "description": "Radius in length units, finite and greater than zero.",
+>>>>>>> origin/dev-002
           "type": "number",
           "dimensionality": "scalar"
         },
         {
+<<<<<<< HEAD
           "name": "flange_width",
           "description": "Flange width with the web, in length units, finite and greater than zero.",
           "type": "number",
@@ -702,6 +728,10 @@
         {
           "name": "root_radius",
           "description": "Root radius in length units, finite and not negative; less than the clear run on each side of the root.",
+=======
+          "name": "half_angle",
+          "description": "Half the arc angle in radians, finite, greater than zero and at most pi.",
+>>>>>>> origin/dev-002
           "type": "number",
           "dimensionality": "scalar"
         }
@@ -712,6 +742,7 @@
       }
     },
     {
+<<<<<<< HEAD
       "id": "ANGLE_FILLETED",
       "name": "ANGLE_FILLETED",
       "description": "Angle with one root fillet.",
@@ -719,17 +750,32 @@
         {
           "name": "leg_x",
           "description": "Leg length along x in length units, finite and greater than zero.",
+=======
+      "id": "HOLLOW_RECTANGLE_F32",
+      "name": "HOLLOW_RECTANGLE_F32",
+      "description": "Rectangular tube with sharp corners, in single precision (f32).",
+      "parameters": [
+        {
+          "name": "width",
+          "description": "Outer width in length units, finite and greater than zero.",
+>>>>>>> origin/dev-002
           "type": "number",
           "dimensionality": "scalar"
         },
         {
+<<<<<<< HEAD
           "name": "leg_y",
           "description": "Leg length along y in length units, finite and greater than zero.",
+=======
+          "name": "height",
+          "description": "Outer height in length units, finite and greater than zero.",
+>>>>>>> origin/dev-002
           "type": "number",
           "dimensionality": "scalar"
         },
         {
           "name": "thickness",
+<<<<<<< HEAD
           "description": "Leg thickness in length units, finite, greater than zero and less than both legs.",
           "type": "number",
           "dimensionality": "scalar"
@@ -737,6 +783,9 @@
         {
           "name": "root_radius",
           "description": "Root radius in length units, finite and not negative; less than the clear run on each side of the root.",
+=======
+          "description": "Wall thickness in length units, finite, positive and less than half of width and height.",
+>>>>>>> origin/dev-002
           "type": "number",
           "dimensionality": "scalar"
         }
@@ -747,6 +796,7 @@
       }
     },
     {
+<<<<<<< HEAD
       "id": "I_SHAPE_SYMMETRIC_TAPERED",
       "name": "I_SHAPE_SYMMETRIC_TAPERED",
       "description": "I beam with two equal flanges that thicken toward the web.",
@@ -754,23 +804,55 @@
         {
           "name": "depth",
           "description": "Total height with both flanges, in length units, finite and greater than zero.",
+=======
+      "id": "I_SHAPE_F32",
+      "name": "I_SHAPE_F32",
+      "description": "I beam with independently sized top and bottom flanges, in single precision (f32).",
+      "parameters": [
+        {
+          "name": "depth",
+          "description": "Total depth in length units, finite and greater than zero.",
+>>>>>>> origin/dev-002
           "type": "number",
           "dimensionality": "scalar"
         },
         {
+<<<<<<< HEAD
           "name": "flange_width",
           "description": "Flange width with the web, in length units, finite and greater than zero.",
+=======
+          "name": "top_width",
+          "description": "Top flange width in length units, finite and greater than zero.",
+>>>>>>> origin/dev-002
           "type": "number",
           "dimensionality": "scalar"
         },
         {
+<<<<<<< HEAD
           "name": "flange_thickness",
           "description": "Flange thickness in length units, finite, greater than zero and less than half of depth.",
+=======
+          "name": "top_thickness",
+          "description": "Top flange thickness in length units, finite and positive; top_thickness plus bottom_thickness must be less than depth.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "bottom_width",
+          "description": "Bottom flange width in length units, finite and greater than zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "bottom_thickness",
+          "description": "Bottom flange thickness in length units, finite and greater than zero.",
+>>>>>>> origin/dev-002
           "type": "number",
           "dimensionality": "scalar"
         },
         {
           "name": "web_thickness",
+<<<<<<< HEAD
           "description": "Web thickness in length units, finite, greater than zero and less than flange_width.",
           "type": "number",
           "dimensionality": "scalar"
@@ -778,6 +860,9 @@
         {
           "name": "slope",
           "description": "Flange taper slope, a number without unit, finite and not negative; the flange thickness at the web is flange_thickness plus slope times the flange run, and twice it must be less than depth.",
+=======
+          "description": "Web thickness in length units, finite, positive and less than both flange widths.",
+>>>>>>> origin/dev-002
           "type": "number",
           "dimensionality": "scalar"
         }
@@ -788,6 +873,7 @@
       }
     },
     {
+<<<<<<< HEAD
       "id": "CHANNEL_TAPERED",
       "name": "CHANNEL_TAPERED",
       "description": "Channel with flanges that thicken toward the web.",
@@ -819,6 +905,15 @@
         {
           "name": "slope",
           "description": "Flange taper slope, a number without unit, finite and not negative; the flange thickness at the web is flange_thickness plus slope times the flange run, and twice it must be less than depth.",
+=======
+      "id": "SEMICIRCLE_F32",
+      "name": "SEMICIRCLE_F32",
+      "description": "Solid semicircle with its diameter on the bottom edge, in single precision (f32).",
+      "parameters": [
+        {
+          "name": "diameter",
+          "description": "Diameter in length units, finite and greater than zero.",
+>>>>>>> origin/dev-002
           "type": "number",
           "dimensionality": "scalar"
         }
@@ -827,6 +922,279 @@
         "type": "any",
         "dimensionality": "matrix"
       }
+<<<<<<< HEAD
+=======
+    },
+    {
+      "id": "TEE_F32",
+      "name": "TEE_F32",
+      "description": "Tee section with a top flange and a centred web, in single precision (f32).",
+      "parameters": [
+        {
+          "name": "depth",
+          "description": "Total depth in length units, finite and greater than zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "flange_width",
+          "description": "Flange width in length units, finite and greater than zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "flange_thickness",
+          "description": "Flange thickness in length units, finite, positive and less than depth.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "web_thickness",
+          "description": "Web thickness in length units, finite, positive and less than flange_width.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "POLYGON_PLASTIC_F32",
+      "name": "POLYGON_PLASTIC_F32",
+      "description": "Plastic moduli and equal-area axes of a simple polygon; either winding is accepted, in single precision (f32).",
+      "parameters": [
+        {
+          "name": "vertices",
+          "description": "At least three finite x,y rows in length units forming a nonzero simple boundary.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "PRINCIPAL_F32",
+      "name": "PRINCIPAL_F32",
+      "description": "Compute principal moments and the direction of the larger moment, in single precision (f32).",
+      "parameters": [
+        {
+          "name": "m",
+          "description": "One row of finite ixx, iyy, ixy in length^4; ranges are unchecked.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ROTATE_F32",
+      "name": "ROTATE_F32",
+      "description": "Compute moments about axes turned counterclockwise by an angle, in single precision (f32).",
+      "parameters": [
+        {
+          "name": "m",
+          "description": "One row of finite ixx, iyy, ixy in length^4; ranges are unchecked.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "angle",
+          "description": "Counterclockwise radians, finite recommended, no range check.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SHIFT_F32",
+      "name": "SHIFT_F32",
+      "description": "Shift centroidal moments to parallel axes using the parallel-axis rule, in single precision (f32).",
+      "parameters": [
+        {
+          "name": "m",
+          "description": "One row of finite ixx, iyy, ixy in length^4; ranges are unchecked.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "area",
+          "description": "Positive area in length^2; finite inputs are recommended, unchecked.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "dx",
+          "description": "Signed centroid offset in length units, finite recommended, unchecked.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "dy",
+          "description": "Signed centroid offset in length units, finite recommended, unchecked.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "TORSION_CIRCLE_F32",
+      "name": "TORSION_CIRCLE_F32",
+      "description": "Torsion constant of a solid circular shaft, in single precision (f32).",
+      "parameters": [
+        {
+          "name": "diameter",
+          "description": "Diameter in length units, finite and greater than zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "TORSION_ELLIPSE_F32",
+      "name": "TORSION_ELLIPSE_F32",
+      "description": "Torsion constant of a solid elliptical shaft, in single precision (f32).",
+      "parameters": [
+        {
+          "name": "width",
+          "description": "Full axis width in length units, finite and greater than zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "height",
+          "description": "Full axis height in length units, finite and greater than zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "TORSION_EQUILATERAL_TRIANGLE_F32",
+      "name": "TORSION_EQUILATERAL_TRIANGLE_F32",
+      "description": "Torsion constant of a solid equilateral triangle, in single precision (f32).",
+      "parameters": [
+        {
+          "name": "side",
+          "description": "Side length in length units, finite and greater than zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "TORSION_HOLLOW_CIRCLE_F32",
+      "name": "TORSION_HOLLOW_CIRCLE_F32",
+      "description": "Torsion constant of a circular tube, in single precision (f32).",
+      "parameters": [
+        {
+          "name": "diameter",
+          "description": "Outer diameter in length units, finite and greater than zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "thickness",
+          "description": "Wall thickness in length units, finite, positive, less than diameter/2.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "TORSION_RECTANGLE_F32",
+      "name": "TORSION_RECTANGLE_F32",
+      "description": "Exact series torsion constant of a solid rectangle, in single precision (f32).",
+      "parameters": [
+        {
+          "name": "width",
+          "description": "Width in length units, finite and greater than zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "height",
+          "description": "Height in length units, finite and greater than zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "TORSION_THIN_WALL_CLOSED_F32",
+      "name": "TORSION_THIN_WALL_CLOSED_F32",
+      "description": "Thin-wall torsion constant of a closed tube; thinness and closure are assumed, in single precision (f32).",
+      "parameters": [
+        {
+          "name": "enclosed_area",
+          "description": "Wall mid-line enclosed area in length^2, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "segments",
+          "description": "Nonempty rows of mid-line length and thickness, finite positive lengths.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "TORSION_THIN_WALL_OPEN_APPROX_F32",
+      "name": "TORSION_THIN_WALL_OPEN_APPROX_F32",
+      "description": "Thin-wall torsion approximation of an open section; thinness is assumed, in single precision (f32).",
+      "parameters": [
+        {
+          "name": "segments",
+          "description": "Nonempty rows of length and thickness, finite positive lengths.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+>>>>>>> origin/dev-002
     }
   ]
 }
