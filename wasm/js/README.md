@@ -90,9 +90,14 @@ console.log(m.f64.circle(10).area);
 | [`iShape`](#ishape) | Makes an I beam whose top and bottom flanges can differ. |
 | [`iShapeSymmetric`](#ishapesymmetric) | Makes an I beam with two equal flanges. |
 | [`iShapeSymmetricFilleted`](#ishapesymmetricfilleted) | Makes an I beam with two equal flanges and root fillets. |
+| [`iShapeSymmetricTapered`](#ishapesymmetrictapered) | Makes an equal-flange I beam whose flanges get thicker toward the web. |
 | [`channel`](#channel) | Makes a C-shaped channel with two flanges on one side of the web. |
+| [`channelFilleted`](#channelfilleted) | Makes a channel with rounded inside corners. |
+| [`channelTapered`](#channeltapered) | Makes a channel whose flanges get thicker toward the web. |
 | [`tee`](#tee) | Makes a T shape: one flange on top of a stem. |
+| [`teeFilleted`](#teefilleted) | Makes a T shape with rounded inside corners. |
 | [`angle`](#angle) | Makes an L-shaped angle with two legs that can differ. |
+| [`angleFilleted`](#anglefilleted) | Makes an L-shaped angle with a rounded inside corner. |
 | [`angleEqual`](#angleequal) | Makes an L-shaped angle with two equal legs. |
 | [`zShape`](#zshape) | Makes a Z shape: two flanges that point to opposite sides of the web. |
 | [`polygon`](#polygon) | Gives the section numbers of any flat shape that you describe by its corner points. |
@@ -680,6 +685,39 @@ Some items of the Rust library have no function here, for example the getters of
 
 - **Method:** It checks the inputs and stores them.
 
+### `iShapeSymmetricTapered`
+
+- **Example:**
+
+  ```js
+  const s = m.f64.iShapeSymmetricTapered(10, 6, 1, 0.5, 0.1);
+  console.log(s.area, s.ixx, s.zx_top);
+  ```
+
+  ```text
+  17.512500000000003 288.4432304687502 57.68864609375003
+  ```
+
+- **In plain words:** Makes a symmetric I shape with flanges that thicken toward the web.
+
+- **Call:** `m.f64.iShapeSymmetricTapered(depth: number, flangeWidth: number, flangeThickness: number, webThickness: number, slope: number): Section`. `m.f32.iShapeSymmetricTapered` takes the same arguments, rounds each one to single precision (f32) and gives f32 values as JavaScript numbers.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | depth | number | length | the total height, with both flanges | a length. It must be a finite number greater than 0 |
+  | flangeWidth | number | length | the width of the flange, with the web | a length. It must be a finite number greater than 0 |
+  | flangeThickness | number | length | the thickness of a flange | less than half of `depth` (the thickness at the free edge); a length. It must be a finite number greater than 0 |
+  | webThickness | number | length | the thickness of the web | a length. It must be a finite number greater than 0 |
+  | slope | number | none | how fast a flange thickens toward the web | a ratio. It must be a finite number of 0 or more. 0 gives the sharp shape |
+
+- **Result:** a frozen `Section` object of `number` fields: `area`, `cx`, `cy`, `ixx`, `iyy`, `ixy`, `polar`, `i1`, `i2`, `theta`, `rx`, `ry`, `r1`, `r2`, `c_left`, `c_right`, `c_bottom`, `c_top`, `zx_bottom`, `zx_top`, `zy_left`, `zy_right`, `zpx`, `zpy`. `area` is in length^2. `cx` and `cy` are lengths. `ixx`, `iyy`, `ixy`, `polar`, `i1` and `i2` are in length^4. `theta` is in radians. `rx`, `ry`, `r1`, `r2`, `c_left`, `c_right`, `c_bottom` and `c_top` are lengths. `zx_bottom`, `zx_top`, `zy_left`, `zy_right`, `zpx` and `zpy` are in length^3. `zpx` and `zpy` are `null` where the library has no closed form.
+
+- **Errors:** An input is not a finite number greater than 0 (`invalid_input`; the checks run in the order of the inputs: depth, flangeWidth, flangeThickness, webThickness, slope). Also fails when `slope` is not a finite number of 0 or more, or when twice the thickness at the root is not less than `depth`. The call throws a `SectionsError`; read its `code`, `input` and `reason`. Correct the input that `input` names.
+
+- **Method:** It checks the inputs and stores them.
+
 ### `channel`
 
 - **In plain words:** Makes a C-shaped channel with two flanges on one side of the web. Use it for a purlin or a rail.
@@ -709,6 +747,72 @@ Some items of the Rust library have no function here, for example the getters of
   ```text
   3152 20168362.666666668 201683.62666666668
   ```
+
+- **Method:** It checks the inputs and stores them.
+
+### `channelFilleted`
+
+- **Example:**
+
+  ```js
+  const s = m.f64.channelFilleted(10, 6, 1, 0.5, 0.4);
+  console.log(s.area, s.ixx, s.zx_top);
+  ```
+
+  ```text
+  16.06867258771282 266.3839436402665 53.276788728053305
+  ```
+
+- **In plain words:** Makes a channel with two rounded inside corners.
+
+- **Call:** `m.f64.channelFilleted(depth: number, flangeWidth: number, flangeThickness: number, webThickness: number, rootRadius: number): Section`. `m.f32.channelFilleted` takes the same arguments, rounds each one to single precision (f32) and gives f32 values as JavaScript numbers.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | depth | number | length | the total height, with both flanges | a length. It must be a finite number greater than 0 |
+  | flangeWidth | number | length | the width of the flange, with the web | a length. It must be a finite number greater than 0 |
+  | flangeThickness | number | length | the thickness of a flange | less than half of `depth`; a length. It must be a finite number greater than 0 |
+  | webThickness | number | length | the thickness of the web | a length. It must be a finite number greater than 0 |
+  | rootRadius | number | length | the fillet radius at each root | a length. It must be a finite number greater than 0. It must fit inside the clear flange overhang and the clear web height |
+
+- **Result:** a frozen `Section` object of `number` fields: `area`, `cx`, `cy`, `ixx`, `iyy`, `ixy`, `polar`, `i1`, `i2`, `theta`, `rx`, `ry`, `r1`, `r2`, `c_left`, `c_right`, `c_bottom`, `c_top`, `zx_bottom`, `zx_top`, `zy_left`, `zy_right`, `zpx`, `zpy`. `area` is in length^2. `cx` and `cy` are lengths. `ixx`, `iyy`, `ixy`, `polar`, `i1` and `i2` are in length^4. `theta` is in radians. `rx`, `ry`, `r1`, `r2`, `c_left`, `c_right`, `c_bottom` and `c_top` are lengths. `zx_bottom`, `zx_top`, `zy_left`, `zy_right`, `zpx` and `zpy` are in length^3. `zpx` and `zpy` are `null` where the library has no closed form.
+
+- **Errors:** An input is not a finite number greater than 0 (`invalid_input`; the checks run in the order of the inputs: depth, flangeWidth, flangeThickness, webThickness, rootRadius). Also fails when `rootRadius` is too large for the flange or the web. The call throws a `SectionsError`; read its `code`, `input` and `reason`. Correct the input that `input` names.
+
+- **Method:** It checks the inputs and stores them.
+
+### `channelTapered`
+
+- **Example:**
+
+  ```js
+  const s = m.f64.channelTapered(10, 6, 1, 0.5, 0.1);
+  console.log(s.area, s.ixx, s.zx_top);
+  ```
+
+  ```text
+  19.025000000000002 309.4491770833334 61.88983541666666
+  ```
+
+- **In plain words:** Makes a channel with flanges that thicken toward the web.
+
+- **Call:** `m.f64.channelTapered(depth: number, flangeWidth: number, flangeThickness: number, webThickness: number, slope: number): Section`. `m.f32.channelTapered` takes the same arguments, rounds each one to single precision (f32) and gives f32 values as JavaScript numbers.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | depth | number | length | the total height, with both flanges | a length. It must be a finite number greater than 0 |
+  | flangeWidth | number | length | the width of the flange, with the web | a length. It must be a finite number greater than 0 |
+  | flangeThickness | number | length | the thickness of a flange | less than half of `depth` (the thickness at the free edge); a length. It must be a finite number greater than 0 |
+  | webThickness | number | length | the thickness of the web | a length. It must be a finite number greater than 0 |
+  | slope | number | none | how fast a flange thickens toward the web | a ratio. It must be a finite number of 0 or more. 0 gives the sharp shape |
+
+- **Result:** a frozen `Section` object of `number` fields: `area`, `cx`, `cy`, `ixx`, `iyy`, `ixy`, `polar`, `i1`, `i2`, `theta`, `rx`, `ry`, `r1`, `r2`, `c_left`, `c_right`, `c_bottom`, `c_top`, `zx_bottom`, `zx_top`, `zy_left`, `zy_right`, `zpx`, `zpy`. `area` is in length^2. `cx` and `cy` are lengths. `ixx`, `iyy`, `ixy`, `polar`, `i1` and `i2` are in length^4. `theta` is in radians. `rx`, `ry`, `r1`, `r2`, `c_left`, `c_right`, `c_bottom` and `c_top` are lengths. `zx_bottom`, `zx_top`, `zy_left`, `zy_right`, `zpx` and `zpy` are in length^3. `zpx` and `zpy` are `null` where the library has no closed form.
+
+- **Errors:** An input is not a finite number greater than 0 (`invalid_input`; the checks run in the order of the inputs: depth, flangeWidth, flangeThickness, webThickness, slope). Also fails when `slope` is not a finite number of 0 or more, or when twice the thickness at the root is not less than `depth`. The call throws a `SectionsError`; read its `code`, `input` and `reason`. Correct the input that `input` names.
 
 - **Method:** It checks the inputs and stores them.
 
@@ -744,6 +848,39 @@ Some items of the Rust library have no function here, for example the getters of
 
 - **Method:** It checks the inputs and stores them. The depth includes the flange.
 
+### `teeFilleted`
+
+- **Example:**
+
+  ```js
+  const s = m.f64.teeFilleted(10, 6, 1, 0.5, 0.4);
+  console.log(s.area, s.ixx, s.zx_top);
+  ```
+
+  ```text
+  10.568672587712818 95.32575765536345 36.20749912647753
+  ```
+
+- **In plain words:** Makes a tee with two rounded corners below the flange.
+
+- **Call:** `m.f64.teeFilleted(depth: number, flangeWidth: number, flangeThickness: number, webThickness: number, rootRadius: number): Section`. `m.f32.teeFilleted` takes the same arguments, rounds each one to single precision (f32) and gives f32 values as JavaScript numbers.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | depth | number | length | the total height, with both flanges | a length. It must be a finite number greater than 0 |
+  | flangeWidth | number | length | the width of the flange, with the web | a length. It must be a finite number greater than 0 |
+  | flangeThickness | number | length | the thickness of a flange | less than half of `depth`; a length. It must be a finite number greater than 0 |
+  | webThickness | number | length | the thickness of the web | a length. It must be a finite number greater than 0 |
+  | rootRadius | number | length | the fillet radius at each root | a length. It must be a finite number greater than 0. It must fit inside the clear flange overhang and the clear stem height |
+
+- **Result:** a frozen `Section` object of `number` fields: `area`, `cx`, `cy`, `ixx`, `iyy`, `ixy`, `polar`, `i1`, `i2`, `theta`, `rx`, `ry`, `r1`, `r2`, `c_left`, `c_right`, `c_bottom`, `c_top`, `zx_bottom`, `zx_top`, `zy_left`, `zy_right`, `zpx`, `zpy`. `area` is in length^2. `cx` and `cy` are lengths. `ixx`, `iyy`, `ixy`, `polar`, `i1` and `i2` are in length^4. `theta` is in radians. `rx`, `ry`, `r1`, `r2`, `c_left`, `c_right`, `c_bottom` and `c_top` are lengths. `zx_bottom`, `zx_top`, `zy_left`, `zy_right`, `zpx` and `zpy` are in length^3. `zpx` and `zpy` are `null` where the library has no closed form.
+
+- **Errors:** An input is not a finite number greater than 0 (`invalid_input`; the checks run in the order of the inputs: depth, flangeWidth, flangeThickness, webThickness, rootRadius). Also fails when `rootRadius` is too large for the flange or the stem. The call throws a `SectionsError`; read its `code`, `input` and `reason`. Correct the input that `input` names.
+
+- **Method:** It checks the inputs and stores them.
+
 ### `angle`
 
 - **In plain words:** Makes an L-shaped angle with two legs that can differ. Use it for an angle iron.
@@ -772,6 +909,38 @@ Some items of the Rust library have no function here, for example the getters of
   ```text
   1336 656122.6387225548 11725.879465639324
   ```
+
+- **Method:** It checks the inputs and stores them.
+
+### `angleFilleted`
+
+- **Example:**
+
+  ```js
+  const s = m.f64.angleFilleted(6, 10, 0.5, 0.4);
+  console.log(s.area, s.ixx, s.zx_top);
+  ```
+
+  ```text
+  7.784336293856408 82.00826869184138 12.244600858058146
+  ```
+
+- **In plain words:** Makes an angle with one rounded inside corner.
+
+- **Call:** `m.f64.angleFilleted(legX: number, legY: number, thickness: number, rootRadius: number): Section`. `m.f32.angleFilleted` takes the same arguments, rounds each one to single precision (f32) and gives f32 values as JavaScript numbers.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | legX | number | length | the length of the leg along x | a length. It must be a finite number greater than 0 |
+  | legY | number | length | the length of the leg along y | a length. It must be a finite number greater than 0 |
+  | thickness | number | length | the thickness of both legs | a length. It must be a finite number greater than 0 |
+  | rootRadius | number | length | the fillet radius at each root | a length. It must be a finite number greater than 0. It must fit inside the clear length of each leg |
+
+- **Result:** a frozen `Section` object of `number` fields: `area`, `cx`, `cy`, `ixx`, `iyy`, `ixy`, `polar`, `i1`, `i2`, `theta`, `rx`, `ry`, `r1`, `r2`, `c_left`, `c_right`, `c_bottom`, `c_top`, `zx_bottom`, `zx_top`, `zy_left`, `zy_right`, `zpx`, `zpy`. `area` is in length^2. `cx` and `cy` are lengths. `ixx`, `iyy`, `ixy`, `polar`, `i1` and `i2` are in length^4. `theta` is in radians. `rx`, `ry`, `r1`, `r2`, `c_left`, `c_right`, `c_bottom` and `c_top` are lengths. `zx_bottom`, `zx_top`, `zy_left`, `zy_right`, `zpx` and `zpy` are in length^3. `zpx` and `zpy` are `null` where the library has no closed form.
+
+- **Errors:** An input is not a finite number greater than 0 (`invalid_input`; the checks run in the order of the inputs: legX, legY, thickness, rootRadius). Also fails when `rootRadius` is too large for a leg. The call throws a `SectionsError`; read its `code`, `input` and `reason`. Correct the input that `input` names.
 
 - **Method:** It checks the inputs and stores them.
 

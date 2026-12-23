@@ -67,8 +67,8 @@ pub fn error_record(e: &Error) -> RmSectionsError {
     r
 }
 
-/// Names of function numbers 0 to 38, in call order.
-pub const FUNCTION_NAMES: [&CStr; 39] = [
+/// Names of function numbers 0 to 43, in call order.
+pub const FUNCTION_NAMES: [&CStr; 44] = [
     c"rectangle",
     c"circle",
     c"hollow_circle",
@@ -108,6 +108,11 @@ pub const FUNCTION_NAMES: [&CStr; 39] = [
     c"fem_shear_areas_cowper",
     c"i_shape_symmetric_filleted",
     c"hollow_rectangle_rounded",
+    c"channel_filleted",
+    c"tee_filleted",
+    c"angle_filleted",
+    c"i_shape_symmetric_tapered",
+    c"channel_tapered",
 ];
 
 /// A rejected call, or a core error.
@@ -183,6 +188,43 @@ fn built<T: Float>(made: Result<impl Shape<T>, Error>) -> Result<Section<T>, Fau
     made.map_err(Fault::Core)?.section().map_err(Fault::Core)
 }
 
+/// Root-filleted and tapered shapes (codes 39 to 43).
+fn formed_shape<T: Float>(shape: u32, dims: &[f64]) -> Result<Section<T>, Fault> {
+    let x = |i: usize| at(dims, i);
+    match shape {
+        39 => built(channel_tee::Channel::filleted(
+            x(0)?,
+            x(1)?,
+            x(2)?,
+            x(3)?,
+            x(4)?,
+        )),
+        40 => built(channel_tee::Tee::filleted(
+            x(0)?,
+            x(1)?,
+            x(2)?,
+            x(3)?,
+            x(4)?,
+        )),
+        41 => built(angle_z::Angle::filleted(x(0)?, x(1)?, x(2)?, x(3)?)),
+        42 => built(i_shape::IShape::symmetric_tapered(
+            x(0)?,
+            x(1)?,
+            x(2)?,
+            x(3)?,
+            x(4)?,
+        )),
+        43 => built(channel_tee::Channel::tapered(
+            x(0)?,
+            x(1)?,
+            x(2)?,
+            x(3)?,
+            x(4)?,
+        )),
+        _ => Err(Fault::BadCall("bad shape")),
+    }
+}
+
 fn shape_of<T: Float>(shape: u32, dims: &[f64]) -> Result<Section<T>, Fault> {
     let x = |i: usize| at(dims, i);
     match shape {
@@ -238,6 +280,7 @@ fn shape_of<T: Float>(shape: u32, dims: &[f64]) -> Result<Section<T>, Fault> {
             x(2)?,
             x(3)?,
         )),
+        39..=43 => formed_shape(shape, dims),
         _ => Err(Fault::BadCall("bad shape")),
     }
 }
@@ -445,8 +488,8 @@ fn dispatch<T: Float>(function: u32, args: &[f64]) -> Result<Vec<f64>, Fault> {
             }
             Ok(section_values(&shape_of::<T>(function, args)?))
         }
-        37 | 38 => {
-            let arity = if function == 37 { 5 } else { 4 };
+        37..=43 => {
+            let arity = if matches!(function, 38 | 41) { 4 } else { 5 };
             if args.len() != arity {
                 return Err(Fault::BadCall("wrong argument count"));
             }
@@ -604,13 +647,13 @@ pub extern "C" fn rm_sections_wasm_error_ptr() -> u32 {
     STATE.with(|cell| addr(core::ptr::addr_of!(cell.borrow().error).cast()))
 }
 
-/// Number of function numbers (`39`).
+/// Number of function numbers (`44`).
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_sections_wasm_function_count() -> u32 {
-    39
+    44
 }
 
-/// Address of the function name, or `0` when `function` is above 38.
+/// Address of the function name, or `0` when `function` is above 43.
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_sections_wasm_function_name(function: u32) -> u32 {
     FUNCTION_NAMES
@@ -1088,7 +1131,7 @@ mod tests {
 
     #[test]
     fn bad_calls_return_100_and_an_empty_result() {
-        assert_bad(39, &[], "unknown function");
+        assert_bad(44, &[], "unknown function");
         assert_bad(0, &[1.0, 2.0, 3.0], "wrong argument count");
         assert_bad(19, &[0.0, 0.0, 1.0, 0.0, 1.0], "odd pair list");
         assert_bad(8, &[2.5, 1.0], "bad sides");
@@ -1127,7 +1170,7 @@ mod tests {
 
     #[test]
     fn names_follow_the_fixture_lists() {
-        assert_eq!(FUNCTION_NAMES.len(), 39);
+        assert_eq!(FUNCTION_NAMES.len(), 44);
         let src = include_str!("../../tests/fixtures.rs");
         let mut from = 0;
         for name in FUNCTION_NAMES.iter().take(28) {
@@ -1139,8 +1182,8 @@ mod tests {
                 .unwrap_or_else(|| panic!("missing {needle}"));
             from += at + needle.len();
         }
-        assert_eq!(rm_sections_wasm_function_count(), 39);
-        assert_eq!(rm_sections_wasm_function_name(39), 0);
+        assert_eq!(rm_sections_wasm_function_count(), 44);
+        assert_eq!(rm_sections_wasm_function_name(44), 0);
         assert_eq!(FUNCTION_NAMES[0].to_bytes(), b"rectangle");
         assert_eq!(
             FUNCTION_NAMES[27].to_bytes(),

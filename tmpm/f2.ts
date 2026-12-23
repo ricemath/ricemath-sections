@@ -1,0 +1,560 @@
+import { SectionsError, STATUS } from "../../wasm/js/sections.js";
+import type { Moments } from "../../wasm/js/sections.js";
+import { call, engine } from "./engine.ts";
+
+type Triple = [number, number, number];
+
+/**
+ * Torsion constant of a solid circular shaft.
+ * @customfunction TORSION_CIRCLE
+ * @param diameter Diameter in length units, finite and greater than zero.
+ * @returns Torsion constant in length^4.
+ */
+export function torsion_circle(diameter: number): number {
+  return call(() => engine().f64.torsionCircle(diameter));
+}
+
+/**
+ * Torsion constant of a circular tube.
+ * @customfunction TORSION_HOLLOW_CIRCLE
+ * @param diameter Outer diameter in length units, finite and greater than zero.
+ * @param thickness Wall thickness in length units, finite, positive, less than diameter/2.
+ * @returns Torsion constant in length^4.
+ */
+export function torsion_hollow_circle(diameter: number, thickness: number): number {
+  return call(() => engine().f64.torsionHollowCircle(diameter, thickness));
+}
+
+/**
+ * Torsion constant of a solid elliptical shaft.
+ * @customfunction TORSION_ELLIPSE
+ * @param width Full axis width in length units, finite and greater than zero.
+ * @param height Full axis height in length units, finite and greater than zero.
+ * @returns Torsion constant in length^4.
+ */
+export function torsion_ellipse(width: number, height: number): number {
+  return call(() => engine().f64.torsionEllipse(width, height));
+}
+
+/**
+ * Torsion constant of a solid equilateral triangle.
+ * @customfunction TORSION_EQUILATERAL_TRIANGLE
+ * @param side Side length in length units, finite and greater than zero.
+ * @returns Torsion constant in length^4.
+ */
+export function torsion_equilateral_triangle(side: number): number {
+  return call(() => engine().f64.torsionEquilateralTriangle(side));
+}
+
+function pairs(range: number[][]): [number, number][] {
+  return range.map((row: number[]): [number, number] => {
+    if (row.length !== 2 || row[0] === undefined || row[1] === undefined)
+      throw new SectionsError(STATUS.BAD_CALL, "bad_call", "range", "expected two columns");
+    return [row[0], row[1]];
+  });
+}
+
+function moments(range: number[][]): Moments {
+  const row = range[0];
+  if (
+    range.length !== 1 ||
+    row?.length !== 3 ||
+    row[0] === undefined ||
+    row[1] === undefined ||
+    row[2] === undefined
+  )
+    throw new SectionsError(STATUS.BAD_CALL, "bad_call", "m", "expected one row: ixx, iyy, ixy");
+  return { ixx: row[0], iyy: row[1], ixy: row[2] };
+}
+
+/**
+ * Exact series torsion constant of a solid rectangle.
+ * @customfunction TORSION_RECTANGLE
+ * @param width Width in length units, finite and greater than zero.
+ * @param height Height in length units, finite and greater than zero.
+ * @returns Torsion constant in length^4.
+ */
+export function torsion_rectangle(width: number, height: number): number {
+  return call(() => engine().f64.torsionRectangle(width, height));
+}
+
+/**
+ * Thin-wall torsion constant of a closed tube; thinness and closure are assumed.
+ * @customfunction TORSION_THIN_WALL_CLOSED
+ * @param enclosed_area Wall mid-line enclosed area in length^2, finite and positive.
+ * @param segments Nonempty rows of mid-line length and thickness, finite positive lengths.
+ * @returns Torsion constant in length^4.
+ */
+export function torsion_thin_wall_closed(enclosed_area: number, segments: number[][]): number {
+  return call(() => engine().f64.torsionThinWallClosed(enclosed_area, pairs(segments)));
+}
+
+/**
+ * Thin-wall torsion approximation of an open section; thinness is assumed.
+ * @customfunction TORSION_THIN_WALL_OPEN_APPROX
+ * @param segments Nonempty rows of length and thickness, finite positive lengths.
+ * @returns Approximate torsion constant in length^4.
+ */
+export function torsion_thin_wall_open_approx(segments: number[][]): number {
+  return call(() => engine().f64.torsionThinWallOpenApprox(pairs(segments)));
+}
+
+/**
+ * Shift centroidal moments to parallel axes using the parallel-axis rule.
+ * @customfunction SHIFT
+ * @param m One row of finite ixx, iyy, ixy in length^4; ranges are unchecked.
+ * @param area Positive area in length^2; finite inputs are recommended, unchecked.
+ * @param dx Signed centroid offset in length units, finite recommended, unchecked.
+ * @param dy Signed centroid offset in length units, finite recommended, unchecked.
+ * @returns One row of ixx, iyy, ixy in length^4.
+ */
+export function shift(m: number[][], area: number, dx: number, dy: number): number[][] {
+  return call(() => {
+    const result = engine().f64.shift(moments(m), area, dx, dy);
+    return [[result.ixx, result.iyy, result.ixy]];
+  });
+}
+
+/**
+ * Compute moments about axes turned counterclockwise by an angle.
+ * @customfunction ROTATE
+ * @param m One row of finite ixx, iyy, ixy in length^4; ranges are unchecked.
+ * @param angle Counterclockwise radians, finite recommended, no range check.
+ * @returns One row of ixx, iyy, ixy in length^4.
+ */
+export function rotate(m: number[][], angle: number): number[][] {
+  return call(() => {
+    const result = engine().f64.rotate(moments(m), angle);
+    return [[result.ixx, result.iyy, result.ixy]];
+  });
+}
+
+/**
+ * Compute principal moments and the direction of the larger moment.
+ * @customfunction PRINCIPAL
+ * @param m One row of finite ixx, iyy, ixy in length^4; ranges are unchecked.
+ * @returns One row of i1, i2 in length^4 and theta in radians in (-pi/2, pi/2].
+ */
+export function principal(m: number[][]): number[][] {
+  return call(() => {
+    const result = engine().f64.principal(moments(m));
+    return [[result.i1, result.i2, result.theta]];
+  });
+}
+
+/**
+ * Plastic moduli and equal-area axes of a simple polygon; either winding is accepted.
+ * @customfunction POLYGON_PLASTIC
+ * @param vertices At least three finite x,y rows in length units forming a nonzero simple boundary.
+ * @returns One row of zpx, zpy in length^3 and x_pna, y_pna in length units.
+ */
+export function polygon_plastic(vertices: number[][]): number[][] {
+  return call(() => {
+    const result = engine().f64.polygonPlastic(pairs(vertices));
+    return [[result.zpx, result.zpy, result.xPna, result.yPna]];
+  });
+}
+
+/**
+ * Elastic section properties of a simple polygon; either winding is accepted.
+ * @customfunction POLYGON
+ * @param vertices At least three finite x,y rows in length units forming a nonzero simple boundary.
+ * @returns One row: area (length^2); cx,cy (length); ixx,iyy,ixy,polar,i1,i2 (length^4); theta (radians); rx,ry,r1,r2,c_left,c_right,c_bottom,c_top (length); zx_bottom,zx_top,zy_left,zy_right (length^3); zpx,zpy (blank, unavailable).
+ */
+export function polygon(vertices: number[][]): (number | string)[][] {
+  return call(() => [
+    Object.values(engine().f64.polygon(pairs(vertices))).map(
+      (value: number | null): number | string => value ?? "",
+    ),
+  ]);
+}
+
+/**
+ * Circular sector symmetric about its vertical axis.
+ * @customfunction CIRCULAR_SECTOR
+ * @param radius Radius in length units, finite and greater than zero.
+ * @param half_angle Half the sector angle in radians, finite, greater than zero and at most pi.
+ * @returns One row of 24 cells in the order of POLYGON; the cells that are not computed are blank.
+ */
+export function circular_sector(radius: number, half_angle: number): (number | string)[][] {
+  return call(() => [
+    Object.values(engine().f64.circularSector(radius, half_angle)).map(
+      (value: number | null): number | string => value ?? "",
+    ),
+  ]);
+}
+
+/**
+ * Circular segment bounded by a chord and an arc.
+ * @customfunction CIRCULAR_SEGMENT
+ * @param radius Radius in length units, finite and greater than zero.
+ * @param half_angle Half the arc angle in radians, finite, greater than zero and at most pi.
+ * @returns One row of 24 cells in the order of POLYGON; the cells that are not computed are blank.
+ */
+export function circular_segment(radius: number, half_angle: number): (number | string)[][] {
+  return call(() => [
+    Object.values(engine().f64.circularSegment(radius, half_angle)).map(
+      (value: number | null): number | string => value ?? "",
+    ),
+  ]);
+}
+
+/**
+ * Rectangular tube with sharp corners.
+ * @customfunction HOLLOW_RECTANGLE
+ * @param width Outer width in length units, finite and greater than zero.
+ * @param height Outer height in length units, finite and greater than zero.
+ * @param thickness Wall thickness in length units, finite, positive and less than half of width and height.
+ * @returns One row of 24 cells in the order of POLYGON; the cells that are not computed are blank.
+ */
+export function hollow_rectangle(
+  width: number,
+  height: number,
+  thickness: number,
+): (number | string)[][] {
+  return call(() => [
+    Object.values(engine().f64.hollowRectangle(width, height, thickness)).map(
+      (value: number | null): number | string => value ?? "",
+    ),
+  ]);
+}
+
+/**
+ * I beam with independently sized top and bottom flanges.
+ * @customfunction I_SHAPE
+ * @param depth Total depth in length units, finite and greater than zero.
+ * @param top_width Top flange width in length units, finite and greater than zero.
+ * @param top_thickness Top flange thickness in length units, finite and positive; top_thickness plus bottom_thickness must be less than depth.
+ * @param bottom_width Bottom flange width in length units, finite and greater than zero.
+ * @param bottom_thickness Bottom flange thickness in length units, finite and greater than zero.
+ * @param web_thickness Web thickness in length units, finite, positive and less than both flange widths.
+ * @returns One row of 24 cells in the order of POLYGON; the cells that are not computed are blank.
+ */
+export function i_shape(
+  depth: number,
+  top_width: number,
+  top_thickness: number,
+  bottom_width: number,
+  bottom_thickness: number,
+  web_thickness: number,
+): (number | string)[][] {
+  return call(() => [
+    Object.values(
+      engine().f64.iShape(
+        depth,
+        top_width,
+        top_thickness,
+        bottom_width,
+        bottom_thickness,
+        web_thickness,
+      ),
+    ).map((value: number | null): number | string => value ?? ""),
+  ]);
+}
+
+/**
+ * Solid semicircle with its diameter on the bottom edge.
+ * @customfunction SEMICIRCLE
+ * @param diameter Diameter in length units, finite and greater than zero.
+ * @returns One row of 24 cells in the order of POLYGON; the cells that are not computed are blank.
+ */
+export function semicircle(diameter: number): (number | string)[][] {
+  return call(() => [
+    Object.values(engine().f64.semicircle(diameter)).map(
+      (value: number | null): number | string => value ?? "",
+    ),
+  ]);
+}
+
+/**
+ * Tee section with a top flange and a centred web.
+ * @customfunction TEE
+ * @param depth Total depth in length units, finite and greater than zero.
+ * @param flange_width Flange width in length units, finite and greater than zero.
+ * @param flange_thickness Flange thickness in length units, finite, positive and less than depth.
+ * @param web_thickness Web thickness in length units, finite, positive and less than flange_width.
+ * @returns One row of 24 cells in the order of POLYGON; the cells that are not computed are blank.
+ */
+export function tee(
+  depth: number,
+  flange_width: number,
+  flange_thickness: number,
+  web_thickness: number,
+): (number | string)[][] {
+  return call(() => [
+    Object.values(engine().f64.tee(depth, flange_width, flange_thickness, web_thickness)).map(
+      (value: number | null): number | string => value ?? "",
+    ),
+  ]);
+}
+
+/**
+ * Rectangular tube with round outer corners.
+ * @customfunction HOLLOW_RECTANGLE_ROUNDED
+ * @param width Outer size along x in length units, finite and greater than zero.
+ * @param height Outer size along y in length units, finite and greater than zero.
+ * @param thickness Wall thickness in length units, finite, greater than zero and less than outer_radius.
+ * @param outer_radius Outer corner radius in length units, finite, greater than zero and at most half of width and of height.
+ * @returns One row of 24 cells in the order of POLYGON; the cells that are not computed are blank.
+ */
+export function hollow_rectangle_rounded(
+  width: number,
+  height: number,
+  thickness: number,
+  outer_radius: number,
+): (number | string)[][] {
+  return call(() => [
+    Object.values(engine().f64.hollowRectangleRounded(width, height, thickness, outer_radius)).map(
+      (value: number | null): number | string => value ?? "",
+    ),
+  ]);
+}
+
+/**
+ * I beam with two equal flanges and root fillets.
+ * @customfunction I_SHAPE_SYMMETRIC_FILLETED
+ * @param depth Total height with both flanges, in length units, finite and greater than zero.
+ * @param flange_width Flange width with the web, in length units, finite and greater than zero.
+ * @param flange_thickness Flange thickness in length units, finite, greater than zero and less than half of depth.
+ * @param web_thickness Web thickness in length units, finite, greater than zero and less than flange_width.
+ * @param root_radius Root fillet radius in length units, finite and greater than zero; at most depth minus twice flange_thickness and at most flange_width minus web_thickness.
+ * @returns One row of 24 cells in the order of POLYGON; the cells that are not computed are blank.
+ */
+export function i_shape_symmetric_filleted(
+  depth: number,
+  flange_width: number,
+  flange_thickness: number,
+  web_thickness: number,
+  root_radius: number,
+): (number | string)[][] {
+  return call(() => [
+    Object.values(
+      engine().f64.iShapeSymmetricFilleted(
+        depth,
+        flange_width,
+        flange_thickness,
+        web_thickness,
+        root_radius,
+      ),
+    ).map((value: number | null): number | string => value ?? ""),
+  ]);
+}
+
+function mesh(nodes: number[][], triangles: number[][]): [[number, number][], Triple[]] {
+  const corners = triangles.map((row: number[]): Triple => {
+    const [a = 0, b = 0, c = 0] = row;
+    if (row.length !== 3 || ![a, b, c].every((v: number) => Number.isInteger(v) && v >= 1))
+      throw new SectionsError(
+        STATUS.INVALID_INPUT,
+        "invalid_input",
+        "triangles",
+        "expected three node row numbers, counted from 1",
+      );
+    return [a - 1, b - 1, c - 1];
+  });
+  return [pairs(nodes), corners];
+}
+
+/**
+ * Finite-element torsion constant of a triangle mesh.
+ * @customfunction FEM_TORSION_CONSTANT
+ * @param nodes Rows of x, y in length units, one row for each mesh node.
+ * @param triangles Rows of three node row numbers, counted from 1.
+ * @returns Torsion constant in length^4.
+ */
+export function fem_torsion_constant(nodes: number[][], triangles: number[][]): number {
+  return call(() => engine().f64.femTorsionConstant(...mesh(nodes, triangles)));
+}
+
+/**
+ * Finite-element warping constant of a triangle mesh.
+ * @customfunction FEM_WARPING_CONSTANT
+ * @param nodes Rows of x, y in length units, one row for each mesh node.
+ * @param triangles Rows of three node row numbers, counted from 1.
+ * @returns Warping constant in length^6.
+ */
+export function fem_warping_constant(nodes: number[][], triangles: number[][]): number {
+  return call(() => engine().f64.femWarpingConstant(...mesh(nodes, triangles)));
+}
+
+/**
+ * Finite-element shear centre (Trefftz) of a triangle mesh.
+ * @customfunction FEM_SHEAR_CENTRE
+ * @param nodes Rows of x, y in length units, one row for each mesh node.
+ * @param triangles Rows of three node row numbers, counted from 1.
+ * @returns One row of x, y in length units.
+ */
+export function fem_shear_centre(nodes: number[][], triangles: number[][]): number[][] {
+  return call(() => {
+    const r = engine().f64.femShearCentre(...mesh(nodes, triangles));
+    return [[r.x, r.y]];
+  });
+}
+
+/**
+ * Finite-element shear areas by the energy method (Pilkey).
+ * @customfunction FEM_SHEAR_AREAS_PILKEY
+ * @param nodes Rows of x, y in length units, one row for each mesh node.
+ * @param triangles Rows of three node row numbers, counted from 1.
+ * @param poisson_ratio Poisson's ratio, greater than -1 and at most 0.5.
+ * @returns One row of asy, asz in length^2 and ky, kz without a unit.
+ */
+export function fem_shear_areas_pilkey(
+  nodes: number[][],
+  triangles: number[][],
+  poisson_ratio: number,
+): number[][] {
+  return call(() => {
+    const r = engine().f64.femShearAreasPilkey(...mesh(nodes, triangles), poisson_ratio);
+    return [[r.asy, r.asz, r.ky, r.kz]];
+  });
+}
+
+/**
+ * Finite-element shear areas by the method of Cowper (1966).
+ * @customfunction FEM_SHEAR_AREAS_COWPER
+ * @param nodes Rows of x, y in length units, one row for each mesh node.
+ * @param triangles Rows of three node row numbers, counted from 1.
+ * @param poisson_ratio Poisson's ratio, greater than -1 and at most 0.5.
+ * @returns One row of asy, asz in length^2 and ky, kz without a unit.
+ */
+export function fem_shear_areas_cowper(
+  nodes: number[][],
+  triangles: number[][],
+  poisson_ratio: number,
+): number[][] {
+  return call(() => {
+    const r = engine().f64.femShearAreasCowper(...mesh(nodes, triangles), poisson_ratio);
+    return [[r.asy, r.asz, r.ky, r.kz]];
+  });
+}
+
+/**
+ * Channel with two root fillets on the web.
+ * @customfunction CHANNEL_FILLETED
+ * @param depth Total height with both flanges, in length units, finite and greater than zero.
+ * @param flange_width Flange width with the web, in length units, finite and greater than zero.
+ * @param flange_thickness Flange thickness in length units, finite, greater than zero and less than half of depth.
+ * @param web_thickness Web thickness in length units, finite, greater than zero and less than flange_width.
+ * @param root_radius Root radius in length units, finite and not negative; less than the clear run on each side of the root.
+ * @returns One row of 24 cells in the order of POLYGON; the cells that are not computed are blank.
+ */
+export function channel_filleted(
+  depth: number,
+  flange_width: number,
+  flange_thickness: number,
+  web_thickness: number,
+  root_radius: number,
+): (number | string)[][] {
+  return call(() => [
+    Object.values(
+      engine().f64.channelFilleted(
+        depth,
+        flange_width,
+        flange_thickness,
+        web_thickness,
+        root_radius,
+      ),
+    ).map((value: number | null): number | string => value ?? ""),
+  ]);
+}
+
+/**
+ * Tee with two root fillets under the flange.
+ * @customfunction TEE_FILLETED
+ * @param depth Total height with both flanges, in length units, finite and greater than zero.
+ * @param flange_width Flange width with the web, in length units, finite and greater than zero.
+ * @param flange_thickness Flange thickness in length units, finite, greater than zero and less than half of depth.
+ * @param web_thickness Web thickness in length units, finite, greater than zero and less than flange_width.
+ * @param root_radius Root radius in length units, finite and not negative; less than the clear run on each side of the root.
+ * @returns One row of 24 cells in the order of POLYGON; the cells that are not computed are blank.
+ */
+export function tee_filleted(
+  depth: number,
+  flange_width: number,
+  flange_thickness: number,
+  web_thickness: number,
+  root_radius: number,
+): (number | string)[][] {
+  return call(() => [
+    Object.values(
+      engine().f64.teeFilleted(depth, flange_width, flange_thickness, web_thickness, root_radius),
+    ).map((value: number | null): number | string => value ?? ""),
+  ]);
+}
+
+/**
+ * Angle with one root fillet.
+ * @customfunction ANGLE_FILLETED
+ * @param leg_x Leg length along x in length units, finite and greater than zero.
+ * @param leg_y Leg length along y in length units, finite and greater than zero.
+ * @param thickness Leg thickness in length units, finite, greater than zero and less than both legs.
+ * @param root_radius Root radius in length units, finite and not negative; less than the clear run on each side of the root.
+ * @returns One row of 24 cells in the order of POLYGON; the cells that are not computed are blank.
+ */
+export function angle_filleted(
+  leg_x: number,
+  leg_y: number,
+  thickness: number,
+  root_radius: number,
+): (number | string)[][] {
+  return call(() => [
+    Object.values(engine().f64.angleFilleted(leg_x, leg_y, thickness, root_radius)).map(
+      (value: number | null): number | string => value ?? "",
+    ),
+  ]);
+}
+
+/**
+ * I beam with two equal flanges that thicken toward the web.
+ * @customfunction I_SHAPE_SYMMETRIC_TAPERED
+ * @param depth Total height with both flanges, in length units, finite and greater than zero.
+ * @param flange_width Flange width with the web, in length units, finite and greater than zero.
+ * @param flange_thickness Flange thickness in length units, finite, greater than zero and less than half of depth.
+ * @param web_thickness Web thickness in length units, finite, greater than zero and less than flange_width.
+ * @param slope Flange taper slope, a number without unit, finite and not negative; the flange thickness at the web is flange_thickness plus slope times the flange run, and twice it must be less than depth.
+ * @returns One row of 24 cells in the order of POLYGON; the cells that are not computed are blank.
+ */
+export function i_shape_symmetric_tapered(
+  depth: number,
+  flange_width: number,
+  flange_thickness: number,
+  web_thickness: number,
+  slope: number,
+): (number | string)[][] {
+  return call(() => [
+    Object.values(
+      engine().f64.iShapeSymmetricTapered(
+        depth,
+        flange_width,
+        flange_thickness,
+        web_thickness,
+        slope,
+      ),
+    ).map((value: number | null): number | string => value ?? ""),
+  ]);
+}
+
+/**
+ * Channel with flanges that thicken toward the web.
+ * @customfunction CHANNEL_TAPERED
+ * @param depth Total height with both flanges, in length units, finite and greater than zero.
+ * @param flange_width Flange width with the web, in length units, finite and greater than zero.
+ * @param flange_thickness Flange thickness in length units, finite, greater than zero and less than half of depth.
+ * @param web_thickness Web thickness in length units, finite, greater than zero and less than flange_width.
+ * @param slope Flange taper slope, a number without unit, finite and not negative; the flange thickness at the web is flange_thickness plus slope times the flange run, and twice it must be less than depth.
+ * @returns One row of 24 cells in the order of POLYGON; the cells that are not computed are blank.
+ */
+export function channel_tapered(
+  depth: number,
+  flange_width: number,
+  flange_thickness: number,
+  web_thickness: number,
+  slope: number,
+): (number | string)[][] {
+  return call(() => [
+    Object.values(
+      engine().f64.channelTapered(depth, flange_width, flange_thickness, web_thickness, slope),
+    ).map((value: number | null): number | string => value ?? ""),
+  ]);
+}

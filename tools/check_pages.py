@@ -170,23 +170,24 @@ def available_functions(name: str, funcs: list[str], secs: Mapping[str, str]) ->
     """Select functions whose declared availability includes this page's language."""
     if name == "README.md":
         return funcs
-    language = None
-    for entry in LANGUAGE_DATA.split(";"):
-        label, target = entry.split("=")
-        if name == target or name in (target + "/README.md", "docs/" + target + ".md"):
-            language = label.rstrip("*")
-            break
-    if name == "docs/python.md":
-        language = "Python"
+    language = {
+        "docs/go.md": "Go",
+        "docs/ada.md": "Ada",
+        "docs/wasm.md": "JavaScript and TypeScript",
+        "docs/excel.md": "Excel",
+        "docs/excel-xll.md": "Excel",
+        "docs/python.md": "Python",
+    }.get(name)
+    if language is None:
+        for entry in LANGUAGE_DATA.split(";"):
+            label, target = entry.split("=")
+            if name == target or name in (target + "/README.md", "docs/" + target + ".md"):
+                language = label.rstrip("*")
+                break
     selected = []
     for func in funcs:
         match = re.search(r"\*\*Availability:\*\* ([^\n]+)", secs.get(norm(func), ""))
-        if match is None:
-            selected.append(func)
-            continue
-        declared = match[1].rstrip(".")
-        languages = [item.strip() for item in declared.split(",")]
-        if language in languages:
+        if match is None or language in match[1].rstrip(".").split(", "):
             selected.append(func)
     return selected
 
@@ -222,6 +223,14 @@ def self_test() -> int:
     assert available_functions("java/README.md", funcs_for_test, mixed) == ["Channel::new"]
     assert available_functions("README.md", funcs_for_test, added) == funcs_for_test
     assert available_functions("go/README.md", funcs_for_test, added) == ["Channel::new"]
+    ports = {
+        norm(
+            "Channel::tapered"
+        ): "**Availability:** Rust, Go, Ada, JavaScript and TypeScript, Excel."
+    }
+    for page in ("go/README.md", "docs/ada.md", "wasm/js/README.md", "docs/excel.md"):
+        assert available_functions(page, funcs_for_test, ports) == funcs_for_test
+    assert available_functions("python/README.md", funcs_for_test, ports) == ["Channel::new"]
     funcs = ["Rectangle::new", "polygon"]
     tail = "\n\n**Inputs:** a\n\n**Result:** b\n\n**It fails when:** c\n\n**Method:** d\n"
     ftext = "\n".join(f"### {f}\n\n{PLAIN} Says {f[:3]}.{tail}" for f in funcs)
