@@ -177,16 +177,16 @@ def check_spec(
 
 
 def derived_of_plain(name: str, kind: str) -> bool:
-    """Tell whether the name is `<n>_u`, `<n>_u_f32`, `<n>_propagate` of a plain `<n>` with a spec."""
+    """Tell whether the name is `<n>_u`, `<n>_u_f32`, `<n>_propagate` of a plain `<n>`."""
     if kind == "struct":
         for pre, suf in (("Uncertain", ""), ("", "Propagated")):
-            if name.startswith(pre) and name.endswith(suf) and name[len(pre) : len(name) - len(suf)] in DATA_TYPES:
+            base = name[len(pre) : len(name) - len(suf)]
+            if name.startswith(pre) and name.endswith(suf) and base in DATA_TYPES:
                 return True
         return False
     for suffix in ("_u_f32", "_u", "_propagate"):
         if name.endswith(suffix):
-            base = name[: -len(suffix)]
-            return (ROOT / "spec" / f"{base}.yaml").is_file()
+            return (ROOT / "spec" / f"{name[: -len(suffix)]}.yaml").is_file()
     return False
 
 

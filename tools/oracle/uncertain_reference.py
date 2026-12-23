@@ -10,36 +10,38 @@ Columns: function, output, inputs (comma separated), partial derivatives (comma 
 """
 
 from pathlib import Path
+from typing import Any
 
 import mpmath
 from mpmath import mp, mpf
 
 mp.dps = 50
+Num = Any
 ROOT = Path(__file__).resolve().parents[2]
 
 
-def circle(d):
+def circle(d: Num) -> Num:
     """J of a solid circle."""
     return mp.pi * d**4 / 32
 
 
-def hollow(d, t):
+def hollow(d: Num, t: Num) -> Num:
     """J of a thin or thick circular tube: pi/32 (d^4 - di^4)."""
     return mp.pi / 32 * (d**4 - (d - 2 * t) ** 4)
 
 
-def ellipse(w, h):
+def ellipse(w: Num, h: Num) -> Num:
     """J of a solid ellipse with semi-axes a = w/2, b = h/2."""
     a, b = w / 2, h / 2
     return mp.pi * a**3 * b**3 / (a * a + b * b)
 
 
-def triangle(s):
+def triangle(s: Num) -> Num:
     """J of an equilateral triangle of side s."""
     return mp.sqrt(3) * s**4 / 80
 
 
-def rectangle(w, h):
+def rectangle(w: Num, h: Num) -> Num:
     """J of a solid rectangle: the classical series (b long side, a short side)."""
     big, small = (w, h) if w >= h else (h, w)
     series = mp.nsum(
@@ -56,12 +58,13 @@ def rectangle(w, h):
     return big * small**3 / 3 - 64 / mp.pi**5 * small**4 * (lam5 - tail)
 
 
-def shift(ixx, iyy, ixy, a, dx, dy):
+def shift(*v: Num) -> Num:
     """Parallel axis theorem: the three outputs."""
+    ixx, iyy, ixy, a, dx, dy = v
     return (ixx + a * dy * dy, iyy + a * dx * dx, ixy + a * dx * dy)
 
 
-def rotate(ixx, iyy, ixy, th):
+def rotate(ixx: Num, iyy: Num, ixy: Num, th: Num) -> Num:
     """Rotation of the tensor by th: the three outputs."""
     c, s = mp.cos(2 * th), mp.sin(2 * th)
     mean, half = (ixx + iyy) / 2, (ixx - iyy) / 2
@@ -81,18 +84,18 @@ MULTI = [
 ]
 
 
-def row(name, out, point, grad):
+def row(name: str, out: str, point: Num, grad: Num) -> str:
     """Format one row."""
     ins = ",".join(mpmath.nstr(mpf(x), 17) for x in point)
     gs = ",".join(mpmath.nstr(g, 40) for g in grad)
     return f"{name}\t{out}\t{ins}\t{gs}"
 
 
-def gradient(f, point, k=None):
+def gradient(f: Num, point: Num, k: int | None = None) -> list[Num]:
     """Partial derivatives of f (output k of a tuple function) at point."""
     pt = [mpf(x) for x in point]
 
-    def g(*a):
+    def g(*a: Num) -> Num:
         r = f(*a)
         return r if k is None else r[k]
 
@@ -102,10 +105,10 @@ def gradient(f, point, k=None):
 
 def main() -> None:
     """Write the table."""
-    lines = ["# function\toutput\tinputs\tgradient (mpmath, 50 digits; made by tools/oracle/uncertain_reference.py)"]
+    head = "# function\toutput\tinputs\tgradient (mpmath, 50 digits; made by"
+    lines = [head + " tools/oracle/uncertain_reference.py)"]
     for name, f, points in SINGLE:
-        for p in points:
-            lines.append(row(name, "j", p, gradient(f, p)))
+        lines.extend(row(name, "j", p, gradient(f, p)) for p in points)
     for name, f, points in MULTI:
         for p in points:
             for k, out in enumerate(["ixx", "iyy", "ixy"]):
