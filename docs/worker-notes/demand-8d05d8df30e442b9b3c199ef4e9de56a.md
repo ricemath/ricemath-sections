@@ -24,3 +24,4 @@ Full gate passed the existing 93-second qemu NEON tests, C checks and Java repla
 The full gate passed Go formatting, staticcheck, golangci-lint (zero issues), race tests and benchmarks. It is running Go cross-builds before Ada and the remaining binding checks.
 Go cross-builds and standalone-module tests passed. Ada build and formatting passed; the gate reports gnatcheck unavailable under its existing skip rule and is running AUnit plus remaining binding checks.
 Full gate passed 24 Ada tests, 105 ctypes Python tests and the built wheel's 370 pyo3 tests. It continues through pyo3 build/lint and the remaining bindings; no further code changes are needed.
+Full gate passed pyo3 formatting, clippy and build, plus Perl syntax/POD/lint and initial tests. It is validating standalone Perl packaging before MATLAB, Excel and XLL.
