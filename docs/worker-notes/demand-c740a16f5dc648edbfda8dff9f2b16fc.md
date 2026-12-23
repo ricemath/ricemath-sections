@@ -14,3 +14,4 @@ Go cross builds and standalone-module checks passed. Ada passed 23 tests (the ga
 The PyO3 wheel built and passed three replay tests plus 380 package tests; fmt, clippy and release build passed. Perl syntax checks passed and its remaining gate checks are running.
 Perl lint, packaging and all 1265 tests passed. MATLAB generated-header parity, lint and Octave tests passed, including 1338 reference rows with zero differences. Excel and XLL checks are next in the gate.
 Excel checks passed. The Windows XLL built and its Wine harness passed with zero differences, 70 formed references, and invalid-input coverage. The gate has reached its final documentation-example checks.
+The example checker's negative self-tests passed: deliberately wrong or missing output blocks were rejected as expected. The real documentation-example run is still in progress; no gate failure has been reported.
