@@ -3,7 +3,7 @@ use 5.020;
 use strict;
 use warnings;
 use autodie qw(open close);
-use Carp ();
+use Carp    ();
 use FindBin ();
 use File::Spec;
 use Test2::V0;
@@ -14,8 +14,12 @@ BEGIN {
     skip_all('the native library or FFI::Platypus is not available') if !$have;
 }
 
-my $S = 'Math::RiceMath::Sections';
-my $tsv = File::Spec->catfile( $FindBin::Bin, ( File::Spec->updir ) x 2, qw(tests data uncertain_reference.tsv) );
+my $S   = 'Math::RiceMath::Sections';
+my $tsv = File::Spec->catfile(
+    $FindBin::Bin,
+    ( File::Spec->updir ) x 2,
+    qw(tests data uncertain_reference.tsv)
+);
 
 sub close_to {
     my ( $got, $want ) = @_;
@@ -31,7 +35,7 @@ sub read_lines {
     close $in;
     return @rows;
 }
-my @lines = read_lines($tsv);
+my @lines   = read_lines($tsv);
 my $checked = 0;
 for my $line (@lines) {
     chomp $line;
@@ -46,13 +50,15 @@ for my $line (@lines) {
         :                   @x;
     my $plain = $f->(@plain_args);
     my @exact = map { ref $_ || !defined $_ ? $_ : { value => $_, std_dev => 0 } } @plain_args;
+
     if ( $fn eq 'shift' || $fn eq 'rotate' ) {
-        $exact[0] = { map { ( $_ => { value => $plain_args[0]{$_}, std_dev => 0 } ) } qw(ixx iyy ixy) };
+        $exact[0]
+            = { map { ( $_ => { value => $plain_args[0]{$_}, std_dev => 0 } ) } qw(ixx iyy ixy) };
     }
     my $got = $f->(@exact);
     my ( $rec, $want ) = ref $plain ? ( $got->{$output}, $plain->{$output} ) : ( $got, $plain );
     is( pack( 'd', $rec->{value} ), pack( 'd', $want ), "$fn $output value bits" );
-    is( $rec->{std_dev}, 0, "$fn $output exact" );
+    is( $rec->{std_dev},            0,                  "$fn $output exact" );
     ok( close_to( $rec->{gradient}[$_], $g[$_] ), "$fn $output gradient $_" ) for 0 .. $#g;
     $checked++;
 }
@@ -61,10 +67,11 @@ ok( $checked > 20, 'reference rows checked' );
 # Given one input with a standard deviation, then std_dev = |g| u and the plain call is unchanged.
 my $r = $S->can('torsion_circle')->( { value => 10, std_dev => 0.1 } );
 ok( close_to( $r->{std_dev}, 392.6990816987241548 * 0.1 ), 'std_dev = |g| u' );
-ok( !ref $S->can('torsion_circle')->(10), 'plain call returns a number' );
+ok( !ref $S->can('torsion_circle')->(10),                  'plain call returns a number' );
 
 # Given a bad std_dev or an Uncertain object, then an error names the reason.
-like( dies { $S->can('torsion_circle')->( { value => 10, std_dev => -1 } ) }, qr/std_dev/xms, 'negative std_dev' );
+like( dies { $S->can('torsion_circle')->( { value => 10, std_dev => -1 } ) },
+    qr/std_dev/xms, 'negative std_dev' );
 my $object = bless {}, 'Math::RiceMath::Uncertain';
 like( dies { $S->can('torsion_circle')->($object) }, qr/Uncertain/xms, 'Uncertain object' );
 
