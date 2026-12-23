@@ -15,7 +15,6 @@ from typing import Any
 import mpmath
 from mpmath import mp, mpf
 
-mp.prec = 169
 Num = Any
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -117,4 +116,5 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    with mp.workdps(50):
+        main()
