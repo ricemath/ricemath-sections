@@ -432,11 +432,11 @@ Inputs:
 
 =item C<diameter> of C<hollow_circle>
 
-number; 
+number;
 
 =item C<thickness> of C<hollow_circle>
 
-number; 
+number;
 
 =back
 
@@ -464,15 +464,15 @@ Inputs:
 
 =item C<width> of C<hollow_rectangle>
 
-number; 
+number;
 
 =item C<height> of C<hollow_rectangle>
 
-number; 
+number;
 
 =item C<thickness> of C<hollow_rectangle>
 
-number; 
+number;
 
 =back
 
@@ -768,27 +768,27 @@ Inputs:
 
 =item C<depth> of C<i_shape>
 
-number; 
+number;
 
 =item C<top_width> of C<i_shape>
 
-number; 
+number;
 
 =item C<top_thickness> of C<i_shape>
 
-number; 
+number;
 
 =item C<bottom_width> of C<i_shape>
 
-number; 
+number;
 
 =item C<bottom_thickness> of C<i_shape>
 
-number; 
+number;
 
 =item C<web_thickness> of C<i_shape>
 
-number; 
+number;
 
 =back
 
@@ -1372,15 +1372,15 @@ hash ref with C<ixx>, C<iyy> and C<ixy>
 
 =item C<area> of C<shift>
 
-number; 
+number;
 
 =item C<dx> of C<shift>
 
-number; 
+number;
 
 =item C<dy> of C<shift>
 
-number; 
+number;
 
 =back
 
@@ -1931,4 +1931,3 @@ This library is licensed under MIT OR Apache-2.0.
 See L<https://justanyone.com>.
 
 =cut
-

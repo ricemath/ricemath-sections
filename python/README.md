@@ -1788,7 +1788,7 @@ i1: 5049242.250, i2: 1750757.750, theta: -1.448307
 These Rust-only operations have no Python function. Standard Python calls above return section results directly.
 Not in this language: Shape::section, Angle::leg_x, Angle::leg_y, Angle::thickness, Angle::shear_centre, ZShape::depth, ZShape::flange_width, ZShape::flange_thickness, ZShape::web_thickness, ZShape::shear_centre, ZShape::warping_constant, Circle::diameter, HollowCircle::diameter, HollowCircle::thickness, Rectangle::width, Rectangle::height, Channel::shear_centre_x, Channel::warping_constant, Tee::shear_centre_y, CircularSector::annular, CircularSector::inner_radius, CircularSector::radius, CircularSector::half_angle, Semicircle::diameter, Composite::add, Composite::section, Composite::section, HollowRectangle::rounded, IShape::shear_centre_y, IShape::warping_constant, IShape::symmetric_filleted, IShape::root_radius, IShape::depth, IShape::top_width, IShape::top_thickness, IShape::bottom_width, IShape::bottom_thickness, IShape::web_thickness, CircularSegment::radius, CircularSegment::half_angle, polygon_batch, rectangle_batch, batch_kernel
 
-[channel_filleted](#channel_filleted) | [tee_filleted](#tee_filleted) | [angle_filleted](#angle_filleted) | [i_shape_symmetric_tapered](#i_shape_symmetric_tapered) | [channel_tapered](#channel_tapered) | 
+[channel_filleted](#channel_filleted) | [tee_filleted](#tee_filleted) | [angle_filleted](#angle_filleted) | [i_shape_symmetric_tapered](#i_shape_symmetric_tapered) | [channel_tapered](#channel_tapered) |
 
 ### `channel_filleted`
 

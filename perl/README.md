@@ -146,5 +146,3 @@ area: 19.025
 ```
 
 **Method:** Exact integration of added root pieces or of the straight outline.
-
-

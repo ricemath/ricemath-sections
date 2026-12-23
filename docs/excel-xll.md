@@ -320,5 +320,3 @@ Plain call: `=SECTIONS.CHANNEL_TAPERED(10.0, 6.0, 1.0, 0.5, 0.1)`. The area cell
 Inputs are `depth flange_width flange_thickness web_thickness slope` in that order. Use one length unit for all dimensions. Radius may be zero. Slope is dimensionless and may be zero. Tapered flange thickness is measured at the free edge. Use `SECTIONS.CHANNEL_TAPERED_F32` for single precision.
 The result spills 24 properties in the usual section field order. The 24 section properties: area in L², centroid and distances in L, moments in L⁴, moduli in L³, and angles in radians. Positive radius or slope has no plastic moduli; zero gives the sharp section.
 Bad dimensions or an out-of-range result give `#NUM!`. Missing plastic moduli show `#N/A`. Dimensions must be finite and positive. Radius or slope must be finite and nonnegative. Roots must fit strictly within both adjacent clear runs; channel roots must not meet. Tapered root thickness must be below half the depth. Results must fit the number range.
-
-
