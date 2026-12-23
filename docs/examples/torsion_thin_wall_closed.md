@@ -451,7 +451,6 @@ This formula calls `SECTIONS.TORSION_THIN_WALL_CLOSED` with the same inputs.
 ```excel run
 A1: =SECTIONS.TORSION_THIN_WALL_CLOSED(20000,{100,5;200,5;100,5;200,5})
 ```
-
 ```text output
 A1: 13333333.3333333
 ```
@@ -463,7 +462,6 @@ This formula gives an enclosed area of 0 mm², which is not greater than zero.
 ```excel run
 A1: =SECTIONS.TORSION_THIN_WALL_CLOSED(0,{100,5;200,5;100,5;200,5})
 ```
-
 ```text output
 A1: #NUM!
 ```
@@ -475,7 +473,6 @@ This formula calls `SECTIONS.TORSION_THIN_WALL_CLOSED_F32` with the same inputs.
 ```excel run
 A1: =SECTIONS.TORSION_THIN_WALL_CLOSED_F32(20000,{100,5;200,5;100,5;200,5})
 ```
-
 ```text output
 A1: 13333333
 ```
@@ -489,7 +486,6 @@ This formula calls `SECTIONS.TORSION_THIN_WALL_CLOSED` with the same inputs.
 ```xll run
 A1: =SECTIONS.TORSION_THIN_WALL_CLOSED(20000,{100,5;200,5;100,5;200,5})
 ```
-
 ```text output
 A1: 13333333.3333333
 ```
@@ -501,7 +497,6 @@ This formula gives an enclosed area of 0 mm², which is not greater than zero.
 ```xll run
 A1: =SECTIONS.TORSION_THIN_WALL_CLOSED(0,{100,5;200,5;100,5;200,5})
 ```
-
 ```text output
 A1: #NUM!
 ```
@@ -513,7 +508,6 @@ This formula calls `SECTIONS.TORSION_THIN_WALL_CLOSED_F32` with the same inputs.
 ```xll run
 A1: =SECTIONS.TORSION_THIN_WALL_CLOSED_F32(20000,{100,5;200,5;100,5;200,5})
 ```
-
 ```text output
 A1: 13333333
 ```

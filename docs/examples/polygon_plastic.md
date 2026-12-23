@@ -460,7 +460,6 @@ This formula calls `SECTIONS.POLYGON_PLASTIC` with the same inputs.
 ```excel run
 A1: =SECTIONS.POLYGON_PLASTIC({0,0;100,0;100,200;0,200})
 ```
-
 ```text output
 A1: 1000000
 B1: 500000
@@ -475,7 +474,6 @@ This formula gives only two vertices, so the polygon has too few vertices.
 ```excel run
 A1: =SECTIONS.POLYGON_PLASTIC({0,0;100,0})
 ```
-
 ```text output
 A1: #VALUE!
 ```
@@ -487,7 +485,6 @@ This formula calls `SECTIONS.POLYGON_PLASTIC_F32` with the same inputs.
 ```excel run
 A1: =SECTIONS.POLYGON_PLASTIC_F32({0,0;100,0;100,200;0,200})
 ```
-
 ```text output
 A1: 1000000
 B1: 500000
@@ -504,7 +501,6 @@ This formula calls `SECTIONS.POLYGON_PLASTIC` with the same inputs.
 ```xll run
 A1: =SECTIONS.POLYGON_PLASTIC({0,0;100,0;100,200;0,200})
 ```
-
 ```text output
 A1: 1000000
 B1: 500000
@@ -519,7 +515,6 @@ This formula gives only two vertices, so the polygon has too few vertices.
 ```xll run
 A1: =SECTIONS.POLYGON_PLASTIC({0,0;100,0})
 ```
-
 ```text output
 A1: #NUM!
 ```
@@ -531,7 +526,6 @@ This formula calls `SECTIONS.POLYGON_PLASTIC_F32` with the same inputs.
 ```xll run
 A1: =SECTIONS.POLYGON_PLASTIC_F32({0,0;100,0;100,200;0,200})
 ```
-
 ```text output
 A1: 1000000
 B1: 500000

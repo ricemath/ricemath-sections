@@ -386,7 +386,6 @@ This formula calls `SECTIONS.TORSION_EQUILATERAL_TRIANGLE` with the same inputs.
 ```excel run
 A1: =SECTIONS.TORSION_EQUILATERAL_TRIANGLE(60)
 ```
-
 ```text output
 A1: 280592.230826158
 ```
@@ -398,7 +397,6 @@ This formula gives an incorrect side length of 0 mm.
 ```excel run
 A1: =SECTIONS.TORSION_EQUILATERAL_TRIANGLE(0)
 ```
-
 ```text output
 A1: #NUM!
 ```
@@ -410,7 +408,6 @@ This formula calls `SECTIONS.TORSION_EQUILATERAL_TRIANGLE_F32` with the same inp
 ```excel run
 A1: =SECTIONS.TORSION_EQUILATERAL_TRIANGLE_F32(60)
 ```
-
 ```text output
 A1: 280592.21875
 ```
@@ -424,7 +421,6 @@ This formula calls `SECTIONS.TORSION_EQUILATERAL_TRIANGLE` with the same inputs.
 ```xll run
 A1: =SECTIONS.TORSION_EQUILATERAL_TRIANGLE(60)
 ```
-
 ```text output
 A1: 280592.230826158
 ```
@@ -436,7 +432,6 @@ This formula gives an incorrect side length of 0 mm.
 ```xll run
 A1: =SECTIONS.TORSION_EQUILATERAL_TRIANGLE(0)
 ```
-
 ```text output
 A1: #NUM!
 ```
@@ -448,7 +443,6 @@ This formula calls `SECTIONS.TORSION_EQUILATERAL_TRIANGLE_F32` with the same inp
 ```xll run
 A1: =SECTIONS.TORSION_EQUILATERAL_TRIANGLE_F32(60)
 ```
-
 ```text output
 A1: 280592.21875
 ```

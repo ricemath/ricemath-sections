@@ -433,7 +433,6 @@ This formula calls `SECTIONS.TORSION_THIN_WALL_OPEN_APPROX` with the same inputs
 ```excel run
 A1: =SECTIONS.TORSION_THIN_WALL_OPEN_APPROX({100,10;50,5})
 ```
-
 ```text output
 A1: 35416.6666666667
 ```
@@ -445,7 +444,6 @@ This formula gives a strip thickness of 0 mm, which is not greater than zero.
 ```excel run
 A1: =SECTIONS.TORSION_THIN_WALL_OPEN_APPROX({100,0})
 ```
-
 ```text output
 A1: #NUM!
 ```
@@ -457,7 +455,6 @@ This formula calls `SECTIONS.TORSION_THIN_WALL_OPEN_APPROX_F32` with the same in
 ```excel run
 A1: =SECTIONS.TORSION_THIN_WALL_OPEN_APPROX_F32({100,10;50,5})
 ```
-
 ```text output
 A1: 35416.66796875
 ```
@@ -471,7 +468,6 @@ This formula calls `SECTIONS.TORSION_THIN_WALL_OPEN_APPROX` with the same inputs
 ```xll run
 A1: =SECTIONS.TORSION_THIN_WALL_OPEN_APPROX({100,10;50,5})
 ```
-
 ```text output
 A1: 35416.6666666667
 ```
@@ -483,7 +479,6 @@ This formula gives a strip thickness of 0 mm, which is not greater than zero.
 ```xll run
 A1: =SECTIONS.TORSION_THIN_WALL_OPEN_APPROX({100,0})
 ```
-
 ```text output
 A1: #NUM!
 ```
@@ -495,7 +490,6 @@ This formula calls `SECTIONS.TORSION_THIN_WALL_OPEN_APPROX_F32` with the same in
 ```xll run
 A1: =SECTIONS.TORSION_THIN_WALL_OPEN_APPROX_F32({100,10;50,5})
 ```
-
 ```text output
 A1: 35416.66796875
 ```

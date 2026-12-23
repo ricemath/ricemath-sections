@@ -430,7 +430,6 @@ This formula calls `SECTIONS.TORSION_CIRCLE` with the same inputs.
 ```excel run
 A1: =SECTIONS.TORSION_CIRCLE(50)
 ```
-
 ```text output
 A1: 613592.315154257
 ```
@@ -442,7 +441,6 @@ This formula gives a diameter of -50 mm, which is not greater than zero.
 ```excel run
 A1: =SECTIONS.TORSION_CIRCLE(-50)
 ```
-
 ```text output
 A1: #NUM!
 ```
@@ -454,7 +452,6 @@ This formula calls `SECTIONS.TORSION_CIRCLE_F32` with the same inputs.
 ```excel run
 A1: =SECTIONS.TORSION_CIRCLE_F32(50)
 ```
-
 ```text output
 A1: 613592.3125
 ```
@@ -468,7 +465,6 @@ This formula calls `SECTIONS.TORSION_CIRCLE` with the same inputs.
 ```xll run
 A1: =SECTIONS.TORSION_CIRCLE(50)
 ```
-
 ```text output
 A1: 613592.315154257
 ```
@@ -480,7 +476,6 @@ This formula gives a diameter of -50 mm, which is not greater than zero.
 ```xll run
 A1: =SECTIONS.TORSION_CIRCLE(-50)
 ```
-
 ```text output
 A1: #NUM!
 ```
@@ -492,7 +487,6 @@ This formula calls `SECTIONS.TORSION_CIRCLE_F32` with the same inputs.
 ```xll run
 A1: =SECTIONS.TORSION_CIRCLE_F32(50)
 ```
-
 ```text output
 A1: 613592.3125
 ```

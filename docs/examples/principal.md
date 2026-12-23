@@ -279,7 +279,6 @@ This formula calls `SECTIONS.PRINCIPAL` with the same inputs.
 ```excel run
 A1: =SECTIONS.PRINCIPAL({80000000,20000000,10000000})
 ```
-
 ```text output
 A1: 81622776.6016838
 B1: 18377223.3983162
@@ -293,7 +292,6 @@ This formula calls `SECTIONS.PRINCIPAL_F32` with the same inputs.
 ```excel run
 A1: =SECTIONS.PRINCIPAL_F32({80000000,20000000,10000000})
 ```
-
 ```text output
 A1: 81622776
 B1: 18377224
@@ -309,7 +307,6 @@ This formula calls `SECTIONS.PRINCIPAL` with the same inputs.
 ```xll run
 A1: =SECTIONS.PRINCIPAL({80000000,20000000,10000000})
 ```
-
 ```text output
 A1: 81622776.6016838
 B1: 18377223.3983162
@@ -323,7 +320,6 @@ This formula calls `SECTIONS.PRINCIPAL_F32` with the same inputs.
 ```xll run
 A1: =SECTIONS.PRINCIPAL_F32({80000000,20000000,10000000})
 ```
-
 ```text output
 A1: 81622776
 B1: 18377224

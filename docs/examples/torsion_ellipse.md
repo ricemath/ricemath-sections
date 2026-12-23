@@ -430,7 +430,6 @@ This formula calls `SECTIONS.TORSION_ELLIPSE` with the same inputs.
 ```excel run
 A1: =SECTIONS.TORSION_ELLIPSE(60,40)
 ```
-
 ```text output
 A1: 521987.702442612
 ```
@@ -442,7 +441,6 @@ This formula gives a width of 0 mm, which is not greater than zero.
 ```excel run
 A1: =SECTIONS.TORSION_ELLIPSE(0,40)
 ```
-
 ```text output
 A1: #NUM!
 ```
@@ -454,7 +452,6 @@ This formula calls `SECTIONS.TORSION_ELLIPSE_F32` with the same inputs.
 ```excel run
 A1: =SECTIONS.TORSION_ELLIPSE_F32(60,40)
 ```
-
 ```text output
 A1: 521987.71875
 ```
@@ -468,7 +465,6 @@ This formula calls `SECTIONS.TORSION_ELLIPSE` with the same inputs.
 ```xll run
 A1: =SECTIONS.TORSION_ELLIPSE(60,40)
 ```
-
 ```text output
 A1: 521987.702442612
 ```
@@ -480,7 +476,6 @@ This formula gives a width of 0 mm, which is not greater than zero.
 ```xll run
 A1: =SECTIONS.TORSION_ELLIPSE(0,40)
 ```
-
 ```text output
 A1: #NUM!
 ```
@@ -492,7 +487,6 @@ This formula calls `SECTIONS.TORSION_ELLIPSE_F32` with the same inputs.
 ```xll run
 A1: =SECTIONS.TORSION_ELLIPSE_F32(60,40)
 ```
-
 ```text output
 A1: 521987.71875
 ```

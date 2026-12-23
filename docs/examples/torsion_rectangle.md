@@ -430,7 +430,6 @@ This formula calls `SECTIONS.TORSION_RECTANGLE` with the same inputs.
 ```excel run
 A1: =SECTIONS.TORSION_RECTANGLE(100,200)
 ```
-
 ```text output
 A1: 45736335.4239141
 ```
@@ -442,7 +441,6 @@ This formula gives a width of -100 mm, which is not greater than zero.
 ```excel run
 A1: =SECTIONS.TORSION_RECTANGLE(-100,200)
 ```
-
 ```text output
 A1: #NUM!
 ```
@@ -454,7 +452,6 @@ This formula calls `SECTIONS.TORSION_RECTANGLE_F32` with the same inputs.
 ```excel run
 A1: =SECTIONS.TORSION_RECTANGLE_F32(100,200)
 ```
-
 ```text output
 A1: 45736344
 ```
@@ -468,7 +465,6 @@ This formula calls `SECTIONS.TORSION_RECTANGLE` with the same inputs.
 ```xll run
 A1: =SECTIONS.TORSION_RECTANGLE(100,200)
 ```
-
 ```text output
 A1: 45736335.4239141
 ```
@@ -480,7 +476,6 @@ This formula gives a width of -100 mm, which is not greater than zero.
 ```xll run
 A1: =SECTIONS.TORSION_RECTANGLE(-100,200)
 ```
-
 ```text output
 A1: #NUM!
 ```
@@ -492,7 +487,6 @@ This formula calls `SECTIONS.TORSION_RECTANGLE_F32` with the same inputs.
 ```xll run
 A1: =SECTIONS.TORSION_RECTANGLE_F32(100,200)
 ```
-
 ```text output
 A1: 45736344
 ```

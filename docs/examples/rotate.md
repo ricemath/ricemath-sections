@@ -337,7 +337,6 @@ This formula calls `SECTIONS.ROTATE` with the same inputs.
 ```excel run
 A1: =SECTIONS.ROTATE({66666666.666666664,16666666.666666666,0},0.5)
 ```
-
 ```text output
 A1: 55174224.3133702
 B1: 28159109.0199632
@@ -351,7 +350,6 @@ This formula calls `SECTIONS.ROTATE_F32` with the same inputs.
 ```excel run
 A1: =SECTIONS.ROTATE_F32({66666666.666666664,16666666.666666666,0},0.5)
 ```
-
 ```text output
 A1: 55174224
 B1: 28159112
@@ -367,7 +365,6 @@ This formula calls `SECTIONS.ROTATE` with the same inputs.
 ```xll run
 A1: =SECTIONS.ROTATE({66666666.666666664,16666666.666666666,0},0.5)
 ```
-
 ```text output
 A1: 55174224.3133702
 B1: 28159109.0199632
@@ -381,7 +378,6 @@ This formula calls `SECTIONS.ROTATE_F32` with the same inputs.
 ```xll run
 A1: =SECTIONS.ROTATE_F32({66666666.666666664,16666666.666666666,0},0.5)
 ```
-
 ```text output
 A1: 55174224
 B1: 28159112

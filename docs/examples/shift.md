@@ -337,7 +337,6 @@ This formula calls `SECTIONS.SHIFT` with the same inputs.
 ```excel run
 A1: =SECTIONS.SHIFT({66666666.666666664,16666666.666666666,0},20000,25,-30)
 ```
-
 ```text output
 A1: 84666666.6666667
 B1: 29166666.6666667
@@ -351,7 +350,6 @@ This formula calls `SECTIONS.SHIFT_F32` with the same inputs.
 ```excel run
 A1: =SECTIONS.SHIFT_F32({66666666.666666664,16666666.666666666,0},20000,25,-30)
 ```
-
 ```text output
 A1: 84666672
 B1: 29166668
@@ -367,7 +365,6 @@ This formula calls `SECTIONS.SHIFT` with the same inputs.
 ```xll run
 A1: =SECTIONS.SHIFT({66666666.666666664,16666666.666666666,0},20000,25,-30)
 ```
-
 ```text output
 A1: 84666666.6666667
 B1: 29166666.6666667
@@ -381,7 +378,6 @@ This formula calls `SECTIONS.SHIFT_F32` with the same inputs.
 ```xll run
 A1: =SECTIONS.SHIFT_F32({66666666.666666664,16666666.666666666,0},20000,25,-30)
 ```
-
 ```text output
 A1: 84666672
 B1: 29166668

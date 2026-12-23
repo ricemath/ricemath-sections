@@ -386,7 +386,6 @@ This formula calls `SECTIONS.TORSION_HOLLOW_CIRCLE` with the same inputs.
 ```excel run
 A1: =SECTIONS.TORSION_HOLLOW_CIRCLE(100,5)
 ```
-
 ```text output
 A1: 3376230.35490478
 ```
@@ -398,7 +397,6 @@ This formula gives an incorrect wall thickness of 50 mm for an outer diameter of
 ```excel run
 A1: =SECTIONS.TORSION_HOLLOW_CIRCLE(100,50)
 ```
-
 ```text output
 A1: #NUM!
 ```
@@ -410,7 +408,6 @@ This formula calls `SECTIONS.TORSION_HOLLOW_CIRCLE_F32` with the same inputs.
 ```excel run
 A1: =SECTIONS.TORSION_HOLLOW_CIRCLE_F32(100,5)
 ```
-
 ```text output
 A1: 3376230.5
 ```
@@ -424,7 +421,6 @@ This formula calls `SECTIONS.TORSION_HOLLOW_CIRCLE` with the same inputs.
 ```xll run
 A1: =SECTIONS.TORSION_HOLLOW_CIRCLE(100,5)
 ```
-
 ```text output
 A1: 3376230.35490478
 ```
@@ -436,7 +432,6 @@ This formula gives an incorrect wall thickness of 50 mm for an outer diameter of
 ```xll run
 A1: =SECTIONS.TORSION_HOLLOW_CIRCLE(100,50)
 ```
-
 ```text output
 A1: #NUM!
 ```
@@ -448,7 +443,6 @@ This formula calls `SECTIONS.TORSION_HOLLOW_CIRCLE_F32` with the same inputs.
 ```xll run
 A1: =SECTIONS.TORSION_HOLLOW_CIRCLE_F32(100,5)
 ```
-
 ```text output
 A1: 3376230.5
 ```
