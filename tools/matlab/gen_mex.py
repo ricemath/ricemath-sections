@@ -11,6 +11,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 HEADER = ROOT / "capi/include/ricemath_sections.h"
+UHEADER = ROOT / "capi/include/ricemath_sections_uncertain.h"
 OUT = ROOT / "matlab/generated"
 WRAPPERS = "+ricemath/+sections"
 COPYRIGHT = "Copyright (c) 2026 Kevin J. Rice"
@@ -159,7 +160,7 @@ def c_table(bound: dict[str, tuple[Inputs, str]], fields: dict[str, list[str]]) 
         stride = 11 if name == "composite" else 2
         out += f'    {{"{name}", {len(inputs)}, {mask}, {nout}, {slice_index}, {stride}, {flds},\n'
         out += f"     rm_call_{name}, rm_call_{name}_f32}},\n"
-    return out + "};\n"
+    return out + "};\n" + uncertain_table()
 
 
 def wrapper(name: str, entry: tuple[Inputs, str], fields: dict[str, list[str]]) -> str:
