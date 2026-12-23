@@ -112,9 +112,12 @@ pub(crate) fn header_functions() -> Vec<String> {
 }
 
 fn bits<T: Float>(ty: &str, v: T) -> String {
-    // An f32 widens to f64 without loss, so the 64 bits pin the f32 result as well.
-    let _ = ty;
-    format!("{:016x}", v.to_f64().to_bits())
+    if ty == "f32" {
+        // Widening and converting back preserves each f32 result exactly.
+        format!("{:08x}", <f32 as Float>::from_f64(v.to_f64()).to_bits())
+    } else {
+        format!("{:016x}", v.to_f64().to_bits())
+    }
 }
 
 fn section_bits<T: Float>(ty: &str, r: Result<Section<T>, ricemath_sections::Error>) -> String {
@@ -175,6 +178,12 @@ fn push_case<T: Float>(
 }
 
 fn run_shapes<T: Float>(ty: &str, out: &mut Vec<String>) {
+    run_round_and_box_shapes::<T>(ty, out);
+    run_straight_and_circular_shapes::<T>(ty, out);
+    run_flanged_shapes::<T>(ty, out);
+}
+
+fn run_round_and_box_shapes<T: Float>(ty: &str, out: &mut Vec<String>) {
     let mut push =
         |name: &str, pts: Points, g: &dyn Fn(&[T]) -> String| push_case::<T>(out, ty, name, pts, g);
     let s = section_bits::<T>;
@@ -220,6 +229,12 @@ fn run_shapes<T: Float>(ty: &str, out: &mut Vec<String>) {
             )
         },
     );
+}
+
+fn run_straight_and_circular_shapes<T: Float>(ty: &str, out: &mut Vec<String>) {
+    let mut push =
+        |name: &str, pts: Points, g: &dyn Fn(&[T]) -> String| push_case::<T>(out, ty, name, pts, g);
+    let s = section_bits::<T>;
     push(
         "Triangle::new",
         &[&[4.0, 3.0, 1.0], &[2.5, 7.0, 0.5], &[60.0, 45.0, 20.0]],
@@ -245,7 +260,8 @@ fn run_shapes<T: Float>(ty: &str, out: &mut Vec<String>) {
         &[&[6.0, 2.0], &[5.0, 3.5], &[8.0, 40.0]],
         &|a| {
             let n = (0..=64_u32)
-                .find(|&k| f64::from(k) == a[0].to_f64())
+                // The point stores an exact integer; preserve exact matching without rounding.
+                .find(|&k| f64::from(k).to_bits() == a[0].to_f64().to_bits())
                 .unwrap_or(0);
             s(ty, RegularPolygon::new(n, a[1]).and_then(|x| x.section()))
         },
@@ -273,6 +289,12 @@ fn run_shapes<T: Float>(ty: &str, out: &mut Vec<String>) {
     push("Semicircle::new", &[&[2.0], &[7.5], &[64.0]], &|a| {
         s(ty, Semicircle::new(a[0]).and_then(|x| x.section()))
     });
+}
+
+fn run_flanged_shapes<T: Float>(ty: &str, out: &mut Vec<String>) {
+    let mut push =
+        |name: &str, pts: Points, g: &dyn Fn(&[T]) -> String| push_case::<T>(out, ty, name, pts, g);
+    let s = section_bits::<T>;
     push(
         "IShape::symmetric",
         &[
