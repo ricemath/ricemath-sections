@@ -64,8 +64,10 @@ func addRoots[T Float](base Section[T], r T, roots []root[T]) (Filleted[T], erro
 		iyy = iyy + j + area*px*px
 		ixy = ixy + p.sx*p.sy*k + area*px*py
 	}
-	s, err := finish(local[T]{area: total, cx: cx, cy: cy, ixx: ixx, iyy: iyy, ixy: ixy,
-		xMax: base.CLeft + base.CRight, yMax: base.CBottom + base.CTop})
+	s, err := finish(local[T]{
+		area: total, cx: cx, cy: cy, ixx: ixx, iyy: iyy, ixy: ixy,
+		xMax: base.CLeft + base.CRight, yMax: base.CBottom + base.CTop,
+	})
 	return Filleted[T]{s}, err
 }
 
