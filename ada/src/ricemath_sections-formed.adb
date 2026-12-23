@@ -307,6 +307,100 @@ package body Ricemath_Sections.Formed is
          return (False, (Out_Of_Range, To_Text ("area")));
    end Tapered;
 
+   function Hollow_Rectangle_Rounded
+     (Width, Height, Thickness, Outer_Radius : Real) return Section_Result
+   is
+      B   : constant Real := Width;
+      H   : constant Real := Height;
+      T   : constant Real := Thickness;
+      Ro  : constant Real := Outer_Radius;
+      Ri  : Real;
+      A, S1, S2, Dx, Dy : Real;
+      L   : Local;
+      function Wall (V, Dim : Real) return Boolean is (V + V < Dim);
+      function Moment (Dim, D, Other : Real) return Real is
+         Wall_A : constant Real := 4.0 * Other * T;
+         Offset : constant Real := (Dim - T) / 2.0;
+      begin
+         return
+           Wall_A * (Offset * Offset + T * T / 12.0)
+           + 4.0 / 3.0 * T * D * D * D
+           + 4.0 * (A * D * D + 2.0 * D * S1 + S2);
+      end Moment;
+   begin
+      if not Valid (B) then
+         return Invalid ("width");
+      elsif not Valid (H) then
+         return Invalid ("height");
+      elsif not Valid (T) or else not Wall (T, B) or else not Wall (T, H) then
+         return Invalid ("thickness");
+      elsif not Valid (Ro) or else T >= Ro
+        or else not Wall (Ro, B) or else not Wall (Ro, H)
+      then
+         return Invalid ("outer_radius");
+      end if;
+      Ri := Ro - T;
+      A := Pi * T * (Ro + Ri) / 4.0;
+      S1 := T * (Ro * Ro + Ro * Ri + Ri * Ri) / 3.0;
+      S2 := Pi * T * (Ro + Ri) * (Ro * Ro + Ri * Ri) / 16.0;
+      Dx := B / 2.0 - Ro;
+      Dy := H / 2.0 - Ro;
+      L.Area := 4.0 * T * (Dx + Dy) + 4.0 * A;
+      L.Cx := B / 2.0;
+      L.Cy := H / 2.0;
+      L.Ixx := Moment (H, Dy, Dx);
+      L.Iyy := Moment (B, Dx, Dy);
+      L.X_Max := B;
+      L.Y_Max := H;
+      return Finish (L);
+   exception
+      when Constraint_Error =>
+         return (False, (Out_Of_Range, To_Text ("area")));
+   end Hollow_Rectangle_Rounded;
+
+   function IShape_Symmetric_Filleted
+     (Depth, Flange_Width, Flange_Thickness, Web_Thickness, Root_Radius : Real)
+      return Section_Result
+   is
+      D  : constant Real := Depth;
+      B  : constant Real := Flange_Width;
+      T  : constant Real := Flange_Thickness;
+      W  : constant Real := Web_Thickness;
+      R  : constant Real := Root_Radius;
+      E  : constant Section_Result := Dimensions (D, B, T, W);
+      Hw : constant Real := D - 2.0 * T;
+      Yf : constant Real := (D - T) / 2.0;
+      A  : constant Real := (1.0 - Pi / 4.0) * R * R;
+      S1 : constant Real := R * R * R / 6.0;
+      S2 : constant Real := (1.0 / 3.0 - Pi / 16.0) * R * R * R * R;
+      Dy : constant Real := D / 2.0 - T - R;
+      Dx : constant Real := W / 2.0 + R;
+      L  : Local;
+   begin
+      if not E.Ok then
+         return E;
+      elsif not Is_Finite (R) or else R <= 0.0
+        or else not (R + R < Hw) or else not (R + R < B - W)
+      then
+         return Invalid ("root_radius");
+      end if;
+      L.Area := 2.0 * B * T + W * Hw + 4.0 * A;
+      L.Cx := B / 2.0;
+      L.Cy := D / 2.0;
+      L.Ixx :=
+        2.0 * B * T * (T * T / 12.0 + Yf * Yf) + W * Hw * Hw * Hw / 12.0
+        + 4.0 * (A * Dy * Dy + 2.0 * Dy * S1 + S2);
+      L.Iyy :=
+        2.0 * T * B * B * B / 12.0 + Hw * W * W * W / 12.0
+        + 4.0 * (A * Dx * Dx - 2.0 * Dx * S1 + S2);
+      L.X_Max := B;
+      L.Y_Max := D;
+      return Finish (L);
+   exception
+      when Constraint_Error =>
+         return (False, (Out_Of_Range, To_Text ("area")));
+   end IShape_Symmetric_Filleted;
+
    function IShape_Symmetric_Tapered
      (Depth, Flange_Width, Flange_Thickness, Web_Thickness, Slope : Real)
       return Section_Result is
