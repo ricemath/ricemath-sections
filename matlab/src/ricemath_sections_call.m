@@ -11,6 +11,12 @@ function [out, err] = ricemath_sections_call(name, outputs, varargin)
     %
     % Copyright (c) 2026 Kevin J. Rice
 
+    for k = 1:numel(varargin)
+        if isstruct(varargin{k})
+            [out, err] = uncertain_call(name, outputs, varargin);
+            return
+        end
+    end
     use_single = false;
     for k = 1:numel(varargin)
         use_single = use_single || isa(varargin{k}, 'single');
