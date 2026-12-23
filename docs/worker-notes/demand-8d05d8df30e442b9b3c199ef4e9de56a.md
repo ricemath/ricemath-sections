@@ -26,3 +26,4 @@ Go cross-builds and standalone-module tests passed. Ada build and formatting pas
 Full gate passed 24 Ada tests, 105 ctypes Python tests and the built wheel's 370 pyo3 tests. It continues through pyo3 build/lint and the remaining bindings; no further code changes are needed.
 Full gate passed pyo3 formatting, clippy and build, plus Perl syntax/POD/lint and initial tests. It is validating standalone Perl packaging before MATLAB, Excel and XLL.
 The gate reached Excel and found three stale inventory assertions: metadata/registration expected 25 rather than 30 functions, and the guide table omitted the five new rows. Updated those inventories without adding exceptions; running all Excel tests before another gate run.
+Excel inventory fixes are in place, page validation passes, and the full gate has restarted. No API behavior or reference tolerance was changed to satisfy the inventory checks.
