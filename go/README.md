@@ -58,7 +58,7 @@ func main() {
 	if err != nil {
 		panic(err)
 	}
-	c := sections.NewComposite[float64] ()
+	c := sections.NewComposite[float64]()
 	if err = c.Add(solid, 0, 0, 0, 1); err != nil {
 		panic(err)
 	}

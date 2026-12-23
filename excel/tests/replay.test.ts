@@ -253,26 +253,36 @@ await test("Given formed references, when called through Excel, then all five co
     const text = await readFile(new URL(`../../tests/data/${file}.tsv`, import.meta.url), "utf8");
     for (const line of text.split("\n").filter((s): boolean => s.startsWith("f64"))) {
       const [, shape, id, ...rest] = line.split(/\s+/);
+      assert.ok(shape !== undefined && id !== undefined);
       const v = rest.map(Number);
+      const param = (i: number): number => {
+        const n = v[i];
+        assert.ok(n !== undefined);
+        return n;
+      };
       const name =
         file === "fillets"
           ? `${shape}_filleted`
           : shape === "i"
             ? "i_shape_symmetric_tapered"
             : "channel_tapered";
-      const args = shape === "angle" ? [v[1], v[0], v[2], v[4]] : v.slice(0, 5);
+      const args = shape === "angle" ? [param(1), param(0), param(2), param(4)] : v.slice(0, 5);
       const value = invoke(name, args);
       assert.ok(Array.isArray(value));
       const got = value.flat().map(Number);
+      assert.ok(got[0] !== undefined);
       if (id === "1") {
         const doc = await readFile(new URL("../../docs/excel.md", import.meta.url), "utf8");
         const body = doc.split("### `" + name.toUpperCase() + "`\n")[1]?.split("\n### ")[0];
         assert.ok(body?.includes("`" + got[0].toFixed(6) + "`"), `${name} documented output`);
       }
       v.slice(5).forEach((want, i): void => {
-        const scale = i === 5 ? got[6] : Math.abs(want);
+        const actual = got[i];
+        const polar = got[6];
+        assert.ok(actual !== undefined && polar !== undefined);
+        const scale = i === 5 ? polar : Math.abs(want);
         assert.ok(
-          Math.abs(got[i] - want) <= 128 * 2 ** -52 * scale,
+          Math.abs(actual - want) <= 128 * 2 ** -52 * scale,
           `${file} ${shape} ${id} ${String(i)}`,
         );
       });
