@@ -4,6 +4,7 @@
 
 import ast
 import contextlib
+import copy
 import io
 import re
 import runpy
@@ -52,9 +53,10 @@ def test_every_function_has_complete_documentation() -> None:
     plain = {}
     for node in stub.body:
         if isinstance(node, ast.FunctionDef):
-            plain.setdefault(
-                node.name, ast.FunctionDef(**{**vars(node), "decorator_list": []})
-            )
+            if node.name not in plain:
+                bare = copy.copy(node)
+                bare.decorator_list = []
+                plain[node.name] = bare
     functions = list(plain.values())
     sections = dict(
         re.findall(

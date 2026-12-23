@@ -9,9 +9,8 @@ import sys
 import warnings
 from pathlib import Path
 
-import pytest
-
 import pyrmathsections as sections
+import pytest
 
 REFERENCE = (
     Path(__file__).resolve().parents[2] / "tests" / "data" / "uncertain_reference.tsv"
