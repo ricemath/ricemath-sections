@@ -78,7 +78,7 @@ Run("coverage", () =>
         Require(found.All(x => x.ReturnType != typeof(int)), "a number status leaks: " + name);
         if (f32 && expected > 0 && !name.Contains("regular_polygon", StringComparison.Ordinal) || f32 && expected > 1)
         {
-            Require(found.Any(x => x.GetParameters().Any(p => p.ParameterType.ToString().Contains("Single", StringComparison.Ordinal))),
+            Require(found.Any(x => x.GetParameters().Any(p => (p.ParameterType.ToString().Contains("Single", StringComparison.Ordinal) || p.ParameterType.ToString().Contains("F32", StringComparison.Ordinal)))),
                 "no float overload for " + name);
         }
         Require(page.Contains("`rm_sections_" + name + "`"), "the page does not name " + name);
