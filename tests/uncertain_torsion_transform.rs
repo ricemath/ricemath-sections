@@ -105,7 +105,10 @@ fn reference_table_agrees() -> R {
 #[test]
 fn value_has_the_plain_bits_and_exact_inputs_give_zero() -> R {
     let r = torsion_rectangle_u(m(6.0, 0.0)?, m(4.0, 0.0)?)?;
-    assert_eq!(r.value.to_bits(), torsion_rectangle(6.0_f64, 4.0)?.to_bits());
+    assert_eq!(
+        r.value.to_bits(),
+        torsion_rectangle(6.0_f64, 4.0)?.to_bits()
+    );
     assert_eq!(r.std_dev, 0.0);
     let c = torsion_circle_u(Measured::exact(7.0_f32))?;
     assert_eq!(c.value.to_bits(), torsion_circle(7.0_f32)?.to_bits());
@@ -322,11 +325,13 @@ fn rectangle_corner_is_not_below_0_99_of_monte_carlo() -> R {
     for (x, s, rho) in cases {
         let corr = [[1.0, rho], [rho, 1.0]];
         let r = torsion_rectangle_propagate(x, s, Some(&corr))?;
-        assert_eq!(
-            r.output.warning.map(|w| w.kind),
-            Some(WarningKind::NearLimit),
-            "{x:?}"
-        );
+        // rho = 1 with equal inputs: width - height is always 0, so no seam is crossed.
+        let want = if rho < 1.0 {
+            Some(WarningKind::NearLimit)
+        } else {
+            None
+        };
+        assert_eq!(r.output.warning.map(|w| w.kind), want, "{x:?}");
         let mc = monte_carlo(x, s, rho, |a, b| {
             torsion_rectangle(a, b).unwrap_or(f64::NAN)
         });
