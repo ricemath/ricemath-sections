@@ -6,7 +6,6 @@ import math
 import random
 
 import pytest
-
 from pyrmathsections import _native_pyo3 as py
 
 NAN_LANE = 5
@@ -41,10 +40,7 @@ def expect(function: object, *args: object) -> tuple[list[float], int]:
 
 def buffers(lanes: int, wrap: type) -> tuple[object, object, array.array, array.array]:
     """Return the output buffers, wrapped, and the arrays behind them."""
-    values, codes = (
-        array.array("d", [0.0] * (24 * lanes)),
-        array.array("i", [0] * lanes),
-    )
+    values, codes = array.array("d", [0.0] * (24 * lanes)), array.array("i", [0] * lanes)
     return wrap(values), wrap(codes), values, codes
 
 
@@ -78,9 +74,7 @@ def test_rectangle_batch_equals_scalar(lanes: int, suffix: str, wrap: type) -> N
 @pytest.mark.parametrize("suffix", SUFFIXES)
 @pytest.mark.parametrize("vertices", [3, 7, 16])
 @pytest.mark.parametrize("lanes", LANES)
-def test_polygon_batch_equals_scalar(
-    lanes: int, vertices: int, suffix: str, wrap: type
-) -> None:
+def test_polygon_batch_equals_scalar(lanes: int, vertices: int, suffix: str, wrap: type) -> None:
     """Given polygons in vertex-major buffers, each lane equals `polygon`."""
     rng, kind = BatchSamples(lanes * 100 + vertices), "f" if suffix else "d"
     xs, ys = (
@@ -89,10 +83,7 @@ def test_polygon_batch_equals_scalar(
     )
     for k in range(lanes):
         for i in range(vertices):
-            angle, radius = (
-                2 * math.pi * (i + rng.uniform(0, 0.8)) / vertices,
-                rng.uniform(1, 9),
-            )
+            angle, radius = 2 * math.pi * (i + rng.uniform(0, 0.8)) / vertices, rng.uniform(1, 9)
             xs[i * lanes + k], ys[i * lanes + k] = (
                 radius * math.cos(angle),
                 radius * math.sin(angle),
@@ -138,10 +129,7 @@ def fields(error: BaseException) -> tuple[object, ...]:
         "LengthMismatchError": ("argument", "expected", "found"),
         "VertexLayoutError": ("len", "polygons"),
     }
-    return (
-        type(error).__name__,
-        *(getattr(error, n) for n in names[type(error).__name__]),
-    )
+    return (type(error).__name__, *(getattr(error, n) for n in names[type(error).__name__]))
 
 
 def run(function: str, *args: object) -> tuple[object, ...]:
@@ -155,32 +143,14 @@ def run(function: str, *args: object) -> tuple[object, ...]:
 
 def test_layout_faults_raise_before_writing() -> None:
     """Given each length or layout fault, the batch raises and writes nothing."""
-    d, i = (
-        (lambda n: array.array("d", [1.0] * n)),
-        (lambda n: array.array("i", [0] * n)),
-    )
+    d, i = (lambda n: array.array("d", [1.0] * n)), (lambda n: array.array("i", [0] * n))
     out, status = d(48), i(2)
     cases = [
-        (
-            ("rectangle_batch", d(2), d(3), out, status),
-            ("LengthMismatchError", "height", 2, 3),
-        ),
-        (
-            ("rectangle_batch", d(2), d(2), d(47), status),
-            ("LengthMismatchError", "out", 48, 47),
-        ),
-        (
-            ("rectangle_batch", d(2), d(2), out, i(3)),
-            ("LengthMismatchError", "out_status", 2, 3),
-        ),
-        (
-            ("polygon_batch", d(6), d(5), 2, out, status),
-            ("LengthMismatchError", "y", 6, 5),
-        ),
-        (
-            ("polygon_batch", d(6), d(6), 2, d(47), status),
-            ("LengthMismatchError", "out", 48, 47),
-        ),
+        (("rectangle_batch", d(2), d(3), out, status), ("LengthMismatchError", "height", 2, 3)),
+        (("rectangle_batch", d(2), d(2), d(47), status), ("LengthMismatchError", "out", 48, 47)),
+        (("rectangle_batch", d(2), d(2), out, i(3)), ("LengthMismatchError", "out_status", 2, 3)),
+        (("polygon_batch", d(6), d(5), 2, out, status), ("LengthMismatchError", "y", 6, 5)),
+        (("polygon_batch", d(6), d(6), 2, d(47), status), ("LengthMismatchError", "out", 48, 47)),
         (("polygon_batch", d(7), d(7), 2, out, status), ("VertexLayoutError", 7, 2)),
         (("polygon_batch", d(3), d(3), 0, d(0), i(0)), ("VertexLayoutError", 3, 0)),
     ]

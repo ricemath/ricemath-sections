@@ -14,15 +14,11 @@ f = sections.i_shape_symmetric_f32(10.0, 6.0, 1.0, 0.5)
 sys.stdout.write(f"i_shape f32: area={f.area:.9g} ixx={f.ixx:.9g} zpx={f.zpx:.9g}\n")
 p = sections.polygon([(0, 0), (4, 0), (4, 6), (0, 6)])
 zpx = "none" if p.zpx is None else f"{p.zpx:.17g}"
-sys.stdout.write(
-    f"polygon: area={p.area:.17g} cx={p.cx:.17g} cy={p.cy:.17g} zpx={zpx}\n"
-)
+sys.stdout.write(f"polygon: area={p.area:.17g} cx={p.cx:.17g} cy={p.cy:.17g} zpx={zpx}\n")
 c = sections.composite(
     [
         sections.Part(sections.ShapeKind.RECTANGLE, (4.0, 6.0)),
-        sections.Part(
-            sections.ShapeKind.RECTANGLE, (2.0, 2.0), dx=1.0, dy=2.0, weight=-1.0
-        ),
+        sections.Part(sections.ShapeKind.RECTANGLE, (2.0, 2.0), dx=1.0, dy=2.0, weight=-1.0),
     ],
 )
 sys.stdout.write(f"composite: area={c.area:.17g} cy={c.cy:.17g} ixx={c.ixx:.17g}\n")

@@ -11,9 +11,8 @@ import sys
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-import pytest
-
 import pyrmathsections as sections
+import pytest
 from pyrmathsections._errors import check
 from pyrmathsections._native import ERROR_DETAIL, LIB, STRUCTS
 
@@ -21,9 +20,7 @@ from pyrmathsections._native import ERROR_DETAIL, LIB, STRUCTS
 def test_public_interface(tmp_path: Path) -> None:
     """Given the stub, every exported name and constructor parameter is declared."""
     tree = ast.parse(Path("python/pyrmathsections/__init__.pyi").read_text())
-    functions = {
-        node.name: node for node in tree.body if isinstance(node, ast.FunctionDef)
-    }
+    functions = {node.name: node for node in tree.body if isinstance(node, ast.FunctionDef)}
     declared = {getattr(node, "name", None) for node in ast.walk(tree)}
     if set(sections.__all__) - declared:
         pytest.fail("Missing stub exports")
@@ -44,9 +41,7 @@ def test_public_interface(tmp_path: Path) -> None:
         check=False,
     )
     messages = ("LibraryNotFoundError", str(missing), "target/release")
-    if not result.returncode or not all(
-        message in result.stderr for message in messages
-    ):
+    if not result.returncode or not all(message in result.stderr for message in messages):
         pytest.fail(result.stderr)
 
 
@@ -63,11 +58,7 @@ def test_code_decodes_on_another_thread() -> None:
         with pytest.raises(sections.InvalidInputError) as caught:
             check(code, ("width", "height", "out"))
         error = caught.value
-        if (error.status, error.status_name, error.name) != (
-            1,
-            "invalid_input",
-            "height",
-        ):
+        if (error.status, error.status_name, error.name) != (1, "invalid_input", "height"):
             pytest.fail(str(error))
 
     with ThreadPoolExecutor(max_workers=1) as origin:

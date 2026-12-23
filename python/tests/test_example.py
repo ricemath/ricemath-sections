@@ -6,9 +6,8 @@ import subprocess
 import sys
 from pathlib import Path
 
-from test_replay import require
-
 import pyrmathsections as sections
+from test_replay import require
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -33,9 +32,7 @@ def test_example_output() -> None:
         text=True,
         timeout=10,
     )
-    require(
-        result.stdout == expected, "Python example output differs from its document"
-    )
+    require(result.stdout == expected, "Python example output differs from its document")
     require(
         expected == expected_output("docs/c-api.md", "capi/examples/example.c"),
         "Python and C documented examples differ",
@@ -45,15 +42,7 @@ def test_example_output() -> None:
 def test_documented_api() -> None:
     """Given the document, when checked, then all sections and public exports appear."""
     text = (ROOT / "docs/python.md").read_text()
-    for heading in (
-        "Status",
-        "Why ctypes",
-        "Setup",
-        "API",
-        "Threads",
-        "Equal bits",
-        "Example",
-    ):
+    for heading in ("Status", "Why ctypes", "Setup", "API", "Threads", "Equal bits", "Example"):
         require(f"\n## {heading}\n" in text, f"missing section: {heading}")
     api = text.split("\n## API\n", 1)[1].split("\n## Threads\n", 1)[0]
     for name in sections.__all__:

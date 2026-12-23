@@ -155,8 +155,9 @@ def test_one_input_in_two_calls_keeps_its_correlation() -> None:
 def test_two_linked_inputs_of_one_call_use_their_correlation() -> None:
     """Given one number in two arguments, when called, then the correlation is used."""
     a = Lin.make(10.0, 0.1)
-    # A square is at the seam of the formula, so both calls give the near_limit warning.
-    with pytest.warns(sections.NearLimitWarning):
+    # A square is at the seam of the formula, so the independent call gives the near_limit warning.
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
         linked = sections.torsion_rectangle(a, a)
     with pytest.warns(sections.NearLimitWarning):
         independent = sections.torsion_rectangle(

@@ -10,9 +10,8 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 
-import pytest
-
 import pyrmathsections as sections
+import pytest
 
 PART_WIDTH = 11
 BIT_WIDTH = 16
@@ -82,9 +81,7 @@ def parts(args: list[float]) -> tuple[object, ...]:
 
 
 # One entry per fixture item: public function and flat-argument decoder.
-FUNCTIONS: dict[
-    str, tuple[Callable[..., object], Callable[[list[float]], tuple[object, ...]]]
-] = {
+FUNCTIONS: dict[str, tuple[Callable[..., object], Callable[[list[float]], tuple[object, ...]]]] = {
     "rectangle": (sections.rectangle, tuple),
     "circle": (sections.circle, tuple),
     "hollow_circle": (sections.hollow_circle, tuple),
@@ -140,9 +137,7 @@ def read_records() -> tuple[list[Record], int]:
     """Require the gate's results path and validate the R/END record framing."""
     path = os.environ.get("RICEMATH_SECTIONS_RESULTS")
     if not path:
-        pytest.fail(
-            "RICEMATH_SECTIONS_RESULTS must be set to the Rust fixture results file"
-        )
+        pytest.fail("RICEMATH_SECTIONS_RESULTS must be set to the Rust fixture results file")
     records = []
     end = None
     for line in Path(path).read_text().splitlines():
@@ -151,10 +146,7 @@ def read_records() -> tuple[list[Record], int]:
             end = int(line[4:])
             continue
         columns = line.split("\t")
-        require(
-            len(columns) == COLUMN_COUNT and columns[0] == "R",
-            f"invalid R record: {line}",
-        )
+        require(len(columns) == COLUMN_COUNT and columns[0] == "R", f"invalid R record: {line}")
         _, kind, item, case, args, status, results, name = columns
         require(kind in {"f64", "f32"}, f"unknown precision: {kind}")
         require(status in {"0", "1", "2", "3", "4"}, f"unknown status: {status}")
@@ -173,14 +165,9 @@ def compare_error(error: sections.SectionsError, status: int, name: str) -> None
         4: sections.OutOfRangeError,
     }
     require(error.status == status, f"status: expected {status}, got {error.status}")
-    require(
-        isinstance(error, error_types[status]), f"error class: {type(error).__name__}"
-    )
+    require(isinstance(error, error_types[status]), f"error class: {type(error).__name__}")
     expected_name = name if status in {1, 4} else ""
-    require(
-        error.name == expected_name,
-        f"name: expected {expected_name!r}, got {error.name!r}",
-    )
+    require(error.name == expected_name, f"name: expected {expected_name!r}, got {error.name!r}")
 
 
 def compare_results(result: object, expected: str) -> None:
@@ -188,15 +175,10 @@ def compare_results(result: object, expected: str) -> None:
     if isinstance(result, float):
         values = [("torsion", result)]
     else:
-        fields = (
-            PLASTIC_FIELDS if isinstance(result, sections.Plastic) else SECTION_FIELDS
-        )
+        fields = PLASTIC_FIELDS if isinstance(result, sections.Plastic) else SECTION_FIELDS
         values = [(field, getattr(result, field)) for field in fields]
     bits = expected.split(",") if expected != "-" else []
-    require(
-        len(values) == len(bits),
-        f"result count: expected {len(bits)}, got {len(values)}",
-    )
+    require(len(values) == len(bits), f"result count: expected {len(bits)}, got {len(values)}")
     for (field, value), reference in zip(values, bits, strict=True):
         if value is None:
             require(
@@ -213,11 +195,7 @@ def replay_record(record: Record) -> None:
     function, decoder = FUNCTIONS[record.item]
     if record.kind == "f32":
         function = getattr(sections, record.item + "_f32")
-    args = (
-        []
-        if record.args == "-"
-        else [from_bits(bits) for bits in record.args.split(",")]
-    )
+    args = [] if record.args == "-" else [from_bits(bits) for bits in record.args.split(",")]
     try:
         result = function(*decoder(args))
     except sections.SectionsError as error:
@@ -237,19 +215,13 @@ def test_fixture_rows_replay() -> None:
             replay_record(record)
         except (AssertionError, KeyError, TypeError, ValueError) as error:
             failures.append(f"{record.kind} {record.item} {record.case}: {error}")
-    require(
-        not failures,
-        f"{len(failures)} replay differences:\n" + "\n".join(failures[:10]),
-    )
+    require(not failures, f"{len(failures)} replay differences:\n" + "\n".join(failures[:10]))
 
 
 def test_every_item_covered() -> None:
     """Given the file, when counted, then all items and both precisions cover 1338 rows."""
     records, end = read_records()
-    require(
-        len(records) == end == ROW_COUNT,
-        f"R count {len(records)}, END {end}; expected 1338",
-    )
+    require(len(records) == end == ROW_COUNT, f"R count {len(records)}, END {end}; expected 1338")
     require(
         Counter(record.kind for record in records) == {"f64": 669, "f32": 669},
         "comparison failed",
@@ -263,7 +235,4 @@ def test_every_item_covered() -> None:
         for item in seen:
             function, _ = FUNCTIONS[item]
             require(callable(function), f"missing function: {item}")
-            require(
-                callable(getattr(sections, item + "_f32")),
-                f"missing f32 function: {item}",
-            )
+            require(callable(getattr(sections, item + "_f32")), f"missing f32 function: {item}")

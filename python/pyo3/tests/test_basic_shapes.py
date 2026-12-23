@@ -9,7 +9,6 @@ import tomllib
 from pathlib import Path
 
 import pytest
-
 from pyrmathsections import _ctypes as ct
 from pyrmathsections import _native_pyo3 as py
 
@@ -102,25 +101,15 @@ def test_invalid_inputs_match(name: str, suffix: str, bad: float) -> None:
 
 
 ROOT = Path(__file__).resolve().parents[1]
-STUB = ast.parse(
-    (ROOT.parent / "pyrmathsections" / "_native_pyo3.pyi").read_text()
-).body
+STUB = ast.parse((ROOT.parent / "pyrmathsections" / "_native_pyo3.pyi").read_text()).body
 
 
 def test_every_function_has_a_stub_with_the_same_parameters() -> None:
     """Given the module, each function has a stub with equal parameter names."""
     funcs = (n for n in STUB if isinstance(n, ast.FunctionDef))
     stubs = {n.name: [a.arg for a in n.args.args] for n in funcs}
-    public = [
-        n
-        for n in dir(py)
-        if not n.startswith("_") and inspect.isbuiltin(getattr(py, n))
-    ]
-    bad = [
-        n
-        for n in public
-        if stubs[n] != list(inspect.signature(getattr(py, n)).parameters)
-    ]
+    public = [n for n in dir(py) if not n.startswith("_") and inspect.isbuiltin(getattr(py, n))]
+    bad = [n for n in public if stubs[n] != list(inspect.signature(getattr(py, n)).parameters)]
     if bad or len(public) < len(NAMES) * 2:
         pytest.fail(f"stub mismatch {bad} {len(public)}")
 

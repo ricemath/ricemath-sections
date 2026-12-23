@@ -32,19 +32,11 @@ SHAPES = [
     "ANGLE_EQUAL",
     "Z_SHAPE",
 ]
-ShapeKind = enum.IntEnum(
-    "ShapeKind", {name: number for number, name in enumerate(SHAPES)}
-)
+ShapeKind = enum.IntEnum("ShapeKind", {name: number for number, name in enumerate(SHAPES)})
 ShapeKind.__module__ = "pyrmathsections"
 MAX_PARAMS = 6
 # C values that ctypes.byref and the C calls accept.
-Out = (
-    ct.Structure
-    | ct.Array[ct.c_double]
-    | ct.Array[ct.c_float]
-    | ct.c_double
-    | ct.c_float
-)
+Out = ct.Structure | ct.Array[ct.c_double] | ct.Array[ct.c_float] | ct.c_double | ct.c_float
 Scalar = type[ct.c_double] | type[ct.c_float]
 TORSION = {
     "torsion_circle": "diameter",
@@ -99,18 +91,14 @@ for _type in (Plastic, Part, Moments, Principal, ShapeKind):
     _type.__module__ = "pyrmathsections"
 
 
-def call(
-    name: str, suffix: str, names: Sequence[str], args: Sequence[object], out: Out
-) -> None:
+def call(name: str, suffix: str, names: Sequence[str], args: Sequence[object], out: Out) -> None:
     """Call one C function with a new detail struct and raise on a failure code."""
     detail = ERROR_DETAIL()
     function = getattr(LIB, "rm_sections_" + name + suffix)
     check(function(*args, ct.byref(out), ct.byref(detail)), [*names, "out"], detail)
 
 
-def packer(
-    scalar: Scalar,
-) -> Callable[[Sequence[tuple[float, float]]], tuple[Out, int]]:
+def packer(scalar: Scalar) -> Callable[[Sequence[tuple[float, float]]], tuple[Out, int]]:
     """Return a function that copies pairs into a flat C array and gives the pair count."""
 
     def flat(pairs: Sequence[tuple[float, float]]) -> tuple[Out, int]:
@@ -160,10 +148,7 @@ def geometry(suffix: str) -> dict[str, Callable[..., object]]:
         call("composite", suffix, ("parts", "count"), (data, len(items)), output)
         return to_section(output)
 
-    return {
-        function.__name__: function
-        for function in (polygon, polygon_plastic, composite)
-    }
+    return {function.__name__: function for function in (polygon, polygon_plastic, composite)}
 
 
 def torsion(suffix: str) -> dict[str, Callable[..., object]]:
@@ -201,13 +186,7 @@ def torsion(suffix: str) -> dict[str, Callable[..., object]]:
 
     def torsion_thin_wall_open_approx(segments: Sequence[tuple[float, float]]) -> float:
         output, (data, count) = scalar(), flat(segments)
-        call(
-            "torsion_thin_wall_open_approx",
-            suffix,
-            ("segments", "count"),
-            (data, count),
-            output,
-        )
+        call("torsion_thin_wall_open_approx", suffix, ("segments", "count"), (data, count), output)
         return output.value
 
     pair: tuple[Callable[..., object], ...] = (
@@ -215,9 +194,7 @@ def torsion(suffix: str) -> dict[str, Callable[..., object]]:
         torsion_thin_wall_open_approx,
     )
     functions: dict[str, Callable[..., object]] = {f.__name__: f for f in pair}
-    return functions | {
-        name: scalar_function(name, names) for name, names in TORSION.items()
-    }
+    return functions | {name: scalar_function(name, names) for name, names in TORSION.items()}
 
 
 def transforms(suffix: str) -> dict[str, Callable[..., object]]:
@@ -242,13 +219,7 @@ def transforms(suffix: str) -> dict[str, Callable[..., object]]:
 
     def principal(moments: Moments) -> Principal:
         output = STRUCTS["principal" + suffix]()
-        call(
-            "principal",
-            suffix,
-            ("ixx", "iyy", "ixy"),
-            tuple(vars(moments).values()),
-            output,
-        )
+        call("principal", suffix, ("ixx", "iyy", "ixy"), tuple(vars(moments).values()), output)
         return Principal(output.i1, output.i2, output.theta)
 
     return {function.__name__: function for function in (shift, rotate, principal)}

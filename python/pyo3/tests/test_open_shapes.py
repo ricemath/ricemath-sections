@@ -5,7 +5,6 @@ import math
 from pathlib import Path
 
 import pytest
-
 from pyrmathsections import _native_pyo3 as py
 
 FIXTURE = Path(__file__).resolve().parents[3] / "tests" / "fixtures" / "sections.tsv"
@@ -61,9 +60,7 @@ def mismatches(row: list[str], section: object) -> list[str]:
     return bad
 
 
-def difference(
-    o: dict[str, float], field: str, y: float, k: float
-) -> tuple[float, float]:
+def difference(o: dict[str, float], field: str, y: float, k: float) -> tuple[float, float]:
     """Return the measured difference of one field and its limit."""
     if field == "r2":
         return abs(y * y - o["r2"] ** 2), k * EPS * o["r1"] ** 2

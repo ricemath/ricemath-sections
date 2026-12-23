@@ -69,8 +69,7 @@ def load() -> ct.CDLL:
     filename = (
         "ricemath_sections_capi.dll"
         if sys.platform == "win32"
-        else "libricemath_sections_capi"
-        + (".dylib" if sys.platform == "darwin" else ".so")
+        else "libricemath_sections_capi" + (".dylib" if sys.platform == "darwin" else ".so")
     )
     bundled = Path(__file__).resolve().parent / "_lib" / filename
     default = Path(__file__).resolve().parents[2] / "target" / "release" / filename
@@ -103,9 +102,7 @@ def load() -> ct.CDLL:
         for row in PROTOTYPES:
             name, params = row.split(":")
             function = getattr(library, "rm_sections_" + name + suffix)
-            function.argtypes = [types[token] for token in params] + [
-                ct.POINTER(ERROR_DETAIL)
-            ]
+            function.argtypes = [types[token] for token in params] + [ct.POINTER(ERROR_DETAIL)]
             function.restype = ct.c_int32
     for name, params, result in (
         ("error_kind", [ct.c_int32], ct.c_int32),

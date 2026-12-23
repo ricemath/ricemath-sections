@@ -41,9 +41,7 @@ class OutOfRangeError(SectionsError, ArithmeticError):
     """A result exceeds the floating point range."""
 
 
-def check(
-    code: int, argument_names: Sequence[str], detail: ERROR_DETAIL | None = None
-) -> None:
+def check(code: int, argument_names: Sequence[str], detail: ERROR_DETAIL | None = None) -> None:
     """Decode only the supplied code and C argument names, then raise."""
     if code:
         status = code & 255
@@ -67,9 +65,7 @@ def check(
             4: OutOfRangeError,
         }.get(status, SectionsError)
         if detail is None:
-            raise error_type(
-                status, status_name, "" if error_type is OutOfRangeError else name
-            )
+            raise error_type(status, status_name, "" if error_type is OutOfRangeError else name)
         name = detail.field.decode() or name
         raise error_type(
             status,

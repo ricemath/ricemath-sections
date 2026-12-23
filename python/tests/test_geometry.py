@@ -8,16 +8,13 @@ import os
 import struct
 from pathlib import Path
 
-import pytest
-
 import pyrmathsections as sections
+import pytest
 
 SQUARE = [(0.0, 0.0), (4.0, 0.0), (4.0, 6.0), (0.0, 6.0)]
 HOLE = [
     sections.Part(sections.ShapeKind.RECTANGLE, (4.0, 6.0)),
-    sections.Part(
-        sections.ShapeKind.RECTANGLE, (2.0, 2.0), dx=1.0, dy=2.0, weight=-1.0
-    ),
+    sections.Part(sections.ShapeKind.RECTANGLE, (2.0, 2.0), dx=1.0, dy=2.0, weight=-1.0),
 ]
 NEW = [
     "i_shape",
@@ -69,9 +66,7 @@ def values(result: object) -> list[float]:
 
 def test_rust_core_bits() -> None:
     """Given Rust replay results, each new function returns the same bits in both precisions."""
-    path = Path(
-        os.environ.get("RICEMATH_SECTIONS_RESULTS", "target/python/fixture_results.tsv")
-    )
+    path = Path(os.environ.get("RICEMATH_SECTIONS_RESULTS", "target/python/fixture_results.tsv"))
     counts: dict[tuple[str, str], int] = {}
     for line in path.read_text().splitlines()[:-1]:
         _, kind, name, case, params, status, expected, _ = line.split("\t")
@@ -80,9 +75,7 @@ def test_rust_core_bits() -> None:
         function = getattr(sections, name + ("_f32" if kind == "f32" else ""))
         args = [decode(v) for v in params.split(",")] if params != "-" else []
         actual = values(call(function, name, args))
-        for index, (value, bits) in enumerate(
-            zip(actual, expected.split(","), strict=True)
-        ):
+        for index, (value, bits) in enumerate(zip(actual, expected.split(","), strict=True)):
             if struct.pack(">d", value).hex() != bits and not (
                 math.isnan(value) and math.isnan(decode(bits))
             ):
@@ -95,9 +88,7 @@ def test_rust_core_bits() -> None:
 def test_c_example_lines() -> None:
     """Given the inputs of the C example, the formatted values equal docs/c-api.md."""
     text = Path("docs/c-api.md").read_text()
-    block = text.split("expected output of capi/examples/example.c -->")[1].split(
-        "```"
-    )[1]
+    block = text.split("expected output of capi/examples/example.c -->")[1].split("```")[1]
     expected = {line.split(":")[0]: line for line in block.splitlines()[1:]}
     s = sections.i_shape_symmetric_f32(10, 6, 1, 0.5)
     got = [
@@ -150,16 +141,12 @@ def test_errors(suffix: str) -> None:
         pytest.fail(str(error))
     raises(sections.TooFewVerticesError, plastic, [])
     raises(sections.ZeroAreaError, polygon, [(0.0, 0.0), (1.0, 1.0), (2.0, 2.0)])
-    error = raises(
-        sections.InvalidInputError, polygon, [(0.0, 0.0), (math.nan, 0.0), (1.0, 1.0)]
-    )
+    error = raises(sections.InvalidInputError, polygon, [(0.0, 0.0), (math.nan, 0.0), (1.0, 1.0)])
     if (error.name, error.reason) != ("vertices", "must be finite"):
         pytest.fail(str(error))
     raises(sections.ZeroAreaError, getattr(sections, "composite" + suffix), [])
     bad = sections.Part(sections.ShapeKind.RECTANGLE, (4.0, 6.0), dx=math.nan)
-    error = raises(
-        sections.InvalidInputError, getattr(sections, "composite" + suffix), [bad]
-    )
+    error = raises(sections.InvalidInputError, getattr(sections, "composite" + suffix), [bad])
     if (error.name, error.reason) != ("dx", "must be finite"):
         pytest.fail(str(error))
     error = raises(
@@ -175,9 +162,5 @@ def test_shape_kind_numbers() -> None:
     """Given the header, the 19 shape numbers run from 0 in order."""
     names = [kind.name for kind in sections.ShapeKind]
     kinds, last = 19, 18
-    if (
-        len(names) != kinds
-        or last != sections.ShapeKind.Z_SHAPE
-        or names[12] != "I_SHAPE"
-    ):
+    if len(names) != kinds or last != sections.ShapeKind.Z_SHAPE or names[12] != "I_SHAPE":
         pytest.fail(str(names))

@@ -8,12 +8,11 @@ import time
 from concurrent.futures import Future, ThreadPoolExecutor
 from threading import Barrier
 
-import pytest
-from test_replay import FUNCTIONS, Record, from_bits, read_records, require
-
 import pyrmathsections as sections
+import pytest
 from pyrmathsections._errors import check
 from pyrmathsections._native import LIB, STRUCTS
+from test_replay import FUNCTIONS, Record, from_bits, read_records, require
 
 MAX_SECONDS = 20
 
@@ -21,9 +20,7 @@ MAX_SECONDS = 20
 def snapshot(result: object) -> tuple[object, ...]:
     """Keep every float's bits, including signed zero and any NaN payload."""
     values = [result] if isinstance(result, float) else vars(result).values()
-    return tuple(
-        None if value is None else struct.pack("<d", value) for value in values
-    )
+    return tuple(None if value is None else struct.pack("<d", value) for value in values)
 
 
 def evaluate(record: Record) -> tuple[object, ...]:
@@ -31,22 +28,11 @@ def evaluate(record: Record) -> tuple[object, ...]:
     function, decoder = FUNCTIONS[record.item]
     if record.kind == "f32":
         function = getattr(sections, record.item + "_f32")
-    args = (
-        []
-        if record.args == "-"
-        else [from_bits(bits) for bits in record.args.split(",")]
-    )
+    args = [] if record.args == "-" else [from_bits(bits) for bits in record.args.split(",")]
     try:
         return snapshot(function(*decoder(args)))
     except sections.SectionsError as error:
-        return (
-            type(error),
-            error.status,
-            error.name,
-            error.status_name,
-            error.reason,
-            error.count,
-        )
+        return type(error), error.status, error.name, error.status_name, error.reason, error.count
 
 
 def transform(index: int) -> tuple[object, ...]:
@@ -71,17 +57,12 @@ def test_threads_equal_serial_bits() -> None:
     # struct and output, so no call can read another call's error. ctypes releases
     # the Python lock during a CDLL call, allowing these C calls to overlap.
     with ThreadPoolExecutor(max_workers=8) as pool:
-        require(
-            list(pool.map(evaluate, records * 4)) == serial * 4,
-            "concurrent R results differ",
-        )
+        require(list(pool.map(evaluate, records * 4)) == serial * 4, "concurrent R results differ")
         require(
             list(pool.map(transform, list(range(6)) * 4)) == transforms * 4,
             "concurrent transforms differ",
         )
-    require(
-        time.monotonic() - started < MAX_SECONDS, "thread replay exceeded 20 seconds"
-    )
+    require(time.monotonic() - started < MAX_SECONDS, "thread replay exceeded 20 seconds")
 
 
 def test_error_code_decoded_on_another_thread() -> None:
@@ -100,9 +81,7 @@ def test_error_code_decoded_on_another_thread() -> None:
             sections.circle(0.0)
         require(other.value.name == "diameter", "second call must fail on diameter")
         code = first.result(timeout=5)
-        require(
-            LIB.rm_sections_error_kind(code) == 1, "saved code must be invalid_input"
-        )
+        require(LIB.rm_sections_error_kind(code) == 1, "saved code must be invalid_input")
         with pytest.raises(sections.InvalidInputError) as caught:
             check(code, ("width", "height", "out"))
         error = caught.value
@@ -111,6 +90,4 @@ def test_error_code_decoded_on_another_thread() -> None:
     with ThreadPoolExecutor(max_workers=2) as pool:
         first = pool.submit(fail_rectangle)
         result = pool.submit(decode_rectangle, first).result(timeout=10)
-    require(
-        result == (sections.InvalidInputError, 1, "width"), "saved error was replaced"
-    )
+    require(result == (sections.InvalidInputError, 1, "width"), "saved error was replaced")

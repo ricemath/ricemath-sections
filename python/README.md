@@ -1092,9 +1092,7 @@ Wrong Python argument types can raise `TypeError`; use the types in the call.
 ```python
 import pyrmathsections as sections
 
-result = sections.polygon_plastic(
-    [(0.0, 0.0), (100.0, 0.0), (100.0, 60.0), (0.0, 60.0)]
-)
+result = sections.polygon_plastic([(0.0, 0.0), (100.0, 0.0), (100.0, 60.0), (0.0, 60.0)])
 print(f"zpx: {result.zpx:.3f}, zpy: {result.zpy:.3f}")
 print(f"x_pna: {result.x_pna:.3f}, y_pna: {result.y_pna:.3f}")
 ```
@@ -1163,9 +1161,7 @@ import pyrmathsections as sections
 result = sections.composite(
     [
         sections.Part(sections.ShapeKind.RECTANGLE, [100.0, 200.0]),
-        sections.Part(
-            sections.ShapeKind.RECTANGLE, [80.0, 180.0], dx=10.0, dy=10.0, weight=-1.0
-        ),
+        sections.Part(sections.ShapeKind.RECTANGLE, [80.0, 180.0], dx=10.0, dy=10.0, weight=-1.0),
     ]
 )
 print(f"area: {result.area:.3f}")

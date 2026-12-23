@@ -1,9 +1,8 @@
 # Copyright (c) 2026 Kevin J. Rice
 """Given a triangle mesh, the FEM functions agree with the closed forms of the Rust tests."""
 
-import pytest
-
 import pyrmathsections as sections
+import pytest
 
 TOLERANCE = 0.01
 TORSION_TOLERANCE = 0.03
@@ -16,9 +15,7 @@ def rectangle(
     ny: int,
 ) -> tuple[list[tuple[float, float]], list[tuple[int, int, int]]]:
     """Return nodes and triangles of a structured mesh of a rectangle."""
-    nodes = [
-        (width * i / nx, height * j / ny) for j in range(ny + 1) for i in range(nx + 1)
-    ]
+    nodes = [(width * i / nx, height * j / ny) for j in range(ny + 1) for i in range(nx + 1)]
     triangles = []
     for j in range(ny):
         for i in range(nx):

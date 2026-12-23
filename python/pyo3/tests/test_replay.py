@@ -11,7 +11,6 @@ from dataclasses import dataclass
 from pathlib import Path
 
 import pytest
-
 from pyrmathsections import _native_pyo3 as py
 
 PART_WIDTH = 11
@@ -52,9 +51,7 @@ def closed_segments(args: list[float]) -> tuple[object, ...]:
 def parts(args: list[float]) -> tuple[object, ...]:
     """Decode shape, six parameters, dx, dy, angle and weight for each part."""
     require(len(args) % PART_WIDTH == 0, "incomplete composite part")
-    rows = [
-        args[start : start + PART_WIDTH] for start in range(0, len(args), PART_WIDTH)
-    ]
+    rows = [args[start : start + PART_WIDTH] for start in range(0, len(args), PART_WIDTH)]
     return ([py.Part(int(row[0]), row[1:7], *row[7:11]) for row in rows],)
 
 
@@ -97,18 +94,13 @@ def read_records() -> list[Record]:
     """Read the R lines of the file named by the gate's results variable."""
     path = os.environ.get("RICEMATH_SECTIONS_RESULTS")
     if not path:
-        pytest.fail(
-            "RICEMATH_SECTIONS_RESULTS must be set to the Rust fixture results file"
-        )
+        pytest.fail("RICEMATH_SECTIONS_RESULTS must be set to the Rust fixture results file")
     records = []
     for line in Path(path).read_text().splitlines():
         if line.startswith("END "):
             continue
         columns = line.split("\t")
-        require(
-            len(columns) == COLUMN_COUNT and columns[0] == "R",
-            f"invalid R record: {line}",
-        )
+        require(len(columns) == COLUMN_COUNT and columns[0] == "R", f"invalid R record: {line}")
         _, kind, item, case, args, status, results, name = columns
         records.append(Record(kind, item, case, args, int(status), results, name))
     return records
@@ -116,22 +108,13 @@ def read_records() -> list[Record]:
 
 def record_args(record: Record) -> list[float]:
     """Decode the flat arguments of a record."""
-    return (
-        []
-        if record.args == "-"
-        else [from_bits(bits) for bits in record.args.split(",")]
-    )
+    return [] if record.args == "-" else [from_bits(bits) for bits in record.args.split(",")]
 
 
 def compare_error(error: py.SectionsError, record: Record) -> None:
     """Check a raised error's class, status and core field name."""
-    require(
-        error.status == record.status,
-        f"status: expected {record.status}, got {error.status}",
-    )
-    require(
-        isinstance(error, ERROR_TYPES[record.status]), f"class: {type(error).__name__}"
-    )
+    require(error.status == record.status, f"status: expected {record.status}, got {error.status}")
+    require(isinstance(error, ERROR_TYPES[record.status]), f"class: {type(error).__name__}")
     expected = record.name if record.status in {1, 4} else ""
     require(error.name == expected, f"name: expected {expected!r}, got {error.name!r}")
 
@@ -144,16 +127,11 @@ def compare_results(result: object, expected: str) -> None:
         fields = PLASTIC_FIELDS if isinstance(result, py.Plastic) else py.SECTION_FIELDS
         values = [(field, getattr(result, field)) for field in fields]
     bits = expected.split(",") if expected != "-" else []
-    require(
-        len(values) == len(bits),
-        f"result count: expected {len(bits)}, got {len(values)}",
-    )
+    require(len(values) == len(bits), f"result count: expected {len(bits)}, got {len(values)}")
     for (field, value), reference in zip(values, bits, strict=True):
         if value is None:
             nan = math.isnan(from_bits(reference))
-            require(
-                field in {"zpx", "zpy"} and nan, f"{field}: None requires a NaN record"
-            )
+            require(field in {"zpx", "zpy"} and nan, f"{field}: None requires a NaN record")
         else:
             actual = to_bits(value)
             require(actual == reference, f"{field}: expected {reference}, got {actual}")
@@ -224,9 +202,7 @@ def run_group(kind: str, group: list[Record], vertices: int | None) -> list[str]
     failures = []
     for k, record in enumerate(group):
         try:
-            check_lane(
-                record, list(out[LANE_VALUES * k : LANE_VALUES * (k + 1)]), status[k]
-            )
+            check_lane(record, list(out[LANE_VALUES * k : LANE_VALUES * (k + 1)]), status[k])
         except AssertionError as error:
             failures.append(f"{record.kind} {record.item} {record.case}: {error}")
     return failures

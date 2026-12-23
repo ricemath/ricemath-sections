@@ -84,11 +84,7 @@ def constructor(name: str, parameters: str, suffix: str) -> Callable[..., Sectio
     """Build a checked constructor with the public named Python signature."""
     signature = Signature(
         [
-            Parameter(
-                p,
-                Parameter.POSITIONAL_OR_KEYWORD,
-                annotation=int if p == "sides" else float,
-            )
+            Parameter(p, Parameter.POSITIONAL_OR_KEYWORD, annotation=int if p == "sides" else float)
             for p in parameters.split()
         ],
         return_annotation=Section,

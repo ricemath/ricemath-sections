@@ -3,9 +3,8 @@
 
 import inspect
 
-import pytest
-
 import pyrmathsections
+import pytest
 from pyrmathsections import _ctypes as ct
 from pyrmathsections import _native_pyo3 as py
 

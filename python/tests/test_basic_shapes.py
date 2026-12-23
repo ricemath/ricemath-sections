@@ -8,9 +8,8 @@ import os
 import struct
 from pathlib import Path
 
-import pytest
-
 import pyrmathsections as sections
+import pytest
 
 # The 12 basic shapes of part 1; test_geometry.py replays the other shapes.
 BASIC = [
@@ -35,10 +34,7 @@ def test_pipe() -> None:
     actual = " ".join(
         format(getattr(pipe, name), ".17g") for name in ("area", "ixx", "zx_top", "zpx")
     )
-    if (
-        actual
-        != "1492.2565104551518 1688115.1774523905 33762.303549047814 45166.666666666664"
-    ):
+    if actual != "1492.2565104551518 1688115.1774523905 33762.303549047814 45166.666666666664":
         pytest.fail(actual)
 
 
@@ -58,9 +54,7 @@ def test_invalid(value: float) -> None:
 
 def test_native_bits() -> None:
     """Given Rust replay results, both precisions preserve every available field bit."""
-    path = Path(
-        os.environ.get("RICEMATH_SECTIONS_RESULTS", "target/python/fixture_results.tsv")
-    )
+    path = Path(os.environ.get("RICEMATH_SECTIONS_RESULTS", "target/python/fixture_results.tsv"))
     counts: dict[tuple[str, str], int] = {}
     baseline = bytearray()
     expected_functions, minimum_cases = 24, 2
@@ -69,15 +63,11 @@ def test_native_bits() -> None:
         function = getattr(sections, name + ("_f32" if kind == "f32" else ""), None)
         if function is None or status != "0" or name not in BASIC:
             continue
-        args = [
-            struct.unpack(">d", bytes.fromhex(value))[0] for value in params.split(",")
-        ]
+        args = [struct.unpack(">d", bytes.fromhex(value))[0] for value in params.split(",")]
         if name == "regular_polygon":
             args[0] = int(args[0])
         result = function(*args)
-        for field, value in zip(
-            dataclasses.fields(result), expected.split(","), strict=True
-        ):
+        for field, value in zip(dataclasses.fields(result), expected.split(","), strict=True):
             actual = getattr(result, field.name)
             reference = struct.unpack(">d", bytes.fromhex(value))[0]
             if (actual is None) != math.isnan(reference):
