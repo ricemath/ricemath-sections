@@ -13,14 +13,12 @@ This program calculates J for a triangle with a side length of 60 mm.
 
 ```rust run
 use ricemath_sections::torsion_equilateral_triangle;
-
 fn main() -> Result<(), ricemath_sections::Error> {
     let j = torsion_equilateral_triangle(60.0_f64)?;
     println!("j={j}");
     Ok(())
 }
 ```
-
 ```text output
 j=280592.2308261581
 ```
@@ -31,7 +29,6 @@ This program gives an incorrect side length of 0 mm.
 
 ```rust run
 use ricemath_sections::torsion_equilateral_triangle;
-
 fn main() {
     match torsion_equilateral_triangle(0.0_f64) {
         Ok(_) => println!("no error"),
@@ -39,7 +36,6 @@ fn main() {
     }
 }
 ```
-
 ```text output
 InvalidInput { name: "side", reason: "must be finite and greater than 0" }
 ```
@@ -50,14 +46,12 @@ This program calculates J with single precision inputs.
 
 ```rust run
 use ricemath_sections::torsion_equilateral_triangle;
-
 fn main() -> Result<(), ricemath_sections::Error> {
     let j = torsion_equilateral_triangle(60.0_f32)?;
     println!("j={j}");
     Ok(())
 }
 ```
-
 ```text output
 j=280592.22
 ```
@@ -71,7 +65,6 @@ This program calculates J for a triangle with a side length of 60 mm.
 ```c run
 #include "ricemath_sections.h"
 #include <stdio.h>
-
 int main(void) {
     double j;
     int32_t status = rm_sections_torsion_equilateral_triangle(60, &j, NULL);
@@ -83,7 +76,6 @@ int main(void) {
     return 0;
 }
 ```
-
 ```text output
 j=280592.23082615808
 ```
@@ -95,7 +87,6 @@ This program gives an incorrect side length of 0 mm.
 ```c run
 #include "ricemath_sections.h"
 #include <stdio.h>
-
 int main(void) {
     double j;
     rm_sections_error_detail d;
@@ -104,7 +95,6 @@ int main(void) {
     return 0;
 }
 ```
-
 ```text output
 status=257 invalid_input field=side reason=must be finite and greater than 0
 ```
@@ -116,7 +106,6 @@ This program calculates J with single precision inputs.
 ```c run
 #include "ricemath_sections.h"
 #include <stdio.h>
-
 int main(void) {
     float j;
     int32_t status = rm_sections_torsion_equilateral_triangle_f32(60.0F, &j, NULL);
@@ -128,7 +117,6 @@ int main(void) {
     return 0;
 }
 ```
-
 ```text output
 j=280592.219
 ```
@@ -141,11 +129,9 @@ This program calculates J for a triangle with a side length of 60 mm.
 
 ```python run
 import pyrmathsections as sections
-
 j = sections.torsion_equilateral_triangle(60.0)
 print(f"j={j}")
 ```
-
 ```text output
 j=280592.2308261581
 ```
@@ -156,14 +142,12 @@ This program gives an incorrect side length of 0 mm.
 
 ```python run
 import pyrmathsections as sections
-
 try:
     sections.torsion_equilateral_triangle(0.0)
 except sections.InvalidInputError as error:
     print(f"{type(error).__name__}: status={error.status} {error.status_name}")
     print(f"name={error.name} reason={error.reason}")
 ```
-
 ```text output
 InvalidInputError: status=1 invalid_input
 name=side reason=must be finite and greater than 0
@@ -175,11 +159,9 @@ This program calculates J with single precision inputs.
 
 ```python run
 import pyrmathsections as sections
-
 j = sections.torsion_equilateral_triangle_f32(60.0)
 print(f"j={j:.9g}")
 ```
-
 ```text output
 j=280592.219
 ```
@@ -193,12 +175,10 @@ This program calculates J for a triangle with a side length of 60 mm.
 ```js run
 import { readFileSync } from "node:fs";
 import { load } from "./sections.js";
-
 const m = await load(readFileSync("ricemath_sections_wasm.wasm"));
 const j = m.f64.torsionEquilateralTriangle(60);
 console.log(`j=${j}`);
 ```
-
 ```text output
 j=280592.2308261581
 ```
@@ -210,7 +190,6 @@ This program gives an incorrect side length of 0 mm.
 ```js run
 import { readFileSync } from "node:fs";
 import { load, SectionsError } from "./sections.js";
-
 const m = await load(readFileSync("ricemath_sections_wasm.wasm"));
 try {
   m.f64.torsionEquilateralTriangle(0);
@@ -219,7 +198,6 @@ try {
   console.log(`${e.name}: status=${e.status} code=${e.code} input=${e.input} reason=${e.reason}`);
 }
 ```
-
 ```text output
 SectionsError: status=1 code=invalid_input input=side reason=must be finite and greater than 0
 ```
@@ -231,12 +209,10 @@ This program calculates J with single precision inputs.
 ```js run
 import { readFileSync } from "node:fs";
 import { load } from "./sections.js";
-
 const m = await load(readFileSync("ricemath_sections_wasm.wasm"));
 const j = m.f32.torsionEquilateralTriangle(60);
 console.log(`j=${j}`);
 ```
-
 ```text output
 j=280592.21875
 ```
@@ -265,7 +241,6 @@ func main() {
 	fmt.Printf("j=%v\n", j)
 }
 ```
-
 ```text output
 j=280592.2308261581
 ```
@@ -292,7 +267,6 @@ func main() {
 	}
 }
 ```
-
 ```text output
 InvalidInputError: name=side reason=must be finite and greater than 0
 ```
@@ -319,7 +293,6 @@ func main() {
 	fmt.Printf("j=%v\n", j)
 }
 ```
-
 ```text output
 j=280592.22
 ```
@@ -334,11 +307,9 @@ This program calculates J for a triangle with a side length of 60 mm.
 use strict;
 use warnings;
 use Math::RiceMath::Sections qw(torsion_equilateral_triangle);
-
 my $j = torsion_equilateral_triangle( 60 );
 printf "j=%.15g\n", $j;
 ```
-
 ```text output
 j=280592.230826158
 ```
@@ -351,7 +322,6 @@ This program gives an incorrect side length of 0 mm.
 use strict;
 use warnings;
 use Math::RiceMath::Sections qw(torsion_equilateral_triangle);
-
 my $ok = eval { torsion_equilateral_triangle( 0 ); 1 };
 if ( !$ok ) {
     my $error = $@;
@@ -359,7 +329,6 @@ if ( !$ok ) {
         $error->field, $error->reason;
 }
 ```
-
 ```text output
 Math::RiceMath::Sections::Error::InvalidInput: kind=invalid_input field=side reason=must be finite and greater than 0
 ```
@@ -372,11 +341,9 @@ This program calculates J with single precision inputs.
 use strict;
 use warnings;
 use Math::RiceMath::Sections qw(torsion_equilateral_triangle_f32);
-
 my $j = torsion_equilateral_triangle_f32( 60 );
 printf "j=%.9g\n", $j;
 ```
-
 ```text output
 j=280592.219
 ```
@@ -391,7 +358,6 @@ This program calculates J for a triangle with a side length of 60 mm.
 j = ricemath.sections.torsion_equilateral_triangle(60);
 fprintf('j=%.15g\n', j);
 ```
-
 ```text output
 j=280592.230826158
 ```
@@ -404,7 +370,6 @@ This program gives an incorrect side length of 0 mm.
 [j, err] = ricemath.sections.torsion_equilateral_triangle(0);
 fprintf('empty=%d kind=%s code=%d field=%s\n', isempty(j), err.kind_name, err.code, err.field);
 ```
-
 ```text output
 empty=1 kind=invalid_input code=257 field=side
 ```
@@ -417,7 +382,6 @@ This program calculates J with single precision inputs.
 j = ricemath.sections.torsion_equilateral_triangle(single(60));
 fprintf('class=%s j=%.9g\n', class(j), j);
 ```
-
 ```text output
 class=single j=280592.219
 ```
