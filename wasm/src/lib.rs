@@ -188,6 +188,43 @@ fn built<T: Float>(made: Result<impl Shape<T>, Error>) -> Result<Section<T>, Fau
     made.map_err(Fault::Core)?.section().map_err(Fault::Core)
 }
 
+/// Root-filleted and tapered shapes (codes 39 to 43).
+fn formed_shape<T: Float>(shape: u32, dims: &[f64]) -> Result<Section<T>, Fault> {
+    let x = |i: usize| at(dims, i);
+    match shape {
+        39 => built(channel_tee::Channel::filleted(
+            x(0)?,
+            x(1)?,
+            x(2)?,
+            x(3)?,
+            x(4)?,
+        )),
+        40 => built(channel_tee::Tee::filleted(
+            x(0)?,
+            x(1)?,
+            x(2)?,
+            x(3)?,
+            x(4)?,
+        )),
+        41 => built(angle_z::Angle::filleted(x(0)?, x(1)?, x(2)?, x(3)?)),
+        42 => built(i_shape::IShape::symmetric_tapered(
+            x(0)?,
+            x(1)?,
+            x(2)?,
+            x(3)?,
+            x(4)?,
+        )),
+        43 => built(channel_tee::Channel::tapered(
+            x(0)?,
+            x(1)?,
+            x(2)?,
+            x(3)?,
+            x(4)?,
+        )),
+        _ => Err(Fault::BadCall("bad shape")),
+    }
+}
+
 fn shape_of<T: Float>(shape: u32, dims: &[f64]) -> Result<Section<T>, Fault> {
     let x = |i: usize| at(dims, i);
     match shape {
@@ -243,35 +280,7 @@ fn shape_of<T: Float>(shape: u32, dims: &[f64]) -> Result<Section<T>, Fault> {
             x(2)?,
             x(3)?,
         )),
-        39 => built(channel_tee::Channel::filleted(
-            x(0)?,
-            x(1)?,
-            x(2)?,
-            x(3)?,
-            x(4)?,
-        )),
-        40 => built(channel_tee::Tee::filleted(
-            x(0)?,
-            x(1)?,
-            x(2)?,
-            x(3)?,
-            x(4)?,
-        )),
-        41 => built(angle_z::Angle::filleted(x(0)?, x(1)?, x(2)?, x(3)?)),
-        42 => built(i_shape::IShape::symmetric_tapered(
-            x(0)?,
-            x(1)?,
-            x(2)?,
-            x(3)?,
-            x(4)?,
-        )),
-        43 => built(channel_tee::Channel::tapered(
-            x(0)?,
-            x(1)?,
-            x(2)?,
-            x(3)?,
-            x(4)?,
-        )),
+        39..=43 => formed_shape(shape, dims),
         _ => Err(Fault::BadCall("bad shape")),
     }
 }
