@@ -3,7 +3,6 @@
 `torsion_thin_wall_closed` calculates the torsion constant J of a thin closed tube with the Bredt formula.
 The inputs are the area inside the wall mid-line in mm² and pairs of wall length and thickness in mm.
 The result is J in mm⁴.
-This page has no Excel example yet.
 
 ## Rust
 
@@ -441,4 +440,74 @@ fprintf('class=%s j=%.9g\n', class(j), j);
 
 ```text output
 class=single j=13333333
+```
+
+## Excel
+
+### Get a result
+
+This formula calls `SECTIONS.TORSION_THIN_WALL_CLOSED` with the same inputs.
+
+```excel run
+A1: =SECTIONS.TORSION_THIN_WALL_CLOSED(20000,{100,5;200,5;100,5;200,5})
+```
+
+```text output
+```
+
+### Read an error
+
+This formula gives an enclosed area of 0 mm², which is not greater than zero.
+
+```excel run
+A1: =SECTIONS.TORSION_THIN_WALL_CLOSED(0,{100,5;200,5;100,5;200,5})
+```
+
+```text output
+```
+
+### Use f32
+
+This formula calls `SECTIONS.TORSION_THIN_WALL_CLOSED_F32` with the same inputs.
+
+```excel run
+A1: =SECTIONS.TORSION_THIN_WALL_CLOSED_F32(20000,{100,5;200,5;100,5;200,5})
+```
+
+```text output
+```
+
+## Excel XLL
+
+### Get a result
+
+This formula calls `SECTIONS.TORSION_THIN_WALL_CLOSED` with the same inputs.
+
+```xll run
+A1: =SECTIONS.TORSION_THIN_WALL_CLOSED(20000,{100,5;200,5;100,5;200,5})
+```
+
+```text output
+```
+
+### Read an error
+
+This formula gives an enclosed area of 0 mm², which is not greater than zero.
+
+```xll run
+A1: =SECTIONS.TORSION_THIN_WALL_CLOSED(0,{100,5;200,5;100,5;200,5})
+```
+
+```text output
+```
+
+### Use f32
+
+This formula calls `SECTIONS.TORSION_THIN_WALL_CLOSED_F32` with the same inputs.
+
+```xll run
+A1: =SECTIONS.TORSION_THIN_WALL_CLOSED_F32(20000,{100,5;200,5;100,5;200,5})
+```
+
+```text output
 ```

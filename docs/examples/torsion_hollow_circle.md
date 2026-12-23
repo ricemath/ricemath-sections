@@ -2,8 +2,6 @@
 
 This function gives the St. Venant torsion constant of a circular tube.
 The inputs are the outer diameter and wall thickness in mm, and the result is J in mm⁴.
-This page has no Excel example yet.
-New rows add the checker support and the Excel sections later.
 
 ## Rust
 
@@ -377,4 +375,74 @@ fprintf('class=%s j=%.9g\n', class(j), j);
 ```
 ```text output
 class=single j=3376230.5
+```
+
+## Excel
+
+### Get a result
+
+This formula calls `SECTIONS.TORSION_HOLLOW_CIRCLE` with the same inputs.
+
+```excel run
+A1: =SECTIONS.TORSION_HOLLOW_CIRCLE(100,5)
+```
+
+```text output
+```
+
+### Read an error
+
+This formula gives an incorrect wall thickness of 50 mm for an outer diameter of 100 mm.
+
+```excel run
+A1: =SECTIONS.TORSION_HOLLOW_CIRCLE(100,50)
+```
+
+```text output
+```
+
+### Use f32
+
+This formula calls `SECTIONS.TORSION_HOLLOW_CIRCLE_F32` with the same inputs.
+
+```excel run
+A1: =SECTIONS.TORSION_HOLLOW_CIRCLE_F32(100,5)
+```
+
+```text output
+```
+
+## Excel XLL
+
+### Get a result
+
+This formula calls `SECTIONS.TORSION_HOLLOW_CIRCLE` with the same inputs.
+
+```xll run
+A1: =SECTIONS.TORSION_HOLLOW_CIRCLE(100,5)
+```
+
+```text output
+```
+
+### Read an error
+
+This formula gives an incorrect wall thickness of 50 mm for an outer diameter of 100 mm.
+
+```xll run
+A1: =SECTIONS.TORSION_HOLLOW_CIRCLE(100,50)
+```
+
+```text output
+```
+
+### Use f32
+
+This formula calls `SECTIONS.TORSION_HOLLOW_CIRCLE_F32` with the same inputs.
+
+```xll run
+A1: =SECTIONS.TORSION_HOLLOW_CIRCLE_F32(100,5)
+```
+
+```text output
 ```

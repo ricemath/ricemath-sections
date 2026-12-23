@@ -3,7 +3,6 @@
 Polygon_plastic is a function that calculates the plastic moduli of any simple polygon. It also finds the two lines that cut the area into equal halves.
 The inputs are at least three corners with x and y in one length unit (here mm).
 The result has zpx and zpy in mm³, and x_pna and y_pna in mm.
-This page has no Excel example yet. New rows add the checker support and the Excel sections later.
 
 ## Rust
 
@@ -450,4 +449,74 @@ fprintf('x_pna=%.9g y_pna=%.9g\n', p.x_pna, p.y_pna);
 ```text output
 class=single zpx=1000000 zpy=500000
 x_pna=50 y_pna=100
+```
+
+## Excel
+
+### Get a result
+
+This formula calls `SECTIONS.POLYGON_PLASTIC` with the same inputs.
+
+```excel run
+A1: =SECTIONS.POLYGON_PLASTIC({0,0;100,0;100,200;0,200})
+```
+
+```text output
+```
+
+### Read an error
+
+This formula gives only two vertices, so the polygon has too few vertices.
+
+```excel run
+A1: =SECTIONS.POLYGON_PLASTIC({0,0;100,0})
+```
+
+```text output
+```
+
+### Use f32
+
+This formula calls `SECTIONS.POLYGON_PLASTIC_F32` with the same inputs.
+
+```excel run
+A1: =SECTIONS.POLYGON_PLASTIC_F32({0,0;100,0;100,200;0,200})
+```
+
+```text output
+```
+
+## Excel XLL
+
+### Get a result
+
+This formula calls `SECTIONS.POLYGON_PLASTIC` with the same inputs.
+
+```xll run
+A1: =SECTIONS.POLYGON_PLASTIC({0,0;100,0;100,200;0,200})
+```
+
+```text output
+```
+
+### Read an error
+
+This formula gives only two vertices, so the polygon has too few vertices.
+
+```xll run
+A1: =SECTIONS.POLYGON_PLASTIC({0,0;100,0})
+```
+
+```text output
+```
+
+### Use f32
+
+This formula calls `SECTIONS.POLYGON_PLASTIC_F32` with the same inputs.
+
+```xll run
+A1: =SECTIONS.POLYGON_PLASTIC_F32({0,0;100,0;100,200;0,200})
+```
+
+```text output
 ```
