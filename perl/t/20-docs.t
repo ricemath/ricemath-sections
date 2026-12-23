@@ -46,11 +46,10 @@ for my $name (@Math::RiceMath::Sections::EXPORT_OK) {
 
 # Given each FEM example, when executed, then its displayed output agrees exactly.
 my $count = 0;
-while (
-    $doc =~ / <!--[ ]fem-example:[ ](\w+)[ ]--> \n
-        ```perl \n (.*?) ^ ``` \n \s* ```text \n (.*?) ^ ``` $ /xmsg
-    )
-{
+my $example_source = qr/ ^ ```perl \n (.*?) ^ ``` $ /xms;
+my $example_output = qr/ ^ ```text \n (.*?) ^ ``` $ /xms;
+while ( $doc =~ / <!--[ ]fem-example:[ ](\w+)[ ]--> \n
+        $example_source \s* $example_output /xmsg ) {
     my ( $name, $code, $want ) = ( $1, $2, $3 );
     open my $example, '-|', $^X, '-I', "$root/perl/lib", '-e', $code;
     my $got = do { local $/ = undef; <$example> };
