@@ -25,3 +25,4 @@ The full gate passed Go formatting, staticcheck, golangci-lint (zero issues), ra
 Go cross-builds and standalone-module tests passed. Ada build and formatting passed; the gate reports gnatcheck unavailable under its existing skip rule and is running AUnit plus remaining binding checks.
 Full gate passed 24 Ada tests, 105 ctypes Python tests and the built wheel's 370 pyo3 tests. It continues through pyo3 build/lint and the remaining bindings; no further code changes are needed.
 Full gate passed pyo3 formatting, clippy and build, plus Perl syntax/POD/lint and initial tests. It is validating standalone Perl packaging before MATLAB, Excel and XLL.
+The gate reached Excel and found three stale inventory assertions: metadata/registration expected 25 rather than 30 functions, and the guide table omitted the five new rows. Updated those inventories without adding exceptions; running all Excel tests before another gate run.

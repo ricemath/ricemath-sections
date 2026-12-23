@@ -91,6 +91,11 @@ Limits of the cells: a range is a block of numbers, with no blanks, text or Bool
 | `SECTIONS.TEE` | [TEE](#tee) | depth, flange_width, flange_thickness, web_thickness | a row of 24 cells |
 | `SECTIONS.HOLLOW_RECTANGLE_ROUNDED` | [HOLLOW_RECTANGLE_ROUNDED](#hollow_rectangle_rounded) | width, height, thickness, outer_radius | a row of cells |
 | `SECTIONS.I_SHAPE_SYMMETRIC_FILLETED` | [I_SHAPE_SYMMETRIC_FILLETED](#i_shape_symmetric_filleted) | depth, flange_width, flange_thickness, web_thickness, root_radius | a row of cells |
+| `SECTIONS.CHANNEL_FILLETED` | [CHANNEL_FILLETED](#channel_filleted) | depth, flange_width, flange_thickness, web_thickness, root_radius | a row of 24 cells |
+| `SECTIONS.TEE_FILLETED` | [TEE_FILLETED](#tee_filleted) | depth, flange_width, flange_thickness, web_thickness, root_radius | a row of 24 cells |
+| `SECTIONS.ANGLE_FILLETED` | [ANGLE_FILLETED](#angle_filleted) | leg_x, leg_y, thickness, root_radius | a row of 24 cells |
+| `SECTIONS.I_SHAPE_SYMMETRIC_TAPERED` | [I_SHAPE_SYMMETRIC_TAPERED](#i_shape_symmetric_tapered) | depth, flange_width, flange_thickness, web_thickness, slope | a row of 24 cells |
+| `SECTIONS.CHANNEL_TAPERED` | [CHANNEL_TAPERED](#channel_tapered) | depth, flange_width, flange_thickness, web_thickness, slope | a row of 24 cells |
 | `SECTIONS.FEM_TORSION_CONSTANT` | [FEM_TORSION_CONSTANT](#finite-element-functions) | nodes, triangles | one number |
 | `SECTIONS.FEM_WARPING_CONSTANT` | [FEM_WARPING_CONSTANT](#finite-element-functions) | nodes, triangles | one number |
 | `SECTIONS.FEM_SHEAR_CENTRE` | [FEM_SHEAR_CENTRE](#finite-element-functions) | nodes, triangles | a row of cells |
@@ -99,7 +104,7 @@ Limits of the cells: a range is a block of numbers, with no blanks, text or Bool
 
 Not in this language: Shape::section, Angle::new, Angle::equal, Angle::leg_x, Angle::leg_y, Angle::thickness, Angle::shear_centre, ZShape::new, ZShape::depth, ZShape::flange_width, ZShape::flange_thickness, ZShape::web_thickness, ZShape::shear_centre, ZShape::warping_constant, Circle::new, Circle::diameter, HollowCircle::new, HollowCircle::diameter, HollowCircle::thickness, Rectangle::new, Rectangle::width, Rectangle::height, Channel::new, Channel::shear_centre_x, Channel::warping_constant, Composite::new, Composite::add, Composite::section, Ellipse::new, HollowEllipse::new, IShape::shear_centre_y, IShape::warping_constant, IShape::symmetric, IShape::root_radius, RegularPolygon::new, Trapezoid::new, Triangle::new, polygon_batch, rectangle_batch, batch_kernel, Tee::shear_centre_y, CircularSector::annular, CircularSector::inner_radius, CircularSector::radius, CircularSector::half_angle, Semicircle::diameter, IShape::depth, IShape::top_width, IShape::top_thickness, IShape::bottom_width, IShape::bottom_thickness, IShape::web_thickness, CircularSegment::radius, CircularSegment::half_angle.
 
-The Excel functions give torsion constants, moment changes, section properties of polygons and eight standard shapes, and torsion, warping and shear numbers of a triangle mesh. The remaining standard shapes and composite sections are available in the Rust, C and wasm APIs.
+The Excel functions give torsion constants, moment changes, section properties of polygons and thirteen standard shapes, and torsion, warping and shear numbers of a triangle mesh. The remaining standard shapes and composite sections are available in the Rust, C and wasm APIs.
 
 ### Finite-element functions
 
