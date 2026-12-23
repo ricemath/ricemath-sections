@@ -13,3 +13,4 @@ The gate passed Rust tests, doctests, no_std builds and SIMD checks; it continue
 The gate passed C, Java, WebAssembly and Go checks, including native fixture replays and Go race tests; cross builds continue.
 - 2026-12-23T00:06:16Z launcher: no commit for 60 s; 423 s elapsed. Files changed so far: docs/examples/HollowRectangle.md, docs/examples/IShape.md, docs/worker-notes/demand-db0498b79b2b4029abdbdb4178fce567.md.
 Python wheel tests, Perl tests and MATLAB/Octave tests passed; MATLAB replay reported zero differences for 1338 rows.
+All binding checks passed, including the XLL harness; the gate is running its final examples replay after the checker self-test passed.
