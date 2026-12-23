@@ -15,7 +15,7 @@ from typing import Any
 import mpmath
 from mpmath import mp, mpf
 
-mp.dps = 50
+mp.prec = 169
 Num = Any
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -86,8 +86,8 @@ MULTI = [
 
 def row(name: str, out: str, point: Num, grad: Num) -> str:
     """Format one row."""
-    ins = ",".join(mpmath.nstr(mpf(x), 17) for x in point)
-    gs = ",".join(mpmath.nstr(g, 40) for g in grad)
+    ins = ",".join(str(mpmath.nstr(mpf(x), 17)) for x in point)
+    gs = ",".join(str(mpmath.nstr(g, 40)) for g in grad)
     return f"{name}\t{out}\t{ins}\t{gs}"
 
 
