@@ -141,9 +141,9 @@ def seam_rows() -> list[str]:
 
     # torsion_rectangle: width == height swaps the roles (src/torsion.rs, `if width >= height`).
     def j_rect(w: _mpf) -> _mpf:
-        w = mpf(w)
+        width = mpf(w)
         h = mpf(3)
-        big, small = (w, h) if w >= h else (h, w)
+        big, small = (width, h) if width >= h else (h, width)
         tail = mpmath.nsum(
             lambda k: (
                 2 / (mpmath.exp(2 * ((2 * k + 1) * pi * big / (2 * small))) + 1) / (2 * k + 1) ** 5
