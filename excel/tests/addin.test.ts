@@ -19,7 +19,7 @@ function run(root: string, ...args: string[]): ReturnType<typeof spawnSync> {
     encoding: "utf8",
   });
 }
-await test("Given JSDoc, when metadata is checked, then twelve functions match", (): void => {
+await test("Given JSDoc, when metadata is checked, then 25 functions match", (): void => {
   const result = run(new URL("../../", import.meta.url).pathname, "functions-json", "--check");
   assert.equal(result.status, 0, String(result.stderr));
   const data = JSON.parse(
@@ -27,7 +27,7 @@ await test("Given JSDoc, when metadata is checked, then twelve functions match",
   ) as {
     functions: { id: string; parameters: { dimensionality: string }[]; result: { type: string } }[];
   };
-  assert.equal(data.functions.length, 19);
+  assert.equal(data.functions.length, 25);
   assert.equal(data.functions.find((f) => f.id === "POLYGON")?.result.type, "any");
   assert.equal(
     data.functions.find((f) => f.id === "SHIFT")?.parameters[0]?.dimensionality,
@@ -109,7 +109,7 @@ await test(
       await import("../src/register.ts");
       await ready;
       const functions = await import("../src/functions.ts");
-      assert.equal(associated.size, 19);
+      assert.equal(associated.size, 25);
       assert.equal(associated.get("TORSION_CIRCLE"), functions.torsion_circle);
       assert.ok(functions.torsion_circle(2) > 0);
       assert.throws(() => functions.torsion_circle(0), TypeError);
