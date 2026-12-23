@@ -2,7 +2,7 @@
 use super::common;
 use ricemath_sections::{Error, Float, Section};
 
-pub fn replay<T: Float>(
+pub(crate) fn replay<T: Float>(
     text: &str,
     kind: &str,
     radius: bool,

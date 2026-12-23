@@ -151,6 +151,13 @@ def check_spec(
             errors.append(f"{where}: a struct spec needs methods")
     else:
         errors.append(f"{where}: kind must be fn or struct")
+    # Constructor extensions retain the original item contract and validation page.
+    for method in re.findall(r'^    signature: "pub fn (\w+)[<(]', text, re.MULTILINE):
+        if not re.search(rf"^\s+pub fn {method}[<(]", sources[mod], re.MULTILINE):
+            errors.append(f"{where}: extension method {method} missing in src/{mod}.rs")
+    for test in re.findall(r"^      O:.*?(tests/[a-z_]+\.rs)", text, re.MULTILINE):
+        if not (ROOT / test).is_file():
+            errors.append(f"{where}: extension test file {test} missing")
     tests = check_validation(top, text, where, fixture_names, errors)
     check_status(SpecChecks(top, where, methods, tests), items, sources, errors)
 

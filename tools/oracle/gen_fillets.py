@@ -150,7 +150,8 @@ def generate(filename: str, kinds: tuple, route_o: Scalar, route_s: Scalar) -> N
         f"# Python {platform.python_version()}; mpmath {mp.__version__}; numpy {np.__version__}",
         f"# date: {args.date}; precision: 60 decimal digits; O/S agreement <= 1e-40",
         "# bound: 128*eps*scale; scale abs(reference), ixy scale ixx+iyy",
-        "# type shape case depth width flange_thickness web_thickness radius_or_slope area cx cy ixx iyy ixy",
+        "# type shape case depth width flange_thickness web_thickness radius_or_slope "
+        "area cx cy ixx iyy ixy",
     ]
     rows = []
     with mp.workdps(60):
