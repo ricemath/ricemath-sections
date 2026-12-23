@@ -19,7 +19,10 @@ fn main() -> Result<(), ricemath_sections::Error> {
     Ok(())
 }
 ```
+
 ```text output
+area=3926.9908169872415 cx=50 cy=21.22065907891938
+ixx=685981.0040404109 iyy=2454369.2606170257 ixy=0
 ```
 
 ### Read an error
@@ -34,7 +37,9 @@ fn main() {
     }
 }
 ```
+
 ```text output
+InvalidInput { name: "diameter", reason: "must be finite and greater than 0" }
 ```
 
 ### Use f32
@@ -49,7 +54,10 @@ fn main() -> Result<(), ricemath_sections::Error> {
     Ok(())
 }
 ```
+
 ```text output
+area=3926.991 cx=50 cy=21.22066
+ixx=685981.1 iyy=2454369.3 ixy=0
 ```
 
 ## C
@@ -72,7 +80,10 @@ int main(void) {
     return 0;
 }
 ```
+
 ```text output
+area=3926.9908169872415 cx=50 cy=21.220659078919379
+ixx=685981.00404041086 iyy=2454369.2606170257 ixy=0
 ```
 
 ### Read an error
@@ -89,7 +100,9 @@ int main(void) {
     return 0;
 }
 ```
+
 ```text output
+status=257 invalid_input field=diameter reason=must be finite and greater than 0
 ```
 
 ### Use f32
@@ -110,7 +123,10 @@ int main(void) {
     return 0;
 }
 ```
+
 ```text output
+area=3926.99097 cx=50 cy=21.2206593
+ixx=685981.125 iyy=2454369.25 ixy=0
 ```
 
 ## Python
@@ -124,7 +140,10 @@ s = sections.semicircle(100.0)
 print(f"area={s.area} cx={s.cx} cy={s.cy}")
 print(f"ixx={s.ixx} iyy={s.iyy} ixy={s.ixy}")
 ```
+
 ```text output
+area=3926.9908169872415 cx=50.0 cy=21.22065907891938
+ixx=685981.0040404109 iyy=2454369.2606170257 ixy=0.0
 ```
 
 ### Read an error
@@ -138,7 +157,10 @@ except sections.InvalidInputError as error:
     print(f"{type(error).__name__}: status={error.status} {error.status_name}")
     print(f"name={error.name} reason={error.reason}")
 ```
+
 ```text output
+InvalidInputError: status=1 invalid_input
+name=diameter reason=must be finite and greater than 0
 ```
 
 ### Use f32
@@ -150,7 +172,10 @@ s = sections.semicircle_f32(100.0)
 print(f"area={s.area:.9g} cx={s.cx:.9g} cy={s.cy:.9g}")
 print(f"ixx={s.ixx:.9g} iyy={s.iyy:.9g} ixy={s.ixy:.9g}")
 ```
+
 ```text output
+area=3926.99097 cx=50 cy=21.2206593
+ixx=685981.125 iyy=2454369.25 ixy=0
 ```
 
 ## JavaScript
@@ -166,7 +191,10 @@ const s = m.f64.semicircle(100);
 console.log(`area=${s.area} cx=${s.cx} cy=${s.cy}`);
 console.log(`ixx=${s.ixx} iyy=${s.iyy} ixy=${s.ixy}`);
 ```
+
 ```text output
+area=3926.9908169872415 cx=50 cy=21.22065907891938
+ixx=685981.0040404109 iyy=2454369.2606170257 ixy=0
 ```
 
 ### Read an error
@@ -183,7 +211,9 @@ try {
   console.log(`${e.name}: status=${e.status} code=${e.code} input=${e.input} reason=${e.reason}`);
 }
 ```
+
 ```text output
+SectionsError: status=1 code=invalid_input input=diameter reason=must be finite and greater than 0
 ```
 
 ### Use f32
@@ -197,7 +227,10 @@ const s = m.f32.semicircle(100);
 console.log(`area=${s.area} cx=${s.cx} cy=${s.cy}`);
 console.log(`ixx=${s.ixx} iyy=${s.iyy} ixy=${s.ixy}`);
 ```
+
 ```text output
+area=3926.990966796875 cx=50 cy=21.220659255981445
+ixx=685981.125 iyy=2454369.25 ixy=0
 ```
 
 ## Go
@@ -226,7 +259,10 @@ func main() {
 	fmt.Printf("ixx=%v iyy=%v ixy=%v\n", s.Ixx, s.Iyy, s.Ixy)
 }
 ```
+
 ```text output
+area=3926.9908169872415 cx=50 cy=21.22065907891938
+ixx=685981.0040404109 iyy=2.4543692606170257e+06 ixy=0
 ```
 
 ### Read an error
@@ -247,7 +283,9 @@ func main() {
 	}
 }
 ```
+
 ```text output
+InvalidInputError: name=diameter reason=must be finite and greater than 0
 ```
 
 ### Use f32
@@ -274,7 +312,10 @@ func main() {
 	fmt.Printf("ixx=%v iyy=%v ixy=%v\n", s.Ixx, s.Iyy, s.Ixy)
 }
 ```
+
 ```text output
+area=3926.991 cx=50 cy=21.22066
+ixx=685981.1 iyy=2.4543692e+06 ixy=0
 ```
 
 ## Perl
@@ -290,7 +331,10 @@ my $s = semicircle( 100 );
 printf "area=%.15g cx=%.15g cy=%.15g\n", @{$s}{qw(area cx cy)};
 printf "ixx=%.15g iyy=%.15g ixy=%.15g\n", @{$s}{qw(ixx iyy ixy)};
 ```
+
 ```text output
+area=3926.99081698724 cx=50 cy=21.2206590789194
+ixx=685981.004040411 iyy=2454369.26061703 ixy=0
 ```
 
 ### Read an error
@@ -307,7 +351,9 @@ if ( !$ok ) {
         $error->field, $error->reason;
 }
 ```
+
 ```text output
+Math::RiceMath::Sections::Error::InvalidInput: kind=invalid_input field=diameter reason=must be finite and greater than 0
 ```
 
 ### Use f32
@@ -321,7 +367,10 @@ my $s = semicircle_f32( 100 );
 printf "area=%.9g cx=%.9g cy=%.9g\n", @{$s}{qw(area cx cy)};
 printf "ixx=%.9g iyy=%.9g ixy=%.9g\n", @{$s}{qw(ixx iyy ixy)};
 ```
+
 ```text output
+area=3926.99097 cx=50 cy=21.2206593
+ixx=685981.125 iyy=2454369.25 ixy=0
 ```
 
 ## MATLAB
@@ -334,7 +383,10 @@ s = ricemath.sections.semicircle(100);
 fprintf('area=%.15g cx=%.15g cy=%.15g\n', s.area, s.cx, s.cy);
 fprintf('ixx=%.15g iyy=%.15g ixy=%.15g\n', s.ixx, s.iyy, s.ixy);
 ```
+
 ```text output
+area=3926.99081698724 cx=50 cy=21.2206590789194
+ixx=685981.004040411 iyy=2454369.26061703 ixy=0
 ```
 
 ### Read an error
@@ -344,7 +396,9 @@ This program gives an incorrect diameter of -100 mm.
 [s, err] = ricemath.sections.semicircle(-100);
 fprintf('empty=%d kind=%s code=%d field=%s\n', isempty(s), err.kind_name, err.code, err.field);
 ```
+
 ```text output
+empty=1 kind=invalid_input code=257 field=diameter
 ```
 
 ### Use f32
@@ -355,6 +409,9 @@ s = ricemath.sections.semicircle(single(100));
 fprintf('class=%s area=%.9g cx=%.9g cy=%.9g\n', class(s.area), s.area, s.cx, s.cy);
 fprintf('ixx=%.9g iyy=%.9g ixy=%.9g\n', s.ixx, s.iyy, s.ixy);
 ```
+
 ```text output
+class=single area=3926.99097 cx=50 cy=21.2206593
+ixx=685981.125 iyy=2454369.25 ixy=0
 ```
 
