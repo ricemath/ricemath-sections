@@ -258,9 +258,9 @@ type MomentsPropagated[T Float] struct {
 func momentsOut[T Float](plain Moments[T], grads [3][]float64, p prepared) MomentsPropagated[T] {
 	var out MomentsPropagated[T]
 	out.Output = UncertainMoments[T]{
-		Ixx: finish(plain.Ixx, p.stdOf(grads[0]), nil),
-		Iyy: finish(plain.Iyy, p.stdOf(grads[1]), nil),
-		Ixy: finish(plain.Ixy, p.stdOf(grads[2]), nil),
+		Ixx: finishOut(plain.Ixx, p.stdOf(grads[0]), nil),
+		Iyy: finishOut(plain.Iyy, p.stdOf(grads[1]), nil),
+		Ixy: finishOut(plain.Ixy, p.stdOf(grads[2]), nil),
 	}
 	for k, g := range grads {
 		out.Gradient[k] = gradientOf[T](g)

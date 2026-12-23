@@ -212,8 +212,8 @@ func nearLimit(input string) *Warning { return &Warning{"near_limit", input} }
 // nearZero is true when value - 2 sd reaches 0 (the lower end of a positive range).
 func nearZero(value, sd float64) bool { return value-2*sd <= 0 }
 
-// finish builds an output from a value and a standard deviation.
-func finish[T Float](value T, sd float64, w *Warning) Uncertain[T] {
+// finishOut builds an output from a value and a standard deviation.
+func finishOut[T Float](value T, sd float64, w *Warning) Uncertain[T] {
 	if math.IsNaN(sd) || math.IsInf(sd, 0) {
 		nan := T(math.NaN())
 		return Uncertain[T]{Value: nan, StdDev: nan, Err: errNotFinite}
@@ -236,7 +236,7 @@ func single[T Float](value T, g []float64, sd float64, w *Warning) (Propagated[T
 			return Propagated[T]{}, errNotFinite
 		}
 	}
-	out := finish(value, sd, w)
+	out := finishOut(value, sd, w)
 	if out.Err != nil {
 		return Propagated[T]{}, out.Err
 	}
