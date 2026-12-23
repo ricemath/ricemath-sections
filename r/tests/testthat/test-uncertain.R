@@ -61,13 +61,13 @@ test_that("moments give an uncertain value in each field", {
 })
 
 test_that("a nominal value near its limit warns and a bad input is an error", {
-  w <- expect_warning(torsion_circle(unc(0.05, 0.03)), class = "ricemath_sections_near_limit")
-  expect_s3_class(w, "condition")
+  expect_warning(torsion_circle(unc(0.05, 0.03)), class = "ricemath_sections_near_limit")
+  # The test class squares its standard deviations, so a bad one is given as NaN.
   cond <- tryCatch(torsion_circle(unc(0.05, 0.03)), warning = function(w) w)
   expect_identical(cond$input, "diameter")
   e <- tryCatch(torsion_circle(unc(-1, 0.1)), error = function(e) e)
   expect_s3_class(e, "ricemath_sections_error")
-  e2 <- tryCatch(torsion_circle(unc(10, -1)), error = function(e) e)
+  e2 <- tryCatch(torsion_circle(unc(10, NaN)), error = function(e) e)
   expect_s3_class(e2, "ricemath_sections_error")
   expect_match(conditionMessage(e2), "std_dev")
 })
