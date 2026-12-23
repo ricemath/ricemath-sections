@@ -3,6 +3,7 @@ package sections
 import (
 	"bufio"
 	"errors"
+ "fmt"
 	"math"
 	"os"
 	"strconv"
@@ -62,6 +63,7 @@ func replayFormed[T Float](t *testing.T, file, kind string, eps float64, build f
 		}
 		rows++
 	}
+	if err := sc.Err(); err != nil { t.Fatal(err) }
 	if rows == 0 {
 		t.Fatalf("no %s rows in %s", kind, file)
 	}
@@ -135,4 +137,26 @@ func TestFilletedAndTaperedInvalidInput(t *testing.T) {
 	if _, err := NewIShapeSymmetricTapered[float64](10, 6, 1, 0.5, 5); !errors.As(err, &bad) || bad.Name != "slope" {
 		t.Errorf("root thickness at half depth: %v", err)
 	}
+}
+
+// Given the documented calls, when run, then their rounded area outputs match the pages.
+func TestFormedDocumentedAreas(t *testing.T) {
+    cases := []struct { name string; build func() (Shape[float64], error) }{
+      {"NewChannelFilleted", func() (Shape[float64], error) { return NewChannelFilleted(10.0,6.0,1.0,0.5,0.4) }},
+      {"NewTeeFilleted", func() (Shape[float64], error) { return NewTeeFilleted(10.0,6.0,1.0,0.5,0.4) }},
+      {"NewAngleFilleted", func() (Shape[float64], error) { return NewAngleFilleted(6.0,10.0,0.5,0.4) }},
+      {"NewIShapeSymmetricTapered", func() (Shape[float64], error) { return NewIShapeSymmetricTapered(10.0,6.0,1.0,0.5,0.1) }},
+      {"NewChannelTapered", func() (Shape[float64], error) { return NewChannelTapered(10.0,6.0,1.0,0.5,0.1) }},
+    }
+    for _, c := range cases {
+      shape, err := c.build(); if err != nil { t.Fatal(err) }
+      s, err := shape.Section(); if err != nil { t.Fatal(err) }
+      for _, path := range []string{"../docs/go.md", "README.md"} {
+        data, err := os.ReadFile(path); if err != nil { t.Fatal(err) }
+        _, body, found := strings.Cut(string(data), "### " + c.name + "\n")
+        if !found { t.Fatalf("%s: missing %s",path,c.name) }
+        body, _, _ = strings.Cut(body,"\n### ")
+        if !strings.Contains(body,fmt.Sprintf("s.Area = %.6f",s.Area)) { t.Errorf("%s: %s output",path,c.name) }
+      }
+    }
 }
