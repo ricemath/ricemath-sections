@@ -251,6 +251,26 @@ static int array_values_f32(XLOPER12 *input, float **values, size_t columns, siz
 #define PARAM_TEE_F32 PARAM_TEE
 #define TYPE_TEE_F32 TYPE_TEE
 #define ARG_TEE_F32 ARG_TEE
+#define PARAM_I_SHAPE_FILLETED_F32 PARAM_I_SHAPE_FILLETED
+#define TYPE_I_SHAPE_FILLETED_F32 TYPE_I_SHAPE_FILLETED
+#define ARG_I_SHAPE_FILLETED_F32 ARG_I_SHAPE_FILLETED
+#define CALL_I_SHAPE_FILLETED_F32(fn) F32_CALL(rm_sections_section_f32, 24, NULL, fn, (float)depth, (float)flange_width, (float)flange_thickness, (float)web_thickness, (float)root_radius)
+#define PARAM_ANGLE_FILLETED double leg_x, double leg_y, double thickness, double root_radius
+#define TYPE_ANGLE_FILLETED "QBBBB$"
+#define ARG_ANGLE_FILLETED "leg_x,leg_y,thickness,root_radius"
+#define CALL_ANGLE_FILLETED(fn) rm_sections_section out = {0}; int32_t status = fn(leg_x, leg_y, thickness, root_radius, &out, NULL); double data[24]; memcpy(data, &out, sizeof data); return vector(status, data, 24)
+#define PARAM_ANGLE_FILLETED_F32 PARAM_ANGLE_FILLETED
+#define TYPE_ANGLE_FILLETED_F32 TYPE_ANGLE_FILLETED
+#define ARG_ANGLE_FILLETED_F32 ARG_ANGLE_FILLETED
+#define CALL_ANGLE_FILLETED_F32(fn) F32_CALL(rm_sections_section_f32, 24, NULL, fn, (float)leg_x, (float)leg_y, (float)thickness, (float)root_radius)
+#define PARAM_TAPERED double depth, double flange_width, double flange_thickness, double web_thickness, double slope
+#define TYPE_TAPERED "QBBBBB$"
+#define ARG_TAPERED "depth,flange_width,flange_thickness,web_thickness,slope"
+#define CALL_TAPERED(fn) rm_sections_section out = {0}; int32_t status = fn(depth, flange_width, flange_thickness, web_thickness, slope, &out, NULL); double data[24]; memcpy(data, &out, sizeof data); return vector(status, data, 24)
+#define PARAM_TAPERED_F32 PARAM_TAPERED
+#define TYPE_TAPERED_F32 TYPE_TAPERED
+#define ARG_TAPERED_F32 ARG_TAPERED
+#define CALL_TAPERED_F32(fn) F32_CALL(rm_sections_section_f32, 24, NULL, fn, (float)depth, (float)flange_width, (float)flange_thickness, (float)web_thickness, (float)slope)
 #define UDF(name, id, shape, help) \
     __declspec(dllexport) XLOPER12 *WINAPI xll_##name(PARAM_##shape); \
     __declspec(dllexport) XLOPER12 *WINAPI xll_##name(PARAM_##shape) { CALL_##shape(rm_sections_##name); }

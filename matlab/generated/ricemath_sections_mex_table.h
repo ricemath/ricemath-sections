@@ -651,6 +651,186 @@ static int32_t rm_call_tee(const double *in, const double *slice,
     }
     return status;
 }
+static int32_t rm_call_channel_filleted(const double *in, const double *slice,
+    size_t count, double *res,
+    rm_sections_error_detail *detail)
+{
+    (void)slice;
+    (void)count;
+    rm_sections_section tmp;
+    int32_t status = rm_sections_channel_filleted(in[0], in[1], in[2], in[3], in[4], &tmp, detail);
+    if (status == 0) {
+        res[0] = tmp.area;
+        res[1] = tmp.cx;
+        res[2] = tmp.cy;
+        res[3] = tmp.ixx;
+        res[4] = tmp.iyy;
+        res[5] = tmp.ixy;
+        res[6] = tmp.polar;
+        res[7] = tmp.i1;
+        res[8] = tmp.i2;
+        res[9] = tmp.theta;
+        res[10] = tmp.rx;
+        res[11] = tmp.ry;
+        res[12] = tmp.r1;
+        res[13] = tmp.r2;
+        res[14] = tmp.c_left;
+        res[15] = tmp.c_right;
+        res[16] = tmp.c_bottom;
+        res[17] = tmp.c_top;
+        res[18] = tmp.zx_bottom;
+        res[19] = tmp.zx_top;
+        res[20] = tmp.zy_left;
+        res[21] = tmp.zy_right;
+        res[22] = tmp.zpx;
+        res[23] = tmp.zpy;
+    }
+    return status;
+}
+static int32_t rm_call_tee_filleted(const double *in, const double *slice,
+    size_t count, double *res,
+    rm_sections_error_detail *detail)
+{
+    (void)slice;
+    (void)count;
+    rm_sections_section tmp;
+    int32_t status = rm_sections_tee_filleted(in[0], in[1], in[2], in[3], in[4], &tmp, detail);
+    if (status == 0) {
+        res[0] = tmp.area;
+        res[1] = tmp.cx;
+        res[2] = tmp.cy;
+        res[3] = tmp.ixx;
+        res[4] = tmp.iyy;
+        res[5] = tmp.ixy;
+        res[6] = tmp.polar;
+        res[7] = tmp.i1;
+        res[8] = tmp.i2;
+        res[9] = tmp.theta;
+        res[10] = tmp.rx;
+        res[11] = tmp.ry;
+        res[12] = tmp.r1;
+        res[13] = tmp.r2;
+        res[14] = tmp.c_left;
+        res[15] = tmp.c_right;
+        res[16] = tmp.c_bottom;
+        res[17] = tmp.c_top;
+        res[18] = tmp.zx_bottom;
+        res[19] = tmp.zx_top;
+        res[20] = tmp.zy_left;
+        res[21] = tmp.zy_right;
+        res[22] = tmp.zpx;
+        res[23] = tmp.zpy;
+    }
+    return status;
+}
+static int32_t rm_call_angle_filleted(const double *in, const double *slice,
+    size_t count, double *res,
+    rm_sections_error_detail *detail)
+{
+    (void)slice;
+    (void)count;
+    rm_sections_section tmp;
+    int32_t status = rm_sections_angle_filleted(in[0], in[1], in[2], in[3], &tmp, detail);
+    if (status == 0) {
+        res[0] = tmp.area;
+        res[1] = tmp.cx;
+        res[2] = tmp.cy;
+        res[3] = tmp.ixx;
+        res[4] = tmp.iyy;
+        res[5] = tmp.ixy;
+        res[6] = tmp.polar;
+        res[7] = tmp.i1;
+        res[8] = tmp.i2;
+        res[9] = tmp.theta;
+        res[10] = tmp.rx;
+        res[11] = tmp.ry;
+        res[12] = tmp.r1;
+        res[13] = tmp.r2;
+        res[14] = tmp.c_left;
+        res[15] = tmp.c_right;
+        res[16] = tmp.c_bottom;
+        res[17] = tmp.c_top;
+        res[18] = tmp.zx_bottom;
+        res[19] = tmp.zx_top;
+        res[20] = tmp.zy_left;
+        res[21] = tmp.zy_right;
+        res[22] = tmp.zpx;
+        res[23] = tmp.zpy;
+    }
+    return status;
+}
+static int32_t rm_call_i_shape_symmetric_tapered(const double *in, const double *slice,
+    size_t count, double *res,
+    rm_sections_error_detail *detail)
+{
+    (void)slice;
+    (void)count;
+    rm_sections_section tmp;
+    int32_t status = rm_sections_i_shape_symmetric_tapered(in[0], in[1], in[2], in[3], in[4], &tmp, detail);
+    if (status == 0) {
+        res[0] = tmp.area;
+        res[1] = tmp.cx;
+        res[2] = tmp.cy;
+        res[3] = tmp.ixx;
+        res[4] = tmp.iyy;
+        res[5] = tmp.ixy;
+        res[6] = tmp.polar;
+        res[7] = tmp.i1;
+        res[8] = tmp.i2;
+        res[9] = tmp.theta;
+        res[10] = tmp.rx;
+        res[11] = tmp.ry;
+        res[12] = tmp.r1;
+        res[13] = tmp.r2;
+        res[14] = tmp.c_left;
+        res[15] = tmp.c_right;
+        res[16] = tmp.c_bottom;
+        res[17] = tmp.c_top;
+        res[18] = tmp.zx_bottom;
+        res[19] = tmp.zx_top;
+        res[20] = tmp.zy_left;
+        res[21] = tmp.zy_right;
+        res[22] = tmp.zpx;
+        res[23] = tmp.zpy;
+    }
+    return status;
+}
+static int32_t rm_call_channel_tapered(const double *in, const double *slice,
+    size_t count, double *res,
+    rm_sections_error_detail *detail)
+{
+    (void)slice;
+    (void)count;
+    rm_sections_section tmp;
+    int32_t status = rm_sections_channel_tapered(in[0], in[1], in[2], in[3], in[4], &tmp, detail);
+    if (status == 0) {
+        res[0] = tmp.area;
+        res[1] = tmp.cx;
+        res[2] = tmp.cy;
+        res[3] = tmp.ixx;
+        res[4] = tmp.iyy;
+        res[5] = tmp.ixy;
+        res[6] = tmp.polar;
+        res[7] = tmp.i1;
+        res[8] = tmp.i2;
+        res[9] = tmp.theta;
+        res[10] = tmp.rx;
+        res[11] = tmp.ry;
+        res[12] = tmp.r1;
+        res[13] = tmp.r2;
+        res[14] = tmp.c_left;
+        res[15] = tmp.c_right;
+        res[16] = tmp.c_bottom;
+        res[17] = tmp.c_top;
+        res[18] = tmp.zx_bottom;
+        res[19] = tmp.zx_top;
+        res[20] = tmp.zy_left;
+        res[21] = tmp.zy_right;
+        res[22] = tmp.zpx;
+        res[23] = tmp.zpy;
+    }
+    return status;
+}
 static int32_t rm_call_angle(const double *in, const double *slice,
     size_t count, double *res,
     rm_sections_error_detail *detail)
@@ -1606,6 +1786,186 @@ static int32_t rm_call_tee_f32(const float *in, const float *slice,
     }
     return status;
 }
+static int32_t rm_call_channel_filleted_f32(const float *in, const float *slice,
+    size_t count, float *res,
+    rm_sections_error_detail *detail)
+{
+    (void)slice;
+    (void)count;
+    rm_sections_section_f32 tmp;
+    int32_t status = rm_sections_channel_filleted_f32(in[0], in[1], in[2], in[3], in[4], &tmp, detail);
+    if (status == 0) {
+        res[0] = tmp.area;
+        res[1] = tmp.cx;
+        res[2] = tmp.cy;
+        res[3] = tmp.ixx;
+        res[4] = tmp.iyy;
+        res[5] = tmp.ixy;
+        res[6] = tmp.polar;
+        res[7] = tmp.i1;
+        res[8] = tmp.i2;
+        res[9] = tmp.theta;
+        res[10] = tmp.rx;
+        res[11] = tmp.ry;
+        res[12] = tmp.r1;
+        res[13] = tmp.r2;
+        res[14] = tmp.c_left;
+        res[15] = tmp.c_right;
+        res[16] = tmp.c_bottom;
+        res[17] = tmp.c_top;
+        res[18] = tmp.zx_bottom;
+        res[19] = tmp.zx_top;
+        res[20] = tmp.zy_left;
+        res[21] = tmp.zy_right;
+        res[22] = tmp.zpx;
+        res[23] = tmp.zpy;
+    }
+    return status;
+}
+static int32_t rm_call_tee_filleted_f32(const float *in, const float *slice,
+    size_t count, float *res,
+    rm_sections_error_detail *detail)
+{
+    (void)slice;
+    (void)count;
+    rm_sections_section_f32 tmp;
+    int32_t status = rm_sections_tee_filleted_f32(in[0], in[1], in[2], in[3], in[4], &tmp, detail);
+    if (status == 0) {
+        res[0] = tmp.area;
+        res[1] = tmp.cx;
+        res[2] = tmp.cy;
+        res[3] = tmp.ixx;
+        res[4] = tmp.iyy;
+        res[5] = tmp.ixy;
+        res[6] = tmp.polar;
+        res[7] = tmp.i1;
+        res[8] = tmp.i2;
+        res[9] = tmp.theta;
+        res[10] = tmp.rx;
+        res[11] = tmp.ry;
+        res[12] = tmp.r1;
+        res[13] = tmp.r2;
+        res[14] = tmp.c_left;
+        res[15] = tmp.c_right;
+        res[16] = tmp.c_bottom;
+        res[17] = tmp.c_top;
+        res[18] = tmp.zx_bottom;
+        res[19] = tmp.zx_top;
+        res[20] = tmp.zy_left;
+        res[21] = tmp.zy_right;
+        res[22] = tmp.zpx;
+        res[23] = tmp.zpy;
+    }
+    return status;
+}
+static int32_t rm_call_angle_filleted_f32(const float *in, const float *slice,
+    size_t count, float *res,
+    rm_sections_error_detail *detail)
+{
+    (void)slice;
+    (void)count;
+    rm_sections_section_f32 tmp;
+    int32_t status = rm_sections_angle_filleted_f32(in[0], in[1], in[2], in[3], &tmp, detail);
+    if (status == 0) {
+        res[0] = tmp.area;
+        res[1] = tmp.cx;
+        res[2] = tmp.cy;
+        res[3] = tmp.ixx;
+        res[4] = tmp.iyy;
+        res[5] = tmp.ixy;
+        res[6] = tmp.polar;
+        res[7] = tmp.i1;
+        res[8] = tmp.i2;
+        res[9] = tmp.theta;
+        res[10] = tmp.rx;
+        res[11] = tmp.ry;
+        res[12] = tmp.r1;
+        res[13] = tmp.r2;
+        res[14] = tmp.c_left;
+        res[15] = tmp.c_right;
+        res[16] = tmp.c_bottom;
+        res[17] = tmp.c_top;
+        res[18] = tmp.zx_bottom;
+        res[19] = tmp.zx_top;
+        res[20] = tmp.zy_left;
+        res[21] = tmp.zy_right;
+        res[22] = tmp.zpx;
+        res[23] = tmp.zpy;
+    }
+    return status;
+}
+static int32_t rm_call_i_shape_symmetric_tapered_f32(const float *in, const float *slice,
+    size_t count, float *res,
+    rm_sections_error_detail *detail)
+{
+    (void)slice;
+    (void)count;
+    rm_sections_section_f32 tmp;
+    int32_t status = rm_sections_i_shape_symmetric_tapered_f32(in[0], in[1], in[2], in[3], in[4], &tmp, detail);
+    if (status == 0) {
+        res[0] = tmp.area;
+        res[1] = tmp.cx;
+        res[2] = tmp.cy;
+        res[3] = tmp.ixx;
+        res[4] = tmp.iyy;
+        res[5] = tmp.ixy;
+        res[6] = tmp.polar;
+        res[7] = tmp.i1;
+        res[8] = tmp.i2;
+        res[9] = tmp.theta;
+        res[10] = tmp.rx;
+        res[11] = tmp.ry;
+        res[12] = tmp.r1;
+        res[13] = tmp.r2;
+        res[14] = tmp.c_left;
+        res[15] = tmp.c_right;
+        res[16] = tmp.c_bottom;
+        res[17] = tmp.c_top;
+        res[18] = tmp.zx_bottom;
+        res[19] = tmp.zx_top;
+        res[20] = tmp.zy_left;
+        res[21] = tmp.zy_right;
+        res[22] = tmp.zpx;
+        res[23] = tmp.zpy;
+    }
+    return status;
+}
+static int32_t rm_call_channel_tapered_f32(const float *in, const float *slice,
+    size_t count, float *res,
+    rm_sections_error_detail *detail)
+{
+    (void)slice;
+    (void)count;
+    rm_sections_section_f32 tmp;
+    int32_t status = rm_sections_channel_tapered_f32(in[0], in[1], in[2], in[3], in[4], &tmp, detail);
+    if (status == 0) {
+        res[0] = tmp.area;
+        res[1] = tmp.cx;
+        res[2] = tmp.cy;
+        res[3] = tmp.ixx;
+        res[4] = tmp.iyy;
+        res[5] = tmp.ixy;
+        res[6] = tmp.polar;
+        res[7] = tmp.i1;
+        res[8] = tmp.i2;
+        res[9] = tmp.theta;
+        res[10] = tmp.rx;
+        res[11] = tmp.ry;
+        res[12] = tmp.r1;
+        res[13] = tmp.r2;
+        res[14] = tmp.c_left;
+        res[15] = tmp.c_right;
+        res[16] = tmp.c_bottom;
+        res[17] = tmp.c_top;
+        res[18] = tmp.zx_bottom;
+        res[19] = tmp.zx_top;
+        res[20] = tmp.zy_left;
+        res[21] = tmp.zy_right;
+        res[22] = tmp.zpx;
+        res[23] = tmp.zpy;
+    }
+    return status;
+}
 static int32_t rm_call_angle_f32(const float *in, const float *slice,
     size_t count, float *res,
     rm_sections_error_detail *detail)
@@ -1950,6 +2310,16 @@ static const rm_entry rm_table[] = {
      rm_call_channel, rm_call_channel_f32},
     {"tee", 4, 0, 24, -1, 2, rm_fields_section,
      rm_call_tee, rm_call_tee_f32},
+    {"channel_filleted", 5, 0, 24, -1, 2, rm_fields_section,
+     rm_call_channel_filleted, rm_call_channel_filleted_f32},
+    {"tee_filleted", 5, 0, 24, -1, 2, rm_fields_section,
+     rm_call_tee_filleted, rm_call_tee_filleted_f32},
+    {"angle_filleted", 4, 0, 24, -1, 2, rm_fields_section,
+     rm_call_angle_filleted, rm_call_angle_filleted_f32},
+    {"i_shape_symmetric_tapered", 5, 0, 24, -1, 2, rm_fields_section,
+     rm_call_i_shape_symmetric_tapered, rm_call_i_shape_symmetric_tapered_f32},
+    {"channel_tapered", 5, 0, 24, -1, 2, rm_fields_section,
+     rm_call_channel_tapered, rm_call_channel_tapered_f32},
     {"angle", 3, 0, 24, -1, 2, rm_fields_section,
      rm_call_angle, rm_call_angle_f32},
     {"angle_equal", 2, 0, 24, -1, 2, rm_fields_section,

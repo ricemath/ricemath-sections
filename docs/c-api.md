@@ -1973,6 +1973,161 @@ The C library has no release of its own yet. It is in this repository and in no 
 
 Ask a question or report a fault on the [issues page](https://github.com/ricemath/ricemath-sections/issues).
 
+### `channel_filleted` (`rm_sections_channel_filleted`)
+
+- **In plain words:** Makes a channel with two rounded inside corners.
+
+- **Call:**
+
+  ```c
+  int32_t rm_sections_channel_filleted(double depth, double flange_width, double flange_thickness, double web_thickness, double root_radius, rm_sections_section *out, rm_sections_error_detail *detail);
+  int32_t rm_sections_channel_filleted_f32(float depth, float flange_width, float flange_thickness, float web_thickness, float root_radius, rm_sections_section_f32 *out, rm_sections_error_detail *detail);
+  ```
+
+- **Inputs:** `depth, flange_width, flange_thickness, web_thickness, root_radius` in that order. Lengths use one caller unit. Slope is dimensionless. Radius or slope may be zero. Flange thickness is measured at the free edge for a tapered flange. `out` must point to a writable section. `detail` may be NULL.
+
+- **Result:** Status 0 writes all 24 section fields. Area is in length squared, centroid and fibre distances in length, moments in length to the fourth power, moduli in length cubed and angles in radians. Positive radius or slope has NaN plastic moduli. Zero uses the sharp section.
+
+- **Errors:** Nonfinite inputs, nonpositive dimensions, a negative radius or slope, roots that reach an adjacent edge, or a root flange thickness at least half the depth. An out-of-range result also fails. A failure leaves `out` unchanged and writes caller-owned error detail.
+
+- **Example:**
+
+  ```c
+  rm_sections_section s;
+  int32_t status = rm_sections_channel_filleted(10.0, 6.0, 1.0, 0.5, 0.25, &s, NULL);
+  printf("status=%d area=%.10g\n", (int)status, s.area);
+  ```
+
+  ```text
+  status=0 area=16.02682523
+  ```
+
+- **Method:** Exact area and moment integration of the root pieces or straight outline.
+
+### `tee_filleted` (`rm_sections_tee_filleted`)
+
+- **In plain words:** Makes a tee with two rounded corners below the flange.
+
+- **Call:**
+
+  ```c
+  int32_t rm_sections_tee_filleted(double depth, double flange_width, double flange_thickness, double web_thickness, double root_radius, rm_sections_section *out, rm_sections_error_detail *detail);
+  int32_t rm_sections_tee_filleted_f32(float depth, float flange_width, float flange_thickness, float web_thickness, float root_radius, rm_sections_section_f32 *out, rm_sections_error_detail *detail);
+  ```
+
+- **Inputs:** `depth, flange_width, flange_thickness, web_thickness, root_radius` in that order. Lengths use one caller unit. Slope is dimensionless. Radius or slope may be zero. Flange thickness is measured at the free edge for a tapered flange. `out` must point to a writable section. `detail` may be NULL.
+
+- **Result:** Status 0 writes all 24 section fields. Area is in length squared, centroid and fibre distances in length, moments in length to the fourth power, moduli in length cubed and angles in radians. Positive radius or slope has NaN plastic moduli. Zero uses the sharp section.
+
+- **Errors:** Nonfinite inputs, nonpositive dimensions, a negative radius or slope, roots that reach an adjacent edge, or a root flange thickness at least half the depth. An out-of-range result also fails. A failure leaves `out` unchanged and writes caller-owned error detail.
+
+- **Example:**
+
+  ```c
+  rm_sections_section s;
+  int32_t status = rm_sections_tee_filleted(10.0, 6.0, 1.0, 0.5, 0.25, &s, NULL);
+  printf("status=%d area=%.10g\n", (int)status, s.area);
+  ```
+
+  ```text
+  status=0 area=10.52682523
+  ```
+
+- **Method:** Exact area and moment integration of the root pieces or straight outline.
+
+### `angle_filleted` (`rm_sections_angle_filleted`)
+
+- **In plain words:** Makes an angle with one rounded inside corner.
+
+- **Call:**
+
+  ```c
+  int32_t rm_sections_angle_filleted(double leg_x, double leg_y, double thickness, double root_radius, rm_sections_section *out, rm_sections_error_detail *detail);
+  int32_t rm_sections_angle_filleted_f32(float leg_x, float leg_y, float thickness, float root_radius, rm_sections_section_f32 *out, rm_sections_error_detail *detail);
+  ```
+
+- **Inputs:** `leg_x, leg_y, thickness, root_radius` in that order. Lengths use one caller unit. Slope is dimensionless. Radius or slope may be zero. Flange thickness is measured at the free edge for a tapered flange. `out` must point to a writable section. `detail` may be NULL.
+
+- **Result:** Status 0 writes all 24 section fields. Area is in length squared, centroid and fibre distances in length, moments in length to the fourth power, moduli in length cubed and angles in radians. Positive radius or slope has NaN plastic moduli. Zero uses the sharp section.
+
+- **Errors:** Nonfinite inputs, nonpositive dimensions, a negative radius or slope, roots that reach an adjacent edge, or a root flange thickness at least half the depth. An out-of-range result also fails. A failure leaves `out` unchanged and writes caller-owned error detail.
+
+- **Example:**
+
+  ```c
+  rm_sections_section s;
+  int32_t status = rm_sections_angle_filleted(6.0, 10.0, 1.0, 0.25, &s, NULL);
+  printf("status=%d area=%.10g\n", (int)status, s.area);
+  ```
+
+  ```text
+  status=0 area=15.01341261
+  ```
+
+- **Method:** Exact area and moment integration of the root pieces or straight outline.
+
+### `i_shape_symmetric_tapered` (`rm_sections_i_shape_symmetric_tapered`)
+
+- **In plain words:** Makes a symmetric I shape with flanges that thicken toward the web.
+
+- **Call:**
+
+  ```c
+  int32_t rm_sections_i_shape_symmetric_tapered(double depth, double flange_width, double flange_thickness, double web_thickness, double slope, rm_sections_section *out, rm_sections_error_detail *detail);
+  int32_t rm_sections_i_shape_symmetric_tapered_f32(float depth, float flange_width, float flange_thickness, float web_thickness, float slope, rm_sections_section_f32 *out, rm_sections_error_detail *detail);
+  ```
+
+- **Inputs:** `depth, flange_width, flange_thickness, web_thickness, slope` in that order. Lengths use one caller unit. Slope is dimensionless. Radius or slope may be zero. Flange thickness is measured at the free edge for a tapered flange. `out` must point to a writable section. `detail` may be NULL.
+
+- **Result:** Status 0 writes all 24 section fields. Area is in length squared, centroid and fibre distances in length, moments in length to the fourth power, moduli in length cubed and angles in radians. Positive radius or slope has NaN plastic moduli. Zero uses the sharp section.
+
+- **Errors:** Nonfinite inputs, nonpositive dimensions, a negative radius or slope, roots that reach an adjacent edge, or a root flange thickness at least half the depth. An out-of-range result also fails. A failure leaves `out` unchanged and writes caller-owned error detail.
+
+- **Example:**
+
+  ```c
+  rm_sections_section s;
+  int32_t status = rm_sections_i_shape_symmetric_tapered(10.0, 6.0, 1.0, 0.5, 0.1, &s, NULL);
+  printf("status=%d area=%.10g\n", (int)status, s.area);
+  ```
+
+  ```text
+  status=0 area=17.5125
+  ```
+
+- **Method:** Exact area and moment integration of the root pieces or straight outline.
+
+### `channel_tapered` (`rm_sections_channel_tapered`)
+
+- **In plain words:** Makes a channel with flanges that thicken toward the web.
+
+- **Call:**
+
+  ```c
+  int32_t rm_sections_channel_tapered(double depth, double flange_width, double flange_thickness, double web_thickness, double slope, rm_sections_section *out, rm_sections_error_detail *detail);
+  int32_t rm_sections_channel_tapered_f32(float depth, float flange_width, float flange_thickness, float web_thickness, float slope, rm_sections_section_f32 *out, rm_sections_error_detail *detail);
+  ```
+
+- **Inputs:** `depth, flange_width, flange_thickness, web_thickness, slope` in that order. Lengths use one caller unit. Slope is dimensionless. Radius or slope may be zero. Flange thickness is measured at the free edge for a tapered flange. `out` must point to a writable section. `detail` may be NULL.
+
+- **Result:** Status 0 writes all 24 section fields. Area is in length squared, centroid and fibre distances in length, moments in length to the fourth power, moduli in length cubed and angles in radians. Positive radius or slope has NaN plastic moduli. Zero uses the sharp section.
+
+- **Errors:** Nonfinite inputs, nonpositive dimensions, a negative radius or slope, roots that reach an adjacent edge, or a root flange thickness at least half the depth. An out-of-range result also fails. A failure leaves `out` unchanged and writes caller-owned error detail.
+
+- **Example:**
+
+  ```c
+  rm_sections_section s;
+  int32_t status = rm_sections_channel_tapered(10.0, 6.0, 1.0, 0.5, 0.1, &s, NULL);
+  printf("status=%d area=%.10g\n", (int)status, s.area);
+  ```
+
+  ```text
+  status=0 area=19.025
+  ```
+
+- **Method:** Exact area and moment integration of the root pieces or straight outline.
+
 ## Technical notes
 
 - The C library is a thin layer over the Rust crate. It has no formula of its own. A `no_std` C library for microcontrollers is not made yet.

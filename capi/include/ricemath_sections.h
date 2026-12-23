@@ -144,6 +144,16 @@ int32_t rm_sections_channel(double depth, double flange_width, double flange_thi
 int32_t rm_sections_channel_f32(float depth, float flange_width, float flange_thickness, float web_thickness, rm_sections_section_f32 *out, rm_sections_error_detail *detail);
 int32_t rm_sections_tee(double depth, double flange_width, double flange_thickness, double web_thickness, rm_sections_section *out, rm_sections_error_detail *detail);
 int32_t rm_sections_tee_f32(float depth, float flange_width, float flange_thickness, float web_thickness, rm_sections_section_f32 *out, rm_sections_error_detail *detail);
+int32_t rm_sections_channel_filleted(double depth, double flange_width, double flange_thickness, double web_thickness, double root_radius, rm_sections_section *out, rm_sections_error_detail *detail);
+int32_t rm_sections_channel_filleted_f32(float depth, float flange_width, float flange_thickness, float web_thickness, float root_radius, rm_sections_section_f32 *out, rm_sections_error_detail *detail);
+int32_t rm_sections_tee_filleted(double depth, double flange_width, double flange_thickness, double web_thickness, double root_radius, rm_sections_section *out, rm_sections_error_detail *detail);
+int32_t rm_sections_tee_filleted_f32(float depth, float flange_width, float flange_thickness, float web_thickness, float root_radius, rm_sections_section_f32 *out, rm_sections_error_detail *detail);
+int32_t rm_sections_angle_filleted(double leg_x, double leg_y, double thickness, double root_radius, rm_sections_section *out, rm_sections_error_detail *detail);
+int32_t rm_sections_angle_filleted_f32(float leg_x, float leg_y, float thickness, float root_radius, rm_sections_section_f32 *out, rm_sections_error_detail *detail);
+int32_t rm_sections_i_shape_symmetric_tapered(double depth, double flange_width, double flange_thickness, double web_thickness, double slope, rm_sections_section *out, rm_sections_error_detail *detail);
+int32_t rm_sections_i_shape_symmetric_tapered_f32(float depth, float flange_width, float flange_thickness, float web_thickness, float slope, rm_sections_section_f32 *out, rm_sections_error_detail *detail);
+int32_t rm_sections_channel_tapered(double depth, double flange_width, double flange_thickness, double web_thickness, double slope, rm_sections_section *out, rm_sections_error_detail *detail);
+int32_t rm_sections_channel_tapered_f32(float depth, float flange_width, float flange_thickness, float web_thickness, float slope, rm_sections_section_f32 *out, rm_sections_error_detail *detail);
 int32_t rm_sections_angle(double leg_x, double leg_y, double thickness, rm_sections_section *out, rm_sections_error_detail *detail);
 int32_t rm_sections_angle_f32(float leg_x, float leg_y, float thickness, rm_sections_section_f32 *out, rm_sections_error_detail *detail);
 int32_t rm_sections_angle_equal(double leg, double thickness, rm_sections_section *out, rm_sections_error_detail *detail);
