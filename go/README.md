@@ -58,7 +58,7 @@ func main() {
 	if err != nil {
 		panic(err)
 	}
-	c := sections.NewComposite[float64]()
+	c := sections.NewComposite[float64] ()
 	if err = c.Add(solid, 0, 0, 0, 1); err != nil {
 		panic(err)
 	}
@@ -977,7 +977,7 @@ Not in this language: `Angle::shear_centre`, `ZShape::shear_centre`, `ZShape::wa
 
 ### NewChannelFilleted
 
-**Call:** `shape, err := sections.NewChannelFilleted[float64](10, 6, 1, 0.5, 0.4)`, then `s, err := shape.Section()`. Use `[float32]` for single precision.
+**Call:** `shape, err := sections.NewChannelFilleted[float64] (10, 6, 1, 0.5, 0.4)`, then `s, err := shape.Section()`. Use `[float32]` for single precision.
 
 **In plain words:** Makes a channel with two rounded inside corners.
 
@@ -993,7 +993,7 @@ Not in this language: `Angle::shear_centre`, `ZShape::shear_centre`, `ZShape::wa
 
 ### NewTeeFilleted
 
-**Call:** `shape, err := sections.NewTeeFilleted[float64](10, 6, 1, 0.5, 0.4)`, then `s, err := shape.Section()`. Use `[float32]` for single precision.
+**Call:** `shape, err := sections.NewTeeFilleted[float64] (10, 6, 1, 0.5, 0.4)`, then `s, err := shape.Section()`. Use `[float32]` for single precision.
 
 **In plain words:** Makes a tee with two rounded corners below the flange.
 
@@ -1009,7 +1009,7 @@ Not in this language: `Angle::shear_centre`, `ZShape::shear_centre`, `ZShape::wa
 
 ### NewAngleFilleted
 
-**Call:** `shape, err := sections.NewAngleFilleted[float64](6, 10, 1, 0.4)`, then `s, err := shape.Section()`. Use `[float32]` for single precision.
+**Call:** `shape, err := sections.NewAngleFilleted[float64] (6, 10, 1, 0.4)`, then `s, err := shape.Section()`. Use `[float32]` for single precision.
 
 **In plain words:** Makes an angle with one rounded inside corner.
 
@@ -1025,7 +1025,7 @@ Not in this language: `Angle::shear_centre`, `ZShape::shear_centre`, `ZShape::wa
 
 ### NewIShapeSymmetricTapered
 
-**Call:** `shape, err := sections.NewIShapeSymmetricTapered[float64](10, 6, 1, 0.5, 0.1)`, then `s, err := shape.Section()`. Use `[float32]` for single precision.
+**Call:** `shape, err := sections.NewIShapeSymmetricTapered[float64] (10, 6, 1, 0.5, 0.1)`, then `s, err := shape.Section()`. Use `[float32]` for single precision.
 
 **In plain words:** Makes a symmetric I shape with flanges that thicken toward the web.
 
@@ -1041,7 +1041,7 @@ Not in this language: `Angle::shear_centre`, `ZShape::shear_centre`, `ZShape::wa
 
 ### NewChannelTapered
 
-**Call:** `shape, err := sections.NewChannelTapered[float64](10, 6, 1, 0.5, 0.1)`, then `s, err := shape.Section()`. Use `[float32]` for single precision.
+**Call:** `shape, err := sections.NewChannelTapered[float64] (10, 6, 1, 0.5, 0.1)`, then `s, err := shape.Section()`. Use `[float32]` for single precision.
 
 **In plain words:** Makes a channel with flanges that thicken toward the web.
 

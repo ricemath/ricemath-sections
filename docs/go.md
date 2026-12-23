@@ -64,7 +64,7 @@ Not in the binding: the three Rust functions `ZShape::warping_constant`, `Channe
 
 ### NewChannelFilleted
 
-**Call:** `shape, err := sections.NewChannelFilleted[float64](10, 6, 1, 0.5, 0.4)`, then `s, err := shape.Section()`. Use `[float32]` for single precision.
+**Call:** `shape, err := sections.NewChannelFilleted[float64] (10, 6, 1, 0.5, 0.4)`, then `s, err := shape.Section()`. Use `[float32]` for single precision.
 
 **In plain words:** Makes a channel with two rounded inside corners.
 
@@ -80,7 +80,7 @@ Not in the binding: the three Rust functions `ZShape::warping_constant`, `Channe
 
 ### NewTeeFilleted
 
-**Call:** `shape, err := sections.NewTeeFilleted[float64](10, 6, 1, 0.5, 0.4)`, then `s, err := shape.Section()`. Use `[float32]` for single precision.
+**Call:** `shape, err := sections.NewTeeFilleted[float64] (10, 6, 1, 0.5, 0.4)`, then `s, err := shape.Section()`. Use `[float32]` for single precision.
 
 **In plain words:** Makes a tee with two rounded corners below the flange.
 
@@ -96,7 +96,7 @@ Not in the binding: the three Rust functions `ZShape::warping_constant`, `Channe
 
 ### NewAngleFilleted
 
-**Call:** `shape, err := sections.NewAngleFilleted[float64](6, 10, 1, 0.4)`, then `s, err := shape.Section()`. Use `[float32]` for single precision.
+**Call:** `shape, err := sections.NewAngleFilleted[float64] (6, 10, 1, 0.4)`, then `s, err := shape.Section()`. Use `[float32]` for single precision.
 
 **In plain words:** Makes an angle with one rounded inside corner.
 
@@ -112,7 +112,7 @@ Not in the binding: the three Rust functions `ZShape::warping_constant`, `Channe
 
 ### NewIShapeSymmetricTapered
 
-**Call:** `shape, err := sections.NewIShapeSymmetricTapered[float64](10, 6, 1, 0.5, 0.1)`, then `s, err := shape.Section()`. Use `[float32]` for single precision.
+**Call:** `shape, err := sections.NewIShapeSymmetricTapered[float64] (10, 6, 1, 0.5, 0.1)`, then `s, err := shape.Section()`. Use `[float32]` for single precision.
 
 **In plain words:** Makes a symmetric I shape with flanges that thicken toward the web.
 
@@ -128,7 +128,7 @@ Not in the binding: the three Rust functions `ZShape::warping_constant`, `Channe
 
 ### NewChannelTapered
 
-**Call:** `shape, err := sections.NewChannelTapered[float64](10, 6, 1, 0.5, 0.1)`, then `s, err := shape.Section()`. Use `[float32]` for single precision.
+**Call:** `shape, err := sections.NewChannelTapered[float64] (10, 6, 1, 0.5, 0.1)`, then `s, err := shape.Section()`. Use `[float32]` for single precision.
 
 **In plain words:** Makes a channel with flanges that thicken toward the web.
 
@@ -203,7 +203,7 @@ void, err := hole.Section()
 if err != nil {
 	panic(err)
 }
-c := sections.NewComposite[float64]()
+c := sections.NewComposite[float64] ()
 if err = c.Add(solid, 0, 0, 0, 1); err != nil {
 	panic(err)
 }
