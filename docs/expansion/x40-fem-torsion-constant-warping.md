@@ -41,7 +41,7 @@ All are generic over `T: Float`. `nodes: &[[T; 2]]`, `triangles: &[[usize; 3]]` 
 - Sections of more than one material: the crate has no material data.
 - Closed-form shear areas of the fixed shapes: the task asks for sections of any shape.
 - Fixture rows: `AGENTS.md` section 2 does not let a row change `tests/fixtures/` or `tools/`. The earlier rows wrote no ignored shear tests and no FEM fixture; J is checked against `tests/fixtures/torsion.tsv`.
-- Ports (C, Perl and others) and `README.md`: later tasks. The Go port is built (see below).
+- Other ports: later tasks. The C, Go and Perl ports are built (see below).
 
 ## Notes on torsion and warping
 
@@ -55,3 +55,7 @@ Built in `go/fem.go`, tests `go/fem_test.go`: `TorsionConstantFem`, `WarpingCons
 ## MATLAB/Octave and Excel
 
 Built: the five functions (not the work sizes) in MATLAB/Octave (`matlab/src/+ricemath/+sections/fem_*.m`, test `matlab/tests/test_fem.m`), Office.js (`excel/src/functions.ts`, `FEM_*`) and the XLL (`excel-xll/src/udf_list.h`, checked in `excel-xll/tests/harness.c`). Triangle node numbers count from 1.
+
+## Perl port
+
+Built: `torsion_constant_fem`, `warping_constant_fem`, `shear_centre_trefftz`, `shear_areas_pilkey` and `shear_areas_cowper`, each with an `_f32` twin, in `perl/lib/Math/RiceMath/Sections.pm`. Tests: `perl/t/04-fem.t`. Inputs, units, errors and checked examples: `docs/perl.md`. The C library allocates the workspace.

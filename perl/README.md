@@ -17,3 +17,11 @@ printf "area=%g\n", $section->{area};
 ```
 
 See the [Perl guide](https://github.com/ricemath/ricemath-sections/blob/HEAD/docs/perl.md).
+
+Finite-element functions (each also has an `_f32` twin):
+
+- `torsion_constant_fem(nodes, triangles)`: Estimates how well a meshed section resists twisting.
+- `warping_constant_fem(nodes, triangles)`: Estimates how much a meshed section warps when it twists.
+- `shear_centre_trefftz(nodes, triangles)`: Finds the point where a sideways load causes no twist.
+- `shear_areas_pilkey(nodes, triangles, poisson_ratio)`: Finds shear areas from strain energy using the Pilkey method.
+- `shear_areas_cowper(nodes, triangles, poisson_ratio)`: Finds shear areas from the mean shear angle using the Cowper method.

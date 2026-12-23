@@ -40,7 +40,11 @@ sub fixture_functions {
 }
 
 sub public_functions {
-    return map { ( $_, $_ . '_f32' ) } sort keys %FUNCTION;
+
+    # FEM mesh cases are checked in t/04-fem.t, outside the scalar fixture stream.
+    my @fem = qw(torsion_constant_fem warping_constant_fem shear_centre_trefftz
+        shear_areas_pilkey shear_areas_cowper);
+    return map { ( $_, $_ . '_f32' ) } sort( keys %FUNCTION, @fem );
 }
 
 # Native rows store both precisions as f64 containers, including widened f32 results.
