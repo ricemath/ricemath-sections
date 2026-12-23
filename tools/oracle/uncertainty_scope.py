@@ -83,7 +83,8 @@ def num(x):
 
 
 def slopes(f, x0):
-    return mp.diff(f, x0, direction=-1), mp.diff(f, x0, direction=1)
+    h = mpf("1e-20")  # one-sided differences; the error is of order h
+    return (f(x0) - f(x0 - h)) / h, (f(x0 + h) - f(x0)) / h
 
 
 def row(function, where, seam, f, x0, step_scale, typical):

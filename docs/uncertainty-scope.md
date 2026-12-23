@@ -122,8 +122,8 @@ that the caller can expect (stated per row), else jump. Slopes are one-sided der
 | `principal (i1, i2)` | src/transform.rs:166, ixx = iyy and ixy = 0 | r = hypot((ixx - iyy) / 2, ixy) has a cone at the origin | 0.0 | -1.0 | 1.0 | corner (typical std_dev 0.1 of i1) |
 | `Triangle::section (cx)` | src/straight.rs:115, apex_offset = 0 | left edge x0 = min(a, 0) moves the frame origin | -3.33333333345e-41 | -0.666666666667 | 0.333333333333 | corner (typical std_dev 0.0133333333333 of cx) |
 | `Trapezoid::section (x_max)` | src/straight.rs:227, bottom_width = top_width | x0 = (b1 - b2) / 2 only when b2 > b1 | 1.00000000001e-40 | 0.0 | 1.0 | corner (typical std_dev 0.04 of x_max) |
-| `CircularSector::section (cy)` | src/circular.rs:251, half_angle = pi/2 | y_min = min(0, r cos a) enters cy | 9.1924070784e-41 | 1.45962035391 | 1.45962035391 | corner (typical std_dev 0.00848826363157 of cy) |
-| `CircularSector::section, CircularSegment::section (cx)` | src/circular.rs:249, src/segment.rs:183, half_angle = pi/2 | xw = r sin a below pi/2, r from pi/2 | 0.0 | 1.94672258907e-49 | 0.0 | corner (typical std_dev 0.02 of cx) |
+| `CircularSector::section (cy)` | src/circular.rs:251, half_angle = pi/2 | y_min = min(0, r cos a) enters cy | 9.1924070784e-41 | -0.540379646092 | 1.45962035391 | corner (typical std_dev 0.00848826363157 of cy) |
+| `CircularSector::section, CircularSegment::section (cx)` | src/circular.rs:249, src/segment.rs:183, half_angle = pi/2 | xw = r sin a below pi/2, r from pi/2 | 0.0 | 1.00000000001e-20 | 0.0 | corner (typical std_dev 0.02 of cx) |
 
 Seams not listed as a row: `segment.rs:178` (`strips` or `closed` at half_angle = pi/2) and
 `straight.rs:338` (loop or closed form by number of sides) switch the algorithm for the same exact
