@@ -2,7 +2,6 @@
 
 Semicircle calculates the properties of a half disc from its diameter in mm.
 The result gives area in mm², centroid in mm and second moments in mm⁴.
-Excel does not support this function yet. New rows add Excel later.
 
 ## Rust
 
@@ -373,3 +372,72 @@ class=single area=3926.99097 cx=50 cy=21.2206593
 ixx=685981.125 iyy=2454369.25 ixy=0
 ```
 
+## Excel
+
+### Get a result
+
+This formula calculates the same section.
+
+```excel run
+A1: =SECTIONS.SEMICIRCLE(100)
+```
+
+```text output
+```
+
+### Read an error
+
+This formula gives a radius of -100 mm, which is not greater than 0.
+
+```excel run
+A1: =SECTIONS.SEMICIRCLE(-100)
+```
+
+```text output
+```
+
+### Use f32
+
+This formula calculates the same section in f32.
+
+```excel run
+A1: =SECTIONS.SEMICIRCLE_F32(100)
+```
+
+```text output
+```
+
+## Excel XLL
+
+### Get a result
+
+This formula calculates the same section.
+
+```xll run
+A1: =SECTIONS.SEMICIRCLE(100)
+```
+
+```text output
+```
+
+### Read an error
+
+This formula gives a radius of -100 mm, which is not greater than 0.
+
+```xll run
+A1: =SECTIONS.SEMICIRCLE(-100)
+```
+
+```text output
+```
+
+### Use f32
+
+This formula calculates the same section in f32.
+
+```xll run
+A1: =SECTIONS.SEMICIRCLE_F32(100)
+```
+
+```text output
+```

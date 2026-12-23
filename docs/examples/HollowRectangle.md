@@ -3,7 +3,6 @@
 HollowRectangle calculates the properties of a rectangular tube with uniform walls and sharp corners.
 The inputs are the outer width, outer height and wall thickness in millimetres.
 The result gives the area in mm² and the centroid coordinates in mm.
-Excel does not support this function yet.
 ## Rust
 
 ### Get a result
@@ -384,4 +383,74 @@ fprintf('class=%s area=%.9g cx=%.9g cy=%.9g\n', class(s.area), s.area, s.cx, s.c
 
 ```text output
 class=single area=2900 cx=50 cy=100
+```
+
+## Excel
+
+### Get a result
+
+This formula calculates the same section.
+
+```excel run
+A1: =SECTIONS.HOLLOW_RECTANGLE(100,200,5)
+```
+
+```text output
+```
+
+### Read an error
+
+This formula gives a wall thickness of 50 mm, which is not less than half the width.
+
+```excel run
+A1: =SECTIONS.HOLLOW_RECTANGLE(100,200,50)
+```
+
+```text output
+```
+
+### Use f32
+
+This formula calculates the same section in f32.
+
+```excel run
+A1: =SECTIONS.HOLLOW_RECTANGLE_F32(100,200,5)
+```
+
+```text output
+```
+
+## Excel XLL
+
+### Get a result
+
+This formula calculates the same section.
+
+```xll run
+A1: =SECTIONS.HOLLOW_RECTANGLE(100,200,5)
+```
+
+```text output
+```
+
+### Read an error
+
+This formula gives a wall thickness of 50 mm, which is not less than half the width.
+
+```xll run
+A1: =SECTIONS.HOLLOW_RECTANGLE(100,200,50)
+```
+
+```text output
+```
+
+### Use f32
+
+This formula calculates the same section in f32.
+
+```xll run
+A1: =SECTIONS.HOLLOW_RECTANGLE_F32(100,200,5)
+```
+
+```text output
 ```

@@ -3,7 +3,6 @@
 CircularSegment is a solid cap of a disc that a straight chord cuts off. It calculates the area, the centroid and the second moments of the section.
 The inputs are the radius in one length unit (here mm) and the half angle in radians.
 The result is a section record: area in mm², centroid in mm, second moments in mm⁴.
-Excel does not support this function yet. New rows add Excel later.
 
 ## Rust
 
@@ -458,4 +457,74 @@ fprintf('ixx=%.9g iyy=%.9g ixy=%.9g\n', s.ixx, s.iyy, s.ixy);
 ```text output
 class=single area=198.161285 cx=23.9712772 cy=2.46166611
 ixx=510.467163 iyy=23115.8242 ixy=0
+```
+
+## Excel
+
+### Get a result
+
+This formula calculates the same section.
+
+```excel run
+A1: =SECTIONS.CIRCULAR_SEGMENT(50,0.5)
+```
+
+```text output
+```
+
+### Read an error
+
+This formula gives a radius of -50 mm, which is not greater than 0.
+
+```excel run
+A1: =SECTIONS.CIRCULAR_SEGMENT(-50,0.5)
+```
+
+```text output
+```
+
+### Use f32
+
+This formula calculates the same section in f32.
+
+```excel run
+A1: =SECTIONS.CIRCULAR_SEGMENT_F32(50,0.5)
+```
+
+```text output
+```
+
+## Excel XLL
+
+### Get a result
+
+This formula calculates the same section.
+
+```xll run
+A1: =SECTIONS.CIRCULAR_SEGMENT(50,0.5)
+```
+
+```text output
+```
+
+### Read an error
+
+This formula gives a radius of -50 mm, which is not greater than 0.
+
+```xll run
+A1: =SECTIONS.CIRCULAR_SEGMENT(-50,0.5)
+```
+
+```text output
+```
+
+### Use f32
+
+This formula calculates the same section in f32.
+
+```xll run
+A1: =SECTIONS.CIRCULAR_SEGMENT_F32(50,0.5)
+```
+
+```text output
 ```

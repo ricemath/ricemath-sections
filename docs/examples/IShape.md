@@ -3,7 +3,6 @@
 IShape calculates the properties of an I section with two centred flanges and a web.
 The inputs are the total depth, top flange width and thickness, bottom flange width and thickness, and web thickness in millimetres.
 The result gives the area in mm² and the centroid coordinates in mm.
-Excel does not support this function yet.
 ## Rust
 
 ### Get a result
@@ -384,4 +383,74 @@ fprintf('class=%s area=%.9g cx=%.9g cy=%.9g\n', class(s.area), s.area, s.cx, s.c
 
 ```text output
 class=single area=3028 cx=50 cy=101.924706
+```
+
+## Excel
+
+### Get a result
+
+This formula calculates the same section.
+
+```excel run
+A1: =SECTIONS.I_SHAPE(200,100,10,80,12,6)
+```
+
+```text output
+```
+
+### Read an error
+
+This formula gives a web thickness of 100 mm, which is not less than both flange widths.
+
+```excel run
+A1: =SECTIONS.I_SHAPE(200,100,10,80,12,100)
+```
+
+```text output
+```
+
+### Use f32
+
+This formula calculates the same section in f32.
+
+```excel run
+A1: =SECTIONS.I_SHAPE_F32(200,100,10,80,12,6)
+```
+
+```text output
+```
+
+## Excel XLL
+
+### Get a result
+
+This formula calculates the same section.
+
+```xll run
+A1: =SECTIONS.I_SHAPE(200,100,10,80,12,6)
+```
+
+```text output
+```
+
+### Read an error
+
+This formula gives a web thickness of 100 mm, which is not less than both flange widths.
+
+```xll run
+A1: =SECTIONS.I_SHAPE(200,100,10,80,12,100)
+```
+
+```text output
+```
+
+### Use f32
+
+This formula calculates the same section in f32.
+
+```xll run
+A1: =SECTIONS.I_SHAPE_F32(200,100,10,80,12,6)
+```
+
+```text output
 ```

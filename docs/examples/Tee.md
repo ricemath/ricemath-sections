@@ -2,7 +2,6 @@
 
 Tee calculates properties of a T section from total depth, flange width, flange thickness and web thickness in mm.
 The result gives area in mm², centroid in mm and second moments in mm⁴.
-Excel does not support this function yet. New rows add Excel later.
 
 ## Rust
 
@@ -373,3 +372,72 @@ class=single area=952 cx=25 cy=67.0084
 ixx=971309.25 iyy=84989.3359 ixy=0
 ```
 
+## Excel
+
+### Get a result
+
+This formula calculates the same section.
+
+```excel run
+A1: =SECTIONS.TEE(100,50,8,6)
+```
+
+```text output
+```
+
+### Read an error
+
+This formula gives a web thickness of 60 mm, which is not less than the flange width.
+
+```excel run
+A1: =SECTIONS.TEE(100,50,8,60)
+```
+
+```text output
+```
+
+### Use f32
+
+This formula calculates the same section in f32.
+
+```excel run
+A1: =SECTIONS.TEE_F32(100,50,8,6)
+```
+
+```text output
+```
+
+## Excel XLL
+
+### Get a result
+
+This formula calculates the same section.
+
+```xll run
+A1: =SECTIONS.TEE(100,50,8,6)
+```
+
+```text output
+```
+
+### Read an error
+
+This formula gives a web thickness of 60 mm, which is not less than the flange width.
+
+```xll run
+A1: =SECTIONS.TEE(100,50,8,60)
+```
+
+```text output
+```
+
+### Use f32
+
+This formula calculates the same section in f32.
+
+```xll run
+A1: =SECTIONS.TEE_F32(100,50,8,6)
+```
+
+```text output
+```
