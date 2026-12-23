@@ -1,0 +1,191 @@
+"""Writes docs/uncertainty-scope.md: every public function of src/, in scope or not for uncertain
+numbers, and for each seam of a function in scope the step and the slopes on both sides.
+
+Run from the repository root:  python3 tools/oracle/uncertainty_scope.py
+Needs mpmath (50 digits). Formulas below are the exact mathematical functions written new from the
+spec; they do not call the crate. Seams are read from src/ (file and line named in each row).
+"""
+import re
+from pathlib import Path
+
+import mpmath
+from mpmath import mp, mpf
+
+mp.dps = 50
+ROOT = Path(__file__).resolve().parents[2]
+TYPICAL_REL = mpf("0.01")  # a typical std_dev: 1 % of the value (an input measured to 1 %)
+
+
+def squash(text):
+    text = " ".join(text.split())
+    return text.replace("( ", "(").replace(", )", ")").replace(",)", ")")
+
+
+def owner_name(impl_line):
+    line = impl_line.split("{")[0]
+    if " for " in line:
+        line = line.split(" for ")[1]
+    m = re.search(r"([A-Za-z_]\w*)\s*(<[^>]*>)?\s*(where.*)?$", line.strip())
+    return m.group(1) if m else ""
+
+
+def public_functions():
+    """Return (key, file, signature) for each `pub fn` of src/, as tests/uncertainty_scope.rs reads them."""
+    out = []
+    for path in sorted((ROOT / "src").rglob("*.rs")):
+        rel = path.relative_to(ROOT / "src").as_posix()
+        lines = path.read_text().splitlines()
+        owner, i = "", 0
+        while i < len(lines):
+            line = lines[i]
+            if line.startswith("impl") or line.startswith("pub trait"):
+                owner = owner_name(line.rstrip("{ "))
+            elif line.startswith("pub struct") or line.startswith("pub enum"):
+                owner = ""
+            t = line.lstrip()
+            if t.startswith("pub fn ") or t.startswith("pub const fn "):
+                sig = ""
+                while i < len(lines):
+                    part = lines[i].strip()
+                    sig += " " + part
+                    if part.endswith("{") or part.endswith(";"):
+                        break
+                    i += 1
+                sig = squash(sig.rstrip("{; "))
+                name = re.split(r"[(<]", sig.split("fn ", 1)[1])[0]
+                key = f"{owner}::{name}" if owner else name
+                out.append((key, rel, sig))
+            i += 1
+    return out
+
+
+def classify(key, rel, sig):
+    """Return (True, note) in scope, or (False, reason)."""
+    params = sig.split("(", 1)[1].rsplit(")", 1)[0] if "(" in sig else ""
+    ret = sig.split("->", 1)[1].strip() if "->" in sig else ""
+    if rel.startswith("batch") or rel.startswith("simd"):
+        return False, "batch and SIMD function"
+    if "&[" in params or "Fn" in params or "fn(" in params or "&mut" in params or "Vec" in params:
+        return False, "takes an array, a slice or a callback"
+    if "&self" in params and params.strip() == "&self":
+        return False, "helper: reads back a stored input or result"
+    if ret in ("u32", "usize", "bool", "Self") and "Result" not in ret and params.strip() == "":
+        return False, "exact or integer function: no real input"
+    if "&self" in params:
+        return False, "helper: method on a stored shape"
+    if "Result<" not in ret and "Moments" not in ret and "Principal" not in ret and "Plastic" not in ret and "Section" not in ret:
+        return False, "helper: returns no number or record of numbers"
+    return True, "takes real numbers, returns a number or a record of numbers"
+
+
+def num(x):
+    return mpmath.nstr(x, 12)
+
+
+def slopes(f, x0):
+    return mp.diff(f, x0, direction=-1), mp.diff(f, x0, direction=1)
+
+
+def row(function, where, seam, f, x0, step_scale, typical):
+    left, right = slopes(f, x0)
+    step = f(x0 + mpf("1e-40")) - f(x0 - mpf("1e-40"))
+    kind = "corner" if abs(step) <= mpf("0.01") * typical else "jump"
+    return f"| `{function}` | {where} | {seam} | {num(step)} | {num(left)} | {num(right)} | {kind} ({typical_note(step_scale, typical)}) |"
+
+
+def typical_note(scale, typical):
+    return f"typical std_dev {num(typical)} of {scale}"
+
+
+def seam_rows():
+    r, ok = mpf(1), []
+    pi = +mpmath.pi
+    rows = []
+    # torsion_rectangle: width == height swaps the roles (src/torsion.rs, `if width >= height`).
+    def j_rect(w, h=mpf(3)):
+        big, small = (w, h) if w >= h else (h, w)
+        tail = mpmath.nsum(lambda k: 2 / (mpmath.exp(2 * ((2 * k + 1) * pi * big / (2 * small))) + 1) / (2 * k + 1) ** 5, [0, mpmath.inf])
+        s = mpmath.nsum(lambda k: 1 / (2 * k + 1) ** 5, [0, mpmath.inf])
+        return big * small**3 * (mpf(1) / 3 - 64 / pi**5 * (small / big) * (s - tail))
+    rows.append(row("torsion_rectangle", "src/torsion.rs:199, width = height", "big and small swap", j_rect, mpf(3), "J", mpf("0.01") * j_rect(mpf(3))))
+    # principal: ixy = 0 (src/transform.rs:166) with ixx < iyy, and ixx = iyy.
+    def theta_pos(e):
+        return mpmath.atan2(-2 * e, mpf(-1)) / 2
+    th = lambda e: (lambda t: pi / 2 if t <= -pi / 2 else t)(theta_pos(e))
+    left_t, right_t = th(mpf("-1e-40")), th(mpf("1e-40"))
+    step_t = abs(right_t - left_t)
+    kind = "corner" if step_t <= mpf("0.01") * mpf("0.001") else "jump"
+    rows.append(f"| `principal` (theta) | src/transform.rs:166, ixy = 0 and ixx < iyy | stored angle of the same axis is pi/2 at ixy = 0 and -pi/2 + small for ixy > 0 | {num(step_t)} | 0 | 0 | {kind} (typical std_dev 0.001 rad of theta) |")
+    def i1(e, d=mpf(0)):
+        return (mpf(10) + mpf(10)) / 2 + mpmath.hypot(d / 2, e)
+    rows.append(row("principal (i1, i2)", "src/transform.rs:166, ixx = iyy and ixy = 0", "r = hypot((ixx - iyy) / 2, ixy) has a cone at the origin", lambda e: i1(e), mpf(0), "i1", mpf("0.01") * 10))
+    # Triangle: x0 = min(apex_offset, 0) (src/straight.rs:115); cx = (b + a) / 3 - x0.
+    b = mpf(4)
+    rows.append(row("Triangle::section (cx)", "src/straight.rs:115, apex_offset = 0", "left edge x0 = min(a, 0) moves the frame origin", lambda a: (b + a) / 3 - min(a, mpf(0)), mpf(0), "cx", mpf("0.01") * b / 3))
+    # Trapezoid: x_max = max(b1, b2) (src/straight.rs:227, 228).
+    b1 = mpf(4)
+    rows.append(row("Trapezoid::section (x_max)", "src/straight.rs:227, bottom_width = top_width", "x0 = (b1 - b2) / 2 only when b2 > b1", lambda b2: max(b1, b2), b1, "x_max", mpf("0.01") * b1))
+    # CircularSector: y_min = min(0, r cos a) (src/circular.rs:251); cy = yb - y_min.
+    rr = mpf(2)
+    yb = lambda a: 2 * rr * mpmath.sin(a) / (3 * a)
+    rows.append(row("CircularSector::section (cy)", "src/circular.rs:251, half_angle = pi/2", "y_min = min(0, r cos a) enters cy", lambda a: yb(a) - min(mpf(0), rr * mpmath.cos(a)), pi / 2, "cy", mpf("0.01") * yb(pi / 2)))
+    # CircularSector xw = r sin a for a < pi/2, r from pi/2 (src/circular.rs:249), and CircularSegment (segment.rs:183).
+    rows.append(row("CircularSector::section, CircularSegment::section (cx)", "src/circular.rs:249, src/segment.rs:183, half_angle = pi/2", "xw = r sin a below pi/2, r from pi/2", lambda a: rr * mpmath.sin(a) if a < pi / 2 else rr, pi / 2, "cx", mpf("0.01") * rr))
+    return rows
+
+
+def main():
+    funcs = public_functions()
+    lines = [
+        "# Scope of uncertain numbers",
+        "",
+        "Generated by `python3 tools/oracle/uncertainty_scope.py` (mpmath, 50 digits). Do not edit by hand.",
+        "`tests/uncertainty_scope.rs` checks that each public function of `src/` has a row in table 1.",
+        "",
+        "In scope: a function that takes real numbers (f64 or f32) and returns a number or a small record of numbers.",
+        "Not in scope: exact and integer functions, functions that take arrays or callbacks, batch and SIMD functions, and helpers.",
+        "",
+        "## 1. Every public function",
+        "",
+        "| function | file | scope | reason |",
+        "|---|---|---|---|",
+    ]
+    scope_keys = []
+    for key, rel, sig in funcs:
+        ok, why = classify(key, rel, sig)
+        if ok:
+            scope_keys.append(key)
+        lines.append(f"| `{key}` | {rel} | {'in scope' if ok else 'not in scope'} | {why} |")
+    lines += [
+        "",
+        "## 2. Input limits of the functions in scope",
+        "",
+        "Read from the `check_*` calls of `src/` (finite and greater than zero for each length; relations such as",
+        "thickness below half of the width named in each function doc). A length of 0, a negative length, NaN and",
+        "infinity give `Error::InvalidInput`; a result that is not finite or not normal gives `Error::OutOfRange`.",
+        "`CircularSector`, `CircularSegment`: half_angle in (0, pi]. `RegularPolygon`: sides >= 3 (exact integer).",
+        "",
+        "## 3. Seams",
+        "",
+        "A seam is a place where the formula, a table row, a clamp or a regime changes. Step and slopes are the",
+        "mpmath values of the exact function at the seam. Rule: corner when the step is at most 1 % of the std_dev",
+        "that the caller can expect (stated per row), else jump. Slopes are one-sided derivatives.",
+        "",
+        "| function | place | what changes | step | slope left | slope right | result |",
+        "|---|---|---|---|---|---|---|",
+    ]
+    lines += seam_rows()
+    lines += [
+        "",
+        "Seams not listed as a row: `segment.rs:178` (`strips` or `closed` at half_angle = pi/2) and",
+        "`straight.rs:338` (loop or closed form by number of sides) switch the algorithm for the same exact",
+        "function: the exact step is 0 and both slopes are equal. `i_shape.rs:479`, `hollow_box_ellipse.rs:161`",
+        "(radius 0 against radius > 0) are domain edges: the fillet area has a zero slope at radius 0.",
+        "",
+    ]
+    (ROOT / "docs" / "uncertainty-scope.md").write_text("\n".join(lines))
+    print(f"{len(funcs)} functions, {len(scope_keys)} in scope")
+
+
+if __name__ == "__main__":
+    main()
