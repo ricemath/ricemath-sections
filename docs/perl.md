@@ -138,6 +138,11 @@ Each function returns one value and throws an exception object when it fails. Ar
 | [`shift`](#shift) | Moves second moments from the centroid to a parallel axis. |
 | [`rotate`](#rotate) | Turns the axes by an angle and gives the new second moments. |
 | [`principal`](#principal) | Finds the largest and smallest second moments and the angle of the largest. |
+| [`torsion_constant_fem`](#torsion_constant_fem) | Estimates how well a meshed section resists twisting. |
+| [`warping_constant_fem`](#warping_constant_fem) | Estimates how much a meshed section warps when it twists. |
+| [`shear_centre_trefftz`](#shear_centre_trefftz) | Finds the point where a sideways load causes no twist. |
+| [`shear_areas_pilkey`](#shear_areas_pilkey) | Finds shear areas from strain energy using the Pilkey method. |
+| [`shear_areas_cowper`](#shear_areas_cowper) | Finds shear areas from the mean shear angle using the Cowper method. |
 | [`composite`](#composite) | Starts an empty composite section. |
 
 Not in this language: `Shape::section`, `Angle::leg_x`, `Angle::leg_y`, `Angle::thickness`, `Angle::shear_centre`, `ZShape::depth`, `ZShape::flange_width`, `ZShape::flange_thickness`, `ZShape::web_thickness`, `ZShape::shear_centre`, `ZShape::warping_constant`, `Circle::diameter`, `HollowCircle::diameter`, `HollowCircle::thickness`, `Rectangle::width`, `Rectangle::height`, `Channel::shear_centre_x`, `Channel::warping_constant`, `Tee::shear_centre_y`, `CircularSector::annular`, `CircularSector::inner_radius`, `CircularSector::radius`, `CircularSector::half_angle`, `Semicircle::diameter`, `Composite::add`, `Composite::section`, `HollowRectangle::rounded`, `IShape::shear_centre_y`, `IShape::warping_constant`, `IShape::symmetric_filleted`, `IShape::root_radius`, `IShape::depth`, `IShape::top_width`, `IShape::top_thickness`, `IShape::bottom_width`, `IShape::bottom_thickness`, `IShape::web_thickness`, `CircularSegment::radius`, `CircularSegment::half_angle`, `polygon_batch`, `rectangle_batch`, `batch_kernel`.
@@ -729,9 +734,166 @@ Words used on this page:
 - **f32 and f64:** two number types of the computer. `f64` is more exact. `f32` is smaller.
 - **Unit:** the library has no units. Use one length unit for all inputs. Then the area is in unit^2, the moduli are in unit^3 and the second moments are in unit^4. Angles are in radians.
 
+## Finite-element sections
+
+### torsion_constant_fem
+
+**In plain words:** Estimates how well a meshed section resists twisting.
+
+Call `torsion_constant_fem($nodes, $triangles)`. Single precision: `torsion_constant_fem_f32`.
+
+**Inputs:** `nodes` is an array ref of finite `[x, y]` coordinates in one length unit. `triangles` is an array ref of three zero-based node indices per triangle. Use at least three nodes and two triangles. Every node must be used, and the mesh must be connected. Either triangle orientation is accepted. Triangles must not overlap; this is not checked.
+
+**Result:** One number, the torsion constant J, in unit^4.
+
+**It fails when:** `TooFewVertices` for fewer than three nodes; `ZeroArea` for a flat or repeated-corner triangle; `InvalidInput` with field `nodes` for nonfinite coordinates or `triangles` for bad indices, unused nodes or separate pieces; `OutOfRange` when the solver or result is outside its limits. A malformed pair or triple gives an ordinary Perl exception.
+
+**Method:** Linear triangular finite elements. The binding allocates the workspace through the C library. Refine the mesh until the result is stable. Use double precision for thin walls.
+
+This small mesh shows the call. It needs refinement for engineering use.
+
+<!-- fem-example: torsion_constant_fem -->
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::Sections qw(torsion_constant_fem);
+my $nodes = [ [ 0, 0 ], [ 2, 0 ], [ 0, 1 ], [ 2, 1 ] ];
+my $triangles = [ [ 0, 1, 3 ], [ 0, 3, 2 ] ];
+my $result = torsion_constant_fem($nodes, $triangles);
+printf "%.6f\n", $result;
+```
+
+```text
+0.733333
+```
+
+### warping_constant_fem
+
+**In plain words:** Estimates how much a meshed section warps when it twists.
+
+Call `warping_constant_fem($nodes, $triangles)`. Single precision: `warping_constant_fem_f32`.
+
+**Inputs:** `nodes` is an array ref of finite `[x, y]` coordinates in one length unit. `triangles` is an array ref of three zero-based node indices per triangle. Use at least three nodes and two triangles. Every node must be used, and the mesh must be connected. Either triangle orientation is accepted. Triangles must not overlap; this is not checked.
+
+**Result:** One number, the warping constant Cw about the shear centre, in unit^6.
+
+**It fails when:** `TooFewVertices` for fewer than three nodes; `ZeroArea` for a flat or repeated-corner triangle; `InvalidInput` with field `nodes` for nonfinite coordinates or `triangles` for bad indices, unused nodes or separate pieces; `OutOfRange` when the solver or result is outside its limits. A malformed pair or triple gives an ordinary Perl exception.
+
+**Method:** Linear triangular finite elements. The binding allocates the workspace through the C library. Refine the mesh until the result is stable. Use double precision for thin walls.
+
+This small mesh shows the call. It needs refinement for engineering use.
+
+<!-- fem-example: warping_constant_fem -->
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::Sections qw(warping_constant_fem);
+my $nodes = [ [ 0, 0 ], [ 2, 0 ], [ 0, 1 ], [ 2, 1 ] ];
+my $triangles = [ [ 0, 1, 3 ], [ 0, 3, 2 ] ];
+my $result = warping_constant_fem($nodes, $triangles);
+printf "%.6f\n", $result;
+```
+
+```text
+0.004444
+```
+
+### shear_centre_trefftz
+
+**In plain words:** Finds the point where a sideways load causes no twist.
+
+Call `shear_centre_trefftz($nodes, $triangles)`. Single precision: `shear_centre_trefftz_f32`.
+
+**Inputs:** `nodes` is an array ref of finite `[x, y]` coordinates in one length unit. `triangles` is an array ref of three zero-based node indices per triangle. Use at least three nodes and two triangles. Every node must be used, and the mesh must be connected. Either triangle orientation is accepted. Triangles must not overlap; this is not checked.
+
+**Result:** An array ref `[x, y]`, the shear centre in the frame and length unit of the input.
+
+**It fails when:** `TooFewVertices` for fewer than three nodes; `ZeroArea` for a flat or repeated-corner triangle; `InvalidInput` with field `nodes` for nonfinite coordinates or `triangles` for bad indices, unused nodes or separate pieces; `OutOfRange` when the solver or result is outside its limits. A malformed pair or triple gives an ordinary Perl exception.
+
+**Method:** Linear triangular finite elements. The binding allocates the workspace through the C library. Refine the mesh until the result is stable. Use double precision for thin walls.
+
+This small mesh shows the call. It needs refinement for engineering use.
+
+<!-- fem-example: shear_centre_trefftz -->
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::Sections qw(shear_centre_trefftz);
+my $nodes = [ [ 0, 0 ], [ 2, 0 ], [ 0, 1 ], [ 2, 1 ] ];
+my $triangles = [ [ 0, 1, 3 ], [ 0, 3, 2 ] ];
+my $result = shear_centre_trefftz($nodes, $triangles);
+printf "%.6f %.6f\n", @{$result};
+```
+
+```text
+1.000000 0.500000
+```
+
+### shear_areas_pilkey
+
+**In plain words:** Finds shear areas from strain energy using the Pilkey method.
+
+Call `shear_areas_pilkey($nodes, $triangles, $poisson_ratio)`. Single precision: `shear_areas_pilkey_f32`.
+
+**Inputs:** `nodes` is an array ref of finite `[x, y]` coordinates in one length unit. `triangles` is an array ref of three zero-based node indices per triangle. Use at least three nodes and two triangles. Every node must be used, and the mesh must be connected. Either triangle orientation is accepted. Triangles must not overlap; this is not checked. `poisson_ratio` is unitless, finite, and must satisfy `-1 < poisson_ratio <= 0.5`.
+
+**Result:** A hash ref with `asy` and `asz` in unit^2, and the unitless coefficients `ky = asy / area` and `kz = asz / area`. `asy` acts along the first coordinate, `asz` along the second.
+
+**It fails when:** `TooFewVertices` for fewer than three nodes; `ZeroArea` for a flat or repeated-corner triangle; `InvalidInput` with field `nodes` for nonfinite coordinates or `triangles` for bad indices, unused nodes or separate pieces; `OutOfRange` when the solver or result is outside its limits. A malformed pair or triple gives an ordinary Perl exception. An invalid ratio gives `InvalidInput` with field `poisson_ratio`.
+
+**Method:** Linear triangular finite elements. The binding allocates the workspace through the C library. Refine the mesh until the result is stable. Use double precision for thin walls.
+
+This small mesh shows the call. It needs refinement for engineering use.
+
+<!-- fem-example: shear_areas_pilkey -->
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::Sections qw(shear_areas_pilkey);
+my $nodes = [ [ 0, 0 ], [ 2, 0 ], [ 0, 1 ], [ 2, 1 ] ];
+my $triangles = [ [ 0, 1, 3 ], [ 0, 3, 2 ] ];
+my $result = shear_areas_pilkey($nodes, $triangles, 0.3);
+printf "%.6f %.6f %.6f %.6f\n", @{$result}{qw(asy asz ky kz)};
+```
+
+```text
+1.998670 1.708797 0.999335 0.854398
+```
+
+### shear_areas_cowper
+
+**In plain words:** Finds shear areas from the mean shear angle using the Cowper method.
+
+Call `shear_areas_cowper($nodes, $triangles, $poisson_ratio)`. Single precision: `shear_areas_cowper_f32`.
+
+**Inputs:** `nodes` is an array ref of finite `[x, y]` coordinates in one length unit. `triangles` is an array ref of three zero-based node indices per triangle. Use at least three nodes and two triangles. Every node must be used, and the mesh must be connected. Either triangle orientation is accepted. Triangles must not overlap; this is not checked. `poisson_ratio` is unitless, finite, and must satisfy `-1 < poisson_ratio <= 0.5`.
+
+**Result:** A hash ref with `asy` and `asz` in unit^2, and the unitless coefficients `ky = asy / area` and `kz = asz / area`. `asy` acts along the first coordinate, `asz` along the second.
+
+**It fails when:** `TooFewVertices` for fewer than three nodes; `ZeroArea` for a flat or repeated-corner triangle; `InvalidInput` with field `nodes` for nonfinite coordinates or `triangles` for bad indices, unused nodes or separate pieces; `OutOfRange` when the solver or result is outside its limits. A malformed pair or triple gives an ordinary Perl exception. An invalid ratio gives `InvalidInput` with field `poisson_ratio`.
+
+**Method:** Linear triangular finite elements. The binding allocates the workspace through the C library. Refine the mesh until the result is stable. Use double precision for thin walls.
+
+This small mesh shows the call. It needs refinement for engineering use.
+
+<!-- fem-example: shear_areas_cowper -->
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::Sections qw(shear_areas_cowper);
+my $nodes = [ [ 0, 0 ], [ 2, 0 ], [ 0, 1 ], [ 2, 1 ] ];
+my $triangles = [ [ 0, 1, 3 ], [ 0, 3, 2 ] ];
+my $result = shear_areas_cowper($nodes, $triangles, 0.3);
+printf "%.6f %.6f %.6f %.6f\n", @{$result}{qw(asy asz ky kz)};
+```
+
+```text
+2.000000 2.000000 1.000000 1.000000
+```
+
 ## Accuracy
 
-The tests compare every result field of every function with the Rust core. The Perl result must have the same bits as the Rust result, for `double` and for `float`, and the error codes and the detail fields must be the same. The largest difference from the Rust core is 0.
+The FEM tests compare mesh results with closed forms and check both precisions at the discretisation tolerances. The other tests compare every result field with the Rust core. The Perl result must have the same bits as the Rust result, for `double` and for `float`, and the error codes and the detail fields must be the same. The largest difference from the Rust core is 0.
 
 The Rust core, compared with its reference values (60-digit calculations), has a largest error of 0.1788 of the allowed limit for 64-bit numbers and 0.2115 of the limit for 32-bit numbers. The Perl results have the same errors, because they have the same bits.
 

@@ -43,5 +43,24 @@ for my $i ( 0 .. $#expected ) {
 for my $name (@Math::RiceMath::Sections::EXPORT_OK) {
     like( $doc, qr/`\Q$name\E`/xms, "guide names $name" );
 }
+
+# Given each FEM example, when executed, then its displayed output agrees exactly.
+my $count          = 0;
+my $example_source = qr/ ^ ```perl \n (.*?) ^ ``` $ /xms;
+my $example_output = qr/ ^ ```text \n (.*?) ^ ``` $ /xms;
+while (
+    $doc =~ / <!--[ ]fem-example:[ ](\w+)[ ]--> \n
+        $example_source \s* $example_output /xmsg
+    )
+{
+    my ( $name, $code, $want ) = ( $1, $2, $3 );
+    open my $example, '-|', $^X, '-I', "$root/perl/lib", '-e', $code;
+    my $got = do { local $/ = undef; <$example> };
+    close $example;
+    is( $?,   0,     "$name example exits successfully" );
+    is( $got, $want, "$name example output" );
+    $count++;
+}
+is( $count, 5, 'all five FEM examples run' );
 done_testing;
 1;

@@ -28,6 +28,18 @@
 - **f32 and f64:** two number types of the computer. `f64` is more exact. `f32` is smaller.
 - **Unit:** the library has no units. Use one length unit for all inputs. Then the area is in unit^2, the moduli are in unit^3 and the second moments are in unit^4. Angles are in radians.
 
+## Finite-element functions in Perl
+
+The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/perl.md#finite-element-sections) describes these functions and their `_f32` twins. They take node pairs and triangle indices; the shear-area functions also take Poisson's ratio.
+
+| Perl function | Result |
+|---|---|
+| `torsion_constant_fem` | One number, the torsion constant J, in unit^4. |
+| `warping_constant_fem` | One number, the warping constant Cw about the shear centre, in unit^6. |
+| `shear_centre_trefftz` | An array ref `[x, y]`, the shear centre in the frame and length unit of the input. |
+| `shear_areas_pilkey` | A hash ref with `asy` and `asz` in unit^2, and the unitless coefficients `ky = asy / area` and `kz = asz / area`. |
+| `shear_areas_cowper` | A hash ref with `asy` and `asz` in unit^2, and the unitless coefficients `ky = asy / area` and `kz = asz / area`. |
+
 ## Shared items
 
 ### Shape::section
