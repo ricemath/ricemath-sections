@@ -52,11 +52,10 @@ def test_every_function_has_complete_documentation() -> None:
     # own section in the readme.
     plain = {}
     for node in stub.body:
-        if isinstance(node, ast.FunctionDef):
-            if node.name not in plain:
-                bare = copy.copy(node)
-                bare.decorator_list = []
-                plain[node.name] = bare
+        if isinstance(node, ast.FunctionDef) and node.name not in plain:
+            bare = copy.copy(node)
+            bare.decorator_list = []
+            plain[node.name] = bare
     functions = list(plain.values())
     sections = dict(
         re.findall(
