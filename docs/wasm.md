@@ -2,6 +2,86 @@
 
 `wasm/` is a thin layer over the public section functions: one numbered call export for `f64` and one for `f32`, and no import. The crate is not published.
 
+### channelFilleted
+
+**Call:** `m.f64.channelFilleted(10, 6, 1, 0.5, 0.4)`. Use `m.f32` for single precision.
+
+**In plain words:** Makes a channel with two rounded inside corners.
+
+**Inputs:** `depth`, `flange_width`, `flange_thickness`, `web_thickness`, `root_radius`, in that order. All lengths use one unit and must be finite and positive, except the radius may be zero. The radius is finite and nonnegative; r < width - web and 2*r < depth - 2*flange thickness. Base thicknesses must fit inside the depth and widths as for the sharp constructor.
+
+**Result:** A Section object; area L², moments L⁴, moduli L³. Plastic fields are null for positive radius or slope.
+
+**It fails when:** Base dimensions are invalid, then when root_radius is invalid or reaches its strict fit limit (`InvalidInput`). A result outside the float range gives `OutOfRange` at construction. The wrapper throws SectionsError.
+
+**Method:** Exact circular areas and the parallel-axis rule. No table of shapes is used.
+
+**Example:** The call above gives `area = 16.068673` (six decimal places).
+
+### teeFilleted
+
+**Call:** `m.f64.teeFilleted(10, 6, 1, 0.5, 0.4)`. Use `m.f32` for single precision.
+
+**In plain words:** Makes a tee with two rounded corners below the flange.
+
+**Inputs:** `depth`, `flange_width`, `flange_thickness`, `web_thickness`, `root_radius`, in that order. All lengths use one unit and must be finite and positive, except the radius may be zero. The radius is finite and nonnegative; 2*r < width - web and r < depth - flange thickness. Base thicknesses must fit inside the depth and widths as for the sharp constructor.
+
+**Result:** A Section object; area L², moments L⁴, moduli L³. Plastic fields are null for positive radius or slope.
+
+**It fails when:** Base dimensions are invalid, then when root_radius is invalid or reaches its strict fit limit (`InvalidInput`). A result outside the float range gives `OutOfRange` at construction. The wrapper throws SectionsError.
+
+**Method:** Exact circular areas and the parallel-axis rule. No table of shapes is used.
+
+**Example:** The call above gives `area = 10.568673` (six decimal places).
+
+### angleFilleted
+
+**Call:** `m.f64.angleFilleted(6, 10, 1, 0.4)`. Use `m.f32` for single precision.
+
+**In plain words:** Makes an angle with one rounded inside corner.
+
+**Inputs:** `leg_x`, `leg_y`, `thickness`, `root_radius`, in that order. All lengths use one unit and must be finite and positive, except the radius may be zero. The radius is finite and nonnegative; r < leg_x - thickness and r < leg_y - thickness. Base thicknesses must fit inside the depth and widths as for the sharp constructor.
+
+**Result:** A Section object; area L², moments L⁴, moduli L³. Plastic fields are null for positive radius or slope.
+
+**It fails when:** Base dimensions are invalid, then when root_radius is invalid or reaches its strict fit limit (`InvalidInput`). A result outside the float range gives `OutOfRange` at construction. The wrapper throws SectionsError.
+
+**Method:** Exact circular areas and the parallel-axis rule. No table of shapes is used.
+
+**Example:** The call above gives `area = 15.034336` (six decimal places).
+
+### iShapeSymmetricTapered
+
+**Call:** `m.f64.iShapeSymmetricTapered(10, 6, 1, 0.5, 0.1)`. Use `m.f32` for single precision.
+
+**In plain words:** Makes a symmetric I shape with flanges that thicken toward the web.
+
+**Inputs:** `depth`, `flange_width`, `flange_thickness`, `web_thickness`, `slope`, in that order. All lengths use one unit and must be finite and positive. The slope is finite, nonnegative and dimensionless. Flange thickness is measured at the free edge. At inward distance x, thickness is flange_thickness + slope*x; twice the thickness at the web must be less than depth. Base thicknesses must fit inside the depth and widths as for the sharp constructor.
+
+**Result:** A Section object; area L², moments L⁴, moduli L³. Plastic fields are null for positive radius or slope.
+
+**It fails when:** Base dimensions are invalid, then when slope is invalid or reaches its strict fit limit (`InvalidInput`). A result outside the float range gives `OutOfRange` at construction. The wrapper throws SectionsError.
+
+**Method:** Exact straight outline integrated by the polygon method. No table of shapes is used.
+
+**Example:** The call above gives `area = 17.512500` (six decimal places).
+
+### channelTapered
+
+**Call:** `m.f64.channelTapered(10, 6, 1, 0.5, 0.1)`. Use `m.f32` for single precision.
+
+**In plain words:** Makes a channel with flanges that thicken toward the web.
+
+**Inputs:** `depth`, `flange_width`, `flange_thickness`, `web_thickness`, `slope`, in that order. All lengths use one unit and must be finite and positive. The slope is finite, nonnegative and dimensionless. Flange thickness is measured at the free edge. At inward distance x, thickness is flange_thickness + slope*x; twice the thickness at the web must be less than depth. Base thicknesses must fit inside the depth and widths as for the sharp constructor.
+
+**Result:** A Section object; area L², moments L⁴, moduli L³. Plastic fields are null for positive radius or slope.
+
+**It fails when:** Base dimensions are invalid, then when slope is invalid or reaches its strict fit limit (`InvalidInput`). A result outside the float range gives `OutOfRange` at construction. The wrapper throws SectionsError.
+
+**Method:** Exact straight outline integrated by the polygon method. No table of shapes is used.
+
+**Example:** The call above gives `area = 19.025000` (six decimal places).
+
 ## Status
 
 | Part | Work | Status |
@@ -58,8 +138,8 @@ Call order: `rm_sections_wasm_args(count)` returns `count` zero `f64` slots; the
 | `rm_sections_wasm_result_ptr()` | result address |
 | `rm_sections_wasm_result_len()` | result length |
 | `rm_sections_wasm_error_ptr()` | `RmSectionsError` address |
-| `rm_sections_wasm_function_count()` | `32` |
-| `rm_sections_wasm_function_name(function: u32)` | name address, or `0` above 31 |
+| `rm_sections_wasm_function_count()` | `44` |
+| `rm_sections_wasm_function_name(function: u32)` | name address, or `0` above 43 |
 | `rm_sections_wasm_status_name(status: i32)` | name address (`bad_call` for 100; otherwise `rm_sections_status_name`) |
 | `rm_sections_wasm_version()` | core version address |
 
@@ -117,6 +197,11 @@ Composite parts are 11 values: `shape`, six dimensions in the constructor order 
 | 29 | shift | ixx, iyy, ixy, area, dx, dy | ixx, iyy, ixy |
 | 30 | rotate | ixx, iyy, ixy, angle | ixx, iyy, ixy |
 | 31 | principal | ixx, iyy, ixy | i1, i2, theta |
+| 39 | channel_filleted | depth, flange_width, flange_thickness, web_thickness, root_radius | 24 section fields |
+| 40 | tee_filleted | depth, flange_width, flange_thickness, web_thickness, root_radius | 24 section fields |
+| 41 | angle_filleted | leg_x, leg_y, thickness, root_radius | 24 section fields |
+| 42 | i_shape_symmetric_tapered | depth, flange_width, flange_thickness, web_thickness, slope | 24 section fields |
+| 43 | channel_tapered | depth, flange_width, flange_thickness, web_thickness, slope | 24 section fields |
 
 Not in the binding: the three Rust functions `ZShape::warping_constant`, `Channel::warping_constant` and `IShape::warping_constant` (the warping constant `Cw`) have no binding function; call them from Rust.
 

@@ -1200,7 +1200,7 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 
 **In plain words:** Makes a channel with two rounded inside corners.
 
-**Availability:** Rust, C, Java, Python, Perl, MATLAB and Octave, R, Fortran, COBOL and Excel XLL.
+**Availability:** Rust, C, Go, Java, Python, JavaScript and TypeScript, Perl, MATLAB and Octave, R, Ada, Fortran, COBOL, Excel.
 
 ```rust
 use ricemath_sections::{channel_tee::Channel, Shape};
@@ -1220,7 +1220,7 @@ assert!(section.area > 0.0);
 
 **In plain words:** Makes a tee with two rounded corners below the flange.
 
-**Availability:** Rust, C, Java, Python, Perl, MATLAB and Octave, R, Fortran, COBOL and Excel XLL.
+**Availability:** Rust, C, Go, Java, Python, JavaScript and TypeScript, Perl, MATLAB and Octave, R, Ada, Fortran, COBOL, Excel.
 
 ```rust
 use ricemath_sections::{channel_tee::Tee, Shape};
@@ -1240,7 +1240,7 @@ assert!(section.area > 0.0);
 
 **In plain words:** Makes an angle with one rounded inside corner.
 
-**Availability:** Rust, C, Java, Python, Perl, MATLAB and Octave, R, Fortran, COBOL and Excel XLL.
+**Availability:** Rust, C, Go, Java, Python, JavaScript and TypeScript, Perl, MATLAB and Octave, R, Ada, Fortran, COBOL, Excel.
 
 ```rust
 use ricemath_sections::{angle_z::Angle, Shape};
@@ -1260,7 +1260,7 @@ assert!(section.area > 0.0);
 
 **In plain words:** Makes a symmetric I shape with flanges that thicken toward the web.
 
-**Availability:** Rust, C, Java, Python, Perl, MATLAB and Octave, R, Fortran, COBOL and Excel XLL.
+**Availability:** Rust, C, Go, Java, Python, JavaScript and TypeScript, Perl, MATLAB and Octave, R, Ada, Fortran, COBOL, Excel.
 
 ```rust
 use ricemath_sections::{i_shape::IShape, Shape};
@@ -1268,7 +1268,7 @@ let section = IShape::symmetric_tapered(10.0_f64, 6.0, 1.0, 0.5, 0.1).unwrap().s
 assert!(section.area > 0.0);
 ```
 
-**Inputs:** `depth`, `flange_width`, `flange_thickness`, `web_thickness`, `slope`, in that order. All lengths use one unit and must be finite and positive, except the radius may be zero. The slope is finite, nonnegative and dimensionless. Flange thickness is measured at the free edge. At inward distance x, thickness is flange_thickness + slope*x; twice the thickness at the web must be less than depth. Base thicknesses must fit inside the depth and widths as for the sharp constructor.
+**Inputs:** `depth`, `flange_width`, `flange_thickness`, `web_thickness`, `slope`, in that order. All lengths use one unit and must be finite and positive. The slope is finite, nonnegative and dimensionless. Flange thickness is measured at the free edge. At inward distance x, thickness is flange_thickness + slope*x; twice the thickness at the web must be less than depth. Base thicknesses must fit inside the depth and widths as for the sharp constructor.
 
 **Result:** A shape on which you call `Shape::section`. The origin is the lower left corner. Area uses unit^2, moments unit^4, elastic moduli unit^3. Slope zero gives the sharp shape, with the same bits and plastic moduli. For a positive value the plastic moduli are `None`.
 
@@ -1280,7 +1280,7 @@ assert!(section.area > 0.0);
 
 **In plain words:** Makes a channel with flanges that thicken toward the web.
 
-**Availability:** Rust, C, Java, Python, Perl, MATLAB and Octave, R, Fortran, COBOL and Excel XLL.
+**Availability:** Rust, C, Go, Java, Python, JavaScript and TypeScript, Perl, MATLAB and Octave, R, Ada, Fortran, COBOL, Excel.
 
 ```rust
 use ricemath_sections::{channel_tee::Channel, Shape};
@@ -1288,7 +1288,7 @@ let section = Channel::tapered(10.0_f64, 6.0, 1.0, 0.5, 0.1).unwrap().section().
 assert!(section.area > 0.0);
 ```
 
-**Inputs:** `depth`, `flange_width`, `flange_thickness`, `web_thickness`, `slope`, in that order. All lengths use one unit and must be finite and positive, except the radius may be zero. The slope is finite, nonnegative and dimensionless. Flange thickness is measured at the free edge. At inward distance x, thickness is flange_thickness + slope*x; twice the thickness at the web must be less than depth. Base thicknesses must fit inside the depth and widths as for the sharp constructor.
+**Inputs:** `depth`, `flange_width`, `flange_thickness`, `web_thickness`, `slope`, in that order. All lengths use one unit and must be finite and positive. The slope is finite, nonnegative and dimensionless. Flange thickness is measured at the free edge. At inward distance x, thickness is flange_thickness + slope*x; twice the thickness at the web must be less than depth. Base thicknesses must fit inside the depth and widths as for the sharp constructor.
 
 **Result:** A shape on which you call `Shape::section`. The origin is the lower left corner. Area uses unit^2, moments unit^4, elastic moduli unit^3. Slope zero gives the sharp shape, with the same bits and plastic moduli. For a positive value the plastic moduli are `None`.
 
