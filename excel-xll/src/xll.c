@@ -251,6 +251,10 @@ static int array_values_f32(XLOPER12 *input, float **values, size_t columns, siz
 #define PARAM_TEE_F32 PARAM_TEE
 #define TYPE_TEE_F32 TYPE_TEE
 #define ARG_TEE_F32 ARG_TEE
+#define PARAM_I_SHAPE_FILLETED_F32 PARAM_I_SHAPE_FILLETED
+#define TYPE_I_SHAPE_FILLETED_F32 TYPE_I_SHAPE_FILLETED
+#define ARG_I_SHAPE_FILLETED_F32 ARG_I_SHAPE_FILLETED
+#define CALL_I_SHAPE_FILLETED_F32(fn) F32_CALL(rm_sections_section_f32, 24, NULL, fn, (float)depth, (float)flange_width, (float)flange_thickness, (float)web_thickness, (float)root_radius)
 #define PARAM_ANGLE_FILLETED double leg_x, double leg_y, double thickness, double root_radius
 #define TYPE_ANGLE_FILLETED "QBBBB$"
 #define ARG_ANGLE_FILLETED "leg_x,leg_y,thickness,root_radius"

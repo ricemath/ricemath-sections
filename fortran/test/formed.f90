@@ -85,6 +85,36 @@ contains
       end do
       close(unit)
     end do
+    status = rm_sections_channel_filleted( &
+        10.0_c_double, 6.0_c_double, 1.0_c_double, 0.5_c_double, -1.0_c_double, section)
+    if (iand(status, 255_c_int32_t) /= RM_SECTIONS_INVALID_INPUT) call fail('negative root or slope accepted')
+    status = rm_sections_tee_filleted( &
+        10.0_c_double, 6.0_c_double, 1.0_c_double, 0.5_c_double, -1.0_c_double, section)
+    if (iand(status, 255_c_int32_t) /= RM_SECTIONS_INVALID_INPUT) call fail('negative root or slope accepted')
+    status = rm_sections_angle_filleted( &
+        6.0_c_double, 10.0_c_double, 1.0_c_double, -1.0_c_double, section)
+    if (iand(status, 255_c_int32_t) /= RM_SECTIONS_INVALID_INPUT) call fail('negative root or slope accepted')
+    status = rm_sections_i_shape_symmetric_tapered( &
+        10.0_c_double, 6.0_c_double, 1.0_c_double, 0.5_c_double, -1.0_c_double, section)
+    if (iand(status, 255_c_int32_t) /= RM_SECTIONS_INVALID_INPUT) call fail('negative root or slope accepted')
+    status = rm_sections_channel_tapered( &
+        10.0_c_double, 6.0_c_double, 1.0_c_double, 0.5_c_double, -1.0_c_double, section)
+    if (iand(status, 255_c_int32_t) /= RM_SECTIONS_INVALID_INPUT) call fail('negative root or slope accepted')
+    status = rm_sections_channel_filleted_f32( &
+        10.0_c_float, 6.0_c_float, 1.0_c_float, 0.5_c_float, -1.0_c_float, section32)
+    if (iand(status, 255_c_int32_t) /= RM_SECTIONS_INVALID_INPUT) call fail('negative root or slope accepted')
+    status = rm_sections_tee_filleted_f32( &
+        10.0_c_float, 6.0_c_float, 1.0_c_float, 0.5_c_float, -1.0_c_float, section32)
+    if (iand(status, 255_c_int32_t) /= RM_SECTIONS_INVALID_INPUT) call fail('negative root or slope accepted')
+    status = rm_sections_angle_filleted_f32( &
+        6.0_c_float, 10.0_c_float, 1.0_c_float, -1.0_c_float, section32)
+    if (iand(status, 255_c_int32_t) /= RM_SECTIONS_INVALID_INPUT) call fail('negative root or slope accepted')
+    status = rm_sections_i_shape_symmetric_tapered_f32( &
+        10.0_c_float, 6.0_c_float, 1.0_c_float, 0.5_c_float, -1.0_c_float, section32)
+    if (iand(status, 255_c_int32_t) /= RM_SECTIONS_INVALID_INPUT) call fail('negative root or slope accepted')
+    status = rm_sections_channel_tapered_f32( &
+        10.0_c_float, 6.0_c_float, 1.0_c_float, 0.5_c_float, -1.0_c_float, section32)
+    if (iand(status, 255_c_int32_t) /= RM_SECTIONS_INVALID_INPUT) call fail('negative root or slope accepted')
     if (count /= 70) call fail('formed reference row count')
   end subroutine check_formed
 
