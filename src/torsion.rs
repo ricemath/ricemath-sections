@@ -326,3 +326,346 @@ fn check_segments<T: Float>(segments: &[[T; 2]]) -> Result<(), Error> {
     }
     Ok(())
 }
+
+// ---- Uncertain forms (`_u` and `_propagate`) ----------------------------------------------
+// The value is the plain result (same bits). The derivatives are the exact formulas of each
+// function, calculated in f64; the correlation matrix is optional (identity when none).
+
+use crate::uncertain::{
+    Measured, Propagated, Uncertain, UncertainError, near, near_zero, prep, single, std_of,
+};
+
+const PI64: f64 = core::f64::consts::PI;
+
+/// The function type of a one-input `_propagate` form.
+type Prop1<T> =
+    fn([T; 1], [T; 1], Option<&[[T; 1]; 1]>) -> Result<Propagated<T, 1>, UncertainError>;
+
+fn one_u<T: Float>(m: Measured<T>, f: Prop1<T>) -> Result<Uncertain<T>, UncertainError> {
+    Ok(f([m.value()], [m.std_dev()], None)?.output)
+}
+
+/// `torsion_circle` with an uncertain diameter: the standard deviation of J.
+///
+/// # Errors
+/// [`UncertainError::Plain`] as the plain call; [`UncertainError::BadStdDev`].
+///
+/// ```
+/// use ricemath_sections::torsion::torsion_circle_u;
+/// use ricemath_sections::uncertain::Measured;
+/// let j = torsion_circle_u(Measured::new(10.0_f64, 0.1)?)?;
+/// assert!(j.std_dev > 0.0);
+/// # Ok::<(), Box<dyn core::error::Error>>(())
+/// ```
+pub fn torsion_circle_u<T: Float>(diameter: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
+    one_u(diameter, torsion_circle_propagate)
+}
+
+/// `torsion_circle` with arrays of value and std_dev (`[diameter]`), an optional correlation
+/// matrix, and the gradient.
+///
+/// # Errors
+/// As [`torsion_circle_u`]; [`UncertainError::BadCorrelation`].
+///
+/// ```
+/// use ricemath_sections::torsion::torsion_circle_propagate;
+/// let p = torsion_circle_propagate([10.0_f64], [0.1], None)?;
+/// assert!((p.gradient[0] - core::f64::consts::PI / 8.0 * 1000.0).abs() < 1e-9);
+/// # Ok::<(), Box<dyn core::error::Error>>(())
+/// ```
+pub fn torsion_circle_propagate<T: Float>(
+    values: [T; 1],
+    std_dev: [T; 1],
+    corr: Option<&[[T; 1]; 1]>,
+) -> Result<Propagated<T, 1>, UncertainError> {
+    let p = prep(&values, &std_dev, corr, ["diameter"])?;
+    let value = torsion_circle(values[0])?;
+    let d = p.v[0];
+    let g = [PI64 / 8.0 * d * d * d];
+    let w = if near_zero(d, p.sd[0]) {
+        near("diameter")
+    } else {
+        None
+    };
+    single(value, g, std_of(&g, &p), w)
+}
+
+/// `torsion_hollow_circle` with uncertain inputs (diameter, thickness).
+///
+/// # Errors
+/// [`UncertainError::Plain`] as the plain call; [`UncertainError::BadStdDev`].
+///
+/// ```
+/// use ricemath_sections::torsion::torsion_hollow_circle_u;
+/// use ricemath_sections::uncertain::Measured;
+/// let j = torsion_hollow_circle_u(Measured::new(10.0_f64, 0.1)?, Measured::new(1.0, 0.05)?)?;
+/// assert!(j.std_dev > 0.0);
+/// # Ok::<(), Box<dyn core::error::Error>>(())
+/// ```
+pub fn torsion_hollow_circle_u<T: Float>(
+    diameter: Measured<T>,
+    thickness: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let v = [diameter.value(), thickness.value()];
+    let s = [diameter.std_dev(), thickness.std_dev()];
+    Ok(torsion_hollow_circle_propagate(v, s, None)?.output)
+}
+
+/// `torsion_hollow_circle` with arrays (`[diameter, thickness]`), an optional correlation
+/// matrix, and the gradient. The warning `near_limit` names `thickness` when the wall is
+/// within 2 standard deviations of half the diameter (or of 0).
+///
+/// # Errors
+/// As [`torsion_hollow_circle_u`]; [`UncertainError::BadCorrelation`].
+///
+/// ```
+/// use ricemath_sections::torsion::torsion_hollow_circle_propagate;
+/// let p = torsion_hollow_circle_propagate([10.0_f64, 1.0], [0.0, 0.0], None)?;
+/// assert_eq!(p.output.std_dev, 0.0);
+/// # Ok::<(), Box<dyn core::error::Error>>(())
+/// ```
+pub fn torsion_hollow_circle_propagate<T: Float>(
+    values: [T; 2],
+    std_dev: [T; 2],
+    corr: Option<&[[T; 2]; 2]>,
+) -> Result<Propagated<T, 2>, UncertainError> {
+    let p = prep(&values, &std_dev, corr, ["diameter", "thickness"])?;
+    let value = torsion_hollow_circle(values[0], values[1])?;
+    let (d, t) = (p.v[0], p.v[1]);
+    let di = d - 2.0 * t;
+    let sum = d * d + di * di;
+    let g = [
+        PI64 / 8.0 * t * (sum + (d - t) * (2.0 * d + 2.0 * di)),
+        PI64 / 8.0 * (di * sum - 4.0 * t * (d - t) * di),
+    ];
+    // The wall relation: di = d - 2 t must stay above 0.
+    let rho = p.r.map_or(0.0, |m| m[0][1]);
+    let var_di = p.sd[0] * p.sd[0] + 4.0 * p.sd[1] * p.sd[1] - 4.0 * rho * p.sd[0] * p.sd[1];
+    let sd_di = libm::sqrt(if var_di > 0.0 { var_di } else { 0.0 });
+    let w = if near_zero(d, p.sd[0]) {
+        near("diameter")
+    } else if near_zero(t, p.sd[1]) || near_zero(di, sd_di) {
+        near("thickness")
+    } else {
+        None
+    };
+    single(value, g, std_of(&g, &p), w)
+}
+
+/// `torsion_ellipse` with uncertain inputs (width, height).
+///
+/// # Errors
+/// [`UncertainError::Plain`] as the plain call; [`UncertainError::BadStdDev`].
+///
+/// ```
+/// use ricemath_sections::torsion::torsion_ellipse_u;
+/// use ricemath_sections::uncertain::Measured;
+/// let j = torsion_ellipse_u(Measured::new(6.0_f64, 0.1)?, Measured::new(4.0, 0.1)?)?;
+/// assert!(j.std_dev > 0.0);
+/// # Ok::<(), Box<dyn core::error::Error>>(())
+/// ```
+pub fn torsion_ellipse_u<T: Float>(
+    width: Measured<T>,
+    height: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let v = [width.value(), height.value()];
+    let s = [width.std_dev(), height.std_dev()];
+    Ok(torsion_ellipse_propagate(v, s, None)?.output)
+}
+
+/// `torsion_ellipse` with arrays (`[width, height]`), an optional correlation matrix, and the
+/// gradient.
+///
+/// # Errors
+/// As [`torsion_ellipse_u`]; [`UncertainError::BadCorrelation`].
+///
+/// ```
+/// use ricemath_sections::torsion::torsion_ellipse_propagate;
+/// let p = torsion_ellipse_propagate([6.0_f64, 4.0], [0.1, 0.1], None)?;
+/// assert!(p.gradient[0] > 0.0 && p.gradient[1] > 0.0);
+/// # Ok::<(), Box<dyn core::error::Error>>(())
+/// ```
+pub fn torsion_ellipse_propagate<T: Float>(
+    values: [T; 2],
+    std_dev: [T; 2],
+    corr: Option<&[[T; 2]; 2]>,
+) -> Result<Propagated<T, 2>, UncertainError> {
+    let p = prep(&values, &std_dev, corr, ["width", "height"])?;
+    let value = torsion_ellipse(values[0], values[1])?;
+    let (a, b) = (p.v[0] / 2.0, p.v[1] / 2.0);
+    let q = a * a + b * b;
+    let da = PI64 * a * a * b * b * b * (a * a + 3.0 * b * b) / (q * q);
+    let db = PI64 * a * a * a * b * b * (3.0 * a * a + b * b) / (q * q);
+    let g = [da / 2.0, db / 2.0];
+    let w = if near_zero(p.v[0], p.sd[0]) {
+        near("width")
+    } else if near_zero(p.v[1], p.sd[1]) {
+        near("height")
+    } else {
+        None
+    };
+    single(value, g, std_of(&g, &p), w)
+}
+
+/// `torsion_equilateral_triangle` with an uncertain side.
+///
+/// # Errors
+/// [`UncertainError::Plain`] as the plain call; [`UncertainError::BadStdDev`].
+///
+/// ```
+/// use ricemath_sections::torsion::torsion_equilateral_triangle_u;
+/// use ricemath_sections::uncertain::Measured;
+/// let j = torsion_equilateral_triangle_u(Measured::new(4.0_f64, 0.05)?)?;
+/// assert!(j.std_dev > 0.0);
+/// # Ok::<(), Box<dyn core::error::Error>>(())
+/// ```
+pub fn torsion_equilateral_triangle_u<T: Float>(
+    side: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    one_u(side, torsion_equilateral_triangle_propagate)
+}
+
+/// `torsion_equilateral_triangle` with arrays (`[side]`), an optional correlation matrix, and
+/// the gradient.
+///
+/// # Errors
+/// As [`torsion_equilateral_triangle_u`]; [`UncertainError::BadCorrelation`].
+///
+/// ```
+/// use ricemath_sections::torsion::torsion_equilateral_triangle_propagate;
+/// let p = torsion_equilateral_triangle_propagate([2.0_f64], [0.0], None)?;
+/// assert!(p.gradient[0] > 0.0);
+/// # Ok::<(), Box<dyn core::error::Error>>(())
+/// ```
+pub fn torsion_equilateral_triangle_propagate<T: Float>(
+    values: [T; 1],
+    std_dev: [T; 1],
+    corr: Option<&[[T; 1]; 1]>,
+) -> Result<Propagated<T, 1>, UncertainError> {
+    let p = prep(&values, &std_dev, corr, ["side"])?;
+    let value = torsion_equilateral_triangle(values[0])?;
+    let s = p.v[0];
+    let g = [libm::sqrt(3.0) / 20.0 * s * s * s];
+    let w = if near_zero(s, p.sd[0]) {
+        near("side")
+    } else {
+        None
+    };
+    single(value, g, std_of(&g, &p), w)
+}
+
+/// J of a rectangle by the formula with `big` as the long side, written for any `big`, `small`
+/// (the plain call uses it with big >= small). Returns the value and the two derivatives.
+fn rectangle_formula(big: f64, small: f64) -> (f64, f64, f64) {
+    const LAMBDA5: f64 = 1.004_523_762_795_139_6;
+    let rho = big / small;
+    let (mut tail, mut dtail) = (0.0, 0.0);
+    let mut n = 1.0_f64;
+    while n < 4002.0 {
+        let x = n * PI64 * rho;
+        if x > 700.0 {
+            break;
+        }
+        let e = libm::exp(x);
+        let n5 = n * n * n * n * n;
+        let term = 2.0 / (e + 1.0) / n5;
+        tail += term;
+        dtail -= 2.0 * n * PI64 * e / ((e + 1.0) * (e + 1.0)) / n5;
+        if term <= 8.673_617_379_884_035e-19 * LAMBDA5 {
+            break;
+        }
+        n += 2.0;
+    }
+    let pi5 = PI64 * PI64 * PI64 * PI64 * PI64;
+    let k = 64.0 / pi5;
+    let s2 = small * small;
+    let s3 = s2 * small;
+    let j = big * s3 / 3.0 - k * s3 * small * (LAMBDA5 - tail);
+    let dbig = s3 / 3.0 + k * s3 * dtail;
+    let dsmall = big * s2 - 4.0 * k * s3 * (LAMBDA5 - tail) - k * s2 * big * dtail;
+    (j, dbig, dsmall)
+}
+
+/// `torsion_rectangle` with uncertain inputs (width, height). The plain function swaps the two
+/// at width = height: a corner (the step is 0), shown by the warning `near_limit` on `width`.
+///
+/// # Errors
+/// [`UncertainError::Plain`] as the plain call; [`UncertainError::BadStdDev`].
+///
+/// ```
+/// use ricemath_sections::torsion::torsion_rectangle_u;
+/// use ricemath_sections::uncertain::Measured;
+/// let j = torsion_rectangle_u(Measured::new(6.0_f64, 0.1)?, Measured::new(4.0, 0.1)?)?;
+/// assert!(j.std_dev > 0.0 && j.warning.is_none());
+/// # Ok::<(), Box<dyn core::error::Error>>(())
+/// ```
+pub fn torsion_rectangle_u<T: Float>(
+    width: Measured<T>,
+    height: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let v = [width.value(), height.value()];
+    let s = [width.std_dev(), height.std_dev()];
+    Ok(torsion_rectangle_propagate(v, s, None)?.output)
+}
+
+/// `torsion_rectangle` with arrays (`[width, height]`), an optional correlation matrix, and the
+/// gradient. Within 2 standard deviations of width = height the result is a corner: the std_dev
+/// is `u + s` (u: the larger std_dev of the two sides, s: the step of J at the seam), the
+/// gradient is that of the side that gives u, scaled by `(u + s) / u`.
+///
+/// # Errors
+/// As [`torsion_rectangle_u`]; [`UncertainError::BadCorrelation`]; [`UncertainError::Unavailable`]
+/// when the step at the seam is larger than 0.01 u (a jump).
+///
+/// ```
+/// use ricemath_sections::torsion::torsion_rectangle_propagate;
+/// let p = torsion_rectangle_propagate([5.0_f64, 5.0], [0.1, 0.1], None)?;
+/// assert!(p.output.warning.is_some());
+/// # Ok::<(), Box<dyn core::error::Error>>(())
+/// ```
+pub fn torsion_rectangle_propagate<T: Float>(
+    values: [T; 2],
+    std_dev: [T; 2],
+    corr: Option<&[[T; 2]; 2]>,
+) -> Result<Propagated<T, 2>, UncertainError> {
+    let p = prep(&values, &std_dev, corr, ["width", "height"])?;
+    let value = torsion_rectangle(values[0], values[1])?;
+    let (w, h) = (p.v[0], p.v[1]);
+    // Side A: width is the long side. Side B: height is the long side.
+    let (_, a_big, a_small) = rectangle_formula(w, h);
+    let (_, b_big, b_small) = rectangle_formula(h, w);
+    let ga = [a_big, a_small];
+    let gb = [b_small, b_big];
+    let plain_side = if w >= h { ga } else { gb };
+    let rho = p.r.map_or(0.0, |m| m[0][1]);
+    let var_diff = p.sd[0] * p.sd[0] + p.sd[1] * p.sd[1] - 2.0 * rho * p.sd[0] * p.sd[1];
+    let sd_diff = libm::sqrt(if var_diff > 0.0 { var_diff } else { 0.0 });
+    let mut warning = if near_zero(w, p.sd[0]) {
+        near("width")
+    } else if near_zero(h, p.sd[1]) {
+        near("height")
+    } else {
+        None
+    };
+    let (mut g, mut sd) = (plain_side, std_of(&plain_side, &p));
+    if sd_diff > 0.0 && (w - h).abs() <= 2.0 * sd_diff {
+        let (ua, ub) = (std_of(&ga, &p), std_of(&gb, &p));
+        let (gu, u) = if ua >= ub { (ga, ua) } else { (gb, ub) };
+        // The step of J across the seam: both sides at the seam point (the mean of w and h).
+        let m = 0.5 * (w + h);
+        let step = (rectangle_formula(m, m).0 - rectangle_formula(m, m).0).abs();
+        if step > 0.01 * u {
+            return Err(UncertainError::Unavailable(crate::uncertain::Unavailable {
+                reason: "J has a jump at width = height",
+            }));
+        }
+        let total = u + step;
+        let scale = if u > 0.0 { total / u } else { 1.0 };
+        g = [gu[0] * scale, gu[1] * scale];
+        sd = total;
+        if warning.is_none() {
+            warning = near("width");
+        }
+    }
+    single(value, g, sd, warning)
+}
