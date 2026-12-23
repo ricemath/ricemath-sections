@@ -52,11 +52,14 @@ def test_every_function_has_complete_documentation() -> None:
     plain = {}
     for node in stub.body:
         if isinstance(node, ast.FunctionDef):
-            node.decorator_list = []
-            plain.setdefault(node.name, node)
+            plain.setdefault(
+                node.name, ast.FunctionDef(**{**vars(node), "decorator_list": []})
+            )
     functions = list(plain.values())
     sections = dict(
-        re.findall(r"^### `(\w+)`\n(.*?)(?=^### |^## |\Z)", README, re.MULTILINE | re.DOTALL)
+        re.findall(
+            r"^### `(\w+)`\n(.*?)(?=^### |^## |\Z)", README, re.MULTILINE | re.DOTALL
+        )
     )
     for node in functions:
         name = node.name.removesuffix("_f32")
@@ -64,7 +67,15 @@ def test_every_function_has_complete_documentation() -> None:
         body = sections[name]
         signature = ast.unparse(node).split(":\n", 1)[0].removeprefix("def ")
         expect(signature in body, node.name)
-        for label in ("In plain words", "Call", "Inputs", "Result", "Errors", "Example", "Method"):
+        for label in (
+            "In plain words",
+            "Call",
+            "Inputs",
+            "Result",
+            "Errors",
+            "Example",
+            "Method",
+        ):
             expect(f"**{label}:**" in body, f"{name}: {label}")
         expect("| Name | Type | Unit | Meaning | Limits |" in body, name)
         for arg in node.args.args:

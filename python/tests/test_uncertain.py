@@ -1,23 +1,30 @@
 # Copyright (c) 2026 Kevin J. Rice
 """Given numbers with an uncertainty, the plain functions give the plain value and a std_dev."""
 
+# pyright: reportOperatorIssue=false, reportAttributeAccessIssue=false
+
 import itertools
 import math
 import sys
 import warnings
 from pathlib import Path
 
-import pyrmathsections as sections
 import pytest
 
-REFERENCE = Path(__file__).resolve().parents[2] / "tests" / "data" / "uncertain_reference.tsv"
+import pyrmathsections as sections
+
+REFERENCE = (
+    Path(__file__).resolve().parents[2] / "tests" / "data" / "uncertain_reference.tsv"
+)
 COUNTER = itertools.count()
 
 
 class Lin:
     """A test number: a linear form of independent base variables with the number attributes."""
 
-    def __init__(self, nominal: float, coef: dict[int, float], sd: dict[int, float]) -> None:
+    def __init__(
+        self, nominal: float, coef: dict[int, float], sd: dict[int, float]
+    ) -> None:
         """Keep the nominal value, the coefficient and the deviation of each base variable."""
         self.nominal, self.coef, self.sd = nominal, coef, sd
 
@@ -34,9 +41,13 @@ class Lin:
 
     def covariance(self, other: "Lin") -> float:
         """Return the covariance with another linear form."""
-        return sum(c * other.coef.get(k, 0.0) * self.sd[k] ** 2 for k, c in self.coef.items())
+        return sum(
+            c * other.coef.get(k, 0.0) * self.sd[k] ** 2 for k, c in self.coef.items()
+        )
 
-    def combine(self, other: "Lin | float", nominal: float, ca: float, cb: float) -> "Lin":
+    def combine(
+        self, other: "Lin | float", nominal: float, ca: float, cb: float
+    ) -> "Lin":
         """Return ca * self + cb * other with the given nominal value."""
         other = other if isinstance(other, Lin) else Lin(other, {}, {})
         coef = {k: ca * c for k, c in self.coef.items()}
@@ -100,7 +111,10 @@ def test_plain_call_has_no_uncertainty_dependency() -> None:
     result = sections.torsion_circle(10.0)
     assert type(result) is float
     assert "pyrmathuncertain" not in sys.modules
-    assert type(sections.shift(sections.Moments(5.0, 2.0, 0.5), 3.0, 1.0, 2.0)) is sections.Moments
+    assert (
+        type(sections.shift(sections.Moments(5.0, 2.0, 0.5), 3.0, 1.0, 2.0))
+        is sections.Moments
+    )
 
 
 @pytest.mark.parametrize("suffix", ["", "_f32"])
@@ -114,14 +128,18 @@ def test_plain_call_has_no_uncertainty_dependency() -> None:
         "torsion_rectangle",
     ],
 )
-def test_torsion_value_bits_and_std_dev_match_the_reference(name: str, suffix: str) -> None:
+def test_torsion_value_bits_and_std_dev_match_the_reference(
+    name: str, suffix: str
+) -> None:
     """Given each reference row, when uncertain, then value bits and std_dev agree."""
     function = getattr(sections, name + suffix)
     for inputs, gradient in reference(name):
         std = [1e-4 * abs(v) for v in inputs]
         result = function(*(Lin.make(v, s) for v, s in zip(inputs, std, strict=True)))
         assert result.nominal == function(*inputs)
-        expected = math.sqrt(sum((g * s) ** 2 for g, s in zip(gradient, std, strict=True)))
+        expected = math.sqrt(
+            sum((g * s) ** 2 for g, s in zip(gradient, std, strict=True))
+        )
         assert result.std_dev == pytest.approx(expected, rel=1e-4 if suffix else 1e-9)
 
 
@@ -140,7 +158,10 @@ def test_two_linked_inputs_of_one_call_use_their_correlation() -> None:
     # A square is at the seam of the formula, so both calls give the near_limit warning.
     with pytest.warns(sections.NearLimitWarning):
         linked = sections.torsion_rectangle(a, a)
-        independent = sections.torsion_rectangle(Lin.make(10.0, 0.1), Lin.make(10.0, 0.1))
+    with pytest.warns(sections.NearLimitWarning):
+        independent = sections.torsion_rectangle(
+            Lin.make(10.0, 0.1), Lin.make(10.0, 0.1)
+        )
     assert linked.nominal == sections.torsion_rectangle(10.0, 10.0)
     assert linked.std_dev > independent.std_dev
 

@@ -2,8 +2,9 @@
 
 from pathlib import Path
 
-import pyrmathsections as sections
 import pytest
+
+import pyrmathsections as sections
 
 
 def test_generated_roots_and_tapers() -> None:
@@ -21,7 +22,9 @@ def test_generated_roots_and_tapers() -> None:
                 name = shape + "_filleted"
                 args = [p[1], p[0], p[2], p[4]] if shape == "angle" else p
             else:
-                name = "i_shape_symmetric_tapered" if shape == "i" else "channel_tapered"
+                name = (
+                    "i_shape_symmetric_tapered" if shape == "i" else "channel_tapered"
+                )
                 args = p
             suffix = "_f32" if precision == "f32" else ""
             function = getattr(sections, name + suffix)

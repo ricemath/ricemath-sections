@@ -6,6 +6,7 @@ import random
 from collections.abc import Callable
 
 import pytest
+
 from pyrmathsections import _ctypes as ct
 from pyrmathsections import _native_pyo3 as py
 
@@ -42,7 +43,13 @@ def outcome(function: Callable[..., object], *args: object) -> str:
         result = function(*args)
     except (ct.SectionsError, py.SectionsError) as error:
         name = type(error).__name__
-        fields = (error.status, error.status_name, error.name, error.reason, error.count)
+        fields = (
+            error.status,
+            error.status_name,
+            error.name,
+            error.reason,
+            error.count,
+        )
         return f"{name} {fields}"
     names = FIELDS.get(type(result).__name__)
     if names is None:
@@ -64,7 +71,9 @@ def polygon_points(rng: random.Random) -> list[tuple[float, float]]:
     return [
         (r * math.cos(a), r * math.sin(a))
         for i in range(count)
-        for r, a in ((rng.uniform(1, 10), 2 * math.pi * (i + rng.uniform(0, 0.8)) / count),)
+        for r, a in (
+            (rng.uniform(1, 10), 2 * math.pi * (i + rng.uniform(0, 0.8)) / count),
+        )
     ]
 
 
@@ -105,7 +114,9 @@ def test_composite_matches_with_either_part_class(suffix: str) -> None:
     rng = GeometrySamples(11)
     for _ in range(20):
         seed = rng.random()
-        expected = outcome(getattr(ct, "composite" + suffix), parts(GeometrySamples(seed), ct.Part))
+        expected = outcome(
+            getattr(ct, "composite" + suffix), parts(GeometrySamples(seed), ct.Part)
+        )
         for part in (py.Part, ct.Part):
             actual = outcome(
                 getattr(py, "composite" + suffix),
@@ -123,7 +134,9 @@ def test_torsion_matches(suffix: str) -> None:
         for name, count in TORSION.items():
             args = sorted(rng.uniform(1, 10) for _ in range(count))[::-1]
             check(name + suffix, *args)
-        segments = [(rng.uniform(1, 9), rng.uniform(0.1, 1)) for _ in range(rng.randint(1, 6))]
+        segments = [
+            (rng.uniform(1, 9), rng.uniform(0.1, 1)) for _ in range(rng.randint(1, 6))
+        ]
         check("torsion_thin_wall_closed" + suffix, rng.uniform(5, 50), segments)
         check("torsion_thin_wall_open_approx" + suffix, segments)
 
@@ -135,7 +148,11 @@ def test_transforms_match(suffix: str) -> None:
     for _ in range(20):
         a, b, c = (rng.uniform(1, 100) for _ in range(3))
         values = (a + b, a + c, rng.uniform(-a, a))
-        for name, extra in (("shift", (3.0, 1.5, -2.0)), ("rotate", (0.7,)), ("principal", ())):
+        for name, extra in (
+            ("shift", (3.0, 1.5, -2.0)),
+            ("rotate", (0.7,)),
+            ("principal", ()),
+        ):
             expected = outcome(getattr(ct, name + suffix), ct.Moments(*values), *extra)
             actual = outcome(getattr(py, name + suffix), py.Moments(*values), *extra)
             if actual != expected:
@@ -152,7 +169,10 @@ def test_errors_match(suffix: str) -> None:
             [(0.0, 0.0), (1.0, 1.0), (2.0, 2.0)],
             [(0.0, 0.0), (1.0, nan), (0.0, 1.0)],
         ],
-        "polygon_plastic": [[(0.0, 0.0), (1.0, 0.0)], [(0.0, 0.0), (1.0, 1.0), (2.0, 2.0)]],
+        "polygon_plastic": [
+            [(0.0, 0.0), (1.0, 0.0)],
+            [(0.0, 0.0), (1.0, 1.0), (2.0, 2.0)],
+        ],
         "composite": [[]],
         "torsion_thin_wall_open_approx": [[]],
     }

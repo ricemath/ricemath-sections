@@ -19,7 +19,9 @@ _exports: list[str] = [
     name for name in getattr(_impl, "__all__", dir(_impl)) if not name.startswith("_")
 ]
 globals().update({name: getattr(_impl, name) for name in _exports})
-from . import _uncertain  # after the layer is loaded; this import does not load the C library
+from . import (
+    _uncertain,  # after the layer is loaded; this import does not load the C library
+)
 
 # The plain functions keep their calls; the wrapper adds a path for uncertain arguments.
 for _name in _uncertain.install(globals()):

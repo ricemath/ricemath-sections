@@ -92,7 +92,10 @@ def python_blocks() -> list[tuple[str, int, str]]:
 
 def test_documents_have_python_blocks() -> None:
     """Given the install guide and notes, when parsed, then both have runnable python blocks."""
-    expect({name for name, _, _ in python_blocks()} == {"python-install.md", "python-notes.md"})
+    expect(
+        {name for name, _, _ in python_blocks()}
+        == {"python-install.md", "python-notes.md"}
+    )
 
 
 @pytest.mark.parametrize(("name", "number", "code"), python_blocks())

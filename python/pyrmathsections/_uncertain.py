@@ -15,6 +15,7 @@ import warnings
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
 from importlib import import_module
+from typing import cast
 
 # name: (inputs in the order of the plain function, output fields)
 SPECS: dict[str, tuple[tuple[str, ...], tuple[str, ...]]] = {
@@ -52,8 +53,8 @@ class UncertainMoments:
     unavailable: dict[str, str] = field(default_factory=dict, compare=False)
 
 
-UncertainMoments.__module__ = "pyrmathsections"
-NearLimitWarning.__module__ = "pyrmathsections"
+for _cls in (UncertainMoments, NearLimitWarning):
+    type.__setattr__(_cls, "__module__", "pyrmathsections")
 
 
 def has_uncertainty(x: object) -> bool:
@@ -61,7 +62,9 @@ def has_uncertainty(x: object) -> bool:
     return hasattr(x, "nominal") and hasattr(x, "std_dev")
 
 
-def inputs_of(name: str, args: Sequence[object], kwargs: dict[str, object]) -> list[object] | None:
+def inputs_of(
+    name: str, args: Sequence[object], kwargs: dict[str, object]
+) -> list[object] | None:
     """Give the inputs in the order of the plain function, or None when they do not fit."""
     parameters = PARAMETERS.get(name, SPECS[name][0])
     if len(args) > len(parameters) or set(kwargs) - set(parameters):
@@ -88,7 +91,7 @@ def covariance(a: object, b: object) -> float:
     if not callable(method):
         return 0.0
     try:
-        value = float(method(b))
+        value = float(cast("float", method(b)))
     except (TypeError, ValueError, ArithmeticError):
         return 0.0
     return value if math.isfinite(value) else 0.0
@@ -178,7 +181,9 @@ def uncertain_call(base: str, suffix: str, flat: Sequence[object]) -> object:
     for k, output in enumerate(outputs):
         kind, where = notes[k] & 255, names[max(0, (notes[k] >> 8) - 1)]
         if kind == NOTE_UNAVAILABLE:
-            unavailable[output] = f"the output jumps across a formula change near {where}"
+            unavailable[output] = (
+                f"the output jumps across a formula change near {where}"
+            )
             results.append(None)
             continue
         if kind == NOTE_NEAR_LIMIT:
@@ -205,7 +210,9 @@ def wrap(base: str, suffix: str, plain: Callable[..., object]) -> Callable[..., 
         if not kwargs and all(type(a) in FAST for a in args):
             return plain(*args)
         flat = inputs_of(base, args, kwargs)
-        if flat is not None and any(type(x) not in FAST and has_uncertainty(x) for x in flat):
+        if flat is not None and any(
+            type(x) not in FAST and has_uncertainty(x) for x in flat
+        ):
             return uncertain_call(base, suffix, flat)
         return plain(*args, **kwargs)
 
@@ -217,5 +224,9 @@ def install(namespace: dict[str, object]) -> list[str]:
     for base in SPECS:
         for suffix in ("", "_f32"):
             if base + suffix in namespace:
-                namespace[base + suffix] = wrap(base, suffix, namespace[base + suffix])
+                namespace[base + suffix] = wrap(
+                    base,
+                    suffix,
+                    cast("Callable[..., object]", namespace[base + suffix]),
+                )
     return ["NearLimitWarning", "UncertainMoments"]

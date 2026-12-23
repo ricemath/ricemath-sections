@@ -32,10 +32,17 @@ def rows(number: int, batch_number: int) -> list[tuple[str, float, float]]:
     cases = [
         ("rectangle(4.0, 6.0)", lambda p: lambda: p.rectangle(4.0, 6.0)),
         ("polygon (16-gon)", lambda p: lambda: p.polygon(gon)),
-        ("torsion_rectangle(4.0, 6.0)", lambda p: lambda: p.torsion_rectangle(4.0, 6.0)),
+        (
+            "torsion_rectangle(4.0, 6.0)",
+            lambda p: lambda: p.torsion_rectangle(4.0, 6.0),
+        ),
     ]
     result = [
-        (name, nanoseconds(make(ctypes_package), number), nanoseconds(make(pyo3_package), number))
+        (
+            name,
+            nanoseconds(make(ctypes_package), number),
+            nanoseconds(make(pyo3_package), number),
+        )
         for name, make in cases
     ]
     xs = array.array("d", [gon[i % SIDES][0] for i in range(SIDES * LANES)])
@@ -67,12 +74,17 @@ def main() -> int:
     parser.add_argument("--quick", action="store_true", help="fewer calls per repeat")
     arguments = parser.parse_args()
     number, batch_number = (200, 1) if arguments.quick else (20_000, 20)
-    lines = ["| function | ctypes ns/call | pyo3 ns/call | ratio |", "|---|---|---|---|"]
+    lines = [
+        "| function | ctypes ns/call | pyo3 ns/call | ratio |",
+        "|---|---|---|---|",
+    ]
     lines += [
         f"| {name} | {slow:.0f} | {fast:.1f} | {slow / fast:.1f} |"
         for name, slow, fast in rows(number, batch_number)
     ]
-    lines.append("(last row: first column is a Python loop of pyo3 `polygon`, second is the batch)")
+    lines.append(
+        "(last row: first column is a Python loop of pyo3 `polygon`, second is the batch)"
+    )
     lines.append(
         f"Machine: {platform.machine()}, Python {platform.python_version()}, "
         f"batch kernel {pyo3_package.batch_kernel()}",
