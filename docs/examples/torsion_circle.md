@@ -432,6 +432,7 @@ A1: =SECTIONS.TORSION_CIRCLE(50)
 ```
 
 ```text output
+A1: 613592.315154257
 ```
 
 ### Read an error
@@ -443,6 +444,7 @@ A1: =SECTIONS.TORSION_CIRCLE(-50)
 ```
 
 ```text output
+A1: #NUM!
 ```
 
 ### Use f32
@@ -454,6 +456,7 @@ A1: =SECTIONS.TORSION_CIRCLE_F32(50)
 ```
 
 ```text output
+A1: 613592.3125
 ```
 
 ## Excel XLL
@@ -467,6 +470,7 @@ A1: =SECTIONS.TORSION_CIRCLE(50)
 ```
 
 ```text output
+A1: 613592.315154257
 ```
 
 ### Read an error
@@ -478,6 +482,7 @@ A1: =SECTIONS.TORSION_CIRCLE(-50)
 ```
 
 ```text output
+A1: #NUM!
 ```
 
 ### Use f32
@@ -489,4 +494,5 @@ A1: =SECTIONS.TORSION_CIRCLE_F32(50)
 ```
 
 ```text output
+A1: 613592.3125
 ```

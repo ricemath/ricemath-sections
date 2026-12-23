@@ -388,6 +388,7 @@ A1: =SECTIONS.TORSION_HOLLOW_CIRCLE(100,5)
 ```
 
 ```text output
+A1: 3376230.35490478
 ```
 
 ### Read an error
@@ -399,6 +400,7 @@ A1: =SECTIONS.TORSION_HOLLOW_CIRCLE(100,50)
 ```
 
 ```text output
+A1: #NUM!
 ```
 
 ### Use f32
@@ -410,6 +412,7 @@ A1: =SECTIONS.TORSION_HOLLOW_CIRCLE_F32(100,5)
 ```
 
 ```text output
+A1: 3376230.5
 ```
 
 ## Excel XLL
@@ -423,6 +426,7 @@ A1: =SECTIONS.TORSION_HOLLOW_CIRCLE(100,5)
 ```
 
 ```text output
+A1: 3376230.35490478
 ```
 
 ### Read an error
@@ -434,6 +438,7 @@ A1: =SECTIONS.TORSION_HOLLOW_CIRCLE(100,50)
 ```
 
 ```text output
+A1: #NUM!
 ```
 
 ### Use f32
@@ -445,4 +450,5 @@ A1: =SECTIONS.TORSION_HOLLOW_CIRCLE_F32(100,5)
 ```
 
 ```text output
+A1: 3376230.5
 ```

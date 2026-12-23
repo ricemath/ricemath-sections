@@ -388,6 +388,7 @@ A1: =SECTIONS.TORSION_EQUILATERAL_TRIANGLE(60)
 ```
 
 ```text output
+A1: 280592.230826158
 ```
 
 ### Read an error
@@ -399,6 +400,7 @@ A1: =SECTIONS.TORSION_EQUILATERAL_TRIANGLE(0)
 ```
 
 ```text output
+A1: #NUM!
 ```
 
 ### Use f32
@@ -410,6 +412,7 @@ A1: =SECTIONS.TORSION_EQUILATERAL_TRIANGLE_F32(60)
 ```
 
 ```text output
+A1: 280592.21875
 ```
 
 ## Excel XLL
@@ -423,6 +426,7 @@ A1: =SECTIONS.TORSION_EQUILATERAL_TRIANGLE(60)
 ```
 
 ```text output
+A1: 280592.230826158
 ```
 
 ### Read an error
@@ -434,6 +438,7 @@ A1: =SECTIONS.TORSION_EQUILATERAL_TRIANGLE(0)
 ```
 
 ```text output
+A1: #NUM!
 ```
 
 ### Use f32
@@ -445,4 +450,5 @@ A1: =SECTIONS.TORSION_EQUILATERAL_TRIANGLE_F32(60)
 ```
 
 ```text output
+A1: 280592.21875
 ```

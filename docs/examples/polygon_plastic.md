@@ -462,6 +462,10 @@ A1: =SECTIONS.POLYGON_PLASTIC({0,0;100,0;100,200;0,200})
 ```
 
 ```text output
+A1: 1000000
+B1: 500000
+C1: 50
+D1: 100
 ```
 
 ### Read an error
@@ -473,6 +477,7 @@ A1: =SECTIONS.POLYGON_PLASTIC({0,0;100,0})
 ```
 
 ```text output
+A1: #VALUE!
 ```
 
 ### Use f32
@@ -484,6 +489,10 @@ A1: =SECTIONS.POLYGON_PLASTIC_F32({0,0;100,0;100,200;0,200})
 ```
 
 ```text output
+A1: 1000000
+B1: 500000
+C1: 50
+D1: 100
 ```
 
 ## Excel XLL
@@ -497,6 +506,10 @@ A1: =SECTIONS.POLYGON_PLASTIC({0,0;100,0;100,200;0,200})
 ```
 
 ```text output
+A1: 1000000
+B1: 500000
+C1: 50
+D1: 100
 ```
 
 ### Read an error
@@ -508,6 +521,7 @@ A1: =SECTIONS.POLYGON_PLASTIC({0,0;100,0})
 ```
 
 ```text output
+A1: #NUM!
 ```
 
 ### Use f32
@@ -519,4 +533,8 @@ A1: =SECTIONS.POLYGON_PLASTIC_F32({0,0;100,0;100,200;0,200})
 ```
 
 ```text output
+A1: 1000000
+B1: 500000
+C1: 50
+D1: 100
 ```

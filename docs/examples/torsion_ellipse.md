@@ -432,6 +432,7 @@ A1: =SECTIONS.TORSION_ELLIPSE(60,40)
 ```
 
 ```text output
+A1: 521987.702442612
 ```
 
 ### Read an error
@@ -443,6 +444,7 @@ A1: =SECTIONS.TORSION_ELLIPSE(0,40)
 ```
 
 ```text output
+A1: #NUM!
 ```
 
 ### Use f32
@@ -454,6 +456,7 @@ A1: =SECTIONS.TORSION_ELLIPSE_F32(60,40)
 ```
 
 ```text output
+A1: 521987.71875
 ```
 
 ## Excel XLL
@@ -467,6 +470,7 @@ A1: =SECTIONS.TORSION_ELLIPSE(60,40)
 ```
 
 ```text output
+A1: 521987.702442612
 ```
 
 ### Read an error
@@ -478,6 +482,7 @@ A1: =SECTIONS.TORSION_ELLIPSE(0,40)
 ```
 
 ```text output
+A1: #NUM!
 ```
 
 ### Use f32
@@ -489,4 +494,5 @@ A1: =SECTIONS.TORSION_ELLIPSE_F32(60,40)
 ```
 
 ```text output
+A1: 521987.71875
 ```

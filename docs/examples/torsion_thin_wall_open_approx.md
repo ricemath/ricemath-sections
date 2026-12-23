@@ -435,6 +435,7 @@ A1: =SECTIONS.TORSION_THIN_WALL_OPEN_APPROX({100,10;50,5})
 ```
 
 ```text output
+A1: 35416.6666666667
 ```
 
 ### Read an error
@@ -446,6 +447,7 @@ A1: =SECTIONS.TORSION_THIN_WALL_OPEN_APPROX({100,0})
 ```
 
 ```text output
+A1: #NUM!
 ```
 
 ### Use f32
@@ -457,6 +459,7 @@ A1: =SECTIONS.TORSION_THIN_WALL_OPEN_APPROX_F32({100,10;50,5})
 ```
 
 ```text output
+A1: 35416.66796875
 ```
 
 ## Excel XLL
@@ -470,6 +473,7 @@ A1: =SECTIONS.TORSION_THIN_WALL_OPEN_APPROX({100,10;50,5})
 ```
 
 ```text output
+A1: 35416.6666666667
 ```
 
 ### Read an error
@@ -481,6 +485,7 @@ A1: =SECTIONS.TORSION_THIN_WALL_OPEN_APPROX({100,0})
 ```
 
 ```text output
+A1: #NUM!
 ```
 
 ### Use f32
@@ -492,4 +497,5 @@ A1: =SECTIONS.TORSION_THIN_WALL_OPEN_APPROX_F32({100,10;50,5})
 ```
 
 ```text output
+A1: 35416.66796875
 ```

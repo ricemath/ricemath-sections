@@ -432,6 +432,7 @@ A1: =SECTIONS.TORSION_RECTANGLE(100,200)
 ```
 
 ```text output
+A1: 45736335.4239141
 ```
 
 ### Read an error
@@ -443,6 +444,7 @@ A1: =SECTIONS.TORSION_RECTANGLE(-100,200)
 ```
 
 ```text output
+A1: #NUM!
 ```
 
 ### Use f32
@@ -454,6 +456,7 @@ A1: =SECTIONS.TORSION_RECTANGLE_F32(100,200)
 ```
 
 ```text output
+A1: 45736344
 ```
 
 ## Excel XLL
@@ -467,6 +470,7 @@ A1: =SECTIONS.TORSION_RECTANGLE(100,200)
 ```
 
 ```text output
+A1: 45736335.4239141
 ```
 
 ### Read an error
@@ -478,6 +482,7 @@ A1: =SECTIONS.TORSION_RECTANGLE(-100,200)
 ```
 
 ```text output
+A1: #NUM!
 ```
 
 ### Use f32
@@ -489,4 +494,5 @@ A1: =SECTIONS.TORSION_RECTANGLE_F32(100,200)
 ```
 
 ```text output
+A1: 45736344
 ```
