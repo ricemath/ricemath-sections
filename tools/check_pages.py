@@ -15,7 +15,7 @@ LANGUAGE_DATA = (  # a "*" stands for " (under construction)"; the value is a pa
     "Rust=README.md;Go=go/README.md;Python=python/README.md;"
     "JavaScript and TypeScript=wasm/js/README.md;C=docs/c-api.md;R=r/README.md;Perl=docs/perl.md;"
     "Java=java/README.md;Ada*=ada;Kotlin*=kotlin;Fortran*=fortran;MATLAB and Octave=docs/matlab.md;"
-    "C# and .NET*=csharp;Excel=docs/excel.md;PHP*=php;Swift*=swift;Visual Basic*=vb;"
+    "C# and .NET=csharp/README.md;Excel=docs/excel.md;PHP*=php;Swift*=swift;Visual Basic*=vb;"
     "COBOL=cobol/README.md"
 )
 LANGUAGES = "**Languages:** " + " | ".join(
@@ -48,6 +48,7 @@ PAGES = [
     "r/README.md",
     "cobol/README.md",
     "java/README.md",
+    "csharp/README.md",
 ]
 EXEMPT = ("functions.md", "under-construction.md")
 FLAGS = re.MULTILINE
