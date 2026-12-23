@@ -4,29 +4,140 @@
 
 ## In plain words
 
-`ricemath-sections` is a library that measures the shape of a cross section. A cross section is the flat face that you see when you cut a beam, a pipe or a bar straight across. The library tells you the area of that face, where its middle is, and how well the shape resists bending and twisting. An engineer, a maker or a student uses these numbers to choose a beam size or to check a part. For example, you give it a pipe with an outside width of 100 mm and a wall of 5 mm. It returns the area, the position of the middle, and the numbers that say how stiff the pipe is in bending. The library only does geometry. It has no table of standard beams, no design rules and no units. You must check your own design.
+`ricemath-sections` measures the flat face of a beam, pipe or bar cut straight across: its [<abbr title="The flat face exposed by a cut straight across an object.">cross section</abbr>](https://en.wikipedia.org/wiki/Cross_section_(geometry)).
+It gives the size of that face and the numbers engineers use to work out how a part bends or twists.
+
+**What you can do with it**
+
+- Measure a plank with [`Rectangle::new`](#rectanglenew), then [`Shape::section`](#shapesection).
+  Read its [area](https://en.wikipedia.org/wiki/Area) and its balance point, the [<abbr title="The balance point of the area of a cross section.">centroid</abbr>](https://en.wikipedia.org/wiki/Centroid).
+- Compare pipes with [`HollowCircle::new`](#hollowcirclenew) and [`Shape::section`](#shapesection).
+  For example, give a pipe an outside width of 100 mm and a wall of 5 mm.
+  Read how the area spreads about each axis: the [<abbr title="The integral of squared distance from an axis over the area.">second moment of area</abbr>](https://en.wikipedia.org/wiki/Second_moment_of_area).
+- Measure a custom outline with [`polygon`](#polygon).
+  Use [`polygon_plastic`](#polygon_plastic) for its [<abbr title="A geometric measure used for bending when the whole section has yielded.">plastic section modulus</abbr>](https://en.wikipedia.org/wiki/Section_modulus#Plastic_section_modulus).
+- Build a shape from parts with [`Composite::new`](#compositenew), [`Composite::add`](#compositeadd) and [`Composite::section`](#compositesection).
+  A [<abbr title="A cross section assembled from several parts.">composite section</abbr>](https://en.wikipedia.org/wiki/Composite_construction) can include a steel beam and a concrete slab.
+  Give a hole a weight of -1.
+- Compare bending directions with [`rotate`](#rotate) and [`principal`](#principal).
+  Find the strongest and weakest directions, the [<abbr title="Perpendicular axes giving the largest and smallest second moments of area.">principal axes</abbr>](https://en.wikipedia.org/wiki/Second_moment_of_area#Principal_axes).
+- Measure resistance to twisting with [`torsion_hollow_circle`](#torsion_hollow_circle) or [`torsion_rectangle`](#torsion_rectangle).
+  Each returns a [<abbr title="A geometric quantity used to calculate resistance to twisting.">torsion constant</abbr>](https://en.wikipedia.org/wiki/Torsion_constant).
+- Process many outlines with [`polygon_batch`](#polygon_batch), or many planks with [`rectangle_batch`](#rectangle_batch).
+  Each output slot holds one shape's result or error.
+
+**Who uses it**
+
+- Structural engineers compare beam shapes for floors and frames.
+- Mechanical engineers compare bars and pipes for machine parts that bend or twist.
+- Fabricators check the area and balance point of a built-up part before choosing its dimensions.
+- Engineering students check hand calculations against a computed result.
+
+**Main topics**
+
+- [Cross-section geometry](https://en.wikipedia.org/wiki/Cross_section_(geometry)) describes the area and balance point of a cut face.
+- [Bending](https://en.wikipedia.org/wiki/Bending) uses second moments of area and the [<abbr title="The second moment of area divided by the distance to an outer edge.">elastic section modulus</abbr>](https://en.wikipedia.org/wiki/Section_modulus#Elastic_section_modulus) to relate shape to bending behaviour.
+- [Plastic bending](https://en.wikipedia.org/wiki/Plastic_bending) uses plastic section moduli when the whole section has yielded.
+- [Axes and moments](https://en.wikipedia.org/wiki/Second_moment_of_area) describe how area spreads in different directions.
+- [Composite construction](https://en.wikipedia.org/wiki/Composite_construction) combines parts into one section calculation.
+- [Twisting](https://en.wikipedia.org/wiki/Torsion_(mechanics)) uses a torsion constant to describe the shape's contribution to twist resistance.
+- [Thin-walled beams](https://en.wikipedia.org/wiki/Thin-walled_beam) have walls much thinner than their other sizes.
+  The <abbr title="A shape whose wall is much thinner than its other sizes.">thin-wall</abbr> formulas are approximations for such shapes.
+- [Finite-element analysis](https://en.wikipedia.org/wiki/Finite_element_method) divides a shape into small elements for a numerical calculation.
+
+**A short worked example**
+
+Use millimetres for every input to [`Rectangle::new`](#rectanglenew).
+Choose a width of 4 mm and a height of 2 mm.
+Call [`Shape::section`](#shapesection) on that rectangle.
+The returned `Section` has `area = 4 * 2 = 8 mm²`.
+Its centroid is `(cx, cy) = (2, 1) mm`, measured from the lower-left corner.
+Its `ixx = 4 * 2³ / 12 = 8/3 mm⁴` about the horizontal axis through that point.
+Its `iyy = 2 * 4³ / 12 = 32/3 mm⁴` about the vertical axis through that point.
+These are geometric results you can use in a separate bending calculation.
+
+The library only does geometry.
+It has no table of standard beams, no design rules and no built-in [<abbr title="The common length measure used for every input and the resulting powers of that measure.">unit</abbr>](https://en.wikipedia.org/wiki/Unit_of_measurement).
+You must check your own design.
+Wikipedia links on this page are reading aids.
+They are not sources for the library's formulas or validation.
 
 ## Words to know
 
-- **Cross section:** the flat face that you see when you cut an object straight across.
-- **Centroid:** the balance point of a cross section. It is the middle of the area.
-- **Second moment of area:** a number that tells how well a shape resists bending. A tall shape has a larger number than a flat shape of the same area. People also call it the moment of inertia.
-- **Product of inertia:** a number that tells how lopsided a shape is. It is 0 for a shape that is symmetric about the axes.
-- **Principal axes:** the two perpendicular directions in which the second moment is largest and smallest.
-- **Radius of gyration:** a length that tells how far the area is spread from an axis.
-- **Section modulus (elastic):** the second moment divided by the distance to the outer edge. It tells how much bending the shape can take before the outer edge reaches a given stress.
-- **Plastic section modulus:** a section modulus for a beam that has yielded all the way through.
-- **Plastic neutral axis:** the line that splits the area into two equal halves.
-- **Torsion constant:** a number that tells how well a shape resists twisting. It is not the polar moment.
-- **Shear centre:** the point where a sideways load causes no twist.
-- **Warping constant:** a number that tells how much a thin open shape bends out of its plane when it twists.
-- **Thin-wall:** a shape whose wall is much thinner than the other sizes. Thin-wall formulas are only close for such shapes.
-- **Flange and web:** in an I, channel or T shape, the flanges are the wide plates. The web is the plate that joins them.
-- **Fillet:** a rounded inside corner.
-- **Radian:** a unit of angle. 180 degrees is about 3.14159 radians.
-- **Composite section:** a shape made of several parts, for example a steel beam with a concrete slab.
-- **f32 and f64:** two number types of the computer. `f64` is more exact. `f32` is smaller.
-- **Unit:** the library has no units. Use one length unit for all inputs. Then the area is in unit^2, the moduli are in unit^3 and the second moments are in unit^4. Angles are in radians.
+- **[Cross section](https://en.wikipedia.org/wiki/Cross_section_(geometry)):** the flat face that you see when you cut an object straight across.
+- **[Centroid](https://en.wikipedia.org/wiki/Centroid):** the balance point of a cross section.
+  It is the middle of the area.
+- **[Second moment of area](https://en.wikipedia.org/wiki/Second_moment_of_area):** a number that tells how well a shape resists bending.
+  A tall shape has a larger number than a flat shape of the same area.
+  People also call it the moment of inertia.
+- **[<abbr title="The integral of the product of the two coordinate distances over the area.">Product of inertia</abbr>](https://en.wikipedia.org/wiki/Second_moment_of_area#Product_moment_of_area):** a number that tells how lopsided a shape is.
+  It is 0 for a shape that is symmetric about the axes.
+- **[Principal axes](https://en.wikipedia.org/wiki/Second_moment_of_area#Principal_axes):** the two perpendicular directions in which the second moment is largest and smallest.
+- **[<abbr title="A length describing how far area is spread from an axis.">Radius of gyration</abbr>](https://en.wikipedia.org/wiki/Radius_of_gyration):** a length that tells how far the area is spread from an axis.
+- **[Section modulus (elastic)](https://en.wikipedia.org/wiki/Section_modulus#Elastic_section_modulus):** the second moment divided by the distance to the outer edge.
+  It tells how much bending the shape can take before the outer edge reaches a given [stress](https://en.wikipedia.org/wiki/Stress_(mechanics)).
+- **[Plastic section modulus](https://en.wikipedia.org/wiki/Section_modulus#Plastic_section_modulus):** a section modulus for a beam that has [yielded](https://en.wikipedia.org/wiki/Yield_(engineering)) all the way through.
+- **[<abbr title="The line that divides a section into equal areas for plastic bending.">Plastic neutral axis</abbr>](https://en.wikipedia.org/wiki/Plastic_neutral_axis):** the line that splits the area into two equal halves.
+- **[Torsion constant](https://en.wikipedia.org/wiki/Torsion_constant):** a number that tells how well a shape resists twisting.
+  It is not the [polar moment](https://en.wikipedia.org/wiki/Polar_moment_of_inertia).
+- **[<abbr title="The point where a sideways load causes no twist.">Shear centre</abbr>](https://en.wikipedia.org/wiki/Shear_center):** the point where a sideways load causes no twist.
+- **[<abbr title="A geometric measure used to describe resistance to nonuniform twisting with warping.">Warping constant</abbr>](https://en.wikipedia.org/wiki/Warping_(mechanics)):** a number that tells how much a thin open shape bends out of its plane when it twists.
+- **[Thin-wall](https://en.wikipedia.org/wiki/Thin-walled_beam):** a shape whose wall is much thinner than the other sizes.
+  Thin-wall formulas are only close for such shapes.
+- **[<abbr title="The wide plates of an I, channel or T shape.">Flange</abbr> and <abbr title="The plate joining the flanges of an I, channel or T shape.">web</abbr>](https://en.wikipedia.org/wiki/I-beam):** in an I, channel or T shape, the flanges are the wide plates.
+  The web is the plate that joins them.
+- **[<abbr title="A rounded inside corner.">Fillet</abbr>](https://en.wikipedia.org/wiki/Fillet_(mechanics)):** a rounded inside corner.
+- **[<abbr title="An angle unit equal to the angle subtended by an arc as long as its radius.">Radian</abbr>](https://en.wikipedia.org/wiki/Radian):** a unit of angle.
+  180 degrees is about 3.14159 radians.
+- **[Composite section](https://en.wikipedia.org/wiki/Composite_construction):** a shape made of several parts, for example a steel beam with a concrete slab.
+- **<abbr title="The 32-bit and 64-bit floating-point number types used by the library.">f32 and f64</abbr>:** two number types of the computer.
+  [`f64`](https://en.wikipedia.org/wiki/Double-precision_floating-point_format) is more exact.
+  [`f32`](https://en.wikipedia.org/wiki/Single-precision_floating-point_format) is smaller.
+- **[Unit](https://en.wikipedia.org/wiki/Unit_of_measurement):** the library has no units.
+  Use one length unit for all inputs.
+  Then the area is in unit^2, the moduli are in unit^3 and the second moments are in unit^4.
+  Angles are in radians.
+
+## How the parts fit together
+
+- **Choose dimensions, then measure a shape.**
+  Start with a shape maker such as [`Rectangle::new`](#rectanglenew), [`Circle::new`](#circlenew) or [`IShape::symmetric`](#ishapesymmetric).
+  Each checks its dimensions and returns a shape or an error.
+  Pass that shape to [`Shape::section`](#shapesection) to get its `Section` result.
+  Read the area, centroid, moments and moduli from that result.
+  Use [`HollowRectangle::rounded`](#hollowrectanglerounded) for rounded corners or [`IShape::symmetric_tapered`](#ishapesymmetric_tapered) for sloping flanges.
+- **Use corner points as an alternative.**
+  Pass the outline directly to [`polygon`](#polygon) to get a `Section` without making a standard shape.
+  Pass the same outline separately to [`polygon_plastic`](#polygon_plastic) to get a `Plastic` result.
+  The `polygon` result has no plastic fields filled in.
+  The separate result provides `zpx`, `zpy`, `x_pna` and `y_pna`.
+- **Combine measured parts.**
+  Call [`Composite::new`](#compositenew) once.
+  Feed each part's `Section` to [`Composite::add`](#compositeadd) with its move, turn and weight.
+  Use weight 1 for a solid or -1 for a hole.
+  Call [`Composite::section`](#compositesection) after adding the parts to get the combined `Section`.
+- **Choose the axes for moments.**
+  Copy `ixx`, `iyy` and `ixy` from a `Section` into a `Moments` record.
+  Feed it and the section's area to [`shift`](#shift) to use parallel axes away from the centroid.
+  Alternatively, feed it to [`rotate`](#rotate) to turn the axes.
+  Feed moments to [`principal`](#principal) to get the largest and smallest values and their angle.
+  A `Section` already includes principal values about its centroid.
+  Use radians for turn angles.
+- **Calculate twisting properties separately.**
+  Feed dimensions directly to [`torsion_circle`](#torsion_circle), [`torsion_hollow_circle`](#torsion_hollow_circle), [`torsion_ellipse`](#torsion_ellipse), [`torsion_equilateral_triangle`](#torsion_equilateral_triangle) or [`torsion_rectangle`](#torsion_rectangle).
+  Each returns a torsion constant rather than a `Section`.
+  For thin walls, use [`torsion_thin_wall_closed`](#torsion_thin_wall_closed) for a closed loop or [`torsion_thin_wall_open_approx`](#torsion_thin_wall_open_approx) for open strips.
+  For suitable shapes, [`Channel::shear_centre_x`](#channelshear_centre_x) and [`Channel::warping_constant`](#channelwarping_constant) take the shape directly.
+- **Use small elements for more general shapes.**
+  The [finite-element functions in Perl](#finite-element-functions-in-perl) take node pairs and triangle indices instead of a `Section`.
+  Use `torsion_constant_fem`, `warping_constant_fem` or `shear_centre_trefftz` for the corresponding property.
+  Use `shear_areas_pilkey` or `shear_areas_cowper` for [shear](https://en.wikipedia.org/wiki/Shear_stress) areas.
+  Those functions also take [Poisson's ratio](https://en.wikipedia.org/wiki/Poisson%27s_ratio).
+- **Repeat a calculation in batches.**
+  Use [`rectangle_batch`](#rectangle_batch) for lists of widths and heights.
+  Use [`polygon_batch`](#polygon_batch) for outlines with the same number of corners.
+  Each fills caller-provided result slots with a `Section` or an error.
+  [`batch_kernel`](#batch_kernel) reports the code path used by this build.
 
 ## Finite-element functions in Perl
 
