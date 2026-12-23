@@ -437,6 +437,7 @@ JAVA_NATIVE=(--enable-native-access=ALL-UNNAMED "-Dricemath.sections.lib=$PWD/ta
 java "${JAVA_NATIVE[@]}" com.ricemath.sections.BindingTest target/java-fixture-results.tsv
 java "${JAVA_NATIVE[@]}" com.ricemath.sections.ExtraTest target/java-extra-results.txt
 java "${JAVA_NATIVE[@]}" com.ricemath.sections.IntegrationTest "$PWD/target/release/libricemath_sections_capi.so"
+java "${JAVA_NATIVE[@]}" com.ricemath.sections.UncertainTest tests/data/uncertain_reference.tsv
 
 step "Java: bundled host jar replays without a library property or search path"
 mkdir -p target/java-main target/java-resources/native
