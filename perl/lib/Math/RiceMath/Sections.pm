@@ -104,7 +104,22 @@ my @TABLE = (
         'flange_thickness',           'web_thickness',
         'root_radius'
     ],
-    [ 'hollow_rectangle_rounded', 'section', 'width', 'height', 'thickness',    'outer_radius' ],
+    [ 'hollow_rectangle_rounded', 'section', 'width', 'height', 'thickness', 'outer_radius' ],
+    [   'channel_filleted', 'section',       'depth', 'flange_width',
+        'flange_thickness', 'web_thickness', 'root_radius'
+    ],
+    [   'tee_filleted',     'section',       'depth', 'flange_width',
+        'flange_thickness', 'web_thickness', 'root_radius'
+    ],
+    [ 'angle_filleted', 'section', 'leg_x', 'leg_y', 'thickness', 'root_radius' ],
+    [   'i_shape_symmetric_tapered', 'section',
+        'depth',                     'flange_width',
+        'flange_thickness',          'web_thickness',
+        'slope'
+    ],
+    [   'channel_tapered',  'section',       'depth', 'flange_width',
+        'flange_thickness', 'web_thickness', 'slope'
+    ],
     [ 'channel',        'section', 'depth', 'flange_width', 'flange_thickness', 'web_thickness' ],
     [ 'tee',            'section', 'depth', 'flange_width', 'flange_thickness', 'web_thickness' ],
     [ 'angle',          'section', 'leg_x', 'leg_y',        'thickness' ],
@@ -417,11 +432,11 @@ Inputs:
 
 =item C<diameter> of C<hollow_circle>
 
-number; 
+number;
 
 =item C<thickness> of C<hollow_circle>
 
-number; 
+number;
 
 =back
 
@@ -449,15 +464,15 @@ Inputs:
 
 =item C<width> of C<hollow_rectangle>
 
-number; 
+number;
 
 =item C<height> of C<hollow_rectangle>
 
-number; 
+number;
 
 =item C<thickness> of C<hollow_rectangle>
 
-number; 
+number;
 
 =back
 
@@ -753,27 +768,27 @@ Inputs:
 
 =item C<depth> of C<i_shape>
 
-number; 
+number;
 
 =item C<top_width> of C<i_shape>
 
-number; 
+number;
 
 =item C<top_thickness> of C<i_shape>
 
-number; 
+number;
 
 =item C<bottom_width> of C<i_shape>
 
-number; 
+number;
 
 =item C<bottom_thickness> of C<i_shape>
 
-number; 
+number;
 
 =item C<web_thickness> of C<i_shape>
 
-number; 
+number;
 
 =back
 
@@ -1357,15 +1372,15 @@ hash ref with C<ixx>, C<iyy> and C<ixy>
 
 =item C<area> of C<shift>
 
-number; 
+number;
 
 =item C<dx> of C<shift>
 
-number; 
+number;
 
 =item C<dy> of C<shift>
 
-number; 
+number;
 
 =back
 
@@ -1670,6 +1685,106 @@ Output:
 
 Single precision twin of C<shear_areas_cowper>. Inputs, units, results and errors are the same.
 It rounds coordinates and Poisson's ratio to C<float> and computes in C<float>.
+
+=head2 channel_filleted
+
+Call form: C<channel_filleted($depth, $flange_width, $flange_thickness, $web_thickness, $root_radius)>.
+
+All dimensions use one length unit. Radius or slope may be zero; slope is dimensionless.
+Returns a section hash reference. Area uses unit^2, distances unit, moments unit^4,
+moduli unit^3 and angles radians. Positive radius or slope has undef plastic moduli.
+
+Invalid dimensions, roots that do not fit, or overlapping tapered flanges throw
+C<InvalidInput>. Results outside the number range throw C<OutOfRange>.
+
+Example:
+
+    my $section = channel_filleted(10, 6, 1, 0.5, 0.25);
+
+=head2 channel_filleted_f32
+
+Single precision twin of C<channel_filleted>. Inputs round to float; results and errors
+follow C<channel_filleted>.
+
+=head2 tee_filleted
+
+Call form: C<tee_filleted($depth, $flange_width, $flange_thickness, $web_thickness, $root_radius)>.
+
+All dimensions use one length unit. Radius or slope may be zero; slope is dimensionless.
+Returns a section hash reference. Area uses unit^2, distances unit, moments unit^4,
+moduli unit^3 and angles radians. Positive radius or slope has undef plastic moduli.
+
+Invalid dimensions, roots that do not fit, or overlapping tapered flanges throw
+C<InvalidInput>. Results outside the number range throw C<OutOfRange>.
+
+Example:
+
+    my $section = tee_filleted(10, 6, 1, 0.5, 0.25);
+
+=head2 tee_filleted_f32
+
+Single precision twin of C<tee_filleted>. Inputs round to float; results and errors
+follow C<tee_filleted>.
+
+=head2 angle_filleted
+
+Call form: C<angle_filleted($leg_x, $leg_y, $thickness, $root_radius)>.
+
+All dimensions use one length unit. Radius or slope may be zero; slope is dimensionless.
+Returns a section hash reference. Area uses unit^2, distances unit, moments unit^4,
+moduli unit^3 and angles radians. Positive radius or slope has undef plastic moduli.
+
+Invalid dimensions, roots that do not fit, or overlapping tapered flanges throw
+C<InvalidInput>. Results outside the number range throw C<OutOfRange>.
+
+Example:
+
+    my $section = angle_filleted(6, 10, 1, 0.25);
+
+=head2 angle_filleted_f32
+
+Single precision twin of C<angle_filleted>. Inputs round to float; results and errors
+follow C<angle_filleted>.
+
+=head2 i_shape_symmetric_tapered
+
+Call form: C<i_shape_symmetric_tapered($depth, $flange_width, $flange_thickness, $web_thickness, $slope)>.
+
+All dimensions use one length unit. Radius or slope may be zero; slope is dimensionless.
+Returns a section hash reference. Area uses unit^2, distances unit, moments unit^4,
+moduli unit^3 and angles radians. Positive radius or slope has undef plastic moduli.
+
+Invalid dimensions, roots that do not fit, or overlapping tapered flanges throw
+C<InvalidInput>. Results outside the number range throw C<OutOfRange>.
+
+Example:
+
+    my $section = i_shape_symmetric_tapered(10, 6, 1, 0.5, 0.1);
+
+=head2 i_shape_symmetric_tapered_f32
+
+Single precision twin of C<i_shape_symmetric_tapered>. Inputs round to float; results and errors
+follow C<i_shape_symmetric_tapered>.
+
+=head2 channel_tapered
+
+Call form: C<channel_tapered($depth, $flange_width, $flange_thickness, $web_thickness, $slope)>.
+
+All dimensions use one length unit. Radius or slope may be zero; slope is dimensionless.
+Returns a section hash reference. Area uses unit^2, distances unit, moments unit^4,
+moduli unit^3 and angles radians. Positive radius or slope has undef plastic moduli.
+
+Invalid dimensions, roots that do not fit, or overlapping tapered flanges throw
+C<InvalidInput>. Results outside the number range throw C<OutOfRange>.
+
+Example:
+
+    my $section = channel_tapered(10, 6, 1, 0.5, 0.1);
+
+=head2 channel_tapered_f32
+
+Single precision twin of C<channel_tapered>. Inputs round to float; results and errors
+follow C<channel_tapered>.
 
 =head1 ERRORS
 

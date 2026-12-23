@@ -37,6 +37,7 @@ function test_replay()
     [names, err] = ricemath_sections_mex('functions', 0);
     assert(isempty(err));
     % Transform functions have no R rows in the native fixture emitter.
+    seen = [seen, test_formed()];
     fixture_names = setdiff(names, {'shift', 'rotate', 'principal', ...
                                     'hollow_rectangle_rounded', 'i_shape_symmetric_filleted'});
     for precision = {'f64', 'f32'}

@@ -62,5 +62,19 @@ while (
     $count++;
 }
 is( $count, 5, 'all five FEM examples run' );
+my $formed_count = 0;
+while (
+    $doc =~ / <!--[ ]formed-example:[ ](\w+)[ ]--> \n
+        $example_source \s* $example_output /xmsg
+    )
+{
+    my ( $name, $code, $want ) = ( $1, $2, $3 );
+    open my $example, '-|', $^X, '-I', "$root/perl/lib", '-e', $code;
+    my $got = do { local $/ = undef; <$example> };
+    close $example;
+    is( $got, $want, "$name example output" );
+    $formed_count++;
+}
+is( $formed_count, 5, 'all root and taper examples run' );
 done_testing;
 1;

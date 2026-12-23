@@ -45,8 +45,14 @@ __all__ = [
     "angle_equal",
     "angle_equal_f32",
     "angle_f32",
+    "angle_filleted",
+    "angle_filleted_f32",
     "channel",
     "channel_f32",
+    "channel_filleted",
+    "channel_filleted_f32",
+    "channel_tapered",
+    "channel_tapered_f32",
     "circle",
     "circle_f32",
     "circular_sector",
@@ -71,6 +77,8 @@ __all__ = [
     "i_shape_symmetric_f32",
     "i_shape_symmetric_filleted",
     "i_shape_symmetric_filleted_f32",
+    "i_shape_symmetric_tapered",
+    "i_shape_symmetric_tapered_f32",
     "polygon",
     "polygon_f32",
     "polygon_plastic",
@@ -95,6 +103,8 @@ __all__ = [
     "shift_f32",
     "tee",
     "tee_f32",
+    "tee_filleted",
+    "tee_filleted_f32",
     "torsion_circle",
     "torsion_circle_f32",
     "torsion_constant_fem",
@@ -130,6 +140,74 @@ def hollow_circle(diameter: float, thickness: float) -> Section: ...
 def hollow_circle_f32(diameter: float, thickness: float) -> Section: ...
 def hollow_rectangle(width: float, height: float, thickness: float) -> Section: ...
 def hollow_rectangle_f32(width: float, height: float, thickness: float) -> Section: ...
+def channel_filleted(
+    depth: float,
+    flange_width: float,
+    flange_thickness: float,
+    web_thickness: float,
+    root_radius: float,
+) -> Section: ...
+def channel_filleted_f32(
+    depth: float,
+    flange_width: float,
+    flange_thickness: float,
+    web_thickness: float,
+    root_radius: float,
+) -> Section: ...
+def tee_filleted(
+    depth: float,
+    flange_width: float,
+    flange_thickness: float,
+    web_thickness: float,
+    root_radius: float,
+) -> Section: ...
+def tee_filleted_f32(
+    depth: float,
+    flange_width: float,
+    flange_thickness: float,
+    web_thickness: float,
+    root_radius: float,
+) -> Section: ...
+def angle_filleted(
+    leg_x: float,
+    leg_y: float,
+    thickness: float,
+    root_radius: float,
+) -> Section: ...
+def angle_filleted_f32(
+    leg_x: float,
+    leg_y: float,
+    thickness: float,
+    root_radius: float,
+) -> Section: ...
+def i_shape_symmetric_tapered(
+    depth: float,
+    flange_width: float,
+    flange_thickness: float,
+    web_thickness: float,
+    slope: float,
+) -> Section: ...
+def i_shape_symmetric_tapered_f32(
+    depth: float,
+    flange_width: float,
+    flange_thickness: float,
+    web_thickness: float,
+    slope: float,
+) -> Section: ...
+def channel_tapered(
+    depth: float,
+    flange_width: float,
+    flange_thickness: float,
+    web_thickness: float,
+    slope: float,
+) -> Section: ...
+def channel_tapered_f32(
+    depth: float,
+    flange_width: float,
+    flange_thickness: float,
+    web_thickness: float,
+    slope: float,
+) -> Section: ...
 def hollow_rectangle_rounded(
     width: float, height: float, thickness: float, outer_radius: float
 ) -> Section: ...
