@@ -11,3 +11,4 @@ The aarch64 emulated tests passed, followed by C smoke (1592 checks). Java passe
 Java bundled-loader checks and documented examples passed. R API, formed-shape and reference tests passed. WebAssembly checks passed; the gate is now running Go checks before the later Python, Perl, MATLAB and Excel stages.
 Go lint reported zero issues and race-detector tests passed. The gate is performing its configured cross builds; the reviewed files remain untouched and only the changelog resolution plus these required notes were edited.
 Go cross builds and standalone-module checks passed. Ada passed 23 tests (the gate reports its existing gnatcheck skip). Python ctypes passed 111 tests and formatting; the gate is building the PyO3 wheel next.
+The PyO3 wheel built and passed three replay tests plus 380 package tests; fmt, clippy and release build passed. Perl syntax checks passed and its remaining gate checks are running.
