@@ -593,7 +593,7 @@ The source is in the [r folder](https://github.com/ricemath/ricemath-sections/tr
 
 ### `channel_filleted`
 
-**In plain words:** Adds circular roots at the web.
+**In plain words:** Makes a channel with two rounded inside corners.
 
 **Call:** `s <- channel_filleted(10.0, 6.0, 1.0, 0.5, 0.25)`
 
@@ -609,7 +609,7 @@ The source is in the [r folder](https://github.com/ricemath/ricemath-sections/tr
 
 ### `tee_filleted`
 
-**In plain words:** Adds circular roots at the web.
+**In plain words:** Makes a tee with two rounded corners below the flange.
 
 **Call:** `s <- tee_filleted(10.0, 6.0, 1.0, 0.5, 0.25)`
 
@@ -625,7 +625,7 @@ The source is in the [r folder](https://github.com/ricemath/ricemath-sections/tr
 
 ### `angle_filleted`
 
-**In plain words:** Adds circular roots at the web.
+**In plain words:** Makes an angle with one rounded inside corner.
 
 **Call:** `s <- angle_filleted(6.0, 10.0, 1.0, 0.25)`
 
@@ -641,7 +641,7 @@ The source is in the [r folder](https://github.com/ricemath/ricemath-sections/tr
 
 ### `i_shape_symmetric_tapered`
 
-**In plain words:** Makes sloping inner flange faces.
+**In plain words:** Makes a symmetric I shape with flanges that thicken toward the web.
 
 **Call:** `s <- i_shape_symmetric_tapered(10.0, 6.0, 1.0, 0.5, 0.1)`
 
@@ -657,7 +657,7 @@ The source is in the [r folder](https://github.com/ricemath/ricemath-sections/tr
 
 ### `channel_tapered`
 
-**In plain words:** Makes sloping inner flange faces.
+**In plain words:** Makes a channel with flanges that thicken toward the web.
 
 **Call:** `s <- channel_tapered(10.0, 6.0, 1.0, 0.5, 0.1)`
 

@@ -351,7 +351,7 @@ An incomplete pair or triple is rejected before calling C. Empty arrays are pass
 
 `Sections.channelFilleted(depth, flangeWidth, flangeThickness, webThickness, rootRadius)`
 
-**In plain words:** Same as the Rust constructor of the same kind; see docs/expansion/x41-tapered-flanges-and-remainin.md. Lengths are in one unit; the slope is a plain number.
+**In plain words:** Makes a channel with two rounded inside corners.
 
 **Result:** `Section` (or `SectionF32`).
 
@@ -363,7 +363,7 @@ An incomplete pair or triple is rejected before calling C. Empty arrays are pass
 
 `Sections.teeFilleted(depth, flangeWidth, flangeThickness, webThickness, rootRadius)`
 
-**In plain words:** Same as the Rust constructor of the same kind; see docs/expansion/x41-tapered-flanges-and-remainin.md. Lengths are in one unit; the slope is a plain number.
+**In plain words:** Makes a tee with two rounded corners below the flange.
 
 **Result:** `Section` (or `SectionF32`).
 
@@ -375,7 +375,7 @@ An incomplete pair or triple is rejected before calling C. Empty arrays are pass
 
 `Sections.angleFilleted(legX, legY, thickness, rootRadius)`
 
-**In plain words:** Same as the Rust constructor of the same kind; see docs/expansion/x41-tapered-flanges-and-remainin.md. Lengths are in one unit; the slope is a plain number.
+**In plain words:** Makes an angle with one rounded inside corner.
 
 **Result:** `Section` (or `SectionF32`).
 
@@ -387,7 +387,7 @@ An incomplete pair or triple is rejected before calling C. Empty arrays are pass
 
 `Sections.iShapeSymmetricTapered(depth, flangeWidth, flangeThickness, webThickness, slope)`
 
-**In plain words:** Same as the Rust constructor of the same kind; see docs/expansion/x41-tapered-flanges-and-remainin.md. Lengths are in one unit; the slope is a plain number.
+**In plain words:** Makes a symmetric I shape with flanges that thicken toward the web.
 
 **Result:** `Section` (or `SectionF32`).
 
@@ -399,7 +399,7 @@ An incomplete pair or triple is rejected before calling C. Empty arrays are pass
 
 `Sections.channelTapered(depth, flangeWidth, flangeThickness, webThickness, slope)`
 
-**In plain words:** Same as the Rust constructor of the same kind; see docs/expansion/x41-tapered-flanges-and-remainin.md. Lengths are in one unit; the slope is a plain number.
+**In plain words:** Makes a channel with flanges that thicken toward the web.
 
 **Result:** `Section` (or `SectionF32`).
 

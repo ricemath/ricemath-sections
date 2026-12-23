@@ -164,7 +164,7 @@ Not in the binding: the three Rust functions `ZShape::warping_constant`, `Channe
 
 ### `channel_filleted`
 
-**In plain words:** Adds circular roots at the web.
+**In plain words:** Makes a channel with two rounded inside corners.
 
 **Call:**
 
@@ -203,7 +203,7 @@ area: 16.02682523
 
 ### `tee_filleted`
 
-**In plain words:** Adds circular roots at the web.
+**In plain words:** Makes a tee with two rounded corners below the flange.
 
 **Call:**
 
@@ -242,7 +242,7 @@ area: 10.52682523
 
 ### `angle_filleted`
 
-**In plain words:** Adds circular roots at the web.
+**In plain words:** Makes an angle with one rounded inside corner.
 
 **Call:**
 
@@ -280,7 +280,7 @@ area: 15.01341261
 
 ### `i_shape_symmetric_tapered`
 
-**In plain words:** Makes sloping inner flange faces.
+**In plain words:** Makes a symmetric I shape with flanges that thicken toward the web.
 
 **Call:**
 
@@ -319,7 +319,7 @@ area: 17.5125
 
 ### `channel_tapered`
 
-**In plain words:** Makes sloping inner flange faces.
+**In plain words:** Makes a channel with flanges that thicken toward the web.
 
 **Call:**
 

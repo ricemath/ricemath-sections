@@ -1975,7 +1975,7 @@ Ask a question or report a fault on the [issues page](https://github.com/ricemat
 
 ### `channel_filleted` (`rm_sections_channel_filleted`)
 
-- **In plain words:** Makes a section with rounded web roots.
+- **In plain words:** Makes a channel with two rounded inside corners.
 
 - **Call:**
 
@@ -2006,7 +2006,7 @@ Ask a question or report a fault on the [issues page](https://github.com/ricemat
 
 ### `tee_filleted` (`rm_sections_tee_filleted`)
 
-- **In plain words:** Makes a section with rounded web roots.
+- **In plain words:** Makes a tee with two rounded corners below the flange.
 
 - **Call:**
 
@@ -2037,7 +2037,7 @@ Ask a question or report a fault on the [issues page](https://github.com/ricemat
 
 ### `angle_filleted` (`rm_sections_angle_filleted`)
 
-- **In plain words:** Makes a section with rounded web roots.
+- **In plain words:** Makes an angle with one rounded inside corner.
 
 - **Call:**
 
@@ -2068,7 +2068,7 @@ Ask a question or report a fault on the [issues page](https://github.com/ricemat
 
 ### `i_shape_symmetric_tapered` (`rm_sections_i_shape_symmetric_tapered`)
 
-- **In plain words:** Makes a section with sloping inner flange faces.
+- **In plain words:** Makes a symmetric I shape with flanges that thicken toward the web.
 
 - **Call:**
 
@@ -2099,7 +2099,7 @@ Ask a question or report a fault on the [issues page](https://github.com/ricemat
 
 ### `channel_tapered` (`rm_sections_channel_tapered`)
 
-- **In plain words:** Makes a section with sloping inner flange faces.
+- **In plain words:** Makes a channel with flanges that thicken toward the web.
 
 - **Call:**
 

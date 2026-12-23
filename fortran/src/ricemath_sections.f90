@@ -95,6 +95,13 @@ module ricemath_sections
     real(c_float) :: i1, i2, theta
   end type rm_sections_principal_f32
 
+  ! Generic names share the derived types; the C symbol names stay unchanged.
+  interface rm_sections_principal
+    procedure :: rm_sections_principal_calculate
+  end interface rm_sections_principal
+  interface rm_sections_principal_f32
+    procedure :: rm_sections_principal_f32_calculate
+  end interface rm_sections_principal_f32
   interface
     integer(c_int32_t) function rm_sections_rectangle(width, height, out, detail) &
         bind(c, name='rm_sections_rectangle')
@@ -876,7 +883,7 @@ module ricemath_sections
       type(rm_sections_moments), intent(out) :: out
       type(rm_sections_error_detail), intent(inout), optional :: detail
     end function rm_sections_rotate
-    integer(c_int32_t) function rm_sections_principal(ixx, iyy, ixy, out, detail) &
+    integer(c_int32_t) function rm_sections_principal_calculate(ixx, iyy, ixy, out, detail) &
         bind(c, name='rm_sections_principal')
       import
       real(c_double), value :: ixx
@@ -884,7 +891,7 @@ module ricemath_sections
       real(c_double), value :: ixy
       type(rm_sections_principal), intent(out) :: out
       type(rm_sections_error_detail), intent(inout), optional :: detail
-    end function rm_sections_principal
+    end function rm_sections_principal_calculate
     integer(c_int32_t) function rm_sections_shift_f32(ixx, iyy, ixy, area, dx, dy, out, detail) &
         bind(c, name='rm_sections_shift_f32')
       import
@@ -907,7 +914,7 @@ module ricemath_sections
       type(rm_sections_moments_f32), intent(out) :: out
       type(rm_sections_error_detail), intent(inout), optional :: detail
     end function rm_sections_rotate_f32
-    integer(c_int32_t) function rm_sections_principal_f32(ixx, iyy, ixy, out, detail) &
+    integer(c_int32_t) function rm_sections_principal_f32_calculate(ixx, iyy, ixy, out, detail) &
         bind(c, name='rm_sections_principal_f32')
       import
       real(c_float), value :: ixx
@@ -915,7 +922,7 @@ module ricemath_sections
       real(c_float), value :: ixy
       type(rm_sections_principal_f32), intent(out) :: out
       type(rm_sections_error_detail), intent(inout), optional :: detail
-    end function rm_sections_principal_f32
+    end function rm_sections_principal_f32_calculate
     integer(c_int32_t) function rm_sections_error_kind(code) &
         bind(c, name='rm_sections_error_kind')
       import

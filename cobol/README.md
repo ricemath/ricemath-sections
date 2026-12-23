@@ -531,7 +531,7 @@ Not in this language: `Angle::leg_x`, `Angle::leg_y`, `Angle::thickness`, `Angle
 
 ### `channel_filleted` (`Channel::filleted`)
 
-**In plain words:** Adds circular roots at the web.
+**In plain words:** Makes a channel with two rounded inside corners.
 
 **Call:** `CALL "rm_sections_channel_filleted" USING BY VALUE DEPTH FLANGE-WIDTH FLANGE-THICKNESS WEB-THICKNESS ROOT-RADIUS BY REFERENCE RM-SECTION RM-DETAIL RETURNING ST`.
 
@@ -547,7 +547,7 @@ Not in this language: `Angle::leg_x`, `Angle::leg_y`, `Angle::thickness`, `Angle
 
 ### `tee_filleted` (`Tee::filleted`)
 
-**In plain words:** Adds circular roots at the web.
+**In plain words:** Makes a tee with two rounded corners below the flange.
 
 **Call:** `CALL "rm_sections_tee_filleted" USING BY VALUE DEPTH FLANGE-WIDTH FLANGE-THICKNESS WEB-THICKNESS ROOT-RADIUS BY REFERENCE RM-SECTION RM-DETAIL RETURNING ST`.
 
@@ -563,7 +563,7 @@ Not in this language: `Angle::leg_x`, `Angle::leg_y`, `Angle::thickness`, `Angle
 
 ### `angle_filleted` (`Angle::filleted`)
 
-**In plain words:** Adds circular roots at the web.
+**In plain words:** Makes an angle with one rounded inside corner.
 
 **Call:** `CALL "rm_sections_angle_filleted" USING BY VALUE LEG-X LEG-Y THICKNESS ROOT-RADIUS BY REFERENCE RM-SECTION RM-DETAIL RETURNING ST`.
 
@@ -579,7 +579,7 @@ Not in this language: `Angle::leg_x`, `Angle::leg_y`, `Angle::thickness`, `Angle
 
 ### `i_shape_symmetric_tapered` (`IShape::symmetric_tapered`)
 
-**In plain words:** Makes sloping inner flange faces.
+**In plain words:** Makes a symmetric I shape with flanges that thicken toward the web.
 
 **Call:** `CALL "rm_sections_i_shape_symmetric_tapered" USING BY VALUE DEPTH FLANGE-WIDTH FLANGE-THICKNESS WEB-THICKNESS SLOPE BY REFERENCE RM-SECTION RM-DETAIL RETURNING ST`.
 
@@ -595,7 +595,7 @@ Not in this language: `Angle::leg_x`, `Angle::leg_y`, `Angle::thickness`, `Angle
 
 ### `channel_tapered` (`Channel::tapered`)
 
-**In plain words:** Makes sloping inner flange faces.
+**In plain words:** Makes a channel with flanges that thicken toward the web.
 
 **Call:** `CALL "rm_sections_channel_tapered" USING BY VALUE DEPTH FLANGE-WIDTH FLANGE-THICKNESS WEB-THICKNESS SLOPE BY REFERENCE RM-SECTION RM-DETAIL RETURNING ST`.
 

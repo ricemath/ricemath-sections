@@ -29,7 +29,7 @@ Finite-element functions (each also has an `_f32` twin):
 
 ### `channel_filleted`
 
-**In plain words:** Adds circular roots at the web.
+**In plain words:** Makes a channel with two rounded inside corners.
 
 **Call:** `my $s = channel_filleted(10.0, 6.0, 1.0, 0.5, 0.25);` Use `channel_filleted_f32` for single precision.
 
@@ -53,7 +53,7 @@ area: 16.02682523
 
 ### `tee_filleted`
 
-**In plain words:** Adds circular roots at the web.
+**In plain words:** Makes a tee with two rounded corners below the flange.
 
 **Call:** `my $s = tee_filleted(10.0, 6.0, 1.0, 0.5, 0.25);` Use `tee_filleted_f32` for single precision.
 
@@ -77,7 +77,7 @@ area: 10.52682523
 
 ### `angle_filleted`
 
-**In plain words:** Adds circular roots at the web.
+**In plain words:** Makes an angle with one rounded inside corner.
 
 **Call:** `my $s = angle_filleted(6.0, 10.0, 1.0, 0.25);` Use `angle_filleted_f32` for single precision.
 
@@ -101,7 +101,7 @@ area: 15.01341261
 
 ### `i_shape_symmetric_tapered`
 
-**In plain words:** Makes sloping inner flange faces.
+**In plain words:** Makes a symmetric I shape with flanges that thicken toward the web.
 
 **Call:** `my $s = i_shape_symmetric_tapered(10.0, 6.0, 1.0, 0.5, 0.1);` Use `i_shape_symmetric_tapered_f32` for single precision.
 
@@ -125,7 +125,7 @@ area: 17.5125
 
 ### `channel_tapered`
 
-**In plain words:** Makes sloping inner flange faces.
+**In plain words:** Makes a channel with flanges that thicken toward the web.
 
 **Call:** `my $s = channel_tapered(10.0, 6.0, 1.0, 0.5, 0.1);` Use `channel_tapered_f32` for single precision.
 

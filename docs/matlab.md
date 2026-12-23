@@ -1242,7 +1242,7 @@ Ask a question or report a fault on the [issues page](https://github.com/ricemat
 
 ### `channel_filleted`
 
-**In plain words:** Adds circular roots at the web.
+**In plain words:** Makes a channel with two rounded inside corners.
 
 **Call:** `s = ricemath.sections.channel_filleted(10.0, 6.0, 1.0, 0.5, 0.25)`
 
@@ -1258,7 +1258,7 @@ Ask a question or report a fault on the [issues page](https://github.com/ricemat
 
 ### `tee_filleted`
 
-**In plain words:** Adds circular roots at the web.
+**In plain words:** Makes a tee with two rounded corners below the flange.
 
 **Call:** `s = ricemath.sections.tee_filleted(10.0, 6.0, 1.0, 0.5, 0.25)`
 
@@ -1274,7 +1274,7 @@ Ask a question or report a fault on the [issues page](https://github.com/ricemat
 
 ### `angle_filleted`
 
-**In plain words:** Adds circular roots at the web.
+**In plain words:** Makes an angle with one rounded inside corner.
 
 **Call:** `s = ricemath.sections.angle_filleted(6.0, 10.0, 1.0, 0.25)`
 
@@ -1290,7 +1290,7 @@ Ask a question or report a fault on the [issues page](https://github.com/ricemat
 
 ### `i_shape_symmetric_tapered`
 
-**In plain words:** Makes sloping inner flange faces.
+**In plain words:** Makes a symmetric I shape with flanges that thicken toward the web.
 
 **Call:** `s = ricemath.sections.i_shape_symmetric_tapered(10.0, 6.0, 1.0, 0.5, 0.1)`
 
@@ -1306,7 +1306,7 @@ Ask a question or report a fault on the [issues page](https://github.com/ricemat
 
 ### `channel_tapered`
 
-**In plain words:** Makes sloping inner flange faces.
+**In plain words:** Makes a channel with flanges that thicken toward the web.
 
 **Call:** `s = ricemath.sections.channel_tapered(10.0, 6.0, 1.0, 0.5, 0.1)`
 

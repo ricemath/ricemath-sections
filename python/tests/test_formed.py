@@ -3,6 +3,7 @@
 from pathlib import Path
 
 import pyrmathsections as sections
+import pytest
 
 
 def test_generated_roots_and_tapers() -> None:
@@ -31,12 +32,9 @@ def test_generated_roots_and_tapers() -> None:
                 scale = result.ixx + result.iyy if i == 5 else abs(expected)
                 assert abs(getattr(result, field) - expected) <= 128 * epsilon * scale
             if args[-1] > 0:
-                assert result.zpx is None and result.zpy is None
-            try:
+                assert result.zpx is None
+                assert result.zpy is None
+            with pytest.raises(sections.InvalidInputError):
                 function(*args[:-1], -1.0)
-            except sections.InvalidInputError:
-                pass
-            else:
-                raise AssertionError("negative root or slope accepted")
             count += 1
     assert count == 70

@@ -17,7 +17,7 @@ public final class ExtraTest {
         String[] fields = line.split(" ");
         if (actual.size() != fields.length - 1) throw new AssertionError(line);
         for (int i = 0; i < actual.size(); i++) {
-            double expected = Double.parseDouble(fields[i + 1]);
+            double expected = Double.parseDouble(fields[i + 1].replace("nan", "NaN"));
             if (Double.doubleToLongBits(actual.get(i)) != Double.doubleToLongBits(expected)) {
                 throw new AssertionError(fields[0] + " field " + i + ": " + actual.get(i) + " != " + expected);
             }
