@@ -24,15 +24,16 @@ sub close_to {
 # Given tests/data/uncertain_reference.tsv, when each function runs with std_dev 0,
 # then the value has the plain bits, std_dev is 0 and the gradient agrees.
 open my $in, '<', $tsv;
+my @lines = <$in>;
+close $in;
 my $checked = 0;
-while ( my $line = <$in> ) {
+for my $line (@lines) {
     chomp $line;
     next if $line eq q{} || $line =~ /\A \#/xms;
     my ( $fn, $output, $inputs, $gradient ) = split /\t/xms, $line;
     my @x = split /,/xms, $inputs;
     my @g = split /,/xms, $gradient;
-    no strict 'refs';    ## no critic (ProhibitNoStrict) -- the function name comes from the table
-    my $f = \&{ $S . '::' . $fn };
+    my $f = $S->can($fn) or die "missing function $fn";
     my @plain_args
         = $fn eq 'shift'  ? ( { ixx => $x[0], iyy => $x[1], ixy => $x[2] }, @x[ 3 .. 5 ] )
         : $fn eq 'rotate' ? ( { ixx => $x[0], iyy => $x[1], ixy => $x[2] }, $x[3] )
@@ -49,7 +50,6 @@ while ( my $line = <$in> ) {
     ok( close_to( $rec->{gradient}[$_], $g[$_] ), "$fn $output gradient $_" ) for 0 .. $#g;
     $checked++;
 }
-close $in;
 ok( $checked > 20, 'reference rows checked' );
 
 # Given one input with a standard deviation, then std_dev = |g| u and the plain call is unchanged.
@@ -59,11 +59,9 @@ ok( !ref $S->can('torsion_circle')->(10), 'plain call returns a number' );
 
 # Given a bad std_dev or an Uncertain object, then an error names the reason.
 like( dies { $S->can('torsion_circle')->( { value => 10, std_dev => -1 } ) }, qr/std_dev/xms, 'negative std_dev' );
-{
-
-    package Math::RiceMath::Uncertain;
-    sub new { return bless {}, shift }
-}
-like( dies { $S->can('torsion_circle')->( Math::RiceMath::Uncertain->new ) }, qr/Uncertain/xms, 'Uncertain object' );
+my $object = bless {}, 'Math::RiceMath::Uncertain';
+like( dies { $S->can('torsion_circle')->($object) }, qr/Uncertain/xms, 'Uncertain object' );
 
 done_testing;
+
+1;
