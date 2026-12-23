@@ -10,7 +10,9 @@ use Math::RiceMath::Sections ();
 my $count = 0;
 for my $file (qw(fillets tapered)) {
     open my $input, '<', "$Bin/../../tests/data/$file.tsv";
-    while ( my $line = <$input> ) {
+    my @lines = <$input>;
+    close $input;
+    for my $line (@lines) {
         next if $line =~ /\A\#/xms || $line !~ /\S/xms;
         my @f = split /\s+/xms, $line;
         my @p = @f[ 3 .. 7 ];
@@ -39,7 +41,6 @@ for my $file (qw(fillets tapered)) {
         ok( !$valid && $@, "$name rejects negative root or slope" );
         $count++;
     }
-    close $input;
 }
 is( $count, 70, 'all independent reference rows' );
 done_testing;

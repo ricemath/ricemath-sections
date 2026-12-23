@@ -341,8 +341,8 @@ target/cobol/formed
 step "Fortran: interfaces and generated root/taper references"
 require_tool gfortran
 mkdir -p target/fortran
-gfortran -std=f2018 -Wall -Jtarget/fortran -Itarget/fortran fortran/src/ricemath_sections.f90 fortran/test/replay.f90 "${CAPI_LINK[@]}" -o target/fortran/replay
-(cd fortran && ../target/fortran/replay)
+gfortran -std=f2018 -Wall -Jtarget/fortran -Itarget/fortran fortran/src/ricemath_sections.f90 fortran/test/formed.f90 "${CAPI_LINK[@]}" -o target/fortran/formed
+(cd fortran && ../target/fortran/formed)
 awk '$0 == "<!-- expected output of cobol/examples/pipe.cob -->" { m = 1; next }
   m && !f && $0 == "```text" { f = 1; next }
   f && $0 == "```" { exit }

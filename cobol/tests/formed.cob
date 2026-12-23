@@ -70,10 +70,10 @@
                txt(6) txt(7) txt(8) txt(9) txt(10) txt(11)
            end-unstring
            perform varying i from 1 by 1 until i > 5
-               compute p(i) = function numval-f(txt(i))
+               compute p(i) = function numval(txt(i))
            end-perform
            perform varying i from 1 by 1 until i > 6
-               compute expected(i) = function numval-f(txt(i + 5))
+               compute expected(i) = function numval(txt(i + 5))
            end-perform
            perform call-shape
            if st not = 0 add 1 to failures end-if
