@@ -25,6 +25,20 @@ export interface Section {
   readonly zpx: number | null; readonly zpy: number | null;
 }
 export interface Plastic { zpx: number; zpy: number; xPna: number; yPna: number; }
+/** A measured number: the value and its standard deviation (0 is exact). */
+export interface Measured { value: number; stdDev: number }
+/** An output of an uncertain call. value and stdDev are null when the output is unavailable. */
+export interface UncertainOutput { value: number | null; stdDev: number | null; gradient: number[] }
+export interface UncertainScalar extends UncertainOutput {
+  warnings: string[];
+  unavailable: Record<string, string>;
+}
+export interface UncertainMoments {
+  ixx: UncertainOutput; iyy: UncertainOutput; ixy: UncertainOutput;
+  warnings: string[];
+  unavailable: Record<string, string>;
+}
+export interface MeasuredMoments { ixx: number | Measured; iyy: number | Measured; ixy: number | Measured }
 export interface Moments { ixx: number; iyy: number; ixy: number; }
 export interface Principal { i1: number; i2: number; theta: number; }
 export interface Part {
@@ -65,10 +79,15 @@ export interface Functions {
   polygon(vertices: [number, number][]): Section;
   composite(parts: Part[]): Section;
   torsionCircle(diameter: number): number;
+  torsionCircle(diameter: number | Measured): UncertainScalar;
   torsionHollowCircle(diameter: number, thickness: number): number;
+  torsionHollowCircle(diameter: number | Measured, thickness: number | Measured): UncertainScalar;
   torsionEllipse(width: number, height: number): number;
+  torsionEllipse(width: number | Measured, height: number | Measured): UncertainScalar;
   torsionEquilateralTriangle(side: number): number;
+  torsionEquilateralTriangle(side: number | Measured): UncertainScalar;
   torsionRectangle(width: number, height: number): number;
+  torsionRectangle(width: number | Measured, height: number | Measured): UncertainScalar;
   torsionThinWallClosed(enclosedArea: number, segments: [number, number][]): number;
   torsionThinWallOpenApprox(segments: [number, number][]): number;
   femTorsionConstant(nodes: [number, number][], triangles: [number, number, number][]): number;
@@ -78,7 +97,9 @@ export interface Functions {
   femShearAreasCowper(nodes: [number, number][], triangles: [number, number, number][], poissonRatio: number): ShearAreas;
   polygonPlastic(vertices: [number, number][]): Plastic;
   shift(moments: Moments, area: number, dx: number, dy: number): Moments;
+  shift(moments: MeasuredMoments, area: number | Measured, dx: number | Measured, dy: number | Measured): UncertainMoments;
   rotate(moments: Moments, angle: number): Moments;
+  rotate(moments: MeasuredMoments, angle: number | Measured): UncertainMoments;
   principal(moments: Moments): Principal;
 }
 export interface Sections {
