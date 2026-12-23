@@ -43,7 +43,6 @@ InvalidInput { name: "thickness", reason: "must be less than half of the dimensi
 ### Use f32
 
 This program calculates J with single precision inputs.
-
 ```rust run
 use ricemath_sections::torsion_hollow_circle;
 fn main() -> Result<(), ricemath_sections::Error> {
@@ -102,7 +101,6 @@ status=513 invalid_input field=thickness reason=must be less than half of the di
 ### Use f32
 
 This program calculates J with single precision inputs.
-
 ```c run
 #include "ricemath_sections.h"
 #include <stdio.h>
@@ -156,7 +154,6 @@ name=thickness reason=must be less than half of the dimension it sits in
 ### Use f32
 
 This program calculates J with single precision inputs.
-
 ```python run
 import pyrmathsections as sections
 j = sections.torsion_hollow_circle_f32(100.0, 5.0)
@@ -205,7 +202,6 @@ SectionsError: status=1 code=invalid_input input=thickness reason=must be less t
 ### Use f32
 
 This program calculates J with single precision inputs.
-
 ```js run
 import { readFileSync } from "node:fs";
 import { load } from "./sections.js";
@@ -274,7 +270,6 @@ InvalidInputError: name=thickness reason=must be less than half of the dimension
 ### Use f32
 
 This program calculates J with single precision inputs.
-
 ```go run
 package main
 
@@ -336,7 +331,6 @@ Math::RiceMath::Sections::Error::InvalidInput: kind=invalid_input field=thicknes
 ### Use f32
 
 This program calculates J with single precision inputs.
-
 ```perl run
 use strict;
 use warnings;
@@ -377,7 +371,6 @@ empty=1 kind=invalid_input code=513 field=thickness
 ### Use f32
 
 This program calculates J with single precision inputs.
-
 ```matlab run
 j = ricemath.sections.torsion_hollow_circle(single(100), single(5));
 fprintf('class=%s j=%.9g\n', class(j), j);
