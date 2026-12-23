@@ -188,6 +188,24 @@ Not in this language: Shape::section, Angle::new, Angle::equal, Angle::leg_x, An
 
 **0.1.1:** Native Ada 2022 polygon properties, polygon plastic moduli, seven torsion functions and moment transforms. Errors are returned as values. The math uses Ada elementary functions; result bits can differ from Rust.
 
+## Uncertainty (optional)
+
+This section is for a caller who has a measured number with a standard deviation. Plain calls do not change.
+
+Plain call and uncertain call side by side:
+
+```ada
+package U is new Ricemath_Sections.Uncertain (Long_Float);
+Plain : constant T.Torsion_Result := T.Torsion_Rectangle (6.0, 4.0);
+Meas  : constant U.Result := U.Torsion_Rectangle ((6.0, 0.1), (4.0, 0.1));
+```
+
+Each input is one `Measured` (Value, Std_Dev), in the order of the plain function. The result has the value (the same bits as the plain call), `Std_Dev` and the gradient. Pass a correlation matrix as the last argument when inputs are linked.
+
+How to read the note: `Meas.Item.Note.Kind` is `None` or `Near_Limit`. `Near_Limit` is not an error: the result is complete, and `Note.Input` is the position of the input that is within 2 standard deviations of its limit. `Image (Note)` shows it. `Value_Of` raises `Unavailable_Output` for an output that is unavailable. A std_dev that is negative, infinite or NaN gives an error that names std_dev.
+
+Plain calls do not change.
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
