@@ -574,7 +574,7 @@ The result spills into one row of 24 cells in the [POLYGON](#polygon) order: are
 
 **Result:** One row of 24 section values, in the usual order. Lengths use L, area L², moduli L³ and moments L⁴. Plastic cells are blank for positive radius or slope. Excel uses double precision.
 
-**It fails when:** Invalid dimensions, radius or slope give #NUM!; results outside the numeric range give #NUM!.
+**It fails when:** Invalid dimensions, radius or slope give #NUM!; results outside the numeric range give #VALUE!.
 
 **Method:** Exact circular areas and the parallel-axis rule. No table of shapes is used.
 
@@ -590,7 +590,7 @@ The result spills into one row of 24 cells in the [POLYGON](#polygon) order: are
 
 **Result:** One row of 24 section values, in the usual order. Lengths use L, area L², moduli L³ and moments L⁴. Plastic cells are blank for positive radius or slope. Excel uses double precision.
 
-**It fails when:** Invalid dimensions, radius or slope give #NUM!; results outside the numeric range give #NUM!.
+**It fails when:** Invalid dimensions, radius or slope give #NUM!; results outside the numeric range give #VALUE!.
 
 **Method:** Exact circular areas and the parallel-axis rule. No table of shapes is used.
 
@@ -606,7 +606,7 @@ The result spills into one row of 24 cells in the [POLYGON](#polygon) order: are
 
 **Result:** One row of 24 section values, in the usual order. Lengths use L, area L², moduli L³ and moments L⁴. Plastic cells are blank for positive radius or slope. Excel uses double precision.
 
-**It fails when:** Invalid dimensions, radius or slope give #NUM!; results outside the numeric range give #NUM!.
+**It fails when:** Invalid dimensions, radius or slope give #NUM!; results outside the numeric range give #VALUE!.
 
 **Method:** Exact circular areas and the parallel-axis rule. No table of shapes is used.
 
@@ -622,7 +622,7 @@ The result spills into one row of 24 cells in the [POLYGON](#polygon) order: are
 
 **Result:** One row of 24 section values, in the usual order. Lengths use L, area L², moduli L³ and moments L⁴. Plastic cells are blank for positive radius or slope. Excel uses double precision.
 
-**It fails when:** Invalid dimensions, radius or slope give #NUM!; results outside the numeric range give #NUM!.
+**It fails when:** Invalid dimensions, radius or slope give #NUM!; results outside the numeric range give #VALUE!.
 
 **Method:** Exact straight outline integrated by the polygon method. No table of shapes is used.
 
@@ -638,7 +638,7 @@ The result spills into one row of 24 cells in the [POLYGON](#polygon) order: are
 
 **Result:** One row of 24 section values, in the usual order. Lengths use L, area L², moduli L³ and moments L⁴. Plastic cells are blank for positive radius or slope. Excel uses double precision.
 
-**It fails when:** Invalid dimensions, radius or slope give #NUM!; results outside the numeric range give #NUM!.
+**It fails when:** Invalid dimensions, radius or slope give #NUM!; results outside the numeric range give #VALUE!.
 
 **Method:** Exact straight outline integrated by the polygon method. No table of shapes is used.
 
