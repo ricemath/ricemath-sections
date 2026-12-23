@@ -203,7 +203,7 @@ static void *thread_main(void *arg) {
   rm_measured_out first, o;
   rm_sections_torsion_rectangle_u(a, b, &first, NULL);
   for (i = 0; i < 2000; i++) {
-    if (rm_sections_torsion_rectangle_u(a, b, &o, NULL) != 0 || memcmp(&o, &first, sizeof o) != 0) w->bad++;
+    if (rm_sections_torsion_rectangle_u(a, b, &o, NULL) != 0 || o.value != first.value || o.std_dev != first.std_dev || o.note != first.note) w->bad++;
   }
   return NULL;
 }
