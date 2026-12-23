@@ -157,6 +157,10 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 
 **In plain words:** Gives all the section numbers of a shape that you made. Use it when you want the area, the centroid, the moments and the moduli.
 
+**More detail:** The returned record describes area spread about axes through the centroid, not a load capacity. Each shape supplies area and moments to a shared finishing step using the [parallel-axis theorem](https://en.wikipedia.org/wiki/Parallel_axis_theorem) and principal-axis formulas. The finishing step rejects nonfinite fields and positive properties below the smallest normal value of the chosen number type. Plastic fields remain `None` where that shape has no supported formula.
+
+**How it fits:** Make a shape first with a constructor such as [`Rectangle::new`](#rectanglenew). Use [`principal`](#principal) on a separate set of moments when you need another principal-axis calculation.
+
 **Inputs:**
 - The shape. You call it on a value such as a `Rectangle` or an `IShape`.
 
@@ -172,6 +176,10 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 
 **In plain words:** Makes a solid rectangle. Use it for a plank, a bar or a slab.
 
+**More detail:** The result stores a checked [rectangle](https://en.wikipedia.org/wiki/Rectangle) for later measurement. Its section step multiplies width by height for area and uses width times height cubed divided by twelve for the horizontal second moment. The constructor checks the stated input limits before storing dimensions in the chosen number type.
+
+**How it fits:** Call [`Shape::section`](#shapesection) next to calculate the geometric properties. Use [`polygon`](#polygon) instead when your outline does not match this standard shape.
+
 **Inputs:**
 - `width`: the size along x; a length. It must be a finite number greater than 0.
 - `height`: the size along y; a length. It must be a finite number greater than 0.
@@ -186,6 +194,10 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 
 **In plain words:** Tells you the width that the shape stores. Use it to check a shape that you made.
 
+**More detail:** The width. This [accessor method](https://en.wikipedia.org/wiki/Method_(computer_programming)) copies the stored field without recalculating it, so it adds no rounding. The value uses the same length unit as the constructor inputs.
+
+**How it fits:** Read this value after constructing the shape. Call [`Shape::section`](#shapesection) for calculated properties rather than stored dimensions.
+
 **Inputs:**
 - None. You call it on a shape that you made.
 
@@ -198,6 +210,10 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 ### Rectangle::height
 
 **In plain words:** Tells you the height that the shape stores. Use it to check a shape that you made.
+
+**More detail:** The height. This [accessor method](https://en.wikipedia.org/wiki/Method_(computer_programming)) copies the stored field without recalculating it, so it adds no rounding. The value uses the same length unit as the constructor inputs.
+
+**How it fits:** Read this value after constructing the shape. Call [`Shape::section`](#shapesection) for calculated properties rather than stored dimensions.
 
 **Inputs:**
 - None. You call it on a shape that you made.
@@ -212,6 +228,10 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 
 **In plain words:** Makes a solid round bar. Use it for a rod or a shaft.
 
+**More detail:** The result stores a checked [circle](https://en.wikipedia.org/wiki/Circle) for later measurement. Its section step uses pi times radius squared for area and pi times radius to the fourth power divided by four for either centroidal second moment. The constructor checks the stated input limits before storing dimensions in the chosen number type.
+
+**How it fits:** Call [`Shape::section`](#shapesection) next to calculate the geometric properties. Use [`polygon`](#polygon) instead when your outline does not match this standard shape.
+
 **Inputs:**
 - `diameter`: the width of the circle; a length. It must be a finite number greater than 0.
 
@@ -225,6 +245,10 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 
 **In plain words:** Tells you the diameter that the shape stores. Use it to check a shape that you made.
 
+**More detail:** The diameter. This [accessor method](https://en.wikipedia.org/wiki/Method_(computer_programming)) copies the stored field without recalculating it, so it adds no rounding. The value uses the same length unit as the constructor inputs.
+
+**How it fits:** Read this value after constructing the shape. Call [`Shape::section`](#shapesection) for calculated properties rather than stored dimensions.
+
 **Inputs:**
 - None. You call it on a shape that you made.
 
@@ -237,6 +261,10 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 ### HollowCircle::new
 
 **In plain words:** Makes a round pipe. Use it when you know the outer diameter and the wall.
+
+**More detail:** The result stores a checked [circular tube](https://en.wikipedia.org/wiki/Annulus_(mathematics)) for later measurement. Its section step factors the difference between outer and inner circle properties to limit lost precision for thin walls. The constructor checks the stated input limits before storing dimensions in the chosen number type.
+
+**How it fits:** Call [`Shape::section`](#shapesection) next to calculate the geometric properties. Use [`polygon`](#polygon) instead when your outline does not match this standard shape.
 
 **Inputs:**
 - `diameter`: the outer width; a length. It must be a finite number greater than 0.
@@ -253,6 +281,10 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 
 **In plain words:** Tells you the outer diameter that the shape stores. Use it to check a shape that you made.
 
+**More detail:** The outer diameter. This [accessor method](https://en.wikipedia.org/wiki/Method_(computer_programming)) copies the stored field without recalculating it, so it adds no rounding. The value uses the same length unit as the constructor inputs.
+
+**How it fits:** Read this value after constructing the shape. Call [`Shape::section`](#shapesection) for calculated properties rather than stored dimensions.
+
 **Inputs:**
 - None. You call it on a shape that you made.
 
@@ -265,6 +297,10 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 ### HollowCircle::thickness
 
 **In plain words:** Tells you the wall thickness that the shape stores. Use it to check a shape that you made.
+
+**More detail:** The wall thickness. This [accessor method](https://en.wikipedia.org/wiki/Method_(computer_programming)) copies the stored field without recalculating it, so it adds no rounding. The value uses the same length unit as the constructor inputs.
+
+**How it fits:** Read this value after constructing the shape. Call [`Shape::section`](#shapesection) for calculated properties rather than stored dimensions.
 
 **Inputs:**
 - None. You call it on a shape that you made.
@@ -281,6 +317,10 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 
 **In plain words:** Makes a rectangular tube with sharp corners. Use it for a box beam.
 
+**More detail:** The result stores a checked [rectangular tube](https://en.wikipedia.org/wiki/Structural_steel) for later measurement. Its section step sums the walls as positive rectangles to avoid subtracting nearly equal solid boxes. The constructor checks the stated input limits before storing dimensions in the chosen number type.
+
+**How it fits:** Call [`Shape::section`](#shapesection) next to calculate the geometric properties. Use [`polygon`](#polygon) instead when your outline does not match this standard shape.
+
 **Inputs:**
 - `width`: the outer size along x; a length. It must be a finite number greater than 0.
 - `height`: the outer size along y; a length. It must be a finite number greater than 0.
@@ -296,6 +336,10 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 ### HollowRectangle::rounded
 
 **In plain words:** Makes a rectangular tube with round outer corners. Use it for a square or rectangular tube from a mill.
+
+**More detail:** The result stores a tube with rounded outer and inner corners. Its section step subtracts rounded regions built from rectangles and [circular sectors](https://en.wikipedia.org/wiki/Circular_sector). The inner radius is the outer radius minus wall thickness. Strict radius limits keep both rounded outlines inside the stated width and height.
+
+**How it fits:** Use [`HollowRectangle::new`](#hollowrectanglenew) for sharp corners. Call [`Shape::section`](#shapesection) to measure either shape.
 
 **Inputs:**
 - `width`: the outer size along x; a length. It must be a finite number greater than 0.
@@ -314,6 +358,10 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 
 **In plain words:** Makes a solid oval. Use it for an oval bar.
 
+**More detail:** The result stores a checked [ellipse](https://en.wikipedia.org/wiki/Ellipse) for later measurement. Its section step uses the two half-widths to scale circle area and moment formulas. The constructor checks the stated input limits before storing dimensions in the chosen number type.
+
+**How it fits:** Call [`Shape::section`](#shapesection) next to calculate the geometric properties. Use [`polygon`](#polygon) instead when your outline does not match this standard shape.
+
 **Inputs:**
 - `width`: the full size along x; a length. It must be a finite number greater than 0.
 - `height`: the full size along y; a length. It must be a finite number greater than 0.
@@ -327,6 +375,10 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 ### HollowEllipse::new
 
 **In plain words:** Makes an oval tube. Use it when you know the outer and the inner oval sizes.
+
+**More detail:** The result stores a checked [oval tube](https://en.wikipedia.org/wiki/Ellipse) for later measurement. Its section step subtracts the inner oval area and uses factored differences for the moments. The constructor checks the stated input limits before storing dimensions in the chosen number type.
+
+**How it fits:** Call [`Shape::section`](#shapesection) next to calculate the geometric properties. Use [`polygon`](#polygon) instead when your outline does not match this standard shape.
 
 **Inputs:**
 - `width`: the outer size along x; a length. It must be a finite number greater than 0.
@@ -346,6 +398,10 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 
 **In plain words:** Makes a triangle. Use it for a gusset or a wedge.
 
+**More detail:** The result stores a checked [triangle](https://en.wikipedia.org/wiki/Triangle) for later measurement. Its section step uses half the base times height for area and the average of the three corner coordinates for the centroid. The constructor checks the stated input limits before storing dimensions in the chosen number type.
+
+**How it fits:** Call [`Shape::section`](#shapesection) next to calculate the geometric properties. Use [`polygon`](#polygon) instead when your outline does not match this standard shape.
+
 **Inputs:**
 - `base`: the bottom edge; a length. It must be a finite number greater than 0.
 - `height`: the height; a length. It must be a finite number greater than 0.
@@ -361,6 +417,10 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 
 **In plain words:** Makes a trapezoid with two parallel edges. Use it for a sloped bank or a tapered bar.
 
+**More detail:** The result stores a checked [trapezoid](https://en.wikipedia.org/wiki/Trapezoid) for later measurement. Its section step uses the average of the parallel widths times height for area and weights the centroid toward the wider edge. The constructor checks the stated input limits before storing dimensions in the chosen number type.
+
+**How it fits:** Call [`Shape::section`](#shapesection) next to calculate the geometric properties. Use [`polygon`](#polygon) instead when your outline does not match this standard shape.
+
 **Inputs:**
 - `bottom_width`: the bottom edge; a length. It must be a finite number greater than 0.
 - `top_width`: the top edge; a length. It must be a finite number greater than 0.
@@ -375,6 +435,10 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 ### RegularPolygon::new
 
 **In plain words:** Makes a shape with equal sides and equal angles, such as a hexagon. Use it for a hex bar or a nut.
+
+**More detail:** The result stores a checked [regular polygon](https://en.wikipedia.org/wiki/Regular_polygon) for later measurement. Its section step sums corner contributions through 4096 sides and uses closed forms above that count to keep the work bounded. The side count may be any `u32` value of at least 3.
+
+**How it fits:** Call [`Shape::section`](#shapesection) next to calculate the geometric properties. Use [`polygon`](#polygon) instead when your outline does not match this standard shape.
 
 **Inputs:**
 - `sides`: the number of sides, a whole number of 3 or more.
@@ -392,6 +456,10 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 
 **In plain words:** Makes a pie slice of a disc. Use it for a wedge of a round part.
 
+**More detail:** The result stores a checked [circular sector](https://en.wikipedia.org/wiki/Circular_sector) for later measurement. Its section step uses radius squared times the half angle for area and places the centroid on the symmetry line. The constructor checks the stated input limits before storing dimensions in the chosen number type.
+
+**How it fits:** Call [`Shape::section`](#shapesection) next to calculate the geometric properties. Use [`polygon`](#polygon) instead when your outline does not match this standard shape.
+
 **Inputs:**
 - `radius`: the radius; a length. It must be a finite number greater than 0.
 - `half_angle`: half of the opening angle, in radians; greater than 0 and not more than pi.
@@ -405,6 +473,10 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 ### CircularSector::annular
 
 **In plain words:** Makes a pie slice with the middle cut out. Use it for a part of a ring.
+
+**More detail:** The result stores the portion of an [annulus](https://en.wikipedia.org/wiki/Annulus_(mathematics)) between two radii and two radial edges. Its section step uses factored differences of radius powers to preserve thin-ring precision. The inner radius must be positive and strictly smaller than the outer radius.
+
+**How it fits:** Use [`CircularSector::new`](#circularsectornew) for a solid wedge. Read [`CircularSector::inner_radius`](#circularsectorinner_radius) to check the hole before calling [`Shape::section`](#shapesection).
 
 **Inputs:**
 - `radius`: the outer radius; a length. It must be a finite number greater than 0.
@@ -421,6 +493,10 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 
 **In plain words:** Tells you the inner radius that the shape stores. Use it to check a shape that you made.
 
+**More detail:** The inner radius. This [accessor method](https://en.wikipedia.org/wiki/Method_(computer_programming)) copies the stored field without recalculating it, so it adds no rounding. The value uses the same length unit as the constructor inputs. A solid sector has a zero inner radius.
+
+**How it fits:** Read this value after constructing the shape. Call [`Shape::section`](#shapesection) for calculated properties rather than stored dimensions.
+
 **Inputs:**
 - None. You call it on a shape that you made.
 
@@ -433,6 +509,10 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 ### CircularSector::radius
 
 **In plain words:** Tells you the radius that the shape stores. Use it to check a shape that you made.
+
+**More detail:** The radius. This [accessor method](https://en.wikipedia.org/wiki/Method_(computer_programming)) copies the stored field without recalculating it, so it adds no rounding. The value uses the same length unit as the constructor inputs.
+
+**How it fits:** Read this value after constructing the shape. Call [`Shape::section`](#shapesection) for calculated properties rather than stored dimensions.
 
 **Inputs:**
 - None. You call it on a shape that you made.
@@ -447,6 +527,10 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 
 **In plain words:** Tells you the half angle that the shape stores. Use it to check a shape that you made.
 
+**More detail:** The half angle. This [accessor method](https://en.wikipedia.org/wiki/Method_(computer_programming)) copies the stored field without recalculating it, so it adds no rounding. The angle is in radians, not a length unit.
+
+**How it fits:** Read this value after constructing the shape. Call [`Shape::section`](#shapesection) for calculated properties rather than stored dimensions.
+
 **Inputs:**
 - None. You call it on a shape that you made.
 
@@ -459,6 +543,10 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 ### Semicircle::new
 
 **In plain words:** Makes a half disc. Use it for half of a round bar.
+
+**More detail:** The result stores a checked [semicircle](https://en.wikipedia.org/wiki/Semicircle) for later measurement. Its section step uses half the disc area and places the centroid four radii divided by three pi above the straight edge. The constructor checks the stated input limits before storing dimensions in the chosen number type.
+
+**How it fits:** Call [`Shape::section`](#shapesection) next to calculate the geometric properties. Use [`polygon`](#polygon) instead when your outline does not match this standard shape.
 
 **Inputs:**
 - `diameter`: the width of the full circle; a length. It must be a finite number greater than 0.
@@ -473,6 +561,10 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 
 **In plain words:** Tells you the diameter that the shape stores. Use it to check a shape that you made.
 
+**More detail:** The diameter. This [accessor method](https://en.wikipedia.org/wiki/Method_(computer_programming)) copies the stored field without recalculating it, so it adds no rounding. The value uses the same length unit as the constructor inputs.
+
+**How it fits:** Read this value after constructing the shape. Call [`Shape::section`](#shapesection) for calculated properties rather than stored dimensions.
+
 **Inputs:**
 - None. You call it on a shape that you made.
 
@@ -485,6 +577,10 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 ### CircularSegment::new
 
 **In plain words:** Makes the cap of a disc that a straight cut leaves. Use it for the filled part of a part-full pipe.
+
+**More detail:** The result stores the dimensions of a [circular segment](https://en.wikipedia.org/wiki/Circular_segment) for later measurement. For a half angle at most pi/2, its section step sums narrow strips with a 16-point [Gauss–Legendre rule](https://en.wikipedia.org/wiki/Gauss%E2%80%93Legendre_quadrature) to avoid subtracting nearly equal quantities. Above pi/2 it uses closed formulas. The constructor accepts half angles greater than 0 and at most pi.
+
+**How it fits:** Call [`Shape::section`](#shapesection) next to calculate the geometric properties. Use [`polygon`](#polygon) instead when your outline does not match this standard shape.
 
 **Inputs:**
 - `radius`: the radius; a length. It must be a finite number greater than 0.
@@ -500,6 +596,10 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 
 **In plain words:** Tells you the radius that the shape stores. Use it to check a shape that you made.
 
+**More detail:** The radius. This [accessor method](https://en.wikipedia.org/wiki/Method_(computer_programming)) copies the stored field without recalculating it, so it adds no rounding. The value uses the same length unit as the constructor inputs.
+
+**How it fits:** Read this value after constructing the shape. Call [`Shape::section`](#shapesection) for calculated properties rather than stored dimensions.
+
 **Inputs:**
 - None. You call it on a shape that you made.
 
@@ -512,6 +612,10 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 ### CircularSegment::half_angle
 
 **In plain words:** Tells you the half angle that the shape stores. Use it to check a shape that you made.
+
+**More detail:** The half angle. This [accessor method](https://en.wikipedia.org/wiki/Method_(computer_programming)) copies the stored field without recalculating it, so it adds no rounding. The angle is in radians, not a length unit.
+
+**How it fits:** Read this value after constructing the shape. Call [`Shape::section`](#shapesection) for calculated properties rather than stored dimensions.
 
 **Inputs:**
 - None. You call it on a shape that you made.
@@ -527,6 +631,10 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 ### IShape::new
 
 **In plain words:** Makes an I beam whose top and bottom flanges can differ. Use it for a built-up girder.
+
+**More detail:** The result stores a checked [I section](https://en.wikipedia.org/wiki/I-beam) for later measurement. Its sharp-corner section step sums two flanges and the intervening web as separate rectangles. The constructor checks the stated input limits before storing dimensions in the chosen number type.
+
+**How it fits:** Call [`Shape::section`](#shapesection) next to calculate the geometric properties. Use [`polygon`](#polygon) instead when your outline does not match this standard shape.
 
 **Inputs:**
 - `depth`: the total height; a length. It must be a finite number greater than 0.
@@ -547,6 +655,10 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 
 **In plain words:** Makes an I beam with two equal flanges. Use it for a rolled I beam with sharp corners.
 
+**More detail:** The result stores a checked [I section](https://en.wikipedia.org/wiki/I-beam) for later measurement. Its sharp-corner section step sums two flanges and the intervening web as separate rectangles. The constructor checks the stated input limits before storing dimensions in the chosen number type.
+
+**How it fits:** Call [`Shape::section`](#shapesection) next to calculate the geometric properties. Use [`polygon`](#polygon) instead when your outline does not match this standard shape.
+
 **Inputs:**
 - `depth`: the total height, with both flanges; a length. It must be a finite number greater than 0.
 - `flange_width`: the width of the flange, with the web; a length. It must be a finite number greater than 0.
@@ -562,6 +674,10 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 ### IShape::symmetric_filleted
 
 **In plain words:** Makes an equal-flange I beam with rounded inside corners. Use it for a rolled I beam from a mill.
+
+**More detail:** The result stores equal flanges with four [fillets](https://en.wikipedia.org/wiki/Fillet_(mechanics)) at the web. Each added corner is a square minus a quarter disc, combined with the rectangles by the [parallel-axis theorem](https://en.wikipedia.org/wiki/Parallel_axis_theorem). The radius must be positive and fit strictly within the clear space between the web and flange edges.
+
+**How it fits:** Use [`IShape::symmetric`](#ishapesymmetric) for sharp corners. Call [`Shape::section`](#shapesection) for the area properties or [`IShape::root_radius`](#ishaperoot_radius) to read the stored corner size.
 
 **Inputs:**
 - `depth`: the total height, with both flanges; a length. It must be a finite number greater than 0.
@@ -580,6 +696,10 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 
 **In plain words:** Tells you the root radius of the fillets that the shape stores. Use it to check a shape that you made.
 
+**More detail:** The root radius of the fillets. This [accessor method](https://en.wikipedia.org/wiki/Method_(computer_programming)) copies the stored field without recalculating it, so it adds no rounding. The value uses the same length unit as the constructor inputs. A sharp shape has a zero root radius.
+
+**How it fits:** Read this value after constructing the shape. Call [`Shape::section`](#shapesection) for calculated properties rather than stored dimensions.
+
 **Inputs:**
 - None. You call it on a shape that you made.
 
@@ -592,6 +712,10 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 ### IShape::depth
 
 **In plain words:** Tells you the total depth that the shape stores. Use it to check a shape that you made.
+
+**More detail:** The total depth. This [accessor method](https://en.wikipedia.org/wiki/Method_(computer_programming)) copies the stored field without recalculating it, so it adds no rounding. The value uses the same length unit as the constructor inputs.
+
+**How it fits:** Read this value after constructing the shape. Call [`Shape::section`](#shapesection) for calculated properties rather than stored dimensions.
 
 **Inputs:**
 - None. You call it on a shape that you made.
@@ -606,6 +730,10 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 
 **In plain words:** Tells you the top flange width that the shape stores. Use it to check a shape that you made.
 
+**More detail:** The top flange width. This [accessor method](https://en.wikipedia.org/wiki/Method_(computer_programming)) copies the stored field without recalculating it, so it adds no rounding. The value uses the same length unit as the constructor inputs.
+
+**How it fits:** Read this value after constructing the shape. Call [`Shape::section`](#shapesection) for calculated properties rather than stored dimensions.
+
 **Inputs:**
 - None. You call it on a shape that you made.
 
@@ -618,6 +746,10 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 ### IShape::top_thickness
 
 **In plain words:** Tells you the top flange thickness that the shape stores. Use it to check a shape that you made.
+
+**More detail:** The top flange thickness. This [accessor method](https://en.wikipedia.org/wiki/Method_(computer_programming)) copies the stored field without recalculating it, so it adds no rounding. The value uses the same length unit as the constructor inputs.
+
+**How it fits:** Read this value after constructing the shape. Call [`Shape::section`](#shapesection) for calculated properties rather than stored dimensions.
 
 **Inputs:**
 - None. You call it on a shape that you made.
@@ -632,6 +764,10 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 
 **In plain words:** Tells you the bottom flange width that the shape stores. Use it to check a shape that you made.
 
+**More detail:** The bottom flange width. This [accessor method](https://en.wikipedia.org/wiki/Method_(computer_programming)) copies the stored field without recalculating it, so it adds no rounding. The value uses the same length unit as the constructor inputs.
+
+**How it fits:** Read this value after constructing the shape. Call [`Shape::section`](#shapesection) for calculated properties rather than stored dimensions.
+
 **Inputs:**
 - None. You call it on a shape that you made.
 
@@ -644,6 +780,10 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 ### IShape::bottom_thickness
 
 **In plain words:** Tells you the bottom flange thickness that the shape stores. Use it to check a shape that you made.
+
+**More detail:** The bottom flange thickness. This [accessor method](https://en.wikipedia.org/wiki/Method_(computer_programming)) copies the stored field without recalculating it, so it adds no rounding. The value uses the same length unit as the constructor inputs.
+
+**How it fits:** Read this value after constructing the shape. Call [`Shape::section`](#shapesection) for calculated properties rather than stored dimensions.
 
 **Inputs:**
 - None. You call it on a shape that you made.
@@ -658,6 +798,10 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 
 **In plain words:** Tells you the web thickness that the shape stores. Use it to check a shape that you made.
 
+**More detail:** The web thickness. This [accessor method](https://en.wikipedia.org/wiki/Method_(computer_programming)) copies the stored field without recalculating it, so it adds no rounding. The value uses the same length unit as the constructor inputs.
+
+**How it fits:** Read this value after constructing the shape. Call [`Shape::section`](#shapesection) for calculated properties rather than stored dimensions.
+
 **Inputs:**
 - None. You call it on a shape that you made.
 
@@ -670,6 +814,10 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 ### IShape::shear_centre_y
 
 **In plain words:** Tells you the height of the shear centre above the bottom face. Use it when a sideways load must cause no twist.
+
+**More detail:** The result locates the point where a sideways load causes no twist, using the bottom face as the height origin. The [thin-wall shear-centre model](https://en.wikipedia.org/wiki/Shear_center) weights the flange positions by their second moments about the web centreline. Equal flanges put this point halfway up the depth. Root fillets do not alter this approximation, and extreme dimensions can overflow or underflow.
+
+**How it fits:** Create the beam with [`IShape::new`](#ishapenew) or [`IShape::symmetric`](#ishapesymmetric). Use [`IShape::warping_constant`](#ishapewarping_constant) for the related thin-wall warping measure.
 
 **Inputs:**
 - None. You call it on a shape that you made.
@@ -684,6 +832,10 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 
 **In plain words:** Tells you how strongly the I beam resists out-of-plane bending when it twists. Use it for a lateral buckling check.
 
+**More detail:** The result is a geometric measure for out-of-plane deformation during [warping torsion](https://en.wikipedia.org/wiki/Warping_(mechanics)), in unit^6. It multiplies the squared flange-midline spacing by the product of flange second moments divided by their sum. This thin-wall approximation omits finite-thickness corner effects. Extreme dimensions can overflow or underflow.
+
+**How it fits:** Use [`IShape::shear_centre_y`](#ishapeshear_centre_y) to locate the reference point for this model. Use [`torsion_thin_wall_open_approx`](#torsion_thin_wall_open_approx) for a separate twisting constant rather than a warping constant.
+
 **Inputs:**
 - None. You call it on a shape that you made.
 
@@ -696,6 +848,10 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 ### Channel::new
 
 **In plain words:** Makes a C-shaped channel with two flanges on one side of the web. Use it for a purlin or a rail.
+
+**More detail:** The result stores a checked [channel](https://en.wikipedia.org/wiki/Structural_channel) for later measurement. Its sharp-corner section step sums the web and two projecting flange rectangles. The constructor checks the stated input limits before storing dimensions in the chosen number type.
+
+**How it fits:** Call [`Shape::section`](#shapesection) next to calculate the geometric properties. Use [`polygon`](#polygon) instead when your outline does not match this standard shape.
 
 **Inputs:**
 - `depth`: the total height, with both flanges; a length. It must be a finite number greater than 0.
@@ -713,6 +869,10 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 
 **In plain words:** Tells you where the shear centre of a channel lies. It is outside the web, so a load through the web makes the channel twist.
 
+**More detail:** The result is the sideways coordinate of the [shear centre](https://en.wikipedia.org/wiki/Shear_center) measured from the web face. The thin-wall formula balances the flange and web contributions along their midlines. The point can lie outside the channel, to the left of its web. This is a thin-wall approximation even when the constructor accepts thick walls.
+
+**How it fits:** Create a channel with [`Channel::new`](#channelnew) first. Use [`Channel::warping_constant`](#channelwarping_constant) for the related warping measure.
+
 **Inputs:**
 - None. You call it on a shape that you made.
 
@@ -726,6 +886,10 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 
 **In plain words:** Tells you how strongly the channel resists out-of-plane bending when it twists.
 
+**More detail:** The result is a geometric measure for out-of-plane deformation during [warping torsion](https://en.wikipedia.org/wiki/Warping_(mechanics)), in unit^6. It integrates a squared measure of the area swept from the shear centre along the wall midlines, weighted by wall thickness. This thin-wall approximation omits finite-thickness corner effects. Extreme dimensions can overflow or underflow.
+
+**How it fits:** Use [`Channel::shear_centre_x`](#channelshear_centre_x) to locate the reference point for this model. Use [`torsion_thin_wall_open_approx`](#torsion_thin_wall_open_approx) for a separate twisting constant rather than a warping constant.
+
 **Inputs:**
 - None. You call it on a shape that you made.
 
@@ -738,6 +902,10 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 ### Tee::new
 
 **In plain words:** Makes a T shape: one flange on top of a stem. Use it for a cut beam or a rib.
+
+**More detail:** The result stores a checked [tee](https://en.wikipedia.org/wiki/T-beam) for later measurement. Its sharp-corner section step sums the flange and the stem below it as separate rectangles. The constructor checks the stated input limits before storing dimensions in the chosen number type.
+
+**How it fits:** Call [`Shape::section`](#shapesection) next to calculate the geometric properties. Use [`polygon`](#polygon) instead when your outline does not match this standard shape.
 
 **Inputs:**
 - `depth`: the total height, with both flanges; a length. It must be a finite number greater than 0.
@@ -755,6 +923,10 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 
 **In plain words:** Tells you the height of the shear centre of a T shape.
 
+**More detail:** The result places the [shear centre](https://en.wikipedia.org/wiki/Shear_center) halfway through the flange thickness, measured from the stem end. The thin-wall model uses the meeting point of the stem and flange midlines. It does not account for finite-thickness corner effects.
+
+**How it fits:** Create a tee with [`Tee::new`](#teenew) first. Compare the point with the centroid returned by [`Shape::section`](#shapesection).
+
 **Inputs:**
 - None. You call it on a shape that you made.
 
@@ -767,6 +939,10 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 ### Angle::new
 
 **In plain words:** Makes an L-shaped angle with two legs that can differ. Use it for an angle iron.
+
+**More detail:** The result stores a checked [angle](https://en.wikipedia.org/wiki/Structural_steel) for later measurement. Its sharp-corner section step sums one full leg and the part of the other leg outside it. The constructor checks the stated input limits before storing dimensions in the chosen number type.
+
+**How it fits:** Call [`Shape::section`](#shapesection) next to calculate the geometric properties. Use [`polygon`](#polygon) instead when your outline does not match this standard shape.
 
 **Inputs:**
 - `leg_x`: the length of the leg along x, with the corner; a length. It must be a finite number greater than 0.
@@ -783,6 +959,10 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 
 **In plain words:** Makes an L-shaped angle with two equal legs.
 
+**More detail:** The result stores a checked [angle](https://en.wikipedia.org/wiki/Structural_steel) for later measurement. Its sharp-corner section step sums one full leg and the part of the other leg outside it. The constructor checks the stated input limits before storing dimensions in the chosen number type.
+
+**How it fits:** Call [`Shape::section`](#shapesection) next to calculate the geometric properties. Use [`polygon`](#polygon) instead when your outline does not match this standard shape.
+
 **Inputs:**
 - `leg`: the length of each leg, with the corner; a length. It must be a finite number greater than 0.
 - `thickness`: the thickness; less than `leg`; a length. It must be a finite number greater than 0.
@@ -797,6 +977,10 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 
 **In plain words:** Tells you the leg length along x that the shape stores. Use it to check a shape that you made.
 
+**More detail:** The leg length along x. This [accessor method](https://en.wikipedia.org/wiki/Method_(computer_programming)) copies the stored field without recalculating it, so it adds no rounding. The value uses the same length unit as the constructor inputs.
+
+**How it fits:** Read this value after constructing the shape. Call [`Shape::section`](#shapesection) for calculated properties rather than stored dimensions.
+
 **Inputs:**
 - None. You call it on a shape that you made.
 
@@ -809,6 +993,10 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 ### Angle::leg_y
 
 **In plain words:** Tells you the leg length along y that the shape stores. Use it to check a shape that you made.
+
+**More detail:** The leg length along y. This [accessor method](https://en.wikipedia.org/wiki/Method_(computer_programming)) copies the stored field without recalculating it, so it adds no rounding. The value uses the same length unit as the constructor inputs.
+
+**How it fits:** Read this value after constructing the shape. Call [`Shape::section`](#shapesection) for calculated properties rather than stored dimensions.
 
 **Inputs:**
 - None. You call it on a shape that you made.
@@ -823,6 +1011,10 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 
 **In plain words:** Tells you the thickness that the shape stores. Use it to check a shape that you made.
 
+**More detail:** The thickness. This [accessor method](https://en.wikipedia.org/wiki/Method_(computer_programming)) copies the stored field without recalculating it, so it adds no rounding. The value uses the same length unit as the constructor inputs.
+
+**How it fits:** Read this value after constructing the shape. Call [`Shape::section`](#shapesection) for calculated properties rather than stored dimensions.
+
 **Inputs:**
 - None. You call it on a shape that you made.
 
@@ -836,6 +1028,10 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 
 **In plain words:** Tells you where the shear centre of an angle lies. It lies at the corner point, half a thickness from each outer face.
 
+**More detail:** The returned pair locates the meeting point of the leg midlines. The [thin-wall shear-centre model](https://en.wikipedia.org/wiki/Shear_center) puts each coordinate at half the thickness. This approximation omits corner effects and does not generally give the area centroid.
+
+**How it fits:** Create the angle with [`Angle::new`](#anglenew) or [`Angle::equal`](#angleequal). Use [`Shape::section`](#shapesection) for its area centroid.
+
 **Inputs:**
 - None. You call it on a shape that you made.
 
@@ -848,6 +1044,10 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 ### ZShape::new
 
 **In plain words:** Makes a Z shape: two flanges that point to opposite sides of the web. Use it for a Z purlin.
+
+**More detail:** The result stores a checked [Z section](https://en.wikipedia.org/wiki/Structural_steel) for later measurement. Its section step sums three rectangles with the flanges on opposite sides of the web. The constructor checks the stated input limits before storing dimensions in the chosen number type.
+
+**How it fits:** Call [`Shape::section`](#shapesection) next to calculate the geometric properties. Use [`polygon`](#polygon) instead when your outline does not match this standard shape.
 
 **Inputs:**
 - `depth`: the total height, with both flanges; a length. It must be a finite number greater than 0.
@@ -865,6 +1065,10 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 
 **In plain words:** Tells you the total depth that the shape stores. Use it to check a shape that you made.
 
+**More detail:** The total depth. This [accessor method](https://en.wikipedia.org/wiki/Method_(computer_programming)) copies the stored field without recalculating it, so it adds no rounding. The value uses the same length unit as the constructor inputs.
+
+**How it fits:** Read this value after constructing the shape. Call [`Shape::section`](#shapesection) for calculated properties rather than stored dimensions.
+
 **Inputs:**
 - None. You call it on a shape that you made.
 
@@ -877,6 +1081,10 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 ### ZShape::flange_width
 
 **In plain words:** Tells you the flange width that the shape stores. Use it to check a shape that you made.
+
+**More detail:** The flange width. This [accessor method](https://en.wikipedia.org/wiki/Method_(computer_programming)) copies the stored field without recalculating it, so it adds no rounding. The value uses the same length unit as the constructor inputs.
+
+**How it fits:** Read this value after constructing the shape. Call [`Shape::section`](#shapesection) for calculated properties rather than stored dimensions.
 
 **Inputs:**
 - None. You call it on a shape that you made.
@@ -891,6 +1099,10 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 
 **In plain words:** Tells you the flange thickness that the shape stores. Use it to check a shape that you made.
 
+**More detail:** The flange thickness. This [accessor method](https://en.wikipedia.org/wiki/Method_(computer_programming)) copies the stored field without recalculating it, so it adds no rounding. The value uses the same length unit as the constructor inputs.
+
+**How it fits:** Read this value after constructing the shape. Call [`Shape::section`](#shapesection) for calculated properties rather than stored dimensions.
+
 **Inputs:**
 - None. You call it on a shape that you made.
 
@@ -903,6 +1115,10 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 ### ZShape::web_thickness
 
 **In plain words:** Tells you the web thickness that the shape stores. Use it to check a shape that you made.
+
+**More detail:** The web thickness. This [accessor method](https://en.wikipedia.org/wiki/Method_(computer_programming)) copies the stored field without recalculating it, so it adds no rounding. The value uses the same length unit as the constructor inputs.
+
+**How it fits:** Read this value after constructing the shape. Call [`Shape::section`](#shapesection) for calculated properties rather than stored dimensions.
 
 **Inputs:**
 - None. You call it on a shape that you made.
@@ -917,6 +1133,10 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 
 **In plain words:** Tells you where the shear centre of a Z shape lies.
 
+**More detail:** The returned pair locates the [shear centre](https://en.wikipedia.org/wiki/Shear_center) in the input frame. Point symmetry puts it at the area centroid: half the depth and a flange width minus half the web thickness from the left edge. The calculation uses the thin-wall model.
+
+**How it fits:** Create the section with [`ZShape::new`](#zshapenew). Use [`ZShape::warping_constant`](#zshapewarping_constant) for warping about this point.
+
 **Inputs:**
 - None. You call it on a shape that you made.
 
@@ -929,6 +1149,10 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 ### ZShape::warping_constant
 
 **In plain words:** Tells you how strongly the Z shape resists out-of-plane bending when it twists.
+
+**More detail:** The result is a geometric measure for out-of-plane deformation during [warping torsion](https://en.wikipedia.org/wiki/Warping_(mechanics)), in unit^6. It sums the squared, mean-adjusted measure of area swept from the shear centre along three wall midlines, weighted by wall thickness. This thin-wall approximation omits finite-thickness corner effects. Extreme dimensions can overflow or underflow.
+
+**How it fits:** Use [`ZShape::shear_centre`](#zshapeshear_centre) to locate the reference point for this model. Use [`torsion_thin_wall_open_approx`](#torsion_thin_wall_open_approx) for a separate twisting constant rather than a warping constant.
 
 **Inputs:**
 - None. You call it on a shape that you made.
@@ -945,6 +1169,10 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 
 **In plain words:** Gives the section numbers of any flat shape that you describe by its corner points. Use it when no standard shape fits.
 
+**More detail:** The result contains elastic area properties about the centroid of your outline. [Green’s theorem](https://en.wikipedia.org/wiki/Green%27s_theorem) replaces area integrals with sums along the edges. Coordinates are shifted to the first vertex before summing to reduce loss of precision far from the origin. Either boundary order is accepted, but the code does not check for crossing edges.
+
+**How it fits:** Use [`polygon_plastic`](#polygon_plastic) separately for plastic moduli and equal-area lines. Use [`polygon_batch`](#polygon_batch) when many outlines share the same corner count.
+
 **Inputs:**
 - `vertices`: a list of at least 3 corner points `[x, y]`, in one length unit. List them in order along the edge. Either direction is allowed. The last point joins to the first point by itself. Each coordinate must be finite.
 
@@ -957,6 +1185,10 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 ### polygon_plastic
 
 **In plain words:** Gives the plastic section moduli and the two lines that split the area into equal halves. Use it when you design for full yield of the section.
+
+**More detail:** The result gives the equal-area lines and the sums of area times distance from them. The [bisection method](https://en.wikipedia.org/wiki/Bisection_method) halves a bracket around each line until the chosen number type cannot represent a midpoint strictly inside it. Edge integrals give each half’s area and first moment without allocating a clipped polygon. The outline must be simple, with no crossing edges; the code does not check this condition.
+
+**How it fits:** Pass the same outline to [`polygon`](#polygon) for elastic properties. For a standard rectangle, [`Rectangle::new`](#rectanglenew) followed by [`Shape::section`](#shapesection) gives both elastic and plastic moduli.
 
 **Inputs:**
 - `vertices`: a list of at least 3 corner points `[x, y]`, in one length unit. List them in order along the edge. Either direction is allowed. The last point joins to the first point by itself. Each coordinate must be finite.
@@ -971,6 +1203,10 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 
 **In plain words:** Starts an empty composite section. Use it before you add the parts of a built-up shape.
 
+**More detail:** The result is an empty accumulator for a [composite section](https://en.wikipedia.org/wiki/Composite_construction). It initializes the weighted area and moment sums to zero without allocating storage. An empty accumulator cannot yet produce a valid section.
+
+**How it fits:** Call [`Composite::add`](#compositeadd) for each measured part. Call [`Composite::section`](#compositesection) after the combined weighted area becomes positive.
+
 **Inputs:**
 - None.
 
@@ -983,6 +1219,10 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 ### Composite::add
 
 **In plain words:** Adds one part to a composite section, in a place that you choose. Use it once for each part. Give a hole a weight of -1.
+
+**More detail:** This call updates the accumulated weighted area and moments rather than returning a new section. It turns the part about its own origin, moves it, then applies the [parallel-axis theorem](https://en.wikipedia.org/wiki/Parallel_axis_theorem). A negative weight subtracts a hole; a positive material ratio weights a transformed section. Sums use the first part’s centroid as a local origin to reduce loss of precision for distant coordinates.
+
+**How it fits:** Begin with [`Composite::new`](#compositenew) and obtain each part with [`Shape::section`](#shapesection) or [`polygon`](#polygon). Finish with [`Composite::section`](#compositesection).
 
 **Inputs:**
 - `part`: the `Section` of the part.
@@ -1000,6 +1240,10 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 
 **In plain words:** Gives the section numbers of all parts together.
 
+**More detail:** The result describes the combined weighted area about its own centroid. The [parallel-axis theorem](https://en.wikipedia.org/wiki/Parallel_axis_theorem) removes the accumulated offset contributions from the summed moments. Only positive-weight parts contribute to the bounding box, so holes do not expand it. The combined area must be positive, and plastic moduli remain unavailable.
+
+**How it fits:** Call [`Composite::add`](#compositeadd) for all parts before reading this result. Use [`principal`](#principal) if you later assemble another set of moments.
+
 **Inputs:**
 - None. You call it on a `Composite`.
 
@@ -1014,6 +1258,10 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 ### shift
 
 **In plain words:** Moves second moments from the centroid to a parallel axis. Use it when you need the moment about an axis that is not through the centroid.
+
+**More detail:** The result describes moments about parallel axes displaced from the centroid. The [parallel-axis theorem](https://en.wikipedia.org/wiki/Parallel_axis_theorem) adds area times squared offset to each second moment and area times both offsets to the product of inertia. A large offset can round away a small centroidal contribution. This function performs unchecked arithmetic in the chosen number type.
+
+**How it fits:** Start from the centroidal moments returned by [`Shape::section`](#shapesection) or [`polygon`](#polygon). Use [`rotate`](#rotate) to turn axes without moving their origin.
 
 **Inputs:**
 - `m`: a `Moments` record with `ixx`, `iyy` and `ixy`, in unit^4. Use finite numbers.
@@ -1030,6 +1278,10 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 
 **In plain words:** Turns the axes by an angle and gives the new second moments. Use it when your load is not along the axes of the shape.
 
+**More detail:** The result describes the same area measured about turned axes. A [tensor rotation](https://en.wikipedia.org/wiki/Rotation_of_axes) combines the old moments with sine and cosine of twice the angle. To turn the area within fixed axes, use the negative of its turn angle. A zero angle returns the input unchanged; other inputs are not checked for range or finiteness.
+
+**How it fits:** Use [`shift`](#shift) for parallel axes at another origin. Use [`principal`](#principal) to find the turn that makes the product of inertia zero.
+
 **Inputs:**
 - `m`: a `Moments` record with `ixx`, `iyy` and `ixy`, in unit^4. Use finite numbers.
 - `angle`: the turn of the axes, in radians, counterclockwise.
@@ -1043,6 +1295,10 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 ### principal
 
 **In plain words:** Finds the largest and smallest second moments and the angle of the largest. Use it to find the weak and the strong direction of a shape.
+
+**More detail:** The result gives the largest and smallest second moments and the direction of the larger one. The [eigenvalue method](https://en.wikipedia.org/wiki/Eigenvalues_and_eigenvectors) treats the moments as a symmetric two-by-two array of numbers. When the moments are nearly equal, small input changes can greatly change the angle. Inputs are unchecked, and the reported angle uses radians in (-pi/2, pi/2].
+
+**How it fits:** Read centroidal moments from [`Shape::section`](#shapesection) or [`polygon`](#polygon). Pass the resulting angle to [`rotate`](#rotate) to evaluate moments along the principal axes.
 
 **Inputs:**
 - `m`: a `Moments` record with `ixx`, `iyy` and `ixy`, in unit^4. Use finite numbers.
@@ -1059,6 +1315,10 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 
 **In plain words:** Tells you how well a solid round bar resists twisting.
 
+**More detail:** The result is a [Saint-Venant torsion constant](https://en.wikipedia.org/wiki/Torsion_constant) in unit^4 for a separate twist calculation. The circle formula multiplies pi by diameter to the fourth power and divides by 32. It applies to a solid circle without a thin-wall assumption. A nonfinite result or a result below the smallest positive normal value of the number type gives `OutOfRange`.
+
+**How it fits:** Compare with [`torsion_hollow_circle`](#torsion_hollow_circle) for related geometry or another torsion model. Use [`Shape::section`](#shapesection) separately when you also need bending properties.
+
 **Inputs:**
 - `diameter`: the width of the bar; a length. It must be a finite number greater than 0.
 
@@ -1071,6 +1331,10 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 ### torsion_hollow_circle
 
 **In plain words:** Tells you how well a round pipe resists twisting.
+
+**More detail:** The result is a [Saint-Venant torsion constant](https://en.wikipedia.org/wiki/Torsion_constant) in unit^4 for a separate twist calculation. The ring formula factors the difference of outer and inner fourth powers into products. This form limits lost precision for thin walls and requires twice the thickness to be less than the diameter. A nonfinite result or a result below the smallest positive normal value of the number type gives `OutOfRange`.
+
+**How it fits:** Compare with [`torsion_circle`](#torsion_circle) for related geometry or another torsion model. Use [`Shape::section`](#shapesection) separately when you also need bending properties.
 
 **Inputs:**
 - `diameter`: the outer width; a length. It must be a finite number greater than 0.
@@ -1086,6 +1350,10 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 
 **In plain words:** Tells you how well a solid oval bar resists twisting.
 
+**More detail:** The result is a [Saint-Venant torsion constant](https://en.wikipedia.org/wiki/Torsion_constant) in unit^4 for a separate twist calculation. The ellipse formula uses pi times the cube of the product of the two half-widths, divided by the sum of their squares. Inputs are full widths, and no thin-wall assumption is used. A nonfinite result or a result below the smallest positive normal value of the number type gives `OutOfRange`.
+
+**How it fits:** Compare with [`Ellipse::new`](#ellipsenew) for related geometry or another torsion model. Use [`Shape::section`](#shapesection) separately when you also need bending properties.
+
 **Inputs:**
 - `width`: the full size along x; a length. It must be a finite number greater than 0.
 - `height`: the full size along y; a length. It must be a finite number greater than 0.
@@ -1100,6 +1368,10 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 
 **In plain words:** Tells you how well a bar with an equal-sided triangle section resists twisting.
 
+**More detail:** The result is a [Saint-Venant torsion constant](https://en.wikipedia.org/wiki/Torsion_constant) in unit^4 for a separate twist calculation. The equilateral-triangle formula multiplies the fourth power of the side by the square root of three and divides by 80. It applies only when all three sides are equal. A nonfinite result or a result below the smallest positive normal value of the number type gives `OutOfRange`.
+
+**How it fits:** Compare with [`Triangle::new`](#trianglenew) for related geometry or another torsion model. Use [`Shape::section`](#shapesection) separately when you also need bending properties.
+
 **Inputs:**
 - `side`: the length of one side; a length. It must be a finite number greater than 0.
 
@@ -1112,6 +1384,10 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 ### torsion_rectangle
 
 **In plain words:** Tells you how well a solid rectangular bar resists twisting.
+
+**More detail:** The result is a [Saint-Venant torsion constant](https://en.wikipedia.org/wiki/Torsion_constant) in unit^4 for a separate twist calculation. The exact rectangle series uses the longer and shorter sides, so either input order is accepted. The tail sum stops when a term is at most 2^-60 times its stored series constant, or after the odd term numbered 4001; this stopping rule is not a universal relative-error bound. A nonfinite result or a result below the smallest positive normal value of the number type gives `OutOfRange`.
+
+**How it fits:** Compare with [`Rectangle::new`](#rectanglenew) for related geometry or another torsion model. Use [`Shape::section`](#shapesection) separately when you also need bending properties.
 
 **Inputs:**
 - `width`: one side; a length. It must be a finite number greater than 0.
@@ -1127,6 +1403,10 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 
 **In plain words:** Tells you how well a thin closed tube of any shape resists twisting. Use it for a box or a hull that is not round.
 
+**More detail:** The result is a [Saint-Venant torsion constant](https://en.wikipedia.org/wiki/Torsion_constant) in unit^4 for a separate twist calculation. The Bredt formula divides four times the enclosed midline area squared by the sum of wall length divided by thickness. The caller must supply a closed thin wall; the code checks positive dimensions but does not verify either assumption. A nonfinite result or a result below the smallest positive normal value of the number type gives `OutOfRange`.
+
+**How it fits:** Compare with [`torsion_hollow_circle`](#torsion_hollow_circle) for related geometry or another torsion model. Use [`Shape::section`](#shapesection) separately when you also need bending properties.
+
 **Inputs:**
 - `enclosed_area`: the area inside the wall midline, in unit^2; finite and greater than 0.
 - `segments`: a list of `[length, thickness]` pairs for the wall pieces, in your length unit. The list must not be empty. Each number is finite and greater than 0.
@@ -1140,6 +1420,10 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 ### torsion_thin_wall_open_approx
 
 **In plain words:** Gives a close value for how well a thin open section resists twisting. Use it for an angle, a channel or an I shape made of thin strips.
+
+**More detail:** The result is a [Saint-Venant torsion constant](https://en.wikipedia.org/wiki/Torsion_constant) in unit^4 for a separate twist calculation. The open-strip formula adds each strip length times its thickness cubed, then divides by three. This is a thin-wall approximation; the code does not check that the strips are thin. A nonfinite result or a result below the smallest positive normal value of the number type gives `OutOfRange`.
+
+**How it fits:** Compare with [`torsion_thin_wall_closed`](#torsion_thin_wall_closed) for related geometry or another torsion model. Use [`Shape::section`](#shapesection) separately when you also need bending properties.
 
 **Inputs:**
 - `segments`: a list of `[length, thickness]` pairs for the strips, in your length unit. The list must not be empty. Each number is finite and greater than 0.
@@ -1156,6 +1440,10 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 
 **In plain words:** Computes many polygons that have the same number of corners in one call. Use it when you have thousands of shapes.
 
+**More detail:** The call writes one independent section result or error per outline. The [Green’s theorem](https://en.wikipedia.org/wiki/Green%27s_theorem) edge sums follow the single-polygon calculation in the same order, giving identical result bits. Coordinates group the same corner of all polygons together. A list-size error leaves all output slots untouched.
+
+**How it fits:** Use [`polygon`](#polygon) for a single outline. Read [`batch_kernel`](#batch_kernel) to identify the batch implementation selected for this build.
+
 **Inputs:**
 - `x`, `y`: the corner coordinates of all polygons. Corner i of polygon k is at place `i * polygons + k`.
 - `polygons`: the number of polygons.
@@ -1171,6 +1459,10 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 
 **In plain words:** Computes many solid rectangles in one call.
 
+**More detail:** The call writes one independent section result or error per pair of dimensions. Each rectangle uses the same [second-moment formulas](https://en.wikipedia.org/wiki/Second_moment_of_area) and arithmetic order as the single-shape path, giving identical result bits. A list-size error leaves all output slots untouched.
+
+**How it fits:** Use [`Rectangle::new`](#rectanglenew) and [`Shape::section`](#shapesection) for one rectangle. Read [`batch_kernel`](#batch_kernel) to identify the selected implementation.
+
 **Inputs:**
 - `width`, `height`: the sizes of the rectangles, in your length unit.
 - `out`: a list of result slots, one for each rectangle.
@@ -1184,6 +1476,10 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 ### batch_kernel
 
 **In plain words:** Tells you which code path the batch functions use in this build.
+
+**More detail:** The returned text names the batch calculation path compiled into this build. A scalar path processes ordinary values; a [SIMD path](https://en.wikipedia.org/wiki/Single_instruction,_multiple_data) groups values into machine instructions. Selection happens at build time, so this call does not measure speed or inspect individual inputs. Without the `simd` feature the name is always `scalar`.
+
+**How it fits:** Use the name when describing how [`polygon_batch`](#polygon_batch) or [`rectangle_batch`](#rectangle_batch) was built. It does not change how you call either function.
 
 **Inputs:**
 - None.
@@ -1199,6 +1495,10 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 ### Channel::filleted
 
 **In plain words:** Makes a channel with two rounded inside corners.
+
+**More detail:** The result includes rounded material at the inside corners of the [channel](https://en.wikipedia.org/wiki/Structural_channel). Exact circular areas combine with the straight parts through the [parallel-axis theorem](https://en.wikipedia.org/wiki/Parallel_axis_theorem). A zero radius gives the sharp shape with identical bits. Positive radii must satisfy the strict fit limits and leave plastic moduli unavailable.
+
+**How it fits:** Compare with [`Channel::new`](#channelnew) for sharp corners. Call [`Shape::section`](#shapesection) after construction to read the calculated properties.
 
 **Availability:** Rust.
 
@@ -1220,6 +1520,10 @@ assert!(section.area > 0.0);
 
 **In plain words:** Makes a tee with two rounded corners below the flange.
 
+**More detail:** The result includes rounded material at the inside corners of the [tee](https://en.wikipedia.org/wiki/T-beam). Exact circular areas combine with the straight parts through the [parallel-axis theorem](https://en.wikipedia.org/wiki/Parallel_axis_theorem). A zero radius gives the sharp shape with identical bits. Positive radii must satisfy the strict fit limits and leave plastic moduli unavailable.
+
+**How it fits:** Compare with [`Tee::new`](#teenew) for sharp corners. Call [`Shape::section`](#shapesection) after construction to read the calculated properties.
+
 **Availability:** Rust.
 
 ```rust
@@ -1239,6 +1543,10 @@ assert!(section.area > 0.0);
 ### Angle::filleted
 
 **In plain words:** Makes an angle with one rounded inside corner.
+
+**More detail:** The result includes rounded material at the inside corners of the [angle](https://en.wikipedia.org/wiki/Structural_steel). Exact circular areas combine with the straight parts through the [parallel-axis theorem](https://en.wikipedia.org/wiki/Parallel_axis_theorem). A zero radius gives the sharp shape with identical bits. Positive radii must satisfy the strict fit limits and leave plastic moduli unavailable.
+
+**How it fits:** Compare with [`Angle::new`](#anglenew) for sharp corners. Call [`Shape::section`](#shapesection) after construction to read the calculated properties.
 
 **Availability:** Rust.
 
@@ -1260,6 +1568,10 @@ assert!(section.area > 0.0);
 
 **In plain words:** Makes a symmetric I shape with flanges that thicken toward the web.
 
+**More detail:** The result stores flanges whose thickness grows linearly toward the web. The section step integrates the straight outline with [Green’s theorem](https://en.wikipedia.org/wiki/Green%27s_theorem). Zero slope gives the sharp shape with identical bits. Positive slope must leave a gap between the flanges at the web and leaves plastic moduli unavailable.
+
+**How it fits:** Use [`IShape::symmetric`](#ishapesymmetric) for constant flange thickness. Call [`Shape::section`](#shapesection) to measure the tapered shape.
+
 **Availability:** Rust.
 
 ```rust
@@ -1279,6 +1591,10 @@ assert!(section.area > 0.0);
 ### Channel::tapered
 
 **In plain words:** Makes a channel with flanges that thicken toward the web.
+
+**More detail:** The result stores flanges whose thickness grows linearly toward the web. The section step integrates the straight outline with [Green’s theorem](https://en.wikipedia.org/wiki/Green%27s_theorem). Zero slope gives the sharp shape with identical bits. Positive slope must leave a gap between the flanges at the web and leaves plastic moduli unavailable.
+
+**How it fits:** Use [`Channel::new`](#channelnew) for constant flange thickness. Call [`Shape::section`](#shapesection) to measure the tapered shape.
 
 **Availability:** Rust.
 
