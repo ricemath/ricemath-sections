@@ -1,8 +1,10 @@
-#!/usr/bin/env python3
 """Patch fortran/src/ricemath_sections.f90 with the generic uncertain forms (over the C _propagate calls). Idempotent.
 
 Usage: python3 tools/gen_uncertain_fortran.py   (standard library only; run from the repository root)
 """
+import re
+from pathlib import Path
+
 FNS = [
     ("torsion_circle", ["diameter"], 1),
     ("torsion_hollow_circle", ["diameter", "thickness"], 1),
@@ -137,10 +139,9 @@ for n, a, k in FNS:
             w(f"    call rm_u_fill(out%{f}, ov({i+1}), os({i+1}), on({i+1}), g({i*ni+1}:{(i+1)*ni}), {ni})\n")
     w(f"  end function rm_sections_{n}_u\n")
 w("  ! END GENERATED UNCERTAIN PROCEDURES\n")
-import re
 path = "fortran/src/ricemath_sections.f90"
-text = open(path).read()
-text = re.sub(r"  ! BEGIN GENERATED UNCERTAIN.*?  ! END GENERATED UNCERTAIN [A-Z]+\n", "", text, flags=re.S)
+text = Path(path).read_text()
+text = re.sub(r"  ! BEGIN GENERATED UNCERTAIN.*?  ! END GENERATED UNCERTAIN [A-Z]+\n", "", text, flags=re.DOTALL)
 joined = "".join(o)
 decl, procs = joined.split("  ! BEGIN GENERATED UNCERTAIN PROCEDURES (do not edit by hand)\n")
 procs = "  ! BEGIN GENERATED UNCERTAIN PROCEDURES (do not edit by hand)\n" + procs
@@ -148,4 +149,4 @@ i = text.index("\ncontains\n")
 text = text[:i] + "\n" + decl + text[i:]
 j = text.index("\nend module ricemath_sections")
 text = text[:j] + "\n" + procs + text[j:]
-open(path, "w").write(text)
+Path(path).write_text(text)
