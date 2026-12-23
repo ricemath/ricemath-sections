@@ -6,3 +6,4 @@ Resolved CHANGELOG.md by retaining the bindings release note and one shared Rust
 The gate passed page/spec checks, Rust lint and standard tests, COBOL (70 formed rows, zero failures), and Fortran (70 references). It is checking no_std and the remaining language bindings; no reviewed Rust test was changed.
 The full no_std host tests, Rust documentation checks, and microcontroller build passed. The gate is continuing through SIMD and binding checks with no failure so far.
 SIMD host tests and scalar fallback passed; the aarch64 no_std build and lint passed. The gate is running aarch64 emulated tests before the remaining binding checks.
+The gate remains in the existing aarch64 NEON equivalence tests under qemu; both emitted the runner's over-60-second notice without a failure. No code or test changes are needed for the retained findings; awaiting the gate result.
