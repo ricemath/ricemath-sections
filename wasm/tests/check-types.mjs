@@ -16,7 +16,7 @@ const m = await wrapper.load(await readFile(process.argv[2]));
 const members = (name) => {
   const body = types.match(new RegExp(`export interface ${name} \\{([^}]+)\\}`));
   assert.ok(body, `missing interface ${name}`);
-  return [...body[1].matchAll(/^\s*([A-Za-z_$][\w$]*)\s*[:(]/gm)].map((v) => v[1]).sort();
+  return [...body[1].matchAll(/^\s*([A-Za-z_$][\w$]*)\s*[:(]/gm)].map((v) => v[1]).filter((v, i, a) => a.indexOf(v) === i).sort();
 };
 const functions = members('Functions');
 assert.deepEqual(functions, Object.keys(m.f64).sort());

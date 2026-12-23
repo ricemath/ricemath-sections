@@ -343,6 +343,17 @@ console.log(m.f64.rectangle(4, 6).area);
 - `@ricemath/sections` is the public npm package of `wasm/js/package.json`.
 - A browser example page is not made yet.
 
+## Numbers with an uncertainty
+
+Plain calls do not change. The calculation is exported from `wasm/` for the JavaScript wrapper, and `sections.d.ts` lists the plain signature first and the overload for `{ value, stdDev }` records second.
+
+```js
+const plain = m.f64.torsionCircle(10);
+const measured = m.f64.torsionCircle({ value: 10, stdDev: 0.1 });
+```
+
+The inputs count as independent; use `gradient` for linked inputs. `wasm/tests/uncertain.mjs` compares value, `stdDev` and `gradient` with `tests/data/uncertain_reference.tsv`.
+
 ## Example
 
 The example is `wasm/js/example.mjs`. Run it with:

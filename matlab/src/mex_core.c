@@ -11,6 +11,7 @@
 
 #include "mex.h"
 #include "ricemath_sections.h"
+#include "ricemath_sections_uncertain.h"
 
 #define RM_MAX_ARGS 8
 #define RM_MAX_OUT 24
@@ -33,7 +34,21 @@ typedef struct rm_entry {
     rm_call32 f32;
 } rm_entry;
 
+/* Uncertain numbers: the _propagate exports of ricemath_sections_uncertain.h (double only). */
+typedef int32_t (*rm_propagate)(const double *value, const double *std_dev, const double *corr,
+                                double *out_value, double *out_std_dev, int32_t *out_note,
+                                double *out_grad, rm_sections_error_detail *detail);
+typedef struct rm_uentry {
+    const char *name;
+    int nin;
+    int nout;
+    const char **outs;
+    rm_propagate fn;
+} rm_uentry;
+
 #include "ricemath_sections_mex_table.h"
+
+#define RM_UTABLE_SIZE (sizeof(rm_utable) / sizeof(rm_utable[0]))
 
 #define RM_TABLE_SIZE (sizeof(rm_table) / sizeof(rm_table[0]))
 
@@ -377,6 +392,65 @@ static void rm_list(mxArray **plhs)
     }
 }
 
+/* Command "u:<name>": args are a 1 x n vector of values and one of standard deviations. The
+ * result is a struct with one field for each output (value, std_dev, note, gradient). */
+static void rm_uncertain(const char *name, int single, int nargs, const mxArray *const *args,
+                         mxArray **plhs)
+{
+    const rm_uentry *entry = NULL;
+    double value[RM_MAX_ARGS];
+    double sd[RM_MAX_ARGS];
+    double ov[RM_MAX_OUT];
+    double os[RM_MAX_OUT];
+    double grad[RM_MAX_OUT * RM_MAX_ARGS];
+    int32_t note[RM_MAX_OUT];
+    rm_sections_error_detail detail;
+    const char *keys[] = {"value", "std_dev", "note", "gradient"};
+    for (size_t i = 0; i < RM_UTABLE_SIZE; i++) {
+        if (strcmp(rm_utable[i].name, name) == 0) {
+            entry = &rm_utable[i];
+        }
+    }
+    if (entry == NULL) {
+        mexErrMsgIdAndTxt(RM_ID_INVALID, "%s has no uncertain form", name);
+        return;
+    }
+    if (single != 0) {
+        mexErrMsgIdAndTxt(RM_ID_INVALID, "single precision is not supported with uncertain inputs");
+        return;
+    }
+    if (nargs != 2 || !mxIsDouble(args[0]) || !mxIsDouble(args[1]) ||
+        mxGetNumberOfElements(args[0]) != (size_t)entry->nin ||
+        mxGetNumberOfElements(args[1]) != (size_t)entry->nin) {
+        mexErrMsgIdAndTxt(RM_ID_INVALID, "%s takes %d measured scalars (an array of structs is not supported)",
+                          name, entry->nin);
+        return;
+    }
+    (void)memset(&detail, 0, sizeof detail);
+    (void)memcpy(value, mxGetPr(args[0]), sizeof(double) * (size_t)entry->nin);
+    (void)memcpy(sd, mxGetPr(args[1]), sizeof(double) * (size_t)entry->nin);
+    const int32_t code = entry->fn(value, sd, NULL, ov, os, note, grad, &detail);
+    if (code != 0) {
+        plhs[0] = mxCreateDoubleMatrix(0, 0, mxREAL);
+        plhs[1] = rm_error(code, &detail);
+        return;
+    }
+    plhs[1] = mxCreateDoubleMatrix(0, 0, mxREAL);
+    plhs[0] = mxCreateStructMatrix(1, 1, entry->nout, entry->outs);
+    for (int k = 0; k < entry->nout; k++) {
+        mxArray *rec = mxCreateStructMatrix(1, 1, 4, keys);
+        mxArray *g = mxCreateDoubleMatrix(1, (mwSize)entry->nin, mxREAL);
+        for (int i = 0; i < entry->nin; i++) {
+            mxGetPr(g)[i] = grad[k * entry->nin + i];
+        }
+        mxSetField(rec, 0, "value", mxCreateDoubleScalar(ov[k]));
+        mxSetField(rec, 0, "std_dev", mxCreateDoubleScalar(os[k]));
+        mxSetField(rec, 0, "note", mxCreateDoubleScalar((double)note[k]));
+        mxSetField(rec, 0, "gradient", g);
+        mxSetFieldByNumber(plhs[0], 0, k, rec);
+    }
+}
+
 void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
 {
     char name[64];
@@ -401,6 +475,10 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
     if (strcmp(name, "functions") == 0) {
         plhs[1] = mxCreateDoubleMatrix(0, 0, mxREAL);
         rm_list(plhs);
+        return;
+    }
+    if (strncmp(name, "u:", 2) == 0) {
+        rm_uncertain(name + 2, mxGetScalar(prhs[1]) != 0.0 ? 1 : 0, nrhs - 2, &prhs[2], plhs);
         return;
     }
     for (int fem = 0; fem < 5; fem++) {

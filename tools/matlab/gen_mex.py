@@ -11,6 +11,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 HEADER = ROOT / "capi/include/ricemath_sections.h"
+UHEADER = ROOT / "capi/include/ricemath_sections_uncertain.h"
 OUT = ROOT / "matlab/generated"
 WRAPPERS = "+ricemath/+sections"
 COPYRIGHT = "Copyright (c) 2026 Kevin J. Rice"
@@ -32,7 +33,9 @@ def parse_fields(text: str) -> dict[str, list[str]]:
             names: list[str] = []
             for decl in (d.strip() for d in body.split(";")):
                 if decl:
-                    names += [n.strip() for n in decl.replace("double ", "", 1).split(",")]
+                    names += [
+                        n.strip() for n in decl.replace("double ", "", 1).split(",")
+                    ]
             fields[name] = names
     return fields
 
@@ -82,14 +85,21 @@ def unit_of(arg: str) -> str:
     return "length^2" if arg in ("area", "enclosed_area") else "length"
 
 
-def adapter(name: str, suffix: str, entry: tuple[Inputs, str], fields: dict[str, list[str]]) -> str:
+def adapter(
+    name: str, suffix: str, entry: tuple[Inputs, str], fields: dict[str, list[str]]
+) -> str:
     """One C adapter: array of inputs in, array of results out."""
     inputs, kind = entry
     ctype = "float" if suffix else "double"
     args = ", ".join(
-        "parts, count" if t == "const rm_sections_part *" else
-        "slice, count" if t == "const double *" else
-        f"(uint32_t)in[{i}]" if t == "uint32_t" else f"in[{i}]" for i, (t, _) in enumerate(inputs)
+        "parts, count"
+        if t == "const rm_sections_part *"
+        else "slice, count"
+        if t == "const double *"
+        else f"(uint32_t)in[{i}]"
+        if t == "uint32_t"
+        else f"in[{i}]"
+        for i, (t, _) in enumerate(inputs)
     )
     head = f"static int32_t rm_call_{name}{suffix}(const {ctype} *in, const {ctype} *slice,\n"
     head += f"    size_t count, {ctype} *res,\n"
@@ -112,15 +122,41 @@ def adapter(name: str, suffix: str, entry: tuple[Inputs, str], fields: dict[str,
             head += f"        parts[k].{field} = slice[11 * k + {j}];\n"
         head += "    }\n"
     if kind == "scalar":
-        return head + f"    return rm_sections_{name}{suffix}({args}, res, detail);\n}}\n"
+        return (
+            head + f"    return rm_sections_{name}{suffix}({args}, res, detail);\n}}\n"
+        )
     tag = "struct " if kind == "principal" else ""
     body = f"    {tag}rm_sections_{kind}{suffix} tmp;\n"
     body += f"    int32_t status = rm_sections_{name}{suffix}({args}, &tmp, detail);\n"
     if composite:
         body += "    if (count != 0) { mxFree(parts); }\n"
     body += "    if (status == 0) {\n"
-    body += "".join(f"        res[{i}] = tmp.{f};\n" for i, f in enumerate(fields[kind]))
+    body += "".join(
+        f"        res[{i}] = tmp.{f};\n" for i, f in enumerate(fields[kind])
+    )
     return head + body + "    }\n    return status;\n}\n"
+
+
+UFUNC = re.compile(r"^int32_t rm_sections_(\w+)_u\(([^;]*)\);$", re.MULTILINE)
+
+
+def uncertain_table() -> str:
+    """C table of the uncertain (propagate) exports: name, input count, output names."""
+    out = 'static const char *rm_uout_j[] = {"j"};\n'
+    out += 'static const char *rm_uout_moments[] = {"ixx", "iyy", "ixy"};\n'
+    rows = ""
+    for name, args in UFUNC.findall(UHEADER.read_text()):
+        if name.endswith("_f32"):
+            continue
+        n_in = args.count("rm_measured ")
+        moments = "rm_sections_moments_u" in args
+        outs = "rm_uout_moments" if moments else "rm_uout_j"
+        n_out = 3 if moments else 1
+        rows += (
+            f'    {{"{name}", {n_in}, {n_out}, {outs}, '
+            f"rm_sections_{name}_propagate}},\n"
+        )
+    return out + "static const rm_uentry rm_utable[] = {\n" + rows + "};\n"
 
 
 def c_table(bound: dict[str, tuple[Inputs, str]], fields: dict[str, list[str]]) -> str:
@@ -137,11 +173,13 @@ def c_table(bound: dict[str, tuple[Inputs, str]], fields: dict[str, list[str]]) 
         mask = sum(1 << i for i, (t, _) in enumerate(inputs) if t == "uint32_t")
         nout = 1 if kind == "scalar" else len(fields[kind])
         flds = "NULL" if kind == "scalar" else f"rm_fields_{kind}"
-        slice_index = next((i for i, (t, _) in enumerate(inputs) if t in SLICE_TYPES), -1)
+        slice_index = next(
+            (i for i, (t, _) in enumerate(inputs) if t in SLICE_TYPES), -1
+        )
         stride = 11 if name == "composite" else 2
         out += f'    {{"{name}", {len(inputs)}, {mask}, {nout}, {slice_index}, {stride}, {flds},\n'
         out += f"     rm_call_{name}, rm_call_{name}_f32}},\n"
-    return out + "};\n"
+    return out + "};\n" + uncertain_table()
 
 
 def wrapper(name: str, entry: tuple[Inputs, str], fields: dict[str, list[str]]) -> str:
@@ -160,24 +198,36 @@ def wrapper(name: str, entry: tuple[Inputs, str], fields: dict[str, list[str]]) 
     ]
     lines += [f"%   {a}  {unit_of(a)}" for _, a in inputs]
     if sliced:
-        lines[5] = "% Inputs: real vectors of interleaved pairs; other arguments are scalars."
-        lines += ["% Slice pairs: xy = [x1 y1 x2 y2 ...], segments = [length1 thickness1 ...].",
-                  "% Row and column vectors are accepted, including empty vectors.",
-                  "% Any single input selects single precision. Output fields are scalars."]
+        lines[5] = (
+            "% Inputs: real vectors of interleaved pairs; other arguments are scalars."
+        )
+        lines += [
+            "% Slice pairs: xy = [x1 y1 x2 y2 ...], segments = [length1 thickness1 ...].",
+            "% Row and column vectors are accepted, including empty vectors.",
+            "% Any single input selects single precision. Output fields are scalars.",
+        ]
     if name == "composite":
         lines[5] = "% Input: a real row or column vector of packed parts."
         lines = [line for line in lines if not line.startswith("% Slice pairs:")]
-        lines += ["% Each part: [shape params(1:6) dx dy angle weight] (11 values).",
-                  "% Shape codes and parameter order follow capi/include/ricemath_sections.h.",
-                  "% Unused parameters are zero; angles are radians, weight is dimensionless."]
+        lines += [
+            "% Each part: [shape params(1:6) dx dy angle weight] (11 values).",
+            "% Shape codes and parameter order follow capi/include/ricemath_sections.h.",
+            "% Unused parameters are zero; angles are radians, weight is dimensionless.",
+        ]
     if kind == "scalar":
         lines.append("% Output: out, the result, same shape as the inputs.")
     else:
-        lines.append("% Output: struct out with the fields of the C result, each the input shape:")
+        lines.append(
+            "% Output: struct out with the fields of the C result, each the input shape:"
+        )
         lines.append("%   " + ", ".join(fields[kind]))
     if sliced:
-        lines = [line.replace("same shape as the inputs", "scalar").replace(
-            "each the input shape", "each a scalar") for line in lines]
+        lines = [
+            line.replace("same shape as the inputs", "scalar").replace(
+                "each the input shape", "each a scalar"
+            )
+            for line in lines
+        ]
     lines += [
         "% Errors: ricemath:sections:<kind name>, for example ricemath:sections:invalid_input,",
         "% [out, err] returns [] and error details on a C error; err is [] on success.",

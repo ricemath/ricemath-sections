@@ -1587,6 +1587,21 @@ Ask a question or report a fault on the [issues page](https://github.com/ricemat
 - The gate replays the recorded rows with `wasm/tests/replay.mjs`.
 Not in this language: Shape::section, Angle::leg_x, Angle::leg_y, Angle::thickness, Angle::shear_centre, ZShape::depth, ZShape::flange_width, ZShape::flange_thickness, ZShape::web_thickness, ZShape::shear_centre, ZShape::warping_constant, Circle::diameter, HollowCircle::diameter, HollowCircle::thickness, Rectangle::width, Rectangle::height, Channel::shear_centre_x, Channel::warping_constant, Tee::shear_centre_y, CircularSector::annular, CircularSector::inner_radius, CircularSector::radius, CircularSector::half_angle, Semicircle::diameter, Composite::new, Composite::add, Composite::section, HollowRectangle::rounded, IShape::shear_centre_y, IShape::warping_constant, IShape::symmetric_filleted, IShape::root_radius, IShape::depth, IShape::top_width, IShape::top_thickness, IShape::bottom_width, IShape::bottom_thickness, IShape::web_thickness, CircularSegment::radius, CircularSegment::half_angle, polygon_batch, rectangle_batch, batch_kernel
 
+### Numbers with an uncertainty
+
+Plain calls do not change. Use this part only when you have a measured number with a standard deviation.
+
+A plain call and an uncertain call, side by side. The uncertain call takes one `{ value, stdDev }` record for each input, in the same order. The result has the same value bits, a `stdDev`, a `gradient` and a `warnings` array. A plain number and a record can be mixed.
+
+```js
+const plain = m.f64.torsionCircle(10); // a number
+const measured = m.f64.torsionCircle({ value: 10, stdDev: 0.1 }); // { value, stdDev, gradient, warnings, unavailable }
+```
+
+The inputs count as independent. If they are linked, use `gradient` (the partial derivatives, one for each input) with your own correlation matrix: variance = sum over i and j of g[i] g[j] u[i] u[j] r[i][j]. A `stdDev` of 0 is an exact input. A `stdDev` that is negative, infinite or NaN throws an error that names `stdDev`.
+
+When an input is within 2 standard deviations of its limit, the result is complete, `warnings` names the input and `console.warn` prints it. An output that has no correct `stdDev` is `null`, and `unavailable` maps its name to the reason. An `Uncertain` object of the RiceMath uncertain library gives an error, because its correlations would be lost.
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
