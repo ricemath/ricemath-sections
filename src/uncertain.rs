@@ -217,7 +217,7 @@ pub enum UncertainError {
 impl fmt::Display for UncertainError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            Self::BadStdDev { input } if input.is_empty() => {
+            Self::BadStdDev { input: "" } => {
                 write!(f, "std_dev is negative, infinite or NaN")
             }
             Self::BadStdDev { input } => {
@@ -301,24 +301,27 @@ fn bad(reason: &'static str) -> UncertainError {
 
 /// Refuses a matrix that is not symmetric, has a diagonal other than 1 or is not positive
 /// semidefinite (Cholesky with a tolerance).
-#[allow(clippy::needless_range_loop)]
+#[expect(
+    clippy::indexing_slicing,
+    reason = "indices are below the const size N"
+)]
 fn check_corr<const N: usize>(r: &[[f64; N]; N]) -> Result<(), UncertainError> {
     for i in 0..N {
         for j in 0..N {
             let (a, b) = (r[i][j], r[j][i]);
-            if !((a - b).abs() <= TOL) {
+            if (a - b).is_nan() || (a - b).abs() > TOL {
                 return Err(bad("is not symmetric"));
             }
         }
-        if !((r[i][i] - 1.0).abs() <= TOL) {
+        if (r[i][i] - 1.0).is_nan() || (r[i][i] - 1.0).abs() > TOL {
             return Err(bad("has a diagonal other than 1"));
         }
     }
     let mut l = [[0.0_f64; N]; N];
     for j in 0..N {
         let mut d = r[j][j];
-        for k in 0..j {
-            d -= l[j][k] * l[j][k];
+        for x in &l[j][..j] {
+            d -= x * x;
         }
         if d < -1e-9 {
             return Err(bad("is not positive semidefinite"));
@@ -341,7 +344,10 @@ fn check_corr<const N: usize>(r: &[[f64; N]; N]) -> Result<(), UncertainError> {
 }
 
 /// The variance `sum g[i] g[j] u[i] u[j] r[i][j]` (never below 0).
-#[allow(clippy::needless_range_loop)]
+#[expect(
+    clippy::indexing_slicing,
+    reason = "indices are below the const size N"
+)]
 pub(crate) fn variance<const N: usize>(
     g: &[f64; N],
     u: &[f64; N],
@@ -366,12 +372,12 @@ pub(crate) fn std_of<const N: usize>(g: &[f64; N], p: &Prep<N>) -> f64 {
     libm::sqrt(variance(g, &p.sd, p.r.as_ref()))
 }
 
-/// A warning "near_limit" for `input`.
-pub(crate) fn near(input: &'static str) -> Option<Warning> {
-    Some(Warning {
+/// A warning `near_limit` for `input`.
+pub(crate) fn near(input: &'static str) -> Warning {
+    Warning {
         kind: WarningKind::NearLimit,
         input,
-    })
+    }
 }
 
 /// True when `value - 2 sd` reaches 0 (the lower end of a positive range).

@@ -371,7 +371,7 @@ pub fn torsion_circle_u<T: Float>(diameter: Measured<T>) -> Result<Uncertain<T>,
     one_u(diameter, torsion_circle_propagate)
 }
 
-/// `torsion_circle` with arrays of value and std_dev (`[diameter]`), an optional correlation
+/// `torsion_circle` with arrays of value and `std_dev` (`[diameter]`), an optional correlation
 /// matrix, and the gradient.
 ///
 /// # Usage
@@ -403,7 +403,7 @@ pub fn torsion_circle_propagate<T: Float>(
     let d = p.v[0];
     let g = [PI64 / 8.0 * d * d * d];
     let w = if near_zero(d, p.sd[0]) {
-        near("diameter")
+        Some(near("diameter"))
     } else {
         None
     };
@@ -483,9 +483,9 @@ pub fn torsion_hollow_circle_propagate<T: Float>(
     let var_di = p.sd[0] * p.sd[0] + 4.0 * p.sd[1] * p.sd[1] - 4.0 * rho * p.sd[0] * p.sd[1];
     let sd_di = libm::sqrt(if var_di > 0.0 { var_di } else { 0.0 });
     let w = if near_zero(d, p.sd[0]) {
-        near("diameter")
+        Some(near("diameter"))
     } else if near_zero(t, p.sd[1]) || near_zero(di, sd_di) {
-        near("thickness")
+        Some(near("thickness"))
     } else {
         None
     };
@@ -558,9 +558,9 @@ pub fn torsion_ellipse_propagate<T: Float>(
     let db = PI64 * a * a * a * b * b * (3.0 * a * a + b * b) / (q * q);
     let g = [da / 2.0, db / 2.0];
     let w = if near_zero(p.v[0], p.sd[0]) {
-        near("width")
+        Some(near("width"))
     } else if near_zero(p.v[1], p.sd[1]) {
-        near("height")
+        Some(near("height"))
     } else {
         None
     };
@@ -627,7 +627,7 @@ pub fn torsion_equilateral_triangle_propagate<T: Float>(
     let s = p.v[0];
     let g = [libm::sqrt(3.0) / 20.0 * s * s * s];
     let w = if near_zero(s, p.sd[0]) {
-        near("side")
+        Some(near("side"))
     } else {
         None
     };
@@ -699,8 +699,8 @@ pub fn torsion_rectangle_u<T: Float>(
 }
 
 /// `torsion_rectangle` with arrays (`[width, height]`), an optional correlation matrix, and the
-/// gradient. Within 2 standard deviations of width = height the result is a corner: the std_dev
-/// is `u + s` (u: the larger std_dev of the two sides, s: the step of J at the seam), the
+/// gradient. Within 2 standard deviations of width = height the result is a corner: the `std_dev`
+/// is `u + s` (u: the larger `std_dev` of the two sides, s: the step of J at the seam), the
 /// gradient is that of the side that gives u, scaled by `(u + s) / u`.
 ///
 /// # Usage
@@ -741,9 +741,9 @@ pub fn torsion_rectangle_propagate<T: Float>(
     let var_diff = p.sd[0] * p.sd[0] + p.sd[1] * p.sd[1] - 2.0 * rho * p.sd[0] * p.sd[1];
     let sd_diff = libm::sqrt(if var_diff > 0.0 { var_diff } else { 0.0 });
     let mut warning = if near_zero(w, p.sd[0]) {
-        near("width")
+        Some(near("width"))
     } else if near_zero(h, p.sd[1]) {
-        near("height")
+        Some(near("height"))
     } else {
         None
     };
@@ -752,7 +752,7 @@ pub fn torsion_rectangle_propagate<T: Float>(
         let (ua, ub) = (std_of(&ga, &p), std_of(&gb, &p));
         let (gu, u) = if ua >= ub { (ga, ua) } else { (gb, ub) };
         // The step of J across the seam: both sides at the seam point (the mean of w and h).
-        let m = 0.5 * (w + h);
+        let m = f64::midpoint(w, h);
         let step = (rectangle_formula(m, m).0 - rectangle_formula(m, m).0).abs();
         if step > 0.01 * u {
             return Err(UncertainError::Unavailable(crate::uncertain::Unavailable {
@@ -764,7 +764,7 @@ pub fn torsion_rectangle_propagate<T: Float>(
         g = [gu[0] * scale, gu[1] * scale];
         sd = total;
         if warning.is_none() {
-            warning = near("width");
+            warning = Some(near("width"));
         }
     }
     single(value, g, sd, warning)
