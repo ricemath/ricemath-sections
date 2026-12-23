@@ -10,3 +10,4 @@ The gate remains in the existing aarch64 NEON equivalence tests under qemu; both
 The aarch64 emulated tests passed, followed by C smoke (1592 checks). Java passed 92-function C-header coverage and 1338-row identical-bit replay, plus diagnostics and concurrent-caller checks. Continuing the same gate run.
 Java bundled-loader checks and documented examples passed. R API, formed-shape and reference tests passed. WebAssembly checks passed; the gate is now running Go checks before the later Python, Perl, MATLAB and Excel stages.
 Go lint reported zero issues and race-detector tests passed. The gate is performing its configured cross builds; the reviewed files remain untouched and only the changelog resolution plus these required notes were edited.
+Go cross builds and standalone-module checks passed. Ada passed 23 tests (the gate reports its existing gnatcheck skip). Python ctypes passed 111 tests and formatting; the gate is building the PyO3 wheel next.
