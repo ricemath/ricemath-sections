@@ -20,9 +20,9 @@ pub const RM_SECTIONS_BAD_STD_DEV: i32 = 8;
 pub const RM_SECTIONS_BAD_CORRELATION: i32 = 9;
 /// Status: the only output (or every output) is unavailable.
 pub const RM_SECTIONS_UNAVAILABLE: i32 = 10;
-/// Note kind: near_limit (the result is valid).
+/// Note kind: `near_limit` (the result is valid).
 pub const RM_NOTE_NEAR_LIMIT: i32 = 1;
-/// Note kind: unavailable (value and `std_dev` are NaN).
+/// Note kind: `unavailable` (value and `std_dev` are NaN).
 pub const RM_NOTE_UNAVAILABLE: i32 = 2;
 
 /// A measured input. The layout is frozen.
@@ -118,7 +118,9 @@ fn to_fault(e: UncertainError, names: &[&'static str]) -> Fault {
 
 type Raw<T, const N: usize, const M: usize> = Result<([Field<T>; M], [[T; N]; M]), UncertainError>;
 
-fn single_out<T: Float, const N: usize>(r: Result<Propagated<T, N>, UncertainError>) -> Raw<T, N, 1> {
+fn single_out<T: Float, const N: usize>(
+    r: Result<Propagated<T, N>, UncertainError>,
+) -> Raw<T, N, 1> {
     r.map(|p| ([Ok(p.output)], [p.gradient]))
 }
 
@@ -141,7 +143,7 @@ fn compute<T: Float, const N: usize, const M: usize>(
         Ok(u) => {
             let note = u.warning.map_or(0, |w| {
                 // The only kind today; a new kind needs its own note number.
-                let _kind: WarningKind = w.kind;
+                debug_assert!(matches!(w.kind, WarningKind::NearLimit));
                 RM_NOTE_NEAR_LIMIT + position(&names, w.input)
             });
             (u.value, u.std_dev, note)
@@ -201,11 +203,15 @@ unsafe fn run_u<T: Float, const N: usize, const M: usize>(
             for (k, o) in d.outs.iter().enumerate() {
                 // SAFETY: the caller guarantees room for M outputs; k < M.
                 unsafe {
-                    out.add(k).write(RmMeasuredOut {
-                        value: o.0,
-                        std_dev: o.1,
-                        note: o.2,
-                    });
+                    put(
+                        out,
+                        k,
+                        RmMeasuredOut {
+                            value: o.0,
+                            std_dev: o.1,
+                            note: o.2,
+                        },
+                    );
                 }
             }
             Ok(())
@@ -213,6 +219,13 @@ unsafe fn run_u<T: Float, const N: usize, const M: usize>(
         Ok(Err(e)) => Err(fix(e, args)),
         Err(_) => Err(panic_fault()),
     }
+}
+
+// SAFETY contract: `p` is valid for a write at offset `k`.
+unsafe fn put<T>(p: *mut T, k: usize, v: T) {
+    let q = p.wrapping_add(k);
+    // SAFETY: the caller guarantees the offset is inside the allocation.
+    unsafe { q.write(v) };
 }
 
 struct Outs<T> {
@@ -226,7 +239,7 @@ struct Outs<T> {
 unsafe fn run_p<T: Float, const N: usize, const M: usize>(
     names: [&'static str; N],
     inputs: (*const T, *const T, *const T),
-    outs: Outs<T>,
+    outs: &Outs<T>,
     f: impl FnOnce([T; N], [T; N], Option<&[[T; N]; N]>) -> Raw<T, N, M>,
 ) -> Result<(), Fault> {
     const ARGS: [&str; 7] = [
@@ -257,7 +270,9 @@ unsafe fn run_p<T: Float, const N: usize, const M: usize>(
         // SAFETY: the caller provides N*N values when corr is not null.
         let c = unsafe { array(inputs.2, N * N, "corr") }.map_err(|e| fix(e, &ARGS))?;
         let at = |i: usize| c.get(i).copied().unwrap_or(T::ZERO);
-        Some(from_fn::<_, N, _>(|i| from_fn::<_, N, _>(|j| at(i * N + j))))
+        Some(from_fn::<_, N, _>(|i| {
+            from_fn::<_, N, _>(|j| at(i * N + j))
+        }))
     };
     let va = <[T; N]>::try_from(v).unwrap_or([T::ZERO; N]);
     let sa = <[T; N]>::try_from(s).unwrap_or([T::ZERO; N]);
@@ -276,17 +291,18 @@ unsafe fn run_p<T: Float, const N: usize, const M: usize>(
     };
     for (k, o) in d.outs.iter().enumerate() {
         // SAFETY: the caller guarantees M elements; the pointers are not null.
-        unsafe {
-            outs.value.add(k).write(o.0);
-            outs.std_dev.add(k).write(o.1);
-            outs.note.add(k).write(o.2);
-        }
+        // SAFETY: as above.
+        unsafe { put(outs.value, k, o.0) };
+        // SAFETY: as above.
+        unsafe { put(outs.std_dev, k, o.1) };
+        // SAFETY: as above.
+        unsafe { put(outs.note, k, o.2) };
     }
     if !outs.grad.is_null() {
         for (k, row) in d.grad.iter().enumerate() {
             for (i, g) in row.iter().enumerate() {
                 // SAFETY: the caller guarantees M*N elements when out_grad is not null.
-                unsafe { outs.grad.add(k * N + i).write(*g) };
+                unsafe { put(outs.grad, k * N + i, *g) };
             }
         }
     }
@@ -323,7 +339,7 @@ macro_rules! export_pair {
             // SAFETY: the caller guarantees the array sizes.
             let r = unsafe {
                 run_p([$(stringify!($arg)),+], (value, std_dev, corr),
-                    Outs { value: out_value, std_dev: out_std_dev, note: out_note, grad: out_grad },
+                    &Outs { value: out_value, std_dev: out_std_dev, note: out_note, grad: out_grad },
                     |v, s, c| $adapt($m::$prop::<$t>(v, s, c)))
             };
             finish(r, detail)
@@ -332,17 +348,143 @@ macro_rules! export_pair {
 }
 
 // The names are written out: macro_rules cannot join identifiers.
-export_pair!(f64, rm_sections_torsion_circle_u, rm_sections_torsion_circle_propagate, RmMeasuredOut<f64>, torsion, torsion_circle_propagate, single_out, [diameter]);
-export_pair!(f32, rm_sections_torsion_circle_f32_u, rm_sections_torsion_circle_f32_propagate, RmMeasuredOut<f32>, torsion, torsion_circle_propagate, single_out, [diameter]);
-export_pair!(f64, rm_sections_torsion_hollow_circle_u, rm_sections_torsion_hollow_circle_propagate, RmMeasuredOut<f64>, torsion, torsion_hollow_circle_propagate, single_out, [diameter, thickness]);
-export_pair!(f32, rm_sections_torsion_hollow_circle_f32_u, rm_sections_torsion_hollow_circle_f32_propagate, RmMeasuredOut<f32>, torsion, torsion_hollow_circle_propagate, single_out, [diameter, thickness]);
-export_pair!(f64, rm_sections_torsion_ellipse_u, rm_sections_torsion_ellipse_propagate, RmMeasuredOut<f64>, torsion, torsion_ellipse_propagate, single_out, [width, height]);
-export_pair!(f32, rm_sections_torsion_ellipse_f32_u, rm_sections_torsion_ellipse_f32_propagate, RmMeasuredOut<f32>, torsion, torsion_ellipse_propagate, single_out, [width, height]);
-export_pair!(f64, rm_sections_torsion_equilateral_triangle_u, rm_sections_torsion_equilateral_triangle_propagate, RmMeasuredOut<f64>, torsion, torsion_equilateral_triangle_propagate, single_out, [side]);
-export_pair!(f32, rm_sections_torsion_equilateral_triangle_f32_u, rm_sections_torsion_equilateral_triangle_f32_propagate, RmMeasuredOut<f32>, torsion, torsion_equilateral_triangle_propagate, single_out, [side]);
-export_pair!(f64, rm_sections_torsion_rectangle_u, rm_sections_torsion_rectangle_propagate, RmMeasuredOut<f64>, torsion, torsion_rectangle_propagate, single_out, [width, height]);
-export_pair!(f32, rm_sections_torsion_rectangle_f32_u, rm_sections_torsion_rectangle_f32_propagate, RmMeasuredOut<f32>, torsion, torsion_rectangle_propagate, single_out, [width, height]);
-export_pair!(f64, rm_sections_shift_u, rm_sections_shift_propagate, RmMomentsU<f64>, transform, shift_propagate, moments_out, [ixx, iyy, ixy, area, dx, dy]);
-export_pair!(f32, rm_sections_shift_f32_u, rm_sections_shift_f32_propagate, RmMomentsU<f32>, transform, shift_propagate, moments_out, [ixx, iyy, ixy, area, dx, dy]);
-export_pair!(f64, rm_sections_rotate_u, rm_sections_rotate_propagate, RmMomentsU<f64>, transform, rotate_propagate, moments_out, [ixx, iyy, ixy, angle]);
-export_pair!(f32, rm_sections_rotate_f32_u, rm_sections_rotate_f32_propagate, RmMomentsU<f32>, transform, rotate_propagate, moments_out, [ixx, iyy, ixy, angle]);
+export_pair!(
+    f64,
+    rm_sections_torsion_circle_u,
+    rm_sections_torsion_circle_propagate,
+    RmMeasuredOut<f64>,
+    torsion,
+    torsion_circle_propagate,
+    single_out,
+    [diameter]
+);
+export_pair!(
+    f32,
+    rm_sections_torsion_circle_f32_u,
+    rm_sections_torsion_circle_f32_propagate,
+    RmMeasuredOut<f32>,
+    torsion,
+    torsion_circle_propagate,
+    single_out,
+    [diameter]
+);
+export_pair!(
+    f64,
+    rm_sections_torsion_hollow_circle_u,
+    rm_sections_torsion_hollow_circle_propagate,
+    RmMeasuredOut<f64>,
+    torsion,
+    torsion_hollow_circle_propagate,
+    single_out,
+    [diameter, thickness]
+);
+export_pair!(
+    f32,
+    rm_sections_torsion_hollow_circle_f32_u,
+    rm_sections_torsion_hollow_circle_f32_propagate,
+    RmMeasuredOut<f32>,
+    torsion,
+    torsion_hollow_circle_propagate,
+    single_out,
+    [diameter, thickness]
+);
+export_pair!(
+    f64,
+    rm_sections_torsion_ellipse_u,
+    rm_sections_torsion_ellipse_propagate,
+    RmMeasuredOut<f64>,
+    torsion,
+    torsion_ellipse_propagate,
+    single_out,
+    [width, height]
+);
+export_pair!(
+    f32,
+    rm_sections_torsion_ellipse_f32_u,
+    rm_sections_torsion_ellipse_f32_propagate,
+    RmMeasuredOut<f32>,
+    torsion,
+    torsion_ellipse_propagate,
+    single_out,
+    [width, height]
+);
+export_pair!(
+    f64,
+    rm_sections_torsion_equilateral_triangle_u,
+    rm_sections_torsion_equilateral_triangle_propagate,
+    RmMeasuredOut<f64>,
+    torsion,
+    torsion_equilateral_triangle_propagate,
+    single_out,
+    [side]
+);
+export_pair!(
+    f32,
+    rm_sections_torsion_equilateral_triangle_f32_u,
+    rm_sections_torsion_equilateral_triangle_f32_propagate,
+    RmMeasuredOut<f32>,
+    torsion,
+    torsion_equilateral_triangle_propagate,
+    single_out,
+    [side]
+);
+export_pair!(
+    f64,
+    rm_sections_torsion_rectangle_u,
+    rm_sections_torsion_rectangle_propagate,
+    RmMeasuredOut<f64>,
+    torsion,
+    torsion_rectangle_propagate,
+    single_out,
+    [width, height]
+);
+export_pair!(
+    f32,
+    rm_sections_torsion_rectangle_f32_u,
+    rm_sections_torsion_rectangle_f32_propagate,
+    RmMeasuredOut<f32>,
+    torsion,
+    torsion_rectangle_propagate,
+    single_out,
+    [width, height]
+);
+export_pair!(
+    f64,
+    rm_sections_shift_u,
+    rm_sections_shift_propagate,
+    RmMomentsU<f64>,
+    transform,
+    shift_propagate,
+    moments_out,
+    [ixx, iyy, ixy, area, dx, dy]
+);
+export_pair!(
+    f32,
+    rm_sections_shift_f32_u,
+    rm_sections_shift_f32_propagate,
+    RmMomentsU<f32>,
+    transform,
+    shift_propagate,
+    moments_out,
+    [ixx, iyy, ixy, area, dx, dy]
+);
+export_pair!(
+    f64,
+    rm_sections_rotate_u,
+    rm_sections_rotate_propagate,
+    RmMomentsU<f64>,
+    transform,
+    rotate_propagate,
+    moments_out,
+    [ixx, iyy, ixy, angle]
+);
+export_pair!(
+    f32,
+    rm_sections_rotate_f32_u,
+    rm_sections_rotate_f32_propagate,
+    RmMomentsU<f32>,
+    transform,
+    rotate_propagate,
+    moments_out,
+    [ixx, iyy, ixy, angle]
+);
