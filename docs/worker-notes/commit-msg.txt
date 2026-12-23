@@ -1,5 +1,0 @@
-tools/matlab/gen_mex.py: wrap the long table row line (ruff E501)
-
-Generated output is unchanged (gen_mex.py --check passes).
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
