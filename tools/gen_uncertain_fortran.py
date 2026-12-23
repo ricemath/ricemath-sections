@@ -44,12 +44,6 @@ w("""
     type(measured_out) :: ixx, iyy, ixy
   end type moments_u
 """)
-for n, a, k in FNS:
-    w(f"""
-  interface rm_sections_{n}
-    module procedure rm_sections_{n}_u
-  end interface rm_sections_{n}
-""")
 w("""
   interface
     function rm_cnote_text(note) bind(c, name='rm_sections_note_text')

@@ -674,13 +674,6 @@ module ricemath_sections
       type(rm_sections_section_f32), intent(out) :: out
       type(rm_sections_error_detail), intent(inout), optional :: detail
     end function rm_sections_composite_f32
-    integer(c_int32_t) function rm_sections_torsion_circle(diameter, out, detail) &
-        bind(c, name='rm_sections_torsion_circle')
-      import
-      real(c_double), value :: diameter
-      real(c_double), intent(out) :: out
-      type(rm_sections_error_detail), intent(inout), optional :: detail
-    end function rm_sections_torsion_circle
     integer(c_int32_t) function rm_sections_torsion_circle_f32(diameter, out, detail) &
         bind(c, name='rm_sections_torsion_circle_f32')
       import
@@ -688,15 +681,6 @@ module ricemath_sections
       real(c_float), intent(out) :: out
       type(rm_sections_error_detail), intent(inout), optional :: detail
     end function rm_sections_torsion_circle_f32
-    integer(c_int32_t) function rm_sections_torsion_hollow_circle(diameter, thickness, out, &
-        detail) &
-        bind(c, name='rm_sections_torsion_hollow_circle')
-      import
-      real(c_double), value :: diameter
-      real(c_double), value :: thickness
-      real(c_double), intent(out) :: out
-      type(rm_sections_error_detail), intent(inout), optional :: detail
-    end function rm_sections_torsion_hollow_circle
     integer(c_int32_t) function rm_sections_torsion_hollow_circle_f32(diameter, thickness, out, &
         detail) &
         bind(c, name='rm_sections_torsion_hollow_circle_f32')
@@ -706,14 +690,6 @@ module ricemath_sections
       real(c_float), intent(out) :: out
       type(rm_sections_error_detail), intent(inout), optional :: detail
     end function rm_sections_torsion_hollow_circle_f32
-    integer(c_int32_t) function rm_sections_torsion_ellipse(width, height, out, detail) &
-        bind(c, name='rm_sections_torsion_ellipse')
-      import
-      real(c_double), value :: width
-      real(c_double), value :: height
-      real(c_double), intent(out) :: out
-      type(rm_sections_error_detail), intent(inout), optional :: detail
-    end function rm_sections_torsion_ellipse
     integer(c_int32_t) function rm_sections_torsion_ellipse_f32(width, height, out, detail) &
         bind(c, name='rm_sections_torsion_ellipse_f32')
       import
@@ -722,13 +698,6 @@ module ricemath_sections
       real(c_float), intent(out) :: out
       type(rm_sections_error_detail), intent(inout), optional :: detail
     end function rm_sections_torsion_ellipse_f32
-    integer(c_int32_t) function rm_sections_torsion_equilateral_triangle(side, out, detail) &
-        bind(c, name='rm_sections_torsion_equilateral_triangle')
-      import
-      real(c_double), value :: side
-      real(c_double), intent(out) :: out
-      type(rm_sections_error_detail), intent(inout), optional :: detail
-    end function rm_sections_torsion_equilateral_triangle
     integer(c_int32_t) function rm_sections_torsion_equilateral_triangle_f32(side, out, detail) &
         bind(c, name='rm_sections_torsion_equilateral_triangle_f32')
       import
@@ -736,14 +705,6 @@ module ricemath_sections
       real(c_float), intent(out) :: out
       type(rm_sections_error_detail), intent(inout), optional :: detail
     end function rm_sections_torsion_equilateral_triangle_f32
-    integer(c_int32_t) function rm_sections_torsion_rectangle(width, height, out, detail) &
-        bind(c, name='rm_sections_torsion_rectangle')
-      import
-      real(c_double), value :: width
-      real(c_double), value :: height
-      real(c_double), intent(out) :: out
-      type(rm_sections_error_detail), intent(inout), optional :: detail
-    end function rm_sections_torsion_rectangle
     integer(c_int32_t) function rm_sections_torsion_rectangle_f32(width, height, out, detail) &
         bind(c, name='rm_sections_torsion_rectangle_f32')
       import
@@ -904,28 +865,6 @@ module ricemath_sections
       type(rm_sections_shear_areas_f32), intent(out) :: out
       type(rm_sections_error_detail), intent(inout), optional :: detail
     end function rm_sections_fem_shear_areas_cowper_f32
-    integer(c_int32_t) function rm_sections_shift(ixx, iyy, ixy, area, dx, dy, out, detail) &
-        bind(c, name='rm_sections_shift')
-      import
-      real(c_double), value :: ixx
-      real(c_double), value :: iyy
-      real(c_double), value :: ixy
-      real(c_double), value :: area
-      real(c_double), value :: dx
-      real(c_double), value :: dy
-      type(rm_sections_moments), intent(out) :: out
-      type(rm_sections_error_detail), intent(inout), optional :: detail
-    end function rm_sections_shift
-    integer(c_int32_t) function rm_sections_rotate(ixx, iyy, ixy, angle, out, detail) &
-        bind(c, name='rm_sections_rotate')
-      import
-      real(c_double), value :: ixx
-      real(c_double), value :: iyy
-      real(c_double), value :: ixy
-      real(c_double), value :: angle
-      type(rm_sections_moments), intent(out) :: out
-      type(rm_sections_error_detail), intent(inout), optional :: detail
-    end function rm_sections_rotate
     integer(c_int32_t) function rm_sections_principal(ixx, iyy, ixy, out, detail) &
         bind(c, name='rm_sections_principal')
       import
@@ -988,6 +927,90 @@ module ricemath_sections
   end interface
 
 
+  interface rm_sections_torsion_circle
+    integer(c_int32_t) function rm_sections_torsion_circle(diameter, out, detail) &
+        bind(c, name='rm_sections_torsion_circle')
+      import
+      real(c_double), value :: diameter
+      real(c_double), intent(out) :: out
+      type(rm_sections_error_detail), intent(inout), optional :: detail
+    end function rm_sections_torsion_circle
+    module procedure rm_sections_torsion_circle_u
+  end interface rm_sections_torsion_circle
+  interface rm_sections_torsion_hollow_circle
+    integer(c_int32_t) function rm_sections_torsion_hollow_circle(diameter, thickness, out, &
+        detail) &
+        bind(c, name='rm_sections_torsion_hollow_circle')
+      import
+      real(c_double), value :: diameter
+      real(c_double), value :: thickness
+      real(c_double), intent(out) :: out
+      type(rm_sections_error_detail), intent(inout), optional :: detail
+    end function rm_sections_torsion_hollow_circle
+    module procedure rm_sections_torsion_hollow_circle_u
+  end interface rm_sections_torsion_hollow_circle
+  interface rm_sections_torsion_ellipse
+    integer(c_int32_t) function rm_sections_torsion_ellipse(width, height, out, detail) &
+        bind(c, name='rm_sections_torsion_ellipse')
+      import
+      real(c_double), value :: width
+      real(c_double), value :: height
+      real(c_double), intent(out) :: out
+      type(rm_sections_error_detail), intent(inout), optional :: detail
+    end function rm_sections_torsion_ellipse
+    module procedure rm_sections_torsion_ellipse_u
+  end interface rm_sections_torsion_ellipse
+  interface rm_sections_torsion_equilateral_triangle
+    integer(c_int32_t) function rm_sections_torsion_equilateral_triangle(side, out, detail) &
+        bind(c, name='rm_sections_torsion_equilateral_triangle')
+      import
+      real(c_double), value :: side
+      real(c_double), intent(out) :: out
+      type(rm_sections_error_detail), intent(inout), optional :: detail
+    end function rm_sections_torsion_equilateral_triangle
+    module procedure rm_sections_torsion_equilateral_triangle_u
+  end interface rm_sections_torsion_equilateral_triangle
+  interface rm_sections_torsion_rectangle
+    integer(c_int32_t) function rm_sections_torsion_rectangle(width, height, out, detail) &
+        bind(c, name='rm_sections_torsion_rectangle')
+      import
+      real(c_double), value :: width
+      real(c_double), value :: height
+      real(c_double), intent(out) :: out
+      type(rm_sections_error_detail), intent(inout), optional :: detail
+    end function rm_sections_torsion_rectangle
+    module procedure rm_sections_torsion_rectangle_u
+  end interface rm_sections_torsion_rectangle
+  interface rm_sections_shift
+    integer(c_int32_t) function rm_sections_shift(ixx, iyy, ixy, area, dx, dy, out, detail) &
+        bind(c, name='rm_sections_shift')
+      import
+      real(c_double), value :: ixx
+      real(c_double), value :: iyy
+      real(c_double), value :: ixy
+      real(c_double), value :: area
+      real(c_double), value :: dx
+      real(c_double), value :: dy
+      type(rm_sections_moments), intent(out) :: out
+      type(rm_sections_error_detail), intent(inout), optional :: detail
+    end function rm_sections_shift
+    module procedure rm_sections_shift_u
+  end interface rm_sections_shift
+  interface rm_sections_rotate
+    integer(c_int32_t) function rm_sections_rotate(ixx, iyy, ixy, angle, out, detail) &
+        bind(c, name='rm_sections_rotate')
+      import
+      real(c_double), value :: ixx
+      real(c_double), value :: iyy
+      real(c_double), value :: ixy
+      real(c_double), value :: angle
+      type(rm_sections_moments), intent(out) :: out
+      type(rm_sections_error_detail), intent(inout), optional :: detail
+    end function rm_sections_rotate
+    module procedure rm_sections_rotate_u
+  end interface rm_sections_rotate
+
+
   ! BEGIN GENERATED UNCERTAIN DECLARATIONS (tools/gen_uncertain_fortran.py; do not edit by hand)
   ! Optional uncertain numbers. A caller who does not want uncertainty never uses these names: each generic
   ! name below is the name of the plain procedure, and the plain procedure stays a specific procedure of it.
@@ -1016,34 +1039,6 @@ module ricemath_sections
   type :: moments_u
     type(measured_out) :: ixx, iyy, ixy
   end type moments_u
-
-  interface rm_sections_torsion_circle
-    module procedure rm_sections_torsion_circle_u
-  end interface rm_sections_torsion_circle
-
-  interface rm_sections_torsion_hollow_circle
-    module procedure rm_sections_torsion_hollow_circle_u
-  end interface rm_sections_torsion_hollow_circle
-
-  interface rm_sections_torsion_ellipse
-    module procedure rm_sections_torsion_ellipse_u
-  end interface rm_sections_torsion_ellipse
-
-  interface rm_sections_torsion_equilateral_triangle
-    module procedure rm_sections_torsion_equilateral_triangle_u
-  end interface rm_sections_torsion_equilateral_triangle
-
-  interface rm_sections_torsion_rectangle
-    module procedure rm_sections_torsion_rectangle_u
-  end interface rm_sections_torsion_rectangle
-
-  interface rm_sections_shift
-    module procedure rm_sections_shift_u
-  end interface rm_sections_shift
-
-  interface rm_sections_rotate
-    module procedure rm_sections_rotate_u
-  end interface rm_sections_rotate
 
   interface
     function rm_cnote_text(note) bind(c, name='rm_sections_note_text')
@@ -1178,6 +1173,7 @@ contains
     allocate (character(len=n) :: s)
     s = transfer(d%reason(1:n), s)
   end function rm_detail_reason
+
 
 
   ! BEGIN GENERATED UNCERTAIN PROCEDURES (do not edit by hand)
