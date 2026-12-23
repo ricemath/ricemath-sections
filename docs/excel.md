@@ -586,7 +586,6 @@ The result spills into one row of 24 cells in the [POLYGON](#polygon) order: are
 
 - **Method:** It checks the inputs and then uses the closed form of the two flanges, the web and the four root fillets.
 
-<<<<<<< HEAD
 ### `CHANNEL_FILLETED`
 
 **Call:** `=SECTIONS.CHANNEL_FILLETED(10,6,1,0.5,0.4)`.
@@ -666,13 +665,12 @@ The result spills into one row of 24 cells in the [POLYGON](#polygon) order: are
 **Method:** Exact straight outline integrated by the polygon method. No table of shapes is used.
 
 **Example:** The call above spills a row whose first cell (area) is `19.025000` (six decimal places).
-=======
+
 ### Single-precision (f32) functions
 
 Each of these 17 functions has a second form with the ending `_F32`, for example `SECTIONS.TORSION_CIRCLE_F32(diameter)`: CIRCULAR_SECTOR, CIRCULAR_SEGMENT, HOLLOW_RECTANGLE, I_SHAPE, SEMICIRCLE, TEE, POLYGON_PLASTIC, PRINCIPAL, ROTATE, SHIFT, TORSION_CIRCLE, TORSION_ELLIPSE, TORSION_EQUILATERAL_TRIANGLE, TORSION_HOLLOW_CIRCLE, TORSION_RECTANGLE, TORSION_THIN_WALL_CLOSED and TORSION_THIN_WALL_OPEN_APPROX. The arguments and the order of the results are those of the function without the ending.
 
 Use an `_F32` function when you must get the same bits as the f32 function of the library, for example to compare a result with a single-precision program. Each input is rounded to f32 one time, the library f32 function runs, and the result goes to the cell with no more rounding. The errors are the same as for the f64 function. For all other work, use the f64 function: it has more digits.
->>>>>>> origin/dev-002
 
 ## Errors
 
