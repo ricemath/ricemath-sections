@@ -137,8 +137,10 @@ def test_one_input_in_two_calls_keeps_its_correlation() -> None:
 def test_two_linked_inputs_of_one_call_use_their_correlation() -> None:
     """Given one number in two arguments, when called, then the correlation is used."""
     a = Lin.make(10.0, 0.1)
-    linked = sections.torsion_rectangle(a, a)
-    independent = sections.torsion_rectangle(Lin.make(10.0, 0.1), Lin.make(10.0, 0.1))
+    # A square is at the seam of the formula, so both calls give the near_limit warning.
+    with pytest.warns(sections.NearLimitWarning):
+        linked = sections.torsion_rectangle(a, a)
+        independent = sections.torsion_rectangle(Lin.make(10.0, 0.1), Lin.make(10.0, 0.1))
     assert linked.nominal == sections.torsion_rectangle(10.0, 10.0)
     assert linked.std_dev > independent.std_dev
 
