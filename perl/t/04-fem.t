@@ -44,7 +44,7 @@ sub near {
     return;
 }
 
-sub check_fem_0 {
+sub check_rectangle_torsion {
 
     # Given the rectangle reference in tests/fem.rs, when meshed, then J agrees to 1%.
     my ( $nodes, $triangles ) = rectangle_mesh( 2, 1, 32, 16 );
@@ -60,9 +60,9 @@ sub check_fem_0 {
     return;
 }
 
-check_fem_0();
+check_rectangle_torsion();
 
-sub check_fem_1 {
+sub check_rectangle_shear {
 
     # Given the rectangle shear cases in tests/fem.rs, when solved, then coefficients agree to 1%.
     my ( $nodes, $triangles ) = rectangle_mesh( 2, 1, 14, 14 );
@@ -80,9 +80,9 @@ sub check_fem_1 {
     return;
 }
 
-check_fem_1();
+check_rectangle_shear();
 
-sub check_fem_2 {
+sub check_tube_reference {
 
     # Given the tube case in tests/fem.rs, when solved, then J, Cw and centre agree.
     my ( @ring, @tris );
@@ -118,9 +118,9 @@ sub check_fem_2 {
     return;
 }
 
-check_fem_2();
+check_tube_reference();
 
-sub check_fem_3 {
+sub check_warping_transform {
 
     # Given a nonzero warping field, when moved and scaled, then dimensions and orientation hold.
     my ( $nodes, $triangles ) = rectangle_mesh( 2, 1, 4, 4 );
@@ -143,9 +143,9 @@ sub check_fem_3 {
     return;
 }
 
-check_fem_3();
+check_warping_transform();
 
-sub check_fem_4 {
+sub check_core_errors {
 
     # Given bad inputs, when any FEM operation runs, then the core kind and field survive.
     my ( $nodes, $triangles ) = rectangle_mesh( 2, 1, 4, 4 );
@@ -173,12 +173,28 @@ sub check_fem_4 {
             }
         }
     }
+    for my $suffix ( q{}, '_f32' ) {
+        for my $name (@NAMES) {
+            my $fn    = $S->can( $name . $suffix );
+            my @extra = $name =~ /shear_areas/xms ? (0.3) : ();
+            my $few   = dies { $fn->( [ [ 0, 0 ], [ 1, 0 ] ], $triangles, @extra ) };
+            isa_ok( $few, "${S}::Error::TooFewVertices" );
+            is( $few->found, 2, "$name$suffix node count" );
+            my $zero = dies {
+                $fn->(
+                    [ [ 0, 0 ], [ 0, 0 ], [ 0, 0 ], [ 0, 0 ] ],
+                    [ [ 0, 1, 2 ], [ 0, 2, 3 ] ], @extra
+                )
+            };
+            isa_ok( $zero, "${S}::Error::ZeroArea" );
+        }
+    }
     return;
 }
 
-check_fem_4();
+check_core_errors();
 
-sub check_fem_5 {
+sub check_index_validation {
 
     # Given unsafe index representations, when marshalled, then no unsigned wrapping occurs.
     my ( $nodes, $triangles ) = rectangle_mesh( 2, 1, 4, 4 );
@@ -197,9 +213,9 @@ sub check_fem_5 {
     return;
 }
 
-check_fem_5();
+check_index_validation();
 
-sub check_fem_6 {
+sub check_precision_agreement {
 
     # Given the C test mesh, when converted to f32, then all fields agree with f64.
     my ( $nodes, $triangles ) = rectangle_mesh( 2, 1, 4, 4 );
@@ -223,7 +239,7 @@ sub check_fem_6 {
     return;
 }
 
-check_fem_6();
+check_precision_agreement();
 
 done_testing;
 1;
