@@ -1,0 +1,339 @@
+# Pinned plain API. Written by: cargo test --offline --locked --test plain_api_write -- --ignored --nocapture
+# Lines: kind, key, payload (tab separated).
+sig	angle_z.rs::impl<T: Float> Angle<T>::new	pub fn new(leg_x: T, leg_y: T, thickness: T) -> Result<Self, Error>
+sig	angle_z.rs::impl<T: Float> Angle<T>::equal	pub fn equal(leg: T, thickness: T) -> Result<Self, Error>
+sig	angle_z.rs::impl<T: Float> Angle<T>::leg_x	pub fn leg_x(&self) -> T
+sig	angle_z.rs::impl<T: Float> Angle<T>::leg_y	pub fn leg_y(&self) -> T
+sig	angle_z.rs::impl<T: Float> Angle<T>::thickness	pub fn thickness(&self) -> T
+sig	angle_z.rs::impl<T: Float> Angle<T>::shear_centre	pub fn shear_centre(&self) -> [T; 2]
+sig	angle_z.rs::impl<T: Float> ZShape<T>::new	pub fn new(depth: T, flange_width: T, flange_thickness: T, web_thickness: T) -> Result<Self, Error>
+sig	angle_z.rs::impl<T: Float> ZShape<T>::depth	pub fn depth(&self) -> T
+sig	angle_z.rs::impl<T: Float> ZShape<T>::flange_width	pub fn flange_width(&self) -> T
+sig	angle_z.rs::impl<T: Float> ZShape<T>::flange_thickness	pub fn flange_thickness(&self) -> T
+sig	angle_z.rs::impl<T: Float> ZShape<T>::web_thickness	pub fn web_thickness(&self) -> T
+sig	angle_z.rs::impl<T: Float> ZShape<T>::shear_centre	pub fn shear_centre(&self) -> [T; 2]
+sig	angle_z.rs::impl<T: Float> ZShape<T>::warping_constant	pub fn warping_constant(&self) -> T
+sig	angle_z.rs::impl<T: Float> Angle<T>::filleted	pub fn filleted(leg_x: T, leg_y: T, thickness: T, root_radius: T) -> Result<impl Shape<T>, Error>
+sig	basic.rs::impl<T: Float> Rectangle<T>::new	pub fn new(width: T, height: T) -> Result<Self, Error>
+sig	basic.rs::impl<T: Float> Rectangle<T>::width	pub fn width(&self) -> T
+sig	basic.rs::impl<T: Float> Rectangle<T>::height	pub fn height(&self) -> T
+sig	basic.rs::impl<T: Float> Circle<T>::new	pub fn new(diameter: T) -> Result<Self, Error>
+sig	basic.rs::impl<T: Float> Circle<T>::diameter	pub fn diameter(&self) -> T
+sig	basic.rs::impl<T: Float> HollowCircle<T>::new	pub fn new(diameter: T, thickness: T) -> Result<Self, Error>
+sig	basic.rs::impl<T: Float> HollowCircle<T>::diameter	pub fn diameter(&self) -> T
+sig	basic.rs::impl<T: Float> HollowCircle<T>::thickness	pub fn thickness(&self) -> T
+sig	batch.rs::impl core::error::Error for BatchError {}::polygon_batch	pub fn polygon_batch<T: Float>(x: &[T], y: &[T], polygons: usize, out: &mut [Result<Section<T>, Error>]) -> Result<(), BatchError>
+sig	batch.rs::impl core::error::Error for BatchError {}::rectangle_batch	pub fn rectangle_batch<T: Float>(width: &[T], height: &[T], out: &mut [Result<Section<T>, Error>]) -> Result<(), BatchError>
+sig	batch.rs::impl core::error::Error for BatchError {}::batch_kernel	pub fn batch_kernel() -> &'static str
+sig	channel_tee.rs::::depth	pub fn depth(&self) -> T
+sig	channel_tee.rs::::flange_width	pub fn flange_width(&self) -> T
+sig	channel_tee.rs::::flange_thickness	pub fn flange_thickness(&self) -> T
+sig	channel_tee.rs::::web_thickness	pub fn web_thickness(&self) -> T
+sig	channel_tee.rs::impl<T: Float> Channel<T>::new	pub fn new(depth: T, flange_width: T, flange_thickness: T, web_thickness: T) -> Result<Self, Error>
+sig	channel_tee.rs::impl<T: Float> Channel<T>::shear_centre_x	pub fn shear_centre_x(&self) -> T
+sig	channel_tee.rs::impl<T: Float> Channel<T>::warping_constant	pub fn warping_constant(&self) -> T
+sig	channel_tee.rs::impl<T: Float> Tee<T>::new	pub fn new(depth: T, flange_width: T, flange_thickness: T, web_thickness: T) -> Result<Self, Error>
+sig	channel_tee.rs::impl<T: Float> Tee<T>::shear_centre_y	pub fn shear_centre_y(&self) -> T
+sig	channel_tee.rs::impl<T: Float> Channel<T>::filleted	pub fn filleted(depth: T, flange_width: T, flange_thickness: T, web_thickness: T, root_radius: T) -> Result<impl Shape<T>, Error>
+sig	channel_tee.rs::impl<T: Float> Tee<T>::filleted	pub fn filleted(depth: T, flange_width: T, flange_thickness: T, web_thickness: T, root_radius: T) -> Result<impl Shape<T>, Error>
+sig	channel_tee.rs::impl<T: Float> Channel<T>::tapered	pub fn tapered(depth: T, flange_width: T, flange_thickness: T, web_thickness: T, slope: T) -> Result<impl Shape<T>, Error>
+sig	circular.rs::impl<T: Float> CircularSector<T>::new	pub fn new(radius: T, half_angle: T) -> Result<Self, Error>
+sig	circular.rs::impl<T: Float> CircularSector<T>::annular	pub fn annular(radius: T, inner_radius: T, half_angle: T) -> Result<Self, Error>
+sig	circular.rs::impl<T: Float> CircularSector<T>::inner_radius	pub fn inner_radius(&self) -> T
+sig	circular.rs::impl<T: Float> CircularSector<T>::radius	pub fn radius(&self) -> T
+sig	circular.rs::impl<T: Float> CircularSector<T>::half_angle	pub fn half_angle(&self) -> T
+sig	circular.rs::impl<T: Float> Semicircle<T>::new	pub fn new(diameter: T) -> Result<Self, Error>
+sig	circular.rs::impl<T: Float> Semicircle<T>::diameter	pub fn diameter(&self) -> T
+sig	composite.rs::impl<T: Float> Composite<T>::new	pub fn new() -> Self
+sig	composite.rs::impl<T: Float> Composite<T>::add	pub fn add(&mut self, part: &Section<T>, dx: T, dy: T, angle: T, weight: T) -> Result<(), Error>
+sig	composite.rs::impl<T: Float> Composite<T>::section	pub fn section(&self) -> Result<Section<T>, Error>
+sig	fem.rs::::fem_work_len	pub const fn fem_work_len(nodes: usize) -> usize
+sig	fem.rs::impl<T: Float> Mesh<'_, T>::torsion_constant_fem	pub fn torsion_constant_fem<T: Float>(nodes: &[[T; 2]], triangles: &[[usize; 3]], work: &mut [T]) -> Result<T, Error>
+sig	fem.rs::impl<T: Float> Mesh<'_, T>::shear_centre_trefftz	pub fn shear_centre_trefftz<T: Float>(nodes: &[[T; 2]], triangles: &[[usize; 3]], work: &mut [T]) -> Result<[T; 2], Error>
+sig	fem.rs::impl<T: Float> Mesh<'_, T>::warping_constant_fem	pub fn warping_constant_fem<T: Float>(nodes: &[[T; 2]], triangles: &[[usize; 3]], work: &mut [T]) -> Result<T, Error>
+sig	fem.rs::impl<T: Float> Mesh<'_, T>::shear_work_len	pub const fn shear_work_len(nodes: usize) -> usize
+sig	fem.rs::::shear_areas_pilkey	pub fn shear_areas_pilkey<T: Float>(nodes: &[[T; 2]], triangles: &[[usize; 3]], poisson_ratio: T, work: &mut [T]) -> Result<ShearAreas<T>, Error>
+sig	fem.rs::::shear_areas_cowper	pub fn shear_areas_cowper<T: Float>(nodes: &[[T; 2]], triangles: &[[usize; 3]], poisson_ratio: T, work: &mut [T]) -> Result<ShearAreas<T>, Error>
+sig	hollow_box_ellipse.rs::::$name	pub fn $name(&self) -> T
+sig	hollow_box_ellipse.rs::impl<T: Float> HollowRectangle<T>::new	pub fn new(width: T, height: T, thickness: T) -> Result<Self, Error>
+sig	hollow_box_ellipse.rs::impl<T: Float> HollowRectangle<T>::rounded	pub fn rounded(width: T, height: T, thickness: T, outer_radius: T) -> Result<Self, Error>
+sig	hollow_box_ellipse.rs::impl<T: Float> Ellipse<T>::new	pub fn new(width: T, height: T) -> Result<Self, Error>
+sig	hollow_box_ellipse.rs::impl<T: Float> HollowEllipse<T>::new	pub fn new(width: T, height: T, inner_width: T, inner_height: T) -> Result<Self, Error>
+sig	i_shape.rs::impl<T: Float> IShape<T>::shear_centre_y	pub fn shear_centre_y(&self) -> T
+sig	i_shape.rs::impl<T: Float> IShape<T>::warping_constant	pub fn warping_constant(&self) -> T
+sig	i_shape.rs::impl<T: Float> IShape<T>::new	pub fn new(depth: T, top_width: T, top_thickness: T, bottom_width: T, bottom_thickness: T, web_thickness: T) -> Result<Self, Error>
+sig	i_shape.rs::impl<T: Float> IShape<T>::symmetric	pub fn symmetric(depth: T, flange_width: T, flange_thickness: T, web_thickness: T) -> Result<Self, Error>
+sig	i_shape.rs::impl<T: Float> IShape<T>::symmetric_filleted	pub fn symmetric_filleted(depth: T, flange_width: T, flange_thickness: T, web_thickness: T, root_radius: T) -> Result<Self, Error>
+sig	i_shape.rs::impl<T: Float> IShape<T>::root_radius	pub fn root_radius(&self) -> T
+sig	i_shape.rs::impl<T: Float> IShape<T>::depth	pub fn depth(&self) -> T
+sig	i_shape.rs::impl<T: Float> IShape<T>::top_width	pub fn top_width(&self) -> T
+sig	i_shape.rs::impl<T: Float> IShape<T>::top_thickness	pub fn top_thickness(&self) -> T
+sig	i_shape.rs::impl<T: Float> IShape<T>::bottom_width	pub fn bottom_width(&self) -> T
+sig	i_shape.rs::impl<T: Float> IShape<T>::bottom_thickness	pub fn bottom_thickness(&self) -> T
+sig	i_shape.rs::impl<T: Float> IShape<T>::web_thickness	pub fn web_thickness(&self) -> T
+sig	i_shape.rs::impl<T: Float> IShape<T>::symmetric_tapered	pub fn symmetric_tapered(depth: T, flange_width: T, flange_thickness: T, web_thickness: T, slope: T) -> Result<impl Shape<T>, Error>
+sig	plastic.rs::::polygon_plastic	pub fn polygon_plastic<T: Float>(vertices: &[[T; 2]]) -> Result<Plastic<T>, Error>
+sig	polygon.rs::::polygon	pub fn polygon<T: Float>(vertices: &[[T; 2]]) -> Result<Section<T>, Error>
+sig	segment.rs::impl<T: Float> CircularSegment<T>::new	pub fn new(radius: T, half_angle: T) -> Result<Self, Error>
+sig	segment.rs::impl<T: Float> CircularSegment<T>::radius	pub fn radius(&self) -> T
+sig	segment.rs::impl<T: Float> CircularSegment<T>::half_angle	pub fn half_angle(&self) -> T
+sig	straight.rs::::$name	pub fn $name(&self) -> $ty
+sig	straight.rs::impl<T: Float> Triangle<T>::new	pub fn new(base: T, height: T, apex_offset: T) -> Result<Self, Error>
+sig	straight.rs::impl<T: Float> Trapezoid<T>::new	pub fn new(bottom_width: T, top_width: T, height: T) -> Result<Self, Error>
+sig	straight.rs::impl<T: Float> RegularPolygon<T>::new	pub fn new(sides: u32, circumradius: T) -> Result<Self, Error>
+sig	torsion.rs::::torsion_circle	pub fn torsion_circle<T: Float>(diameter: T) -> Result<T, Error>
+sig	torsion.rs::::torsion_hollow_circle	pub fn torsion_hollow_circle<T: Float>(diameter: T, thickness: T) -> Result<T, Error>
+sig	torsion.rs::::torsion_ellipse	pub fn torsion_ellipse<T: Float>(width: T, height: T) -> Result<T, Error>
+sig	torsion.rs::::torsion_equilateral_triangle	pub fn torsion_equilateral_triangle<T: Float>(side: T) -> Result<T, Error>
+sig	torsion.rs::::torsion_rectangle	pub fn torsion_rectangle<T: Float>(width: T, height: T) -> Result<T, Error>
+sig	torsion.rs::::torsion_thin_wall_closed	pub fn torsion_thin_wall_closed<T: Float>(enclosed_area: T, segments: &[[T; 2]]) -> Result<T, Error>
+sig	torsion.rs::::torsion_thin_wall_open_approx	pub fn torsion_thin_wall_open_approx<T: Float>(segments: &[[T; 2]]) -> Result<T, Error>
+sig	transform.rs::::shift	pub fn shift<T: Float>(m: Moments<T>, area: T, dx: T, dy: T) -> Moments<T>
+sig	transform.rs::::rotate	pub fn rotate<T: Float>(m: Moments<T>, angle: T) -> Moments<T>
+sig	transform.rs::::principal	pub fn principal<T: Float>(m: Moments<T>) -> Principal<T>
+capi	rm_sections_rectangle	int32_t rm_sections_rectangle(double width, double height, rm_sections_section *out, rm_sections_error_detail *detail);
+capi	rm_sections_rectangle_f32	int32_t rm_sections_rectangle_f32(float width, float height, rm_sections_section_f32 *out, rm_sections_error_detail *detail);
+capi	rm_sections_circle	int32_t rm_sections_circle(double diameter, rm_sections_section *out, rm_sections_error_detail *detail);
+capi	rm_sections_circle_f32	int32_t rm_sections_circle_f32(float diameter, rm_sections_section_f32 *out, rm_sections_error_detail *detail);
+capi	rm_sections_hollow_circle	int32_t rm_sections_hollow_circle(double diameter, double thickness, rm_sections_section *out, rm_sections_error_detail *detail);
+capi	rm_sections_hollow_circle_f32	int32_t rm_sections_hollow_circle_f32(float diameter, float thickness, rm_sections_section_f32 *out, rm_sections_error_detail *detail);
+capi	rm_sections_hollow_rectangle	int32_t rm_sections_hollow_rectangle(double width, double height, double thickness, rm_sections_section *out, rm_sections_error_detail *detail);
+capi	rm_sections_hollow_rectangle_f32	int32_t rm_sections_hollow_rectangle_f32(float width, float height, float thickness, rm_sections_section_f32 *out, rm_sections_error_detail *detail);
+capi	rm_sections_hollow_rectangle_rounded	int32_t rm_sections_hollow_rectangle_rounded(double width, double height, double thickness, double outer_radius, rm_sections_section *out, rm_sections_error_detail *detail);
+capi	rm_sections_hollow_rectangle_rounded_f32	int32_t rm_sections_hollow_rectangle_rounded_f32(float width, float height, float thickness, float outer_radius, rm_sections_section_f32 *out, rm_sections_error_detail *detail);
+capi	rm_sections_ellipse	int32_t rm_sections_ellipse(double width, double height, rm_sections_section *out, rm_sections_error_detail *detail);
+capi	rm_sections_ellipse_f32	int32_t rm_sections_ellipse_f32(float width, float height, rm_sections_section_f32 *out, rm_sections_error_detail *detail);
+capi	rm_sections_hollow_ellipse	int32_t rm_sections_hollow_ellipse(double width, double height, double inner_width, double inner_height, rm_sections_section *out, rm_sections_error_detail *detail);
+capi	rm_sections_hollow_ellipse_f32	int32_t rm_sections_hollow_ellipse_f32(float width, float height, float inner_width, float inner_height, rm_sections_section_f32 *out, rm_sections_error_detail *detail);
+capi	rm_sections_triangle	int32_t rm_sections_triangle(double base, double height, double apex_offset, rm_sections_section *out, rm_sections_error_detail *detail);
+capi	rm_sections_triangle_f32	int32_t rm_sections_triangle_f32(float base, float height, float apex_offset, rm_sections_section_f32 *out, rm_sections_error_detail *detail);
+capi	rm_sections_trapezoid	int32_t rm_sections_trapezoid(double bottom_width, double top_width, double height, rm_sections_section *out, rm_sections_error_detail *detail);
+capi	rm_sections_trapezoid_f32	int32_t rm_sections_trapezoid_f32(float bottom_width, float top_width, float height, rm_sections_section_f32 *out, rm_sections_error_detail *detail);
+capi	rm_sections_regular_polygon	int32_t rm_sections_regular_polygon(uint32_t sides, double circumradius, rm_sections_section *out, rm_sections_error_detail *detail);
+capi	rm_sections_regular_polygon_f32	int32_t rm_sections_regular_polygon_f32(uint32_t sides, float circumradius, rm_sections_section_f32 *out, rm_sections_error_detail *detail);
+capi	rm_sections_circular_sector	int32_t rm_sections_circular_sector(double radius, double half_angle, rm_sections_section *out, rm_sections_error_detail *detail);
+capi	rm_sections_circular_sector_f32	int32_t rm_sections_circular_sector_f32(float radius, float half_angle, rm_sections_section_f32 *out, rm_sections_error_detail *detail);
+capi	rm_sections_circular_segment	int32_t rm_sections_circular_segment(double radius, double half_angle, rm_sections_section *out, rm_sections_error_detail *detail);
+capi	rm_sections_circular_segment_f32	int32_t rm_sections_circular_segment_f32(float radius, float half_angle, rm_sections_section_f32 *out, rm_sections_error_detail *detail);
+capi	rm_sections_semicircle	int32_t rm_sections_semicircle(double diameter, rm_sections_section *out, rm_sections_error_detail *detail);
+capi	rm_sections_semicircle_f32	int32_t rm_sections_semicircle_f32(float diameter, rm_sections_section_f32 *out, rm_sections_error_detail *detail);
+capi	rm_sections_i_shape	int32_t rm_sections_i_shape(double depth, double top_width, double top_thickness, double bottom_width, double bottom_thickness, double web_thickness, rm_sections_section *out, rm_sections_error_detail *detail);
+capi	rm_sections_i_shape_f32	int32_t rm_sections_i_shape_f32(float depth, float top_width, float top_thickness, float bottom_width, float bottom_thickness, float web_thickness, rm_sections_section_f32 *out, rm_sections_error_detail *detail);
+capi	rm_sections_i_shape_symmetric	int32_t rm_sections_i_shape_symmetric(double depth, double flange_width, double flange_thickness, double web_thickness, rm_sections_section *out, rm_sections_error_detail *detail);
+capi	rm_sections_i_shape_symmetric_f32	int32_t rm_sections_i_shape_symmetric_f32(float depth, float flange_width, float flange_thickness, float web_thickness, rm_sections_section_f32 *out, rm_sections_error_detail *detail);
+capi	rm_sections_i_shape_symmetric_filleted	int32_t rm_sections_i_shape_symmetric_filleted(double depth, double flange_width, double flange_thickness, double web_thickness, double root_radius, rm_sections_section *out, rm_sections_error_detail *detail);
+capi	rm_sections_i_shape_symmetric_filleted_f32	int32_t rm_sections_i_shape_symmetric_filleted_f32(float depth, float flange_width, float flange_thickness, float web_thickness, float root_radius, rm_sections_section_f32 *out, rm_sections_error_detail *detail);
+capi	rm_sections_channel	int32_t rm_sections_channel(double depth, double flange_width, double flange_thickness, double web_thickness, rm_sections_section *out, rm_sections_error_detail *detail);
+capi	rm_sections_channel_f32	int32_t rm_sections_channel_f32(float depth, float flange_width, float flange_thickness, float web_thickness, rm_sections_section_f32 *out, rm_sections_error_detail *detail);
+capi	rm_sections_tee	int32_t rm_sections_tee(double depth, double flange_width, double flange_thickness, double web_thickness, rm_sections_section *out, rm_sections_error_detail *detail);
+capi	rm_sections_tee_f32	int32_t rm_sections_tee_f32(float depth, float flange_width, float flange_thickness, float web_thickness, rm_sections_section_f32 *out, rm_sections_error_detail *detail);
+capi	rm_sections_channel_filleted	int32_t rm_sections_channel_filleted(double depth, double flange_width, double flange_thickness, double web_thickness, double root_radius, rm_sections_section *out, rm_sections_error_detail *detail);
+capi	rm_sections_channel_filleted_f32	int32_t rm_sections_channel_filleted_f32(float depth, float flange_width, float flange_thickness, float web_thickness, float root_radius, rm_sections_section_f32 *out, rm_sections_error_detail *detail);
+capi	rm_sections_tee_filleted	int32_t rm_sections_tee_filleted(double depth, double flange_width, double flange_thickness, double web_thickness, double root_radius, rm_sections_section *out, rm_sections_error_detail *detail);
+capi	rm_sections_tee_filleted_f32	int32_t rm_sections_tee_filleted_f32(float depth, float flange_width, float flange_thickness, float web_thickness, float root_radius, rm_sections_section_f32 *out, rm_sections_error_detail *detail);
+capi	rm_sections_angle_filleted	int32_t rm_sections_angle_filleted(double leg_x, double leg_y, double thickness, double root_radius, rm_sections_section *out, rm_sections_error_detail *detail);
+capi	rm_sections_angle_filleted_f32	int32_t rm_sections_angle_filleted_f32(float leg_x, float leg_y, float thickness, float root_radius, rm_sections_section_f32 *out, rm_sections_error_detail *detail);
+capi	rm_sections_i_shape_symmetric_tapered	int32_t rm_sections_i_shape_symmetric_tapered(double depth, double flange_width, double flange_thickness, double web_thickness, double slope, rm_sections_section *out, rm_sections_error_detail *detail);
+capi	rm_sections_i_shape_symmetric_tapered_f32	int32_t rm_sections_i_shape_symmetric_tapered_f32(float depth, float flange_width, float flange_thickness, float web_thickness, float slope, rm_sections_section_f32 *out, rm_sections_error_detail *detail);
+capi	rm_sections_channel_tapered	int32_t rm_sections_channel_tapered(double depth, double flange_width, double flange_thickness, double web_thickness, double slope, rm_sections_section *out, rm_sections_error_detail *detail);
+capi	rm_sections_channel_tapered_f32	int32_t rm_sections_channel_tapered_f32(float depth, float flange_width, float flange_thickness, float web_thickness, float slope, rm_sections_section_f32 *out, rm_sections_error_detail *detail);
+capi	rm_sections_angle	int32_t rm_sections_angle(double leg_x, double leg_y, double thickness, rm_sections_section *out, rm_sections_error_detail *detail);
+capi	rm_sections_angle_f32	int32_t rm_sections_angle_f32(float leg_x, float leg_y, float thickness, rm_sections_section_f32 *out, rm_sections_error_detail *detail);
+capi	rm_sections_angle_equal	int32_t rm_sections_angle_equal(double leg, double thickness, rm_sections_section *out, rm_sections_error_detail *detail);
+capi	rm_sections_angle_equal_f32	int32_t rm_sections_angle_equal_f32(float leg, float thickness, rm_sections_section_f32 *out, rm_sections_error_detail *detail);
+capi	rm_sections_z_shape	int32_t rm_sections_z_shape(double depth, double flange_width, double flange_thickness, double web_thickness, rm_sections_section *out, rm_sections_error_detail *detail);
+capi	rm_sections_z_shape_f32	int32_t rm_sections_z_shape_f32(float depth, float flange_width, float flange_thickness, float web_thickness, rm_sections_section_f32 *out, rm_sections_error_detail *detail);
+capi	rm_sections_polygon	int32_t rm_sections_polygon(const double *xy, size_t count, rm_sections_section *out, rm_sections_error_detail *detail);
+capi	rm_sections_polygon_plastic	int32_t rm_sections_polygon_plastic(const double *xy, size_t count, rm_sections_plastic *out, rm_sections_error_detail *detail);
+capi	rm_sections_composite	int32_t rm_sections_composite(const rm_sections_part *parts, size_t count, rm_sections_section *out, rm_sections_error_detail *detail);
+capi	rm_sections_polygon_f32	int32_t rm_sections_polygon_f32(const float *xy, size_t count, rm_sections_section_f32 *out, rm_sections_error_detail *detail);
+capi	rm_sections_polygon_plastic_f32	int32_t rm_sections_polygon_plastic_f32(const float *xy, size_t count, rm_sections_plastic_f32 *out, rm_sections_error_detail *detail);
+capi	rm_sections_composite_f32	int32_t rm_sections_composite_f32(const rm_sections_part_f32 *parts, size_t count, rm_sections_section_f32 *out, rm_sections_error_detail *detail);
+capi	rm_sections_torsion_circle	int32_t rm_sections_torsion_circle(double diameter, double *out, rm_sections_error_detail *detail);
+capi	rm_sections_torsion_circle_f32	int32_t rm_sections_torsion_circle_f32(float diameter, float *out, rm_sections_error_detail *detail);
+capi	rm_sections_torsion_hollow_circle	int32_t rm_sections_torsion_hollow_circle(double diameter, double thickness, double *out, rm_sections_error_detail *detail);
+capi	rm_sections_torsion_hollow_circle_f32	int32_t rm_sections_torsion_hollow_circle_f32(float diameter, float thickness, float *out, rm_sections_error_detail *detail);
+capi	rm_sections_torsion_ellipse	int32_t rm_sections_torsion_ellipse(double width, double height, double *out, rm_sections_error_detail *detail);
+capi	rm_sections_torsion_ellipse_f32	int32_t rm_sections_torsion_ellipse_f32(float width, float height, float *out, rm_sections_error_detail *detail);
+capi	rm_sections_torsion_equilateral_triangle	int32_t rm_sections_torsion_equilateral_triangle(double side, double *out, rm_sections_error_detail *detail);
+capi	rm_sections_torsion_equilateral_triangle_f32	int32_t rm_sections_torsion_equilateral_triangle_f32(float side, float *out, rm_sections_error_detail *detail);
+capi	rm_sections_torsion_rectangle	int32_t rm_sections_torsion_rectangle(double width, double height, double *out, rm_sections_error_detail *detail);
+capi	rm_sections_torsion_rectangle_f32	int32_t rm_sections_torsion_rectangle_f32(float width, float height, float *out, rm_sections_error_detail *detail);
+capi	rm_sections_torsion_thin_wall_closed	int32_t rm_sections_torsion_thin_wall_closed(double enclosed_area, const double *segments, size_t count, double *out, rm_sections_error_detail *detail);
+capi	rm_sections_torsion_thin_wall_open_approx	int32_t rm_sections_torsion_thin_wall_open_approx(const double *segments, size_t count, double *out, rm_sections_error_detail *detail);
+capi	rm_sections_torsion_thin_wall_closed_f32	int32_t rm_sections_torsion_thin_wall_closed_f32(float enclosed_area, const float *segments, size_t count, float *out, rm_sections_error_detail *detail);
+capi	rm_sections_torsion_thin_wall_open_approx_f32	int32_t rm_sections_torsion_thin_wall_open_approx_f32(const float *segments, size_t count, float *out, rm_sections_error_detail *detail);
+capi	rm_sections_fem_torsion_constant	int32_t rm_sections_fem_torsion_constant(const double *nodes, size_t node_count, const size_t *triangles, size_t triangle_count, double *out, rm_sections_error_detail *detail);
+capi	rm_sections_fem_warping_constant	int32_t rm_sections_fem_warping_constant(const double *nodes, size_t node_count, const size_t *triangles, size_t triangle_count, double *out, rm_sections_error_detail *detail);
+capi	rm_sections_fem_shear_areas_pilkey	int32_t rm_sections_fem_shear_areas_pilkey(const double *nodes, size_t node_count, const size_t *triangles, size_t triangle_count, double poisson_ratio, rm_sections_shear_areas *out, rm_sections_error_detail *detail);
+capi	rm_sections_fem_shear_areas_cowper	int32_t rm_sections_fem_shear_areas_cowper(const double *nodes, size_t node_count, const size_t *triangles, size_t triangle_count, double poisson_ratio, rm_sections_shear_areas *out, rm_sections_error_detail *detail);
+capi	rm_sections_fem_torsion_constant_f32	int32_t rm_sections_fem_torsion_constant_f32(const float *nodes, size_t node_count, const size_t *triangles, size_t triangle_count, float *out, rm_sections_error_detail *detail);
+capi	rm_sections_fem_warping_constant_f32	int32_t rm_sections_fem_warping_constant_f32(const float *nodes, size_t node_count, const size_t *triangles, size_t triangle_count, float *out, rm_sections_error_detail *detail);
+capi	rm_sections_fem_shear_areas_pilkey_f32	int32_t rm_sections_fem_shear_areas_pilkey_f32(const float *nodes, size_t node_count, const size_t *triangles, size_t triangle_count, float poisson_ratio, rm_sections_shear_areas_f32 *out, rm_sections_error_detail *detail);
+capi	rm_sections_fem_shear_areas_cowper_f32	int32_t rm_sections_fem_shear_areas_cowper_f32(const float *nodes, size_t node_count, const size_t *triangles, size_t triangle_count, float poisson_ratio, rm_sections_shear_areas_f32 *out, rm_sections_error_detail *detail);
+capi	rm_sections_shift	int32_t rm_sections_shift(double ixx, double iyy, double ixy, double area, double dx, double dy, rm_sections_moments *out, rm_sections_error_detail *detail);
+capi	rm_sections_rotate	int32_t rm_sections_rotate(double ixx, double iyy, double ixy, double angle, rm_sections_moments *out, rm_sections_error_detail *detail);
+capi	rm_sections_principal	int32_t rm_sections_principal(double ixx, double iyy, double ixy, struct rm_sections_principal *out, rm_sections_error_detail *detail);
+capi	rm_sections_shift_f32	int32_t rm_sections_shift_f32(float ixx, float iyy, float ixy, float area, float dx, float dy, rm_sections_moments_f32 *out, rm_sections_error_detail *detail);
+capi	rm_sections_rotate_f32	int32_t rm_sections_rotate_f32(float ixx, float iyy, float ixy, float angle, rm_sections_moments_f32 *out, rm_sections_error_detail *detail);
+capi	rm_sections_principal_f32	int32_t rm_sections_principal_f32(float ixx, float iyy, float ixy, struct rm_sections_principal_f32 *out, rm_sections_error_detail *detail);
+capi	rm_sections_error_kind	int32_t rm_sections_error_kind(int32_t code);
+capi	rm_sections_error_kind_name	const char *rm_sections_error_kind_name(int32_t code);
+capi	rm_sections_status_name	const char *rm_sections_status_name(int32_t status);
+capi	rm_sections_version	const char *rm_sections_version(void);
+res	Rectangle::new	f64	2.0 3.0	4018000000000000 3ff0000000000000 3ff8000000000000 4012000000000000 4000000000000000 0000000000000000 401a000000000000 4012000000000000 4000000000000000 0000000000000000 3febb67ae8584caa 3fe279a74590331c 3febb67ae8584caa 3fe279a74590331c 3ff0000000000000 3ff0000000000000 3ff8000000000000 3ff8000000000000 4008000000000000 4008000000000000 4000000000000000 4000000000000000 4012000000000000 4008000000000000
+res	Rectangle::new	f64	0.5 7.25	400d000000000000 3fd0000000000000 400d000000000000 402fc1aaaaaaaaab 3fb3555555555555 0000000000000000 402fe85555555556 402fc1aaaaaaaaab 3fb3555555555555 0000000000000000 4000be3f970aae52 3fc279a74590331c 4000be3f970aae52 3fc279a74590331c 3fd0000000000000 3fd0000000000000 400d000000000000 400d000000000000 4011855555555556 4011855555555556 3fd3555555555555 3fd3555555555555 401a480000000000 3fdd000000000000
+res	Rectangle::new	f64	120.0 40.5	40b2fc0000000000 404e000000000000 4034400000000000 412445da80000000 41563f5000000000 0000000000000000 4158c80b50000000 41563f5000000000 412445da80000000 3ff921fb54442d18 402761f7b40a80b0 4041520cd1372feb 4041520cd1372feb 402761f7b40a80b0 404e000000000000 404e000000000000 4034400000000000 4034400000000000 40e004a000000000 40e004a000000000 40f7bb0000000000 40f7bb0000000000 40e806f000000000 4101cc4000000000
+res	Circle::new	f64	2.0	400921fb54442d18 3ff0000000000000 3ff0000000000000 3fe921fb54442d18 3fe921fb54442d18 0000000000000000 3ff921fb54442d18 3fe921fb54442d18 3fe921fb54442d18 0000000000000000 3fe0000000000000 3fe0000000000000 3fe0000000000000 3fe0000000000000 3ff0000000000000 3ff0000000000000 3ff0000000000000 3ff0000000000000 3fe921fb54442d18 3fe921fb54442d18 3fe921fb54442d18 3fe921fb54442d18 3ff5555555555555 3ff5555555555555
+res	Circle::new	f64	0.75	3fdc463abeccb2bb 3fd8000000000000 3fd8000000000000 3f8fcf0216a64912 3f8fcf0216a64912 0000000000000000 3f9fcf0216a64912 3f8fcf0216a64912 3f8fcf0216a64912 0000000000000000 3fc8000000000000 3fc8000000000000 3fc8000000000000 3fc8000000000000 3fd8000000000000 3fd8000000000000 3fd8000000000000 3fd8000000000000 3fa534ac0f19860c 3fa534ac0f19860c 3fa534ac0f19860c 3fa534ac0f19860c 3fb2000000000000 3fb2000000000000
+res	Circle::new	f64	310.0	40f26d4c374e6458 4063600000000000 4063600000000000 41bb054d56c96f9c 41bb054d56c96f9c 0000000000000000 41cb054d56c96f9c 41bb054d56c96f9c 41bb054d56c96f9c 0000000000000000 4053600000000000 4053600000000000 4053600000000000 4053600000000000 4063600000000000 4063600000000000 4063600000000000 4063600000000000 4146505a4af8ed82 4146505a4af8ed82 4146505a4af8ed82 4146505a4af8ed82 4152f0cbaaaaaaab 4152f0cbaaaaaaab
+res	HollowCircle::new	f64	10.0 1.0	403c463abeccb2bb 4014000000000000 4014000000000000 40721cfda23b2280 40721cfda23b2280 0000000000000000 40821cfda23b2280 40721cfda23b2280 40721cfda23b2280 0000000000000000 40099ccc999fff00 40099ccc999fff00 40099ccc999fff00 40099ccc999fff00 4014000000000000 4014000000000000 4014000000000000 4014000000000000 404cfb2f69f83733 404cfb2f69f83733 404cfb2f69f83733 404cfb2f69f83733 4054555555555555 4054555555555555
+res	HollowCircle::new	f64	3.5 0.25	40046b9c347764a4 3ffc000000000000 3ffc000000000000 400b1eeb75ae91aa 400b1eeb75ae91aa 0000000000000000 401b1eeb75ae91aa 400b1eeb75ae91aa 400b1eeb75ae91aa 0000000000000000 3ff2706821902e9a 3ff2706821902e9a 3ff2706821902e9a 3ff2706821902e9a 3ffc000000000000 3ffc000000000000 3ffc000000000000 3ffc000000000000 3ffefec3f43538c2 3ffefec3f43538c2 3ffefec3f43538c2 3ffefec3f43538c2 40052aaaaaaaaaab 40052aaaaaaaaaab
+res	HollowCircle::new	f64	220.0 12.5	40bfd48185a0b7fd 405b800000000000 405b800000000000 4184fce24128b7a1 4184fce24128b7a1 0000000000000000 4194fce24128b7a1 4184fce24128b7a1 4184fce24128b7a1 0000000000000000 40525fb35f287e1f 40525fb35f287e1f 40525fb35f287e1f 40525fb35f287e1f 405b800000000000 405b800000000000 405b800000000000 405b800000000000 41186c153ddb992b 41186c153ddb992b 41186c153ddb992b 41186c153ddb992b 412071cc55555555 412071cc55555555
+res	Ellipse::new	f64	4.0 2.0	401921fb54442d18 4000000000000000 3ff0000000000000 3ff921fb54442d18 401921fb54442d18 0000000000000000 401f6a7a2955385e 401921fb54442d18 3ff921fb54442d18 3ff921fb54442d18 3fe0000000000000 3ff0000000000000 3ff0000000000000 3fe0000000000000 4000000000000000 4000000000000000 3ff0000000000000 3ff0000000000000 3ff921fb54442d18 3ff921fb54442d18 400921fb54442d18 400921fb54442d18 4005555555555555 4015555555555555
+res	Ellipse::new	f64	1.5 6.5	401ea16a4eb316f5 3fe8000000000000 400a000000000000 4034388f2df43a28 3ff13acbcc44bcea 0000000000000000 40354c3beab885f7 4034388f2df43a28 3ff13acbcc44bcea 0000000000000000 3ffa000000000000 3fd8000000000000 3ffa000000000000 3fd8000000000000 3fe8000000000000 3fe8000000000000 400a000000000000 400a000000000000 4018e3265ff182a7 4018e3265ff182a7 3ff6f90fbb065138 3ff6f90fbb065138 4025200000000000 4003800000000000
+res	Ellipse::new	f64	90.0 33.0	40a23943dcf9ef33 4046800000000000 4030800000000000 410361666bc0cca2 413204df39dea0a3 0000000000000000 4134710c0756ba37 413204df39dea0a3 410361666bc0cca2 3ff921fb54442d18 4020800000000000 4036800000000000 4036800000000000 4020800000000000 4046800000000000 4046800000000000 4030800000000000 4030800000000000 40c2cb0dfbe1bead 40c2cb0dfbe1bead 40d9a0876ebf785f 40d9a0876ebf785f 40cfe78000000000 40e5c0c000000000
+res	HollowEllipse::new	f64	10.0 6.0 8.0 4.0	4035fdbbe9bba775 4014000000000000 4008000000000000 405439583dcedc49 40683fc97e4dc782 0000000000000000 40712e3ace9a9ad3 40683fc97e4dc782 405439583dcedc49 3ff921fb54442d18 3ffeaff70fdc2352 4007c2be035b88bd 4007c2be035b88bd 3ffeaff70fdc2352 4014000000000000 4014000000000000 4008000000000000 4008000000000000 403af720526925b7 403af720526925b7 4043663acb716c68 4043663acb716c68 4043555555555555 404caaaaaaaaaaaa
+res	HollowEllipse::new	f64	3.0 5.0 2.0 3.5	401921fb54442d18 3ff8000000000000 4004000000000000 402c65a538f607f3 401502681870fdb2 0000000000000000 4033736ca2974366 402c65a538f607f3 401502681870fdb2 0000000000000000 3ff80d51a33cbb58 3fed41ea0e98af91 3ff80d51a33cbb58 3fed41ea0e98af91 3ff8000000000000 3ff8000000000000 4004000000000000 4004000000000000 4016b7b760c4d329 4016b7b760c4d329 400c033575ebfced 400c033575ebfced 4020d55555555555 4014aaaaaaaaaaaa
+res	HollowEllipse::new	f64	80.0 50.0 70.0 40.0	408d73d286bfe4d8 4044000000000000 4039000000000000 411089c9772a40c0 4121cbec45cc1397 0000000000000000 412a10d1016133f7 4121cbec45cc1397 411089c9772a40c0 3ff921fb54442d18 4030f4b0f1c68216 4038dfeb6abd9841 4038dfeb6abd9841 4030f4b0f1c68216 4044000000000000 4044000000000000 4039000000000000 4039000000000000 40c52b3f50d9ec7b 40c52b3f50d9ec7b 40cc797a094685be 40cc797a094685be 40cca55555555555 40d42eaaaaaaaaaa
+res	HollowRectangle::new	f64	10.0 6.0 1.0	403c000000000000 4014000000000000 4008000000000000 40612aaaaaaaaaab 4074955555555555 0000000000000000 407d2aaaaaaaaaaa 4074955555555555 40612aaaaaaaaaab 3ff921fb54442d18 4001b7a4c026dc9f 400b6fbee8ad991d 400b6fbee8ad991d 4001b7a4c026dc9f 4014000000000000 4014000000000000 4008000000000000 4008000000000000 4046e38e38e38e39 4046e38e38e38e39 4050777777777777 4050777777777777 404d000000000000 4055800000000000
+res	HollowRectangle::new	f64	3.5 8.0 0.4	40211eb851eb851f 3ffc000000000001 4010000000000000 4050568fe7f85aa9 4030c60647d10856 0000000000000000 4054881179ec9cbe 4050568fe7f85aa9 4030c60647d10856 0000000000000000 40061acc987f59ed 3ff665b47a03fa96 40061acc987f59ed 3ff665b47a03fa96 3ffc000000000001 3ffbffffffffffff 4010000000000000 4010000000000000 4030568fe7f85aa9 4030568fe7f85aa9 40232b74e45c9bcf 40232b74e45c9bd1 4035020c49ba5e36 4026c189374bc6aa
+res	HollowRectangle::new	f64	100.0 60.0 5.5	40999c0000000000 4049000000000000 403e000000000000 412c4d992aaaaaab 41402f504aaaaaab 0000000000000000 414742b695555556 41402f504aaaaaab 412c4d992aaaaaab 3ff921fb54442d18 4037c9a75c3d8f54 4041fcff4dda05d1 4041fcff4dda05d1 4037c9a75c3d8f54 4049000000000000 4049000000000000 403e000000000000 403e000000000000 40de30a360b60b61 40de30a360b60b61 40e4b7710369d037 40e4b7710369d037 40e1dc3800000000 40e9dcf800000000
+res	Triangle::new	f64	4.0 3.0 1.0	4018000000000000 3ffaaaaaaaaaaaab 3ff0000000000000 4008000000000000 4011555555555555 bff0000000000000 401d555555555555 4013795c8b658efe 4003b7f193df8caf 3ff145385fa3af71 3fe6a09e667f3bcd 3feb31dc7ec2ea9e 3fecd341ee65ebb4 3fe4829259c2fad1 3ffaaaaaaaaaaaab 4002aaaaaaaaaaaa 3ff0000000000000 4000000000000000 4008000000000000 3ff8000000000000 4004cccccccccccc 3ffdb6db6db6db6e 400c1e24cc824c99 none
+res	Triangle::new	f64	2.5 7.0 0.5	4021800000000000 3ff0000000000000 4002aaaaaaaaaaab 4037d1c71c71c71c 40046aaaaaaaaaab c0046aaaaaaaaaab 403a5f1c71c71c71 40381f14886ada0f 4002003f4ae21310 3fbe265682776e77 3ffa660e223f1b19 3fe1482f86c40c43 3ffa90c1b95a558f 3fe03a36b0a4f8e0 3ff0000000000000 3ff8000000000000 4002aaaaaaaaaaab 4012aaaaaaaaaaaa 40246aaaaaaaaaaa 40146aaaaaaaaaab 40046aaaaaaaaaab 3ffb38e38e38e38f 4027eb6bbfc09f63 none
+res	Triangle::new	f64	60.0 45.0 20.0	4095180000000000 403aaaaaaaaaaaab 402e000000000000 41028a1800000000 4109a28000000000 c0e07ac000000000 4116164c00000000 410b862134a2a230 4100a676cb5d5dd0 3ff240eeeb0408c8 4025369480174810 4028f1c30e818a12 4029d8e1c39f9d89 40241a753d3e1777 403aaaaaaaaaaaab 4040aaaaaaaaaaaa 402e000000000000 403e000000000000 40c3c68000000000 40b3c68000000000 40bec30000000000 40b89c0000000001 40c72b1672429cfd none
+res	Trapezoid::new	f64	6.0 4.0 3.0	402e000000000000 4008000000000000 3ff6666666666666 4026333333333333 4040400000000000 0000000000000000 4045cccccccccccd 4040400000000000 4026333333333333 3ff921fb54442d18 3feb87065d24cee3 3ff78d26149296af 3ff78d26149296af 3feb87065d24cee3 4008000000000000 4008000000000000 3ff6666666666666 3ff999999999999a 401fb6db6db6db6e 401bbfffffffffff 4025aaaaaaaaaaab 4025aaaaaaaaaaab 402646c7421d58bb 4033000000000000
+res	Trapezoid::new	f64	2.0 5.5 4.5	4030e00000000000 4006000000000000 4004cccccccccccd 403a68cccccccccc 4038150000000000 0000000000000000 40493ee666666666 403a68cccccccccc 4038150000000000 0000000000000000 3ff40418282ae9df 3ff31d1b1c28f9eb 3ff40418282ae9df 3ff31d1b1c28f9eb 4006000000000000 4006000000000000 4004cccccccccccd 3ffe666666666666 4024509d89d89d89 402bcca1af286bca 402183a2e8ba2e8c 402183a2e8ba2e8c 4031fc4ba93354de 4030f80000000000
+res	Trapezoid::new	f64	80.0 30.0 25.0	40957c0000000000 4044000000000000 4025364d9364d936 40f047a731219dbc 411986d4aaaaaaab 0000000000000000 411d98be76f3121a 411986d4aaaaaaab 40f047a731219dbc 3ff921fb54442d18 401bdb1093836b8e 403170bc6403e37f 403170bc6403e37f 401bdb1093836b8e 4044000000000000 4044000000000000 4025364d9364d936 402cc9b26c9b26ca 40b88f33cf3cf3ce 40b218ace98b3a62 40c46bdd55555556 40c46bdd55555556 40bfe4118904aea0 40d3bc1555555555
+res	RegularPolygon::new	f64	6.0 2.0	4024c8dc2e423980 4000000000000000 3ffbb67ae8584cab 4021520cd1372feb 4021520cd1372feb 0000000000000000 4031520cd1372feb 4021520cd1372feb 4021520cd1372feb 0000000000000000 3fed363d1848dcbf 3fed363d1848dcbf 3fed363d1848dcbf 3fed363d1848dcbf 4000000000000000 4000000000000000 3ffbb67ae8584cab 3ffbb67ae8584cab 4014000000000000 4014000000000000 4011520cd1372feb 4011520cd1372feb none none
+res	RegularPolygon::new	f64	5.0 3.5	403d204878706558 400aa12c50dbca5f 4006a708a824f613 405129d760e415df 405129d760e415df 0000000000000000 406129d760e415df 405129d760e415df 405129d760e415df 0000000000000000 3ff8908e57394c42 3ff8908e57394c42 3ff8908e57394c42 3ff8908e57394c42 400aa12c50dbca5f 400aa12c50dbca5f 4006a708a824f613 400c000000000001 40383ef4c0a73871 40339d886ebb86b5 40349ff3c2f91fd6 40349ff3c2f91fd6 none none
+res	RegularPolygon::new	f64	8.0 40.0	40b1ad7bc01366b7 40427a43617f984c 40427a43617f984c 4138ecb63d698aff 4138ecb63d698aff 0000000000000000 4148ecb63d698aff 4138ecb63d698aff 4138ecb63d698aff 0000000000000000 4032ffa5936171fd 4032ffa5936171fd 4032ffa5936171fd 4032ffa5936171fd 40427a43617f984c 40427a43617f984c 40427a43617f984c 40427a43617f984c 40e595256e2b12b2 40e595256e2b12b2 40e595256e2b12b2 40e595256e2b12b2 none none
+res	CircularSector::new	f64	2.0 0.5	4000000000000000 3feeaee8744b05f0 3ff4749af83203f5 3fda7ea870dd7460 3fd44aadc3dbcc48 0000000000000000 3fe764ab1a5ca054 3fda7ea870dd7460 3fd44aadc3dbcc48 0000000000000000 3fdd1e185a0131bb 3fd97b67986bf4af 3fdd1e185a0131bb 3fd97b67986bf4af 3feeaee8744b05f0 3feeaee8744b05f0 3ff4749af83203f5 3fe716ca0f9bf816 3fd4b94d0786d370 3fe25c2dcb4a026e 3fd5299b83ed59a2 3fd5299b83ed59a2 none 3fe4e47fde180e58
+res	CircularSector::new	f64	5.0 1.0	4039000000000000 4010d454d965a815 4006707121dce01b 403e9a0f9eab1b88 40554d834b2d81b8 0000000000000000 405cf40732d8489a 40554d834b2d81b8 403e9a0f9eab1b88 3ff921fb54442d18 3ff1b3b94d2daf67 3ffd8a067bed3bf4 3ffd8a067bed3bf4 3ff1b3b94d2daf67 4010d454d965a815 4010d454d965a815 4006707121dce01b 40018f8ede231fe5 4025d1f9d2077457 402be1c836e72109 403440be0de11389 403440be0de11389 none 404327712b8c4a25
+res	CircularSector::new	f64	30.0 1.4	4093b00000000000 403d9041015092f2 402c27dc62c6a455 40f08773fcf83bf8 410e7773992f0518 0000000000000000 41135d96cbd5918a 410e7773992f0518 40f08773fcf83bf8 3ff921fb54442d18 401d523023b5c13a 402c25f52d96a882 402c25f52d96a882 401d523023b5c13a 403d9041015092f2 403d9041015092f2 402c27dc62c6a455 402fd8239d395bab 40b2c933e08ef8ae 40b09c24ae6e4d62 40c07d2042d80155 40c07d2042d80155 none 40cd2e4bb3e7f028
+res	CircularSegment::new	f64	2.0 0.5	3fd44aadc3dbcc49 3feeaee8744b05f0 3fb9351c3d53db12 3f556919ad2720f8 3fae4c6262dc4472 0000000000000000 3faef7ab30457d7a 3fae4c6262dc4472 3f556919ad2720f8 3ff921fb54442d18 3fb06f6810d5ecd3 3fdba63d541d9d53 3fdba63d541d9d53 3fb06f6810d5ecd3 3feeaee8744b05f0 3feeaee8744b05f0 3fb9351c3d53db12 3fc2bc31ae7a27fb 3f8b2e11244e0756 3f8248eac6f3720e 3faf993f8806d72a 3faf993f8806d72a none 3fbd7062595c7cd9
+res	CircularSegment::new	f64	5.0 1.0	402b447f188c2b29 4010d454d965a815 3fee1719c2111e94 4013f45780c3e1b8 4049d6b2629626ad 0000000000000000 404c553d52aea2e4 4049d6b2629626ad 4013f45780c3e1b8 3ff921fb54442d18 3fe35b5217d5cf84 3fff2677fea7cb86 3fff2677fea7cb86 3fe35b5217d5cf84 4010d454d965a815 4010d454d965a815 3fee1719c2111e94 3ff5bb0ef7b2e05a 4015388eb058fc63 400d6265b6aae88b 402890b2db4af8cc 402890b2db4af8cc none 40365e1916a16604
+res	CircularSegment::new	f64	30.0 1.4	4091550575dd4f22 403d9041015092f2 4024dc2b5f9ecb5c 40e76affff53d938 410bc93fcd3d7276 0000000000000000 4110d1ffe6893462 410bc93fcd3d7276 40e76affff53d938 3ff921fb54442d18 401a4d3c31bfaee3 402ca6606267ef48 402ca6606267ef48 401a4d3c31bfaee3 403d9041015092f2 403d9041015092f2 4024dc2b5f9ecb5c 402cf122a03823d6 40b1f6441e05fe04 40a9e471b9aecb8c 40be137ede570938 40be137ede570938 none 40ca478a0c8ef6b9
+res	Semicircle::new	f64	2.0	3ff921fb54442d18 3ff0000000000000 3fdb2995e7b7b604 3fbc19083c7c2454 3fd921fb54442d18 0000000000000000 3fe0141eb1b19b16 3fd921fb54442d18 3fbc19083c7c2454 3ff921fb54442d18 3fd0eae0fd717a05 3fe0000000000000 3fe0000000000000 3fd0eae0fd717a05 3ff0000000000000 3ff0000000000000 3fdb2995e7b7b604 3fe26b350c2424fe 3fd08d0bb29026ee 3fc8686f0870655f 3fd921fb54442d18 3fd921fb54442d18 none 3fe5555555555555
+res	Semicircle::new	f64	7.5	403616dde50feba2 400e000000000000 3ff976fc893c3aa4 4035b47235c1218c 40536a190652fe19 0000000000000000 4058d73593c3467c 40536a190652fe19 4035b47235c1218c 3ff921fb54442d18 3fefb865db34c4ca 3ffdffffffffffff 3ffdffffffffffff 3fefb865db34c4ca 400e000000000000 400e000000000000 3ff976fc893c3aa4 40014481bb61e2ae 402b466fa6e34e27 40241c8cfd041c87 4034b57006beece7 4034b57006beece7 none 4041940000000000
+res	Semicircle::new	f64	64.0	409921fb54442d18 4040000000000000 402b2995e7b7b604 40fc19083c7c2454 411921fb54442d18 0000000000000000 4120141eb1b19b16 411921fb54442d18 40fc19083c7c2454 3ff921fb54442d18 4020eae0fd717a05 4030000000000000 4030000000000000 4020eae0fd717a05 4040000000000000 4040000000000000 402b2995e7b7b604 40326b350c2424fe 40c08d0bb29026ee 40b8686f0870655f 40c921fb54442d18 40c921fb54442d18 none 40d5555555555555
+res	IShape::symmetric	f64	10.0 5.0 0.8 0.5	4028666666666666 4004000000000000 4014000000000000 40684ce2a53490b8 4030c11111111112 0000000000000000 406a6504c756b2da 40684ce2a53490b8 4030c11111111112 0000000000000000 400fef407fd9d89e 3ff2c00098cc44ac 400fef407fd9d89e 3ff2c00098cc44ac 4004000000000000 4004000000000000 4014000000000000 4014000000000000 404370b550f6da2d 404370b550f6da2d 401ace81b4e81b50 401ace81b4e81b50 4046cf5c28f5c28e 40250ccccccccccd
+res	IShape::symmetric	f64	30.0 12.0 1.5 0.9	404e266666666666 4018000000000001 402e000000000000 40c12c9ccccccccd 407b1a3e76c8b43a 0000000000000000 40c2056ec083126f 40c12c9ccccccccd 407b1a3e76c8b43a 0000000000000000 402826cd87106769 4005741200839160 402826cd87106769 4005741200839160 4018000000000001 4017ffffffffffff 402e000000000000 402e000000000000 408251b851eb851f 408251b851eb851f 4052117ef9db22d1 4052117ef9db22d2 4085283333333334 405c5deb851eb852
+res	IShape::symmetric	f64	200.0 100.0 8.0 5.5	40a4680000000000 4049000000000000 4059000000000000 4170cb26aaaaaaab 4134624c6aaaaaaa 0000000000000000 4172114b71555556 4170cb26aaaaaaab 4134624c6aaaaaaa 0000000000000000 405486e73295b12c 40369d74f3ae32b7 405486e73295b12c 40369d74f3ae32b7 4049000000000000 4049000000000000 4059000000000000 4059000000000000 41057ee9d0369d04 41057ee9d0369d04 40da176c0da740da 40da176c0da740da 41086ec000000000 40e435f000000000
+res	IShape::new	f64	10.0 5.0 0.8 4.0 0.6 0.5	4025666666666666 4004000000000000 4016803d3fa4208a 406409b92b25fb02 40273eeeeeeeeeef 0000000000000000 40657da81a14e9f1 406409b92b25fb02 40273eeeeeeeeeef 0000000000000000 400ef7058b5e97e9 3ff0acfea836f760 400ef7058b5e97e9 3ff0acfea836f760 4004000000000000 4004000000000000 4016803d3fa4208a 40117fc2c05bdf76 403c7f4db012a0bb 4042524881946cf9 401298bf258bf259 401298bf258bf259 4042e70a3d70a3d6 401fc00000000000
+res	IShape::new	f64	30.0 12.0 1.5 9.0 1.2 0.9	404aaf5c28f5c28f 4018000000000001 4030d2b157fb2a39 40bc5072cbc3ea4a 407228ef837b4a23 0000000000000000 40bd7301c3fb9eec 40bc5072cbc3ea4a 407228ef837b4a23 0000000000000000 40274ed54240f6d3 4002aa9267d0b432 40274ed54240f6d3 4002aa9267d0b432 4018000000000001 4017ffffffffffff 4030d2b157fb2a39 402a5a9d5009ab8e 407aedd6aee1b004 408130ac4e1ffa36 40483694af4f0d83 40483694af4f0d85 4081b31f3b645a1d 4054f5020c49ba5e
+res	IShape::new	f64	200.0 100.0 8.0 80.0 6.0 5.5	40a1fe0000000000 4049000000000000 405c2bef8c64eec5 416b9ba02a224fab 412c3c7af5555555 0000000000000000 416d5f67d977a500 416b9ba02a224fab 412c3c7af5555555 0000000000000000 4053d1d1013f0c05 40340b3ae1aa6460 4053d1d1013f0c05 40340b3ae1aa6460 4049000000000000 4049000000000000 405c2bef8c64eec5 4055d410739b113b 40ff5c1434364797 41043c814505b54c 40d2123a369d036a 40d2123a369d036a 41045617a2e8ba2f 40de47a800000000
+res	Angle::equal	f64	4.0 0.5	400e000000000000 3ff2eeeeeeeeeeef 3ff2eeeeeeeeeeef 40163eeeeeeeeeef 40163eeeeeeeeeef c00a222222222222 40263eeeeeeeeeef 4021a80000000000 40025bbbbbbbbbbc 3fe921fb54442d18 3ff37c23e903534c 3ff37c23e903534c 3ff88c9cf88da9e4 3fe908588971c4fb 3ff2eeeeeeeeeeef 4006888888888888 3ff2eeeeeeeeeeef 4006888888888888 4012cc9ea5dbf194 3fff977ab2bedd2a 4012cc9ea5dbf194 3fff977ab2bedd2a 400c780000000000 400c780000000000
+res	Angle::equal	f64	6.5 0.75	4022600000000000 3ffe687d6343eb1a 3ffe687d6343eb1a 404223dc14e5e0a7 404223dc14e5e0a7 c0356187d6343eb2 405223dc14e5e0a7 404cd4a000000000 402dcc60a72f0538 3fe921fb54442d18 3fffcb76e7d27fc3 3fffcb76e7d27fc3 40040aa7d4008235 3ff4600ec0e37de9 3ffe687d6343eb1a 401265e0a72f053a 3ffe687d6343eb1a 401265e0a72f053a 403316f608ef2994 401f8d2c710540e2 403316f608ef2994 401f8d2c710540e2 402c6dc4ec4ec4ec 402c6dc4ec4ec4ee
+res	Angle::equal	f64	100.0 10.0	409db00000000000 403caf286bca1af3 403caf286bca1af3 413b776bdc11f704 413b776bdc11f705 c130433d79435e51 414b776bdc11f704 4145dd54aaaaaaaa 4126685cc59d3166 3fe921fb54442d19 403ec79c18033bc9 403ec79c18033bca 40436b2b93631898 4033a887e0fe7abd 403caf286bca1af3 4051d435e50d7943 403caf286bca1af3 4051d435e50d7943 40eea43a52fc15eb 40d8a61de9f54b42 40eea43a52fc15ec 40d8a61de9f54b43 40e6346000000000 40e6346000000000
+res	Angle::new	f64	4.0 3.0 0.5	400a000000000000 3ff53b13b13b13b1 3fea762762762762 4003634834834834 401431a41a41a41a c000276276276276 401de34834834834 401893bfb05aa56e 3ff53e2210a28b18 3ff12d6846b76641 3feba20b4c42262e 3ff3f1083bf4f125 3ff5ffe33794d867 3fe473ec24ac8836 3ff53b13b13b13b1 4005627627627628 3fea762762762762 4001627627627628 4007721bc86f21bc 3ff1d7f9f56d7f9e 400e6fec366a5b84 3ffe37dd9f009d28 4000380000000000 400b400000000000
+res	Angle::new	f64	6.5 4.0 0.75	401d400000000000 4002555555555555 3ff0aaaaaaaaaaab 4021bf8000000000 403eb5c000000000 c022b00000000000 4043cac000000000 404114c87adfd6bc 4015afbc29014a1c 3ff37848fc412bfb 3ff1a0306a416fd5 400064fa3fda1f6f 40014a9b78d5097c 3feb8dc583e50246 4002555555555555 4010d55555555556 3ff0aaaaaaaaaaab 4007aaaaaaaaaaaa 402109c28f5c28f5 4007ff52edf8c9eb 402acd29e4129e42 401d308df0cac5b3 40163e0000000000 4029e60000000000
+res	Angle::new	f64	100.0 65.0 8.0	4093a00000000000 4040a65187566b9e 402f99461d59ae79 411a85406cb4733a 413396621b2d1cce c11a80a23df63770 413a37b2365a399c 4136601fb3dd90b4 410ebc9413e54744 3ff2c284cab31b9a 4032998672c89a79 403ff827e3b35067 4041159f746ecbe1 402c51562fe3c8a2 4040a65187566b9e 4050acd73c54ca31 402f99461d59ae79 404899ae78a99462 40dadb77fe360b86 40c13fb75d84ec9b 40e2d2b7fc58029c 40d2cb5b334de6d6 40cf0e147ae147ae 40e0d5c000000000
+res	Tee::new	f64	6.0 4.0 0.5 0.4	4010cccccccccccd 4000000000000000 4010b6db6db6db6e 402e083a83a83a85 4005916872b020c4 0000000000000000 4031b64a502a215b 402e083a83a83a85 4005916872b020c4 0000000000000000 3ffe40dbaceb56e6 3fe9a3585accbd7a 3ffe40dbaceb56e6 3fe9a3585accbd7a 4000000000000000 4000000000000000 4010b6db6db6db6e 3ffd249249249248 400cbfabfabfabfc 40207cfcfcfcfcfe 3ff5916872b020c4 3ff5916872b020c4 401a19999999999a 4001c28f5c28f5c3
+res	Tee::new	f64	10.0 8.0 1.0 0.7	402c99999999999a 4010000000000000 401d3055ee19101c 406069b6b882cdfe 40457642e6bdc805 0000000000000000 4065c74772323fff 406069b6b882cdfe 40457642e6bdc805 0000000000000000 40083dd594c105fe 3ffbb87518eecbbd 40083dd594c105fe 3ffbb87518eecbbd 4010000000000000 4010000000000000 401d3055ee19101c 40059f5423cddfc8 4031fe62044d29f6 40484a51a56f1ef8 40257642e6bdc805 40257642e6bdc805 4040213d70a3d70a 40311a3d70a3d70a
+res	Tee::new	f64	150.0 100.0 12.0 8.0	40a2000000000000 4049000000000000 405b040000000000 4153139dc0000000 412eb28000000000 0000000000000000 4156e9edc0000000 4153139dc0000000 412eb28000000000 0000000000000000 40474b56b290c13d 4034e502f9aa705b 40474b56b290c13d 4034e502f9aa705b 4049000000000000 4049000000000000 405b040000000000 4044f80000000000 40e698a4596e02aa 40fd1cca9651a533 40d3a570a3d70a3d 40d3a570a3d70a3d 40f4598f5c28f5c2 40df740000000000
+res	Channel::new	f64	8.0 3.0 0.5 0.4	4017333333333334 3febead054bead05 4010000000000000 404ad77777777778 4012f08ebf79ea34 0000000000000000 404d35894f66b4be 404ad77777777778 4012f08ebf79ea34 0000000000000000 400856aefb8794d0 3fece9b68f35f0c0 400856aefb8794d0 3fece9b68f35f0c0 3febead054bead05 4001054bead054bf 4010000000000000 4010000000000000 402ad77777777778 402ad77777777778 4015b5a29cbe5652 4001cdcd2330a212 4030266666666666 401008f5c28f5c2a
+res	Channel::new	f64	12.0 4.0 0.8 0.5	4027333333333334 3ff372c234f72c23 4017ffffffffffff 406efd44f3078263 40316d891f30d892 3ccf5682a5f56830 4070957b0b76cebb 406efd44f3078264 40316d891f30d894 bc51674598d28855 40127deec042845f 3ff39c924bb35b75 40127deec042845f 3ff39c924bb35b76 3ff372c234f72c23 4006469ee58469ee 4017ffffffffffff 4018000000000001 4044a8d8a2050198 4044a8d8a2050196 402cacf767f938c5 40190924169d59fc 4048ae147ae147af 402697e4b17e4b19
+res	Channel::new	f64	200.0 75.0 11.0 8.0	40a8040000000000 4035fb40ca88e92e 4059000000000000 4171a7618aaaaaab 413901a39c17c326 0000000000000000 4173377bc46c26dd 4171a7618aaaaaab 413901a39c17c326 0000000000000000 405366776122ef88 403716e6644fb402 405366776122ef88 403716e6644fb402 4035fb40ca88e92e 404a825f9abb8b69 4059000000000000 4059000000000000 410698cec5f92c60 410698cec5f92c60 40f233aa376eb071 40de2f93ddc27827 410ac4e800000000 40eb39e4f5c28f5c
+res	torsion_circle	f64	2.0	3ff921fb54442d18
+res	torsion_circle	f64	0.75	3f9fcf0216a64912
+res	torsion_circle	f64	310.0	41cb054d56c96f9c
+res	torsion_equilateral_triangle	f64	2.0	3fd62b9586ad0a22
+res	torsion_equilateral_triangle	f64	0.75	3f7c0f293e7300d2
+res	torsion_equilateral_triangle	f64	310.0	41a7d5ef0376d616
+res	torsion_hollow_circle	f64	10.0 1.0	40821cfda23b2280
+res	torsion_hollow_circle	f64	3.5 0.25	401b1eeb75ae91aa
+res	torsion_hollow_circle	f64	220.0 12.5	4194fce24128b7a1
+res	torsion_ellipse	f64	4.0 2.0	40141b2f769cf0e0
+res	torsion_ellipse	f64	1.5 6.5	40105bc73f105d11
+res	torsion_ellipse	f64	90.0 33.0	4121156b15043704
+res	torsion_rectangle	f64	2.0 3.0	4012cb03e2ec5ff9
+res	torsion_rectangle	f64	0.5 7.25	3fd27e3558a006d7
+res	torsion_rectangle	f64	120.0 40.5	413fec3f9a79f9d2
+res	shift	f64	10.0 20.0 3.0 2.0 1.0 0.5	4025000000000000 4036000000000000 4010000000000000
+res	shift	f64	1.5 0.5 -0.25 7.0 -3.0 4.0	405c600000000000 404fc00000000000 c055100000000000
+res	shift	f64	900.0 400.0 120.0 55.0 12.0 -9.0	40b4eb0000000000 40c0400000000000 c0b6bc0000000000
+res	rotate	f64	10.0 20.0 3.0 0.3	40225bd998ba6749 4034d21333a2cc5b bfd6389d82c26af8
+res	rotate	f64	1.5 0.5 -0.25 1.1	3fed0d4cd0a65f0a 3ff1795997acd07b 3fe1a4d9ffb796e0
+res	rotate	f64	900.0 400.0 120.0 -0.7	408955f74d84c08e 407e941164f67ee4 c06c3eec8bfeff89
+res	principal	f64	10.0 20.0 3.0	4034d4b9436ce8e8 4022568d79262e2f bff4cf33dec5e9e0
+res	principal	f64	1.5 0.5 -0.25	3ff8f1bbcdcbfa54 3fdc3910c8d016b0 3fcdac670561bb4f
+res	principal	f64	900.0 400.0 120.0	408cfa77cae7667f 40774b106a313302 bfcca42ad266d56f
+res	Rectangle::new	f32	2.0 3.0	40c00000 3f800000 3fc00000 40900000 40000000 00000000 40d00000 40900000 40000000 00000000 3f5db3d7 3f13cd3a 3f5db3d7 3f13cd3a 3f800000 3f800000 3fc00000 3fc00000 40400000 40400000 40000000 40000000 40900000 40400000
+res	Rectangle::new	f32	0.5 7.25	40680000 3e800000 40680000 417e0d55 3d9aaaab 00000000 417f42aa 417e0d55 3d9aaaab 00000000 4005f1fc 3e13cd3a 4005f1fc 3e13cd3a 3e800000 3e800000 40680000 40680000 408c2aaa 408c2aaa 3e9aaaab 3e9aaaab 40d24000 3ee80000
+res	Rectangle::new	f32	120.0 40.5	4597e000 42700000 41a20000 49222ed4 4ab1fa80 00000000 4ac6405a 4ab1fa80 49222ed4 3fc90fdb 413b0fbe 420a9067 420a9067 413b0fbe 42700000 42700000 41a20000 41a20000 47002500 47002500 47bdd800 47bdd800 47403780 480e6200
+res	Circle::new	f32	2.0	40490fdb 3f800000 3f800000 3f490fdb 3f490fdb 00000000 3fc90fdb 3f490fdb 3f490fdb 00000000 3f000000 3f000000 3f000000 3f000000 3f800000 3f800000 3f800000 3f800000 3f490fdb 3f490fdb 3f490fdb 3f490fdb 3faaaaab 3faaaaab
+res	Circle::new	f32	0.75	3ee231d6 3ec00000 3ec00000 3c7e7811 3c7e7811 00000000 3cfe7811 3c7e7811 3c7e7811 00000000 3e400000 3e400000 3e400000 3e400000 3ec00000 3ec00000 3ec00000 3ec00000 3d29a561 3d29a561 3d29a561 3d29a561 3d900000 3d900000
+res	Circle::new	f32	310.0	47936a62 431b0000 431b0000 4dd82a6b 4dd82a6b 00000000 4e582a6b 4dd82a6b 4dd82a6b 00000000 429b0000 429b0000 429b0000 429b0000 431b0000 431b0000 431b0000 431b0000 4a3282d3 4a3282d3 4a3282d3 4a3282d3 4a97865d 4a97865d
+res	HollowCircle::new	f32	10.0 1.0	41e231d6 40a00000 40a00000 4390e7ed 4390e7ed 00000000 4410e7ed 4390e7ed 4390e7ed 00000000 404ce665 404ce665 404ce665 404ce665 40a00000 40a00000 40a00000 40a00000 4267d97b 4267d97b 4267d97b 4267d97b 42a2aaab 42a2aaab
+res	HollowCircle::new	f32	3.5 0.25	40235ce2 3fe00000 3fe00000 4058f75c 4058f75c 00000000 40d8f75c 4058f75c 4058f75c 00000000 3f938341 3f938341 3f938341 3f938341 3fe00000 3fe00000 3fe00000 3fe00000 3ff7f620 3ff7f620 3ff7f620 3ff7f620 40295555 40295555
+res	HollowCircle::new	f32	220.0 12.5	45fea40c 42dc0000 42dc0000 4c27e712 4c27e712 00000000 4ca7e712 4c27e712 4c27e712 00000000 4292fd9b 4292fd9b 4292fd9b 4292fd9b 42dc0000 42dc0000 42dc0000 42dc0000 48c360aa 48c360aa 48c360aa 48c360aa 49038e63 49038e63
+res	Ellipse::new	f32	4.0 2.0	40c90fdb 40000000 3f800000 3fc90fdb 40c90fdb 00000000 40fb53d2 40c90fdb 3fc90fdb 3fc90fdb 3f000000 3f800000 3f800000 3f000000 40000000 40000000 3f800000 3f800000 3fc90fdb 3fc90fdb 40490fdb 40490fdb 402aaaab 40aaaaab
+res	Ellipse::new	f32	1.5 6.5	40f50b52 3f400000 40500000 41a1c479 3f89d65e 00000000 41aa61df 41a1c479 3f89d65e 00000000 3fd00000 3ec00000 3fd00000 3ec00000 3f400000 3f400000 40500000 40500000 40c71932 40c71932 3fb7c87d 3fb7c87d 41290000 401c0000
+res	Ellipse::new	f32	90.0 33.0	4511ca1f 42340000 41840000 481b0b34 499026fa 00000000 49a38860 499026fa 481b0b34 3fc90fdb 41040000 41b40000 41b40000 41040000 42340000 42340000 41840000 41840000 46165870 46165870 46cd043c 46cd043c 467f3c00 472e0600
+res	HollowEllipse::new	f32	10.0 6.0 8.0 4.0	41afede0 40a00000 40400000 42a1cac2 4341fe4c 00000000 438971d6 4341fe4c 42a1cac2 3fc90fdb 3ff57fb8 403e15f0 403e15f0 3ff57fb8 40a00000 40a00000 40400000 40400000 41d7b903 41d7b903 421b31d6 421b31d6 421aaaab 42655556
+res	HollowEllipse::new	f32	3.0 5.0 2.0 3.5	40c90fdb 3fc00000 40200000 41632d2a 40a81341 00000000 419b9b65 41632d2a 40a81341 00000000 3fc06a8d 3f6a0f50 3fc06a8d 3f6a0f50 3fc00000 3fc00000 40200000 40200000 40b5bdbb 40b5bdbb 406019ac 406019ac 4106aaab 40a55556
+res	HollowEllipse::new	f32	80.0 50.0 70.0 40.0	446b9e95 42200000 41c80000 48844e4c 490e5f62 00000000 49508688 490e5f62 48844e4c 3fc90fdb 4187a588 41c6ff5b 41c6ff5b 4187a588 42200000 42200000 41c80000 41c80000 462959fb 462959fb 4663cbd0 4663cbd0 46652aab 46a17556
+res	HollowRectangle::new	f32	10.0 6.0 1.0	41e00000 40a00000 40400000 43095555 43a4aaab 00000000 43e95556 43a4aaab 43095555 3fc90fdb 400dbd26 405b7df7 405b7df7 400dbd26 40a00000 40a00000 40400000 40400000 42371c71 42371c71 4283bbbc 4283bbbc 42680000 42ac0000
+res	HollowRectangle::new	f32	3.5 8.0 0.4	4108f5c2 3fe00000 40800000 4282b47e 41863032 00000000 42a4408a 4282b47e 41863032 00000000 4030d664 3fb32da4 4030d664 3fb32da4 3fe00000 3fe00000 40800000 40800000 4182b47e 4182b47e 41195ba7 41195ba7 41a81062 41360c4a
+res	HollowRectangle::new	f32	100.0 60.0 5.5	44cce000 42480000 41f00000 49626cc9 4a017a83 00000000 4a3a15b5 4a017a83 49626cc9 3fc90fdb 41be4d3a 420fe7fb 420fe7fb 41be4d3a 42480000 42480000 41f00000 41f00000 46f1851b 46f1851b 4725bb89 4725bb89 470ee1c0 474ee7c0
+res	Triangle::new	f32	4.0 3.0 1.0	40c00000 3fd55555 3f800000 40400000 408aaaab bf800000 40eaaaab 409bcae4 401dbf8d 3f8a29c3 3f3504f3 3f598ee4 3f669a0f 3f241493 3fd55555 40155556 3f800000 40000000 40400000 3fc00000 40266667 3fedb6db 4060f127 none
+res	Triangle::new	f32	2.5 7.0 0.5	410c0000 3f800000 40155555 41be8e39 40235555 c0235555 41d2f8e4 41c0f8a4 401001fc 3df132b4 3fd33071 3f0a417c 3fd4860e 3f01d1b6 3f800000 3fc00000 40155555 40955556 41235556 40a35555 40235555 3fd9c71c 413f5b5f none
+res	Triangle::new	f32	60.0 45.0 20.0	44a8c000 41d55555 41700000 481450c0 484d1400 c703d600 48b0b260 485c310a 480533b6 3f920778 4129b4a4 41478e19 414ec70e 4120d3aa 41d55555 42055556 41700000 41f00000 461e3400 459e3400 45f61800 45c4dfff 463958b4 none
+res	Trapezoid::new	f32	6.0 4.0 3.0	41700000 40400000 3fb33333 4131999a 42020000 00000000 422e6666 42020000 4131999a 3fc90fdb 3f5c3833 3fbc6931 3fbc6931 3f5c3833 40400000 40400000 3fb33333 3fcccccd 40fdb6dc 40de0000 412d5555 412d5555 4132363b 41980000
+res	Trapezoid::new	f32	2.0 5.5 4.5	41870000 40300000 40266666 41d34666 41c0a800 00000000 4249f733 41d34666 41c0a800 00000000 3fa020c1 3f98e8d9 3fa020c1 3f98e8d9 40300000 40300000 40266666 3ff33334 412284ec 415e650c 410c1d17 410c1d17 418fe25d 4187c000
+res	Trapezoid::new	f32	80.0 30.0 25.0	44abe000 42200000 4129b26d 47823d3a 48cc36a5 00000000 48ecc5f4 48cc36a5 47823d3a 3fc90fdb 40ded885 418b85e3 418b85e3 40ded885 42200000 42200000 4129b26d 41664d93 45c4799f 4590c568 46235eea 46235eea 45ff208c 469de0ab
+res	RegularPolygon::new	f32	6.0 2.0	412646e2 40000000 3fddb3d8 410a9067 410a9067 00000000 418a9067 410a9067 410a9067 00000000 3f69b1e9 3f69b1e9 3f69b1e9 3f69b1e9 40000000 40000000 3fddb3d8 3fddb3d8 40a00000 40a00000 408a9067 408a9067 none none
+res	RegularPolygon::new	f32	5.0 3.5	41e90244 40550964 40353845 42894ebb 42894ebb 00000000 43094ebb 42894ebb 42894ebb 00000000 3fc48473 3fc48473 3fc48473 3fc48473 40550964 40550962 40353845 405fffff 41c1f7a6 419cec44 41a4ff9d 41a4ff9e none none
+res	RegularPolygon::new	f32	8.0 40.0	458d6bde 4213d21b 4213d21b 49c765b3 49c765b3 00000000 4a4765b3 49c765b3 49c765b3 00000000 4197fd2d 4197fd2d 4197fd2d 4197fd2d 4213d21b 4213d21b 4213d21b 4213d21b 472ca92c 472ca92c 472ca92c 472ca92c none none
+res	CircularSector::new	f32	2.0 0.5	40000000 3f757744 3fa3a4d8 3ed3f540 3ea25570 00000000 3f3b2558 3ed3f540 3ea25570 00000000 3ee8f0c1 3ecbdb3e 3ee8f0c1 3ecbdb3e 3f757744 3f757744 3fa3a4d8 3f38b650 3ea5ca65 3f12e16c 3ea94cde 3ea94cde none 3f2723ff
+res	CircularSector::new	f32	5.0 1.0	41c80000 4086a2a6 40338389 41f4d080 42aa6c1a 00000000 42e7a03a 42aa6c1a 41f4d080 3fc90fdb 3f8d9dcb 3fec5033 3fec5033 3f8d9dcb 4086a2a6 4086a2a6 40338389 400c7c77 412e8fd1 415f0e44 41a205f1 41a205f1 none 42193b89
+res	CircularSector::new	f32	30.0 1.4	449d8000 41ec8208 41613ee4 47843b9a 4873bb9d 00000000 489aecb5 4873bb9d 47843b9a 3fc90fdb 40ea917c 41612faa 41612faa 40ea917c 41ec8208 41ec8208 41613ee4 417ec11c 45964998 4584e120 4603e902 4603e902 none 4669725d
+res	CircularSegment::new	f32	2.0 0.5	3ea2556f 3f757744 3dc9a8e1 3aab48ca 3d726312 00000000 3d77bd58 3d726312 3aab48ca 3fc90fdb 3d837b3f 3edd31ea 3edd31ea 3d837b3f 3f757744 3f757744 3dc9a8e1 3e15e18e 3c597086 3c124753 3d7cc9fb 3d7cc9fb none 3deb8314
+res	CircularSegment::new	f32	5.0 1.0	415a23f8 4086a2a6 3f70b8d0 409fa2bc 424eb592 00000000 4262a9ea 424eb592 409fa2bc 3fc90fdb 3f1ada91 3ff933c0 3ff933c0 3f1ada91 4086a2a6 4086a2a6 3f70b8d0 3fadd878 40a9c474 406b132d 41448597 41448597 none 41b2f0c9
+res	CircularSegment::new	f32	30.0 1.4	448aa82b 41ec8208 4126e159 473b5804 485e49fe 00000000 48869000 485e49fe 473b5804 3fc90fdb 40d269e4 41653303 41653303 40d269e4 41ec8208 41ec8208 4126e159 41678917 458fb226 454f2390 45f09bf7 45f09bf7 none 46523c50
+res	Semicircle::new	f32	2.0	3fc90fdb 3f800000 3ed94caf 3de0c844 3ec90fdb 00000000 3f00a0f6 3ec90fdb 3de0c844 3fc90fdb 3e875708 3f000000 3f000000 3e875708 3f800000 3f800000 3ed94caf 3f1359a8 3e84685f 3e43437b 3ec90fdb 3ec90fdb none 3f2aaaab
+res	Semicircle::new	f32	7.5	41b0b6ef 40700000 3fcbb7e4 41ada393 429b50c8 00000000 42c6b9ad 429b50c8 41ada393 3fc90fdb 3f7dc330 3ff00000 3ff00000 3f7dc330 40700000 40700000 3fcbb7e4 400a240e 415a337f 4120e469 41a5ab80 41a5ab80 none 420ca000
+res	Semicircle::new	f32	64.0	44c90fdb 42000000 41594caf 47e0c844 48c90fdb 00000000 4900a0f6 48c90fdb 47e0c844 3fc90fdb 41075708 41800000 41800000 41075708 42000000 42000000 41594caf 419359a8 4604685f 45c3437b 46490fdb 46490fdb none 46aaaaab
+res	IShape::symmetric	f32	10.0 5.0 0.8 0.5	41433333 40200000 40a00000 43426714 41860888 00000000 43532825 43426714 41860888 00000000 407f7a03 3f960005 407f7a03 3f960005 40200000 40200000 40a00000 40a00000 421b85aa 421b85aa 40d6740d 40d6740d 42367ae0 41286666
+res	IShape::symmetric	f32	30.0 12.0 1.5 0.9	42713333 40c00000 41700000 460964e6 43d8d1f4 00000000 46102b76 460964e6 43d8d1f4 00000000 4141366c 402ba090 4141366c 402ba090 40c00000 40c00000 41700000 41700000 44128dc2 44128dc2 42908bf8 42908bf8 4429419a 42e2ef5c
+res	IShape::symmetric	f32	200.0 100.0 8.0 5.5	45234000 42480000 42c80000 4b865935 49a31264 00000000 4b908a5b 4b865935 49a31264 00000000 42a43739 41b4eba8 42a43739 41b4eba8 42480000 42480000 42c80000 42c80000 482bf74e 482bf74e 46d0bb61 46d0bb61 48437600 4721af80
+res	IShape::new	f32	10.0 5.0 0.8 4.0 0.6 0.5	412b3333 40200000 40b401e9 43204dc8 4139f777 00000000 432bed3f 43204dc8 4139f777 00000000 4077b82b 3f8567f5 4077b82b 3f8567f5 40200000 40200000 40b401e9 408bfe17 41e3fa6d 42129242 4094c5f9 4094c5f9 42173852 40fe0000
+res	IShape::new	f32	30.0 12.0 1.5 9.0 1.2 0.9	42557ae1 40bfffff 4186958b 45e28395 4391477c 00000000 45eb980d 45e28395 4391477c 00000000 413a76a9 40155493 413a76a9 40155493 40bfffff 40c00001 4186958b 4152d4ea 43d76eb4 44098562 4241b4a6 4241b4a4 440d98fa 42a7a811
+res	IShape::new	f32	200.0 100.0 8.0 80.0 6.0 5.5	450ff000 42480000 42e15f7c 4b5cdd01 4961e3d8 00000000 4b6afb3e 4b5cdd01 4961e3d8 00000000 429e8e88 41a059d7 429e8e88 41a059d7 42480000 42480000 42e15f7c 42aea084 47fae0a2 4821e40a 469091d2 469091d2 4822b0bd 46f23d40
+res	Angle::equal	f32	4.0 0.5	40700000 3f977777 3f977777 40b1f778 40b1f778 c0511111 4131f778 410d4000 4012dddf 3f490fdb 3f9be11f 3f9be11f 3fc464e8 3f4842c5 3f977777 40344444 3f977777 40344444 409664f6 3ffcbbd7 409664f6 3ffcbbd7 4063c000 4063c000
+res	Angle::equal	f32	6.5 0.75	41130000 3ff343eb 3ff343eb 42111ee1 42111ee1 c1ab0c3e 42911ee1 4266a500 416e6308 3f490fdb 3ffe5bb8 3ffe5bb8 4020553e 3fa30077 3ff343eb 40932f05 3ff343eb 40932f05 4198b7b1 40fc6965 4198b7b1 40fc6965 41636e28 41636e28
+res	Angle::equal	f32	100.0 10.0	44ed8000 41e57943 41e57943 49dbbb5e 49dbbb5f c98219ec 4a5bbb5e 4a2eeaa5 493342e4 3f490fdb 41f63ce0 41f63ce1 421b595c 419d443e 41e57943 428ea1af 41e57943 428ea1af 477521d2 46c530ef 477521d3 46c530f0 4731a300 4731a300
+res	Angle::new	f32	4.0 3.0 0.5	40500000 3fa9d89e 3f53b13b 401b1a42 40a18d21 c0013b14 40ef1a42 40c49dfe 3fa9f110 3f896b42 3f5d105b 3f9f8842 3fafff1a 3f239f61 3fa9d89e 402b13b1 3f53b13b 400b13b1 403b90df 3f8ebfd0 40737f61 3ff1beee 4001c000 405a0000
+res	Angle::new	f32	6.5 4.0 0.75	40ea0000 4012aaab 3f855555 410dfc00 41f5ae00 c1158000 421e5600 4208a644 40ad7de2 3f9bc248 3f8d0183 400327d2 400a54dc 3f5c6e2d 4012aaab 4086aaaa 3f855555 403d5556 41084e15 403ffa97 4156694f 40e98471 40b1f000 414f3000
+res	Angle::new	f32	100.0 65.0 8.0	449d0000 4205328c 417cca31 48d42a04 499cb311 c8d40512 49d1bd92 49b300fe 4875e4a0 3f961426 4194cc34 41ffc13f 4208acfc 41628ab1 4205328c 428566ba 417cca31 4244cd74 46d6dbc0 4609fdbb 471695c0 46965ada 467870a4 4706ae00
+res	Tee::new	f32	6.0 4.0 0.5 0.4	40866666 40000000 4085b6db 417041d4 402c8b44 00000000 418db252 417041d4 402c8b44 00000000 3ff206de 3f4d1ac4 3ff206de 3f4d1ac4 40000000 40000000 4085b6db 3fe92494 4065fd60 4103e7e7 3fac8b44 3fac8b44 40d0cccd 400e147b
+res	Tee::new	f32	10.0 8.0 1.0 0.7	4164cccc 40800000 40e982b0 43034db6 422bb218 00000000 432e3a3c 43034db6 422bb218 00000000 4041eead 3fddc3aa 4041eead 3fddc3aa 40800000 40800000 40e982b0 402cfaa0 418ff310 4242528f 412bb218 412bb218 420109ec 4188d1eb
+res	Tee::new	f32	150.0 100.0 12.0 8.0	45100000 42480000 42d82000 4a989cee 49759400 00000000 4ab74f6e 4a989cee 49759400 00000000 423a5ab6 41a72818 423a5ab6 41a72818 42480000 42480000 42d82000 4227c000 4734c523 47e8e655 469d2b85 469d2b85 47a2cc7b 46fba000
+res	Channel::new	f32	8.0 3.0 0.5 0.4	40b9999a 3f5f5682 40800000 4256bbbc 40978476 00000000 4269ac4b 4256bbbc 40978476 00000000 4042b578 3f674db4 4042b578 3f674db4 3f5f5682 40082a60 40800000 40800000 4156bbbc 4156bbbc 40adad15 400e6e68 41813333 408047af
+res	Channel::new	f32	12.0 4.0 0.8 0.5	4139999a 3f9b9612 40bfffff 4377ea26 418b6c49 b5c152fa 4384abd8 4377ea26 418b6c4c 31d6b946 4093ef76 3f9ce492 4093ef76 3f9ce494 3f9b9612 403234f7 40bfffff 40c00001 422546c5 422546c3 416567bb 40c84921 424570a4 4134bf25
+res	Channel::new	f32	200.0 75.0 11.0 8.0	45402000 41afda06 42c80000 4b8d3b0c 49c80d1c 00000000 4b99bbde 4b8d3b0c 49c80d1c 00000000 429b33bb 41b8b733 429b33bb 41b8b733 41afda06 425412fd 42c80000 42c80000 4834c676 4834c676 47919d51 46f17c9e 48562740 4759cf28
+res	torsion_circle	f32	2.0	3fc90fdb
+res	torsion_circle	f32	0.75	3cfe7811
+res	torsion_circle	f32	310.0	4e582a6b
+res	torsion_equilateral_triangle	f32	2.0	3eb15cac
+res	torsion_equilateral_triangle	f32	0.75	3be0794a
+res	torsion_equilateral_triangle	f32	310.0	4d3eaf78
+res	torsion_hollow_circle	f32	10.0 1.0	4410e7ed
+res	torsion_hollow_circle	f32	3.5 0.25	40d8f75c
+res	torsion_hollow_circle	f32	220.0 12.5	4ca7e712
+res	torsion_ellipse	f32	4.0 2.0	40a0d97c
+res	torsion_ellipse	f32	1.5 6.5	4082de3a
+res	torsion_ellipse	f32	90.0 33.0	4908ab59
+res	torsion_rectangle	f32	2.0 3.0	40965821
+res	torsion_rectangle	f32	0.5 7.25	3e93f1ab
+res	torsion_rectangle	f32	120.0 40.5	49ff61fe
+res	shift	f32	10.0 20.0 3.0 2.0 1.0 0.5	41280000 41b00000 40800000
+res	shift	f32	1.5 0.5 -0.25 7.0 -3.0 4.0	42e30000 427e0000 c2a88000
+res	shift	f32	900.0 400.0 120.0 55.0 12.0 -9.0	45a75800 46020000 c5b5e000
+res	rotate	f32	10.0 20.0 3.0 0.3	4112decc 41a6909a beb1c4e8
+res	rotate	f32	1.5 0.5 -0.25 1.1	3f686a66 3f8bcacd 3f0d26d0
+res	rotate	f32	900.0 400.0 120.0 -0.7	444aafbb 43f4a08a c361f764
+res	principal	f32	10.0 20.0 3.0	41a6a5ca 4112b46c bfa6799f
+res	principal	f32	1.5 0.5 -0.25	3fc78dde 3ee1c886 3e6d6338
+res	principal	f32	900.0 400.0 120.0	4467d3be 43ba5883 be652156
