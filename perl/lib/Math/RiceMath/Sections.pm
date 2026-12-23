@@ -6,6 +6,7 @@ use Carp           ();
 use File::Basename ();
 use File::Spec     ();
 use Config         qw(%Config);
+use Scalar::Util   qw(looks_like_number);
 use Exporter 'import';
 use Math::RiceMath::Sections::Error ();
 use Math::RiceMath::Sections::FFI   ();
@@ -122,6 +123,11 @@ my @TABLE = (
     [ 'principal',                     'principal', 'm' ],
     [ 'polygon_plastic',               'plastic',   'vertices' ],
     [ 'polygon',                       'section',   'vertices' ],
+    [ 'torsion_constant_fem', 'scalar', 'nodes', 'triangles' ],
+    [ 'warping_constant_fem', 'scalar', 'nodes', 'triangles' ],
+    [ 'shear_centre_trefftz', 'centre', 'nodes', 'triangles' ],
+    [ 'shear_areas_pilkey', 'shear_areas', 'nodes', 'triangles', 'poisson_ratio' ],
+    [ 'shear_areas_cowper', 'shear_areas', 'nodes', 'triangles', 'poisson_ratio' ],
 );
 my @KIND   = qw(InvalidInput TooFewVertices ZeroArea OutOfRange NullPointer Panic);
 my @NUMBER = qw(expected found index expected_value found_value);                   # bit n of "set"
@@ -137,15 +143,44 @@ sub _address {
 
 sub _types {
     my ( $name, $num ) = @_;
-    return ( 'opaque', 'size_t' ) if $name eq 'vertices' || $name eq 'segments' || $name eq 'parts';
+    return ( 'opaque', 'size_t' )
+        if $name =~ / \A (?: vertices | segments | parts | nodes | triangles ) \z /xms;
     return ('uint32')             if $name eq 'sides';
     return ($num) x 3             if $name eq 'm';
     return ($num);
 }
 
+sub _mesh_buffer {
+    my ( $name, $value, $f32 ) = @_;
+    my $width = $name eq 'nodes' ? 2 : 3;
+    my $size = Math::RiceMath::Sections::FFI::ffi()->sizeof('size_t');
+    my $format = $name eq 'nodes' ? ( $f32 ? 'f*' : 'd*' ) : ( $size == 8 ? 'Q*' : 'L*' );
+    my @flat;
+    for my $row ( @{$value} ) {
+        Carp::croak("$name must contain arrays of $width values")
+            if ref $row ne 'ARRAY' || @{$row} != $width;
+        if ( $name eq 'triangles' ) {
+            for my $index ( @{$row} ) {
+                Math::RiceMath::Sections::Error::InvalidInput->throw(
+                    kind => 1, kind_name => 'invalid_input', field => 'triangles',
+                    position => 2, status => 769,
+                    reason => 'a node index must be a nonnegative size_t integer',
+                ) if !defined $index || !looks_like_number($index) || $index < 0
+                    || $index >= 2**( 8 * $size ) || $index != int($index);
+            }
+        }
+        push @flat, @{$row};
+    }
+    return pack( $format, @flat ) . ( "\0" x 8 );
+}
+
 sub _values {
     my ( $spec, $name, $value, $keep ) = @_;
     return map { $value->{$_} } qw(ixx iyy ixy) if $name eq 'm';
+    if ( $name eq 'nodes' || $name eq 'triangles' ) {
+        push @{$keep}, _mesh_buffer( $name, $value, $spec->{f32} );
+        return ( _address( \$keep->[-1] ), scalar @{$value} );
+    }
     if ( $name eq 'parts' ) {
         my $num   = $spec->{f32} ? 'float' : 'double';
         my $align = Math::RiceMath::Sections::FFI::ffi()->alignof($num);
@@ -209,6 +244,7 @@ sub _call {
     my $code = $fn->call( @flat, $scalar ? _address( \$out ) : $out, $detail );
     _throw( $code, $detail )                        if $code != 0;
     return unpack( $spec->{f32} ? 'f' : 'd', $out ) if $scalar;
+    return [ $out->x, $out->y ] if $spec->{shape} eq 'centre';
     return { map { ( $_ => $out->$_ ) } @{$fields} };
 }
 
@@ -217,7 +253,15 @@ for my $row (@TABLE) {
     for my $f32 ( 0, 1 ) {
         my $pub = $name . ( $f32 ? '_f32' : q{} );
         my %spec;
-        @spec{qw(name cname shape args f32)} = ( $pub, "rm_sections_$pub", $shape, \@args, $f32 );
+        my %native = (
+            torsion_constant_fem => 'fem_torsion_constant',
+            warping_constant_fem => 'fem_warping_constant',
+            shear_centre_trefftz => 'fem_shear_centre',
+            shear_areas_pilkey => 'fem_shear_areas_pilkey',
+            shear_areas_cowper => 'fem_shear_areas_cowper',
+        );
+        my $cname = 'rm_sections_' . ( $native{$name} // $name ) . ( $f32 ? '_f32' : q{} );
+        @spec{qw(name cname shape args f32)} = ( $pub, $cname, $shape, \@args, $f32 );
         no strict 'refs';    ## no critic (ProhibitNoStrict) -- subs are made from one table
         *{$pub} = sub { return _call( \%spec, @_ ) };
         push @EXPORT_OK, $pub;
