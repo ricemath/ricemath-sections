@@ -1,8 +1,8 @@
        identification division.
        program-id. rounded.
-      * Given rows of i_fillet.tsv and rounded_tube.tsv, when each row is
-      * run through the C call, then area, ixx, iyy, zpx and zpy stay
-      * within k*eps*abs(reference); a negative radius gives status 1.
+       *> Given rows of i_fillet.tsv and rounded_tube.tsv, when each row is
+       *> run through the C call, then area, ixx, iyy, zpx and zpy stay
+       *> within k*eps*abs(reference); a negative radius gives status 1.
        environment division.
        input-output section.
        file-control.
