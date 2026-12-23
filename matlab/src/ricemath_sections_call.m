@@ -80,7 +80,8 @@ function [out, err] = uncertain_call(name, outputs, args)
         if isstruct(a)
             if ~isscalar(a) || ~isfield(a, 'value') || ~isfield(a, 'std_dev')
                 error('ricemath:sections:invalid_input', ...
-                    'argument %d: use a scalar struct with the fields value and std_dev (an array of structs is not supported)', k);
+                      ['argument %d: use a scalar struct with the fields value and std_dev ', ...
+                       '(an array of structs is not supported)'], k);
             end
             v = a.value;
             s = a.std_dev;
@@ -88,11 +89,14 @@ function [out, err] = uncertain_call(name, outputs, args)
             v = a;
             s = 0;
         end
-        if ~isnumeric(v) || ~isscalar(v) || ~isreal(v) || ~isnumeric(s) || ~isscalar(s) || ~isreal(s)
-            error('ricemath:sections:invalid_input', 'argument %d: value and std_dev must be real scalars', k);
+        if ~isnumeric(v) || ~isscalar(v) || ~isreal(v) || ...
+                ~isnumeric(s) || ~isscalar(s) || ~isreal(s)
+            error('ricemath:sections:invalid_input', ...
+                  'argument %d: value and std_dev must be real scalars', k);
         end
         if isa(v, 'single') || isa(s, 'single')
-            error('ricemath:sections:invalid_input', 'single precision is not supported with uncertain inputs');
+            error('ricemath:sections:invalid_input', ...
+                  'single precision is not supported with uncertain inputs');
         end
         values(k) = double(v);
         sds(k) = double(s);
@@ -117,7 +121,8 @@ function [out, err] = uncertain_call(name, outputs, args)
             unavailable.(keys{k}) = 'no correct std_dev: a formula seam is a jump here';
         elseif kind == 1
             warning('ricemath:sections:near_limit', ...
-                'near_limit: an input of %s is within 2 standard deviations of its limit or of a formula seam', keys{k});
+                    ['near_limit: an input of %s is within 2 standard deviations ', ...
+                     'of its limit or of a formula seam'], keys{k});
         end
         raw.(keys{k}) = rmfield(r, 'note');
     end

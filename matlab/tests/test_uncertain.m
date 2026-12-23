@@ -17,7 +17,9 @@ end
 %!      continue
 %!    end
 %!    f = strsplit(lines{k}, "\t");
-%!    rows(end + 1, :) = {f{1}, f{2}, str2double(strsplit(f{3}, ',')), str2double(strsplit(f{4}, ','))};
+%!    ins = str2double(strsplit(f{3}, ','));
+%!    grad = str2double(strsplit(f{4}, ','));
+%!    rows(end + 1, :) = {f{1}, f{2}, ins, grad};
 %!  end
 %!endfunction
 
@@ -27,7 +29,7 @@ end
 %! for k = 1:size(rows, 1)
 %!   [fn, output, x, g] = rows{k, :};
 %!   args = num2cell(x);
-%!   if numel(x) == 1, plain = ricemath.sections.(fn)(x(1)); else, plain = ricemath.sections.(fn)(args{:}); end
+%!   plain = ricemath.sections.(fn)(args{:});
 %!   exact = cellfun(@(v) struct('value', v, 'std_dev', 0), args, 'UniformOutput', false);
 %!   r = ricemath.sections.(fn)(exact{:});
 %!   if isstruct(plain), want = plain.(output); got = r.(output); else, want = plain; got = r; end
@@ -44,5 +46,7 @@ end
 
 %!error <std_dev> ricemath.sections.torsion_circle(struct('value', 10, 'std_dev', -1));
 %!error <std_dev> ricemath.sections.torsion_circle(struct('value', 10, 'std_dev', NaN));
-%!error <array of structs> ricemath.sections.torsion_circle(struct('value', {1, 2}, 'std_dev', {0, 0}));
-%!error <single precision> ricemath.sections.torsion_circle(struct('value', single(10), 'std_dev', 0.1));
+%!error <array of structs> ricemath.sections.torsion_circle( ...
+%!  struct('value', {1, 2}, 'std_dev', {0, 0}));
+%!error <single precision> ricemath.sections.torsion_circle( ...
+%!  struct('value', single(10), 'std_dev', 0.1));
