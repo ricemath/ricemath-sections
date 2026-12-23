@@ -172,7 +172,8 @@ sub _mesh_buffer {
                     if !defined $index
                     || !looks_like_number($index)
                     || $index < 0
-                    || $index != $index || $index >= 2**( 8 * $size )
+                    || $index != $index
+                    || $index >= 2**( 8 * $size )
                     || $index != int($index);
             }
         }
