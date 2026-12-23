@@ -253,6 +253,8 @@ sub _throw {
 # Uncertain numbers: a record { value => ..., std_dev => ... } in place of a number.
 # The plain call does not change. A record is looked for only in a function that has an
 # uncertain form, and only when an argument is a reference.
+my %TORSION_UNCERTAIN = map { $_ => 1 }
+    qw(torsion_circle torsion_hollow_circle torsion_ellipse torsion_equilateral_triangle torsion_rectangle);
 my %UNCERTAIN_NAMES = (
     shift  => [qw(ixx iyy ixy area dx dy)],
     rotate => [qw(ixx iyy ixy angle)],
@@ -398,7 +400,7 @@ for my $row (@TABLE) {
         );
         my $cname = 'rm_sections_' . ( $native{$name} // $name ) . ( $f32 ? '_f32' : q{} );
         @spec{qw(name cname shape args f32)} = ( $pub, $cname, $shape, \@args, $f32 );
-        if ( $name =~ / \A torsion_ (?: circle | hollow_circle | ellipse | equilateral_triangle | rectangle ) \z /xms ) {
+        if ( $TORSION_UNCERTAIN{$name} ) {
             @spec{qw(unames outs pname)} = ( \@args, ['j'], $cname . '_propagate' );
         }
         elsif ( $UNCERTAIN_NAMES{$name} ) {
