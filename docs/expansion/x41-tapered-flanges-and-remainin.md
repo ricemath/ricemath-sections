@@ -51,3 +51,7 @@ bindings remain for their assigned follow-on tasks. The pre-existing
 IShape::symmetric_filleted and HollowRectangle::rounded remain unchanged.
 
 Language status: all five functions are available through C, Java, Python (ctypes and pyo3), Perl, MATLAB or Octave, R, Fortran, COBOL and the Excel XLL. R uses double precision; the other bindings expose f64 and f32. Each binding replays the generated reference data in place.
+
+## Language status, 2026-12-23
+
+Go has the four FEM functions (`ShearAreasCowper`, `ShearAreasPilkey`, `ShearCentreTrefftz`, `WarpingConstantFem`) and both shape constructors. Ada has the four FEM functions, `Hollow_Rectangle_Rounded` and `IShape_Symmetric_Filleted`. Ada gives no plastic moduli for these two shapes.
