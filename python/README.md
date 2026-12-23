@@ -1872,6 +1872,205 @@ Read the [full changelog](https://github.com/ricemath/ricemath-sections/blob/mai
 Report a problem or ask a question on the [issues page](https://github.com/ricemath/ricemath-sections/issues).
 The [Python guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/python.md) has technical setup details.
 
+## Root fillets and tapered flanges
+
+[channel_filleted](#channel_filleted) | [tee_filleted](#tee_filleted) | [angle_filleted](#angle_filleted) | [i_shape_symmetric_tapered](#i_shape_symmetric_tapered) | [channel_tapered](#channel_tapered) | 
+
+### `channel_filleted`
+
+**In plain words:** Adds circular roots at the web.
+
+**Call:**
+
+```text
+channel_filleted(depth: float, flange_width: float, flange_thickness: float, web_thickness: float, root_radius: float) -> Section
+channel_filleted_f32(depth: float, flange_width: float, flange_thickness: float, web_thickness: float, root_radius: float) -> Section
+```
+
+**Inputs:** Use one length unit for all dimensions. Radius may be zero. Slope is dimensionless and may be zero. Tapered flange thickness is measured at the free edge.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `depth` | `float` | L | depth | Finite and positive. |
+| `flange_width` | `float` | L | flange width | Finite and positive. |
+| `flange_thickness` | `float` | L | flange thickness | Finite and positive. |
+| `web_thickness` | `float` | L | web thickness | Finite and positive. |
+| `root_radius` | `float` | L | root radius | Finite and nonnegative. |
+
+**Result:** The 24 section properties: area in L², centroid and distances in L, moments in L⁴, moduli in L³, and angles in radians. Positive radius or slope has no plastic moduli; zero gives the sharp section. Missing plastic moduli are `None`.
+
+**Errors:** `InvalidInputError` for bad dimensions; `OutOfRangeError` for results outside the number range. Dimensions must be finite and positive. Radius or slope must be finite and nonnegative. Roots must fit strictly within both adjacent clear runs; channel roots must not meet. Tapered root thickness must be below half the depth. Results must fit the number range.
+
+**Example:**
+
+```python
+import pyrmathsections as sections
+result = sections.channel_filleted(10.0, 6.0, 1.0, 0.5, 0.25)
+print(f"area: {result.area:.10g}")
+```
+
+```text
+area: 16.02682523
+```
+
+**Method:** Exact integration of added root pieces or of the straight outline.
+
+### `tee_filleted`
+
+**In plain words:** Adds circular roots at the web.
+
+**Call:**
+
+```text
+tee_filleted(depth: float, flange_width: float, flange_thickness: float, web_thickness: float, root_radius: float) -> Section
+tee_filleted_f32(depth: float, flange_width: float, flange_thickness: float, web_thickness: float, root_radius: float) -> Section
+```
+
+**Inputs:** Use one length unit for all dimensions. Radius may be zero. Slope is dimensionless and may be zero. Tapered flange thickness is measured at the free edge.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `depth` | `float` | L | depth | Finite and positive. |
+| `flange_width` | `float` | L | flange width | Finite and positive. |
+| `flange_thickness` | `float` | L | flange thickness | Finite and positive. |
+| `web_thickness` | `float` | L | web thickness | Finite and positive. |
+| `root_radius` | `float` | L | root radius | Finite and nonnegative. |
+
+**Result:** The 24 section properties: area in L², centroid and distances in L, moments in L⁴, moduli in L³, and angles in radians. Positive radius or slope has no plastic moduli; zero gives the sharp section. Missing plastic moduli are `None`.
+
+**Errors:** `InvalidInputError` for bad dimensions; `OutOfRangeError` for results outside the number range. Dimensions must be finite and positive. Radius or slope must be finite and nonnegative. Roots must fit strictly within both adjacent clear runs; channel roots must not meet. Tapered root thickness must be below half the depth. Results must fit the number range.
+
+**Example:**
+
+```python
+import pyrmathsections as sections
+result = sections.tee_filleted(10.0, 6.0, 1.0, 0.5, 0.25)
+print(f"area: {result.area:.10g}")
+```
+
+```text
+area: 10.52682523
+```
+
+**Method:** Exact integration of added root pieces or of the straight outline.
+
+### `angle_filleted`
+
+**In plain words:** Adds circular roots at the web.
+
+**Call:**
+
+```text
+angle_filleted(leg_x: float, leg_y: float, thickness: float, root_radius: float) -> Section
+angle_filleted_f32(leg_x: float, leg_y: float, thickness: float, root_radius: float) -> Section
+```
+
+**Inputs:** Use one length unit for all dimensions. Radius may be zero. Slope is dimensionless and may be zero. Tapered flange thickness is measured at the free edge.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `leg_x` | `float` | L | leg x | Finite and positive. |
+| `leg_y` | `float` | L | leg y | Finite and positive. |
+| `thickness` | `float` | L | thickness | Finite and positive. |
+| `root_radius` | `float` | L | root radius | Finite and nonnegative. |
+
+**Result:** The 24 section properties: area in L², centroid and distances in L, moments in L⁴, moduli in L³, and angles in radians. Positive radius or slope has no plastic moduli; zero gives the sharp section. Missing plastic moduli are `None`.
+
+**Errors:** `InvalidInputError` for bad dimensions; `OutOfRangeError` for results outside the number range. Dimensions must be finite and positive. Radius or slope must be finite and nonnegative. Roots must fit strictly within both adjacent clear runs; channel roots must not meet. Tapered root thickness must be below half the depth. Results must fit the number range.
+
+**Example:**
+
+```python
+import pyrmathsections as sections
+result = sections.angle_filleted(6.0, 10.0, 1.0, 0.25)
+print(f"area: {result.area:.10g}")
+```
+
+```text
+area: 15.01341261
+```
+
+**Method:** Exact integration of added root pieces or of the straight outline.
+
+### `i_shape_symmetric_tapered`
+
+**In plain words:** Makes sloping inner flange faces.
+
+**Call:**
+
+```text
+i_shape_symmetric_tapered(depth: float, flange_width: float, flange_thickness: float, web_thickness: float, slope: float) -> Section
+i_shape_symmetric_tapered_f32(depth: float, flange_width: float, flange_thickness: float, web_thickness: float, slope: float) -> Section
+```
+
+**Inputs:** Use one length unit for all dimensions. Radius may be zero. Slope is dimensionless and may be zero. Tapered flange thickness is measured at the free edge.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `depth` | `float` | L | depth | Finite and positive. |
+| `flange_width` | `float` | L | flange width | Finite and positive. |
+| `flange_thickness` | `float` | L | flange thickness | Finite and positive. |
+| `web_thickness` | `float` | L | web thickness | Finite and positive. |
+| `slope` | `float` | 1 | slope | Finite and nonnegative. |
+
+**Result:** The 24 section properties: area in L², centroid and distances in L, moments in L⁴, moduli in L³, and angles in radians. Positive radius or slope has no plastic moduli; zero gives the sharp section. Missing plastic moduli are `None`.
+
+**Errors:** `InvalidInputError` for bad dimensions; `OutOfRangeError` for results outside the number range. Dimensions must be finite and positive. Radius or slope must be finite and nonnegative. Roots must fit strictly within both adjacent clear runs; channel roots must not meet. Tapered root thickness must be below half the depth. Results must fit the number range.
+
+**Example:**
+
+```python
+import pyrmathsections as sections
+result = sections.i_shape_symmetric_tapered(10.0, 6.0, 1.0, 0.5, 0.1)
+print(f"area: {result.area:.10g}")
+```
+
+```text
+area: 17.5125
+```
+
+**Method:** Exact integration of added root pieces or of the straight outline.
+
+### `channel_tapered`
+
+**In plain words:** Makes sloping inner flange faces.
+
+**Call:**
+
+```text
+channel_tapered(depth: float, flange_width: float, flange_thickness: float, web_thickness: float, slope: float) -> Section
+channel_tapered_f32(depth: float, flange_width: float, flange_thickness: float, web_thickness: float, slope: float) -> Section
+```
+
+**Inputs:** Use one length unit for all dimensions. Radius may be zero. Slope is dimensionless and may be zero. Tapered flange thickness is measured at the free edge.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `depth` | `float` | L | depth | Finite and positive. |
+| `flange_width` | `float` | L | flange width | Finite and positive. |
+| `flange_thickness` | `float` | L | flange thickness | Finite and positive. |
+| `web_thickness` | `float` | L | web thickness | Finite and positive. |
+| `slope` | `float` | 1 | slope | Finite and nonnegative. |
+
+**Result:** The 24 section properties: area in L², centroid and distances in L, moments in L⁴, moduli in L³, and angles in radians. Positive radius or slope has no plastic moduli; zero gives the sharp section. Missing plastic moduli are `None`.
+
+**Errors:** `InvalidInputError` for bad dimensions; `OutOfRangeError` for results outside the number range. Dimensions must be finite and positive. Radius or slope must be finite and nonnegative. Roots must fit strictly within both adjacent clear runs; channel roots must not meet. Tapered root thickness must be below half the depth. Results must fit the number range.
+
+**Example:**
+
+```python
+import pyrmathsections as sections
+result = sections.channel_tapered(10.0, 6.0, 1.0, 0.5, 0.1)
+print(f"area: {result.area:.10g}")
+```
+
+```text
+area: 19.025
+```
+
+**Method:** Exact integration of added root pieces or of the straight outline.
+
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 

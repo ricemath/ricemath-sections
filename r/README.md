@@ -589,6 +589,89 @@ Read the [full changelog](https://github.com/ricemath/ricemath-sections/blob/mai
 Report a problem or ask a question on the [issues page](https://github.com/ricemath/ricemath-sections/issues).
 The source is in the [r folder](https://github.com/ricemath/ricemath-sections/tree/main/r).
 
+## Root fillets and tapered flanges
+
+### `channel_filleted`
+
+**In plain words:** Adds circular roots at the web.
+
+**Call:** `s <- channel_filleted(10.0, 6.0, 1.0, 0.5, 0.25)`
+
+**Inputs:** `depth flange_width flange_thickness web_thickness root_radius`. Use one length unit for all dimensions. Radius may be zero. Slope is dimensionless and may be zero. Tapered flange thickness is measured at the free edge.
+
+**Result:** A named list. The 24 section properties: area in L², centroid and distances in L, moments in L⁴, moduli in L³, and angles in radians. Positive radius or slope has no plastic moduli; zero gives the sharp section. Missing plastic moduli are NaN. R uses double precision; no `channel_filleted_f32` form is offered because this binding uses R numeric vectors of doubles.
+
+**It fails when:** Dimensions must be finite and positive. Radius or slope must be finite and nonnegative. Roots must fit strictly within both adjacent clear runs; channel roots must not meet. Tapered root thickness must be below half the depth. Results must fit the number range. An error has class `ricemath_sections_error`.
+
+**Example:** `s <- channel_filleted(10.0, 6.0, 1.0, 0.5, 0.25); cat(sprintf("%.10g", s$area))` prints `16.02682523`.
+
+**Method:** Exact integration of added root pieces or of the straight outline.
+
+### `tee_filleted`
+
+**In plain words:** Adds circular roots at the web.
+
+**Call:** `s <- tee_filleted(10.0, 6.0, 1.0, 0.5, 0.25)`
+
+**Inputs:** `depth flange_width flange_thickness web_thickness root_radius`. Use one length unit for all dimensions. Radius may be zero. Slope is dimensionless and may be zero. Tapered flange thickness is measured at the free edge.
+
+**Result:** A named list. The 24 section properties: area in L², centroid and distances in L, moments in L⁴, moduli in L³, and angles in radians. Positive radius or slope has no plastic moduli; zero gives the sharp section. Missing plastic moduli are NaN. R uses double precision; no `tee_filleted_f32` form is offered because this binding uses R numeric vectors of doubles.
+
+**It fails when:** Dimensions must be finite and positive. Radius or slope must be finite and nonnegative. Roots must fit strictly within both adjacent clear runs; channel roots must not meet. Tapered root thickness must be below half the depth. Results must fit the number range. An error has class `ricemath_sections_error`.
+
+**Example:** `s <- tee_filleted(10.0, 6.0, 1.0, 0.5, 0.25); cat(sprintf("%.10g", s$area))` prints `10.52682523`.
+
+**Method:** Exact integration of added root pieces or of the straight outline.
+
+### `angle_filleted`
+
+**In plain words:** Adds circular roots at the web.
+
+**Call:** `s <- angle_filleted(6.0, 10.0, 1.0, 0.25)`
+
+**Inputs:** `leg_x leg_y thickness root_radius`. Use one length unit for all dimensions. Radius may be zero. Slope is dimensionless and may be zero. Tapered flange thickness is measured at the free edge.
+
+**Result:** A named list. The 24 section properties: area in L², centroid and distances in L, moments in L⁴, moduli in L³, and angles in radians. Positive radius or slope has no plastic moduli; zero gives the sharp section. Missing plastic moduli are NaN. R uses double precision; no `angle_filleted_f32` form is offered because this binding uses R numeric vectors of doubles.
+
+**It fails when:** Dimensions must be finite and positive. Radius or slope must be finite and nonnegative. Roots must fit strictly within both adjacent clear runs; channel roots must not meet. Tapered root thickness must be below half the depth. Results must fit the number range. An error has class `ricemath_sections_error`.
+
+**Example:** `s <- angle_filleted(6.0, 10.0, 1.0, 0.25); cat(sprintf("%.10g", s$area))` prints `15.01341261`.
+
+**Method:** Exact integration of added root pieces or of the straight outline.
+
+### `i_shape_symmetric_tapered`
+
+**In plain words:** Makes sloping inner flange faces.
+
+**Call:** `s <- i_shape_symmetric_tapered(10.0, 6.0, 1.0, 0.5, 0.1)`
+
+**Inputs:** `depth flange_width flange_thickness web_thickness slope`. Use one length unit for all dimensions. Radius may be zero. Slope is dimensionless and may be zero. Tapered flange thickness is measured at the free edge.
+
+**Result:** A named list. The 24 section properties: area in L², centroid and distances in L, moments in L⁴, moduli in L³, and angles in radians. Positive radius or slope has no plastic moduli; zero gives the sharp section. Missing plastic moduli are NaN. R uses double precision; no `i_shape_symmetric_tapered_f32` form is offered because this binding uses R numeric vectors of doubles.
+
+**It fails when:** Dimensions must be finite and positive. Radius or slope must be finite and nonnegative. Roots must fit strictly within both adjacent clear runs; channel roots must not meet. Tapered root thickness must be below half the depth. Results must fit the number range. An error has class `ricemath_sections_error`.
+
+**Example:** `s <- i_shape_symmetric_tapered(10.0, 6.0, 1.0, 0.5, 0.1); cat(sprintf("%.10g", s$area))` prints `17.5125`.
+
+**Method:** Exact integration of added root pieces or of the straight outline.
+
+### `channel_tapered`
+
+**In plain words:** Makes sloping inner flange faces.
+
+**Call:** `s <- channel_tapered(10.0, 6.0, 1.0, 0.5, 0.1)`
+
+**Inputs:** `depth flange_width flange_thickness web_thickness slope`. Use one length unit for all dimensions. Radius may be zero. Slope is dimensionless and may be zero. Tapered flange thickness is measured at the free edge.
+
+**Result:** A named list. The 24 section properties: area in L², centroid and distances in L, moments in L⁴, moduli in L³, and angles in radians. Positive radius or slope has no plastic moduli; zero gives the sharp section. Missing plastic moduli are NaN. R uses double precision; no `channel_tapered_f32` form is offered because this binding uses R numeric vectors of doubles.
+
+**It fails when:** Dimensions must be finite and positive. Radius or slope must be finite and nonnegative. Roots must fit strictly within both adjacent clear runs; channel roots must not meet. Tapered root thickness must be below half the depth. Results must fit the number range. An error has class `ricemath_sections_error`.
+
+**Example:** `s <- channel_tapered(10.0, 6.0, 1.0, 0.5, 0.1); cat(sprintf("%.10g", s$area))` prints `19.025`.
+
+**Method:** Exact integration of added root pieces or of the straight outline.
+
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 

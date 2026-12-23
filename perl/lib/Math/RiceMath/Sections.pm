@@ -1821,3 +1821,27 @@ This library is licensed under MIT OR Apache-2.0.
 See L<https://justanyone.com>.
 
 =cut
+
+=head1 ROOT FILLETS AND TAPERED FLANGES
+
+=head2 channel_filleted and channel_filleted_f32
+
+Makes sloping inner flange faces. Arguments: depth flange_width flange_thickness web_thickness root_radius. Returns a section hash reference. Invalid inputs throw a typed exception.
+
+=head2 tee_filleted and tee_filleted_f32
+
+Makes sloping inner flange faces. Arguments: depth flange_width flange_thickness web_thickness root_radius. Returns a section hash reference. Invalid inputs throw a typed exception.
+
+=head2 angle_filleted and angle_filleted_f32
+
+Makes sloping inner flange faces. Arguments: leg_x leg_y thickness root_radius. Returns a section hash reference. Invalid inputs throw a typed exception.
+
+=head2 i_shape_symmetric_tapered and i_shape_symmetric_tapered_f32
+
+Makes sloping inner flange faces. Arguments: depth flange_width flange_thickness web_thickness slope. Returns a section hash reference. Invalid inputs throw a typed exception.
+
+=head2 channel_tapered and channel_tapered_f32
+
+Makes sloping inner flange faces. Arguments: depth flange_width flange_thickness web_thickness slope. Returns a section hash reference. Invalid inputs throw a typed exception.
+
+=cut
