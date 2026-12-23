@@ -12,6 +12,7 @@ fn pinned() -> Result<String, Box<dyn core::error::Error>> {
 
 #[test]
 fn plain_signatures_and_results_are_unchanged() -> Result<(), Box<dyn core::error::Error>> {
+    assert!(plain_api::line_count() > 200);
     let now: BTreeMap<String, String> = plain_api::render()
         .lines()
         .filter(|l| !l.starts_with('#'))
@@ -32,7 +33,11 @@ fn plain_signatures_and_results_are_unchanged() -> Result<(), Box<dyn core::erro
         }
     }
     assert!(count > 200, "pinned data too short: {count}");
-    assert!(failures.is_empty(), "plain API changed:\n{}", failures.join("\n"));
+    assert!(
+        failures.is_empty(),
+        "plain API changed:\n{}",
+        failures.join("\n")
+    );
     Ok(())
 }
 
@@ -41,7 +46,9 @@ fn every_scalar_result_has_three_points_per_type() -> Result<(), Box<dyn core::e
     let mut seen: BTreeMap<(String, String), usize> = BTreeMap::new();
     for line in pinned()?.lines().filter(|l| l.starts_with("res\t")) {
         let f: Vec<&str> = line.split('\t').collect();
-        *seen.entry((f[1].to_string(), f[2].to_string())).or_default() += 1;
+        *seen
+            .entry((f[1].to_string(), f[2].to_string()))
+            .or_default() += 1;
     }
     assert!(!seen.is_empty());
     for (k, n) in seen {

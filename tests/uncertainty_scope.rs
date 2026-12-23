@@ -3,7 +3,12 @@
 mod plain_api;
 
 fn type_name(owner: &str) -> String {
-    let mut s = owner.rsplit(" for ").next().unwrap_or("").trim().to_string();
+    let mut s = owner
+        .rsplit(" for ")
+        .next()
+        .unwrap_or("")
+        .trim()
+        .to_string();
     if let Some(rest) = s.strip_prefix("pub trait") {
         s = rest.trim().to_string();
     } else if let Some(rest) = s.strip_prefix("impl") {
@@ -27,11 +32,14 @@ fn type_name(owner: &str) -> String {
             s = s[cut..].trim_start().to_string();
         }
     }
-    s.chars().take_while(|c| c.is_alphanumeric() || *c == '_').collect()
+    s.chars()
+        .take_while(|c| c.is_alphanumeric() || *c == '_')
+        .collect()
 }
 
 #[test]
 fn each_public_function_is_in_the_scope_table() -> Result<(), Box<dyn core::error::Error>> {
+    assert!(plain_api::line_count() > 200);
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
     let doc = std::fs::read_to_string(root.join("docs/uncertainty-scope.md"))?;
     let mut missing = Vec::new();
@@ -41,13 +49,18 @@ fn each_public_function_is_in_the_scope_table() -> Result<(), Box<dyn core::erro
         let (head, name) = key.rsplit_once("::").ok_or("key")?;
         let (_file, owner) = head.split_once("::").ok_or("owner")?;
         let ty = type_name(owner);
-        let full = if ty.is_empty() { name.to_string() } else { format!("{ty}::{name}") };
+        let full = if ty.is_empty() {
+            name.to_string()
+        } else {
+            format!("{ty}::{name}")
+        };
         count += 1;
         let cell = format!("| `{full}` |");
         let ok = doc.lines().any(|l| {
             l.starts_with(&cell) && {
                 let cols: Vec<&str> = l.split('|').map(str::trim).collect();
-                cols.get(3).is_some_and(|s| *s == "in scope" || *s == "not in scope")
+                cols.get(3)
+                    .is_some_and(|s| *s == "in scope" || *s == "not in scope")
                     && cols.get(4).is_some_and(|s| !s.is_empty())
             }
         });
@@ -56,7 +69,10 @@ fn each_public_function_is_in_the_scope_table() -> Result<(), Box<dyn core::erro
         }
     }
     assert!(count > 50, "too few functions read: {count}");
-    assert!(missing.is_empty(), "not in docs/uncertainty-scope.md: {missing:?}");
+    assert!(
+        missing.is_empty(),
+        "not in docs/uncertainty-scope.md: {missing:?}"
+    );
     Ok(())
 }
 
@@ -64,7 +80,10 @@ fn each_public_function_is_in_the_scope_table() -> Result<(), Box<dyn core::erro
 fn every_seam_row_has_a_result() -> Result<(), Box<dyn core::error::Error>> {
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
     let doc = std::fs::read_to_string(root.join("docs/uncertainty-scope.md"))?;
-    let rows: Vec<&str> = doc.lines().filter(|l| l.contains(" | src/") && l.contains("typical std_dev")).collect();
+    let rows: Vec<&str> = doc
+        .lines()
+        .filter(|l| l.contains(" | src/") && l.contains("typical std_dev"))
+        .collect();
     assert!(rows.len() >= 5, "seam rows: {}", rows.len());
     for r in rows {
         assert!(r.contains("corner (") || r.contains("jump ("), "{r}");

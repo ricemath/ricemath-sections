@@ -1,6 +1,5 @@
 //! Shared code of `plain_api_unchanged.rs` and `plain_api_write.rs`: reads the public signatures from
 //! `src/` and `capi/include/ricemath_sections.h` and computes the result bits of the scalar functions.
-#![allow(dead_code, clippy::pedantic)]
 use ricemath_sections::{
     Angle, Channel, Circle, CircularSector, CircularSegment, Ellipse, Float, HollowCircle,
     HollowEllipse, HollowRectangle, IShape, Moments, Rectangle, RegularPolygon, Section,
@@ -101,7 +100,11 @@ pub(crate) fn header_functions() -> Vec<String> {
             && !l.starts_with('*')
         {
             let head = l.split('(').next().unwrap_or("");
-            let name = head.split_whitespace().last().unwrap_or("?").trim_start_matches('*');
+            let name = head
+                .split_whitespace()
+                .last()
+                .unwrap_or("?")
+                .trim_start_matches('*');
             out.push(format!("capi\t{name}\t{}", squash(l)));
         }
     }
@@ -120,8 +123,27 @@ fn bits<T: Float>(ty: &str, v: T) -> String {
 fn section_bits<T: Float>(ty: &str, r: Result<Section<T>, ricemath_sections::Error>) -> String {
     let Ok(s) = r else { return "error".into() };
     let v = [
-        s.area, s.cx, s.cy, s.ixx, s.iyy, s.ixy, s.polar, s.i1, s.i2, s.theta, s.rx, s.ry, s.r1,
-        s.r2, s.c_left, s.c_right, s.c_bottom, s.c_top, s.zx_bottom, s.zx_top, s.zy_left,
+        s.area,
+        s.cx,
+        s.cy,
+        s.ixx,
+        s.iyy,
+        s.ixy,
+        s.polar,
+        s.i1,
+        s.i2,
+        s.theta,
+        s.rx,
+        s.ry,
+        s.r1,
+        s.r2,
+        s.c_left,
+        s.c_right,
+        s.c_bottom,
+        s.c_top,
+        s.zx_bottom,
+        s.zx_top,
+        s.zy_left,
         s.zy_right,
     ];
     let mut parts: Vec<String> = v.iter().map(|&x| bits(ty, x)).collect();
@@ -141,56 +163,121 @@ fn run<T: Float>(ty: &str, out: &mut Vec<String>) {
     let f = |p: &[f64]| -> Vec<T> { p.iter().map(|&v| T::from_f64(v)).collect() };
     let mut push = |name: &str, pts: Points, g: &dyn Fn(&[T]) -> String| {
         for p in pts {
-            let point = p.iter().map(|v| format!("{v:?}")).collect::<Vec<_>>().join(" ");
+            let point = p
+                .iter()
+                .map(|v| format!("{v:?}"))
+                .collect::<Vec<_>>()
+                .join(" ");
             out.push(format!("res\t{name}\t{ty}\t{point}\t{}", g(&f(p))));
         }
     };
     let s = section_bits::<T>;
-    push("Rectangle::new", &[&[2.0, 3.0], &[0.5, 7.25], &[120.0, 40.5]], &|a| {
-        s(ty, Rectangle::new(a[0], a[1]).and_then(|x| x.section()))
-    });
+    push(
+        "Rectangle::new",
+        &[&[2.0, 3.0], &[0.5, 7.25], &[120.0, 40.5]],
+        &|a| s(ty, Rectangle::new(a[0], a[1]).and_then(|x| x.section())),
+    );
     push("Circle::new", &[&[2.0], &[0.75], &[310.0]], &|a| {
         s(ty, Circle::new(a[0]).and_then(|x| x.section()))
     });
-    push("HollowCircle::new", &[&[10.0, 1.0], &[3.5, 0.25], &[220.0, 12.5]], &|a| {
-        s(ty, HollowCircle::new(a[0], a[1]).and_then(|x| x.section()))
-    });
-    push("Ellipse::new", &[&[4.0, 2.0], &[1.5, 6.5], &[90.0, 33.0]], &|a| {
-        s(ty, Ellipse::new(a[0], a[1]).and_then(|x| x.section()))
-    });
+    push(
+        "HollowCircle::new",
+        &[&[10.0, 1.0], &[3.5, 0.25], &[220.0, 12.5]],
+        &|a| s(ty, HollowCircle::new(a[0], a[1]).and_then(|x| x.section())),
+    );
+    push(
+        "Ellipse::new",
+        &[&[4.0, 2.0], &[1.5, 6.5], &[90.0, 33.0]],
+        &|a| s(ty, Ellipse::new(a[0], a[1]).and_then(|x| x.section())),
+    );
     push(
         "HollowEllipse::new",
-        &[&[10.0, 6.0, 8.0, 4.0], &[3.0, 5.0, 2.0, 3.5], &[80.0, 50.0, 70.0, 40.0]],
-        &|a| s(ty, HollowEllipse::new(a[0], a[1], a[2], a[3]).and_then(|x| x.section())),
+        &[
+            &[10.0, 6.0, 8.0, 4.0],
+            &[3.0, 5.0, 2.0, 3.5],
+            &[80.0, 50.0, 70.0, 40.0],
+        ],
+        &|a| {
+            s(
+                ty,
+                HollowEllipse::new(a[0], a[1], a[2], a[3]).and_then(|x| x.section()),
+            )
+        },
     );
     push(
         "HollowRectangle::new",
         &[&[10.0, 6.0, 1.0], &[3.5, 8.0, 0.4], &[100.0, 60.0, 5.5]],
-        &|a| s(ty, HollowRectangle::new(a[0], a[1], a[2]).and_then(|x| x.section())),
+        &|a| {
+            s(
+                ty,
+                HollowRectangle::new(a[0], a[1], a[2]).and_then(|x| x.section()),
+            )
+        },
     );
-    push("Triangle::new", &[&[4.0, 3.0, 1.0], &[2.5, 7.0, 0.5], &[60.0, 45.0, 20.0]], &|a| {
-        s(ty, Triangle::new(a[0], a[1], a[2]).and_then(|x| x.section()))
-    });
-    push("Trapezoid::new", &[&[6.0, 4.0, 3.0], &[2.0, 5.5, 4.5], &[80.0, 30.0, 25.0]], &|a| {
-        s(ty, Trapezoid::new(a[0], a[1], a[2]).and_then(|x| x.section()))
-    });
-    push("RegularPolygon::new", &[&[6.0, 2.0], &[5.0, 3.5], &[8.0, 40.0]], &|a| {
-        let n = a[0].to_f64() as u32;
-        s(ty, RegularPolygon::new(n, a[1]).and_then(|x| x.section()))
-    });
-    push("CircularSector::new", &[&[2.0, 0.5], &[5.0, 1.0], &[30.0, 1.4]], &|a| {
-        s(ty, CircularSector::new(a[0], a[1]).and_then(|x| x.section()))
-    });
-    push("CircularSegment::new", &[&[2.0, 0.5], &[5.0, 1.0], &[30.0, 1.4]], &|a| {
-        s(ty, CircularSegment::new(a[0], a[1]).and_then(|x| x.section()))
-    });
+    push(
+        "Triangle::new",
+        &[&[4.0, 3.0, 1.0], &[2.5, 7.0, 0.5], &[60.0, 45.0, 20.0]],
+        &|a| {
+            s(
+                ty,
+                Triangle::new(a[0], a[1], a[2]).and_then(|x| x.section()),
+            )
+        },
+    );
+    push(
+        "Trapezoid::new",
+        &[&[6.0, 4.0, 3.0], &[2.0, 5.5, 4.5], &[80.0, 30.0, 25.0]],
+        &|a| {
+            s(
+                ty,
+                Trapezoid::new(a[0], a[1], a[2]).and_then(|x| x.section()),
+            )
+        },
+    );
+    push(
+        "RegularPolygon::new",
+        &[&[6.0, 2.0], &[5.0, 3.5], &[8.0, 40.0]],
+        &|a| {
+            let n = a[0].to_f64() as u32;
+            s(ty, RegularPolygon::new(n, a[1]).and_then(|x| x.section()))
+        },
+    );
+    push(
+        "CircularSector::new",
+        &[&[2.0, 0.5], &[5.0, 1.0], &[30.0, 1.4]],
+        &|a| {
+            s(
+                ty,
+                CircularSector::new(a[0], a[1]).and_then(|x| x.section()),
+            )
+        },
+    );
+    push(
+        "CircularSegment::new",
+        &[&[2.0, 0.5], &[5.0, 1.0], &[30.0, 1.4]],
+        &|a| {
+            s(
+                ty,
+                CircularSegment::new(a[0], a[1]).and_then(|x| x.section()),
+            )
+        },
+    );
     push("Semicircle::new", &[&[2.0], &[7.5], &[64.0]], &|a| {
         s(ty, Semicircle::new(a[0]).and_then(|x| x.section()))
     });
     push(
         "IShape::symmetric",
-        &[&[10.0, 5.0, 0.8, 0.5], &[30.0, 12.0, 1.5, 0.9], &[200.0, 100.0, 8.0, 5.5]],
-        &|a| s(ty, IShape::symmetric(a[0], a[1], a[2], a[3]).and_then(|x| x.section())),
+        &[
+            &[10.0, 5.0, 0.8, 0.5],
+            &[30.0, 12.0, 1.5, 0.9],
+            &[200.0, 100.0, 8.0, 5.5],
+        ],
+        &|a| {
+            s(
+                ty,
+                IShape::symmetric(a[0], a[1], a[2], a[3]).and_then(|x| x.section()),
+            )
+        },
     );
     push(
         "IShape::new",
@@ -199,36 +286,85 @@ fn run<T: Float>(ty: &str, out: &mut Vec<String>) {
             &[30.0, 12.0, 1.5, 9.0, 1.2, 0.9],
             &[200.0, 100.0, 8.0, 80.0, 6.0, 5.5],
         ],
-        &|a| s(ty, IShape::new(a[0], a[1], a[2], a[3], a[4], a[5]).and_then(|x| x.section())),
+        &|a| {
+            s(
+                ty,
+                IShape::new(a[0], a[1], a[2], a[3], a[4], a[5]).and_then(|x| x.section()),
+            )
+        },
     );
-    push("Angle::equal", &[&[4.0, 0.5], &[6.5, 0.75], &[100.0, 10.0]], &|a| {
-        s(ty, Angle::equal(a[0], a[1]).and_then(|x| x.section()))
+    push(
+        "Angle::equal",
+        &[&[4.0, 0.5], &[6.5, 0.75], &[100.0, 10.0]],
+        &|a| s(ty, Angle::equal(a[0], a[1]).and_then(|x| x.section())),
+    );
+    push(
+        "Angle::new",
+        &[&[4.0, 3.0, 0.5], &[6.5, 4.0, 0.75], &[100.0, 65.0, 8.0]],
+        &|a| s(ty, Angle::new(a[0], a[1], a[2]).and_then(|x| x.section())),
+    );
+    push(
+        "Tee::new",
+        &[
+            &[6.0, 4.0, 0.5, 0.4],
+            &[10.0, 8.0, 1.0, 0.7],
+            &[150.0, 100.0, 12.0, 8.0],
+        ],
+        &|a| {
+            s(
+                ty,
+                Tee::new(a[0], a[1], a[2], a[3]).and_then(|x| x.section()),
+            )
+        },
+    );
+    push(
+        "Channel::new",
+        &[
+            &[8.0, 3.0, 0.5, 0.4],
+            &[12.0, 4.0, 0.8, 0.5],
+            &[200.0, 75.0, 11.0, 8.0],
+        ],
+        &|a| {
+            s(
+                ty,
+                Channel::new(a[0], a[1], a[2], a[3]).and_then(|x| x.section()),
+            )
+        },
+    );
+    push("torsion_circle", &[&[2.0], &[0.75], &[310.0]], &|a| {
+        scalar_bits(ty, torsion_circle(a[0]))
     });
-    push("Angle::new", &[&[4.0, 3.0, 0.5], &[6.5, 4.0, 0.75], &[100.0, 65.0, 8.0]], &|a| {
-        s(ty, Angle::new(a[0], a[1], a[2]).and_then(|x| x.section()))
-    });
-    push("Tee::new", &[&[6.0, 4.0, 0.5, 0.4], &[10.0, 8.0, 1.0, 0.7], &[150.0, 100.0, 12.0, 8.0]], &|a| {
-        s(ty, Tee::new(a[0], a[1], a[2], a[3]).and_then(|x| x.section()))
-    });
-    push("Channel::new", &[&[8.0, 3.0, 0.5, 0.4], &[12.0, 4.0, 0.8, 0.5], &[200.0, 75.0, 11.0, 8.0]], &|a| {
-        s(ty, Channel::new(a[0], a[1], a[2], a[3]).and_then(|x| x.section()))
-    });
-    push("torsion_circle", &[&[2.0], &[0.75], &[310.0]], &|a| scalar_bits(ty, torsion_circle(a[0])));
-    push("torsion_equilateral_triangle", &[&[2.0], &[0.75], &[310.0]], &|a| {
-        scalar_bits(ty, torsion_equilateral_triangle(a[0]))
-    });
-    push("torsion_hollow_circle", &[&[10.0, 1.0], &[3.5, 0.25], &[220.0, 12.5]], &|a| {
-        scalar_bits(ty, torsion_hollow_circle(a[0], a[1]))
-    });
-    push("torsion_ellipse", &[&[4.0, 2.0], &[1.5, 6.5], &[90.0, 33.0]], &|a| {
-        scalar_bits(ty, torsion_ellipse(a[0], a[1]))
-    });
-    push("torsion_rectangle", &[&[2.0, 3.0], &[0.5, 7.25], &[120.0, 40.5]], &|a| {
-        scalar_bits(ty, torsion_rectangle(a[0], a[1]))
-    });
-    let m = |a: &[T]| Moments { ixx: a[0], iyy: a[1], ixy: a[2] };
+    push(
+        "torsion_equilateral_triangle",
+        &[&[2.0], &[0.75], &[310.0]],
+        &|a| scalar_bits(ty, torsion_equilateral_triangle(a[0])),
+    );
+    push(
+        "torsion_hollow_circle",
+        &[&[10.0, 1.0], &[3.5, 0.25], &[220.0, 12.5]],
+        &|a| scalar_bits(ty, torsion_hollow_circle(a[0], a[1])),
+    );
+    push(
+        "torsion_ellipse",
+        &[&[4.0, 2.0], &[1.5, 6.5], &[90.0, 33.0]],
+        &|a| scalar_bits(ty, torsion_ellipse(a[0], a[1])),
+    );
+    push(
+        "torsion_rectangle",
+        &[&[2.0, 3.0], &[0.5, 7.25], &[120.0, 40.5]],
+        &|a| scalar_bits(ty, torsion_rectangle(a[0], a[1])),
+    );
+    let m = |a: &[T]| Moments {
+        ixx: a[0],
+        iyy: a[1],
+        ixy: a[2],
+    };
     let mb = |m: Moments<T>| {
-        [m.ixx, m.iyy, m.ixy].iter().map(|&x| bits(ty, x)).collect::<Vec<_>>().join(" ")
+        [m.ixx, m.iyy, m.ixy]
+            .iter()
+            .map(|&x| bits(ty, x))
+            .collect::<Vec<_>>()
+            .join(" ")
     };
     push(
         "shift",
@@ -241,13 +377,29 @@ fn run<T: Float>(ty: &str, out: &mut Vec<String>) {
     );
     push(
         "rotate",
-        &[&[10.0, 20.0, 3.0, 0.3], &[1.5, 0.5, -0.25, 1.1], &[900.0, 400.0, 120.0, -0.7]],
+        &[
+            &[10.0, 20.0, 3.0, 0.3],
+            &[1.5, 0.5, -0.25, 1.1],
+            &[900.0, 400.0, 120.0, -0.7],
+        ],
         &|a| mb(rotate(m(a), a[3])),
     );
-    push("principal", &[&[10.0, 20.0, 3.0], &[1.5, 0.5, -0.25], &[900.0, 400.0, 120.0]], &|a| {
-        let p = principal(m(a));
-        [p.i1, p.i2, p.theta].iter().map(|&x| bits(ty, x)).collect::<Vec<_>>().join(" ")
-    });
+    push(
+        "principal",
+        &[
+            &[10.0, 20.0, 3.0],
+            &[1.5, 0.5, -0.25],
+            &[900.0, 400.0, 120.0],
+        ],
+        &|a| {
+            let p = principal(m(a));
+            [p.i1, p.i2, p.theta]
+                .iter()
+                .map(|&x| bits(ty, x))
+                .collect::<Vec<_>>()
+                .join(" ")
+        },
+    );
 }
 
 /// Lines `res<TAB>name<TAB>type<TAB>point<TAB>result bits`.
@@ -263,7 +415,11 @@ pub(crate) fn render() -> String {
     let mut text = format!(
         "# Pinned plain API. Written by: {WRITE_COMMAND}\n# Lines: kind, key, payload (tab separated).\n"
     );
-    for line in rust_signatures().into_iter().chain(header_functions()).chain(results()) {
+    for line in rust_signatures()
+        .into_iter()
+        .chain(header_functions())
+        .chain(results())
+    {
         text.push_str(&line);
         text.push('\n');
     }
@@ -274,4 +430,11 @@ pub(crate) fn render() -> String {
 pub(crate) fn key_of(line: &str) -> (&str, &str) {
     let cut = line.rfind('\t').unwrap_or(line.len());
     (&line[..cut], &line[cut..])
+}
+
+/// Number of pinned lines now; each test crate calls it so that no helper is unused in one of them.
+pub(crate) fn line_count() -> usize {
+    render().lines().filter(|l| !key_of(l).0.is_empty()).count()
+        + results().len()
+        + header_functions().len()
 }
