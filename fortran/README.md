@@ -51,3 +51,23 @@ Inputs: depth flange_width flange_thickness web_thickness slope. Use one length 
 Errors: Dimensions must be finite and positive. Radius or slope must be finite and nonnegative. Roots must fit strictly within both adjacent clear runs; channel roots must not meet. Tapered root thickness must be below half the depth. Results must fit the number range. Status zero means success; otherwise output is unchanged.
 
 Example: arguments 10.0_c_double, 6.0_c_double, 1.0_c_double, 0.5_c_double, 0.1_c_double return area 19.025 and status zero.
+
+## hollow_rectangle_rounded
+
+`status = rm_sections_hollow_rectangle_rounded(width, height, thickness, outer_radius, out, detail)`
+
+Inputs: width height thickness outer_radius. Use one length unit for all dimensions. `out` is `rm_sections_section`; `detail` is optional. The `_f32` form takes `real(c_float)` inputs and an `rm_sections_section_f32` output. The 24 section properties: area in L², centroid and distances in L, moments in L⁴, moduli in L³, and angles in radians.
+
+Errors: Dimensions must be finite and positive. The outer radius must be greater than the wall thickness and less than half the width and half the height. Results must fit the number range. Status zero means success; otherwise output is unchanged.
+
+Example: arguments 4.0_c_double, 6.0_c_double, 1.0_c_double, 1.5_c_double return area 14.28318531 and status zero.
+
+## i_shape_symmetric_filleted
+
+`status = rm_sections_i_shape_symmetric_filleted(depth, flange_width, flange_thickness, web_thickness, root_radius, out, detail)`
+
+Inputs: depth flange_width flange_thickness web_thickness root_radius. Use one length unit for all dimensions. `out` is `rm_sections_section`; `detail` is optional. The `_f32` form takes `real(c_float)` inputs and an `rm_sections_section_f32` output. The 24 section properties: area in L², centroid and distances in L, moments in L⁴, moduli in L³, and angles in radians.
+
+Errors: Dimensions must be finite and positive. The radius must be finite and nonnegative, and the corners must fit within the flange and web. Results must fit the number range. Status zero means success; otherwise output is unchanged.
+
+Example: arguments 10.0_c_double, 6.0_c_double, 1.0_c_double, 0.5_c_double, 0.75_c_double return area 16.48285413 and status zero.

@@ -337,6 +337,8 @@ RICEMATH_SECTIONS_RESULTS="$PWD/target/cobol/results.tsv" target/cobol/replay
 target/cobol/errors
 "${COBC[@]}" -o target/cobol/formed cobol/tests/formed.cob "${CAPI_LINK[@]}"
 target/cobol/formed
+"${COBC[@]}" -o target/cobol/rounded cobol/tests/rounded.cob "${CAPI_LINK[@]}"
+target/cobol/rounded
 
 step "Fortran: interfaces and generated root/taper references"
 require_tool gfortran

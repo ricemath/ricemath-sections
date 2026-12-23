@@ -348,6 +348,56 @@ module ricemath_sections
       type(rm_sections_section_f32), intent(out) :: out
       type(rm_sections_error_detail), intent(inout), optional :: detail
     end function rm_sections_i_shape_symmetric_f32
+    integer(c_int32_t) function rm_sections_hollow_rectangle_rounded( &
+        width, height, thickness, outer_radius, &
+        out, detail) &
+        bind(c, name='rm_sections_hollow_rectangle_rounded')
+      import
+      real(c_double), value :: width
+      real(c_double), value :: height
+      real(c_double), value :: thickness
+      real(c_double), value :: outer_radius
+      type(rm_sections_section), intent(out) :: out
+      type(rm_sections_error_detail), intent(inout), optional :: detail
+    end function rm_sections_hollow_rectangle_rounded
+    integer(c_int32_t) function rm_sections_hollow_rectangle_rounded_f32( &
+        width, height, thickness, outer_radius, &
+        out, detail) &
+        bind(c, name='rm_sections_hollow_rectangle_rounded_f32')
+      import
+      real(c_float), value :: width
+      real(c_float), value :: height
+      real(c_float), value :: thickness
+      real(c_float), value :: outer_radius
+      type(rm_sections_section_f32), intent(out) :: out
+      type(rm_sections_error_detail), intent(inout), optional :: detail
+    end function rm_sections_hollow_rectangle_rounded_f32
+    integer(c_int32_t) function rm_sections_i_shape_symmetric_filleted( &
+        depth, flange_width, flange_thickness, web_thickness, root_radius, &
+        out, detail) &
+        bind(c, name='rm_sections_i_shape_symmetric_filleted')
+      import
+      real(c_double), value :: depth
+      real(c_double), value :: flange_width
+      real(c_double), value :: flange_thickness
+      real(c_double), value :: web_thickness
+      real(c_double), value :: root_radius
+      type(rm_sections_section), intent(out) :: out
+      type(rm_sections_error_detail), intent(inout), optional :: detail
+    end function rm_sections_i_shape_symmetric_filleted
+    integer(c_int32_t) function rm_sections_i_shape_symmetric_filleted_f32( &
+        depth, flange_width, flange_thickness, web_thickness, root_radius, &
+        out, detail) &
+        bind(c, name='rm_sections_i_shape_symmetric_filleted_f32')
+      import
+      real(c_float), value :: depth
+      real(c_float), value :: flange_width
+      real(c_float), value :: flange_thickness
+      real(c_float), value :: web_thickness
+      real(c_float), value :: root_radius
+      type(rm_sections_section_f32), intent(out) :: out
+      type(rm_sections_error_detail), intent(inout), optional :: detail
+    end function rm_sections_i_shape_symmetric_filleted_f32
     integer(c_int32_t) function rm_sections_channel_filleted( &
         depth, flange_width, flange_thickness, web_thickness, root_radius, &
         out, detail) &
