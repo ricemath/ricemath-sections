@@ -17,7 +17,7 @@ for my $file (qw(fillets tapered)) {
         my $name;
         if ( $file eq 'fillets' ) {
             $name = $f[1] . '_filleted';
-            @p = @p[ 1, 0, 2, 4 ] if $f[1] eq 'angle';
+            @p    = @p[ 1, 0, 2, 4 ] if $f[1] eq 'angle';
         }
         else {
             $name = $f[1] eq 'i' ? 'i_shape_symmetric_tapered' : 'channel_tapered';
@@ -25,12 +25,12 @@ for my $file (qw(fillets tapered)) {
         $name .= '_f32' if $f[0] eq 'f32';
         my $fn = Math::RiceMath::Sections->can($name);
         ok( $fn, "$name available" );
-        my $s = $fn->(@p);
-        my @names = qw(area cx cy ixx iyy ixy);
+        my $s       = $fn->(@p);
+        my @names   = qw(area cx cy ixx iyy ixy);
         my $epsilon = $f[0] eq 'f32' ? 2**-23 : 2**-52;
         for my $i ( 0 .. 5 ) {
             my $expected = $f[ 8 + $i ];
-            my $scale = $i == 5 ? $s->{ixx} + $s->{iyy} : abs $expected;
+            my $scale    = $i == 5 ? $s->{ixx} + $s->{iyy} : abs $expected;
             ok( abs( $s->{ $names[$i] } - $expected ) <= 128 * $epsilon * $scale,
                 "$name $f[2] $names[$i]" );
         }
