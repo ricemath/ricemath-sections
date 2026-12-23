@@ -176,8 +176,8 @@ def check_spec(
     return name
 
 
-def derived_of_plain(name: str, kind: str, sources: dict, mod: str) -> bool:
-    """True for `<n>_u`, `<n>_u_f32`, `<n>_propagate` of a plain `<n>` that has a spec."""
+def derived_of_plain(name: str, kind: str) -> bool:
+    """Tell whether the name is `<n>_u`, `<n>_u_f32`, `<n>_propagate` of a plain `<n>` with a spec."""
     if kind == "struct":
         for pre, suf in (("Uncertain", ""), ("", "Propagated")):
             if name.startswith(pre) and name.endswith(suf) and name[len(pre) : len(name) - len(suf)] in DATA_TYPES:
@@ -208,7 +208,7 @@ def main() -> None:
             continue
         sources[mod] = path.read_text(encoding="utf-8")
         for kind, name in re.findall(r"^pub (fn|struct) (\w+)", sources[mod], re.MULTILINE):
-            if name not in DATA_TYPES and not derived_of_plain(name, kind, sources, mod):
+            if name not in DATA_TYPES and not derived_of_plain(name, kind):
                 items[name] = (kind, mod)
     seen: set[str] = set()
     for spec in sorted((ROOT / "spec").glob("*.yaml")):
