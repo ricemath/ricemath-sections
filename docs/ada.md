@@ -58,6 +58,36 @@ Use one length unit L. Areas use L², moduli L³, moments and torsion constants 
 **Call:** `F.Shear_Areas_Pilkey (Node_List, Triangle_List, 0.3, Work)`. **Inputs:** Node_List, Triangle_List as above; Poisson_Ratio: Real in (-1, 0.5]; Work: Reals of at least Shear_Work_Len values. **Units:** areas L². **Result:** Shear_Result with Asy, Asz, Ky and Kz by strain energy. Asy follows the first coordinate. **Errors:** Too_Few_Vertices, Invalid_Input, Zero_Area, Out_Of_Range. **Example:** `F.Shear_Areas_Pilkey (Node_List, Triangle_List, 0.3, Work)`. **In plain words:** Gives the part of the area that carries shear in each direction.
 ### Shear_Areas_Cowper
 **Call:** `F.Shear_Areas_Cowper (Node_List, Triangle_List, 0.3, Work)`. **Inputs:** as Shear_Areas_Pilkey. **Units:** areas L². **Result:** Shear_Result by Cowper's mean shear angle. **Errors:** as Shear_Areas_Pilkey. **Example:** `F.Shear_Areas_Cowper (Node_List, Triangle_List, 0.3, Work)`. **In plain words:** Gives the shear areas with Cowper's simpler formula.
+### Channel_Filleted
+**Call:** `F.Channel_Filleted (10.0, 6.0, 1.0, 0.5, 0.4)`, with `package F is new Ricemath_Sections.Formed (Long_Float);`. **Inputs:** `depth`, `flange_width`, `flange_thickness`, `web_thickness`, `root_radius`, in that order. All lengths use one unit and must be finite and positive, except the radius may be zero. The radius is finite and nonnegative; r < width - web and 2*r < depth - 2*flange thickness. Base thicknesses must fit inside the depth and widths as for the sharp constructor. **Units:** lengths L, area L², moduli L³, moments L⁴; slope has no unit. **Result:** Section_Result; read Value only if Ok. Plastic moduli are absent, including at zero: Ada has no sharp-shape constructor or exact rectangle plastic helper to delegate to. **Errors:** Invalid_Input for dimensions, radius or slope; Out_Of_Range for a result. **Example:** The call above gives `Value.Area = 16.068673` (six decimal places).
+
+
+**In plain words:** Makes a channel with two rounded inside corners.
+
+### Tee_Filleted
+**Call:** `F.Tee_Filleted (10.0, 6.0, 1.0, 0.5, 0.4)`, with `package F is new Ricemath_Sections.Formed (Long_Float);`. **Inputs:** `depth`, `flange_width`, `flange_thickness`, `web_thickness`, `root_radius`, in that order. All lengths use one unit and must be finite and positive, except the radius may be zero. The radius is finite and nonnegative; 2*r < width - web and r < depth - flange thickness. Base thicknesses must fit inside the depth and widths as for the sharp constructor. **Units:** lengths L, area L², moduli L³, moments L⁴; slope has no unit. **Result:** Section_Result; read Value only if Ok. Plastic moduli are absent, including at zero: Ada has no sharp-shape constructor or exact rectangle plastic helper to delegate to. **Errors:** Invalid_Input for dimensions, radius or slope; Out_Of_Range for a result. **Example:** The call above gives `Value.Area = 10.568673` (six decimal places).
+
+
+**In plain words:** Makes a tee with two rounded corners below the flange.
+
+### Angle_Filleted
+**Call:** `F.Angle_Filleted (6.0, 10.0, 1.0, 0.4)`, with `package F is new Ricemath_Sections.Formed (Long_Float);`. **Inputs:** `leg_x`, `leg_y`, `thickness`, `root_radius`, in that order. All lengths use one unit and must be finite and positive, except the radius may be zero. The radius is finite and nonnegative; r < leg_x - thickness and r < leg_y - thickness. Base thicknesses must fit inside the depth and widths as for the sharp constructor. **Units:** lengths L, area L², moduli L³, moments L⁴; slope has no unit. **Result:** Section_Result; read Value only if Ok. Plastic moduli are absent, including at zero: Ada has no sharp-shape constructor or exact rectangle plastic helper to delegate to. **Errors:** Invalid_Input for dimensions, radius or slope; Out_Of_Range for a result. **Example:** The call above gives `Value.Area = 15.034336` (six decimal places).
+
+
+**In plain words:** Makes an angle with one rounded inside corner.
+
+### IShape_Symmetric_Tapered
+**Call:** `F.IShape_Symmetric_Tapered (10.0, 6.0, 1.0, 0.5, 0.1)`, with `package F is new Ricemath_Sections.Formed (Long_Float);`. **Inputs:** `depth`, `flange_width`, `flange_thickness`, `web_thickness`, `slope`, in that order. All lengths use one unit and must be finite and positive. The slope is finite, nonnegative and dimensionless. Flange thickness is measured at the free edge. At inward distance x, thickness is flange_thickness + slope*x; twice the thickness at the web must be less than depth. Base thicknesses must fit inside the depth and widths as for the sharp constructor. **Units:** lengths L, area L², moduli L³, moments L⁴; slope has no unit. **Result:** Section_Result; read Value only if Ok. Plastic moduli are absent, including at zero: Ada has no sharp-shape constructor or exact rectangle plastic helper to delegate to. **Errors:** Invalid_Input for dimensions, radius or slope; Out_Of_Range for a result. **Example:** The call above gives `Value.Area = 17.512500` (six decimal places).
+
+
+**In plain words:** Makes a symmetric I shape with flanges that thicken toward the web.
+
+### Channel_Tapered
+**Call:** `F.Channel_Tapered (10.0, 6.0, 1.0, 0.5, 0.1)`, with `package F is new Ricemath_Sections.Formed (Long_Float);`. **Inputs:** `depth`, `flange_width`, `flange_thickness`, `web_thickness`, `slope`, in that order. All lengths use one unit and must be finite and positive. The slope is finite, nonnegative and dimensionless. Flange thickness is measured at the free edge. At inward distance x, thickness is flange_thickness + slope*x; twice the thickness at the web must be less than depth. Base thicknesses must fit inside the depth and widths as for the sharp constructor. **Units:** lengths L, area L², moduli L³, moments L⁴; slope has no unit. **Result:** Section_Result; read Value only if Ok. Plastic moduli are absent, including at zero: Ada has no sharp-shape constructor or exact rectangle plastic helper to delegate to. **Errors:** Invalid_Input for dimensions, radius or slope; Out_Of_Range for a result. **Example:** The call above gives `Value.Area = 19.025000` (six decimal places).
+
+
+**In plain words:** Makes a channel with flanges that thicken toward the web.
+
 ## Shared helpers
 
 These calls use `package E renames Ricemath_Sections.Errors;` and `package H is new Ricemath_Sections.Libm (Long_Float);`. Helper exceptions follow Ada rules; they are not geometry error results.

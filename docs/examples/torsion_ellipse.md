@@ -420,3 +420,73 @@ fprintf('class=%s j=%.9g\n', class(j), j);
 ```text output
 class=single j=521987.719
 ```
+
+## Excel
+
+### Get a result
+
+This formula calls `SECTIONS.TORSION_ELLIPSE` with the same inputs.
+
+```excel run
+A1: =SECTIONS.TORSION_ELLIPSE(60,40)
+```
+```text output
+A1: 521987.702442612
+```
+
+### Read an error
+
+This formula gives a width of 0 mm, which is not greater than zero.
+
+```excel run
+A1: =SECTIONS.TORSION_ELLIPSE(0,40)
+```
+```text output
+A1: #NUM!
+```
+
+### Use f32
+
+This formula calls `SECTIONS.TORSION_ELLIPSE_F32` with the same inputs.
+
+```excel run
+A1: =SECTIONS.TORSION_ELLIPSE_F32(60,40)
+```
+```text output
+A1: 521987.71875
+```
+
+## Excel XLL
+
+### Get a result
+
+This formula calls `SECTIONS.TORSION_ELLIPSE` with the same inputs.
+
+```xll run
+A1: =SECTIONS.TORSION_ELLIPSE(60,40)
+```
+```text output
+A1: 521987.702442612
+```
+
+### Read an error
+
+This formula gives a width of 0 mm, which is not greater than zero.
+
+```xll run
+A1: =SECTIONS.TORSION_ELLIPSE(0,40)
+```
+```text output
+A1: #NUM!
+```
+
+### Use f32
+
+This formula calls `SECTIONS.TORSION_ELLIPSE_F32` with the same inputs.
+
+```xll run
+A1: =SECTIONS.TORSION_ELLIPSE_F32(60,40)
+```
+```text output
+A1: 521987.71875
+```

@@ -44,8 +44,10 @@ Left out: plastic moduli for positive roots or slope, because equal-area cuts
 through curved or tapered pieces need a separate validated solver. Both fields
 are None; zero keeps the sharp plastic fields. Combined taper and fillets,
 unequal tapered I flanges, tapered tees, toe rounding, torsion, shear-centre and
-warping models for the new shapes are outside these five constructors. Other
-language bindings remain for their assigned follow-on tasks. The pre-existing
+warping models for the new shapes are outside these five constructors. Go, Ada, WebAssembly/JavaScript and the Excel add-in now expose all five
+constructors in native result records. Ada omits plastic moduli even at zero
+because it has no existing sharp constructors to delegate to. Other language
+bindings remain for their assigned follow-on tasks. The pre-existing
 IShape::symmetric_filleted and HollowRectangle::rounded remain unchanged.
 
 Language status: all five functions are available through C, Java, Python (ctypes and pyo3), Perl, MATLAB or Octave, R, Fortran, COBOL and the Excel XLL. R uses double precision; the other bindings expose f64 and f32. Each binding replays the generated reference data in place.
