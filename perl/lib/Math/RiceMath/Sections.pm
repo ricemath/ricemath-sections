@@ -283,7 +283,8 @@ sub _wants_uncertain {
             for my $k (@MOMENT_KEYS) {
                 my $v = $x->{$k};
                 next if !ref $v;
-                Carp::croak('an Uncertain object of the RiceMath uncertain library is not accepted: '
+                Carp::croak(
+                          'an Uncertain object of the RiceMath uncertain library is not accepted: '
                         . 'its correlations would be lost' )
                     if _uncertain_object($v);
                 return 1 if _is_record($v);
@@ -313,7 +314,8 @@ sub _call_uncertain {
     my $names = $spec->{unames};
     my ( @v, @s );
     my @flat_in = map { ref $_ eq 'HASH' && !_is_record($_) ? ( @{$_}{@MOMENT_KEYS} ) : $_ } @in;
-    Carp::croak( "$spec->{name} needs " . scalar @{$names} . ' measured inputs' ) if @flat_in != @{$names};
+    Carp::croak( "$spec->{name} needs " . scalar @{$names} . ' measured inputs' )
+        if @flat_in != @{$names};
     for my $i ( 0 .. $#flat_in ) {
         my ( $v, $s ) = _measured( $names->[$i], $flat_in[$i] );
         push @v, $v;
@@ -323,36 +325,49 @@ sub _call_uncertain {
     my $fmt = $f32 ? 'f*' : 'd*';
     my $w   = $f32 ? 4    : 8;
     my ( $n, $m ) = ( scalar @v, scalar @{ $spec->{outs} } );
-    my $bv   = pack( $fmt, @v ) . ( "\0" x 8 );
-    my $bs   = pack( $fmt, @s ) . ( "\0" x 8 );
-    my $ov   = "\0" x ( $w * $m + 8 );
-    my $os   = "\0" x ( $w * $m + 8 );
-    my $on   = "\0" x ( 4 * $m + 8 );
-    my $og   = "\0" x ( $w * $m * $n + 8 );
+    my $bv     = pack( $fmt, @v ) . ( "\0" x 8 );
+    my $bs     = pack( $fmt, @s ) . ( "\0" x 8 );
+    my $ov     = "\0" x ( $w * $m + 8 );
+    my $os     = "\0" x ( $w * $m + 8 );
+    my $on     = "\0" x ( 4 * $m + 8 );
+    my $og     = "\0" x ( $w * $m * $n + 8 );
     my $detail = Math::RiceMath::Sections::FFI::detail_class()->new;
-    my $fn     = Math::RiceMath::Sections::FFI::function(
-        $spec->{pname},
+    my $fn     = Math::RiceMath::Sections::FFI::function( $spec->{pname},
         [ ('opaque') x 7, 'record(' . ref($detail) . ')*' ] );
-    my $code = $fn->call( _address( \$bv ), _address( \$bs ), undef, _address( \$ov ),
-        _address( \$os ), _address( \$on ), _address( \$og ), $detail );
+    my $code = $fn->call(
+        _address( \$bv ),
+        _address( \$bs ),
+        undef,
+        _address( \$ov ),
+        _address( \$os ),
+        _address( \$on ),
+        _address( \$og ),
+        $detail
+    );
     _throw( $code, $detail ) if $code != 0;
     my @value = unpack( $fmt, $ov );
     my @sd    = unpack( $fmt, $os );
     my @note  = unpack( 'l*', $on );
     my @grad  = unpack( $fmt, $og );
     my ( @warnings, %unavailable, %out );
+
     for my $k ( 0 .. $m - 1 ) {
-        my $out = $spec->{outs}[$k];
+        my $out  = $spec->{outs}[$k];
         my $kind = $note[$k] & 255;
         my $pos  = $note[$k] >> 8;
-        my $rec  = { value => $value[$k], std_dev => $sd[$k], gradient => [ @grad[ $k * $n .. $k * $n + $n - 1 ] ] };
+        my $rec  = {
+            value    => $value[$k],
+            std_dev  => $sd[$k],
+            gradient => [ @grad[ $k * $n .. $k * $n + $n - 1 ] ]
+        };
         if ( $kind == 2 ) {
             $rec->{value} = $rec->{std_dev} = undef;
             $unavailable{$out} = 'no correct std_dev: a formula seam is a jump here';
         }
         elsif ( $kind == 1 ) {
             my $input = $pos ? $names->[ $pos - 1 ] : 'an input';
-            push @warnings, "near_limit: $input is within 2 standard deviations of its limit or of a formula seam ($out)";
+            push @warnings,
+                "near_limit: $input is within 2 standard deviations of its limit or of a formula seam ($out)";
         }
         $out{$out} = $rec;
     }
