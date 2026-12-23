@@ -29,3 +29,21 @@ validation:
     what: "tests/z_warping.rs: centres, Z centroid equality, positive Cw and doubling lengths multiplies Cw by 64, generated tests/data/z_warping.tsv; the replay properties of tests/common/mod.rs (internal relations of the result, the scale check with all lengths times 2, the error rows); and in the test file of the row: Angle::equal(b, t) is equal to Angle::new(b, b, t); for equal legs ixx = iyy and theta = pi/4 within 16 eps; Angle::new(b, a, t) has ixx and iyy of Angle::new(a, b, t) exchanged"
     test: tests/angle_z.rs
 types: [f32, f64]
+
+extensions:
+  filleted:
+    signature: "pub fn filleted(leg_x: T, leg_y: T, thickness: T, root_radius: T) -> Result<impl Shape<T>, Error>"
+    status: implemented
+    frame: "Same bounding box as the sharp constructor; lengths in one unit, area unit^2, moments unit^4, moduli unit^3."
+    inputs: "Sharp dimensions checked first; finite r >= 0; r < leg_x-thickness and r < leg_y-thickness; strict limits reject tangency. Zero addition delegates to the sharp result bit for bit."
+    formulas: "A=(1-pi/4)r^2, q=r-r/[6(1-pi/4)]; J=r^4[1/3-pi/16-1/(36(1-pi/4))], K=r^4[1/8-1/(36(1-pi/4))]; add reflected fillet central moments by the parallel-axis rule. Derivation in src/fillets.rs."
+    plastic: "None for positive radius; zero preserves both sharp plastic moduli."
+    errors: "InvalidInput for the first invalid sharp dimension, then root_radius; OutOfRange for unrepresentable properties."
+    source: "Derived square-minus-quarter-disc area moments"
+    locator: missing
+    read: none
+    validation:
+      O: "tests/fillets.rs::references_f64 and references_f32 replay tests/data/fillets.tsv from tools/oracle/gen_fillets.py, 60 digits, bound 128*eps*scale."
+      S: "The generator integrates the entire outline independently and checks raw integrals against O to 1e-40."
+      P: "tests/fillets.rs uses tests/common/mod.rs field ordering and tests/support/formed.rs for dimensional powers, principal invariants, elastic moduli and absent plastic fields; zero limit and invalid argument tests."
+    types: [f32, f64]
