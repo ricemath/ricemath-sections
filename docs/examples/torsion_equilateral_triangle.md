@@ -22,6 +22,7 @@ fn main() -> Result<(), ricemath_sections::Error> {
 ```
 
 ```text output
+j=280592.2308261581
 ```
 
 ### Read an error
@@ -40,6 +41,7 @@ fn main() {
 ```
 
 ```text output
+InvalidInput { name: "side", reason: "must be finite and greater than 0" }
 ```
 
 ### Use f32
@@ -57,6 +59,7 @@ fn main() -> Result<(), ricemath_sections::Error> {
 ```
 
 ```text output
+j=280592.22
 ```
 
 ## C
@@ -82,6 +85,7 @@ int main(void) {
 ```
 
 ```text output
+j=280592.23082615808
 ```
 
 ### Read an error
@@ -102,6 +106,7 @@ int main(void) {
 ```
 
 ```text output
+status=257 invalid_input field=side reason=must be finite and greater than 0
 ```
 
 ### Use f32
@@ -125,6 +130,7 @@ int main(void) {
 ```
 
 ```text output
+j=280592.219
 ```
 
 ## Python
@@ -141,6 +147,7 @@ print(f"j={j}")
 ```
 
 ```text output
+j=280592.2308261581
 ```
 
 ### Read an error
@@ -158,6 +165,8 @@ except sections.InvalidInputError as error:
 ```
 
 ```text output
+InvalidInputError: status=1 invalid_input
+name=side reason=must be finite and greater than 0
 ```
 
 ### Use f32
@@ -172,6 +181,7 @@ print(f"j={j:.9g}")
 ```
 
 ```text output
+j=280592.219
 ```
 
 ## JavaScript
@@ -190,6 +200,7 @@ console.log(`j=${j}`);
 ```
 
 ```text output
+j=280592.2308261581
 ```
 
 ### Read an error
@@ -210,6 +221,7 @@ try {
 ```
 
 ```text output
+SectionsError: status=1 code=invalid_input input=side reason=must be finite and greater than 0
 ```
 
 ### Use f32
@@ -226,6 +238,7 @@ console.log(`j=${j}`);
 ```
 
 ```text output
+j=280592.21875
 ```
 
 ## Go
@@ -254,6 +267,7 @@ func main() {
 ```
 
 ```text output
+j=280592.2308261581
 ```
 
 ### Read an error
@@ -280,6 +294,7 @@ func main() {
 ```
 
 ```text output
+InvalidInputError: name=side reason=must be finite and greater than 0
 ```
 
 ### Use f32
@@ -306,6 +321,7 @@ func main() {
 ```
 
 ```text output
+j=280592.22
 ```
 
 ## Perl
@@ -324,6 +340,7 @@ printf "j=%.15g\n", $j;
 ```
 
 ```text output
+j=280592.230826158
 ```
 
 ### Read an error
@@ -344,6 +361,7 @@ if ( !$ok ) {
 ```
 
 ```text output
+Math::RiceMath::Sections::Error::InvalidInput: kind=invalid_input field=side reason=must be finite and greater than 0
 ```
 
 ### Use f32
@@ -360,6 +378,7 @@ printf "j=%.9g\n", $j;
 ```
 
 ```text output
+j=280592.219
 ```
 
 ## MATLAB
@@ -374,6 +393,7 @@ fprintf('j=%.15g\n', j);
 ```
 
 ```text output
+j=280592.230826158
 ```
 
 ### Read an error
@@ -386,6 +406,7 @@ fprintf('empty=%d kind=%s code=%d field=%s\n', isempty(j), err.kind_name, err.co
 ```
 
 ```text output
+empty=1 kind=invalid_input code=257 field=side
 ```
 
 ### Use f32
@@ -398,4 +419,5 @@ fprintf('class=%s j=%.9g\n', class(j), j);
 ```
 
 ```text output
+class=single j=280592.219
 ```
