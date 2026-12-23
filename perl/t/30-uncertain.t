@@ -21,6 +21,8 @@ my $tsv = File::Spec->catfile(
     qw(tests data uncertain_reference.tsv)
 );
 
+skip_all('repository checkout required for tests/data/uncertain_reference.tsv') if !-e $tsv;
+
 sub close_to {
     my ( $got, $want ) = @_;
     return abs( $got - $want ) <= 1e-9 * ( abs($want) > 1 ? abs($want) : 1 );
