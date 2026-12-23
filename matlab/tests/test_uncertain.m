@@ -35,3 +35,14 @@ end
 %!   assert(got.std_dev, 0);
 %!   assert(got.gradient, g, 1e-9 * max(1, max(abs(g))));
 %! end
+
+%!test
+%! r = ricemath.sections.torsion_circle(struct('value', 10, 'std_dev', 0.1));
+%! assert(r.std_dev, 392.6990816987241548 * 0.1, 1e-9 * 40);
+%! assert(isempty(fieldnames(r.unavailable)));
+%! assert(class(ricemath.sections.torsion_circle(10)), 'double');
+
+%!error <std_dev> ricemath.sections.torsion_circle(struct('value', 10, 'std_dev', -1));
+%!error <std_dev> ricemath.sections.torsion_circle(struct('value', 10, 'std_dev', NaN));
+%!error <array of structs> ricemath.sections.torsion_circle(struct('value', {1, 2}, 'std_dev', {0, 0}));
+%!error <single precision> ricemath.sections.torsion_circle(struct('value', single(10), 'std_dev', 0.1));

@@ -68,3 +68,63 @@ function message = error_message(err)
             message = err.kind_name;
     end
 end
+
+function [out, err] = uncertain_call(name, outputs, args)
+    % A scalar struct with the fields value and std_dev stands for a measured number.
+    % The inputs count as independent. An array of structs is not supported.
+    n = numel(args);
+    values = zeros(1, n);
+    sds = zeros(1, n);
+    for k = 1:n
+        a = args{k};
+        if isstruct(a)
+            if ~isscalar(a) || ~isfield(a, 'value') || ~isfield(a, 'std_dev')
+                error('ricemath:sections:invalid_input', ...
+                    'argument %d: use a scalar struct with the fields value and std_dev (an array of structs is not supported)', k);
+            end
+            v = a.value;
+            s = a.std_dev;
+        else
+            v = a;
+            s = 0;
+        end
+        if ~isnumeric(v) || ~isscalar(v) || ~isreal(v) || ~isnumeric(s) || ~isscalar(s) || ~isreal(s)
+            error('ricemath:sections:invalid_input', 'argument %d: value and std_dev must be real scalars', k);
+        end
+        if isa(v, 'single') || isa(s, 'single')
+            error('ricemath:sections:invalid_input', 'single precision is not supported with uncertain inputs');
+        end
+        values(k) = double(v);
+        sds(k) = double(s);
+    end
+    [raw, err] = ricemath_sections_mex(['u:' name], 0, values, sds);
+    out = [];
+    if ~isempty(err)
+        err.message = sprintf('%s: %s', err.kind_name, err.reason);
+        if outputs < 2
+            error(['ricemath:sections:' err.kind_name], '%s', err.message);
+        end
+        return
+    end
+    keys = fieldnames(raw);
+    unavailable = struct();
+    for k = 1:numel(keys)
+        r = raw.(keys{k});
+        kind = mod(r.note, 256);
+        if kind == 2
+            r.value = NaN;
+            r.std_dev = NaN;
+            unavailable.(keys{k}) = 'no correct std_dev: a formula seam is a jump here';
+        elseif kind == 1
+            warning('ricemath:sections:near_limit', ...
+                'near_limit: an input of %s is within 2 standard deviations of its limit or of a formula seam', keys{k});
+        end
+        raw.(keys{k}) = rmfield(r, 'note');
+    end
+    if numel(keys) == 1
+        out = raw.(keys{1});
+    else
+        out = raw;
+    end
+    out.unavailable = unavailable;
+end
