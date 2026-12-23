@@ -198,6 +198,7 @@ func (p prepared) stdOf(g []float64) float64 {
 			case i == j:
 				rij = 1
 			}
+			//nolint:gosec // g and p.sd have the length checked by prep.
 			s += float64(float64(g[i]*g[j]) * float64(p.sd[i]*p.sd[j]) * rij)
 		}
 	}

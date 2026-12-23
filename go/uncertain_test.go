@@ -16,8 +16,9 @@ func closeTo(a, b, rel float64) bool {
 
 func parseList(t *testing.T, s string) []float64 {
 	t.Helper()
-	var out []float64
-	for _, f := range strings.Split(s, ",") {
+	parts := strings.Split(s, ",")
+	out := make([]float64, 0, len(parts))
+	for _, f := range parts {
 		x, err := strconv.ParseFloat(f, 64)
 		if err != nil {
 			t.Fatal(err)

@@ -172,6 +172,31 @@ func rectangleFormula(big, small float64) (j, dBig, dSmall float64) {
 	return j, dBig, dSmall
 }
 
+// rectangleCorner gives the gradient and the std_dev at the seam width = height: the full
+// gradient of the side that gives u, scaled by (u + s) / u, and std_dev u + s. m is the seam
+// point. A step s larger than 0.01 u is a jump.
+func rectangleCorner(p prepared, ga, gb []float64, m float64) (g []float64, sd float64, err error) {
+	ua, ub := p.stdOf(ga), p.stdOf(gb)
+	gu, u := gb, ub
+	if ua >= ub {
+		gu, u = ga, ua
+	}
+	// The step of J across the seam: the value of side A and of side B at the seam point.
+	// The two sides are the same formula there, so the step is 0.
+	jA, _, _ := rectangleFormula(m, m)
+	jB, _, _ := rectangleFormula(m, m)
+	step := math.Abs(jA - jB)
+	if step > 0.01*u {
+		return nil, 0, &UnavailableError{"J has a jump at width = height"}
+	}
+	total := u + step
+	scale := 1.0
+	if u > 0 {
+		scale = total / u
+	}
+	return []float64{gu[0] * scale, gu[1] * scale}, total, nil
+}
+
 // TorsionRectangleU is TorsionRectangle with uncertain inputs (width, height). The plain
 // function swaps the two at width = height: a corner (the step is 0), shown by the warning.
 func TorsionRectangleU[T Float](width, height Measured[T]) (Uncertain[T], error) {
@@ -216,26 +241,10 @@ func TorsionRectanglePropagate[T Float](values, stdDev []T, corr [][]T) (Propaga
 	}
 	g, sd := plainSide, p.stdOf(plainSide)
 	if sdDiff > 0 && math.Abs(w-h) <= 2*sdDiff {
-		ua, ub := p.stdOf(ga), p.stdOf(gb)
-		gu, u := gb, ub
-		if ua >= ub {
-			gu, u = ga, ua
+		var cerr error
+		if g, sd, cerr = rectangleCorner(p, ga, gb, (w+h)/2); cerr != nil {
+			return Propagated[T]{}, cerr
 		}
-		// The step of J across the seam: the value of side A and of side B at the mean of w
-		// and h. The two sides are the same formula there, so the step is 0.
-		m := (w + h) / 2
-		jA, _, _ := rectangleFormula(m, m)
-		jB, _, _ := rectangleFormula(m, m)
-		step := math.Abs(jA - jB)
-		if step > 0.01*u {
-			return Propagated[T]{}, &UnavailableError{"J has a jump at width = height"}
-		}
-		total := u + step
-		scale := 1.0
-		if u > 0 {
-			scale = total / u
-		}
-		g, sd = []float64{gu[0] * scale, gu[1] * scale}, total
 		if warning == nil {
 			warning = nearLimit("width")
 		}
