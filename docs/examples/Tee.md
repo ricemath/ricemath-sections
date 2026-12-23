@@ -1,7 +1,6 @@
 # Tee
 
-Tee calculates the properties of a top flange with a central stem.
-The inputs are total depth, flange width, flange thickness and web thickness in mm.
+Tee calculates properties of a T section from total depth, flange width, flange thickness and web thickness in mm.
 The result gives area in mm², centroid in mm and second moments in mm⁴.
 Excel does not support this function yet. New rows add Excel later.
 

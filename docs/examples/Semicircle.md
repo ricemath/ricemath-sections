@@ -1,7 +1,6 @@
 # Semicircle
 
-Semicircle calculates the properties of a half disc with its flat side down.
-The input is the diameter in mm.
+Semicircle calculates the properties of a half disc from its diameter in mm.
 The result gives area in mm², centroid in mm and second moments in mm⁴.
 Excel does not support this function yet. New rows add Excel later.
 
