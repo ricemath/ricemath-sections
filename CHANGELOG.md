@@ -4,6 +4,7 @@ This file lists what is new in each release, for a user of the library. Dates us
 
 - R: add `hollow_rectangle_rounded` and `i_shape_symmetric_filleted`.
 - Go, Ada, WebAssembly/JavaScript and Excel: add channel, tee and angle root fillets, and symmetric I and channel tapered flanges.
+- Ada: add `Hollow_Rectangle_Rounded` and `IShape_Symmetric_Filleted`. Go already has all of its functions, under their Go names.
 - C library and language bindings: exports and methods for channel, tee and angle root fillets and symmetric I and channel tapered flanges (`rm_sections_channel_filleted`, `rm_sections_tee_filleted`, `rm_sections_angle_filleted`, `rm_sections_i_shape_symmetric_tapered`, `rm_sections_channel_tapered`, each with an `_f32` form).
 - Rust additions: channel, tee and angle root fillets, and symmetric I and channel tapered flanges; existing constructors keep their results.
 

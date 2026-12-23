@@ -19,6 +19,15 @@ is
       return Section_Result;
    function Angle_Filleted
      (Leg_X, Leg_Y, Thickness, Root_Radius : Real) return Section_Result;
+   --  Hollow rectangle with concentric rounded corners. Errors: Invalid_Input
+   --  for width, height, thickness or outer_radius (t < r, 2r < each side).
+   function Hollow_Rectangle_Rounded
+     (Width, Height, Thickness, Outer_Radius : Real) return Section_Result;
+   --  Symmetric I shape with four root fillets. Radius: finite, positive,
+   --  2r < depth - 2 tf and 2r < flange_width - web_thickness.
+   function IShape_Symmetric_Filleted
+     (Depth, Flange_Width, Flange_Thickness, Web_Thickness, Root_Radius : Real)
+      return Section_Result;
    function IShape_Symmetric_Tapered
      (Depth, Flange_Width, Flange_Thickness, Web_Thickness, Slope : Real)
       return Section_Result;
