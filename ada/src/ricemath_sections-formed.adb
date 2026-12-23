@@ -264,12 +264,12 @@ package body Ricemath_Sections.Formed is
          return Invalid ("slope");
       end if;
       if I_Shape then
-         return Polygon
+         return Geometry.Polygon
            ([(0.0, 0.0), (B, 0.0), (B, T), (B - Run, R),
              (B - Run, D - R), (B, D - T), (B, D), (0.0, D),
              (0.0, D - T), (Run, D - R), (Run, R), (0.0, T)]);
       end if;
-      return Polygon
+      return Geometry.Polygon
         ([(0.0, 0.0), (B, 0.0), (B, T), (W, R),
           (W, D - R), (B, D - T), (B, D), (0.0, D)]);
    exception

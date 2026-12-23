@@ -1,5 +1,4 @@
 with Ada.Text_IO;
-with Ada.Strings.Fixed;
 with AUnit.Assertions;
 with Ricemath_Sections.Formed;
 
@@ -11,7 +10,6 @@ package body Ricemath_Formed_Tests is
    procedure Replay (Kind : String) is
       package F is new Ricemath_Sections.Formed (Real);
       use F;
-      use Ada.Strings.Fixed;
       type Reals is array (Positive range <>) of Real;
       procedure File_Check (Path : String; Fillet : Boolean; Count : Natural) is
          Input : Ada.Text_IO.File_Type;
