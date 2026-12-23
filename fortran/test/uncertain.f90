@@ -147,7 +147,7 @@ contains
     real(c_double) :: j
     integer(c_int32_t) :: st
     st = rm_sections_torsion_circle(10.0_c_double, j)
-    call check(st == 0 .and. close_to(j, 98174.77042468103_c_double), 'plain torsion_circle')
+    call check(st == 0 .and. close_to(j, acos(-1.0_c_double) * 10.0_c_double**4 / 32.0_c_double), 'plain torsion_circle')
   end subroutine plain_call_unchanged
 
   subroutine near_limit_note()
