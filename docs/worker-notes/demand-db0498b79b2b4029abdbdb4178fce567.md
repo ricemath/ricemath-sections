@@ -9,3 +9,4 @@ The tube example checks thickness equal to half the width; the I section checks 
 The structure check passes for seven languages and all 42 run/output pairs; full examples verification and the gate are in progress.
 - 2026-12-23T00:02:45Z launcher: no commit for 60 s; 211 s elapsed. Files changed so far: docs/examples/HollowRectangle.md, docs/examples/IShape.md, docs/worker-notes/demand-db0498b79b2b4029abdbdb4178fce567.md.
 The full examples checker exited 0 with zero failures; the gate has passed its prerequisite checks and reached Rust tests.
+The gate passed Rust tests, doctests, no_std builds and SIMD checks; it continues through the language bindings.
