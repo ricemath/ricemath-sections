@@ -428,3 +428,121 @@ export function fem_shear_areas_cowper(
     return [[r.asy, r.asz, r.ky, r.kz]];
   });
 }
+
+/**
+ * Channel with two root fillets on the web.
+ * @customfunction CHANNEL_FILLETED
+ * @param depth Total height with both flanges, in length units, finite and greater than zero.
+ * @param flange_width Flange width with the web, in length units, finite and greater than zero.
+ * @param flange_thickness Flange thickness in length units, finite, greater than zero and less than half of depth.
+ * @param web_thickness Web thickness in length units, finite, greater than zero and less than flange_width.
+ * @param root_radius Root radius in length units, finite and not negative; less than the clear run on each side of the root.
+ * @returns One row of 24 cells in the order of POLYGON; the cells that are not computed are blank.
+ */
+export function channel_filleted(
+  depth: number,
+  flange_width: number,
+  flange_thickness: number,
+  web_thickness: number,
+  root_radius: number,
+): (number | string)[][] {
+  return call(() => [
+    Object.values(engine().f64.channelFilleted(depth, flange_width, flange_thickness, web_thickness, root_radius)).map(
+      (value: number | null): number | string => value ?? "",
+    ),
+  ]);
+}
+
+/**
+ * Tee with two root fillets under the flange.
+ * @customfunction TEE_FILLETED
+ * @param depth Total height with both flanges, in length units, finite and greater than zero.
+ * @param flange_width Flange width with the web, in length units, finite and greater than zero.
+ * @param flange_thickness Flange thickness in length units, finite, greater than zero and less than half of depth.
+ * @param web_thickness Web thickness in length units, finite, greater than zero and less than flange_width.
+ * @param root_radius Root radius in length units, finite and not negative; less than the clear run on each side of the root.
+ * @returns One row of 24 cells in the order of POLYGON; the cells that are not computed are blank.
+ */
+export function tee_filleted(
+  depth: number,
+  flange_width: number,
+  flange_thickness: number,
+  web_thickness: number,
+  root_radius: number,
+): (number | string)[][] {
+  return call(() => [
+    Object.values(engine().f64.teeFilleted(depth, flange_width, flange_thickness, web_thickness, root_radius)).map(
+      (value: number | null): number | string => value ?? "",
+    ),
+  ]);
+}
+
+/**
+ * Angle with one root fillet.
+ * @customfunction ANGLE_FILLETED
+ * @param leg_x Leg length along x in length units, finite and greater than zero.
+ * @param leg_y Leg length along y in length units, finite and greater than zero.
+ * @param thickness Leg thickness in length units, finite, greater than zero and less than both legs.
+ * @param root_radius Root radius in length units, finite and not negative; less than the clear run on each side of the root.
+ * @returns One row of 24 cells in the order of POLYGON; the cells that are not computed are blank.
+ */
+export function angle_filleted(
+  leg_x: number,
+  leg_y: number,
+  thickness: number,
+  root_radius: number,
+): (number | string)[][] {
+  return call(() => [
+    Object.values(engine().f64.angleFilleted(leg_x, leg_y, thickness, root_radius)).map(
+      (value: number | null): number | string => value ?? "",
+    ),
+  ]);
+}
+
+/**
+ * I beam with two equal flanges that thicken toward the web.
+ * @customfunction I_SHAPE_SYMMETRIC_TAPERED
+ * @param depth Total height with both flanges, in length units, finite and greater than zero.
+ * @param flange_width Flange width with the web, in length units, finite and greater than zero.
+ * @param flange_thickness Flange thickness in length units, finite, greater than zero and less than half of depth.
+ * @param web_thickness Web thickness in length units, finite, greater than zero and less than flange_width.
+ * @param slope Flange taper slope, a number without unit, finite and not negative; the flange thickness at the web is flange_thickness plus slope times the flange run, and twice it must be less than depth.
+ * @returns One row of 24 cells in the order of POLYGON; the cells that are not computed are blank.
+ */
+export function i_shape_symmetric_tapered(
+  depth: number,
+  flange_width: number,
+  flange_thickness: number,
+  web_thickness: number,
+  slope: number,
+): (number | string)[][] {
+  return call(() => [
+    Object.values(engine().f64.iShapeSymmetricTapered(depth, flange_width, flange_thickness, web_thickness, slope)).map(
+      (value: number | null): number | string => value ?? "",
+    ),
+  ]);
+}
+
+/**
+ * Channel with flanges that thicken toward the web.
+ * @customfunction CHANNEL_TAPERED
+ * @param depth Total height with both flanges, in length units, finite and greater than zero.
+ * @param flange_width Flange width with the web, in length units, finite and greater than zero.
+ * @param flange_thickness Flange thickness in length units, finite, greater than zero and less than half of depth.
+ * @param web_thickness Web thickness in length units, finite, greater than zero and less than flange_width.
+ * @param slope Flange taper slope, a number without unit, finite and not negative; the flange thickness at the web is flange_thickness plus slope times the flange run, and twice it must be less than depth.
+ * @returns One row of 24 cells in the order of POLYGON; the cells that are not computed are blank.
+ */
+export function channel_tapered(
+  depth: number,
+  flange_width: number,
+  flange_thickness: number,
+  web_thickness: number,
+  slope: number,
+): (number | string)[][] {
+  return call(() => [
+    Object.values(engine().f64.channelTapered(depth, flange_width, flange_thickness, web_thickness, slope)).map(
+      (value: number | null): number | string => value ?? "",
+    ),
+  ]);
+}

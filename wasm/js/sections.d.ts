@@ -52,6 +52,11 @@ export interface Functions {
   iShapeSymmetric(depth: number, flangeWidth: number, flangeThickness: number, webThickness: number): Section;
   iShapeSymmetricFilleted(depth: number, flangeWidth: number, flangeThickness: number, webThickness: number, rootRadius: number): Section;
   hollowRectangleRounded(width: number, height: number, thickness: number, outerRadius: number): Section;
+  channelFilleted(depth: number, flangeWidth: number, flangeThickness: number, webThickness: number, rootRadius: number): Section;
+  teeFilleted(depth: number, flangeWidth: number, flangeThickness: number, webThickness: number, rootRadius: number): Section;
+  iShapeSymmetricTapered(depth: number, flangeWidth: number, flangeThickness: number, webThickness: number, slope: number): Section;
+  channelTapered(depth: number, flangeWidth: number, flangeThickness: number, webThickness: number, slope: number): Section;
+  angleFilleted(legX: number, legY: number, thickness: number, rootRadius: number): Section;
   channel(depth: number, flangeWidth: number, flangeThickness: number, webThickness: number): Section;
   tee(depth: number, flangeWidth: number, flangeThickness: number, webThickness: number): Section;
   angle(legX: number, legY: number, thickness: number): Section;

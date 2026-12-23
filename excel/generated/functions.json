@@ -628,6 +628,205 @@
         "type": "number",
         "dimensionality": "matrix"
       }
+    },
+    {
+      "id": "CHANNEL_FILLETED",
+      "name": "CHANNEL_FILLETED",
+      "description": "Channel with two root fillets on the web.",
+      "parameters": [
+        {
+          "name": "depth",
+          "description": "Total height with both flanges, in length units, finite and greater than zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "flange_width",
+          "description": "Flange width with the web, in length units, finite and greater than zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "flange_thickness",
+          "description": "Flange thickness in length units, finite, greater than zero and less than half of depth.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "web_thickness",
+          "description": "Web thickness in length units, finite, greater than zero and less than flange_width.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "root_radius",
+          "description": "Root radius in length units, finite and not negative; less than the clear run on each side of the root.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "TEE_FILLETED",
+      "name": "TEE_FILLETED",
+      "description": "Tee with two root fillets under the flange.",
+      "parameters": [
+        {
+          "name": "depth",
+          "description": "Total height with both flanges, in length units, finite and greater than zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "flange_width",
+          "description": "Flange width with the web, in length units, finite and greater than zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "flange_thickness",
+          "description": "Flange thickness in length units, finite, greater than zero and less than half of depth.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "web_thickness",
+          "description": "Web thickness in length units, finite, greater than zero and less than flange_width.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "root_radius",
+          "description": "Root radius in length units, finite and not negative; less than the clear run on each side of the root.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ANGLE_FILLETED",
+      "name": "ANGLE_FILLETED",
+      "description": "Angle with one root fillet.",
+      "parameters": [
+        {
+          "name": "leg_x",
+          "description": "Leg length along x in length units, finite and greater than zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "leg_y",
+          "description": "Leg length along y in length units, finite and greater than zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "thickness",
+          "description": "Leg thickness in length units, finite, greater than zero and less than both legs.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "root_radius",
+          "description": "Root radius in length units, finite and not negative; less than the clear run on each side of the root.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "I_SHAPE_SYMMETRIC_TAPERED",
+      "name": "I_SHAPE_SYMMETRIC_TAPERED",
+      "description": "I beam with two equal flanges that thicken toward the web.",
+      "parameters": [
+        {
+          "name": "depth",
+          "description": "Total height with both flanges, in length units, finite and greater than zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "flange_width",
+          "description": "Flange width with the web, in length units, finite and greater than zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "flange_thickness",
+          "description": "Flange thickness in length units, finite, greater than zero and less than half of depth.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "web_thickness",
+          "description": "Web thickness in length units, finite, greater than zero and less than flange_width.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "slope",
+          "description": "Flange taper slope, a number without unit, finite and not negative; the flange thickness at the web is flange_thickness plus slope times the flange run, and twice it must be less than depth.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CHANNEL_TAPERED",
+      "name": "CHANNEL_TAPERED",
+      "description": "Channel with flanges that thicken toward the web.",
+      "parameters": [
+        {
+          "name": "depth",
+          "description": "Total height with both flanges, in length units, finite and greater than zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "flange_width",
+          "description": "Flange width with the web, in length units, finite and greater than zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "flange_thickness",
+          "description": "Flange thickness in length units, finite, greater than zero and less than half of depth.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "web_thickness",
+          "description": "Web thickness in length units, finite, greater than zero and less than flange_width.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "slope",
+          "description": "Flange taper slope, a number without unit, finite and not negative; the flange thickness at the web is flange_thickness plus slope times the flange run, and twice it must be less than depth.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
     }
   ]
 }
