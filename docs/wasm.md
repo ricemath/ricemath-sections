@@ -36,7 +36,7 @@
 
 ### angleFilleted
 
-**Call:** `m.f64.angleFilleted(6, 10, 0.5, 0.4)`. Use `m.f32` for single precision.
+**Call:** `m.f64.angleFilleted(6, 10, 1, 0.4)`. Use `m.f32` for single precision.
 
 **In plain words:** Makes an angle with one rounded inside corner.
 

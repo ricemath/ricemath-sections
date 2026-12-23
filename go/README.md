@@ -1009,7 +1009,7 @@ Not in this language: `Angle::shear_centre`, `ZShape::shear_centre`, `ZShape::wa
 
 ### NewAngleFilleted
 
-**Call:** `shape, err := sections.NewAngleFilleted[float64](6, 10, 0.5, 0.4)`, then `s, err := shape.Section()`. Use `[float32]` for single precision.
+**Call:** `shape, err := sections.NewAngleFilleted[float64](6, 10, 1, 0.4)`, then `s, err := shape.Section()`. Use `[float32]` for single precision.
 
 **In plain words:** Makes an angle with one rounded inside corner.
 

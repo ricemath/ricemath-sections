@@ -167,7 +167,7 @@ def check_page(
 
 
 def available_functions(name: str, funcs: list[str], secs: Mapping[str, str]) -> list[str]:
-    """Keep Rust-only additions out of binding pages until bindings exist."""
+    """Check each addition on the pages of the languages that expose it."""
     if name == "README.md":
         return funcs
     language = {
@@ -210,6 +210,10 @@ def self_test() -> int:
     funcs_for_test = ["Channel::new", "Channel::tapered"]
     assert available_functions("README.md", funcs_for_test, added) == funcs_for_test
     assert available_functions("go/README.md", funcs_for_test, added) == ["Channel::new"]
+    ports = {norm("Channel::tapered"): "**Availability:** Rust, Go, Ada, JavaScript and TypeScript, Excel."}
+    for page in ("go/README.md", "docs/ada.md", "wasm/js/README.md", "docs/excel.md"):
+        assert available_functions(page, funcs_for_test, ports) == funcs_for_test
+    assert available_functions("python/README.md", funcs_for_test, ports) == ["Channel::new"]
     funcs = ["Rectangle::new", "polygon"]
     tail = "\n\n**Inputs:** a\n\n**Result:** b\n\n**It fails when:** c\n\n**Method:** d\n"
     ftext = "\n".join(f"### {f}\n\n{PLAIN} Says {f[:3]}.{tail}" for f in funcs)

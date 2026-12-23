@@ -149,7 +149,7 @@ func TestFormedDocumentedAreas(t *testing.T) {
 	}{
 		{"NewChannelFilleted", func() (Shape[float64], error) { return NewChannelFilleted(10.0, 6.0, 1.0, 0.5, 0.4) }},
 		{"NewTeeFilleted", func() (Shape[float64], error) { return NewTeeFilleted(10.0, 6.0, 1.0, 0.5, 0.4) }},
-		{"NewAngleFilleted", func() (Shape[float64], error) { return NewAngleFilleted(6.0, 10.0, 0.5, 0.4) }},
+		{"NewAngleFilleted", func() (Shape[float64], error) { return NewAngleFilleted(6.0, 10.0, 1.0, 0.4) }},
 		{"NewIShapeSymmetricTapered", func() (Shape[float64], error) { return NewIShapeSymmetricTapered(10.0, 6.0, 1.0, 0.5, 0.1) }},
 		{"NewChannelTapered", func() (Shape[float64], error) { return NewChannelTapered(10.0, 6.0, 1.0, 0.5, 0.1) }},
 	}

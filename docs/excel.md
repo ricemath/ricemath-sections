@@ -598,7 +598,7 @@ The result spills into one row of 24 cells in the [POLYGON](#polygon) order: are
 
 ### `ANGLE_FILLETED`
 
-**Call:** `=SECTIONS.ANGLE_FILLETED(6,10,0.5,0.4)`.
+**Call:** `=SECTIONS.ANGLE_FILLETED(6,10,1,0.4)`.
 
 **In plain words:** Makes an angle with one rounded inside corner.
 

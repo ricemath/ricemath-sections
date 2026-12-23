@@ -96,7 +96,7 @@ Not in the binding: the three Rust functions `ZShape::warping_constant`, `Channe
 
 ### NewAngleFilleted
 
-**Call:** `shape, err := sections.NewAngleFilleted[float64](6, 10, 0.5, 0.4)`, then `s, err := shape.Section()`. Use `[float32]` for single precision.
+**Call:** `shape, err := sections.NewAngleFilleted[float64](6, 10, 1, 0.4)`, then `s, err := shape.Section()`. Use `[float32]` for single precision.
 
 **In plain words:** Makes an angle with one rounded inside corner.
 

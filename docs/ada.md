@@ -71,7 +71,7 @@ Use one length unit L. Areas use L², moduli L³, moments and torsion constants 
 **In plain words:** Makes a tee with two rounded corners below the flange.
 
 ### Angle_Filleted
-**Call:** `F.Angle_Filleted (6.0, 10.0, 0.5, 0.4)`, with `package F is new Ricemath_Sections.Formed (Long_Float);`. **Inputs:** `leg_x`, `leg_y`, `thickness`, `root_radius`, in that order. All lengths use one unit and must be finite and positive, except the radius may be zero. The radius is finite and nonnegative; r < leg_x - thickness and r < leg_y - thickness. Base thicknesses must fit inside the depth and widths as for the sharp constructor. **Units:** lengths L, area L², moduli L³, moments L⁴; slope has no unit. **Result:** Section_Result; read Value only if Ok. Plastic moduli are absent, including at zero: Ada has no sharp-shape constructor or exact rectangle plastic helper to delegate to. **Errors:** Invalid_Input for dimensions, radius or slope; Out_Of_Range for a result. **Example:** The call above gives `Value.Area = 15.034336` (six decimal places).
+**Call:** `F.Angle_Filleted (6.0, 10.0, 1.0, 0.4)`, with `package F is new Ricemath_Sections.Formed (Long_Float);`. **Inputs:** `leg_x`, `leg_y`, `thickness`, `root_radius`, in that order. All lengths use one unit and must be finite and positive, except the radius may be zero. The radius is finite and nonnegative; r < leg_x - thickness and r < leg_y - thickness. Base thicknesses must fit inside the depth and widths as for the sharp constructor. **Units:** lengths L, area L², moduli L³, moments L⁴; slope has no unit. **Result:** Section_Result; read Value only if Ok. Plastic moduli are absent, including at zero: Ada has no sharp-shape constructor or exact rectangle plastic helper to delegate to. **Errors:** Invalid_Input for dimensions, radius or slope; Out_Of_Range for a result. **Example:** The call above gives `Value.Area = 15.034336` (six decimal places).
 
 
 **In plain words:** Makes an angle with one rounded inside corner.
@@ -85,12 +85,12 @@ Use one length unit L. Areas use L², moduli L³, moments and torsion constants 
 ### Channel_Tapered
 **Call:** `F.Channel_Tapered (10.0, 6.0, 1.0, 0.5, 0.1)`, with `package F is new Ricemath_Sections.Formed (Long_Float);`. **Inputs:** `depth`, `flange_width`, `flange_thickness`, `web_thickness`, `slope`, in that order. All lengths use one unit and must be finite and positive, except the radius may be zero. The slope is finite, nonnegative and dimensionless. Flange thickness is measured at the free edge. At inward distance x, thickness is flange_thickness + slope*x; twice the thickness at the web must be less than depth. Base thicknesses must fit inside the depth and widths as for the sharp constructor. **Units:** lengths L, area L², moduli L³, moments L⁴; slope has no unit. **Result:** Section_Result; read Value only if Ok. Plastic moduli are absent, including at zero: Ada has no sharp-shape constructor or exact rectangle plastic helper to delegate to. **Errors:** Invalid_Input for dimensions, radius or slope; Out_Of_Range for a result. **Example:** The call above gives `Value.Area = 19.025000` (six decimal places).
 
-## Shared helpers
-
-These calls use `package E renames Ricemath_Sections.Errors;` and `package H is new Ricemath_Sections.Libm (Long_Float);`. Helper exceptions follow Ada rules; they are not geometry error results.
 
 **In plain words:** Makes a channel with flanges that thicken toward the web.
 
+## Shared helpers
+
+These calls use `package E renames Ricemath_Sections.Errors;` and `package H is new Ricemath_Sections.Libm (Long_Float);`. Helper exceptions follow Ada rules; they are not geometry error results.
 ### To_Text
 **Call:** `E.To_Text ("width")`. **Inputs and result:** S: String, at most 80 characters; returns E.Text. **Units:** none. **Errors:** a longer string violates the precondition. **Example:** `E.To_Text ("width")`. Stores a short text.
 ### Image
