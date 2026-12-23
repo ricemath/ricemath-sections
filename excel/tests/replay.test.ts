@@ -243,3 +243,52 @@ await test("Given six shape fixtures, when Excel calls wasm, then all 24 cells p
   }
   for (const name of Object.keys(shapes)) assert.ok((counts.get(name) ?? 0) > 0, name);
 });
+
+const f32Names = [
+  "circular_sector",
+  "circular_segment",
+  "hollow_rectangle",
+  "i_shape",
+  "semicircle",
+  "tee",
+  "polygon_plastic",
+  "principal",
+  "rotate",
+  "shift",
+  "torsion_circle",
+  "torsion_ellipse",
+  "torsion_equilateral_triangle",
+  "torsion_hollow_circle",
+  "torsion_rectangle",
+  "torsion_thin_wall_closed",
+  "torsion_thin_wall_open_approx",
+];
+
+await test("Given native f32 results, when replayed through the _F32 functions, then every row has equal bits or the mapped error", async (): Promise<void> => {
+  const rows = await results("f32");
+  const path = process.env.RICEMATH_SECTIONS_WASM;
+  assert.ok(path, "RICEMATH_SECTIONS_WASM must be set");
+  setEngine(await load(await readFile(path)));
+  const seen = new Set<string>();
+  for (const row of rows) {
+    if (!f32Names.includes(row.item)) continue;
+    seen.add(row.item);
+    const label = `${row.item}_f32 ${row.caseName}`;
+    if (row.status !== 0) {
+      assert.throws(
+        () => invoke(row.item, row.args, "_f32"),
+        row.status === 1 ? /#NUM!/ : /#VALUE!/,
+        label,
+      );
+      continue;
+    }
+    const value = invoke(row.item, row.args, "_f32");
+    const actual = typeof value === "number" ? [value] : value.flat();
+    assert.equal(actual.length, row.expected.length, label);
+    row.expected.forEach((expected: number, i: number): void => {
+      if (Number.isNaN(expected)) assert.equal(actual[i], "", label);
+      else assert.equal(bits(Number(actual[i])), bits(expected), `${label} field ${String(i)}`);
+    });
+  }
+  assert.deepEqual([...seen].sort(), [...f32Names].sort());
+});
