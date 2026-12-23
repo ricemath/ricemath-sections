@@ -151,3 +151,7 @@ function: the exact step is 0 and both slopes are equal. `i_shape.rs:479`, `holl
 ## 4. C library
 
 The C library exports `_u`, `_f32_u` and `_propagate` for each in-scope function that it has (`torsion_*`, `shift`, `rotate`), in `capi/include/ricemath_sections_uncertain.h`. No in-scope function has a jump, so no output of the C library is unavailable today; the note kind exists for later rows.
+
+## 5. Go
+
+The Go package has `U` and `Propagate` forms for each in-scope function that it has (`TorsionCircle`, `TorsionHollowCircle`, `TorsionEllipse`, `TorsionEquilateralTriangle`, `TorsionRectangle`, `Shift`, `Rotate`), written natively from `src/uncertain.rs`. Errors, warnings and unavailable outputs are as in Rust.
