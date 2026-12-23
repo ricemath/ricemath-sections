@@ -704,7 +704,8 @@ fn uncertain_run<T: Float, const N: usize, const M: usize>(
                         .position(|n| *n == w.input)
                         .map_or(0, |p| 256 * (p + 1))
                 });
-                out.extend([u.value.to_f64(), u.std_dev.to_f64(), note as f64]);
+                let note = f64::from(u32::try_from(note).unwrap_or(0));
+                out.extend([u.value.to_f64(), u.std_dev.to_f64(), note]);
             }
             Err(_) => out.extend([f64::NAN, f64::NAN, 2.0]),
         }
