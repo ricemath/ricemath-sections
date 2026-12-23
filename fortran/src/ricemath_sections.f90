@@ -8,6 +8,7 @@ module ricemath_sections
   use, intrinsic :: iso_c_binding
   implicit none
   public
+  private :: rm_sections_principal_calculate, rm_sections_principal_f32_calculate
 
   integer(c_int32_t), parameter :: RM_SECTIONS_OK = 0
   integer(c_int32_t), parameter :: RM_SECTIONS_INVALID_INPUT = 1
