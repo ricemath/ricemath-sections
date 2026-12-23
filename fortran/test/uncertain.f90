@@ -3,7 +3,6 @@
 program uncertain_test
   use, intrinsic :: iso_c_binding
   use ricemath_sections
-  use ricemath_sections_uncertain
   implicit none
   integer :: failures = 0, rows = 0
 
