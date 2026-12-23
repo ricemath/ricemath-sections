@@ -1,0 +1,52 @@
+using System;
+using System.IO;
+using System.Reflection;
+using System.Runtime.CompilerServices;
+using System.Runtime.InteropServices;
+
+namespace RiceMath.Sections;
+
+/// <summary>Finds the C library: the environment variable, then the package, then the system search.</summary>
+internal static class Loader
+{
+    internal const string Variable = "RICEMATH_SECTIONS_LIB";
+
+    internal static string FileName =>
+        OperatingSystem.IsWindows() ? "ricemath_sections_capi.dll"
+        : OperatingSystem.IsMacOS() ? "libricemath_sections_capi.dylib"
+        : "libricemath_sections_capi.so";
+
+    [ModuleInitializer]
+    internal static void Install()
+    {
+        NativeLibrary.SetDllImportResolver(typeof(Loader).Assembly, Resolve);
+    }
+
+    private static IntPtr Resolve(string name, Assembly assembly, DllImportSearchPath? path)
+    {
+        if (name != Native.Lib) return IntPtr.Zero;
+        string? given = Environment.GetEnvironmentVariable(Variable);
+        if (!string.IsNullOrEmpty(given))
+        {
+            if (NativeLibrary.TryLoad(given, out IntPtr handle)) return handle;
+            throw Missing($"{Variable} is set to \"{given}\", which cannot be loaded");
+        }
+        string rid = RuntimeInformation.RuntimeIdentifier;
+        string[] folders =
+        {
+            Path.Combine(AppContext.BaseDirectory, "runtimes", rid, "native"),
+            Path.Combine(Path.GetDirectoryName(assembly.Location) ?? ".", "runtimes", rid, "native"),
+            AppContext.BaseDirectory,
+        };
+        foreach (string folder in folders)
+        {
+            string file = Path.Combine(folder, FileName);
+            if (File.Exists(file) && NativeLibrary.TryLoad(file, out IntPtr handle)) return handle;
+        }
+        if (NativeLibrary.TryLoad(FileName, assembly, path, out IntPtr system)) return system;
+        throw Missing("no library was found in the package or on the system search path");
+    }
+
+    private static DllNotFoundException Missing(string why) =>
+        new($"{why}. Set the environment variable {Variable} to the full path of {FileName}.");
+}
