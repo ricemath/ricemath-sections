@@ -22,3 +22,4 @@ Implementation and focused verification are complete; the full gate is progressi
 Final changed-path review contains only the authorized ports, their pages/checker, changelog and required worker notes. Full gate is still in the existing qemu NEON tests; all focused native-port checks remain green.
 Full gate passed the existing 93-second qemu NEON tests, C checks and Java replay; it continues through the remaining language checks. No implementation changes are pending.
 The full gate passed Go formatting, staticcheck, golangci-lint (zero issues), race tests and benchmarks. It is running Go cross-builds before Ada and the remaining binding checks.
+Go cross-builds and standalone-module tests passed. Ada build and formatting passed; the gate reports gnatcheck unavailable under its existing skip rule and is running AUnit plus remaining binding checks.
