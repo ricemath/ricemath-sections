@@ -28,9 +28,9 @@ const later = [
 const snake = (member: string): string =>
   member.replace(/[A-Z]/g, (c: string): string => `_${c.toLowerCase()}`);
 
-function invoke(item: string, args: number[]): number | (number | string)[][] {
-  const fn = bindings[item];
-  assert.ok(fn, `missing custom function for ${item}`);
+function invoke(item: string, args: number[], suffix = ""): number | (number | string)[][] {
+  const fn = bindings[item + suffix];
+  assert.ok(fn, `missing custom function for ${item}${suffix}`);
   let inputs: unknown[] = args;
   if (["polygon", "polygon_plastic", "torsion_thin_wall_open_approx"].includes(item)) {
     inputs = [pairs(args)];
