@@ -13,3 +13,4 @@ Go lint reported zero issues and race-detector tests passed. The gate is perform
 Go cross builds and standalone-module checks passed. Ada passed 23 tests (the gate reports its existing gnatcheck skip). Python ctypes passed 111 tests and formatting; the gate is building the PyO3 wheel next.
 The PyO3 wheel built and passed three replay tests plus 380 package tests; fmt, clippy and release build passed. Perl syntax checks passed and its remaining gate checks are running.
 Perl lint, packaging and all 1265 tests passed. MATLAB generated-header parity, lint and Octave tests passed, including 1338 reference rows with zero differences. Excel and XLL checks are next in the gate.
+Excel checks passed. The Windows XLL built and its Wine harness passed with zero differences, 70 formed references, and invalid-input coverage. The gate has reached its final documentation-example checks.
