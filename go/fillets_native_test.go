@@ -97,20 +97,26 @@ func TestTaperedReferences(t *testing.T) {
 }
 
 func TestZeroRadiusAndSlopeKeepSharpResults(t *testing.T) {
-	sharp, _ := NewChannel[float64](10, 6, 1, 0.5)
-	want, _ := sharp.Section()
+	sharp, err := NewChannel[float64](10, 6, 1, 0.5)
+	if err != nil {
+		t.Fatal(err)
+	}
+	want, err := sharp.Section()
+	if err != nil {
+		t.Fatal(err)
+	}
 	f, err := NewChannelFilleted[float64](10, 6, 1, 0.5, 0)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got, _ := f.Section(); got != want {
+	if got, serr := f.Section(); serr != nil || got != want {
 		t.Errorf("zero radius changed the channel: %v vs %v", got, want)
 	}
 	tp, err := NewChannelTapered[float64](10, 6, 1, 0.5, 0)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got, _ := tp.Section(); got != want {
+	if got, serr := tp.Section(); serr != nil || got != want {
 		t.Errorf("zero slope changed the channel")
 	}
 }
