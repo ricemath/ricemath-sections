@@ -138,7 +138,11 @@ def uncertain_table() -> str:
         n_in = args.count("rm_measured ")
         moments = "rm_sections_moments_u" in args
         outs = "rm_uout_moments" if moments else "rm_uout_j"
-        rows += f'    {{"{name}", {n_in}, {3 if moments else 1}, {outs}, rm_sections_{name}_propagate}},\n'
+        n_out = 3 if moments else 1
+        rows += (
+            f'    {{"{name}", {n_in}, {n_out}, {outs}, '
+            f"rm_sections_{name}_propagate}},\n"
+        )
     return out + "static const rm_uentry rm_utable[] = {\n" + rows + "};\n"
 
 
