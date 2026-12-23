@@ -11,16 +11,11 @@ function [out, err] = ricemath_sections_call(name, outputs, varargin)
     %
     % Copyright (c) 2026 Kevin J. Rice
 
-    for k = 1:numel(varargin)
-        if isstruct(varargin{k})
-            [out, err] = uncertain_call(name, outputs, varargin);
-            return
-        end
+    if any(cellfun(@isstruct, varargin))
+        [out, err] = uncertain_call(name, outputs, varargin);
+        return
     end
-    use_single = false;
-    for k = 1:numel(varargin)
-        use_single = use_single || isa(varargin{k}, 'single');
-    end
+    use_single = any(cellfun(@(a) isa(a, 'single'), varargin));
     cls = 'double';
     if use_single
         cls = 'single';
@@ -32,24 +27,28 @@ function [out, err] = ricemath_sections_call(name, outputs, varargin)
     end
     [out, err] = ricemath_sections_mex(name, double(use_single), varargin{:});
     if ~isempty(err)
-        err.message = error_message(err);
-        names = {'expected', 'found', 'index', 'expected_value', 'found_value'};
-        for k = 1:numel(names)
-            if ~bitget(uint32(err.set), k)
-                err = rmfield(err, names{k});
-            end
-        end
-        err.argument = floor(err.code / 256) - 1;
-        if err.argument < 0
-            err = rmfield(err, 'argument');
-        end
-        for key = {'field', 'reason'}
-            if isempty(err.(key{1}))
-                err = rmfield(err, key{1});
-            end
-        end
+        err = clean_error(err);
         if outputs < 2
             error(['ricemath:sections:' err.kind_name], '%s', err.message);
+        end
+    end
+end
+
+function err = clean_error(err)
+    err.message = error_message(err);
+    names = {'expected', 'found', 'index', 'expected_value', 'found_value'};
+    for k = 1:numel(names)
+        if ~bitget(uint32(err.set), k)
+            err = rmfield(err, names{k});
+        end
+    end
+    err.argument = floor(err.code / 256) - 1;
+    if err.argument < 0
+        err = rmfield(err, 'argument');
+    end
+    for key = {'field', 'reason'}
+        if isempty(err.(key{1}))
+            err = rmfield(err, key{1});
         end
     end
 end
@@ -69,9 +68,8 @@ function message = error_message(err)
     end
 end
 
-function [out, err] = uncertain_call(name, outputs, args)
+function [values, sds] = split_args(args)
     % A scalar struct with the fields value and std_dev stands for a measured number.
-    % The inputs count as independent. An array of structs is not supported.
     n = numel(args);
     values = zeros(1, n);
     sds = zeros(1, n);
@@ -83,24 +81,31 @@ function [out, err] = uncertain_call(name, outputs, args)
                       ['argument %d: use a scalar struct with the fields value and std_dev ', ...
                        '(an array of structs is not supported)'], k);
             end
-            v = a.value;
-            s = a.std_dev;
+            [v, s] = deal(a.value, a.std_dev);
         else
-            v = a;
-            s = 0;
+            [v, s] = deal(a, 0);
         end
-        if ~isnumeric(v) || ~isscalar(v) || ~isreal(v) || ...
-                ~isnumeric(s) || ~isscalar(s) || ~isreal(s)
-            error('ricemath:sections:invalid_input', ...
-                  'argument %d: value and std_dev must be real scalars', k);
-        end
-        if isa(v, 'single') || isa(s, 'single')
-            error('ricemath:sections:invalid_input', ...
-                  'single precision is not supported with uncertain inputs');
-        end
+        check_scalar(v, s, k);
         values(k) = double(v);
         sds(k) = double(s);
     end
+end
+
+function check_scalar(v, s, k)
+    if ~isnumeric(v) || ~isscalar(v) || ~isreal(v) || ...
+            ~isnumeric(s) || ~isscalar(s) || ~isreal(s)
+        error('ricemath:sections:invalid_input', ...
+              'argument %d: value and std_dev must be real scalars', k);
+    end
+    if isa(v, 'single') || isa(s, 'single')
+        error('ricemath:sections:invalid_input', ...
+              'single precision is not supported with uncertain inputs');
+    end
+end
+
+function [out, err] = uncertain_call(name, outputs, args)
+    % The inputs count as independent. An array of structs is not supported.
+    [values, sds] = split_args(args);
     [raw, err] = ricemath_sections_mex(['u:' name], 0, values, sds);
     out = [];
     if ~isempty(err)
