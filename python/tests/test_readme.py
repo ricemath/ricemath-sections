@@ -47,7 +47,14 @@ def test_example_runs_and_prints_the_documented_output(
 def test_every_function_has_complete_documentation() -> None:
     """Given the public stubs, when compared, then all functions have complete sections."""
     stub = ast.parse((PYTHON_DIR / "pyrmathsections/__init__.pyi").read_text())
-    functions = [node for node in stub.body if isinstance(node, ast.FunctionDef)]
+    # The first overload is the plain signature; the later overload for uncertain numbers has its
+    # own section in the readme.
+    plain = {}
+    for node in stub.body:
+        if isinstance(node, ast.FunctionDef):
+            node.decorator_list = []
+            plain.setdefault(node.name, node)
+    functions = list(plain.values())
     sections = dict(
         re.findall(r"^### `(\w+)`\n(.*?)(?=^### |^## |\Z)", README, re.MULTILINE | re.DOTALL)
     )

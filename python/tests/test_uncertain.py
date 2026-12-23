@@ -136,8 +136,10 @@ def test_near_limit_warns_and_names_the_input():
 def test_errors_name_the_input():
     with pytest.raises(sections.InvalidInputError):
         sections.torsion_circle(Lin.make(-1.0, 0.1))
+    bad = Lin.make(10.0, 1.0)
+    bad.__class__ = type("Bad", (Lin,), {"std_dev": -1.0})
     with pytest.raises(sections.SectionsError, match="std_dev"):
-        sections.torsion_circle(Lin.make(10.0, -1.0))
+        sections.torsion_circle(bad)
     with warnings.catch_warnings():
         warnings.simplefilter("error")
         sections.torsion_circle(Lin.make(10.0, 0.0))
