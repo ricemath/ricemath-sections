@@ -2,6 +2,8 @@
 
 This file lists what is new in each release, for a user of the library. Dates use the form year-month-day.
 
+- Perl: add finite-element torsion, warping, Trefftz shear centre and Pilkey/Cowper shear areas, in double and single precision.
+
 ## Rust 0.1.2 and Python 0.1.2 - 2026-12-14
 
 - New pages. Each function has a section in plain words with its inputs, its result, its errors and an example.
