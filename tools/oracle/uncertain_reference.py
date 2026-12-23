@@ -15,7 +15,7 @@ from typing import Any
 import mpmath
 from mpmath import mp, mpf
 
-setattr(mp, "prec", 169)
+mp.prec = 169
 Num = Any
 ROOT = Path(__file__).resolve().parents[2]
 
