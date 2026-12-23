@@ -8,3 +8,4 @@ The full no_std host tests, Rust documentation checks, and microcontroller build
 SIMD host tests and scalar fallback passed; the aarch64 no_std build and lint passed. The gate is running aarch64 emulated tests before the remaining binding checks.
 The gate remains in the existing aarch64 NEON equivalence tests under qemu; both emitted the runner's over-60-second notice without a failure. No code or test changes are needed for the retained findings; awaiting the gate result.
 The aarch64 emulated tests passed, followed by C smoke (1592 checks). Java passed 92-function C-header coverage and 1338-row identical-bit replay, plus diagnostics and concurrent-caller checks. Continuing the same gate run.
+Java bundled-loader checks and documented examples passed. R API, formed-shape and reference tests passed. WebAssembly checks passed; the gate is now running Go checks before the later Python, Perl, MATLAB and Excel stages.
