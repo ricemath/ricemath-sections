@@ -3,6 +3,7 @@ use 5.020;
 use strict;
 use warnings;
 use autodie qw(open close);
+use Carp ();
 use FindBin ();
 use File::Spec;
 use Test2::V0;
@@ -23,9 +24,14 @@ sub close_to {
 
 # Given tests/data/uncertain_reference.tsv, when each function runs with std_dev 0,
 # then the value has the plain bits, std_dev is 0 and the gradient agrees.
-open my $in, '<', $tsv;
-my @lines = <$in>;
-close $in;
+sub read_lines {
+    my ($path) = @_;
+    open my $in, '<', $path;
+    my @rows = <$in>;
+    close $in;
+    return @rows;
+}
+my @lines = read_lines($tsv);
 my $checked = 0;
 for my $line (@lines) {
     chomp $line;
@@ -33,7 +39,7 @@ for my $line (@lines) {
     my ( $fn, $output, $inputs, $gradient ) = split /\t/xms, $line;
     my @x = split /,/xms, $inputs;
     my @g = split /,/xms, $gradient;
-    my $f = $S->can($fn) or die "missing function $fn";
+    my $f = $S->can($fn) or Carp::croak("missing function $fn");
     my @plain_args
         = $fn eq 'shift'  ? ( { ixx => $x[0], iyy => $x[1], ixy => $x[2] }, @x[ 3 .. 5 ] )
         : $fn eq 'rotate' ? ( { ixx => $x[0], iyy => $x[1], ixy => $x[2] }, $x[3] )
