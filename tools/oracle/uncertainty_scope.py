@@ -11,21 +11,18 @@ import re
 from collections.abc import Callable
 from pathlib import Path
 
+# mpmath builds mpf dynamically; numeric arguments use inferred types.
 import mpmath
-from mpmath import mp
-from mpmath.ctx_mp_python import mpf
+from mpmath import mp, mpf
 
 mp.dps = 50
 ROOT = Path(__file__).resolve().parents[2]
-TYPICAL_REL = mpf(
-    "0.01"
-)  # a typical std_dev: 1 % of the value (an input measured to 1 %)
+TYPICAL_REL = mpf("0.01")  # a typical std_dev: 1 % of the value (an input measured to 1 %)
 
 
 def squash(text: str) -> str:
     """Normalize whitespace in a signature."""
-    text = " ".join(text.split())
-    return text.replace("( ", "(").replace(", )", ")").replace(",)", ")")
+    return " ".join(text.split()).replace("( ", "(").replace(", )", ")").replace(",)", ")")
 
 
 def owner_name(impl_line: str) -> str:
@@ -73,19 +70,9 @@ def classify(rel: str, sig: str) -> tuple[bool, str]:
     ret = sig.split("->", 1)[1].strip() if "->" in sig else ""
     if rel.startswith(("batch", "simd")):
         return False, "batch and SIMD function"
-    if (
-        "&[" in params
-        or "Fn" in params
-        or "fn(" in params
-        or "&mut" in params
-        or "Vec" in params
-    ):
+    if "&[" in params or "Fn" in params or "fn(" in params or "&mut" in params or "Vec" in params:
         return False, "takes an array, a slice or a callback"
-    if (
-        ret in ("u32", "usize", "bool", "Self")
-        and "Result" not in ret
-        and params.strip() == ""
-    ):
+    if ret in ("u32", "usize", "bool", "Self") and "Result" not in ret and params.strip() == "":
         return False, "exact or integer function: no real input"
     if "&self" in params:
         reason = (
@@ -105,12 +92,12 @@ def classify(rel: str, sig: str) -> tuple[bool, str]:
     return True, "takes real numbers, returns a number or a record of numbers"
 
 
-def num(x: mpf) -> str:
+def num(x) -> str:
     """Format a calculated value."""
     return str(mpmath.nstr(x, 12))
 
 
-def slopes(f: Callable[[mpf], mpf], x0: mpf) -> tuple[mpf, mpf]:
+def slopes(f: Callable, x0) -> tuple:
     """Calculate the one-sided slopes."""
     h = mpf("1e-20")  # one-sided differences; the error is of order h
     return (f(x0) - f(x0 - h)) / h, (f(x0 + h) - f(x0)) / h
@@ -119,10 +106,10 @@ def slopes(f: Callable[[mpf], mpf], x0: mpf) -> tuple[mpf, mpf]:
 def row(
     description: tuple[str, str, str],
     *,
-    f: Callable[[mpf], mpf],
-    x0: mpf,
+    f: Callable,
+    x0,
     step_scale: str,
-    typical: mpf,
+    typical,
 ) -> str:
     """Render a seam and its classification."""
     function, where, seam = description
@@ -140,7 +127,7 @@ def row(
     )
 
 
-def typical_note(scale: str, typical: mpf) -> str:
+def typical_note(scale: str, typical) -> str:
     """Describe the assumed standard deviation."""
     return f"typical std_dev {num(typical)} of {scale}"
 
@@ -151,14 +138,12 @@ def seam_rows() -> list[str]:
     rows = []
 
     # torsion_rectangle: width == height swaps the roles (src/torsion.rs, `if width >= height`).
-    def j_rect(w: mpf) -> mpf:
+    def j_rect(w):
         h = mpf(3)
         big, small = (w, h) if w >= h else (h, w)
         tail = mpmath.nsum(
             lambda k: (
-                2
-                / (mpmath.exp(2 * ((2 * k + 1) * pi * big / (2 * small))) + 1)
-                / (2 * k + 1) ** 5
+                2 / (mpmath.exp(2 * ((2 * k + 1) * pi * big / (2 * small))) + 1) / (2 * k + 1) ** 5
             ),
             [0, mpmath.inf],
         )
@@ -180,10 +165,10 @@ def seam_rows() -> list[str]:
     )
 
     # principal: ixy = 0 (src/transform.rs:166) with ixx < iyy, and ixx = iyy.
-    def theta_pos(e: mpf) -> mpf:
+    def theta_pos(e):
         return mpmath.atan2(-2 * e, mpf(-1)) / 2
 
-    def th(e: mpf) -> mpf:
+    def th(e):
         t = theta_pos(e)
         return pi / 2 if t <= -pi / 2 else t
 
@@ -200,7 +185,7 @@ def seam_rows() -> list[str]:
         f"{kind} (typical std_dev 0.001 rad of theta) |"
     )
 
-    def i1(e: mpf) -> mpf:
+    def i1(e):
         d = mpf(0)
         return (mpf(10) + mpf(10)) / 2 + mpmath.hypot(d / 2, e)
 
@@ -250,7 +235,7 @@ def seam_rows() -> list[str]:
     # CircularSector: y_min = min(0, r cos a) (src/circular.rs:251); cy = yb - y_min.
     rr = mpf(2)
 
-    def yb(a: mpf) -> mpf:
+    def yb(a):
         return 2 * rr * mpmath.sin(a) / (3 * a)
 
     rows.extend(
@@ -318,9 +303,7 @@ def main() -> None:
         ok, why = classify(rel, sig)
         if ok:
             scope_keys.append(key)
-        lines.append(
-            f"| `{key}` | {rel} | {'in scope' if ok else 'not in scope'} | {why} |"
-        )
+        lines.append(f"| `{key}` | {rel} | {'in scope' if ok else 'not in scope'} | {why} |")
     lines += [
         "",
         "## 2. Input limits of the functions in scope",
