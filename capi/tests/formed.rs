@@ -2,7 +2,7 @@
 use ricemath_sections_capi::*;
 
 macro_rules! replay {
-    ($name:ident, $t:ty, $kind:literal, $($item:literal => $call:ident),+) => {
+    ($name:ident, $t:ident, $kind:literal, $($item:literal => $call:ident),+) => {
         #[test]
         fn $name() {
             let mut count = 0;
@@ -34,6 +34,10 @@ macro_rules! replay {
                         } }
                     };
                     assert_eq!(call(e), 0, "{item} {}", f[2]);
+                    // Given a negative radius or slope, the last input is diagnosed.
+                    let status = call(-1.0);
+                    assert_eq!(status & 255, 1);
+                    assert_eq!(status >> 8, if fillet && f[1] == "angle" { 4 } else { 5 });
                     // SAFETY: the successful call initialized both outputs completely.
                     let s = unsafe { out.assume_init() };
                     let got = [s.area, s.cx, s.cy, s.ixx, s.iyy, s.ixy];
@@ -44,10 +48,6 @@ macro_rules! replay {
                             "{item} {} field {i}", f[2]);
                     }
                     if e > 0.0 { assert!(s.zpx.is_nan() && s.zpy.is_nan()); }
-                    // Given a negative radius or slope, the last input is diagnosed.
-                    let status = call(-1.0);
-                    assert_eq!(status & 255, 1);
-                    assert_eq!(status >> 8, if fillet && f[1] == "angle" { 4 } else { 5 });
                     count += 1;
                 }
             }
