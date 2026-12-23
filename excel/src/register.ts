@@ -35,6 +35,23 @@ const registrations = {
   FEM_SHEAR_CENTRE: functions.fem_shear_centre,
   FEM_SHEAR_AREAS_PILKEY: functions.fem_shear_areas_pilkey,
   FEM_SHEAR_AREAS_COWPER: functions.fem_shear_areas_cowper,
+  CIRCULAR_SECTOR_F32: functions.circular_sector_f32,
+  CIRCULAR_SEGMENT_F32: functions.circular_segment_f32,
+  HOLLOW_RECTANGLE_F32: functions.hollow_rectangle_f32,
+  I_SHAPE_F32: functions.i_shape_f32,
+  SEMICIRCLE_F32: functions.semicircle_f32,
+  TEE_F32: functions.tee_f32,
+  POLYGON_PLASTIC_F32: functions.polygon_plastic_f32,
+  PRINCIPAL_F32: functions.principal_f32,
+  ROTATE_F32: functions.rotate_f32,
+  SHIFT_F32: functions.shift_f32,
+  TORSION_CIRCLE_F32: functions.torsion_circle_f32,
+  TORSION_ELLIPSE_F32: functions.torsion_ellipse_f32,
+  TORSION_EQUILATERAL_TRIANGLE_F32: functions.torsion_equilateral_triangle_f32,
+  TORSION_HOLLOW_CIRCLE_F32: functions.torsion_hollow_circle_f32,
+  TORSION_RECTANGLE_F32: functions.torsion_rectangle_f32,
+  TORSION_THIN_WALL_CLOSED_F32: functions.torsion_thin_wall_closed_f32,
+  TORSION_THIN_WALL_OPEN_APPROX_F32: functions.torsion_thin_wall_open_approx_f32,
 };
 
 void Office.onReady(async (): Promise<void> => {
