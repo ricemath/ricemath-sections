@@ -55,3 +55,7 @@ Language status: all five functions are available through C, Java, Python (ctype
 ## Language status, 2026-12-23
 
 Go has the four FEM functions (`ShearAreasCowper`, `ShearAreasPilkey`, `ShearCentreTrefftz`, `WarpingConstantFem`) and both shape constructors. Ada has the four FEM functions, `Hollow_Rectangle_Rounded` and `IShape_Symmetric_Filleted`. Ada gives no plastic moduli for these two shapes.
+
+R now has `hollow_rectangle_rounded` and `i_shape_symmetric_filleted` (r/).
+
+Fortran and COBOL also expose HollowRectangle::rounded and IShape::symmetric_filleted (`rm_sections_hollow_rectangle_rounded`, `rm_sections_i_shape_symmetric_filleted`, double and `_f32`). Each replays tests/data/rounded_tube.tsv and tests/data/i_fillet.tsv in place.

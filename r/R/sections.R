@@ -317,3 +317,13 @@ i_shape_symmetric_tapered <- function(depth, flange_width, flange_thickness, web
 channel_tapered <- function(depth, flange_width, flange_thickness, web_thickness, slope) {
   shape(23L, depth, flange_width, flange_thickness, web_thickness, slope)
 }
+#' @rdname shapes
+#' @export
+hollow_rectangle_rounded <- function(width, height, thickness, outer_radius) {
+  shape(24L, width, height, thickness, outer_radius)
+}
+#' @rdname shapes
+#' @export
+i_shape_symmetric_filleted <- function(depth, flange_width, flange_thickness, web_thickness, root_radius) {
+  shape(25L, depth, flange_width, flange_thickness, web_thickness, root_radius)
+}
