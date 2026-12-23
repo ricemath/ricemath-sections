@@ -576,6 +576,63 @@ static void check_fem(HMODULE module)
     }
 }
 typedef XLOPER12 *(WINAPI *Five)(double, double, double, double, double);
+typedef struct {
+    size_t id;
+    int single;
+    double values[11];
+} FormedReference;
+static size_t formed_index(size_t file, const char *shape)
+{
+    if (file != 0) { return strcmp(shape, "i") == 0 ? 3u : 4u; }
+    if (strcmp(shape, "channel") == 0) { return 0; }
+    return strcmp(shape, "tee") == 0 ? 1u : 2u;
+}
+static int formed_parse(char *line, size_t file, FormedReference *row)
+{
+    const char *delimiters = "\t \r\n";
+    const char *precision = strtok(line, delimiters);
+    const char *shape = strtok(NULL, delimiters);
+    const char *case_name = strtok(NULL, delimiters);
+    if (precision == NULL || shape == NULL || case_name == NULL) { return 0; }
+    row->id = formed_index(file, shape);
+    row->single = strcmp(precision, "f32") == 0;
+    for (size_t i = 0; i < 11; ++i) {
+        const char *token = strtok(NULL, delimiters);
+        if (token == NULL) { return 0; }
+        char *end = NULL;
+        row->values[i] = strtod(token, &end);
+        if (*end != '\0' || isfinite(row->values[i]) == 0) { return 0; }
+    }
+    return strtok(NULL, delimiters) == NULL;
+}
+static XLOPER12 *formed_call(FARPROC proc, size_t id, const double *p, double last)
+{
+    if (id == 2) { return ((Quad)(void (*)(void))proc)(p[1], p[0], p[2], last); }
+    return ((Five)(void (*)(void))proc)(p[0], p[1], p[2], p[3], last);
+}
+static void formed_compare(const XLOPER12 *out, const FormedReference *row)
+{
+    if (out == NULL || out->xltype != xltypeMulti || out->val.array.lparray == NULL) { check(0); return; }
+    const XLOPER12 *cells = out->val.array.lparray;
+    const double *expected = row->values + 5;
+    double epsilon = row->single != 0 ? 0x1p-23 : 0x1p-52;
+    for (size_t i = 0; i < 6; ++i) {
+        double scale = i == 5 ? expected[3] + expected[4] : fabs(expected[i]);
+        check(cells[i].xltype == xltypeNum && fabs(cells[i].val.num - expected[i]) <= 128 * epsilon * scale);
+    }
+}
+static unsigned formed_row(HMODULE module, char *line, size_t file)
+{
+    FormedReference row = {0};
+    if (formed_parse(line, file, &row) == 0) { check(0); return 0; }
+    size_t offset = row.single != 0 ? 1u : 0u;
+    FARPROC proc = GetProcAddress(module, symbols[42 + 2 * row.id + offset]);
+    if (proc == NULL) { check(0); return 0; }
+    formed_compare(formed_call(proc, row.id, row.values, row.values[4]), &row);
+    const XLOPER12 *out = formed_call(proc, row.id, row.values, -1);
+    check(out != NULL && out->xltype == xltypeErr && out->val.err == xlerrNum);
+    return 1;
+}
 static void formed_references(HMODULE module)
 {
     unsigned rows = 0;
@@ -585,32 +642,7 @@ static void formed_references(HMODULE module)
         if (input == NULL) { check(0); continue; }
         char line[2048];
         while (fgets(line, sizeof line, input) != NULL) {
-            if (line[0] == '#') { continue; }
-            char precision[8], shape[16];
-            unsigned case_id;
-            double p[5], expected[6];
-            int n = sscanf(line, "%7s %15s %u %lf %lf %lf %lf %lf %lf %lf %lf %lf %lf %lf",
-                           precision, shape, &case_id, &p[0], &p[1], &p[2], &p[3], &p[4],
-                           &expected[0], &expected[1], &expected[2], &expected[3], &expected[4], &expected[5]);
-            if (n != 14) { check(0); continue; }
-            size_t id = file == 0 ? (strcmp(shape, "channel") == 0 ? 0u : strcmp(shape, "tee") == 0 ? 1u : 2u)
-                                 : (strcmp(shape, "i") == 0 ? 3u : 4u);
-            int single = strcmp(precision, "f32") == 0;
-            FARPROC proc = GetProcAddress(module, symbols[42 + 2 * id + (single != 0 ? 1u : 0u)]);
-            if (proc == NULL) { check(0); continue; }
-            const XLOPER12 *out = id == 2 ? ((Quad)(void (*)(void))proc)(p[1], p[0], p[2], p[4])
-                : ((Five)(void (*)(void))proc)(p[0], p[1], p[2], p[3], p[4]);
-            if (out == NULL || out->xltype != xltypeMulti || out->val.array.lparray == NULL) { check(0); continue; }
-            const XLOPER12 *cells = out->val.array.lparray;
-            double epsilon = single != 0 ? 0x1p-23 : 0x1p-52;
-            for (size_t i = 0; i < 6; ++i) {
-                double scale = i == 5 ? expected[3] + expected[4] : fabs(expected[i]);
-                check(cells[i].xltype == xltypeNum && fabs(cells[i].val.num - expected[i]) <= 128 * epsilon * scale);
-            }
-            out = id == 2 ? ((Quad)(void (*)(void))proc)(p[1], p[0], p[2], -1)
-                : ((Five)(void (*)(void))proc)(p[0], p[1], p[2], p[3], -1);
-            check(out != NULL && out->xltype == xltypeErr && out->val.err == xlerrNum);
-            ++rows;
+            if (line[0] != '#') { rows += formed_row(module, line, file); }
         }
         check(fclose(input) == 0);
     }
