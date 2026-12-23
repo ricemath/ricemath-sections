@@ -76,22 +76,20 @@ int32_t rm_sections_rotate_u(rm_measured ixx, rm_measured iyy, rm_measured ixy, 
 int32_t rm_sections_rotate_f32_u(rm_measured_f32 ixx, rm_measured_f32 iyy, rm_measured_f32 ixy, rm_measured_f32 angle, rm_sections_moments_u_f32 *out, rm_sections_error_detail *detail);
 
 /* Lower-level forms. Inputs, then outputs: 1 output (3 for shift and rotate). */
-#define RM_PROPAGATE_DECL(NAME, T) \
-  int32_t NAME(const T *value, const T *std_dev, const T *corr, T *out_value, T *out_std_dev, int32_t *out_note, T *out_grad, rm_sections_error_detail *detail)
-RM_PROPAGATE_DECL(rm_sections_torsion_circle_propagate, double);
-RM_PROPAGATE_DECL(rm_sections_torsion_circle_f32_propagate, float);
-RM_PROPAGATE_DECL(rm_sections_torsion_hollow_circle_propagate, double);
-RM_PROPAGATE_DECL(rm_sections_torsion_hollow_circle_f32_propagate, float);
-RM_PROPAGATE_DECL(rm_sections_torsion_ellipse_propagate, double);
-RM_PROPAGATE_DECL(rm_sections_torsion_ellipse_f32_propagate, float);
-RM_PROPAGATE_DECL(rm_sections_torsion_equilateral_triangle_propagate, double);
-RM_PROPAGATE_DECL(rm_sections_torsion_equilateral_triangle_f32_propagate, float);
-RM_PROPAGATE_DECL(rm_sections_torsion_rectangle_propagate, double);
-RM_PROPAGATE_DECL(rm_sections_torsion_rectangle_f32_propagate, float);
-RM_PROPAGATE_DECL(rm_sections_shift_propagate, double);
-RM_PROPAGATE_DECL(rm_sections_shift_f32_propagate, float);
-RM_PROPAGATE_DECL(rm_sections_rotate_propagate, double);
-RM_PROPAGATE_DECL(rm_sections_rotate_f32_propagate, float);
+int32_t rm_sections_torsion_circle_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_sections_error_detail *detail);
+int32_t rm_sections_torsion_circle_f32_propagate(const float *value, const float *std_dev, const float *corr, float *out_value, float *out_std_dev, int32_t *out_note, float *out_grad, rm_sections_error_detail *detail);
+int32_t rm_sections_torsion_hollow_circle_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_sections_error_detail *detail);
+int32_t rm_sections_torsion_hollow_circle_f32_propagate(const float *value, const float *std_dev, const float *corr, float *out_value, float *out_std_dev, int32_t *out_note, float *out_grad, rm_sections_error_detail *detail);
+int32_t rm_sections_torsion_ellipse_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_sections_error_detail *detail);
+int32_t rm_sections_torsion_ellipse_f32_propagate(const float *value, const float *std_dev, const float *corr, float *out_value, float *out_std_dev, int32_t *out_note, float *out_grad, rm_sections_error_detail *detail);
+int32_t rm_sections_torsion_equilateral_triangle_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_sections_error_detail *detail);
+int32_t rm_sections_torsion_equilateral_triangle_f32_propagate(const float *value, const float *std_dev, const float *corr, float *out_value, float *out_std_dev, int32_t *out_note, float *out_grad, rm_sections_error_detail *detail);
+int32_t rm_sections_torsion_rectangle_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_sections_error_detail *detail);
+int32_t rm_sections_torsion_rectangle_f32_propagate(const float *value, const float *std_dev, const float *corr, float *out_value, float *out_std_dev, int32_t *out_note, float *out_grad, rm_sections_error_detail *detail);
+int32_t rm_sections_shift_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_sections_error_detail *detail);
+int32_t rm_sections_shift_f32_propagate(const float *value, const float *std_dev, const float *corr, float *out_value, float *out_std_dev, int32_t *out_note, float *out_grad, rm_sections_error_detail *detail);
+int32_t rm_sections_rotate_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_sections_error_detail *detail);
+int32_t rm_sections_rotate_f32_propagate(const float *value, const float *std_dev, const float *corr, float *out_value, float *out_std_dev, int32_t *out_note, float *out_grad, rm_sections_error_detail *detail);
 
 #ifdef __cplusplus
 }
