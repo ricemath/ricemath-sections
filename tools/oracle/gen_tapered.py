@@ -10,7 +10,7 @@ def strips(kind: str, p: list) -> list:
     result = []
     for px, py in POWERS:
         total = mp.mpf(0)
-        for start, end, side in [(0, left, -1), (left, right, 0), (right, b, 1)]:
+        for start, end, side in ((0, left, -1), (left, right, 0), (right, b, 1)):
             if start == end:
                 continue
 
