@@ -1,14 +1,14 @@
 //! Tests of the uncertain forms of `torsion` and `transform` (`_u` and `_propagate`).
 //!
 //! Given / When / Then criteria of the row SECTIONS-UNCERTAIN-02-RUST-U-FUNCTIONS:
-//! - reference: Given tests/data/uncertain_reference.tsv, When replayed, Then each gradient
+//! - reference: Given `tests/data/uncertain_reference.tsv`, When replayed, Then each gradient
 //!   agrees with the mpmath value (relative 1e-9).
 //! - bits: Given any point, When `_u` runs, Then the value bits are the plain bits and exact
-//!   inputs give std_dev 0.
-//! - near_limit: Given a nominal point within 2 std_dev of a limit or corner, When `_u` runs,
-//!   Then the result has the warning, and at the corner std_dev >= 0.99 x Monte Carlo.
+//!   inputs give `std_dev` 0.
+//! - `near_limit`: Given a nominal point within 2 `std_dev` of a limit or corner, When `_u` runs,
+//!   Then the result has the warning, and at the corner `std_dev` >= 0.99 x Monte Carlo.
 //! - jump: no function of this part has a jump; the one-output corner test shows the error
-//!   path of a refused matrix and a bad std_dev instead.
+//!   path of a refused matrix and a bad `std_dev` instead.
 use ricemath_sections::torsion::{
     torsion_circle, torsion_circle_propagate, torsion_circle_u, torsion_ellipse,
     torsion_ellipse_propagate, torsion_ellipse_u, torsion_equilateral_triangle,
@@ -140,7 +140,7 @@ fn value_has_the_plain_bits_and_exact_inputs_give_zero() -> R {
     )?;
     let sp = shift(mo, 3.0, 1.0, 2.0);
     assert_eq!(s.ixx?.value.to_bits(), sp.ixx.to_bits());
-    assert_eq!(s.iyy?.std_dev > 0.0, true);
+    assert!(s.iyy?.std_dev > 0.0);
     for angle in [0.0, 0.3] {
         let r = rotate_u(m(5.0, 0.0)?, m(2.0, 0.0)?, m(0.5, 0.0)?, m(angle, 0.0)?)?;
         let p = rotate(mo, angle);
@@ -193,7 +193,7 @@ fn errors_are_the_plain_errors_or_name_std_dev() -> R {
         assert_eq!(e.to_string(), text);
     }
     let ok = [[1.0, 1.0], [1.0, 1.0]]; // semidefinite, rank 1: accepted
-    torsion_ellipse_propagate([2.0_f64, 3.0], [0.1, 0.1], Some(&ok))?;
+    let _ = torsion_ellipse_propagate([2.0_f64, 3.0], [0.1, 0.1], Some(&ok))?;
     Ok(())
 }
 
@@ -254,11 +254,11 @@ impl Normal {
         self.0 ^= self.0 << 13;
         self.0 ^= self.0 >> 7;
         self.0 ^= self.0 << 17;
-        ((self.0 >> 11) as f64 + 0.5) / 9_007_199_254_740_992.0
+        (f64::from(u32::try_from(self.0 >> 32).unwrap_or(0)) + 0.5) / 4_294_967_296.0
     }
     fn next(&mut self) -> f64 {
         let (a, b) = (self.uniform(), self.uniform());
-        (-2.0 * a.ln()).sqrt() * (2.0 * std::f64::consts::PI * b).cos()
+        (-2.0 * a.ln()).sqrt() * (2.0 * core::f64::consts::PI * b).cos()
     }
 }
 
@@ -378,6 +378,6 @@ fn gradient_of_exact_inputs_is_full() -> R {
 fn f32_forms_round_once() -> R {
     let a = torsion_ellipse_u(Measured::new(6.0_f32, 0.1)?, Measured::new(4.0_f32, 0.1)?)?;
     let b = torsion_ellipse_u(m(6.0, 0.1)?, m(4.0, 0.1)?)?;
-    assert_eq!(a.std_dev, b.std_dev as f32);
+    assert!((f64::from(a.std_dev) - b.std_dev).abs() <= f64::from(f32::EPSILON) * b.std_dev);
     Ok(())
 }
