@@ -27,7 +27,7 @@ def squash(text: str) -> str:
 
 def owner_name(impl_line: str) -> str:
     """Read the owner type of a declaration."""
-    line = impl_line.split("{")[0]
+    line = impl_line.split("{", 1)[0]
     if " for " in line:
         line = line.split(" for ")[1]
     m = re.search(r"([A-Za-z_]\w*)\s*(<[^>]*>)?\s*(where.*)?$", line.strip())
@@ -104,9 +104,7 @@ def slopes(f: Callable[[mpf], mpf], x0: mpf) -> tuple[mpf, mpf]:
 
 
 def row(
-    function: str,
-    where: str,
-    seam: str,
+    description: tuple[str, str, str],
     *,
     f: Callable[[mpf], mpf],
     x0: mpf,
@@ -114,10 +112,19 @@ def row(
     typical: mpf,
 ) -> str:
     """Render a seam and its classification."""
+    function, where, seam = description
     left, right = slopes(f, x0)
     step = f(x0 + mpf("1e-40")) - f(x0 - mpf("1e-40"))
     kind = "corner" if abs(step) <= mpf("0.01") * typical else "jump"
-    return f"| `{function}` | {where} | {seam} | {num(step)} | {num(left)} | {num(right)} | {kind} ({typical_note(step_scale, typical)}) |"
+    return (
+        f"| `{function}` | "
+        f"{where} | "
+        f"{seam} | "
+        f"{num(step)} | "
+        f"{num(left)} | "
+        f"{num(right)} | "
+        f"{kind} ({typical_note(step_scale, typical)}) |"
+    )
 
 
 def typical_note(scale: str, typical: mpf) -> str:
@@ -145,9 +152,7 @@ def seam_rows() -> list[str]:
 
     rows.append(
         row(
-            "torsion_rectangle",
-            "src/torsion.rs:199, width = height",
-            "big and small swap",
+            ("torsion_rectangle", "src/torsion.rs:199, width = height", "big and small swap"),
             f=j_rect,
             x0=mpf(3),
             step_scale="J",
@@ -167,7 +172,13 @@ def seam_rows() -> list[str]:
     step_t = abs(right_t - left_t)
     kind = "corner" if step_t <= mpf("0.01") * mpf("0.001") else "jump"
     rows.append(
-        f"| `principal` (theta) | src/transform.rs:166, ixy = 0 and ixx < iyy | stored angle of the same axis is pi/2 at ixy = 0 and -pi/2 + small for ixy > 0 | {num(step_t)} | 0 | 0 | {kind} (typical std_dev 0.001 rad of theta) |"
+        "| `principal` (theta) | "
+        "src/transform.rs:166, ixy = 0 and ixx < iyy | "
+        "stored angle of the same axis is pi/2 at ixy = 0 and -pi/2 + small for ixy > 0 | "
+        f"{num(step_t)} | "
+        "0 | "
+        "0 | "
+        f"{kind} (typical std_dev 0.001 rad of theta) |"
     )
 
     def i1(e: mpf) -> mpf:
@@ -176,9 +187,11 @@ def seam_rows() -> list[str]:
 
     rows.append(
         row(
-            "principal (i1, i2)",
-            "src/transform.rs:166, ixx = iyy and ixy = 0",
-            "r = hypot((ixx - iyy) / 2, ixy) has a cone at the origin",
+            (
+                "principal (i1, i2)",
+                "src/transform.rs:166, ixx = iyy and ixy = 0",
+                "r = hypot((ixx - iyy) / 2, ixy) has a cone at the origin",
+            ),
             f=i1,
             x0=mpf(0),
             step_scale="i1",
@@ -189,9 +202,11 @@ def seam_rows() -> list[str]:
     b = mpf(4)
     rows.append(
         row(
-            "Triangle::section (cx)",
-            "src/straight.rs:115, apex_offset = 0",
-            "left edge x0 = min(a, 0) moves the frame origin",
+            (
+                "Triangle::section (cx)",
+                "src/straight.rs:115, apex_offset = 0",
+                "left edge x0 = min(a, 0) moves the frame origin",
+            ),
             f=lambda a: (b + a) / 3 - min(a, mpf(0)),
             x0=mpf(0),
             step_scale="cx",
@@ -202,9 +217,11 @@ def seam_rows() -> list[str]:
     b1 = mpf(4)
     rows.append(
         row(
-            "Trapezoid::section (x_max)",
-            "src/straight.rs:227, bottom_width = top_width",
-            "x0 = (b1 - b2) / 2 only when b2 > b1",
+            (
+                "Trapezoid::section (x_max)",
+                "src/straight.rs:227, bottom_width = top_width",
+                "x0 = (b1 - b2) / 2 only when b2 > b1",
+            ),
             f=lambda b2: max(b1, b2),
             x0=b1,
             step_scale="x_max",
@@ -219,21 +236,26 @@ def seam_rows() -> list[str]:
 
     rows.append(
         row(
-            "CircularSector::section (cy)",
-            "src/circular.rs:251, half_angle = pi/2",
-            "y_min = min(0, r cos a) enters cy",
+            (
+                "CircularSector::section (cy)",
+                "src/circular.rs:251, half_angle = pi/2",
+                "y_min = min(0, r cos a) enters cy",
+            ),
             f=lambda a: yb(a) - min(mpf(0), rr * mpmath.cos(a)),
             x0=pi / 2,
             step_scale="cy",
             typical=mpf("0.01") * yb(pi / 2),
         )
     )
-    # CircularSector xw = r sin a for a < pi/2, r from pi/2 (src/circular.rs:249), and CircularSegment (segment.rs:183).
+    # CircularSector and CircularSegment change xw at pi/2:
+    # src/circular.rs:249 and src/segment.rs:183.
     rows.append(
         row(
-            "CircularSector::section, CircularSegment::section (cx)",
-            "src/circular.rs:249, src/segment.rs:183, half_angle = pi/2",
-            "xw = r sin a below pi/2, r from pi/2",
+            (
+                "CircularSector::section, CircularSegment::section (cx)",
+                "src/circular.rs:249, src/segment.rs:183, half_angle = pi/2",
+                "xw = r sin a below pi/2, r from pi/2",
+            ),
             f=lambda a: rr * mpmath.sin(a) if a < pi / 2 else rr,
             x0=pi / 2,
             step_scale="cx",
@@ -249,11 +271,15 @@ def main() -> None:
     lines = [
         "# Scope of uncertain numbers",
         "",
-        "Generated by `python3 tools/oracle/uncertainty_scope.py` (mpmath, 50 digits). Do not edit by hand.",
-        "`tests/uncertainty_scope.rs` checks that each public function of `src/` has a row in table 1.",
+        ("Generated by `python3 tools/oracle/uncertainty_scope.py` "
+        "(mpmath, 50 digits). Do not edit by hand."),
+        ("`tests/uncertainty_scope.rs` checks that each public function of "
+        "`src/` has a row in table 1."),
         "",
-        "In scope: a function that takes real numbers (f64 or f32) and returns a number or a small record of numbers.",
-        "Not in scope: exact and integer functions, functions that take arrays or callbacks, batch and SIMD functions, and helpers.",
+        ("In scope: a function that takes real numbers (f64 or f32) and "
+        "returns a number or a small record of numbers."),
+        ("Not in scope: exact and integer functions, functions that take "
+        "arrays or callbacks, batch and SIMD functions, and helpers."),
         "",
         "## 1. Every public function",
         "",
@@ -270,15 +296,21 @@ def main() -> None:
         "",
         "## 2. Input limits of the functions in scope",
         "",
-        "Read from the `check_*` calls of `src/` (finite and greater than zero for each length; relations such as",
-        "thickness below half of the width named in each function doc). A length of 0, a negative length, NaN and",
-        "infinity give `Error::InvalidInput`; a result that is not finite or not normal gives `Error::OutOfRange`.",
-        "`CircularSector`, `CircularSegment`: half_angle in (0, pi]. `RegularPolygon`: sides >= 3 (exact integer).",
+        ("Read from the `check_*` calls of `src/` (finite and greater than "
+        "zero for each length; relations such as"),
+        ("thickness below half of the width named in each function doc). A "
+        "length of 0, a negative length, NaN and"),
+        ("infinity give `Error::InvalidInput`; a result that is not finite "
+        "or not normal gives `Error::OutOfRange`."),
+        ("`CircularSector`, `CircularSegment`: half_angle in (0, pi]. "
+        "`RegularPolygon`: sides >= 3 (exact integer)."),
         "",
         "## 3. Seams",
         "",
-        "A seam is a place where the formula, a table row, a clamp or a regime changes. Step and slopes are the",
-        "mpmath values of the exact function at the seam. Rule: corner when the step is at most 1 % of the std_dev",
+        ("A seam is a place where the formula, a table row, a clamp or a "
+        "regime changes. Step and slopes are the"),
+        ("mpmath values of the exact function at the seam. Rule: corner "
+        "when the step is at most 1 % of the std_dev"),
         "that the caller can expect (stated per row), else jump. Slopes are one-sided derivatives.",
         "",
         "| function | place | what changes | step | slope left | slope right | result |",
@@ -287,10 +319,14 @@ def main() -> None:
     lines += seam_rows()
     lines += [
         "",
-        "Seams not listed as a row: `segment.rs:178` (`strips` or `closed` at half_angle = pi/2) and",
-        "`straight.rs:338` (loop or closed form by number of sides) switch the algorithm for the same exact",
-        "function: the exact step is 0 and both slopes are equal. `i_shape.rs:479`, `hollow_box_ellipse.rs:161`",
-        "(radius 0 against radius > 0) are domain edges: the fillet area has a zero slope at radius 0.",
+        ("Seams not listed as a row: `segment.rs:178` (`strips` or "
+        "`closed` at half_angle = pi/2) and"),
+        ("`straight.rs:338` (loop or closed form by number of sides) "
+        "switch the algorithm for the same exact"),
+        ("function: the exact step is 0 and both slopes are equal. "
+        "`i_shape.rs:479`, `hollow_box_ellipse.rs:161`"),
+        ("(radius 0 against radius > 0) are domain edges: the fillet area "
+        "has a zero slope at radius 0."),
         "",
     ]
     (ROOT / "docs" / "uncertainty-scope.md").write_text("\n".join(lines))
