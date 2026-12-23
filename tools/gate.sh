@@ -398,6 +398,11 @@ target/capi/smoke
 step "C library: header is valid C++11"
 printf '#include "ricemath_sections.h"\n' | c++ -std=c++11 -Wall -Wextra -Werror -fsyntax-only -I capi/include -x c++ -
 
+step "C library: uncertain header, C99 test, C++11 with a second header of the same guarded types"
+cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include -I capi/tests capi/tests/uncertain.c target/release/libricemath_sections_capi.a -ldl -lpthread -lm -o target/capi/uncertain
+target/capi/uncertain tests/data/uncertain_reference.tsv
+printf '#include "ricemath_sections_uncertain.h"\n#include "second_header.h"\n#include "ricemath_sections_uncertain.h"\n' | c++ -std=c++11 -Wall -Wextra -Werror -fsyntax-only -I capi/include -I capi/tests -x c++ -
+
 step "C library: example of docs/c-api.md, static and shared library, output as in the document"
 cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/examples/example.c target/release/libricemath_sections_capi.a -ldl -lpthread -lm -o target/capi/example
 cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/examples/example.c -L target/release -lricemath_sections_capi -lm -o target/capi/example-shared
