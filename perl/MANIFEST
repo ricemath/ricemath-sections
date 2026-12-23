@@ -18,3 +18,4 @@ LICENSE
 README.md
 t/01-smoke.t
 t/04-fem.t
+t/05-formed.t

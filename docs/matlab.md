@@ -1238,6 +1238,89 @@ MATLAB and Octave have no release yet. The functions are in this repository and 
 
 Ask a question or report a fault on the [issues page](https://github.com/ricemath/ricemath-sections/issues).
 
+## Root fillets and tapered flanges
+
+### `channel_filleted`
+
+**In plain words:** Makes a channel with two rounded inside corners.
+
+**Call:** `s = ricemath.sections.channel_filleted(10.0, 6.0, 1.0, 0.5, 0.25)`
+
+**Inputs:** `depth flange_width flange_thickness web_thickness root_radius`. Use one length unit for all dimensions. Radius may be zero. Slope is dimensionless and may be zero. Tapered flange thickness is measured at the free edge. Pass single inputs for f32; double inputs use f64.
+
+**Result:** A struct. The 24 section properties: area in L², centroid and distances in L, moments in L⁴, moduli in L³, and angles in radians. Positive radius or slope has no plastic moduli; zero gives the sharp section. Missing plastic moduli are NaN.
+
+**It fails when:** Dimensions must be finite and positive. Radius or slope must be finite and nonnegative. Roots must fit strictly within both adjacent clear runs; channel roots must not meet. Tapered root thickness must be below half the depth. Results must fit the number range. With one output an error is raised; `[s, err]` returns error details instead.
+
+**Example:** `s = ricemath.sections.channel_filleted(10.0, 6.0, 1.0, 0.5, 0.25); fprintf('%.10g', s.area)` prints `16.02682523`.
+
+**Method:** Exact integration of added root pieces or of the straight outline.
+
+### `tee_filleted`
+
+**In plain words:** Makes a tee with two rounded corners below the flange.
+
+**Call:** `s = ricemath.sections.tee_filleted(10.0, 6.0, 1.0, 0.5, 0.25)`
+
+**Inputs:** `depth flange_width flange_thickness web_thickness root_radius`. Use one length unit for all dimensions. Radius may be zero. Slope is dimensionless and may be zero. Tapered flange thickness is measured at the free edge. Pass single inputs for f32; double inputs use f64.
+
+**Result:** A struct. The 24 section properties: area in L², centroid and distances in L, moments in L⁴, moduli in L³, and angles in radians. Positive radius or slope has no plastic moduli; zero gives the sharp section. Missing plastic moduli are NaN.
+
+**It fails when:** Dimensions must be finite and positive. Radius or slope must be finite and nonnegative. Roots must fit strictly within both adjacent clear runs; channel roots must not meet. Tapered root thickness must be below half the depth. Results must fit the number range. With one output an error is raised; `[s, err]` returns error details instead.
+
+**Example:** `s = ricemath.sections.tee_filleted(10.0, 6.0, 1.0, 0.5, 0.25); fprintf('%.10g', s.area)` prints `10.52682523`.
+
+**Method:** Exact integration of added root pieces or of the straight outline.
+
+### `angle_filleted`
+
+**In plain words:** Makes an angle with one rounded inside corner.
+
+**Call:** `s = ricemath.sections.angle_filleted(6.0, 10.0, 1.0, 0.25)`
+
+**Inputs:** `leg_x leg_y thickness root_radius`. Use one length unit for all dimensions. Radius may be zero. Slope is dimensionless and may be zero. Tapered flange thickness is measured at the free edge. Pass single inputs for f32; double inputs use f64.
+
+**Result:** A struct. The 24 section properties: area in L², centroid and distances in L, moments in L⁴, moduli in L³, and angles in radians. Positive radius or slope has no plastic moduli; zero gives the sharp section. Missing plastic moduli are NaN.
+
+**It fails when:** Dimensions must be finite and positive. Radius or slope must be finite and nonnegative. Roots must fit strictly within both adjacent clear runs; channel roots must not meet. Tapered root thickness must be below half the depth. Results must fit the number range. With one output an error is raised; `[s, err]` returns error details instead.
+
+**Example:** `s = ricemath.sections.angle_filleted(6.0, 10.0, 1.0, 0.25); fprintf('%.10g', s.area)` prints `15.01341261`.
+
+**Method:** Exact integration of added root pieces or of the straight outline.
+
+### `i_shape_symmetric_tapered`
+
+**In plain words:** Makes a symmetric I shape with flanges that thicken toward the web.
+
+**Call:** `s = ricemath.sections.i_shape_symmetric_tapered(10.0, 6.0, 1.0, 0.5, 0.1)`
+
+**Inputs:** `depth flange_width flange_thickness web_thickness slope`. Use one length unit for all dimensions. Radius may be zero. Slope is dimensionless and may be zero. Tapered flange thickness is measured at the free edge. Pass single inputs for f32; double inputs use f64.
+
+**Result:** A struct. The 24 section properties: area in L², centroid and distances in L, moments in L⁴, moduli in L³, and angles in radians. Positive radius or slope has no plastic moduli; zero gives the sharp section. Missing plastic moduli are NaN.
+
+**It fails when:** Dimensions must be finite and positive. Radius or slope must be finite and nonnegative. Roots must fit strictly within both adjacent clear runs; channel roots must not meet. Tapered root thickness must be below half the depth. Results must fit the number range. With one output an error is raised; `[s, err]` returns error details instead.
+
+**Example:** `s = ricemath.sections.i_shape_symmetric_tapered(10.0, 6.0, 1.0, 0.5, 0.1); fprintf('%.10g', s.area)` prints `17.5125`.
+
+**Method:** Exact integration of added root pieces or of the straight outline.
+
+### `channel_tapered`
+
+**In plain words:** Makes a channel with flanges that thicken toward the web.
+
+**Call:** `s = ricemath.sections.channel_tapered(10.0, 6.0, 1.0, 0.5, 0.1)`
+
+**Inputs:** `depth flange_width flange_thickness web_thickness slope`. Use one length unit for all dimensions. Radius may be zero. Slope is dimensionless and may be zero. Tapered flange thickness is measured at the free edge. Pass single inputs for f32; double inputs use f64.
+
+**Result:** A struct. The 24 section properties: area in L², centroid and distances in L, moments in L⁴, moduli in L³, and angles in radians. Positive radius or slope has no plastic moduli; zero gives the sharp section. Missing plastic moduli are NaN.
+
+**It fails when:** Dimensions must be finite and positive. Radius or slope must be finite and nonnegative. Roots must fit strictly within both adjacent clear runs; channel roots must not meet. Tapered root thickness must be below half the depth. Results must fit the number range. With one output an error is raised; `[s, err]` returns error details instead.
+
+**Example:** `s = ricemath.sections.channel_tapered(10.0, 6.0, 1.0, 0.5, 0.1); fprintf('%.10g', s.area)` prints `19.025`.
+
+**Method:** Exact integration of added root pieces or of the straight outline.
+
+
 ## Technical notes
 
 The gateway is one MEX file. It calls the C library, which calls the Rust core. The wrappers add no geometry formulas. `tools/matlab/gen_mex.py` writes `matlab/generated/`; never edit that folder by hand. See the [C API](https://github.com/ricemath/ricemath-sections/blob/main/docs/c-api.md) for the input checks, the shape codes and the diagnostics.

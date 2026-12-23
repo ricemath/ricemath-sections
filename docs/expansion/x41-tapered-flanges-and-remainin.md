@@ -49,3 +49,5 @@ constructors in native result records. Ada omits plastic moduli even at zero
 because it has no existing sharp constructors to delegate to. Other language
 bindings remain for their assigned follow-on tasks. The pre-existing
 IShape::symmetric_filleted and HollowRectangle::rounded remain unchanged.
+
+Language status: all five functions are available through C, Java, Python (ctypes and pyo3), Perl, MATLAB or Octave, R, Fortran, COBOL and the Excel XLL. R uses double precision; the other bindings expose f64 and f32. Each binding replays the generated reference data in place.

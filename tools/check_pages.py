@@ -167,23 +167,29 @@ def check_page(
 
 
 def available_functions(name: str, funcs: list[str], secs: Mapping[str, str]) -> list[str]:
-    """Check each addition on the pages of the languages that expose it."""
+    """Select functions whose declared availability includes this page's language."""
     if name == "README.md":
         return funcs
     language = {
-        "go/README.md": "Go",
         "docs/go.md": "Go",
         "docs/ada.md": "Ada",
-        "wasm/js/README.md": "JavaScript and TypeScript",
         "docs/wasm.md": "JavaScript and TypeScript",
         "docs/excel.md": "Excel",
+        "docs/excel-xll.md": "Excel",
+        "docs/python.md": "Python",
     }.get(name)
-    result = []
+    if language is None:
+        for entry in LANGUAGE_DATA.split(";"):
+            label, target = entry.split("=")
+            if name == target or name in (target + "/README.md", "docs/" + target + ".md"):
+                language = label.rstrip("*")
+                break
+    selected = []
     for func in funcs:
-        availability = re.search(r"\*\*Availability:\*\* ([^\n]+)", secs.get(norm(func), ""))
-        if availability is None or language in availability[1].rstrip(".").split(", "):
-            result.append(func)
-    return result
+        match = re.search(r"\*\*Availability:\*\* ([^\n]+)", secs.get(norm(func), ""))
+        if match is None or language in match[1].rstrip(".").split(", "):
+            selected.append(func)
+    return selected
 
 
 def run(root: Path) -> int:
@@ -211,6 +217,10 @@ def self_test() -> int:
     """Run each fault case on small pages; fail on the first wrong result."""
     added = {norm("Channel::tapered"): "**Availability:** Rust."}
     funcs_for_test = ["Channel::new", "Channel::tapered"]
+    mixed = {norm("Channel::tapered"): "**Availability:** Rust, C, Python."}
+    assert available_functions("docs/c-api.md", funcs_for_test, mixed) == funcs_for_test
+    assert available_functions("python/README.md", funcs_for_test, mixed) == funcs_for_test
+    assert available_functions("java/README.md", funcs_for_test, mixed) == ["Channel::new"]
     assert available_functions("README.md", funcs_for_test, added) == funcs_for_test
     assert available_functions("go/README.md", funcs_for_test, added) == ["Channel::new"]
     ports = {

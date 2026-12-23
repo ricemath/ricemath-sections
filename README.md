@@ -3130,31 +3130,31 @@ Report a fault or ask a question on the [issues page](https://github.com/ricemat
 
 **In plain words:** Makes a channel with two rounded inside corners.
 
-See the [inputs, errors and example](docs/pages/functions.md#channelfilleted). Available in Rust.
+See the [inputs, errors and example](docs/pages/functions.md#channelfilleted). Available in Rust, C, Java, Python, Perl, MATLAB and Octave, R, Fortran, COBOL and Excel XLL.
 
 ### Tee::filleted
 
 **In plain words:** Makes a tee with two rounded corners below the flange.
 
-See the [inputs, errors and example](docs/pages/functions.md#teefilleted). Available in Rust.
+See the [inputs, errors and example](docs/pages/functions.md#teefilleted). Available in Rust, C, Java, Python, Perl, MATLAB and Octave, R, Fortran, COBOL and Excel XLL.
 
 ### Angle::filleted
 
 **In plain words:** Makes an angle with one rounded inside corner.
 
-See the [inputs, errors and example](docs/pages/functions.md#anglefilleted). Available in Rust.
+See the [inputs, errors and example](docs/pages/functions.md#anglefilleted). Available in Rust, C, Java, Python, Perl, MATLAB and Octave, R, Fortran, COBOL and Excel XLL.
 
 ### IShape::symmetric_tapered
 
 **In plain words:** Makes a symmetric I shape with flanges that thicken toward the web.
 
-See the [inputs, errors and example](docs/pages/functions.md#ishapesymmetric_tapered). Available in Rust.
+See the [inputs, errors and example](docs/pages/functions.md#ishapesymmetric_tapered). Available in Rust, C, Java, Python, Perl, MATLAB and Octave, R, Fortran, COBOL and Excel XLL.
 
 ### Channel::tapered
 
 **In plain words:** Makes a channel with flanges that thicken toward the web.
 
-See the [inputs, errors and example](docs/pages/functions.md#channeltapered). Available in Rust.
+See the [inputs, errors and example](docs/pages/functions.md#channeltapered). Available in Rust, C, Java, Python, Perl, MATLAB and Octave, R, Fortran, COBOL and Excel XLL.
 
 
 ---
