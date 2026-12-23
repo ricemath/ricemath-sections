@@ -629,6 +629,167 @@ pub extern "C" fn rm_sections_wasm_call_f32(function: u32) -> i32 {
     run::<f32>(function)
 }
 
+// ---- Numbers with an uncertainty: `rm_sections_wasm_call_u` ----
+
+use ricemath_sections::uncertain::{Propagated, Unavailable, Uncertain, UncertainError};
+
+type UField<T> = Result<Uncertain<T>, Unavailable>;
+type URaw<T, const N: usize, const M: usize> =
+    Result<([UField<T>; M], [[T; N]; M]), UncertainError>;
+
+/// Status: a standard deviation is negative, infinite or NaN (`name` is the input).
+pub const RM_SECTIONS_WASM_BAD_STD_DEV: i32 = 8;
+/// Status: the correlation matrix is not valid.
+pub const RM_SECTIONS_WASM_BAD_CORRELATION: i32 = 9;
+/// Status: every output is unavailable.
+pub const RM_SECTIONS_WASM_UNAVAILABLE: i32 = 10;
+
+fn uncertain_record(status: i32, name: &str, reason: &str) -> RmSectionsError {
+    let mut r = RmSectionsError { status, ..EMPTY };
+    text(&mut r.name, name);
+    text(&mut r.reason, reason);
+    r
+}
+
+fn uncertain_fault(e: UncertainError) -> RmSectionsError {
+    match e {
+        UncertainError::BadStdDev { input } => uncertain_record(
+            RM_SECTIONS_WASM_BAD_STD_DEV,
+            input,
+            "std_dev is negative, infinite or NaN",
+        ),
+        UncertainError::BadCorrelation { reason } => {
+            uncertain_record(RM_SECTIONS_WASM_BAD_CORRELATION, "corr", reason)
+        }
+        UncertainError::Unavailable(u) => {
+            uncertain_record(RM_SECTIONS_WASM_UNAVAILABLE, "", u.reason)
+        }
+        UncertainError::Plain(e) => error_record(&e),
+        _ => uncertain_record(7, "", "unknown error"),
+    }
+}
+
+/// Runs an uncertain function. `args` holds `value, std_dev` for each input, optionally followed
+/// by the `N * N` correlation matrix, row-major. The result holds, for each output,
+/// `value, std_dev, note` and the `N` gradient values. `note` is 0, or kind + 256 * (input + 1)
+/// with kind 1 `near_limit` and kind 2 `unavailable` (value and `std_dev` are NaN).
+fn uncertain_run<T: Float, const N: usize, const M: usize>(
+    names: [&'static str; N],
+    args: &[f64],
+    f: impl FnOnce([T; N], [T; N], Option<&[[T; N]; N]>) -> URaw<T, N, M>,
+) -> Result<Vec<f64>, RmSectionsError> {
+    let at = |k: usize| T::from_f64(args.get(k).copied().unwrap_or(0.0));
+    let corr = if args.len() == 2 * N {
+        None
+    } else if args.len() == 2 * N + N * N {
+        Some(core::array::from_fn::<_, N, _>(|i| {
+            core::array::from_fn::<_, N, _>(|j| at(2 * N + i * N + j))
+        }))
+    } else {
+        return Err(bad_call_record("wrong argument count"));
+    };
+    let values = core::array::from_fn::<_, N, _>(|i| at(2 * i));
+    let sds = core::array::from_fn::<_, N, _>(|i| at(2 * i + 1));
+    let (fields, grad) = f(values, sds, corr.as_ref()).map_err(uncertain_fault)?;
+    if let Some(Err(u)) = fields.first().filter(|_| fields.iter().all(Result::is_err)) {
+        return Err(uncertain_record(RM_SECTIONS_WASM_UNAVAILABLE, "", u.reason));
+    }
+    let mut out = Vec::with_capacity(M * (3 + N));
+    for (field, row) in fields.iter().zip(grad.iter()) {
+        match field {
+            Ok(u) => {
+                let note = u.warning.map_or(0, |w| {
+                    1 + names
+                        .iter()
+                        .position(|n| *n == w.input)
+                        .map_or(0, |p| 256 * (p + 1))
+                });
+                out.extend([u.value.to_f64(), u.std_dev.to_f64(), note as f64]);
+            }
+            Err(_) => out.extend([f64::NAN, f64::NAN, 2.0]),
+        }
+        out.extend(row.iter().map(|g| g.to_f64()));
+    }
+    Ok(out)
+}
+
+fn single_u<T: Float, const N: usize>(
+    r: Result<Propagated<T, N>, UncertainError>,
+) -> URaw<T, N, 1> {
+    r.map(|p| ([Ok(p.output)], [p.gradient]))
+}
+
+fn moments_u<T: Float, const N: usize>(
+    r: Result<transform::MomentsPropagated<T, N>, UncertainError>,
+) -> URaw<T, N, 3> {
+    r.map(|p| ([p.output.ixx, p.output.iyy, p.output.ixy], p.gradient))
+}
+
+/// The uncertain form of function `function` (21 to 25 torsion, 29 shift, 30 rotate).
+///
+/// # Errors
+/// Returns the error record of the call.
+pub fn call_u<T: Float>(function: u32, args: &[f64]) -> Result<Vec<f64>, RmSectionsError> {
+    match function {
+        21 => uncertain_run(["diameter"], args, |v, s, c| {
+            single_u(torsion::torsion_circle_propagate::<T>(v, s, c))
+        }),
+        22 => uncertain_run(["diameter", "thickness"], args, |v, s, c| {
+            single_u(torsion::torsion_hollow_circle_propagate::<T>(v, s, c))
+        }),
+        23 => uncertain_run(["width", "height"], args, |v, s, c| {
+            single_u(torsion::torsion_ellipse_propagate::<T>(v, s, c))
+        }),
+        24 => uncertain_run(["side"], args, |v, s, c| {
+            single_u(torsion::torsion_equilateral_triangle_propagate::<T>(
+                v, s, c,
+            ))
+        }),
+        25 => uncertain_run(["width", "height"], args, |v, s, c| {
+            single_u(torsion::torsion_rectangle_propagate::<T>(v, s, c))
+        }),
+        29 => uncertain_run(
+            ["ixx", "iyy", "ixy", "area", "dx", "dy"],
+            args,
+            |v, s, c| moments_u(transform::shift_propagate::<T>(v, s, c)),
+        ),
+        30 => uncertain_run(["ixx", "iyy", "ixy", "angle"], args, |v, s, c| {
+            moments_u(transform::rotate_propagate::<T>(v, s, c))
+        }),
+        _ => Err(bad_call_record("no uncertain form")),
+    }
+}
+
+fn run_u<T: Float>(function: u32) -> i32 {
+    STATE.with(|cell| {
+        let state = &mut *cell.borrow_mut();
+        match call_u::<T>(function, &state.args) {
+            Ok(values) => {
+                state.result = values;
+                state.error = EMPTY;
+                0
+            }
+            Err(record) => {
+                state.result.clear();
+                state.error = record;
+                record.status
+            }
+        }
+    })
+}
+
+/// Runs the uncertain form of function `function` in `f64`. Returns the status.
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_sections_wasm_call_u(function: u32) -> i32 {
+    run_u::<f64>(function)
+}
+
+/// Runs the uncertain form of function `function` in `f32`. Returns the status.
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_sections_wasm_call_f32_u(function: u32) -> i32 {
+    run_u::<f32>(function)
+}
+
 /// Address of the result `f64` list for this thread.
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_sections_wasm_result_ptr() -> u32 {
