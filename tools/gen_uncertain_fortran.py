@@ -54,7 +54,7 @@ w("""
       type(c_ptr) :: rm_cnote_text
     end function rm_cnote_text
 """)
-for n, a, k in FNS:
+for n, _a, _k in FNS:
     w(f"""    integer(c_int32_t) function rm_cprop_{n}(value, std_dev, corr, ov, os, on, og, detail) &
         bind(c, name='rm_sections_{n}_propagate')
       import
