@@ -4,7 +4,6 @@
 
 import ast
 import contextlib
-import copy
 import io
 import re
 import runpy
