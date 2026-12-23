@@ -171,3 +171,112 @@ await test("Given six shape functions, when inputs are invalid, then NUM names t
     assert.throws(() => fn(...([...args] as never[])), new RegExp(`#NUM!.*${input}`), name);
   }
 });
+
+type F32Case = [string, unknown[], unknown, string | null];
+
+function f32Cases(wasm: Awaited<ReturnType<typeof load>>): F32Case[] {
+  const f = Math.fround;
+  const row = (section: object): unknown[][] => [
+    Object.values(section).map((v: number | null): number | string => v ?? ""),
+  ];
+  const moments = { ixx: 72, iyy: 32, ixy: f(1.1) };
+  const range = [[72, 32, 1.1]];
+  const wall = [
+    [2.1, 0.1],
+    [3.1, 0.2],
+  ];
+  const rounded = (rows: number[][]): [number, number][] =>
+    rows.map(([a = 0, b = 0]): [number, number] => [f(a), f(b)]);
+  const wallF = rounded(wall);
+  const box = [
+    [0, 0],
+    [4.1, 0],
+    [4.1, 6.1],
+    [0, 6.1],
+  ];
+  // 2.1 and 1.1 are not exact in f32: a missing or a second rounding changes the bits.
+  // Each case: name, cell arguments, expected value, name of the first input (null: a range).
+  const cases: F32Case[] = [
+    ["circular_sector_f32", [2.1, 1.1], row(wasm.f32.circularSector(f(2.1), f(1.1))), "radius"],
+    ["circular_segment_f32", [2.1, 1.1], row(wasm.f32.circularSegment(f(2.1), f(1.1))), "radius"],
+    [
+      "hollow_rectangle_f32",
+      [4.1, 6.1, 0.3],
+      row(wasm.f32.hollowRectangle(f(4.1), f(6.1), f(0.3))),
+      "width",
+    ],
+    [
+      "i_shape_f32",
+      [10.1, 6.1, 1.1, 4.1, 2.1, 0.5],
+      row(wasm.f32.iShape(f(10.1), f(6.1), f(1.1), f(4.1), f(2.1), f(0.5))),
+      "depth",
+    ],
+    ["semicircle_f32", [2.1], row(wasm.f32.semicircle(f(2.1))), "diameter"],
+    ["tee_f32", [10.1, 6.1, 1.1, 0.5], row(wasm.f32.tee(f(10.1), f(6.1), f(1.1), f(0.5))), "depth"],
+    ["polygon_plastic_f32", [box], row(wasm.f32.polygonPlastic(rounded(box))), null],
+    ["principal_f32", [range], row(wasm.f32.principal(moments)), null],
+    ["rotate_f32", [range, 0.3], row(wasm.f32.rotate(moments, f(0.3))), null],
+    [
+      "shift_f32",
+      [range, 24.1, 2.1, 3.1],
+      row(wasm.f32.shift(moments, f(24.1), f(2.1), f(3.1))),
+      null,
+    ],
+    ["torsion_circle_f32", [2.1], wasm.f32.torsionCircle(f(2.1)), "diameter"],
+    ["torsion_ellipse_f32", [2.1, 1.1], wasm.f32.torsionEllipse(f(2.1), f(1.1)), "width"],
+    [
+      "torsion_equilateral_triangle_f32",
+      [2.1],
+      wasm.f32.torsionEquilateralTriangle(f(2.1)),
+      "side",
+    ],
+    [
+      "torsion_hollow_circle_f32",
+      [2.1, 0.3],
+      wasm.f32.torsionHollowCircle(f(2.1), f(0.3)),
+      "diameter",
+    ],
+    ["torsion_rectangle_f32", [2.1, 1.1], wasm.f32.torsionRectangle(f(2.1), f(1.1)), "width"],
+    [
+      "torsion_thin_wall_closed_f32",
+      [5.1, wall],
+      wasm.f32.torsionThinWallClosed(f(5.1), wallF),
+      "enclosed_area",
+    ],
+    ["torsion_thin_wall_open_approx_f32", [wall], wasm.f32.torsionThinWallOpenApprox(wallF), null],
+  ];
+  return cases;
+}
+
+await test("Given the _F32 functions, when called, then each matches the f32 library function bit for bit and a bad input gives NUM", async (): Promise<void> => {
+  const functions = await import("../src/functions.ts");
+  const bindings: Record<string, (...args: never[]) => unknown> = functions;
+  const path = process.env.RICEMATH_SECTIONS_WASM;
+  assert.ok(path);
+  const wasm = await load(await readFile(path));
+  setEngine(wasm);
+  const cases = f32Cases(wasm);
+  assert.equal(cases.length, 17);
+  const flat = (v: unknown): unknown[] => (Array.isArray(v) ? v.flat() : [v]);
+  for (const [name, args, expected, first] of cases) {
+    const fn = bindings[name];
+    assert.ok(fn, name);
+    const actual = flat(fn(...(args as never[])));
+    const wanted = flat(expected);
+    assert.equal(actual.length, wanted.length, name);
+    actual.forEach((v: unknown, i: number): void => {
+      assert.ok(Object.is(v, wanted[i]), `${name} cell ${String(i)}`);
+    });
+    if (first) {
+      const invalid = [...args];
+      invalid[0] = -1;
+      assert.throws(() => fn(...(invalid as never[])), new RegExp(`#NUM!.*${first}`), name);
+    }
+  }
+  const bad = bindings.polygon_plastic_f32;
+  assert.ok(bad);
+  assert.throws(() => bad([[0, 0]] as never), /#NUM!|#VALUE!/);
+  const open = bindings.torsion_thin_wall_open_approx_f32;
+  assert.ok(open);
+  assert.throws(() => open([[1, -1]] as never), /#NUM!/);
+});

@@ -98,7 +98,7 @@ await test("Given function metadata, when reading the guide, then every ID and r
   const metadata = JSON.parse(
     await readFile(new URL("../generated/functions.json", import.meta.url), "utf8"),
   ) as { functions: { id: string }[] };
-  const names = [...document.matchAll(/^\| `SECTIONS\.([A-Z_]+)` \|/gm)].map(
+  const names = [...document.matchAll(/^\| `SECTIONS\.([A-Z0-9_]+)` \|/gm)].map(
     (match: RegExpMatchArray): string | undefined => match[1],
   );
   assert.deepEqual(
