@@ -1500,7 +1500,7 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 
 **How it fits:** Compare with [`Channel::new`](#channelnew) for sharp corners. Call [`Shape::section`](#shapesection) after construction to read the calculated properties.
 
-**Availability:** Rust.
+**Availability:** Rust, C, Java, Python, Perl, MATLAB and Octave, R, Fortran, COBOL and Excel XLL.
 
 ```rust
 use ricemath_sections::{channel_tee::Channel, Shape};
@@ -1524,7 +1524,7 @@ assert!(section.area > 0.0);
 
 **How it fits:** Compare with [`Tee::new`](#teenew) for sharp corners. Call [`Shape::section`](#shapesection) after construction to read the calculated properties.
 
-**Availability:** Rust.
+**Availability:** Rust, C, Java, Python, Perl, MATLAB and Octave, R, Fortran, COBOL and Excel XLL.
 
 ```rust
 use ricemath_sections::{channel_tee::Tee, Shape};
@@ -1548,7 +1548,7 @@ assert!(section.area > 0.0);
 
 **How it fits:** Compare with [`Angle::new`](#anglenew) for sharp corners. Call [`Shape::section`](#shapesection) after construction to read the calculated properties.
 
-**Availability:** Rust.
+**Availability:** Rust, C, Java, Python, Perl, MATLAB and Octave, R, Fortran, COBOL and Excel XLL.
 
 ```rust
 use ricemath_sections::{angle_z::Angle, Shape};
@@ -1572,7 +1572,7 @@ assert!(section.area > 0.0);
 
 **How it fits:** Use [`IShape::symmetric`](#ishapesymmetric) for constant flange thickness. Call [`Shape::section`](#shapesection) to measure the tapered shape.
 
-**Availability:** Rust.
+**Availability:** Rust, C, Java, Python, Perl, MATLAB and Octave, R, Fortran, COBOL and Excel XLL.
 
 ```rust
 use ricemath_sections::{i_shape::IShape, Shape};
@@ -1596,7 +1596,7 @@ assert!(section.area > 0.0);
 
 **How it fits:** Use [`Channel::new`](#channelnew) for constant flange thickness. Call [`Shape::section`](#shapesection) to measure the tapered shape.
 
-**Availability:** Rust.
+**Availability:** Rust, C, Java, Python, Perl, MATLAB and Octave, R, Fortran, COBOL and Excel XLL.
 
 ```rust
 use ricemath_sections::{channel_tee::Channel, Shape};

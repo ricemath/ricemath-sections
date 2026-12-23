@@ -28,6 +28,56 @@ int main(void) {
             putchar('\n');
         }
         {
+            rm_sections_section out;
+            int32_t code = rm_sections_channel_filleted(10, 4, 1, 1, 0.25, &out, NULL);
+            if (code != 0) return 1;
+            double values[24];
+            memcpy(values, &out, sizeof values);
+            printf("channel_filleted");
+            for (size_t i = 0; i < 24; i++) printf(" %a", (double) values[i]);
+            putchar('\n');
+        }
+        {
+            rm_sections_section out;
+            int32_t code = rm_sections_tee_filleted(10, 4, 1, 2, 0.25, &out, NULL);
+            if (code != 0) return 1;
+            double values[24];
+            memcpy(values, &out, sizeof values);
+            printf("tee_filleted");
+            for (size_t i = 0; i < 24; i++) printf(" %a", (double) values[i]);
+            putchar('\n');
+        }
+        {
+            rm_sections_section out;
+            int32_t code = rm_sections_angle_filleted(4, 3, 1, 0.25, &out, NULL);
+            if (code != 0) return 1;
+            double values[24];
+            memcpy(values, &out, sizeof values);
+            printf("angle_filleted");
+            for (size_t i = 0; i < 24; i++) printf(" %a", (double) values[i]);
+            putchar('\n');
+        }
+        {
+            rm_sections_section out;
+            int32_t code = rm_sections_i_shape_symmetric_tapered(10, 6, 1, 0.5, 0.1, &out, NULL);
+            if (code != 0) return 1;
+            double values[24];
+            memcpy(values, &out, sizeof values);
+            printf("i_shape_symmetric_tapered");
+            for (size_t i = 0; i < 24; i++) printf(" %a", (double) values[i]);
+            putchar('\n');
+        }
+        {
+            rm_sections_section out;
+            int32_t code = rm_sections_channel_tapered(10, 4, 1, 1, 0.1, &out, NULL);
+            if (code != 0) return 1;
+            double values[24];
+            memcpy(values, &out, sizeof values);
+            printf("channel_tapered");
+            for (size_t i = 0; i < 24; i++) printf(" %a", (double) values[i]);
+            putchar('\n');
+        }
+        {
             rm_sections_moments out;
             int32_t code = rm_sections_shift(4, 2, 0.3, 5, 2, 3, &out, NULL);
             if (code != 0) return 1;
@@ -127,6 +177,56 @@ int main(void) {
             float values[24];
             memcpy(values, &out, sizeof values);
             printf("i_shape_symmetric_filleted_f32");
+            for (size_t i = 0; i < 24; i++) printf(" %a", (double) values[i]);
+            putchar('\n');
+        }
+        {
+            rm_sections_section_f32 out;
+            int32_t code = rm_sections_channel_filleted_f32(10, 4, 1, 1, 0.25f, &out, NULL);
+            if (code != 0) return 1;
+            float values[24];
+            memcpy(values, &out, sizeof values);
+            printf("channel_filleted_f32");
+            for (size_t i = 0; i < 24; i++) printf(" %a", (double) values[i]);
+            putchar('\n');
+        }
+        {
+            rm_sections_section_f32 out;
+            int32_t code = rm_sections_tee_filleted_f32(10, 4, 1, 2, 0.25f, &out, NULL);
+            if (code != 0) return 1;
+            float values[24];
+            memcpy(values, &out, sizeof values);
+            printf("tee_filleted_f32");
+            for (size_t i = 0; i < 24; i++) printf(" %a", (double) values[i]);
+            putchar('\n');
+        }
+        {
+            rm_sections_section_f32 out;
+            int32_t code = rm_sections_angle_filleted_f32(4, 3, 1, 0.25f, &out, NULL);
+            if (code != 0) return 1;
+            float values[24];
+            memcpy(values, &out, sizeof values);
+            printf("angle_filleted_f32");
+            for (size_t i = 0; i < 24; i++) printf(" %a", (double) values[i]);
+            putchar('\n');
+        }
+        {
+            rm_sections_section_f32 out;
+            int32_t code = rm_sections_i_shape_symmetric_tapered_f32(10, 6, 1, 0.5f, 0.1f, &out, NULL);
+            if (code != 0) return 1;
+            float values[24];
+            memcpy(values, &out, sizeof values);
+            printf("i_shape_symmetric_tapered_f32");
+            for (size_t i = 0; i < 24; i++) printf(" %a", (double) values[i]);
+            putchar('\n');
+        }
+        {
+            rm_sections_section_f32 out;
+            int32_t code = rm_sections_channel_tapered_f32(10, 4, 1, 1, 0.1f, &out, NULL);
+            if (code != 0) return 1;
+            float values[24];
+            memcpy(values, &out, sizeof values);
+            printf("channel_tapered_f32");
             for (size_t i = 0; i < 24; i++) printf(" %a", (double) values[i]);
             putchar('\n');
         }
