@@ -57,6 +57,7 @@
    `ricemath_sections::straight::Triangle`). Only the report row adds re-exports at the crate root.
 
 Java binding rows edit `java/`, their gate steps and the user pages. They may add up to 30 files.
+C# binding rows edit `csharp/`, their gate steps and the user pages. They may add up to 30 files.
 
 ## 4. Citation rule
 

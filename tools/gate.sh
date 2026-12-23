@@ -455,6 +455,18 @@ env -u RICEMATH_SECTIONS_LIB -u LD_LIBRARY_PATH -u DYLD_LIBRARY_PATH \
   -cp target/ricemath-sections.jar:target/java com.ricemath.sections.ExtraTest target/java-extra-results.txt
 
 
+step "C#: build, format, user page and native replay (csharp/)"
+require_tool dotnet
+mkdir -p target/csharp-nosource target/csharp
+CS_RESTORE=(-p:RestoreSources="$PWD/target/csharp-nosource")
+dotnet restore csharp/tests/RiceMath.Sections.Tests.csproj "${CS_RESTORE[@]}" --nologo -v q
+dotnet build csharp/tests/RiceMath.Sections.Tests.csproj --no-restore -o target/csharp --nologo -v q
+dotnet format csharp/tests/RiceMath.Sections.Tests.csproj --verify-no-changes --no-restore
+cargo build --offline --locked $J --release -p ricemath-sections-capi
+cargo run --offline --locked $J --quiet -p ricemath-sections-wasm --example fixture_results > target/csharp-fixture-results.tsv
+RICEMATH_SECTIONS_LIB="$PWD/target/release/libricemath_sections_capi.so" \
+  dotnet target/csharp/RiceMath.Sections.Tests.dll target/csharp-fixture-results.tsv capi/include/ricemath_sections.h csharp/README.md
+env -u RICEMATH_SECTIONS_LIB dotnet target/csharp/RiceMath.Sections.Tests.dll --missing-lib | grep -q RICEMATH_SECTIONS_LIB
 step "R: package builds against the C library, tests and fixture replay pass (r/)"
 mkdir -p target/r/lib
 cargo run --offline --locked $J --release --quiet -p ricemath-sections-wasm --example fixture_results > target/r/fixture_results.tsv
