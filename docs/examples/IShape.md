@@ -40,7 +40,7 @@ InvalidInput { name: "web_thickness", reason: "must be less than the dimension t
 ```
 
 ### Use f32
-This program calculates the same i_shape in f32.
+This program calculates the same I section in f32.
 
 ```rust run
 use ricemath_sections::{IShape, Shape};

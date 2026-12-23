@@ -40,7 +40,7 @@ InvalidInput { name: "thickness", reason: "must be less than half of the dimensi
 ```
 
 ### Use f32
-This program calculates the same hollow_rectangle in f32.
+This program calculates the same tube in f32.
 
 ```rust run
 use ricemath_sections::{HollowRectangle, Shape};
