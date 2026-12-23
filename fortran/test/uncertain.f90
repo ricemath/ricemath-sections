@@ -48,8 +48,11 @@ contains
     integer :: u, ios, t1, t2, t3, n, k, ng
     real(c_double) :: x(6), g(6)
     character(len=64) :: fn, outn
+    character(len=512) :: path
     u = 20
-    open (unit=u, file='../tests/data/uncertain_reference.tsv', status='old', action='read', iostat=ios)
+    path = '../tests/data/uncertain_reference.tsv'
+    if (command_argument_count() >= 1) call get_command_argument(1, path)
+    open (unit=u, file=trim(path), status='old', action='read', iostat=ios)
     call check(ios == 0, 'open the reference table')
     if (ios /= 0) return
     do
