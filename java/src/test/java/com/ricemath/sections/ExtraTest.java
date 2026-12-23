@@ -34,6 +34,11 @@ public final class ExtraTest {
         double[] nodes = {0,0, 1,0, 2,0, 0,0.5, 1,0.5, 2,0.5, 0,1, 1,1, 2,1};
         compare(Sections.hollowRectangleRounded(5.0, 8.0, 0.3, 0.6), lines.get(row++));
         compare(Sections.iShapeSymmetricFilleted(10.0, 6.0, 0.8, 0.4, 0.2), lines.get(row++));
+        compare(Sections.channelFilleted(10.0, 4.0, 1.0, 1.0, 0.25), lines.get(row++));
+        compare(Sections.teeFilleted(10.0, 4.0, 1.0, 2.0, 0.25), lines.get(row++));
+        compare(Sections.angleFilleted(4.0, 3.0, 1.0, 0.25), lines.get(row++));
+        compare(Sections.iShapeSymmetricTapered(10.0, 6.0, 1.0, 0.5, 0.1), lines.get(row++));
+        compare(Sections.channelTapered(10.0, 4.0, 1.0, 1.0, 0.1), lines.get(row++));
         compare(Sections.shift(4.0, 2.0, 0.3, 5.0, 2.0, 3.0), lines.get(row++));
         compare(Sections.rotate(4.0, 2.0, 0.3, 0.7), lines.get(row++));
         compare(Sections.principal(4.0, 2.0, 0.3), lines.get(row++));
@@ -45,6 +50,11 @@ public final class ExtraTest {
         float[] nodesF32 = {0,0, 1,0, 2,0, 0,0.5f, 1,0.5f, 2,0.5f, 0,1, 1,1, 2,1};
         compare(Sections.hollowRectangleRounded(5.0f, 8.0f, 0.3f, 0.6f), lines.get(row++));
         compare(Sections.iShapeSymmetricFilleted(10.0f, 6.0f, 0.8f, 0.4f, 0.2f), lines.get(row++));
+        compare(Sections.channelFilleted(10.0f, 4.0f, 1.0f, 1.0f, 0.25f), lines.get(row++));
+        compare(Sections.teeFilleted(10.0f, 4.0f, 1.0f, 2.0f, 0.25f), lines.get(row++));
+        compare(Sections.angleFilleted(4.0f, 3.0f, 1.0f, 0.25f), lines.get(row++));
+        compare(Sections.iShapeSymmetricTapered(10.0f, 6.0f, 1.0f, 0.5f, 0.1f), lines.get(row++));
+        compare(Sections.channelTapered(10.0f, 4.0f, 1.0f, 1.0f, 0.1f), lines.get(row++));
         compare(Sections.shift(4.0f, 2.0f, 0.3f, 5.0f, 2.0f, 3.0f), lines.get(row++));
         compare(Sections.rotate(4.0f, 2.0f, 0.3f, 0.7f), lines.get(row++));
         compare(Sections.principal(4.0f, 2.0f, 0.3f), lines.get(row++));

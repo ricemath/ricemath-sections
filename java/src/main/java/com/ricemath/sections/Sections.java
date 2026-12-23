@@ -691,6 +691,174 @@ public final class Sections {
         }
     }
 
+    /** Call {@code rm_sections_channel_filleted}.
+     * @param depth depth input; lengths in one unit and angles in radians
+     * @param flangeWidth flangeWidth input; lengths in one unit and angles in radians
+     * @param flangeThickness flangeThickness input; lengths in one unit and angles in radians
+     * @param webThickness webThickness input; lengths in one unit and angles in radians
+     * @param rootRadius rootRadius input; lengths in one unit and angles in radians
+     * @return copied result
+     * @throws SectionsException if the C library rejects the input
+     */
+    public static Section channelFilleted(double depth, double flangeWidth, double flangeThickness, double webThickness, double rootRadius) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(192, 8);
+            Native.calculate("channel_filleted", arena, out, new java.lang.foreign.MemoryLayout[] {ValueLayout.JAVA_DOUBLE, ValueLayout.JAVA_DOUBLE, ValueLayout.JAVA_DOUBLE, ValueLayout.JAVA_DOUBLE, ValueLayout.JAVA_DOUBLE}, new Object[] {depth, flangeWidth, flangeThickness, webThickness, rootRadius});
+            return new Section(out.get(ValueLayout.JAVA_DOUBLE, 0), out.get(ValueLayout.JAVA_DOUBLE, 8), out.get(ValueLayout.JAVA_DOUBLE, 16), out.get(ValueLayout.JAVA_DOUBLE, 24), out.get(ValueLayout.JAVA_DOUBLE, 32), out.get(ValueLayout.JAVA_DOUBLE, 40), out.get(ValueLayout.JAVA_DOUBLE, 48), out.get(ValueLayout.JAVA_DOUBLE, 56), out.get(ValueLayout.JAVA_DOUBLE, 64), out.get(ValueLayout.JAVA_DOUBLE, 72), out.get(ValueLayout.JAVA_DOUBLE, 80), out.get(ValueLayout.JAVA_DOUBLE, 88), out.get(ValueLayout.JAVA_DOUBLE, 96), out.get(ValueLayout.JAVA_DOUBLE, 104), out.get(ValueLayout.JAVA_DOUBLE, 112), out.get(ValueLayout.JAVA_DOUBLE, 120), out.get(ValueLayout.JAVA_DOUBLE, 128), out.get(ValueLayout.JAVA_DOUBLE, 136), out.get(ValueLayout.JAVA_DOUBLE, 144), out.get(ValueLayout.JAVA_DOUBLE, 152), out.get(ValueLayout.JAVA_DOUBLE, 160), out.get(ValueLayout.JAVA_DOUBLE, 168), out.get(ValueLayout.JAVA_DOUBLE, 176), out.get(ValueLayout.JAVA_DOUBLE, 184));
+        }
+    }
+
+    /** Call {@code rm_sections_channel_filleted_f32}.
+     * @param depth depth input; lengths in one unit and angles in radians
+     * @param flangeWidth flangeWidth input; lengths in one unit and angles in radians
+     * @param flangeThickness flangeThickness input; lengths in one unit and angles in radians
+     * @param webThickness webThickness input; lengths in one unit and angles in radians
+     * @param rootRadius rootRadius input; lengths in one unit and angles in radians
+     * @return copied result
+     * @throws SectionsException if the C library rejects the input
+     */
+    public static SectionF32 channelFilleted(float depth, float flangeWidth, float flangeThickness, float webThickness, float rootRadius) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(96, 4);
+            Native.calculate("channel_filleted_f32", arena, out, new java.lang.foreign.MemoryLayout[] {ValueLayout.JAVA_FLOAT, ValueLayout.JAVA_FLOAT, ValueLayout.JAVA_FLOAT, ValueLayout.JAVA_FLOAT, ValueLayout.JAVA_FLOAT}, new Object[] {depth, flangeWidth, flangeThickness, webThickness, rootRadius});
+            return new SectionF32(out.get(ValueLayout.JAVA_FLOAT, 0), out.get(ValueLayout.JAVA_FLOAT, 4), out.get(ValueLayout.JAVA_FLOAT, 8), out.get(ValueLayout.JAVA_FLOAT, 12), out.get(ValueLayout.JAVA_FLOAT, 16), out.get(ValueLayout.JAVA_FLOAT, 20), out.get(ValueLayout.JAVA_FLOAT, 24), out.get(ValueLayout.JAVA_FLOAT, 28), out.get(ValueLayout.JAVA_FLOAT, 32), out.get(ValueLayout.JAVA_FLOAT, 36), out.get(ValueLayout.JAVA_FLOAT, 40), out.get(ValueLayout.JAVA_FLOAT, 44), out.get(ValueLayout.JAVA_FLOAT, 48), out.get(ValueLayout.JAVA_FLOAT, 52), out.get(ValueLayout.JAVA_FLOAT, 56), out.get(ValueLayout.JAVA_FLOAT, 60), out.get(ValueLayout.JAVA_FLOAT, 64), out.get(ValueLayout.JAVA_FLOAT, 68), out.get(ValueLayout.JAVA_FLOAT, 72), out.get(ValueLayout.JAVA_FLOAT, 76), out.get(ValueLayout.JAVA_FLOAT, 80), out.get(ValueLayout.JAVA_FLOAT, 84), out.get(ValueLayout.JAVA_FLOAT, 88), out.get(ValueLayout.JAVA_FLOAT, 92));
+        }
+    }
+
+    /** Call {@code rm_sections_tee_filleted}.
+     * @param depth depth input; lengths in one unit and angles in radians
+     * @param flangeWidth flangeWidth input; lengths in one unit and angles in radians
+     * @param flangeThickness flangeThickness input; lengths in one unit and angles in radians
+     * @param webThickness webThickness input; lengths in one unit and angles in radians
+     * @param rootRadius rootRadius input; lengths in one unit and angles in radians
+     * @return copied result
+     * @throws SectionsException if the C library rejects the input
+     */
+    public static Section teeFilleted(double depth, double flangeWidth, double flangeThickness, double webThickness, double rootRadius) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(192, 8);
+            Native.calculate("tee_filleted", arena, out, new java.lang.foreign.MemoryLayout[] {ValueLayout.JAVA_DOUBLE, ValueLayout.JAVA_DOUBLE, ValueLayout.JAVA_DOUBLE, ValueLayout.JAVA_DOUBLE, ValueLayout.JAVA_DOUBLE}, new Object[] {depth, flangeWidth, flangeThickness, webThickness, rootRadius});
+            return new Section(out.get(ValueLayout.JAVA_DOUBLE, 0), out.get(ValueLayout.JAVA_DOUBLE, 8), out.get(ValueLayout.JAVA_DOUBLE, 16), out.get(ValueLayout.JAVA_DOUBLE, 24), out.get(ValueLayout.JAVA_DOUBLE, 32), out.get(ValueLayout.JAVA_DOUBLE, 40), out.get(ValueLayout.JAVA_DOUBLE, 48), out.get(ValueLayout.JAVA_DOUBLE, 56), out.get(ValueLayout.JAVA_DOUBLE, 64), out.get(ValueLayout.JAVA_DOUBLE, 72), out.get(ValueLayout.JAVA_DOUBLE, 80), out.get(ValueLayout.JAVA_DOUBLE, 88), out.get(ValueLayout.JAVA_DOUBLE, 96), out.get(ValueLayout.JAVA_DOUBLE, 104), out.get(ValueLayout.JAVA_DOUBLE, 112), out.get(ValueLayout.JAVA_DOUBLE, 120), out.get(ValueLayout.JAVA_DOUBLE, 128), out.get(ValueLayout.JAVA_DOUBLE, 136), out.get(ValueLayout.JAVA_DOUBLE, 144), out.get(ValueLayout.JAVA_DOUBLE, 152), out.get(ValueLayout.JAVA_DOUBLE, 160), out.get(ValueLayout.JAVA_DOUBLE, 168), out.get(ValueLayout.JAVA_DOUBLE, 176), out.get(ValueLayout.JAVA_DOUBLE, 184));
+        }
+    }
+
+    /** Call {@code rm_sections_tee_filleted_f32}.
+     * @param depth depth input; lengths in one unit and angles in radians
+     * @param flangeWidth flangeWidth input; lengths in one unit and angles in radians
+     * @param flangeThickness flangeThickness input; lengths in one unit and angles in radians
+     * @param webThickness webThickness input; lengths in one unit and angles in radians
+     * @param rootRadius rootRadius input; lengths in one unit and angles in radians
+     * @return copied result
+     * @throws SectionsException if the C library rejects the input
+     */
+    public static SectionF32 teeFilleted(float depth, float flangeWidth, float flangeThickness, float webThickness, float rootRadius) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(96, 4);
+            Native.calculate("tee_filleted_f32", arena, out, new java.lang.foreign.MemoryLayout[] {ValueLayout.JAVA_FLOAT, ValueLayout.JAVA_FLOAT, ValueLayout.JAVA_FLOAT, ValueLayout.JAVA_FLOAT, ValueLayout.JAVA_FLOAT}, new Object[] {depth, flangeWidth, flangeThickness, webThickness, rootRadius});
+            return new SectionF32(out.get(ValueLayout.JAVA_FLOAT, 0), out.get(ValueLayout.JAVA_FLOAT, 4), out.get(ValueLayout.JAVA_FLOAT, 8), out.get(ValueLayout.JAVA_FLOAT, 12), out.get(ValueLayout.JAVA_FLOAT, 16), out.get(ValueLayout.JAVA_FLOAT, 20), out.get(ValueLayout.JAVA_FLOAT, 24), out.get(ValueLayout.JAVA_FLOAT, 28), out.get(ValueLayout.JAVA_FLOAT, 32), out.get(ValueLayout.JAVA_FLOAT, 36), out.get(ValueLayout.JAVA_FLOAT, 40), out.get(ValueLayout.JAVA_FLOAT, 44), out.get(ValueLayout.JAVA_FLOAT, 48), out.get(ValueLayout.JAVA_FLOAT, 52), out.get(ValueLayout.JAVA_FLOAT, 56), out.get(ValueLayout.JAVA_FLOAT, 60), out.get(ValueLayout.JAVA_FLOAT, 64), out.get(ValueLayout.JAVA_FLOAT, 68), out.get(ValueLayout.JAVA_FLOAT, 72), out.get(ValueLayout.JAVA_FLOAT, 76), out.get(ValueLayout.JAVA_FLOAT, 80), out.get(ValueLayout.JAVA_FLOAT, 84), out.get(ValueLayout.JAVA_FLOAT, 88), out.get(ValueLayout.JAVA_FLOAT, 92));
+        }
+    }
+
+    /** Call {@code rm_sections_angle_filleted}.
+     * @param legX legX input; lengths in one unit and angles in radians
+     * @param legY legY input; lengths in one unit and angles in radians
+     * @param thickness thickness input; lengths in one unit and angles in radians
+     * @param rootRadius rootRadius input; lengths in one unit and angles in radians
+     * @return copied result
+     * @throws SectionsException if the C library rejects the input
+     */
+    public static Section angleFilleted(double legX, double legY, double thickness, double rootRadius) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(192, 8);
+            Native.calculate("angle_filleted", arena, out, new java.lang.foreign.MemoryLayout[] {ValueLayout.JAVA_DOUBLE, ValueLayout.JAVA_DOUBLE, ValueLayout.JAVA_DOUBLE, ValueLayout.JAVA_DOUBLE}, new Object[] {legX, legY, thickness, rootRadius});
+            return new Section(out.get(ValueLayout.JAVA_DOUBLE, 0), out.get(ValueLayout.JAVA_DOUBLE, 8), out.get(ValueLayout.JAVA_DOUBLE, 16), out.get(ValueLayout.JAVA_DOUBLE, 24), out.get(ValueLayout.JAVA_DOUBLE, 32), out.get(ValueLayout.JAVA_DOUBLE, 40), out.get(ValueLayout.JAVA_DOUBLE, 48), out.get(ValueLayout.JAVA_DOUBLE, 56), out.get(ValueLayout.JAVA_DOUBLE, 64), out.get(ValueLayout.JAVA_DOUBLE, 72), out.get(ValueLayout.JAVA_DOUBLE, 80), out.get(ValueLayout.JAVA_DOUBLE, 88), out.get(ValueLayout.JAVA_DOUBLE, 96), out.get(ValueLayout.JAVA_DOUBLE, 104), out.get(ValueLayout.JAVA_DOUBLE, 112), out.get(ValueLayout.JAVA_DOUBLE, 120), out.get(ValueLayout.JAVA_DOUBLE, 128), out.get(ValueLayout.JAVA_DOUBLE, 136), out.get(ValueLayout.JAVA_DOUBLE, 144), out.get(ValueLayout.JAVA_DOUBLE, 152), out.get(ValueLayout.JAVA_DOUBLE, 160), out.get(ValueLayout.JAVA_DOUBLE, 168), out.get(ValueLayout.JAVA_DOUBLE, 176), out.get(ValueLayout.JAVA_DOUBLE, 184));
+        }
+    }
+
+    /** Call {@code rm_sections_angle_filleted_f32}.
+     * @param legX legX input; lengths in one unit and angles in radians
+     * @param legY legY input; lengths in one unit and angles in radians
+     * @param thickness thickness input; lengths in one unit and angles in radians
+     * @param rootRadius rootRadius input; lengths in one unit and angles in radians
+     * @return copied result
+     * @throws SectionsException if the C library rejects the input
+     */
+    public static SectionF32 angleFilleted(float legX, float legY, float thickness, float rootRadius) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(96, 4);
+            Native.calculate("angle_filleted_f32", arena, out, new java.lang.foreign.MemoryLayout[] {ValueLayout.JAVA_FLOAT, ValueLayout.JAVA_FLOAT, ValueLayout.JAVA_FLOAT, ValueLayout.JAVA_FLOAT}, new Object[] {legX, legY, thickness, rootRadius});
+            return new SectionF32(out.get(ValueLayout.JAVA_FLOAT, 0), out.get(ValueLayout.JAVA_FLOAT, 4), out.get(ValueLayout.JAVA_FLOAT, 8), out.get(ValueLayout.JAVA_FLOAT, 12), out.get(ValueLayout.JAVA_FLOAT, 16), out.get(ValueLayout.JAVA_FLOAT, 20), out.get(ValueLayout.JAVA_FLOAT, 24), out.get(ValueLayout.JAVA_FLOAT, 28), out.get(ValueLayout.JAVA_FLOAT, 32), out.get(ValueLayout.JAVA_FLOAT, 36), out.get(ValueLayout.JAVA_FLOAT, 40), out.get(ValueLayout.JAVA_FLOAT, 44), out.get(ValueLayout.JAVA_FLOAT, 48), out.get(ValueLayout.JAVA_FLOAT, 52), out.get(ValueLayout.JAVA_FLOAT, 56), out.get(ValueLayout.JAVA_FLOAT, 60), out.get(ValueLayout.JAVA_FLOAT, 64), out.get(ValueLayout.JAVA_FLOAT, 68), out.get(ValueLayout.JAVA_FLOAT, 72), out.get(ValueLayout.JAVA_FLOAT, 76), out.get(ValueLayout.JAVA_FLOAT, 80), out.get(ValueLayout.JAVA_FLOAT, 84), out.get(ValueLayout.JAVA_FLOAT, 88), out.get(ValueLayout.JAVA_FLOAT, 92));
+        }
+    }
+
+    /** Call {@code rm_sections_i_shape_symmetric_tapered}.
+     * @param depth depth input; lengths in one unit and angles in radians
+     * @param flangeWidth flangeWidth input; lengths in one unit and angles in radians
+     * @param flangeThickness flangeThickness input; lengths in one unit and angles in radians
+     * @param webThickness webThickness input; lengths in one unit and angles in radians
+     * @param slope slope input; lengths in one unit and angles in radians
+     * @return copied result
+     * @throws SectionsException if the C library rejects the input
+     */
+    public static Section iShapeSymmetricTapered(double depth, double flangeWidth, double flangeThickness, double webThickness, double slope) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(192, 8);
+            Native.calculate("i_shape_symmetric_tapered", arena, out, new java.lang.foreign.MemoryLayout[] {ValueLayout.JAVA_DOUBLE, ValueLayout.JAVA_DOUBLE, ValueLayout.JAVA_DOUBLE, ValueLayout.JAVA_DOUBLE, ValueLayout.JAVA_DOUBLE}, new Object[] {depth, flangeWidth, flangeThickness, webThickness, slope});
+            return new Section(out.get(ValueLayout.JAVA_DOUBLE, 0), out.get(ValueLayout.JAVA_DOUBLE, 8), out.get(ValueLayout.JAVA_DOUBLE, 16), out.get(ValueLayout.JAVA_DOUBLE, 24), out.get(ValueLayout.JAVA_DOUBLE, 32), out.get(ValueLayout.JAVA_DOUBLE, 40), out.get(ValueLayout.JAVA_DOUBLE, 48), out.get(ValueLayout.JAVA_DOUBLE, 56), out.get(ValueLayout.JAVA_DOUBLE, 64), out.get(ValueLayout.JAVA_DOUBLE, 72), out.get(ValueLayout.JAVA_DOUBLE, 80), out.get(ValueLayout.JAVA_DOUBLE, 88), out.get(ValueLayout.JAVA_DOUBLE, 96), out.get(ValueLayout.JAVA_DOUBLE, 104), out.get(ValueLayout.JAVA_DOUBLE, 112), out.get(ValueLayout.JAVA_DOUBLE, 120), out.get(ValueLayout.JAVA_DOUBLE, 128), out.get(ValueLayout.JAVA_DOUBLE, 136), out.get(ValueLayout.JAVA_DOUBLE, 144), out.get(ValueLayout.JAVA_DOUBLE, 152), out.get(ValueLayout.JAVA_DOUBLE, 160), out.get(ValueLayout.JAVA_DOUBLE, 168), out.get(ValueLayout.JAVA_DOUBLE, 176), out.get(ValueLayout.JAVA_DOUBLE, 184));
+        }
+    }
+
+    /** Call {@code rm_sections_i_shape_symmetric_tapered_f32}.
+     * @param depth depth input; lengths in one unit and angles in radians
+     * @param flangeWidth flangeWidth input; lengths in one unit and angles in radians
+     * @param flangeThickness flangeThickness input; lengths in one unit and angles in radians
+     * @param webThickness webThickness input; lengths in one unit and angles in radians
+     * @param slope slope input; lengths in one unit and angles in radians
+     * @return copied result
+     * @throws SectionsException if the C library rejects the input
+     */
+    public static SectionF32 iShapeSymmetricTapered(float depth, float flangeWidth, float flangeThickness, float webThickness, float slope) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(96, 4);
+            Native.calculate("i_shape_symmetric_tapered_f32", arena, out, new java.lang.foreign.MemoryLayout[] {ValueLayout.JAVA_FLOAT, ValueLayout.JAVA_FLOAT, ValueLayout.JAVA_FLOAT, ValueLayout.JAVA_FLOAT, ValueLayout.JAVA_FLOAT}, new Object[] {depth, flangeWidth, flangeThickness, webThickness, slope});
+            return new SectionF32(out.get(ValueLayout.JAVA_FLOAT, 0), out.get(ValueLayout.JAVA_FLOAT, 4), out.get(ValueLayout.JAVA_FLOAT, 8), out.get(ValueLayout.JAVA_FLOAT, 12), out.get(ValueLayout.JAVA_FLOAT, 16), out.get(ValueLayout.JAVA_FLOAT, 20), out.get(ValueLayout.JAVA_FLOAT, 24), out.get(ValueLayout.JAVA_FLOAT, 28), out.get(ValueLayout.JAVA_FLOAT, 32), out.get(ValueLayout.JAVA_FLOAT, 36), out.get(ValueLayout.JAVA_FLOAT, 40), out.get(ValueLayout.JAVA_FLOAT, 44), out.get(ValueLayout.JAVA_FLOAT, 48), out.get(ValueLayout.JAVA_FLOAT, 52), out.get(ValueLayout.JAVA_FLOAT, 56), out.get(ValueLayout.JAVA_FLOAT, 60), out.get(ValueLayout.JAVA_FLOAT, 64), out.get(ValueLayout.JAVA_FLOAT, 68), out.get(ValueLayout.JAVA_FLOAT, 72), out.get(ValueLayout.JAVA_FLOAT, 76), out.get(ValueLayout.JAVA_FLOAT, 80), out.get(ValueLayout.JAVA_FLOAT, 84), out.get(ValueLayout.JAVA_FLOAT, 88), out.get(ValueLayout.JAVA_FLOAT, 92));
+        }
+    }
+
+    /** Call {@code rm_sections_channel_tapered}.
+     * @param depth depth input; lengths in one unit and angles in radians
+     * @param flangeWidth flangeWidth input; lengths in one unit and angles in radians
+     * @param flangeThickness flangeThickness input; lengths in one unit and angles in radians
+     * @param webThickness webThickness input; lengths in one unit and angles in radians
+     * @param slope slope input; lengths in one unit and angles in radians
+     * @return copied result
+     * @throws SectionsException if the C library rejects the input
+     */
+    public static Section channelTapered(double depth, double flangeWidth, double flangeThickness, double webThickness, double slope) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(192, 8);
+            Native.calculate("channel_tapered", arena, out, new java.lang.foreign.MemoryLayout[] {ValueLayout.JAVA_DOUBLE, ValueLayout.JAVA_DOUBLE, ValueLayout.JAVA_DOUBLE, ValueLayout.JAVA_DOUBLE, ValueLayout.JAVA_DOUBLE}, new Object[] {depth, flangeWidth, flangeThickness, webThickness, slope});
+            return new Section(out.get(ValueLayout.JAVA_DOUBLE, 0), out.get(ValueLayout.JAVA_DOUBLE, 8), out.get(ValueLayout.JAVA_DOUBLE, 16), out.get(ValueLayout.JAVA_DOUBLE, 24), out.get(ValueLayout.JAVA_DOUBLE, 32), out.get(ValueLayout.JAVA_DOUBLE, 40), out.get(ValueLayout.JAVA_DOUBLE, 48), out.get(ValueLayout.JAVA_DOUBLE, 56), out.get(ValueLayout.JAVA_DOUBLE, 64), out.get(ValueLayout.JAVA_DOUBLE, 72), out.get(ValueLayout.JAVA_DOUBLE, 80), out.get(ValueLayout.JAVA_DOUBLE, 88), out.get(ValueLayout.JAVA_DOUBLE, 96), out.get(ValueLayout.JAVA_DOUBLE, 104), out.get(ValueLayout.JAVA_DOUBLE, 112), out.get(ValueLayout.JAVA_DOUBLE, 120), out.get(ValueLayout.JAVA_DOUBLE, 128), out.get(ValueLayout.JAVA_DOUBLE, 136), out.get(ValueLayout.JAVA_DOUBLE, 144), out.get(ValueLayout.JAVA_DOUBLE, 152), out.get(ValueLayout.JAVA_DOUBLE, 160), out.get(ValueLayout.JAVA_DOUBLE, 168), out.get(ValueLayout.JAVA_DOUBLE, 176), out.get(ValueLayout.JAVA_DOUBLE, 184));
+        }
+    }
+
+    /** Call {@code rm_sections_channel_tapered_f32}.
+     * @param depth depth input; lengths in one unit and angles in radians
+     * @param flangeWidth flangeWidth input; lengths in one unit and angles in radians
+     * @param flangeThickness flangeThickness input; lengths in one unit and angles in radians
+     * @param webThickness webThickness input; lengths in one unit and angles in radians
+     * @param slope slope input; lengths in one unit and angles in radians
+     * @return copied result
+     * @throws SectionsException if the C library rejects the input
+     */
+    public static SectionF32 channelTapered(float depth, float flangeWidth, float flangeThickness, float webThickness, float slope) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(96, 4);
+            Native.calculate("channel_tapered_f32", arena, out, new java.lang.foreign.MemoryLayout[] {ValueLayout.JAVA_FLOAT, ValueLayout.JAVA_FLOAT, ValueLayout.JAVA_FLOAT, ValueLayout.JAVA_FLOAT, ValueLayout.JAVA_FLOAT}, new Object[] {depth, flangeWidth, flangeThickness, webThickness, slope});
+            return new SectionF32(out.get(ValueLayout.JAVA_FLOAT, 0), out.get(ValueLayout.JAVA_FLOAT, 4), out.get(ValueLayout.JAVA_FLOAT, 8), out.get(ValueLayout.JAVA_FLOAT, 12), out.get(ValueLayout.JAVA_FLOAT, 16), out.get(ValueLayout.JAVA_FLOAT, 20), out.get(ValueLayout.JAVA_FLOAT, 24), out.get(ValueLayout.JAVA_FLOAT, 28), out.get(ValueLayout.JAVA_FLOAT, 32), out.get(ValueLayout.JAVA_FLOAT, 36), out.get(ValueLayout.JAVA_FLOAT, 40), out.get(ValueLayout.JAVA_FLOAT, 44), out.get(ValueLayout.JAVA_FLOAT, 48), out.get(ValueLayout.JAVA_FLOAT, 52), out.get(ValueLayout.JAVA_FLOAT, 56), out.get(ValueLayout.JAVA_FLOAT, 60), out.get(ValueLayout.JAVA_FLOAT, 64), out.get(ValueLayout.JAVA_FLOAT, 68), out.get(ValueLayout.JAVA_FLOAT, 72), out.get(ValueLayout.JAVA_FLOAT, 76), out.get(ValueLayout.JAVA_FLOAT, 80), out.get(ValueLayout.JAVA_FLOAT, 84), out.get(ValueLayout.JAVA_FLOAT, 88), out.get(ValueLayout.JAVA_FLOAT, 92));
+        }
+    }
+
     /** Call {@code rm_sections_channel}.
      * @param depth depth input; lengths in one unit and angles in radians
      * @param flangeWidth flangeWidth input; lengths in one unit and angles in radians
