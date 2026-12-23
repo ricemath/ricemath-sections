@@ -1634,4 +1634,163 @@ public final class Sections {
      * @return version string
      */
     public static String version() { return Native.string("version"); }
+
+    // Numbers with an uncertainty. The plain methods above do not change.
+    /** Call {@code rm_sections_torsion_circle_propagate} with one measured number for each input, in the order of the plain method.
+     * @param diameter measured diameter (value and standard deviation)
+     * @return the uncertain result: value, standard deviation, gradient and warnings
+     * @throws SectionsException if the C library rejects the input, or no output is available
+     */
+    public static UncertainResult torsionCircle(Measured diameter) {
+        Measured[] in = {diameter};
+        return Uncertainty.one("torsion_circle", new String[] {"diameter"}, Uncertainty.values(in), Uncertainty.devs(in), null);
+    }
+
+    /** Call {@code rm_sections_torsion_circle_propagate} with arrays and a correlation matrix.
+     * @param value input values, in the order of the plain method
+     * @param stdDev standard deviations, one for each input
+     * @param corr correlation matrix (inputs x inputs), or null for independent inputs
+     * @return the uncertain result: value, standard deviation, gradient and warnings
+     * @throws SectionsException if the C library rejects the input, or no output is available
+     */
+    public static UncertainResult torsionCirclePropagate(double[] value, double[] stdDev, double[][] corr) {
+        return Uncertainty.one("torsion_circle", new String[] {"diameter"}, value, stdDev, corr);
+    }
+
+    /** Call {@code rm_sections_torsion_hollow_circle_propagate} with one measured number for each input, in the order of the plain method.
+     * @param diameter measured diameter (value and standard deviation)
+     * @param thickness measured thickness (value and standard deviation)
+     * @return the uncertain result: value, standard deviation, gradient and warnings
+     * @throws SectionsException if the C library rejects the input, or no output is available
+     */
+    public static UncertainResult torsionHollowCircle(Measured diameter, Measured thickness) {
+        Measured[] in = {diameter, thickness};
+        return Uncertainty.one("torsion_hollow_circle", new String[] {"diameter", "thickness"}, Uncertainty.values(in), Uncertainty.devs(in), null);
+    }
+
+    /** Call {@code rm_sections_torsion_hollow_circle_propagate} with arrays and a correlation matrix.
+     * @param value input values, in the order of the plain method
+     * @param stdDev standard deviations, one for each input
+     * @param corr correlation matrix (inputs x inputs), or null for independent inputs
+     * @return the uncertain result: value, standard deviation, gradient and warnings
+     * @throws SectionsException if the C library rejects the input, or no output is available
+     */
+    public static UncertainResult torsionHollowCirclePropagate(double[] value, double[] stdDev, double[][] corr) {
+        return Uncertainty.one("torsion_hollow_circle", new String[] {"diameter", "thickness"}, value, stdDev, corr);
+    }
+
+    /** Call {@code rm_sections_torsion_ellipse_propagate} with one measured number for each input, in the order of the plain method.
+     * @param width measured width (value and standard deviation)
+     * @param height measured height (value and standard deviation)
+     * @return the uncertain result: value, standard deviation, gradient and warnings
+     * @throws SectionsException if the C library rejects the input, or no output is available
+     */
+    public static UncertainResult torsionEllipse(Measured width, Measured height) {
+        Measured[] in = {width, height};
+        return Uncertainty.one("torsion_ellipse", new String[] {"width", "height"}, Uncertainty.values(in), Uncertainty.devs(in), null);
+    }
+
+    /** Call {@code rm_sections_torsion_ellipse_propagate} with arrays and a correlation matrix.
+     * @param value input values, in the order of the plain method
+     * @param stdDev standard deviations, one for each input
+     * @param corr correlation matrix (inputs x inputs), or null for independent inputs
+     * @return the uncertain result: value, standard deviation, gradient and warnings
+     * @throws SectionsException if the C library rejects the input, or no output is available
+     */
+    public static UncertainResult torsionEllipsePropagate(double[] value, double[] stdDev, double[][] corr) {
+        return Uncertainty.one("torsion_ellipse", new String[] {"width", "height"}, value, stdDev, corr);
+    }
+
+    /** Call {@code rm_sections_torsion_equilateral_triangle_propagate} with one measured number for each input, in the order of the plain method.
+     * @param side measured side (value and standard deviation)
+     * @return the uncertain result: value, standard deviation, gradient and warnings
+     * @throws SectionsException if the C library rejects the input, or no output is available
+     */
+    public static UncertainResult torsionEquilateralTriangle(Measured side) {
+        Measured[] in = {side};
+        return Uncertainty.one("torsion_equilateral_triangle", new String[] {"side"}, Uncertainty.values(in), Uncertainty.devs(in), null);
+    }
+
+    /** Call {@code rm_sections_torsion_equilateral_triangle_propagate} with arrays and a correlation matrix.
+     * @param value input values, in the order of the plain method
+     * @param stdDev standard deviations, one for each input
+     * @param corr correlation matrix (inputs x inputs), or null for independent inputs
+     * @return the uncertain result: value, standard deviation, gradient and warnings
+     * @throws SectionsException if the C library rejects the input, or no output is available
+     */
+    public static UncertainResult torsionEquilateralTrianglePropagate(double[] value, double[] stdDev, double[][] corr) {
+        return Uncertainty.one("torsion_equilateral_triangle", new String[] {"side"}, value, stdDev, corr);
+    }
+
+    /** Call {@code rm_sections_torsion_rectangle_propagate} with one measured number for each input, in the order of the plain method.
+     * @param width measured width (value and standard deviation)
+     * @param height measured height (value and standard deviation)
+     * @return the uncertain result: value, standard deviation, gradient and warnings
+     * @throws SectionsException if the C library rejects the input, or no output is available
+     */
+    public static UncertainResult torsionRectangle(Measured width, Measured height) {
+        Measured[] in = {width, height};
+        return Uncertainty.one("torsion_rectangle", new String[] {"width", "height"}, Uncertainty.values(in), Uncertainty.devs(in), null);
+    }
+
+    /** Call {@code rm_sections_torsion_rectangle_propagate} with arrays and a correlation matrix.
+     * @param value input values, in the order of the plain method
+     * @param stdDev standard deviations, one for each input
+     * @param corr correlation matrix (inputs x inputs), or null for independent inputs
+     * @return the uncertain result: value, standard deviation, gradient and warnings
+     * @throws SectionsException if the C library rejects the input, or no output is available
+     */
+    public static UncertainResult torsionRectanglePropagate(double[] value, double[] stdDev, double[][] corr) {
+        return Uncertainty.one("torsion_rectangle", new String[] {"width", "height"}, value, stdDev, corr);
+    }
+
+    /** Call {@code rm_sections_shift_propagate} with one measured number for each input, in the order of the plain method.
+     * @param ixx measured ixx (value and standard deviation)
+     * @param iyy measured iyy (value and standard deviation)
+     * @param ixy measured ixy (value and standard deviation)
+     * @param area measured area (value and standard deviation)
+     * @param dx measured dx (value and standard deviation)
+     * @param dy measured dy (value and standard deviation)
+     * @return the uncertain result: value, standard deviation, gradient and warnings
+     * @throws SectionsException if the C library rejects the input, or no output is available
+     */
+    public static UncertainMoments shift(Measured ixx, Measured iyy, Measured ixy, Measured area, Measured dx, Measured dy) {
+        Measured[] in = {ixx, iyy, ixy, area, dx, dy};
+        return Uncertainty.three("shift", new String[] {"ixx", "iyy", "ixy", "area", "dx", "dy"}, Uncertainty.values(in), Uncertainty.devs(in), null);
+    }
+
+    /** Call {@code rm_sections_shift_propagate} with arrays and a correlation matrix.
+     * @param value input values, in the order of the plain method
+     * @param stdDev standard deviations, one for each input
+     * @param corr correlation matrix (inputs x inputs), or null for independent inputs
+     * @return the uncertain result: value, standard deviation, gradient and warnings
+     * @throws SectionsException if the C library rejects the input, or no output is available
+     */
+    public static UncertainMoments shiftPropagate(double[] value, double[] stdDev, double[][] corr) {
+        return Uncertainty.three("shift", new String[] {"ixx", "iyy", "ixy", "area", "dx", "dy"}, value, stdDev, corr);
+    }
+
+    /** Call {@code rm_sections_rotate_propagate} with one measured number for each input, in the order of the plain method.
+     * @param ixx measured ixx (value and standard deviation)
+     * @param iyy measured iyy (value and standard deviation)
+     * @param ixy measured ixy (value and standard deviation)
+     * @param angle measured angle (value and standard deviation)
+     * @return the uncertain result: value, standard deviation, gradient and warnings
+     * @throws SectionsException if the C library rejects the input, or no output is available
+     */
+    public static UncertainMoments rotate(Measured ixx, Measured iyy, Measured ixy, Measured angle) {
+        Measured[] in = {ixx, iyy, ixy, angle};
+        return Uncertainty.three("rotate", new String[] {"ixx", "iyy", "ixy", "angle"}, Uncertainty.values(in), Uncertainty.devs(in), null);
+    }
+
+    /** Call {@code rm_sections_rotate_propagate} with arrays and a correlation matrix.
+     * @param value input values, in the order of the plain method
+     * @param stdDev standard deviations, one for each input
+     * @param corr correlation matrix (inputs x inputs), or null for independent inputs
+     * @return the uncertain result: value, standard deviation, gradient and warnings
+     * @throws SectionsException if the C library rejects the input, or no output is available
+     */
+    public static UncertainMoments rotatePropagate(double[] value, double[] stdDev, double[][] corr) {
+        return Uncertainty.three("rotate", new String[] {"ixx", "iyy", "ixy", "angle"}, value, stdDev, corr);
+    }
 }
