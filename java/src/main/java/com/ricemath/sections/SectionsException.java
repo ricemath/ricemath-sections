@@ -15,7 +15,10 @@ public final class SectionsException extends RuntimeException {
         /** A result cannot be represented. */ OUT_OF_RANGE,
         /** Missing native pointer. */ NULL_POINTER,
         /** A native panic was caught. */ PANIC,
-        /** Unrecognized error. */ UNKNOWN_ERROR;
+        /** Unrecognized error. */ UNKNOWN_ERROR,
+        /** A standard deviation is negative, infinite or NaN. */ BAD_STD_DEV,
+        /** A correlation matrix is not valid. */ BAD_CORRELATION,
+        /** An output of an uncertain call is unavailable. */ UNAVAILABLE;
         static Kind fromCode(int code) {
             int kind = code & 255;
             return kind < values().length ? values()[kind] : UNKNOWN_ERROR;
@@ -45,6 +48,20 @@ public final class SectionsException extends RuntimeException {
         foundValue = detail.get(ValueLayout.JAVA_DOUBLE, 40);
         field = detail.getString(48);
         reason = detail.getString(80);
+    }
+
+    SectionsException(Kind kind, String field, String reason) {
+        super(kind + ": " + field + ": " + reason);
+        this.kind = kind;
+        this.code = kind.ordinal();
+        this.set = 0;
+        this.expected = 0;
+        this.found = 0;
+        this.index = 0;
+        this.expectedValue = 0;
+        this.foundValue = 0;
+        this.field = field;
+        this.reason = reason;
     }
     /** Get the zero-based C argument position, including C output arguments.
      * @return argument position, or -1 if none applies
