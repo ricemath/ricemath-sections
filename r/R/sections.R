@@ -283,6 +283,8 @@ shift <- function(moments, area, dx, dy) {
 #' @rdname moments
 #' @export
 rotate <- function(moments, angle) {
+  a <- list(moments[["ixx"]], moments[["iyy"]], moments[["ixy"]], angle)
+  if (any(vapply(a, is_uncertain, NA))) return(uncertain_call(6L, a, sys.call()))
   finish(.Call(C_rm_r_moments, 1L, num(moment_values(moments), angle)),
          c("ixx", "iyy", "ixy"), sys.call())
 }
