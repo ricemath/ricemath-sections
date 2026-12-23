@@ -172,13 +172,9 @@ await test("Given six shape functions, when inputs are invalid, then NUM names t
   }
 });
 
-await test("Given the _F32 functions, when called, then each matches the f32 library function bit for bit and a bad input gives NUM", async (): Promise<void> => {
-  const functions = await import("../src/functions.ts");
-  const bindings: Record<string, (...args: never[]) => unknown> = functions;
-  const path = process.env.RICEMATH_SECTIONS_WASM;
-  assert.ok(path);
-  const wasm = await load(await readFile(path));
-  setEngine(wasm);
+type F32Case = [string, unknown[], unknown, string | null];
+
+function f32Cases(wasm: Awaited<ReturnType<typeof load>>): F32Case[] {
   const f = Math.fround;
   const row = (section: object): unknown[][] => [
     Object.values(section).map((v: number | null): number | string => v ?? ""),
@@ -200,7 +196,7 @@ await test("Given the _F32 functions, when called, then each matches the f32 lib
   ];
   // 2.1 and 1.1 are not exact in f32: a missing or a second rounding changes the bits.
   // Each case: name, cell arguments, expected value, name of the first input (null: a range).
-  const cases: [string, unknown[], unknown, string | null][] = [
+  const cases: F32Case[] = [
     ["circular_sector_f32", [2.1, 1.1], row(wasm.f32.circularSector(f(2.1), f(1.1))), "radius"],
     ["circular_segment_f32", [2.1, 1.1], row(wasm.f32.circularSegment(f(2.1), f(1.1))), "radius"],
     [
@@ -249,6 +245,17 @@ await test("Given the _F32 functions, when called, then each matches the f32 lib
     ],
     ["torsion_thin_wall_open_approx_f32", [wall], wasm.f32.torsionThinWallOpenApprox(wallF), null],
   ];
+  return cases;
+}
+
+await test("Given the _F32 functions, when called, then each matches the f32 library function bit for bit and a bad input gives NUM", async (): Promise<void> => {
+  const functions = await import("../src/functions.ts");
+  const bindings: Record<string, (...args: never[]) => unknown> = functions;
+  const path = process.env.RICEMATH_SECTIONS_WASM;
+  assert.ok(path);
+  const wasm = await load(await readFile(path));
+  setEngine(wasm);
+  const cases = f32Cases(wasm);
   assert.equal(cases.length, 17);
   const flat = (v: unknown): unknown[] => (Array.isArray(v) ? v.flat() : [v]);
   for (const [name, args, expected, first] of cases) {
