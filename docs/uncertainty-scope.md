@@ -147,3 +147,7 @@ Seams not listed as a row: `segment.rs:178` (`strips` or `closed` at half_angle 
 `straight.rs:338` (loop or closed form by number of sides) switch the algorithm for the same exact
 function: the exact step is 0 and both slopes are equal. `i_shape.rs:479`, `hollow_box_ellipse.rs:161`
 (radius 0 against radius > 0) are domain edges: the fillet area has a zero slope at radius 0.
+
+## 4. C library
+
+The C library exports `_u`, `_f32_u` and `_propagate` for each in-scope function that it has (`torsion_*`, `shift`, `rotate`), in `capi/include/ricemath_sections_uncertain.h`. No in-scope function has a jump, so no output of the C library is unavailable today; the note kind exists for later rows.

@@ -184,6 +184,19 @@ static void notes(void) {
   CHECK(rm_sections_torsion_ellipse_propagate(v, sl, NULL, &ov, &os, &note, grad, NULL) == 0 && os > 0);
 }
 
+/* Jump: no function in scope has a jump (docs/uncertainty-scope.md, section 3: the rectangle seam is
+ * a corner). So the test checks what a caller sees: the unavailable note text, the status number,
+ * and that a corner of the only output is a valid result with status 0, not a failure. */
+static void jumps(void) {
+  rm_measured_out o;
+  rm_measured w = { 5.0, 0.1 };
+  const char *t = rm_sections_note_text(RM_NOTE_UNAVAILABLE + 256 * 2);
+  CHECK(RM_SECTIONS_UNAVAILABLE == 10 && RM_NOTE_UNAVAILABLE == 2);
+  CHECK(t != NULL && strncmp(t, "unavailable", 11) == 0);
+  CHECK(rm_sections_torsion_rectangle_u(w, w, &o, NULL) == 0 && isfinite(o.value) && isfinite(o.std_dev));
+  CHECK((o.note & 255) != RM_NOTE_UNAVAILABLE);
+}
+
 static void f32(void) {
   rm_measured_f32 d = { 10.0f, 0.1f }, e = { 2.0f, 0.1f };
   rm_measured_out_f32 o;
@@ -220,6 +233,7 @@ int main(int argc, char **argv) {
   layout();
   errors();
   notes();
+  jumps();
   f32();
   threads();
   replay(argc > 1 ? argv[1] : "tests/data/uncertain_reference.tsv");
