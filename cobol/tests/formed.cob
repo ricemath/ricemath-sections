@@ -32,6 +32,7 @@
           02 small-value usage comp-1 occurs 48 times.
        01 expected-values.
           02 expected usage comp-2 occurs 6 times.
+       01 number-text pic x(170).
        01 actual usage comp-2.
        01 scale-value usage comp-2.
        01 epsilon-value usage comp-2.
@@ -70,10 +71,18 @@
                txt(6) txt(7) txt(8) txt(9) txt(10) txt(11)
            end-unstring
            perform varying i from 1 by 1 until i > 5
-               compute p(i) = function numval-f(function upper-case(txt(i)))
+               move spaces to number-text
+               string function trim(txt(i)) x'00'
+                   into number-text end-string
+               call static "strtod" using by reference number-text
+                   by value 0 returning p(i) end-call
            end-perform
            perform varying i from 1 by 1 until i > 6
-               compute expected(i) = function numval-f(function upper-case(txt(i + 5)))
+               move spaces to number-text
+               string function trim(txt(i + 5)) x'00'
+                   into number-text end-string
+               call static "strtod" using by reference number-text
+                   by value 0 returning expected(i) end-call
            end-perform
            perform call-shape
            if st not = 0 add 1 to failures end-if
