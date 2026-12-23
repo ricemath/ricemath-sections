@@ -53,9 +53,7 @@ def test_every_function_has_complete_documentation() -> None:
     plain = {}
     for node in stub.body:
         if isinstance(node, ast.FunctionDef) and node.name not in plain:
-            bare = copy.copy(node)
-            bare.decorator_list = []
-            plain[node.name] = bare
+            plain[node.name] = node
     functions = list(plain.values())
     sections = dict(
         re.findall(
@@ -66,7 +64,9 @@ def test_every_function_has_complete_documentation() -> None:
         name = node.name.removesuffix("_f32")
         expect(name in sections, name)
         body = sections[name]
-        signature = ast.unparse(node).split(":\n", 1)[0].removeprefix("def ")
+        signature = f"{node.name}({ast.unparse(node.args)})"
+        if node.returns is not None:
+            signature += f" -> {ast.unparse(node.returns)}"
         expect(signature in body, node.name)
         for label in (
             "In plain words",
