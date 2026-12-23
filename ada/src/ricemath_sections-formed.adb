@@ -310,20 +310,22 @@ package body Ricemath_Sections.Formed is
    function Hollow_Rectangle_Rounded
      (Width, Height, Thickness, Outer_Radius : Real) return Section_Result
    is
-      B   : constant Real := Width;
-      H   : constant Real := Height;
-      T   : constant Real := Thickness;
-      Ro  : constant Real := Outer_Radius;
-      Ri  : Real;
+      B                 : constant Real := Width;
+      H                 : constant Real := Height;
+      T                 : constant Real := Thickness;
+      Ro                : constant Real := Outer_Radius;
+      Ri                : Real;
       A, S1, S2, Dx, Dy : Real;
-      L   : Local;
-      function Wall (V, Dim : Real) return Boolean is (V + V < Dim);
+      L                 : Local;
+      function Wall (V, Dim : Real) return Boolean
+      is (V + V < Dim);
       function Moment (Dim, D, Other : Real) return Real is
          Wall_A : constant Real := 4.0 * Other * T;
          Offset : constant Real := (Dim - T) / 2.0;
       begin
          return
-           Wall_A * (Offset * Offset + T * T / 12.0)
+           Wall_A
+           * (Offset * Offset + T * T / 12.0)
            + 4.0 / 3.0 * T * D * D * D
            + 4.0 * (A * D * D + 2.0 * D * S1 + S2);
       end Moment;
@@ -334,8 +336,10 @@ package body Ricemath_Sections.Formed is
          return Invalid ("height");
       elsif not Valid (T) or else not Wall (T, B) or else not Wall (T, H) then
          return Invalid ("thickness");
-      elsif not Valid (Ro) or else T >= Ro
-        or else not Wall (Ro, B) or else not Wall (Ro, H)
+      elsif not Valid (Ro)
+        or else T >= Ro
+        or else not Wall (Ro, B)
+        or else not Wall (Ro, H)
       then
          return Invalid ("outer_radius");
       end if;
@@ -379,8 +383,10 @@ package body Ricemath_Sections.Formed is
    begin
       if not E.Ok then
          return E;
-      elsif not Is_Finite (R) or else R <= 0.0
-        or else not (R + R < Hw) or else not (R + R < B - W)
+      elsif not Is_Finite (R)
+        or else R <= 0.0
+        or else not (R + R < Hw)
+        or else not (R + R < B - W)
       then
          return Invalid ("root_radius");
       end if;
@@ -388,10 +394,20 @@ package body Ricemath_Sections.Formed is
       L.Cx := B / 2.0;
       L.Cy := D / 2.0;
       L.Ixx :=
-        2.0 * B * T * (T * T / 12.0 + Yf * Yf) + W * Hw * Hw * Hw / 12.0
+        2.0
+        * B
+        * T
+        * (T * T / 12.0 + Yf * Yf)
+        + W * Hw * Hw * Hw / 12.0
         + 4.0 * (A * Dy * Dy + 2.0 * Dy * S1 + S2);
       L.Iyy :=
-        2.0 * T * B * B * B / 12.0 + Hw * W * W * W / 12.0
+        2.0
+        * T
+        * B
+        * B
+        * B
+        / 12.0
+        + Hw * W * W * W / 12.0
         + 4.0 * (A * Dx * Dx - 2.0 * Dx * S1 + S2);
       L.X_Max := B;
       L.Y_Max := D;
