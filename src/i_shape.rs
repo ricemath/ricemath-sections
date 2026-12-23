@@ -544,3 +544,39 @@ impl<T: Float> Shape<T> for IShape<T> {
         section_of_rects(&rects).map(symmetric)
     }
 }
+
+impl<T: Float> IShape<T> {
+    /// A symmetric I shape with flanges thickening linearly toward the web.
+    ///
+    /// Precision: evaluates exact parts in the caller's type, through `libm`.
+    /// # Usage
+    /// All dimensions are finite positive lengths in one unit, as in the sharp
+    /// constructor. Slope is finite, dimensionless and nonnegative; zero preserves the sharp result.
+    /// Thickness is measured at the free flange edge, increasing toward the web; twice the root thickness must be less than depth.
+    /// Area uses unit², moments unit⁴ and moduli unit³. Nonzero additions return
+    /// no plastic moduli; the bounding-box frame remains unchanged.
+    /// # Errors
+    /// [`Error::InvalidInput`] for sharp dimensions first, then invalid
+    /// `slope`; [`Error::OutOfRange`] for unrepresentable properties.
+    /// # Examples
+    /// ```
+    /// use ricemath_sections::i_shape::IShape;
+    /// let s = IShape::symmetric_tapered(10.0_f64, 6.0, 1.0, 0.5, 0.1)?.section()?;
+    /// assert!(s.area > 0.0);
+    /// # Ok::<(), ricemath_sections::Error>(())
+    /// ```
+    /// # See also
+    /// [`Self::symmetric`], [`crate::tapered::Tapered`].
+    pub fn symmetric_tapered(depth: T, flange_width: T, flange_thickness: T, web_thickness: T, slope: T) -> Result<crate::tapered::Tapered<T>, Error> {
+        let sharp = Self::symmetric(depth, flange_width, flange_thickness, web_thickness)?;
+        let run = (flange_width-web_thickness)/T::TWO;
+        let r = crate::tapered::root(depth, flange_thickness, run, slope)?;
+        let section = if slope == T::ZERO { sharp.section()? } else {
+            let (d,b,t,z) = (depth,flange_width,flange_thickness,T::ZERO);
+            let right = b-run;
+            crate::polygon::polygon(&[[z,z],[b,z],[b,t],[right,r],[right,d-r],[b,d-t],
+                [b,d],[z,d],[z,d-t],[run,d-r],[run,r],[z,t]])?
+        };
+        Ok(crate::tapered::Tapered { section })
+    }
+}

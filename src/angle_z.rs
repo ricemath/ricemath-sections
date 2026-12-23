@@ -490,3 +490,32 @@ impl<T: Float> Shape<T> for ZShape<T> {
         section_of_rects(&rects)
     }
 }
+
+impl<T: Float> Angle<T> {
+    /// An angle with one circular reentrant root.
+    ///
+    /// Precision: evaluates exact parts in the caller's type, through `libm`.
+    /// # Usage
+    /// All dimensions are finite positive lengths in one unit, as in the sharp
+    /// constructor. Radius is finite and nonnegative; zero preserves the sharp result.
+    /// Each radius must fit strictly within the clear overhang and web height.
+    /// Area uses unit², moments unit⁴ and moduli unit³. Nonzero additions return
+    /// no plastic moduli; the bounding-box frame remains unchanged.
+    /// # Errors
+    /// [`Error::InvalidInput`] for sharp dimensions first, then invalid
+    /// `root_radius`; [`Error::OutOfRange`] for unrepresentable properties.
+    /// # Examples
+    /// ```
+    /// use ricemath_sections::angle_z::Angle;
+    /// let s = Angle::filleted(6.0_f64, 10.0, 0.5, 0.4)?.section()?;
+    /// assert!(s.area > 0.0);
+    /// # Ok::<(), ricemath_sections::Error>(())
+    /// ```
+    /// # See also
+    /// [`Self::new`], [`crate::fillets::Filleted`].
+    pub fn filleted(leg_x: T, leg_y: T, thickness: T, root_radius: T) -> Result<crate::fillets::Filleted<T>, Error> {
+        let sharp = Self::new(leg_x, leg_y, thickness)?;
+        crate::fillets::check_radius(root_radius, leg_x-thickness, leg_y-thickness)?;
+        crate::fillets::add(sharp.section()?, root_radius, &[(thickness, thickness, T::ONE, T::ONE)])
+    }
+}
