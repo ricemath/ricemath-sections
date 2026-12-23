@@ -291,3 +291,29 @@ principal <- function(moments) {
 #' @return A string.
 #' @export
 version <- function() .Call(C_rm_r_version)
+
+#' @rdname shapes
+#' @export
+channel_filleted <- function(depth, flange_width, flange_thickness, web_thickness, root_radius) {
+  shape(19L, depth, flange_width, flange_thickness, web_thickness, root_radius)
+}
+#' @rdname shapes
+#' @export
+tee_filleted <- function(depth, flange_width, flange_thickness, web_thickness, root_radius) {
+  shape(20L, depth, flange_width, flange_thickness, web_thickness, root_radius)
+}
+#' @rdname shapes
+#' @export
+angle_filleted <- function(leg_x, leg_y, thickness, root_radius) {
+  shape(21L, leg_x, leg_y, thickness, root_radius)
+}
+#' @rdname shapes
+#' @export
+i_shape_symmetric_tapered <- function(depth, flange_width, flange_thickness, web_thickness, slope) {
+  shape(22L, depth, flange_width, flange_thickness, web_thickness, slope)
+}
+#' @rdname shapes
+#' @export
+channel_tapered <- function(depth, flange_width, flange_thickness, web_thickness, slope) {
+  shape(23L, depth, flange_width, flange_thickness, web_thickness, slope)
+}

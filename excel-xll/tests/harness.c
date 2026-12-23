@@ -12,18 +12,19 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <math.h>
+#include <float.h>
 #include <string.h>
 #include "xll_abi.h"
 #include "ricemath_sections.h"
 
-static unsigned seen[42];
+static unsigned seen[52];
 static unsigned failures;
 static unsigned frees;
 static int fail_registration;
 static int fail_name;
-static const char *const names[] = {"TORSION_CIRCLE", "TORSION_HOLLOW_CIRCLE", "TORSION_ELLIPSE", "TORSION_EQUILATERAL_TRIANGLE", "TORSION_RECTANGLE", "TORSION_THIN_WALL_CLOSED", "TORSION_THIN_WALL_OPEN_APPROX", "SHIFT", "ROTATE", "PRINCIPAL", "POLYGON_PLASTIC", "POLYGON", "FEM_TORSION_CONSTANT", "FEM_WARPING_CONSTANT", "FEM_SHEAR_CENTRE", "FEM_SHEAR_AREAS_PILKEY", "FEM_SHEAR_AREAS_COWPER", "HOLLOW_RECTANGLE_ROUNDED", "I_SHAPE_SYMMETRIC_FILLETED", "CIRCULAR_SECTOR", "CIRCULAR_SEGMENT", "HOLLOW_RECTANGLE", "I_SHAPE", "SEMICIRCLE", "TEE", "TORSION_CIRCLE_F32", "TORSION_HOLLOW_CIRCLE_F32", "TORSION_ELLIPSE_F32", "TORSION_EQUILATERAL_TRIANGLE_F32", "TORSION_RECTANGLE_F32", "TORSION_THIN_WALL_CLOSED_F32", "TORSION_THIN_WALL_OPEN_APPROX_F32", "SHIFT_F32", "ROTATE_F32", "PRINCIPAL_F32", "POLYGON_PLASTIC_F32", "CIRCULAR_SECTOR_F32", "CIRCULAR_SEGMENT_F32", "HOLLOW_RECTANGLE_F32", "I_SHAPE_F32", "SEMICIRCLE_F32", "TEE_F32"};
-static const char *const types[] = {"QB$", "QBB$", "QBB$", "QB$", "QBB$", "QBQ$", "QQ$", "QQBBB$", "QQB$", "QQ$", "QQ$", "QQ$", "QQQ$", "QQQ$", "QQQ$", "QQQB$", "QQQB$", "QBBBB$", "QBBBBB$", "QBB$", "QBB$", "QBBB$", "QBBBBBB$", "QB$", "QBBBB$", "QB$", "QBB$", "QBB$", "QB$", "QBB$", "QBQ$", "QQ$", "QQBBB$", "QQB$", "QQ$", "QQ$", "QBB$", "QBB$", "QBBB$", "QBBBBBB$", "QB$", "QBBBB$"};
-static const char *const symbols[] = {"xll_torsion_circle", "xll_torsion_hollow_circle", "xll_torsion_ellipse", "xll_torsion_equilateral_triangle", "xll_torsion_rectangle", "xll_torsion_thin_wall_closed", "xll_torsion_thin_wall_open_approx", "xll_shift", "xll_rotate", "xll_principal", "xll_polygon_plastic", "xll_polygon", "xll_fem_torsion_constant", "xll_fem_warping_constant", "xll_fem_shear_centre", "xll_fem_shear_areas_pilkey", "xll_fem_shear_areas_cowper", "xll_hollow_rectangle_rounded", "xll_i_shape_symmetric_filleted", "xll_circular_sector", "xll_circular_segment", "xll_hollow_rectangle", "xll_i_shape", "xll_semicircle", "xll_tee", "xll_torsion_circle_f32", "xll_torsion_hollow_circle_f32", "xll_torsion_ellipse_f32", "xll_torsion_equilateral_triangle_f32", "xll_torsion_rectangle_f32", "xll_torsion_thin_wall_closed_f32", "xll_torsion_thin_wall_open_approx_f32", "xll_shift_f32", "xll_rotate_f32", "xll_principal_f32", "xll_polygon_plastic_f32", "xll_circular_sector_f32", "xll_circular_segment_f32", "xll_hollow_rectangle_f32", "xll_i_shape_f32", "xll_semicircle_f32", "xll_tee_f32"};
+static const char *const names[] = {"TORSION_CIRCLE", "TORSION_HOLLOW_CIRCLE", "TORSION_ELLIPSE", "TORSION_EQUILATERAL_TRIANGLE", "TORSION_RECTANGLE", "TORSION_THIN_WALL_CLOSED", "TORSION_THIN_WALL_OPEN_APPROX", "SHIFT", "ROTATE", "PRINCIPAL", "POLYGON_PLASTIC", "POLYGON", "FEM_TORSION_CONSTANT", "FEM_WARPING_CONSTANT", "FEM_SHEAR_CENTRE", "FEM_SHEAR_AREAS_PILKEY", "FEM_SHEAR_AREAS_COWPER", "HOLLOW_RECTANGLE_ROUNDED", "I_SHAPE_SYMMETRIC_FILLETED", "CIRCULAR_SECTOR", "CIRCULAR_SEGMENT", "HOLLOW_RECTANGLE", "I_SHAPE", "SEMICIRCLE", "TEE", "TORSION_CIRCLE_F32", "TORSION_HOLLOW_CIRCLE_F32", "TORSION_ELLIPSE_F32", "TORSION_EQUILATERAL_TRIANGLE_F32", "TORSION_RECTANGLE_F32", "TORSION_THIN_WALL_CLOSED_F32", "TORSION_THIN_WALL_OPEN_APPROX_F32", "SHIFT_F32", "ROTATE_F32", "PRINCIPAL_F32", "POLYGON_PLASTIC_F32", "CIRCULAR_SECTOR_F32", "CIRCULAR_SEGMENT_F32", "HOLLOW_RECTANGLE_F32", "I_SHAPE_F32", "SEMICIRCLE_F32", "TEE_F32", "CHANNEL_FILLETED", "CHANNEL_FILLETED_F32", "TEE_FILLETED", "TEE_FILLETED_F32", "ANGLE_FILLETED", "ANGLE_FILLETED_F32", "I_SHAPE_SYMMETRIC_TAPERED", "I_SHAPE_SYMMETRIC_TAPERED_F32", "CHANNEL_TAPERED", "CHANNEL_TAPERED_F32"};
+static const char *const types[] = {"QB$", "QBB$", "QBB$", "QB$", "QBB$", "QBQ$", "QQ$", "QQBBB$", "QQB$", "QQ$", "QQ$", "QQ$", "QQQ$", "QQQ$", "QQQ$", "QQQB$", "QQQB$", "QBBBB$", "QBBBBB$", "QBB$", "QBB$", "QBBB$", "QBBBBBB$", "QB$", "QBBBB$", "QB$", "QBB$", "QBB$", "QB$", "QBB$", "QBQ$", "QQ$", "QQBBB$", "QQB$", "QQ$", "QQ$", "QBB$", "QBB$", "QBBB$", "QBBBBBB$", "QB$", "QBBBB$", "QBBBBB$", "QBBBBB$", "QBBBBB$", "QBBBBB$", "QBBBB$", "QBBBB$", "QBBBBB$", "QBBBBB$", "QBBBBB$", "QBBBBB$"};
+static const char *const symbols[] = {"xll_torsion_circle", "xll_torsion_hollow_circle", "xll_torsion_ellipse", "xll_torsion_equilateral_triangle", "xll_torsion_rectangle", "xll_torsion_thin_wall_closed", "xll_torsion_thin_wall_open_approx", "xll_shift", "xll_rotate", "xll_principal", "xll_polygon_plastic", "xll_polygon", "xll_fem_torsion_constant", "xll_fem_warping_constant", "xll_fem_shear_centre", "xll_fem_shear_areas_pilkey", "xll_fem_shear_areas_cowper", "xll_hollow_rectangle_rounded", "xll_i_shape_symmetric_filleted", "xll_circular_sector", "xll_circular_segment", "xll_hollow_rectangle", "xll_i_shape", "xll_semicircle", "xll_tee", "xll_torsion_circle_f32", "xll_torsion_hollow_circle_f32", "xll_torsion_ellipse_f32", "xll_torsion_equilateral_triangle_f32", "xll_torsion_rectangle_f32", "xll_torsion_thin_wall_closed_f32", "xll_torsion_thin_wall_open_approx_f32", "xll_shift_f32", "xll_rotate_f32", "xll_principal_f32", "xll_polygon_plastic_f32", "xll_circular_sector_f32", "xll_circular_segment_f32", "xll_hollow_rectangle_f32", "xll_i_shape_f32", "xll_semicircle_f32", "xll_tee_f32", "xll_channel_filleted", "xll_channel_filleted_f32", "xll_tee_filleted", "xll_tee_filleted_f32", "xll_angle_filleted", "xll_angle_filleted_f32", "xll_i_shape_symmetric_tapered", "xll_i_shape_symmetric_tapered_f32", "xll_channel_tapered", "xll_channel_tapered_f32"};
 static void check(int ok)
 {
     if (ok == 0) { ++failures; }
@@ -44,6 +45,7 @@ static void check_shape_arguments(size_t row, const XLOPER12 *value)
         "depth,top_width,top_thickness,bottom_width,bottom_thickness,web_thickness",
         "diameter", "depth,flange_width,flange_thickness,web_thickness"
     };
+    if (row >= 42) { return; }
     if (row >= 36) { row -= 17; }
     if (row >= 19 && row < 25) { check(equal(value, arguments[row - 19])); }
 }
@@ -574,6 +576,79 @@ static void check_fem(HMODULE module)
         }
     }
 }
+typedef XLOPER12 *(WINAPI *Five)(double, double, double, double, double);
+typedef struct {
+    size_t id;
+    int single;
+    double values[11];
+} FormedReference;
+static size_t formed_index(size_t file, const char *shape)
+{
+    if (file != 0) { return strcmp(shape, "i") == 0 ? 3u : 4u; }
+    if (strcmp(shape, "channel") == 0) { return 0; }
+    return strcmp(shape, "tee") == 0 ? 1u : 2u;
+}
+static int formed_parse(char *line, size_t file, FormedReference *row)
+{
+    const char *delimiters = "\t \r\n";
+    const char *precision = strtok(line, delimiters);
+    const char *shape = strtok(NULL, delimiters);
+    const char *case_name = strtok(NULL, delimiters);
+    if (precision == NULL || shape == NULL || case_name == NULL) { return 0; }
+    row->id = formed_index(file, shape);
+    row->single = strcmp(precision, "f32") == 0;
+    for (size_t i = 0; i < 11; ++i) {
+        const char *token = strtok(NULL, delimiters);
+        if (token == NULL) { return 0; }
+        char *end = NULL;
+        row->values[i] = strtod(token, &end);
+        if (*end != '\0' || !(row->values[i] <= DBL_MAX && row->values[i] >= -DBL_MAX)) { return 0; }
+    }
+    return strtok(NULL, delimiters) == NULL;
+}
+static XLOPER12 *formed_call(FARPROC proc, size_t id, const double *p, double last)
+{
+    if (id == 2) { return ((Quad)(void (*)(void))proc)(p[1], p[0], p[2], last); }
+    return ((Five)(void (*)(void))proc)(p[0], p[1], p[2], p[3], last);
+}
+static void formed_compare(const XLOPER12 *out, const FormedReference *row)
+{
+    if (out == NULL || out->xltype != xltypeMulti || out->val.array.lparray == NULL) { check(0); return; }
+    const XLOPER12 *cells = out->val.array.lparray;
+    const double *expected = row->values + 5;
+    double epsilon = row->single != 0 ? 0x1p-23 : 0x1p-52;
+    for (size_t i = 0; i < 6; ++i) {
+        double scale = i == 5 ? expected[3] + expected[4] : fabs(expected[i]);
+        check(cells[i].xltype == xltypeNum && fabs(cells[i].val.num - expected[i]) <= 128 * epsilon * scale);
+    }
+}
+static unsigned formed_row(HMODULE module, char *line, size_t file)
+{
+    FormedReference row = {0};
+    if (formed_parse(line, file, &row) == 0) { check(0); return 0; }
+    size_t offset = row.single != 0 ? 1u : 0u;
+    FARPROC proc = GetProcAddress(module, symbols[42 + 2 * row.id + offset]);
+    if (proc == NULL) { check(0); return 0; }
+    formed_compare(formed_call(proc, row.id, row.values, row.values[4]), &row);
+    const XLOPER12 *out = formed_call(proc, row.id, row.values, -1);
+    check(out != NULL && out->xltype == xltypeErr && out->val.err == xlerrNum);
+    return 1;
+}
+static void formed_references(HMODULE module)
+{
+    unsigned rows = 0;
+    const char *paths[] = {"tests/data/fillets.tsv", "tests/data/tapered.tsv"};
+    for (size_t file = 0; file < 2; ++file) {
+        FILE *input = fopen(paths[file], "r");
+        if (input == NULL) { check(0); continue; }
+        char line[2048];
+        while (fgets(line, sizeof line, input) != NULL) {
+            if (line[0] != '#') { rows += formed_row(module, line, file); }
+        }
+        check(fclose(input) == 0);
+    }
+    check(rows == 70);
+}
 int main(int argc, char **argv)
 {
     if (argc < 3) { return 1; }
@@ -598,6 +673,7 @@ int main(int argc, char **argv)
     check_added(module);
     check_large_slice(module);
     check_fem(module);
+    formed_references(module);
     failures += check_docs(module);
     failures += replay(module, argv[2]);
     XLOPER12 action = {.val.num = 1.0, .xltype = xltypeNum};
@@ -605,6 +681,6 @@ int main(int argc, char **argv)
     action.val.num = 2.0; check(info(&action)->val.err == xlerrValue);
     check(info(NULL)->val.err == xlerrValue); check(close_xll() == 1);
     check(FreeLibrary(module) != 0);
-    (void)printf("XLL: 42 registrations, 42 exact results plus invalid input checks; failures=%u\n", failures);
+    (void)printf("XLL: 52 registrations, existing exact results and 70 formed references plus invalid input checks; failures=%u\n", failures);
     return failures != 0 ? 1 : 0;
 }

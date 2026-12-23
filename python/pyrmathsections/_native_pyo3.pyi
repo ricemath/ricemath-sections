@@ -61,6 +61,74 @@ def hollow_circle(diameter: float, thickness: float) -> Section: ...
 def hollow_circle_f32(diameter: float, thickness: float) -> Section: ...
 def hollow_rectangle(width: float, height: float, thickness: float) -> Section: ...
 def hollow_rectangle_f32(width: float, height: float, thickness: float) -> Section: ...
+def channel_filleted(
+    depth: float,
+    flange_width: float,
+    flange_thickness: float,
+    web_thickness: float,
+    root_radius: float,
+) -> Section: ...
+def channel_filleted_f32(
+    depth: float,
+    flange_width: float,
+    flange_thickness: float,
+    web_thickness: float,
+    root_radius: float,
+) -> Section: ...
+def tee_filleted(
+    depth: float,
+    flange_width: float,
+    flange_thickness: float,
+    web_thickness: float,
+    root_radius: float,
+) -> Section: ...
+def tee_filleted_f32(
+    depth: float,
+    flange_width: float,
+    flange_thickness: float,
+    web_thickness: float,
+    root_radius: float,
+) -> Section: ...
+def angle_filleted(
+    leg_x: float,
+    leg_y: float,
+    thickness: float,
+    root_radius: float,
+) -> Section: ...
+def angle_filleted_f32(
+    leg_x: float,
+    leg_y: float,
+    thickness: float,
+    root_radius: float,
+) -> Section: ...
+def i_shape_symmetric_tapered(
+    depth: float,
+    flange_width: float,
+    flange_thickness: float,
+    web_thickness: float,
+    slope: float,
+) -> Section: ...
+def i_shape_symmetric_tapered_f32(
+    depth: float,
+    flange_width: float,
+    flange_thickness: float,
+    web_thickness: float,
+    slope: float,
+) -> Section: ...
+def channel_tapered(
+    depth: float,
+    flange_width: float,
+    flange_thickness: float,
+    web_thickness: float,
+    slope: float,
+) -> Section: ...
+def channel_tapered_f32(
+    depth: float,
+    flange_width: float,
+    flange_thickness: float,
+    web_thickness: float,
+    slope: float,
+) -> Section: ...
 def hollow_rectangle_rounded(
     width: float, height: float, thickness: float, outer_radius: float
 ) -> Section: ...

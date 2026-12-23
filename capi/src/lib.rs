@@ -236,6 +236,11 @@ shape! { rm_sections_i_shape_symmetric, rm_sections_i_shape_symmetric_f32, IShap
 shape! { rm_sections_i_shape_symmetric_filleted, rm_sections_i_shape_symmetric_filleted_f32, IShape::symmetric_filleted(depth: T, flange_width: T, flange_thickness: T, web_thickness: T, root_radius: T) }
 shape! { rm_sections_channel, rm_sections_channel_f32, Channel::new(depth: T, flange_width: T, flange_thickness: T, web_thickness: T) }
 shape! { rm_sections_tee, rm_sections_tee_f32, Tee::new(depth: T, flange_width: T, flange_thickness: T, web_thickness: T) }
+shape! { rm_sections_channel_filleted, rm_sections_channel_filleted_f32, Channel::filleted(depth: T, flange_width: T, flange_thickness: T, web_thickness: T, root_radius: T) }
+shape! { rm_sections_tee_filleted, rm_sections_tee_filleted_f32, Tee::filleted(depth: T, flange_width: T, flange_thickness: T, web_thickness: T, root_radius: T) }
+shape! { rm_sections_angle_filleted, rm_sections_angle_filleted_f32, Angle::filleted(leg_x: T, leg_y: T, thickness: T, root_radius: T) }
+shape! { rm_sections_i_shape_symmetric_tapered, rm_sections_i_shape_symmetric_tapered_f32, IShape::symmetric_tapered(depth: T, flange_width: T, flange_thickness: T, web_thickness: T, slope: T) }
+shape! { rm_sections_channel_tapered, rm_sections_channel_tapered_f32, Channel::tapered(depth: T, flange_width: T, flange_thickness: T, web_thickness: T, slope: T) }
 shape! { rm_sections_angle, rm_sections_angle_f32, Angle::new(leg_x: T, leg_y: T, thickness: T) }
 shape! { rm_sections_angle_equal, rm_sections_angle_equal_f32, Angle::equal(leg: T, thickness: T) }
 shape! { rm_sections_z_shape, rm_sections_z_shape_f32, ZShape::new(depth: T, flange_width: T, flange_thickness: T, web_thickness: T) }
@@ -1285,6 +1290,11 @@ mod tests {
         rm_sections_i_shape_symmetric_filleted, rm_sections_i_shape_symmetric_filleted_f32 => IShape::symmetric_filleted(10.0, 6.0, 1.0, 0.5, 0.75);
         rm_sections_channel, rm_sections_channel_f32 => Channel::new(10.0, 4.0, 1.0, 1.0);
         rm_sections_tee, rm_sections_tee_f32 => Tee::new(10.0, 4.0, 1.0, 2.0);
+        rm_sections_channel_filleted, rm_sections_channel_filleted_f32 => Channel::filleted(10.0, 4.0, 1.0, 1.0, 0.25);
+        rm_sections_tee_filleted, rm_sections_tee_filleted_f32 => Tee::filleted(10.0, 4.0, 1.0, 2.0, 0.25);
+        rm_sections_angle_filleted, rm_sections_angle_filleted_f32 => Angle::filleted(4.0, 3.0, 1.0, 0.25);
+        rm_sections_i_shape_symmetric_tapered, rm_sections_i_shape_symmetric_tapered_f32 => IShape::symmetric_tapered(10.0, 6.0, 1.0, 0.5, 0.1);
+        rm_sections_channel_tapered, rm_sections_channel_tapered_f32 => Channel::tapered(10.0, 4.0, 1.0, 1.0, 0.1);
         rm_sections_angle, rm_sections_angle_f32 => Angle::new(4.0, 3.0, 1.0);
         rm_sections_angle_equal, rm_sections_angle_equal_f32 => Angle::equal(3.0, 1.0);
         rm_sections_z_shape, rm_sections_z_shape_f32 => ZShape::new(6.0, 3.0, 1.0, 0.5)
