@@ -171,9 +171,12 @@ def available_functions(name: str, funcs: list[str], secs: Mapping[str, str]) ->
     if name == "README.md":
         return funcs
     language = {
-        "go/README.md": "Go", "docs/go.md": "Go", "docs/ada.md": "Ada",
+        "go/README.md": "Go",
+        "docs/go.md": "Go",
+        "docs/ada.md": "Ada",
         "wasm/js/README.md": "JavaScript and TypeScript",
-        "docs/wasm.md": "JavaScript and TypeScript", "docs/excel.md": "Excel",
+        "docs/wasm.md": "JavaScript and TypeScript",
+        "docs/excel.md": "Excel",
     }.get(name)
     result = []
     for func in funcs:
@@ -210,7 +213,11 @@ def self_test() -> int:
     funcs_for_test = ["Channel::new", "Channel::tapered"]
     assert available_functions("README.md", funcs_for_test, added) == funcs_for_test
     assert available_functions("go/README.md", funcs_for_test, added) == ["Channel::new"]
-    ports = {norm("Channel::tapered"): "**Availability:** Rust, Go, Ada, JavaScript and TypeScript, Excel."}
+    ports = {
+        norm(
+            "Channel::tapered"
+        ): "**Availability:** Rust, Go, Ada, JavaScript and TypeScript, Excel."
+    }
     for page in ("go/README.md", "docs/ada.md", "wasm/js/README.md", "docs/excel.md"):
         assert available_functions(page, funcs_for_test, ports) == funcs_for_test
     assert available_functions("python/README.md", funcs_for_test, ports) == ["Channel::new"]
