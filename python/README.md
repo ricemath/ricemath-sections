@@ -1905,6 +1905,7 @@ channel_filleted_f32(depth: float, flange_width: float, flange_thickness: float,
 
 ```python
 import pyrmathsections as sections
+
 result = sections.channel_filleted(10.0, 6.0, 1.0, 0.5, 0.25)
 print(f"area: {result.area:.10g}")
 ```
@@ -1944,6 +1945,7 @@ tee_filleted_f32(depth: float, flange_width: float, flange_thickness: float, web
 
 ```python
 import pyrmathsections as sections
+
 result = sections.tee_filleted(10.0, 6.0, 1.0, 0.5, 0.25)
 print(f"area: {result.area:.10g}")
 ```
@@ -1982,6 +1984,7 @@ angle_filleted_f32(leg_x: float, leg_y: float, thickness: float, root_radius: fl
 
 ```python
 import pyrmathsections as sections
+
 result = sections.angle_filleted(6.0, 10.0, 1.0, 0.25)
 print(f"area: {result.area:.10g}")
 ```
@@ -2021,6 +2024,7 @@ i_shape_symmetric_tapered_f32(depth: float, flange_width: float, flange_thicknes
 
 ```python
 import pyrmathsections as sections
+
 result = sections.i_shape_symmetric_tapered(10.0, 6.0, 1.0, 0.5, 0.1)
 print(f"area: {result.area:.10g}")
 ```
@@ -2060,6 +2064,7 @@ channel_tapered_f32(depth: float, flange_width: float, flange_thickness: float, 
 
 ```python
 import pyrmathsections as sections
+
 result = sections.channel_tapered(10.0, 6.0, 1.0, 0.5, 0.1)
 print(f"area: {result.area:.10g}")
 ```

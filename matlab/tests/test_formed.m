@@ -1,7 +1,8 @@
-function test_formed()
+function seen = test_formed()
     % TEST_FORMED Given independent references, both precisions meet the Rust bound.
     root = fileparts(fileparts(fileparts(mfilename('fullpath'))));
     count = 0;
+    seen = {};
     for file = {'fillets', 'tapered'}
         stream = fopen(fullfile(root, 'tests', 'data', [file{1} '.tsv']), 'r');
         cleanup = onCleanup(@() fclose(stream));
@@ -39,6 +40,7 @@ function test_formed()
                 args{end} = cast(-1, class(p));
                 [out, err] = fn(args{:});
                 assert(isempty(out) && ~isempty(err));
+                seen{end + 1} = [fields{1} ':' name];
                 count = count + 1;
             end
             line = fgetl(stream);
