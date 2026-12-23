@@ -232,10 +232,12 @@ package body Ricemath_Sections.Uncertain is
    --  short side: the derivative of the odd n series of the plain function.
    procedure Rectangle_Slopes (Big, Small : Real; D_Big, D_Small : out Real) is
       Pi4                            : constant Real := Pi * Pi * Pi * Pi;
+      Lambda5                        : constant Real := 1.0045237627951396;
       Sum4, Sum5, X, T, Sech2, N, N4 : Real;
+      Em, Tail                       : Real;
    begin
       Sum4 := 0.0;
-      Sum5 := 0.0;
+      Tail := 0.0;
       for K in 0 .. 2000 loop
          N := Real (2 * K + 1);
          N4 := N * N * N * N;
@@ -243,9 +245,11 @@ package body Ricemath_Sections.Uncertain is
          T := Tanh (X);
          Sech2 := (1.0 - T) * (1.0 + T);
          Sum4 := Sum4 + Sech2 / N4;
-         Sum5 := Sum5 + T / (N4 * N);
+         Em := Exp (-2.0 * X);
+         Tail := Tail + 2.0 * Em / (1.0 + Em) / (N4 * N);
          exit when K > 5 and then Sech2 / N4 < 1.0E-30;
       end loop;
+      Sum5 := Lambda5 - Tail;
       D_Big := Small * Small * Small * (1.0 / 3.0 - 32.0 / Pi4 * Sum4);
       D_Small :=
         Big
