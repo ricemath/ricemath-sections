@@ -1157,7 +1157,7 @@ let section = IShape::symmetric_tapered(10.0_f64, 6.0, 1.0, 0.5, 0.1).unwrap().s
 assert!(section.area > 0.0);
 ```
 
-**Inputs:** `depth`, `flange_width`, `flange_thickness`, `web_thickness`, `slope`, in that order. All lengths use one unit and must be finite and positive, except the radius may be zero. The slope is finite, nonnegative and dimensionless. Flange thickness is measured at the free edge. At inward distance x, thickness is flange_thickness + slope*x; twice the thickness at the web must be less than depth. Base thicknesses must fit inside the depth and widths as for the sharp constructor.
+**Inputs:** `depth`, `flange_width`, `flange_thickness`, `web_thickness`, `slope`, in that order. All lengths use one unit and must be finite and positive. The slope is finite, nonnegative and dimensionless. Flange thickness is measured at the free edge. At inward distance x, thickness is flange_thickness + slope*x; twice the thickness at the web must be less than depth. Base thicknesses must fit inside the depth and widths as for the sharp constructor.
 
 **Result:** A shape on which you call `Shape::section`. The origin is the lower left corner. Area uses unit^2, moments unit^4, elastic moduli unit^3. Slope zero gives the sharp shape, with the same bits and plastic moduli. For a positive value the plastic moduli are `None`.
 
@@ -1177,7 +1177,7 @@ let section = Channel::tapered(10.0_f64, 6.0, 1.0, 0.5, 0.1).unwrap().section().
 assert!(section.area > 0.0);
 ```
 
-**Inputs:** `depth`, `flange_width`, `flange_thickness`, `web_thickness`, `slope`, in that order. All lengths use one unit and must be finite and positive, except the radius may be zero. The slope is finite, nonnegative and dimensionless. Flange thickness is measured at the free edge. At inward distance x, thickness is flange_thickness + slope*x; twice the thickness at the web must be less than depth. Base thicknesses must fit inside the depth and widths as for the sharp constructor.
+**Inputs:** `depth`, `flange_width`, `flange_thickness`, `web_thickness`, `slope`, in that order. All lengths use one unit and must be finite and positive. The slope is finite, nonnegative and dimensionless. Flange thickness is measured at the free edge. At inward distance x, thickness is flange_thickness + slope*x; twice the thickness at the web must be less than depth. Base thicknesses must fit inside the depth and widths as for the sharp constructor.
 
 **Result:** A shape on which you call `Shape::section`. The origin is the lower left corner. Area uses unit^2, moments unit^4, elastic moduli unit^3. Slope zero gives the sharp shape, with the same bits and plastic moduli. For a positive value the plastic moduli are `None`.
 
