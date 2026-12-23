@@ -561,6 +561,11 @@ step "Ada: gnatprove level 2 (silver) on the SPARK units"
 if command -v gnatprove >/dev/null 2>&1; then
   gnatprove -P ada/ricemath_sections.gpr -XRICEMATH_ADA_OBJ="$ADA_OBJ" --level=2 --mode=silver -q
 else echo "SKIPPED: gnatprove"; fi
+step "Ada: uncertain forms (plain literal calls, reference table, near_limit, errors)"
+if command -v gprbuild >/dev/null 2>&1; then
+  gprbuild -P ada/uncertain_check.gpr -XRICEMATH_ADA_OBJ="$ADA_OBJ" -q
+  "$ADA_OBJ/bin/uncertain_check" tests/data/uncertain_reference.tsv
+else echo "SKIPPED: gprbuild"; fi
 step "Ada: AUnit tests, Float and Long_Float"
 if command -v gprbuild >/dev/null 2>&1 && gprls -P ada/tests.gpr -XRICEMATH_ADA_OBJ="$ADA_OBJ" >/dev/null 2>&1; then
   gprbuild -P ada/tests.gpr -XRICEMATH_ADA_OBJ="$ADA_OBJ" -q

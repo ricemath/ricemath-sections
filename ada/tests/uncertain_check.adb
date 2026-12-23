@@ -203,9 +203,10 @@ begin
 
    --  A negative or NaN std_dev is an error that names std_dev.
    declare
-      Zero : Long_Float := 0.0 with Volatile;
+      Zero : constant Long_Float := Long_Float'Value ("0.0");
       R1   : constant U.Result := Torsion_Circle ((10.0, -1.0));
-      R2   : constant U.Result := Torsion_Circle ((10.0, Zero / Zero));
+      Nan  : constant Long_Float := Zero / Zero;
+      R2   : constant U.Result := Torsion_Circle ((10.0, Nan));
    begin
       Check (not R1.Ok and then not R2.Ok, "bad std_dev is an error");
       Check

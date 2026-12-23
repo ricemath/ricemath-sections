@@ -316,7 +316,9 @@ package body Ricemath_Sections.Uncertain is
       if K /= 0 then
          return Fail (Fault_Of (M, K));
       end if;
-      P := Plain_Transform.Shift ((Ixx.Value, Iyy.Value, Ixy.Value), A, X, Y);
+      P := Plain_Transform.Shift
+          (Plain_Transform.Values.Moments'(Ixx.Value, Iyy.Value, Ixy.Value),
+           A, X, Y);
       return
         (True,
          (Kind => Zero_Area),
@@ -344,7 +346,8 @@ package body Ricemath_Sections.Uncertain is
       end if;
       P :=
         Plain_Transform.Rotate
-          ((Ixx.Value, Iyy.Value, Ixy.Value), Angle.Value);
+          (Plain_Transform.Values.Moments'(Ixx.Value, Iyy.Value, Ixy.Value),
+           Angle.Value);
       if not Is_Finite (A2) then
          return Fail (Std_Error ("angle"));
       end if;
