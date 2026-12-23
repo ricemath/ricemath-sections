@@ -117,6 +117,24 @@ def check_status(
         errors.append(f"{where}: the stub doc of src/{mod}.rs does not name the row {top['row']}")
 
 
+def check_extensions(
+    text: str, where: pathlib.Path, mod: str, source: str, errors: list[str]
+) -> None:
+    """Check constructor extensions without changing the original item contract."""
+    methods = re.findall(r'^    signature: "pub fn (\w+)[<(]', text, re.MULTILINE)
+    errors.extend(
+        f"{where}: extension method {method} missing in src/{mod}.rs"
+        for method in methods
+        if not re.search(rf"^\s+pub fn {method}[<(]", source, re.MULTILINE)
+    )
+    tests = re.findall(r"^      O:.*?(tests/[a-z_]+\.rs)", text, re.MULTILINE)
+    errors.extend(
+        f"{where}: extension test file {test} missing"
+        for test in tests
+        if not (ROOT / test).is_file()
+    )
+
+
 def check_spec(
     spec: pathlib.Path,
     items: dict[str, tuple[str, str]],
@@ -151,13 +169,7 @@ def check_spec(
             errors.append(f"{where}: a struct spec needs methods")
     else:
         errors.append(f"{where}: kind must be fn or struct")
-    # Constructor extensions retain the original item contract and validation page.
-    for method in re.findall(r'^    signature: "pub fn (\w+)[<(]', text, re.MULTILINE):
-        if not re.search(rf"^\s+pub fn {method}[<(]", sources[mod], re.MULTILINE):
-            errors.append(f"{where}: extension method {method} missing in src/{mod}.rs")
-    for test in re.findall(r"^      O:.*?(tests/[a-z_]+\.rs)", text, re.MULTILINE):
-        if not (ROOT / test).is_file():
-            errors.append(f"{where}: extension test file {test} missing")
+    check_extensions(text, where, mod, sources[mod], errors)
     tests = check_validation(top, text, where, fixture_names, errors)
     check_status(SpecChecks(top, where, methods, tests), items, sources, errors)
 

@@ -166,6 +166,13 @@ def check_page(
     return errs
 
 
+def available_functions(name: str, funcs: list[str], secs: Mapping[str, str]) -> list[str]:
+    """Keep Rust-only additions out of binding pages until bindings exist."""
+    if name == "README.md":
+        return funcs
+    return [f for f in funcs if "**Availability:** Rust." not in secs.get(norm(f), "")]
+
+
 def run(root: Path) -> int:
     """Check functions.md and every marked page under root."""
     funcs = public_functions(root)
@@ -178,7 +185,8 @@ def run(root: Path) -> int:
     for path in files:
         text = path.read_text(encoding="utf-8") if path.is_file() else ""
         if MARKER in text:
-            errs += check_page(path.relative_to(root).as_posix(), text, funcs, plain)
+            name = path.relative_to(root).as_posix()
+            errs += check_page(name, text, available_functions(name, funcs, secs), plain)
     for err in errs:
         print(f"check_pages: ERROR: {err}")
     if not errs:
@@ -188,6 +196,10 @@ def run(root: Path) -> int:
 
 def self_test() -> int:
     """Run each fault case on small pages; fail on the first wrong result."""
+    added = {norm("Channel::tapered"): "**Availability:** Rust."}
+    funcs_for_test = ["Channel::new", "Channel::tapered"]
+    assert available_functions("README.md", funcs_for_test, added) == funcs_for_test
+    assert available_functions("go/README.md", funcs_for_test, added) == ["Channel::new"]
     funcs = ["Rectangle::new", "polygon"]
     tail = "\n\n**Inputs:** a\n\n**Result:** b\n\n**It fails when:** c\n\n**Method:** d\n"
     ftext = "\n".join(f"### {f}\n\n{PLAIN} Says {f[:3]}.{tail}" for f in funcs)

@@ -41,7 +41,8 @@ offline gate): `polygon_plastic` has its own bisection.
 Adjustments to the plan row STRUCT-1, written here as the plan asks:
 
 - STRUCT-1 names "tapered" shapes and HSS. Release 0.1 has sharp corners only: no fillet (root radius), no
-  rounded corner of a hollow section, no tapered flange. They are later work.
+  rounded corner of a hollow section, no tapered flange. Rust now adds rounded hollow rectangles,
+  symmetric I fillets, channel/tee/angle root fillets and I/channel tapered flanges; see the expansion note.
 - STRUCT-1 names the finite-element method of sectionproperties for warping. Release 0.1 has no
   finite-element method, no warping constant and no shear area. The source of sectionproperties was not read.
 - The elastic section moduli have the names `zx_*` and `zy_*`, and the plastic section moduli `zpx` and
@@ -52,7 +53,7 @@ Adjustments to the plan row STRUCT-1, written here as the plan asks:
   (design point S7). The mpmath oracle uses the closed forms at 60 digits.
 
 Later, not in 0.1: the finite-element method for the torsion constant, the warping constant and the shear
-areas of any shape; fillets, rounded corners and tapered flanges of rolled shapes; shape databases (AISC, Eurocode profiles: the terms of those
+areas of any shape; combined taper and fillets, unequal tapered I flanges and tapered tees; shape databases (AISC, Eurocode profiles: the terms of those
 tables are not checked, and no table is copied); design code checks (owner decision D13: later, separate
 crates, STRUCT-7); beams (crate `ricemath-beams`, STRUCT-2); units; the Python package (its own
 repository), calculator pages, other languages, the platform matrix of the owner decision of

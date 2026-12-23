@@ -82,6 +82,10 @@ fn invalid_arguments_and_strict_tangency() {
             ));
         }
     }
+}
+
+#[test]
+fn strict_tangency_and_range_errors() {
     for (kind, p) in [
         ("channel", [4.0, 6.0, 1.0, 0.5, 1.0]),  // clear height / 2
         ("channel", [20.0, 2.0, 1.0, 0.5, 1.5]), // overhang
