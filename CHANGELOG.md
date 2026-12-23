@@ -5,6 +5,7 @@ This file lists what is new in each release, for a user of the library. Dates us
 - Go: functions with the ending `U` and `Propagate` for the torsion functions, `Shift` and `Rotate` take numbers with an uncertainty (`Measured`). The plain functions do not change.
 - C library: optional header `ricemath_sections_uncertain.h` with `rm_sections_<name>_u`, `_f32_u` and `_propagate` for the torsion functions, `shift` and `rotate`. The plain header does not change.
 - Python and R: the torsion functions, `shift` and `rotate` also accept numbers with an uncertainty (Python: any object with `nominal` and `std_dev`; R: the S3 class `uncertain`) under the same names. Plain calls do not change. Python adds `NearLimitWarning` and `UncertainMoments`.
+- JavaScript, Perl and MATLAB: the torsion functions, `shift` and `rotate` accept `{ value, stdDev }` records (Perl `{ value, std_dev }` hashes, MATLAB structs with `value` and `std_dev`) under the same name. Plain calls do not change.
 - R: add `hollow_rectangle_rounded` and `i_shape_symmetric_filleted`.
 - Go, Ada, WebAssembly/JavaScript and Excel: add channel, tee and angle root fillets, and symmetric I and channel tapered flanges.
 - Ada: add `Hollow_Rectangle_Rounded` and `IShape_Symmetric_Filleted`. Go already has all of its functions, under their Go names.
