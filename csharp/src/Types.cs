@@ -30,6 +30,10 @@ public readonly record struct Point(double X, double Y);
 /// <summary>One part of a composite section (double).</summary>
 /// <param name="Shape">The shape number, one of <see cref="ShapeKind"/>.</param>
 /// <param name="Parameters">Up to six values in the argument order of the shape method.</param>
+/// <param name="Dx">The Dx value of the part.</param>
+/// <param name="Dy">The Dy value of the part.</param>
+/// <param name="Angle">The Angle value of the part.</param>
+/// <param name="Weight">The Weight value of the part.</param>
 public readonly record struct Part(uint Shape, double[] Parameters, double Dx, double Dy, double Angle, double Weight);
 
 [StructLayout(LayoutKind.Sequential)]
@@ -67,6 +71,10 @@ public readonly record struct PointF32(float X, float Y);
 /// <summary>One part of a composite section (float).</summary>
 /// <param name="Shape">The shape number, one of <see cref="ShapeKind"/>.</param>
 /// <param name="Parameters">Up to six values in the argument order of the shape method.</param>
+/// <param name="Dx">The Dx value of the part.</param>
+/// <param name="Dy">The Dy value of the part.</param>
+/// <param name="Angle">The Angle value of the part.</param>
+/// <param name="Weight">The Weight value of the part.</param>
 public readonly record struct PartF32(uint Shape, float[] Parameters, float Dx, float Dy, float Angle, float Weight);
 
 [StructLayout(LayoutKind.Sequential)]

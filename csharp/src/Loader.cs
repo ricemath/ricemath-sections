@@ -16,11 +16,14 @@ internal static class Loader
         : OperatingSystem.IsMacOS() ? "libricemath_sections_capi.dylib"
         : "libricemath_sections_capi.so";
 
+#pragma warning disable CA2255 // A library must set its resolver before the first call.
     [ModuleInitializer]
     internal static void Install()
     {
         NativeLibrary.SetDllImportResolver(typeof(Loader).Assembly, Resolve);
     }
+
+#pragma warning restore CA2255
 
     private static IntPtr Resolve(string name, Assembly assembly, DllImportSearchPath? path)
     {
