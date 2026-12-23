@@ -129,6 +129,8 @@ These calls use `package E renames Ricemath_Sections.Errors;` and `package H is 
 **Call:** `H.Hypot (3.0, 4.0)`. **Inputs and result:** X, Y: Real; returns Real. **Units:** same for inputs and output. **Errors:** Ada arithmetic limits apply; nonfinite inputs propagate. **Example:** `H.Hypot (3.0, 4.0)`. Returns the length of a vector.
 ### Mul_Add
 **Call:** `H.Mul_Add (2.0, 3.0, 1.0)`. **Inputs and result:** X, Y, Z: Real; returns Real; use Float or Long_Float precision. **Units:** X * Y and Z must have the same unit. **Errors:** Ada arithmetic limits apply. **Example:** `H.Mul_Add (2.0, 3.0, 1.0)`. Returns X * Y + Z with one rounding.
+### Value_Of
+**Call:** `U.Value_Of (Meas.Item.Ixx)`. **Inputs and result:** one output of an uncertain result; returns Real, the value of that output. **Units:** same as the output. **Errors:** raises `Unavailable_Output` when the output is unavailable. **Example:** `U.Value_Of (Meas.Item.Ixx)`. Returns the value of one output of an uncertain call, with the same bits as the plain call.
 ## Checked example
 
 The complete program in `ada/examples/sections_example.adb` follows. AUnit checks its source and every output line against this page.
