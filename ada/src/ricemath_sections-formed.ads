@@ -3,7 +3,7 @@ with Ricemath_Sections.Polygon;
 generic
    type Real is digits <>;
 package Ricemath_Sections.Formed with
-   SPARK_Mode => Off  --  Exact section moments use floating point arithmetic.
+    SPARK_Mode => Off  --  Exact section moments use floating point arithmetic.
 is
    package Geometry is new Ricemath_Sections.Polygon (Real);
    subtype Section_Result is Geometry.Section_Result;

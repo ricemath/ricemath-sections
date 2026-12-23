@@ -83,8 +83,11 @@ package body Ricemath_Sections.Formed is
 
    function Invalid (Name : String) return Section_Result is
    begin
-      return (False, (Invalid_Input, To_Text (Name),
-              To_Text ("dimension or clear run is invalid")));
+      return
+        (False,
+         (Invalid_Input,
+          To_Text (Name),
+          To_Text ("dimension or clear run is invalid")));
    end Invalid;
 
    function Valid (X : Real) return Boolean is
@@ -92,8 +95,8 @@ package body Ricemath_Sections.Formed is
       return Is_Finite (X) and then X > 0.0;
    end Valid;
 
-   function Dimensions (D, B, T, W : Real; Tee : Boolean := False)
-      return Section_Result is
+   function Dimensions
+     (D, B, T, W : Real; Tee : Boolean := False) return Section_Result is
    begin
       if not Valid (D) then
          return Invalid ("depth");
@@ -108,7 +111,7 @@ package body Ricemath_Sections.Formed is
    end Dimensions;
 
    function Base (Parts : Rectangles; B, D : Real) return Section_Result is
-      L : Local;
+      L       : Local;
       A, X, Y : Real;
    begin
       for P of Parts loop
@@ -132,16 +135,18 @@ package body Ricemath_Sections.Formed is
       return Finish (L);
    end Base;
 
-   function Add_Roots (S : Section_Result; R : Real; Corners : Roots)
-      return Section_Result
+   function Add_Roots
+     (S : Section_Result; R : Real; Corners : Roots) return Section_Result
    is
-      L : Local;
-      A : constant Real := 1.0 - Pi / 4.0;
-      Area : constant Real := A * R * R;
-      Q : constant Real := R * (1.0 - 1.0 / (6.0 * A));
-      R4 : constant Real := R * R * R * R;
-      J : constant Real := R4 * (1.0 / 3.0 - Pi / 16.0 - 1.0 / (36.0 * A));
-      K : constant Real := R4 * (1.0 / 8.0 - 1.0 / (36.0 * A));
+      L                    : Local;
+      A                    : constant Real := 1.0 - Pi / 4.0;
+      Area                 : constant Real := A * R * R;
+      Q                    : constant Real := R * (1.0 - 1.0 / (6.0 * A));
+      R4                   : constant Real := R * R * R * R;
+      J                    : constant Real :=
+        R4 * (1.0 / 3.0 - Pi / 16.0 - 1.0 / (36.0 * A));
+      K                    : constant Real :=
+        R4 * (1.0 / 8.0 - 1.0 / (36.0 * A));
       Mx, My, Dx, Dy, X, Y : Real := 0.0;
    begin
       if not S.Ok or else R = 0.0 then
@@ -192,10 +197,14 @@ package body Ricemath_Sections.Formed is
       elsif not Radius_Valid (Root_Radius, B - W, (D - 2.0 * T) / 2.0) then
          return Invalid ("root_radius");
       end if;
-      return Add_Roots
-        (Base ([(0.0, 0.0, B, T), (0.0, D - T, B, T),
-                (0.0, T, W, D - 2.0 * T)], B, D), Root_Radius,
-         [(W, T, 1.0, 1.0), (W, D - T, 1.0, -1.0)]);
+      return
+        Add_Roots
+          (Base
+             ([(0.0, 0.0, B, T), (0.0, D - T, B, T), (0.0, T, W, D - 2.0 * T)],
+              B,
+              D),
+           Root_Radius,
+           [(W, T, 1.0, 1.0), (W, D - T, 1.0, -1.0)]);
    exception
       when Constraint_Error =>
          return (False, (Out_Of_Range, To_Text ("area")));
@@ -217,9 +226,11 @@ package body Ricemath_Sections.Formed is
       elsif not Radius_Valid (Root_Radius, X, D - T) then
          return Invalid ("root_radius");
       end if;
-      return Add_Roots
-        (Base ([(0.0, D - T, B, T), (X, 0.0, W, D - T)], B, D),
-         Root_Radius, [(X, D - T, -1.0, -1.0), (X + W, D - T, 1.0, -1.0)]);
+      return
+        Add_Roots
+          (Base ([(0.0, D - T, B, T), (X, 0.0, W, D - T)], B, D),
+           Root_Radius,
+           [(X, D - T, -1.0, -1.0), (X + W, D - T, 1.0, -1.0)]);
    exception
       when Constraint_Error =>
          return (False, (Out_Of_Range, To_Text ("area")));
@@ -239,20 +250,22 @@ package body Ricemath_Sections.Formed is
       elsif not Radius_Valid (Root_Radius, Leg_X - T, Leg_Y - T) then
          return Invalid ("root_radius");
       end if;
-      return Add_Roots
-        (Base ([(0.0, 0.0, Leg_X, T), (0.0, T, T, Leg_Y - T)],
-               Leg_X, Leg_Y), Root_Radius, [1 => (T, T, 1.0, 1.0)]);
+      return
+        Add_Roots
+          (Base ([(0.0, 0.0, Leg_X, T), (0.0, T, T, Leg_Y - T)], Leg_X, Leg_Y),
+           Root_Radius,
+           [1 => (T, T, 1.0, 1.0)]);
    exception
       when Constraint_Error =>
          return (False, (Out_Of_Range, To_Text ("area")));
    end Angle_Filleted;
 
-   function Tapered (D, B, T, W, Slope : Real; I_Shape : Boolean)
-      return Section_Result
+   function Tapered
+     (D, B, T, W, Slope : Real; I_Shape : Boolean) return Section_Result
    is
-      E : constant Section_Result := Dimensions (D, B, T, W);
+      E   : constant Section_Result := Dimensions (D, B, T, W);
       Run : constant Real := (B - W) / (if I_Shape then 2.0 else 1.0);
-      R : Real;
+      R   : Real;
    begin
       if not E.Ok then
          return E;
@@ -264,14 +277,31 @@ package body Ricemath_Sections.Formed is
          return Invalid ("slope");
       end if;
       if I_Shape then
-         return Geometry.Polygon
-           ([(0.0, 0.0), (B, 0.0), (B, T), (B - Run, R),
-             (B - Run, D - R), (B, D - T), (B, D), (0.0, D),
-             (0.0, D - T), (Run, D - R), (Run, R), (0.0, T)]);
+         return
+           Geometry.Polygon
+             ([(0.0, 0.0),
+               (B, 0.0),
+               (B, T),
+               (B - Run, R),
+               (B - Run, D - R),
+               (B, D - T),
+               (B, D),
+               (0.0, D),
+               (0.0, D - T),
+               (Run, D - R),
+               (Run, R),
+               (0.0, T)]);
       end if;
-      return Geometry.Polygon
-        ([(0.0, 0.0), (B, 0.0), (B, T), (W, R),
-          (W, D - R), (B, D - T), (B, D), (0.0, D)]);
+      return
+        Geometry.Polygon
+          ([(0.0, 0.0),
+            (B, 0.0),
+            (B, T),
+            (W, R),
+            (W, D - R),
+            (B, D - T),
+            (B, D),
+            (0.0, D)]);
    exception
       when Constraint_Error =>
          return (False, (Out_Of_Range, To_Text ("area")));
@@ -281,15 +311,17 @@ package body Ricemath_Sections.Formed is
      (Depth, Flange_Width, Flange_Thickness, Web_Thickness, Slope : Real)
       return Section_Result is
    begin
-      return Tapered
-        (Depth, Flange_Width, Flange_Thickness, Web_Thickness, Slope, True);
+      return
+        Tapered
+          (Depth, Flange_Width, Flange_Thickness, Web_Thickness, Slope, True);
    end IShape_Symmetric_Tapered;
 
    function Channel_Tapered
      (Depth, Flange_Width, Flange_Thickness, Web_Thickness, Slope : Real)
       return Section_Result is
    begin
-      return Tapered
-        (Depth, Flange_Width, Flange_Thickness, Web_Thickness, Slope, False);
+      return
+        Tapered
+          (Depth, Flange_Width, Flange_Thickness, Web_Thickness, Slope, False);
    end Channel_Tapered;
 end Ricemath_Sections.Formed;
