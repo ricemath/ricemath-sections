@@ -447,9 +447,15 @@ export function channel_filleted(
   root_radius: number,
 ): (number | string)[][] {
   return call(() => [
-    Object.values(engine().f64.channelFilleted(depth, flange_width, flange_thickness, web_thickness, root_radius)).map(
-      (value: number | null): number | string => value ?? "",
-    ),
+    Object.values(
+      engine().f64.channelFilleted(
+        depth,
+        flange_width,
+        flange_thickness,
+        web_thickness,
+        root_radius,
+      ),
+    ).map((value: number | null): number | string => value ?? ""),
   ]);
 }
 
@@ -471,9 +477,9 @@ export function tee_filleted(
   root_radius: number,
 ): (number | string)[][] {
   return call(() => [
-    Object.values(engine().f64.teeFilleted(depth, flange_width, flange_thickness, web_thickness, root_radius)).map(
-      (value: number | null): number | string => value ?? "",
-    ),
+    Object.values(
+      engine().f64.teeFilleted(depth, flange_width, flange_thickness, web_thickness, root_radius),
+    ).map((value: number | null): number | string => value ?? ""),
   ]);
 }
 
@@ -517,9 +523,15 @@ export function i_shape_symmetric_tapered(
   slope: number,
 ): (number | string)[][] {
   return call(() => [
-    Object.values(engine().f64.iShapeSymmetricTapered(depth, flange_width, flange_thickness, web_thickness, slope)).map(
-      (value: number | null): number | string => value ?? "",
-    ),
+    Object.values(
+      engine().f64.iShapeSymmetricTapered(
+        depth,
+        flange_width,
+        flange_thickness,
+        web_thickness,
+        slope,
+      ),
+    ).map((value: number | null): number | string => value ?? ""),
   ]);
 }
 
@@ -541,8 +553,8 @@ export function channel_tapered(
   slope: number,
 ): (number | string)[][] {
   return call(() => [
-    Object.values(engine().f64.channelTapered(depth, flange_width, flange_thickness, web_thickness, slope)).map(
-      (value: number | null): number | string => value ?? "",
-    ),
+    Object.values(
+      engine().f64.channelTapered(depth, flange_width, flange_thickness, web_thickness, slope),
+    ).map((value: number | null): number | string => value ?? ""),
   ]);
 }

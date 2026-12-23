@@ -1089,7 +1089,7 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 
 **In plain words:** Makes a channel with two rounded inside corners.
 
-**Availability:** Rust.
+**Availability:** Rust, Go, Ada, JavaScript and TypeScript, Excel.
 
 ```rust
 use ricemath_sections::{channel_tee::Channel, Shape};
@@ -1109,7 +1109,7 @@ assert!(section.area > 0.0);
 
 **In plain words:** Makes a tee with two rounded corners below the flange.
 
-**Availability:** Rust.
+**Availability:** Rust, Go, Ada, JavaScript and TypeScript, Excel.
 
 ```rust
 use ricemath_sections::{channel_tee::Tee, Shape};
@@ -1129,7 +1129,7 @@ assert!(section.area > 0.0);
 
 **In plain words:** Makes an angle with one rounded inside corner.
 
-**Availability:** Rust.
+**Availability:** Rust, Go, Ada, JavaScript and TypeScript, Excel.
 
 ```rust
 use ricemath_sections::{angle_z::Angle, Shape};
@@ -1149,7 +1149,7 @@ assert!(section.area > 0.0);
 
 **In plain words:** Makes a symmetric I shape with flanges that thicken toward the web.
 
-**Availability:** Rust.
+**Availability:** Rust, Go, Ada, JavaScript and TypeScript, Excel.
 
 ```rust
 use ricemath_sections::{i_shape::IShape, Shape};
@@ -1169,7 +1169,7 @@ assert!(section.area > 0.0);
 
 **In plain words:** Makes a channel with flanges that thicken toward the web.
 
-**Availability:** Rust.
+**Availability:** Rust, Go, Ada, JavaScript and TypeScript, Excel.
 
 ```rust
 use ricemath_sections::{channel_tee::Channel, Shape};

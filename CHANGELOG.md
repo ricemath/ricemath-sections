@@ -2,6 +2,7 @@
 
 This file lists what is new in each release, for a user of the library. Dates use the form year-month-day.
 
+- Go, Ada, WebAssembly/JavaScript and Excel: add channel, tee and angle root fillets, and symmetric I and channel tapered flanges.
 - Rust additions: channel, tee and angle root fillets, and symmetric I and channel tapered flanges; existing constructors keep their results.
 
 - Perl: add finite-element torsion, warping, Trefftz shear centre and Pilkey/Cowper shear areas, in double and single precision.

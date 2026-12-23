@@ -251,20 +251,33 @@ await test("Given formed references, when called through Excel, then all five co
     for (const line of text.split("\n").filter((s): boolean => s.startsWith("f64"))) {
       const [, shape, id, ...rest] = line.split(/\s+/);
       const v = rest.map(Number);
-      const name = file === "fillets" ? `${shape}_filleted` : shape === "i" ? "i_shape_symmetric_tapered" : "channel_tapered";
+      const name =
+        file === "fillets"
+          ? `${shape}_filleted`
+          : shape === "i"
+            ? "i_shape_symmetric_tapered"
+            : "channel_tapered";
       const args = shape === "angle" ? [v[1], v[0], v[2], v[4]] : v.slice(0, 5);
       const value = invoke(name, args);
       assert.ok(Array.isArray(value));
       const got = value.flat().map(Number);
       v.slice(5).forEach((want, i): void => {
         const scale = i === 5 ? got[6] : Math.abs(want);
-        assert.ok(Math.abs(got[i] - want) <= 128 * 2 ** -52 * scale, `${file} ${shape} ${id} ${String(i)}`);
+        assert.ok(
+          Math.abs(got[i] - want) <= 128 * 2 ** -52 * scale,
+          `${file} ${shape} ${id} ${String(i)}`,
+        );
       });
       rows++;
     }
   }
   assert.equal(rows, 35);
-  for (const name of ["channel_filleted", "tee_filleted", "i_shape_symmetric_tapered", "channel_tapered"]) {
+  for (const name of [
+    "channel_filleted",
+    "tee_filleted",
+    "i_shape_symmetric_tapered",
+    "channel_tapered",
+  ]) {
     assert.throws(() => invoke(name, [10, 6, 1, 0.5, -1]), /#NUM!/);
   }
   assert.throws(() => invoke("angle_filleted", [6, 10, 0.5, -1]), /#NUM!/);

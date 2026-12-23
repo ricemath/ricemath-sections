@@ -170,7 +170,17 @@ def available_functions(name: str, funcs: list[str], secs: Mapping[str, str]) ->
     """Keep Rust-only additions out of binding pages until bindings exist."""
     if name == "README.md":
         return funcs
-    return [f for f in funcs if "**Availability:** Rust." not in secs.get(norm(f), "")]
+    language = {
+        "go/README.md": "Go", "docs/go.md": "Go", "docs/ada.md": "Ada",
+        "wasm/js/README.md": "JavaScript and TypeScript",
+        "docs/wasm.md": "JavaScript and TypeScript", "docs/excel.md": "Excel",
+    }.get(name)
+    result = []
+    for func in funcs:
+        availability = re.search(r"\*\*Availability:\*\* ([^\n]+)", secs.get(norm(func), ""))
+        if availability is None or language in availability[1].rstrip(".").split(", "):
+            result.append(func)
+    return result
 
 
 def run(root: Path) -> int:

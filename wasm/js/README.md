@@ -698,7 +698,7 @@ Some items of the Rust library have no function here, for example the getters of
   17.512500000000003 288.4432304687502 57.68864609375003
   ```
 
-- **In plain words:** Makes an equal-flange I beam whose flanges get thicker toward the web. Use it for a tapered-flange beam.
+- **In plain words:** Makes a symmetric I shape with flanges that thicken toward the web.
 
 - **Call:** `m.f64.iShapeSymmetricTapered(depth: number, flangeWidth: number, flangeThickness: number, webThickness: number, slope: number): Section`. `m.f32.iShapeSymmetricTapered` takes the same arguments, rounds each one to single precision (f32) and gives f32 values as JavaScript numbers.
 
@@ -763,7 +763,7 @@ Some items of the Rust library have no function here, for example the getters of
   16.06867258771282 266.3839436402665 53.276788728053305
   ```
 
-- **In plain words:** Makes a channel with rounded inside corners at the roots of its flanges. Use it for a rolled channel from a mill.
+- **In plain words:** Makes a channel with two rounded inside corners.
 
 - **Call:** `m.f64.channelFilleted(depth: number, flangeWidth: number, flangeThickness: number, webThickness: number, rootRadius: number): Section`. `m.f32.channelFilleted` takes the same arguments, rounds each one to single precision (f32) and gives f32 values as JavaScript numbers.
 
@@ -796,7 +796,7 @@ Some items of the Rust library have no function here, for example the getters of
   19.025000000000002 309.4491770833334 61.88983541666666
   ```
 
-- **In plain words:** Makes a channel whose flanges get thicker toward the web. Use it for a tapered-flange channel.
+- **In plain words:** Makes a channel with flanges that thicken toward the web.
 
 - **Call:** `m.f64.channelTapered(depth: number, flangeWidth: number, flangeThickness: number, webThickness: number, slope: number): Section`. `m.f32.channelTapered` takes the same arguments, rounds each one to single precision (f32) and gives f32 values as JavaScript numbers.
 
@@ -861,7 +861,7 @@ Some items of the Rust library have no function here, for example the getters of
   10.568672587712818 95.32575765536345 36.20749912647753
   ```
 
-- **In plain words:** Makes a T shape with rounded inside corners under the flange. Use it for a rolled tee or a split beam.
+- **In plain words:** Makes a tee with two rounded corners below the flange.
 
 - **Call:** `m.f64.teeFilleted(depth: number, flangeWidth: number, flangeThickness: number, webThickness: number, rootRadius: number): Section`. `m.f32.teeFilleted` takes the same arguments, rounds each one to single precision (f32) and gives f32 values as JavaScript numbers.
 
@@ -925,7 +925,7 @@ Some items of the Rust library have no function here, for example the getters of
   7.784336293856408 82.00826869184138 12.244600858058146
   ```
 
-- **In plain words:** Makes an L-shaped angle with a rounded inside corner. Use it for a rolled angle from a mill.
+- **In plain words:** Makes an angle with one rounded inside corner.
 
 - **Call:** `m.f64.angleFilleted(legX: number, legY: number, thickness: number, rootRadius: number): Section`. `m.f32.angleFilleted` takes the same arguments, rounds each one to single precision (f32) and gives f32 values as JavaScript numbers.
 

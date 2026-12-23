@@ -564,6 +564,86 @@ The result spills into one row of 24 cells in the [POLYGON](#polygon) order: are
 
 - **Method:** It checks the inputs and then uses the closed form of the two flanges, the web and the four root fillets.
 
+### `CHANNEL_FILLETED`
+
+**Call:** `=SECTIONS.CHANNEL_FILLETED(10,6,1,0.5,0.4)`.
+
+**In plain words:** Makes a channel with two rounded inside corners.
+
+**Inputs:** `depth`, `flange_width`, `flange_thickness`, `web_thickness`, `root_radius`, in that order. All lengths use one unit and must be finite and positive, except the radius may be zero. The radius is finite and nonnegative; r < width - web and 2*r < depth - 2*flange thickness. Base thicknesses must fit inside the depth and widths as for the sharp constructor.
+
+**Result:** One row of 24 section values, in the usual order. Lengths use L, area L², moduli L³ and moments L⁴. Plastic cells are blank for positive radius or slope. Excel uses double precision.
+
+**It fails when:** Invalid dimensions, radius or slope give #NUM!; results outside the numeric range give #NUM!.
+
+**Method:** Exact circular areas and the parallel-axis rule. No table of shapes is used.
+
+**Example:** The call above spills a row whose first cell (area) is `16.068673` (six decimal places).
+
+### `TEE_FILLETED`
+
+**Call:** `=SECTIONS.TEE_FILLETED(10,6,1,0.5,0.4)`.
+
+**In plain words:** Makes a tee with two rounded corners below the flange.
+
+**Inputs:** `depth`, `flange_width`, `flange_thickness`, `web_thickness`, `root_radius`, in that order. All lengths use one unit and must be finite and positive, except the radius may be zero. The radius is finite and nonnegative; 2*r < width - web and r < depth - flange thickness. Base thicknesses must fit inside the depth and widths as for the sharp constructor.
+
+**Result:** One row of 24 section values, in the usual order. Lengths use L, area L², moduli L³ and moments L⁴. Plastic cells are blank for positive radius or slope. Excel uses double precision.
+
+**It fails when:** Invalid dimensions, radius or slope give #NUM!; results outside the numeric range give #NUM!.
+
+**Method:** Exact circular areas and the parallel-axis rule. No table of shapes is used.
+
+**Example:** The call above spills a row whose first cell (area) is `10.568673` (six decimal places).
+
+### `ANGLE_FILLETED`
+
+**Call:** `=SECTIONS.ANGLE_FILLETED(6,10,0.5,0.4)`.
+
+**In plain words:** Makes an angle with one rounded inside corner.
+
+**Inputs:** `leg_x`, `leg_y`, `thickness`, `root_radius`, in that order. All lengths use one unit and must be finite and positive, except the radius may be zero. The radius is finite and nonnegative; r < leg_x - thickness and r < leg_y - thickness. Base thicknesses must fit inside the depth and widths as for the sharp constructor.
+
+**Result:** One row of 24 section values, in the usual order. Lengths use L, area L², moduli L³ and moments L⁴. Plastic cells are blank for positive radius or slope. Excel uses double precision.
+
+**It fails when:** Invalid dimensions, radius or slope give #NUM!; results outside the numeric range give #NUM!.
+
+**Method:** Exact circular areas and the parallel-axis rule. No table of shapes is used.
+
+**Example:** The call above spills a row whose first cell (area) is `15.034336` (six decimal places).
+
+### `I_SHAPE_SYMMETRIC_TAPERED`
+
+**Call:** `=SECTIONS.I_SHAPE_SYMMETRIC_TAPERED(10,6,1,0.5,0.1)`.
+
+**In plain words:** Makes a symmetric I shape with flanges that thicken toward the web.
+
+**Inputs:** `depth`, `flange_width`, `flange_thickness`, `web_thickness`, `slope`, in that order. All lengths use one unit and must be finite and positive, except the radius may be zero. The slope is finite, nonnegative and dimensionless. Flange thickness is measured at the free edge. At inward distance x, thickness is flange_thickness + slope*x; twice the thickness at the web must be less than depth. Base thicknesses must fit inside the depth and widths as for the sharp constructor.
+
+**Result:** One row of 24 section values, in the usual order. Lengths use L, area L², moduli L³ and moments L⁴. Plastic cells are blank for positive radius or slope. Excel uses double precision.
+
+**It fails when:** Invalid dimensions, radius or slope give #NUM!; results outside the numeric range give #NUM!.
+
+**Method:** Exact straight outline integrated by the polygon method. No table of shapes is used.
+
+**Example:** The call above spills a row whose first cell (area) is `17.512500` (six decimal places).
+
+### `CHANNEL_TAPERED`
+
+**Call:** `=SECTIONS.CHANNEL_TAPERED(10,6,1,0.5,0.1)`.
+
+**In plain words:** Makes a channel with flanges that thicken toward the web.
+
+**Inputs:** `depth`, `flange_width`, `flange_thickness`, `web_thickness`, `slope`, in that order. All lengths use one unit and must be finite and positive, except the radius may be zero. The slope is finite, nonnegative and dimensionless. Flange thickness is measured at the free edge. At inward distance x, thickness is flange_thickness + slope*x; twice the thickness at the web must be less than depth. Base thicknesses must fit inside the depth and widths as for the sharp constructor.
+
+**Result:** One row of 24 section values, in the usual order. Lengths use L, area L², moduli L³ and moments L⁴. Plastic cells are blank for positive radius or slope. Excel uses double precision.
+
+**It fails when:** Invalid dimensions, radius or slope give #NUM!; results outside the numeric range give #NUM!.
+
+**Method:** Exact straight outline integrated by the polygon method. No table of shapes is used.
+
+**Example:** The call above spills a row whose first cell (area) is `19.025000` (six decimal places).
+
 ## Errors
 
 The add-in gives an Excel cell error. Point at the cell to read the message. The message has the status, the name of the input and the reason.
