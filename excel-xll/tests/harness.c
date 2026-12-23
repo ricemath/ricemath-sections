@@ -12,6 +12,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <math.h>
+#include <float.h>
 #include <string.h>
 #include "xll_abi.h"
 #include "ricemath_sections.h"
@@ -601,7 +602,7 @@ static int formed_parse(char *line, size_t file, FormedReference *row)
         if (token == NULL) { return 0; }
         char *end = NULL;
         row->values[i] = strtod(token, &end);
-        if (*end != '\0' || isfinite(row->values[i]) == 0) { return 0; }
+        if (*end != '\0' || !(row->values[i] <= DBL_MAX && row->values[i] >= -DBL_MAX)) { return 0; }
     }
     return strtok(NULL, delimiters) == NULL;
 }
