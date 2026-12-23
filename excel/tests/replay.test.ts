@@ -261,6 +261,11 @@ await test("Given formed references, when called through Excel, then all five co
       const value = invoke(name, args);
       assert.ok(Array.isArray(value));
       const got = value.flat().map(Number);
+      if (id === "1") {
+        const doc = await readFile(new URL("../../docs/excel.md", import.meta.url), "utf8");
+        const body = doc.split("### `" + name.toUpperCase() + "`\n")[1]?.split("\n### ")[0];
+        assert.ok(body?.includes("`" + got[0].toFixed(6) + "`"), `${name} documented output`);
+      }
       v.slice(5).forEach((want, i): void => {
         const scale = i === 5 ? got[6] : Math.abs(want);
         assert.ok(

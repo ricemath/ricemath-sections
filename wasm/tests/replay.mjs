@@ -131,6 +131,11 @@ for (const [file, fillet] of [['fillets', true], ['tapered', false]]) {
     const args = shape === 'angle' ? [p[1], p[0], p[2], p[4]] : p;
     const s = m[kind][name](...args);
     const got = [s.area, s.cx, s.cy, s.ixx, s.iyy, s.ixy];
+    if (kind === 'f64' && id === '1') {
+      const doc = await readFile(new URL('../../docs/wasm.md', import.meta.url), 'utf8');
+      const body = doc.split(`### ${name}\n`)[1]?.split('\n### ')[0];
+      assert.ok(body?.includes(`area = ${s.area.toFixed(6)}`), `${name} documented output`);
+    }
     values.slice(5).forEach((want, i) => {
       const scale = i === 5 ? s.polar : Math.abs(want);
       assert.ok(Math.abs(got[i] - want) <= 128 * (kind === 'f32' ? 2 ** -23 : 2 ** -52) * scale,
