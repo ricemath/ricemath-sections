@@ -91,9 +91,9 @@
            end-perform
            perform call-shape
            if st not = 0 add 1 to failures end-if
-           compute epsilon-value = 2 ** -52
+           move 2.2204460492503131E-16 to epsilon-value
            if precision-name = 'f32'
-               compute epsilon-value = 2 ** -23
+               move 1.1920928955078125E-7 to epsilon-value
            end-if
            perform varying i from 1 by 1 until i > 6
                move result-value(i) to actual
