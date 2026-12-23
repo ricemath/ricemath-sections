@@ -33,7 +33,8 @@ is
 
    --  Correlation matrix of the inputs, n x n; the empty matrix means none.
    type Matrix is array (Positive range <>, Positive range <>) of Real;
-   No_Correlation : constant Matrix (1 .. 0, 1 .. 0) := [others => [others => 0.0]];
+   No_Correlation : constant Matrix (1 .. 0, 1 .. 0) :=
+     [others => [others => 0.0]];
 
    type Note_Kind is (None, Near_Limit, Unavailable);
 
