@@ -32,3 +32,13 @@ Machine: x86_64, 2 logical CPUs, features: avx2, fma, kernel: x86-64-v3 avx2, ru
 Numbers vary per machine; the gate does not compare them. Every batch result equals the scalar function bit for bit on every target.
 
 The SIMD kernel was slower than the scalar kernel for: rectangle f64, 100000 lanes; rectangle f32, 100000 lanes. The scalar finish step per lane bounds the gain.
+
+## Plain scalar calls
+
+Time per call of the three most used scalar functions at the head of the uncertainty-pilot row, before any change for uncertain numbers. Method: `cargo bench --offline --locked --bench plain_calls`. Each function runs 200000 calls with `black_box` inputs, 7 times; the table shows the median run in nanoseconds per call. Release profile, f64, one thread. x86_64, 2 logical CPUs, rustc 1.100.1 (20ddd0171 2026-11-25).
+
+| function | median ns/call |
+|---|---|
+| Rectangle::new + section (f64) | 114.1 |
+| IShape::symmetric + section (f64) | 268.1 |
+| polygon, 5 vertices (f64) | 199.6 |
