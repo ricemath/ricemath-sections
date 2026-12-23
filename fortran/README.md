@@ -10,7 +10,7 @@ Inputs: depth flange_width flange_thickness web_thickness root_radius. Use one l
 
 Errors: Dimensions must be finite and positive. Radius or slope must be finite and nonnegative. Roots must fit strictly within both adjacent clear runs; channel roots must not meet. Tapered root thickness must be below half the depth. Results must fit the number range. Status zero means success; otherwise output is unchanged.
 
-Example: arguments 10_c_double, 6_c_double, 1_c_double, 0.5_c_double, 0.25_c_double return area 16.02682523 and status zero.
+Example: arguments 10.0_c_double, 6.0_c_double, 1.0_c_double, 0.5_c_double, 0.25_c_double return area 16.02682523 and status zero.
 
 ## tee_filleted
 
@@ -20,7 +20,7 @@ Inputs: depth flange_width flange_thickness web_thickness root_radius. Use one l
 
 Errors: Dimensions must be finite and positive. Radius or slope must be finite and nonnegative. Roots must fit strictly within both adjacent clear runs; channel roots must not meet. Tapered root thickness must be below half the depth. Results must fit the number range. Status zero means success; otherwise output is unchanged.
 
-Example: arguments 10_c_double, 6_c_double, 1_c_double, 0.5_c_double, 0.25_c_double return area 10.52682523 and status zero.
+Example: arguments 10.0_c_double, 6.0_c_double, 1.0_c_double, 0.5_c_double, 0.25_c_double return area 10.52682523 and status zero.
 
 ## angle_filleted
 
@@ -30,7 +30,7 @@ Inputs: leg_x leg_y thickness root_radius. Use one length unit for all dimension
 
 Errors: Dimensions must be finite and positive. Radius or slope must be finite and nonnegative. Roots must fit strictly within both adjacent clear runs; channel roots must not meet. Tapered root thickness must be below half the depth. Results must fit the number range. Status zero means success; otherwise output is unchanged.
 
-Example: arguments 6_c_double, 10_c_double, 1_c_double, 0.25_c_double return area 15.01341261 and status zero.
+Example: arguments 6.0_c_double, 10.0_c_double, 1.0_c_double, 0.25_c_double return area 15.01341261 and status zero.
 
 ## i_shape_symmetric_tapered
 
@@ -40,7 +40,7 @@ Inputs: depth flange_width flange_thickness web_thickness slope. Use one length 
 
 Errors: Dimensions must be finite and positive. Radius or slope must be finite and nonnegative. Roots must fit strictly within both adjacent clear runs; channel roots must not meet. Tapered root thickness must be below half the depth. Results must fit the number range. Status zero means success; otherwise output is unchanged.
 
-Example: arguments 10_c_double, 6_c_double, 1_c_double, 0.5_c_double, 0.1_c_double return area 17.5125 and status zero.
+Example: arguments 10.0_c_double, 6.0_c_double, 1.0_c_double, 0.5_c_double, 0.1_c_double return area 17.5125 and status zero.
 
 ## channel_tapered
 
@@ -50,5 +50,5 @@ Inputs: depth flange_width flange_thickness web_thickness slope. Use one length 
 
 Errors: Dimensions must be finite and positive. Radius or slope must be finite and nonnegative. Roots must fit strictly within both adjacent clear runs; channel roots must not meet. Tapered root thickness must be below half the depth. Results must fit the number range. Status zero means success; otherwise output is unchanged.
 
-Example: arguments 10_c_double, 6_c_double, 1_c_double, 0.5_c_double, 0.1_c_double return area 19.025 and status zero.
+Example: arguments 10.0_c_double, 6.0_c_double, 1.0_c_double, 0.5_c_double, 0.1_c_double return area 19.025 and status zero.
 

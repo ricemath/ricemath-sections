@@ -353,11 +353,25 @@ An incomplete pair or triple is rejected before calling C. Empty arrays are pass
 
 **In plain words:** Makes a channel with two rounded inside corners.
 
-**Result:** `Section` (or `SectionF32`).
+**Inputs:** `depth, flangeWidth, flangeThickness, webThickness, rootRadius`, in that order. Lengths use one caller unit. Radius or slope may be zero; slope is dimensionless. Tapered flange thickness is measured at the free edge. Double arguments select `Section`; float arguments select `SectionF32`.
 
-**Errors:** `SectionsException` when an input is not finite or does not fit the shape.
+**Result:** `Section` (or `SectionF32`): area L², centroid and distances L, moments L⁴, moduli L³ and angles in radians. Positive radius or slope has NaN plastic moduli. Zero gives the sharp section.
+
+**Errors:** `SectionsException` for nonfinite or nonpositive dimensions, negative radius or slope, roots that reach adjacent edges, a tapered root flange thickness at least half the depth, or results outside the number range.
 
 **C functions:** `rm_sections_channel_filleted`, `rm_sections_channel_filleted_f32`.
+
+
+**Example:**
+
+```java
+var result = Sections.channelFilleted(10.0, 6.0, 1.0, 0.5, 0.25);
+System.out.println("area: " + result.area());
+```
+
+```text
+area: 16.026825229575316
+```
 
 ### teeFilleted
 
@@ -365,11 +379,25 @@ An incomplete pair or triple is rejected before calling C. Empty arrays are pass
 
 **In plain words:** Makes a tee with two rounded corners below the flange.
 
-**Result:** `Section` (or `SectionF32`).
+**Inputs:** `depth, flangeWidth, flangeThickness, webThickness, rootRadius`, in that order. Lengths use one caller unit. Radius or slope may be zero; slope is dimensionless. Tapered flange thickness is measured at the free edge. Double arguments select `Section`; float arguments select `SectionF32`.
 
-**Errors:** `SectionsException` when an input is not finite or does not fit the shape.
+**Result:** `Section` (or `SectionF32`): area L², centroid and distances L, moments L⁴, moduli L³ and angles in radians. Positive radius or slope has NaN plastic moduli. Zero gives the sharp section.
+
+**Errors:** `SectionsException` for nonfinite or nonpositive dimensions, negative radius or slope, roots that reach adjacent edges, a tapered root flange thickness at least half the depth, or results outside the number range.
 
 **C functions:** `rm_sections_tee_filleted`, `rm_sections_tee_filleted_f32`.
+
+
+**Example:**
+
+```java
+var result = Sections.teeFilleted(10.0, 6.0, 1.0, 0.5, 0.25);
+System.out.println("area: " + result.area());
+```
+
+```text
+area: 10.52682522957532
+```
 
 ### angleFilleted
 
@@ -377,11 +405,25 @@ An incomplete pair or triple is rejected before calling C. Empty arrays are pass
 
 **In plain words:** Makes an angle with one rounded inside corner.
 
-**Result:** `Section` (or `SectionF32`).
+**Inputs:** `legX, legY, thickness, rootRadius`, in that order. Lengths use one caller unit. Radius or slope may be zero; slope is dimensionless. Tapered flange thickness is measured at the free edge. Double arguments select `Section`; float arguments select `SectionF32`.
 
-**Errors:** `SectionsException` when an input is not finite or does not fit the shape.
+**Result:** `Section` (or `SectionF32`): area L², centroid and distances L, moments L⁴, moduli L³ and angles in radians. Positive radius or slope has NaN plastic moduli. Zero gives the sharp section.
+
+**Errors:** `SectionsException` for nonfinite or nonpositive dimensions, negative radius or slope, roots that reach adjacent edges, a tapered root flange thickness at least half the depth, or results outside the number range.
 
 **C functions:** `rm_sections_angle_filleted`, `rm_sections_angle_filleted_f32`.
+
+
+**Example:**
+
+```java
+var result = Sections.angleFilleted(6.0, 10.0, 1.0, 0.25);
+System.out.println("area: " + result.area());
+```
+
+```text
+area: 15.01341261478766
+```
 
 ### iShapeSymmetricTapered
 
@@ -389,11 +431,25 @@ An incomplete pair or triple is rejected before calling C. Empty arrays are pass
 
 **In plain words:** Makes a symmetric I shape with flanges that thicken toward the web.
 
-**Result:** `Section` (or `SectionF32`).
+**Inputs:** `depth, flangeWidth, flangeThickness, webThickness, slope`, in that order. Lengths use one caller unit. Radius or slope may be zero; slope is dimensionless. Tapered flange thickness is measured at the free edge. Double arguments select `Section`; float arguments select `SectionF32`.
 
-**Errors:** `SectionsException` when an input is not finite or does not fit the shape.
+**Result:** `Section` (or `SectionF32`): area L², centroid and distances L, moments L⁴, moduli L³ and angles in radians. Positive radius or slope has NaN plastic moduli. Zero gives the sharp section.
+
+**Errors:** `SectionsException` for nonfinite or nonpositive dimensions, negative radius or slope, roots that reach adjacent edges, a tapered root flange thickness at least half the depth, or results outside the number range.
 
 **C functions:** `rm_sections_i_shape_symmetric_tapered`, `rm_sections_i_shape_symmetric_tapered_f32`.
+
+
+**Example:**
+
+```java
+var result = Sections.iShapeSymmetricTapered(10.0, 6.0, 1.0, 0.5, 0.1);
+System.out.println("area: " + result.area());
+```
+
+```text
+area: 17.512500000000003
+```
 
 ### channelTapered
 
@@ -401,11 +457,25 @@ An incomplete pair or triple is rejected before calling C. Empty arrays are pass
 
 **In plain words:** Makes a channel with flanges that thicken toward the web.
 
-**Result:** `Section` (or `SectionF32`).
+**Inputs:** `depth, flangeWidth, flangeThickness, webThickness, slope`, in that order. Lengths use one caller unit. Radius or slope may be zero; slope is dimensionless. Tapered flange thickness is measured at the free edge. Double arguments select `Section`; float arguments select `SectionF32`.
 
-**Errors:** `SectionsException` when an input is not finite or does not fit the shape.
+**Result:** `Section` (or `SectionF32`): area L², centroid and distances L, moments L⁴, moduli L³ and angles in radians. Positive radius or slope has NaN plastic moduli. Zero gives the sharp section.
+
+**Errors:** `SectionsException` for nonfinite or nonpositive dimensions, negative radius or slope, roots that reach adjacent edges, a tapered root flange thickness at least half the depth, or results outside the number range.
 
 **C functions:** `rm_sections_channel_tapered`, `rm_sections_channel_tapered_f32`.
+
+
+**Example:**
+
+```java
+var result = Sections.channelTapered(10.0, 6.0, 1.0, 0.5, 0.1);
+System.out.println("area: " + result.area());
+```
+
+```text
+area: 19.025000000000002
+```
 
 ### channel
 
