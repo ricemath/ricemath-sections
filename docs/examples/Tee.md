@@ -19,7 +19,6 @@ fn main() -> Result<(), ricemath_sections::Error> {
     Ok(())
 }
 ```
-
 ```text output
 area=952 cx=25 cy=67.00840336134453
 ixx=971309.2661064425 iyy=84989.33333333333 ixy=0
@@ -37,7 +36,6 @@ fn main() {
     }
 }
 ```
-
 ```text output
 InvalidInput { name: "web_thickness", reason: "must be less than the dimension that holds it" }
 ```
@@ -54,12 +52,10 @@ fn main() -> Result<(), ricemath_sections::Error> {
     Ok(())
 }
 ```
-
 ```text output
 area=952 cx=25 cy=67.0084
 ixx=971309.25 iyy=84989.336 ixy=0
 ```
-
 ## C
 
 ### Get a result
@@ -80,7 +76,6 @@ int main(void) {
     return 0;
 }
 ```
-
 ```text output
 area=952 cx=25 cy=67.008403361344534
 ixx=971309.26610644255 iyy=84989.333333333328 ixy=0
@@ -100,7 +95,6 @@ int main(void) {
     return 0;
 }
 ```
-
 ```text output
 status=1025 invalid_input field=web_thickness reason=must be less than the dimension that holds it
 ```
@@ -123,12 +117,10 @@ int main(void) {
     return 0;
 }
 ```
-
 ```text output
 area=952 cx=25 cy=67.0084
 ixx=971309.25 iyy=84989.3359 ixy=0
 ```
-
 ## Python
 
 ### Get a result
@@ -140,7 +132,6 @@ s = sections.tee(100.0, 50.0, 8.0, 6.0)
 print(f"area={s.area} cx={s.cx} cy={s.cy}")
 print(f"ixx={s.ixx} iyy={s.iyy} ixy={s.ixy}")
 ```
-
 ```text output
 area=952.0 cx=25.0 cy=67.00840336134453
 ixx=971309.2661064425 iyy=84989.33333333333 ixy=0.0
@@ -157,7 +148,6 @@ except sections.InvalidInputError as error:
     print(f"{type(error).__name__}: status={error.status} {error.status_name}")
     print(f"name={error.name} reason={error.reason}")
 ```
-
 ```text output
 InvalidInputError: status=1 invalid_input
 name=web_thickness reason=must be less than the dimension that holds it
@@ -172,12 +162,10 @@ s = sections.tee_f32(100.0, 50.0, 8.0, 6.0)
 print(f"area={s.area:.9g} cx={s.cx:.9g} cy={s.cy:.9g}")
 print(f"ixx={s.ixx:.9g} iyy={s.iyy:.9g} ixy={s.ixy:.9g}")
 ```
-
 ```text output
 area=952 cx=25 cy=67.0084
 ixx=971309.25 iyy=84989.3359 ixy=0
 ```
-
 ## JavaScript
 
 ### Get a result
@@ -191,7 +179,6 @@ const s = m.f64.tee(100, 50, 8, 6);
 console.log(`area=${s.area} cx=${s.cx} cy=${s.cy}`);
 console.log(`ixx=${s.ixx} iyy=${s.iyy} ixy=${s.ixy}`);
 ```
-
 ```text output
 area=952 cx=25 cy=67.00840336134453
 ixx=971309.2661064425 iyy=84989.33333333333 ixy=0
@@ -211,7 +198,6 @@ try {
   console.log(`${e.name}: status=${e.status} code=${e.code} input=${e.input} reason=${e.reason}`);
 }
 ```
-
 ```text output
 SectionsError: status=1 code=invalid_input input=web_thickness reason=must be less than the dimension that holds it
 ```
@@ -227,12 +213,10 @@ const s = m.f32.tee(100, 50, 8, 6);
 console.log(`area=${s.area} cx=${s.cx} cy=${s.cy}`);
 console.log(`ixx=${s.ixx} iyy=${s.iyy} ixy=${s.ixy}`);
 ```
-
 ```text output
 area=952 cx=25 cy=67.0083999633789
 ixx=971309.25 iyy=84989.3359375 ixy=0
 ```
-
 ## Go
 
 ### Get a result
@@ -259,7 +243,6 @@ func main() {
 	fmt.Printf("ixx=%v iyy=%v ixy=%v\n", s.Ixx, s.Iyy, s.Ixy)
 }
 ```
-
 ```text output
 area=952 cx=25 cy=67.00840336134453
 ixx=971309.2661064425 iyy=84989.33333333333 ixy=0
@@ -283,7 +266,6 @@ func main() {
 	}
 }
 ```
-
 ```text output
 InvalidInputError: name=web_thickness reason=must be less than the dimension that holds it
 ```
@@ -312,12 +294,10 @@ func main() {
 	fmt.Printf("ixx=%v iyy=%v ixy=%v\n", s.Ixx, s.Iyy, s.Ixy)
 }
 ```
-
 ```text output
 area=952 cx=25 cy=67.0084
 ixx=971309.25 iyy=84989.336 ixy=0
 ```
-
 ## Perl
 
 ### Get a result
@@ -331,7 +311,6 @@ my $s = tee( 100, 50, 8, 6 );
 printf "area=%.15g cx=%.15g cy=%.15g\n", @{$s}{qw(area cx cy)};
 printf "ixx=%.15g iyy=%.15g ixy=%.15g\n", @{$s}{qw(ixx iyy ixy)};
 ```
-
 ```text output
 area=952 cx=25 cy=67.0084033613445
 ixx=971309.266106443 iyy=84989.3333333333 ixy=0
@@ -351,7 +330,6 @@ if ( !$ok ) {
         $error->field, $error->reason;
 }
 ```
-
 ```text output
 Math::RiceMath::Sections::Error::InvalidInput: kind=invalid_input field=web_thickness reason=must be less than the dimension that holds it
 ```
@@ -367,12 +345,10 @@ my $s = tee_f32( 100, 50, 8, 6 );
 printf "area=%.9g cx=%.9g cy=%.9g\n", @{$s}{qw(area cx cy)};
 printf "ixx=%.9g iyy=%.9g ixy=%.9g\n", @{$s}{qw(ixx iyy ixy)};
 ```
-
 ```text output
 area=952 cx=25 cy=67.0084
 ixx=971309.25 iyy=84989.3359 ixy=0
 ```
-
 ## MATLAB
 
 ### Get a result
@@ -383,7 +359,6 @@ s = ricemath.sections.tee(100, 50, 8, 6);
 fprintf('area=%.15g cx=%.15g cy=%.15g\n', s.area, s.cx, s.cy);
 fprintf('ixx=%.15g iyy=%.15g ixy=%.15g\n', s.ixx, s.iyy, s.ixy);
 ```
-
 ```text output
 area=952 cx=25 cy=67.0084033613445
 ixx=971309.266106443 iyy=84989.3333333333 ixy=0
@@ -396,7 +371,6 @@ This program gives an incorrect web thickness of 60 mm for a flange width of 50 
 [s, err] = ricemath.sections.tee(100, 50, 8, 60);
 fprintf('empty=%d kind=%s code=%d field=%s\n', isempty(s), err.kind_name, err.code, err.field);
 ```
-
 ```text output
 empty=1 kind=invalid_input code=1025 field=web_thickness
 ```
@@ -409,7 +383,6 @@ s = ricemath.sections.tee(single(100), single(50), single(8), single(6));
 fprintf('class=%s area=%.9g cx=%.9g cy=%.9g\n', class(s.area), s.area, s.cx, s.cy);
 fprintf('ixx=%.9g iyy=%.9g ixy=%.9g\n', s.ixx, s.iyy, s.ixy);
 ```
-
 ```text output
 class=single area=952 cx=25 cy=67.0084
 ixx=971309.25 iyy=84989.3359 ixy=0
