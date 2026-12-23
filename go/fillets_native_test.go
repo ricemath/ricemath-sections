@@ -14,7 +14,7 @@ import (
 // Replay of tests/data/fillets.tsv and tests/data/tapered.tsv (read in place) with the 128 eps tolerance of the Rust test.
 
 func replayFormed[T Float](t *testing.T, file, kind string, eps float64, build func(shape string, p []T) (Shape[T], error)) {
-	f, err := os.Open("../tests/data/" + file)
+	f, err := os.Open(repoPath(t, "tests/data/"+file))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -143,6 +143,7 @@ func TestFilletedAndTaperedInvalidInput(t *testing.T) {
 
 // Given the documented calls, when run, then their rounded area outputs match the pages.
 func TestFormedDocumentedAreas(t *testing.T) {
+	repoPath(t, "docs/go.md")
 	cases := []struct {
 		name  string
 		build func() (Shape[float64], error)

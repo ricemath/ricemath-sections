@@ -138,8 +138,8 @@ Call order: `rm_sections_wasm_args(count)` returns `count` zero `f64` slots; the
 | `rm_sections_wasm_result_ptr()` | result address |
 | `rm_sections_wasm_result_len()` | result length |
 | `rm_sections_wasm_error_ptr()` | `RmSectionsError` address |
-| `rm_sections_wasm_function_count()` | `32` |
-| `rm_sections_wasm_function_name(function: u32)` | name address, or `0` above 31 |
+| `rm_sections_wasm_function_count()` | `44` |
+| `rm_sections_wasm_function_name(function: u32)` | name address, or `0` above 43 |
 | `rm_sections_wasm_status_name(status: i32)` | name address (`bad_call` for 100; otherwise `rm_sections_status_name`) |
 | `rm_sections_wasm_version()` | core version address |
 
@@ -197,6 +197,11 @@ Composite parts are 11 values: `shape`, six dimensions in the constructor order 
 | 29 | shift | ixx, iyy, ixy, area, dx, dy | ixx, iyy, ixy |
 | 30 | rotate | ixx, iyy, ixy, angle | ixx, iyy, ixy |
 | 31 | principal | ixx, iyy, ixy | i1, i2, theta |
+| 39 | channel_filleted | depth, flange_width, flange_thickness, web_thickness, root_radius | 24 section fields |
+| 40 | tee_filleted | depth, flange_width, flange_thickness, web_thickness, root_radius | 24 section fields |
+| 41 | angle_filleted | leg_x, leg_y, thickness, root_radius | 24 section fields |
+| 42 | i_shape_symmetric_tapered | depth, flange_width, flange_thickness, web_thickness, slope | 24 section fields |
+| 43 | channel_tapered | depth, flange_width, flange_thickness, web_thickness, slope | 24 section fields |
 
 Not in the binding: the three Rust functions `ZShape::warping_constant`, `Channel::warping_constant` and `IShape::warping_constant` (the warping constant `Cw`) have no binding function; call them from Rust.
 

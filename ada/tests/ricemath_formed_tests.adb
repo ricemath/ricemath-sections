@@ -1,4 +1,5 @@
 with Ada.Text_IO;
+with Ada.Strings.Fixed;
 with AUnit.Assertions;
 with Ricemath_Sections.Formed;
 
@@ -71,6 +72,41 @@ package body Ricemath_Formed_Tests is
                                       Kind & Shape & Case_Id & I'Image);
                            end loop;
                         end;
+                        if Kind = "f64" and Case_Id = "1" then
+                           declare
+                              Doc : Ada.Text_IO.File_Type;
+                              Heading : constant String := "### " &
+                                (if Fillet then
+                                  (if Shape = "angle" then "Angle_Filleted"
+                                   elsif Shape = "tee" then "Tee_Filleted"
+                                   else "Channel_Filleted")
+                                 elsif Shape = "i" then "IShape_Symmetric_Tapered"
+                                 else "Channel_Tapered");
+                              Found : Boolean := False;
+                           begin
+                              Ada.Text_IO.Open (Doc, Ada.Text_IO.In_File, "docs/ada.md");
+                              while not Ada.Text_IO.End_Of_File (Doc) loop
+                                 declare
+                                    Line : constant String := Ada.Text_IO.Get_Line (Doc);
+                                    P : constant Natural := Ada.Strings.Fixed.Index (Line, "Value.Area = ");
+                                 begin
+                                    if Found and P > 0 then
+                                       declare
+                                          Tail : constant String := Line (P + 13 .. Line'Last);
+                                          Stop : constant Natural := Ada.Strings.Fixed.Index (Tail, "`");
+                                       begin
+                                          Assert (abs (R.Value.Area - Real'Value (Tail (Tail'First .. Stop - 1))) <= 0.0000005,
+                                                  "documented output " & Shape);
+                                       end;
+                                       exit;
+                                    end if;
+                                    if Line = Heading then Found := True; end if;
+                                 end;
+                              end loop;
+                              Ada.Text_IO.Close (Doc);
+                              Assert (Found, "documented constructor " & Shape);
+                           end;
+                        end if;
                         Rows := Rows + 1;
                      end if;
                   end;
