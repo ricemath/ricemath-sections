@@ -394,19 +394,34 @@ impl<T: Float> Channel<T> {
     /// # Examples
     /// ```
     /// use ricemath_sections::channel_tee::Channel;
+    /// use ricemath_sections::Shape;
     /// let s = Channel::filleted(10.0_f64, 6.0, 1.0, 0.5, 0.4)?.section()?;
     /// assert!(s.area > 0.0);
     /// # Ok::<(), ricemath_sections::Error>(())
     /// ```
     /// # See also
-    /// [`Self::new`], [`crate::fillets::Filleted`].
-    pub fn filleted(depth: T, flange_width: T, flange_thickness: T, web_thickness: T, root_radius: T) -> Result<crate::fillets::Filleted<T>, Error> {
+    /// [`Self::new`], [`Shape::section`].
+    pub fn filleted(
+        depth: T,
+        flange_width: T,
+        flange_thickness: T,
+        web_thickness: T,
+        root_radius: T,
+    ) -> Result<impl Shape<T>, Error> {
         let sharp = Self::new(depth, flange_width, flange_thickness, web_thickness)?;
-        crate::fillets::check_radius(root_radius, flange_width-web_thickness, (depth-T::TWO*flange_thickness)/T::TWO)?;
-        crate::fillets::add(sharp.section()?, root_radius, &[
-            (web_thickness, flange_thickness, T::ONE, T::ONE),
-            (web_thickness, depth-flange_thickness, T::ONE, -T::ONE),
-        ])
+        crate::fillets::check_radius(
+            root_radius,
+            flange_width - web_thickness,
+            (depth - T::TWO * flange_thickness) / T::TWO,
+        )?;
+        crate::fillets::add(
+            sharp.section()?,
+            root_radius,
+            &[
+                (web_thickness, flange_thickness, T::ONE, T::ONE),
+                (web_thickness, depth - flange_thickness, T::ONE, -T::ONE),
+            ],
+        )
     }
 }
 
@@ -426,19 +441,44 @@ impl<T: Float> Tee<T> {
     /// # Examples
     /// ```
     /// use ricemath_sections::channel_tee::Tee;
+    /// use ricemath_sections::Shape;
     /// let s = Tee::filleted(10.0_f64, 6.0, 1.0, 0.5, 0.4)?.section()?;
     /// assert!(s.area > 0.0);
     /// # Ok::<(), ricemath_sections::Error>(())
     /// ```
     /// # See also
-    /// [`Self::new`], [`crate::fillets::Filleted`].
-    pub fn filleted(depth: T, flange_width: T, flange_thickness: T, web_thickness: T, root_radius: T) -> Result<crate::fillets::Filleted<T>, Error> {
+    /// [`Self::new`], [`Shape::section`].
+    pub fn filleted(
+        depth: T,
+        flange_width: T,
+        flange_thickness: T,
+        web_thickness: T,
+        root_radius: T,
+    ) -> Result<impl Shape<T>, Error> {
         let sharp = Self::new(depth, flange_width, flange_thickness, web_thickness)?;
-        crate::fillets::check_radius(root_radius, (flange_width-web_thickness)/T::TWO, depth-flange_thickness)?;
-        crate::fillets::add(sharp.section()?, root_radius, &[
-            ((flange_width-web_thickness)/T::TWO, depth-flange_thickness, -T::ONE, -T::ONE),
-            ((flange_width+web_thickness)/T::TWO, depth-flange_thickness, T::ONE, -T::ONE),
-        ])
+        crate::fillets::check_radius(
+            root_radius,
+            (flange_width - web_thickness) / T::TWO,
+            depth - flange_thickness,
+        )?;
+        crate::fillets::add(
+            sharp.section()?,
+            root_radius,
+            &[
+                (
+                    (flange_width - web_thickness) / T::TWO,
+                    depth - flange_thickness,
+                    -T::ONE,
+                    -T::ONE,
+                ),
+                (
+                    (flange_width + web_thickness) / T::TWO,
+                    depth - flange_thickness,
+                    T::ONE,
+                    -T::ONE,
+                ),
+            ],
+        )
     }
 }
 
@@ -458,18 +498,42 @@ impl<T: Float> Channel<T> {
     /// # Examples
     /// ```
     /// use ricemath_sections::channel_tee::Channel;
+    /// use ricemath_sections::Shape;
     /// let s = Channel::tapered(10.0_f64, 6.0, 1.0, 0.5, 0.1)?.section()?;
     /// assert!(s.area > 0.0);
     /// # Ok::<(), ricemath_sections::Error>(())
     /// ```
     /// # See also
-    /// [`Self::new`], [`crate::tapered::Tapered`].
-    pub fn tapered(depth: T, flange_width: T, flange_thickness: T, web_thickness: T, slope: T) -> Result<crate::tapered::Tapered<T>, Error> {
+    /// [`Self::new`], [`Shape::section`].
+    pub fn tapered(
+        depth: T,
+        flange_width: T,
+        flange_thickness: T,
+        web_thickness: T,
+        slope: T,
+    ) -> Result<impl Shape<T>, Error> {
         let sharp = Self::new(depth, flange_width, flange_thickness, web_thickness)?;
-        let r = crate::tapered::root(depth, flange_thickness, flange_width-web_thickness, slope)?;
-        let section = if slope == T::ZERO { sharp.section()? } else {
-            let (d,b,t,w,z) = (depth,flange_width,flange_thickness,web_thickness,T::ZERO);
-            crate::polygon::polygon(&[[z,z],[b,z],[b,t],[w,r],[w,d-r],[b,d-t],[b,d],[z,d]])?
+        let r = crate::tapered::root(depth, flange_thickness, flange_width - web_thickness, slope)?;
+        let section = if slope == T::ZERO {
+            sharp.section()?
+        } else {
+            let (d, b, t, w, z) = (
+                depth,
+                flange_width,
+                flange_thickness,
+                web_thickness,
+                T::ZERO,
+            );
+            crate::polygon::polygon(&[
+                [z, z],
+                [b, z],
+                [b, t],
+                [w, r],
+                [w, d - r],
+                [b, d - t],
+                [b, d],
+                [z, d],
+            ])?
         };
         Ok(crate::tapered::Tapered { section })
     }

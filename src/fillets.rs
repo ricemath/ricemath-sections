@@ -23,42 +23,23 @@ use crate::section::{Local, Section, Shape, finish};
 /// Lengths use one caller unit, area unit², moments unit⁴ and elastic moduli unit³.
 /// The bounding-box origin is unchanged. Properties are evaluated at construction.
 #[derive(Clone, Copy, Debug, PartialEq)]
-pub struct Filleted<T> {
+pub(crate) struct Filleted<T> {
     section: Section<T>,
-}
-
-impl<T: Float> Filleted<T> {
-    /// Returns the precomputed geometric properties.
-    ///
-    /// # Usage
-    /// Area has unit², second moments unit⁴, and elastic moduli unit³.
-    /// Positive radii have `zpx = zpy = None`.
-    /// # Errors
-    /// None here; constructors check input and result ranges.
-    /// # Examples
-    /// ```
-    /// use ricemath_sections::channel_tee::Channel;
-    /// let s = Channel::filleted(10.0_f64, 6.0, 1.0, 0.5, 0.4)?.section()?;
-    /// assert!(s.area > 16.0);
-    /// # Ok::<(), ricemath_sections::Error>(())
-    /// ```
-    /// # See also
-    /// [`crate::channel_tee::Channel::filleted`], [`crate::angle_z::Angle::filleted`].
-    pub fn section(&self) -> Result<Section<T>, Error> {
-        Ok(self.section)
-    }
 }
 
 impl<T: Float> Shape<T> for Filleted<T> {
     fn section(&self) -> Result<Section<T>, Error> {
-        self.section()
+        Ok(self.section)
     }
 }
 
 pub(crate) fn nonnegative<T: Float>(name: &'static str, value: T) -> Result<(), Error> {
     check_finite(name, value)?;
     if value < T::ZERO {
-        return Err(Error::InvalidInput { name, reason: "must be nonnegative" });
+        return Err(Error::InvalidInput {
+            name,
+            reason: "must be nonnegative",
+        });
     }
     Ok(())
 }
@@ -69,14 +50,22 @@ pub(crate) fn check_radius<T: Float>(r: T, x_clear: T, y_clear: T) -> Result<(),
     check_less("root_radius", r, y_clear)
 }
 
-pub(crate) fn add<T: Float>(base: Section<T>, r: T, roots: &[(T, T, T, T)]) -> Result<Filleted<T>, Error> {
-    if r == T::ZERO { return Ok(Filleted { section: base }); }
+pub(crate) fn add<T: Float>(
+    base: Section<T>,
+    r: T,
+    roots: &[(T, T, T, T)],
+) -> Result<Filleted<T>, Error> {
+    if r == T::ZERO {
+        return Ok(Filleted { section: base });
+    }
     let a = T::ONE - T::PI / T::from_f64(4.0);
     let area = a * r * r;
     let q = r * (T::ONE - T::ONE / (T::from_f64(6.0) * a));
     let r4 = r * r * r * r;
-    let j = r4 * (T::ONE / T::from_f64(3.0) - T::PI / T::from_f64(16.0)
-        - T::ONE / (T::from_f64(36.0) * a));
+    let j = r4
+        * (T::ONE / T::from_f64(3.0)
+            - T::PI / T::from_f64(16.0)
+            - T::ONE / (T::from_f64(36.0) * a));
     let k = r4 * (T::ONE / T::from_f64(8.0) - T::ONE / (T::from_f64(36.0) * a));
     let mut total = base.area;
     let (mut mx, mut my) = (T::ZERO, T::ZERO);
@@ -97,10 +86,20 @@ pub(crate) fn add<T: Float>(base: Section<T>, r: T, roots: &[(T, T, T, T)]) -> R
         ixy = ixy + sx * sy * k + area * px * py;
     }
     let section = finish(Local {
-        area: total, cx, cy, ixx, iyy, ixy, ox: T::ZERO, oy: T::ZERO,
-        x_min: T::ZERO, x_max: base.c_left + base.c_right,
-        y_min: T::ZERO, y_max: base.c_bottom + base.c_top,
-        zpx: None, zpy: None,
+        area: total,
+        cx,
+        cy,
+        ixx,
+        iyy,
+        ixy,
+        ox: T::ZERO,
+        oy: T::ZERO,
+        x_min: T::ZERO,
+        x_max: base.c_left + base.c_right,
+        y_min: T::ZERO,
+        y_max: base.c_bottom + base.c_top,
+        zpx: None,
+        zpy: None,
     })?;
     Ok(Filleted { section })
 }

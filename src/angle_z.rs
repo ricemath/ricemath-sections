@@ -507,15 +507,25 @@ impl<T: Float> Angle<T> {
     /// # Examples
     /// ```
     /// use ricemath_sections::angle_z::Angle;
+    /// use ricemath_sections::Shape;
     /// let s = Angle::filleted(6.0_f64, 10.0, 0.5, 0.4)?.section()?;
     /// assert!(s.area > 0.0);
     /// # Ok::<(), ricemath_sections::Error>(())
     /// ```
     /// # See also
-    /// [`Self::new`], [`crate::fillets::Filleted`].
-    pub fn filleted(leg_x: T, leg_y: T, thickness: T, root_radius: T) -> Result<crate::fillets::Filleted<T>, Error> {
+    /// [`Self::new`], [`Shape::section`].
+    pub fn filleted(
+        leg_x: T,
+        leg_y: T,
+        thickness: T,
+        root_radius: T,
+    ) -> Result<impl Shape<T>, Error> {
         let sharp = Self::new(leg_x, leg_y, thickness)?;
-        crate::fillets::check_radius(root_radius, leg_x-thickness, leg_y-thickness)?;
-        crate::fillets::add(sharp.section()?, root_radius, &[(thickness, thickness, T::ONE, T::ONE)])
+        crate::fillets::check_radius(root_radius, leg_x - thickness, leg_y - thickness)?;
+        crate::fillets::add(
+            sharp.section()?,
+            root_radius,
+            &[(thickness, thickness, T::ONE, T::ONE)],
+        )
     }
 }

@@ -561,21 +561,42 @@ impl<T: Float> IShape<T> {
     /// # Examples
     /// ```
     /// use ricemath_sections::i_shape::IShape;
+    /// use ricemath_sections::Shape;
     /// let s = IShape::symmetric_tapered(10.0_f64, 6.0, 1.0, 0.5, 0.1)?.section()?;
     /// assert!(s.area > 0.0);
     /// # Ok::<(), ricemath_sections::Error>(())
     /// ```
     /// # See also
-    /// [`Self::symmetric`], [`crate::tapered::Tapered`].
-    pub fn symmetric_tapered(depth: T, flange_width: T, flange_thickness: T, web_thickness: T, slope: T) -> Result<crate::tapered::Tapered<T>, Error> {
+    /// [`Self::symmetric`], [`Shape::section`].
+    pub fn symmetric_tapered(
+        depth: T,
+        flange_width: T,
+        flange_thickness: T,
+        web_thickness: T,
+        slope: T,
+    ) -> Result<impl Shape<T>, Error> {
         let sharp = Self::symmetric(depth, flange_width, flange_thickness, web_thickness)?;
-        let run = (flange_width-web_thickness)/T::TWO;
+        let run = (flange_width - web_thickness) / T::TWO;
         let r = crate::tapered::root(depth, flange_thickness, run, slope)?;
-        let section = if slope == T::ZERO { sharp.section()? } else {
-            let (d,b,t,z) = (depth,flange_width,flange_thickness,T::ZERO);
-            let right = b-run;
-            crate::polygon::polygon(&[[z,z],[b,z],[b,t],[right,r],[right,d-r],[b,d-t],
-                [b,d],[z,d],[z,d-t],[run,d-r],[run,r],[z,t]])?
+        let section = if slope == T::ZERO {
+            sharp.section()?
+        } else {
+            let (d, b, t, z) = (depth, flange_width, flange_thickness, T::ZERO);
+            let right = b - run;
+            crate::polygon::polygon(&[
+                [z, z],
+                [b, z],
+                [b, t],
+                [right, r],
+                [right, d - r],
+                [b, d - t],
+                [b, d],
+                [z, d],
+                [z, d - t],
+                [run, d - r],
+                [run, r],
+                [z, t],
+            ])?
         };
         Ok(crate::tapered::Tapered { section })
     }

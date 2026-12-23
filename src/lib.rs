@@ -74,14 +74,14 @@ pub mod channel_tee;
 pub mod circular;
 pub mod composite;
 pub mod fem;
-pub mod fillets;
+mod fillets;
 pub mod hollow_box_ellipse;
 pub mod i_shape;
 pub mod plastic;
 pub mod polygon;
 pub mod segment;
 pub mod straight;
-pub mod tapered;
+mod tapered;
 pub mod torsion;
 pub mod transform;
 
