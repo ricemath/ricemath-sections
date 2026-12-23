@@ -267,12 +267,20 @@ const f32Names = [
 async function f32Results(): Promise<ResultRow[]> {
   const path = process.env.RICEMATH_SECTIONS_RESULTS;
   assert.ok(path, "RICEMATH_SECTIONS_RESULTS must be set");
-  const rows = (await fixtureRows(path)).filter((f: string[]): boolean => f[0] === "R" && f[1] === "f32");
+  const rows = (await fixtureRows(path)).filter(
+    (f: string[]): boolean => f[0] === "R" && f[1] === "f32",
+  );
   return rows.map((f: string[]): ResultRow => {
     assert.equal(f.length, 8);
     const [, , item, caseName, args, status, expected] = f;
     assert.ok(item && caseName && args && status && expected);
-    return { item, caseName, args: numbers(args), status: Number(status), expected: numbers(expected) };
+    return {
+      item,
+      caseName,
+      args: numbers(args),
+      status: Number(status),
+      expected: numbers(expected),
+    };
   });
 }
 
