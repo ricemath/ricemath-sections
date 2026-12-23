@@ -104,7 +104,7 @@ package body Ricemath_Sections.Formed is
       elsif not Valid (W) or else W >= B then
          return Invalid ("web_thickness");
       end if;
-      return (True, (Kind => No_Error), others => <>);
+      return (True, (Kind => Zero_Area), others => <>);
    end Dimensions;
 
    function Base (Parts : Rectangles; B, D : Real) return Section_Result is
