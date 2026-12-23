@@ -93,16 +93,13 @@ is
      (Diameter, Thickness : Measured; Corr : Matrix := No_Correlation)
       return Result;
    function Torsion_Ellipse
-     (Width, Height : Measured; Corr : Matrix := No_Correlation)
-      return Result;
+     (Width, Height : Measured; Corr : Matrix := No_Correlation) return Result;
    function Torsion_Equilateral_Triangle
      (Side : Measured; Corr : Matrix := No_Correlation) return Result;
    function Torsion_Rectangle
-     (Width, Height : Measured; Corr : Matrix := No_Correlation)
-      return Result;
+     (Width, Height : Measured; Corr : Matrix := No_Correlation) return Result;
    function Shift
-     (Ixx, Iyy, Ixy, Area, Dx, Dy : Measured;
-      Corr                        : Matrix := No_Correlation)
+     (Ixx, Iyy, Ixy, Area, Dx, Dy : Measured; Corr : Matrix := No_Correlation)
       return Moments_Result;
    function Rotate
      (Ixx, Iyy, Ixy, Angle : Measured; Corr : Matrix := No_Correlation)

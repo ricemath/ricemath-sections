@@ -8,10 +8,10 @@ package body Ricemath_Sections.Uncertain is
    function Image (N : Note) return String is
    begin
       case N.Kind is
-         when None =>
+         when None        =>
             return "";
 
-         when Near_Limit =>
+         when Near_Limit  =>
             return "near_limit: input" & Natural'Image (N.Input);
 
          when Unavailable =>
@@ -63,8 +63,8 @@ package body Ricemath_Sections.Uncertain is
 
    function Corr_Ok (M : Meas_Array; Corr : Matrix) return Boolean
    is (Corr'Length (1) = 0
-       or else
-         (Corr'Length (1) = M'Length and then Corr'Length (2) = M'Length));
+       or else (Corr'Length (1) = M'Length
+                and then Corr'Length (2) = M'Length));
 
    function Make
      (V : Real; G : Vector; M : Meas_Array; Corr : Matrix; N : Note)
@@ -124,9 +124,7 @@ package body Ricemath_Sections.Uncertain is
    is (if K > M'Last
        then
          Errors.Error'
-           (Invalid_Input,
-            To_Text ("correlation"),
-            To_Text ("must be n x n"))
+           (Invalid_Input, To_Text ("correlation"), To_Text ("must be n x n"))
        else Std_Error ("std_dev"));
 
    function Finish
@@ -188,8 +186,7 @@ package body Ricemath_Sections.Uncertain is
    end Torsion_Hollow_Circle;
 
    function Torsion_Ellipse
-     (Width, Height : Measured; Corr : Matrix := No_Correlation)
-      return Result
+     (Width, Height : Measured; Corr : Matrix := No_Correlation) return Result
    is
       M : constant Meas_Array := [Width, Height];
       K : constant Natural := Pre_Check (M, Corr);
@@ -233,8 +230,7 @@ package body Ricemath_Sections.Uncertain is
 
    --  Partial derivatives of J with respect to the long side and the
    --  short side: the derivative of the odd n series of the plain function.
-   procedure Rectangle_Slopes (Big, Small : Real; D_Big, D_Small : out Real)
-   is
+   procedure Rectangle_Slopes (Big, Small : Real; D_Big, D_Small : out Real) is
       Pi4                            : constant Real := Pi * Pi * Pi * Pi;
       Sum4, Sum5, X, T, Sech2, N, N4 : Real;
    begin
@@ -252,14 +248,15 @@ package body Ricemath_Sections.Uncertain is
       end loop;
       D_Big := Small * Small * Small * (1.0 / 3.0 - 32.0 / Pi4 * Sum4);
       D_Small :=
-        Big * Small * Small
+        Big
+        * Small
+        * Small
         - 256.0 / (Pi4 * Pi) * Small * Small * Small * Sum5
         + 32.0 / Pi4 * Big * Small * Small * Sum4;
    end Rectangle_Slopes;
 
    function Torsion_Rectangle
-     (Width, Height : Measured; Corr : Matrix := No_Correlation)
-      return Result
+     (Width, Height : Measured; Corr : Matrix := No_Correlation) return Result
    is
       M      : constant Meas_Array := [Width, Height];
       K      : constant Natural := Pre_Check (M, Corr);
@@ -284,8 +281,7 @@ package body Ricemath_Sections.Uncertain is
          Flag (Near (Height, 0.0, Real'Last))];
       --  Seam at width = height: both sides give the same value (step 0),
       --  so the corner rule applies: take the side with the larger std_dev.
-      if Absolute (W - H) <= 2.0 * Hypot (Width.Std_Dev, Height.Std_Dev)
-      then
+      if Absolute (W - H) <= 2.0 * Hypot (Width.Std_Dev, Height.Std_Dev) then
          declare
             Other : constant Vector (1 .. 2) := [G (2), G (1)];
          begin
@@ -301,8 +297,7 @@ package body Ricemath_Sections.Uncertain is
    end Torsion_Rectangle;
 
    function Shift
-     (Ixx, Iyy, Ixy, Area, Dx, Dy : Measured;
-      Corr                        : Matrix := No_Correlation)
+     (Ixx, Iyy, Ixy, Area, Dx, Dy : Measured; Corr : Matrix := No_Correlation)
       return Moments_Result
    is
       M : constant Meas_Array := [Ixx, Iyy, Ixy, Area, Dx, Dy];
@@ -316,9 +311,12 @@ package body Ricemath_Sections.Uncertain is
       if K /= 0 then
          return Fail (Fault_Of (M, K));
       end if;
-      P := Plain_Transform.Shift
+      P :=
+        Plain_Transform.Shift
           (Plain_Transform.Values.Moments'(Ixx.Value, Iyy.Value, Ixy.Value),
-           A, X, Y);
+           A,
+           X,
+           Y);
       return
         (True,
          (Kind => Zero_Area),
