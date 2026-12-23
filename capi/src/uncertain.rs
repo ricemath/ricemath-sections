@@ -140,11 +140,9 @@ fn compute<T: Float, const N: usize, const M: usize>(
     let outs = fields.map(|r| match r {
         Ok(u) => {
             let note = u.warning.map_or(0, |w| {
-                let kind = match w.kind {
-                    WarningKind::NearLimit => RM_NOTE_NEAR_LIMIT,
-                    _ => RM_NOTE_NEAR_LIMIT,
-                };
-                kind + position(&names, w.input)
+                // The only kind today; a new kind needs its own note number.
+                let _kind: WarningKind = w.kind;
+                RM_NOTE_NEAR_LIMIT + position(&names, w.input)
             });
             (u.value, u.std_dev, note)
         }
@@ -331,18 +329,6 @@ macro_rules! export_pair {
             finish(r, detail)
         }
     };
-}
-
-macro_rules! export_all {
-    ($($name:ident, $out:ident, $m:ident, $prop:ident, $adapt:ident, [$($arg:ident),+]);* $(;)?) => {
-        $(
-            paste_pair!($name, $out, $m, $prop, $adapt, [$($arg),+]);
-        )*
-    };
-}
-
-macro_rules! paste_pair {
-    ($name:ident, $out:ident, $m:ident, $prop:ident, $adapt:ident, [$($arg:ident),+]) => {};
 }
 
 // The names are written out: macro_rules cannot join identifiers.
