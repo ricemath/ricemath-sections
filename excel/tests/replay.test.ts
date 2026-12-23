@@ -245,6 +245,9 @@ await test("Given six shape fixtures, when Excel calls wasm, then all 24 cells p
 });
 
 await test("Given formed references, when called through Excel, then all five constructors agree and reject invalid input", async (): Promise<void> => {
+  const path = process.env.RICEMATH_SECTIONS_WASM;
+  assert.ok(path, "RICEMATH_SECTIONS_WASM must be set");
+  setEngine(await load(await readFile(path)));
   let rows = 0;
   for (const file of ["fillets", "tapered"]) {
     const text = await readFile(new URL(`../../tests/data/${file}.tsv`, import.meta.url), "utf8");
