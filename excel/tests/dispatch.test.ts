@@ -189,7 +189,9 @@ await test("Given the _F32 functions, when called, then each matches the f32 lib
     [2.1, 0.1],
     [3.1, 0.2],
   ];
-  const wallF = wall.map((r: number[]): number[] => r.map((v: number): number => f(v)));
+  const rounded = (rows: number[][]): [number, number][] =>
+    rows.map(([a = 0, b = 0]): [number, number] => [f(a), f(b)]);
+  const wallF = rounded(wall);
   const box = [
     [0, 0],
     [4.1, 0],
@@ -215,12 +217,7 @@ await test("Given the _F32 functions, when called, then each matches the f32 lib
     ],
     ["semicircle_f32", [2.1], row(wasm.f32.semicircle(f(2.1))), "diameter"],
     ["tee_f32", [10.1, 6.1, 1.1, 0.5], row(wasm.f32.tee(f(10.1), f(6.1), f(1.1), f(0.5))), "depth"],
-    [
-      "polygon_plastic_f32",
-      [box],
-      row(wasm.f32.polygonPlastic(box.map((r: number[]): number[] => r.map((v) => f(v))))),
-      null,
-    ],
+    ["polygon_plastic_f32", [box], row(wasm.f32.polygonPlastic(rounded(box))), null],
     ["principal_f32", [range], row(wasm.f32.principal(moments)), null],
     ["rotate_f32", [range, 0.3], row(wasm.f32.rotate(moments, f(0.3))), null],
     [
