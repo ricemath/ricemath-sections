@@ -280,7 +280,12 @@ pub fn shift_propagate<T: Float>(
     std_dev: [T; 6],
     corr: Option<&[[T; 6]; 6]>,
 ) -> Result<MomentsPropagated<T, 6>, UncertainError> {
-    let p = prep(&values, &std_dev, corr, ["ixx", "iyy", "ixy", "area", "dx", "dy"])?;
+    let p = prep(
+        &values,
+        &std_dev,
+        corr,
+        ["ixx", "iyy", "ixy", "area", "dx", "dy"],
+    )?;
     let plain = shift(
         Moments {
             ixx: values[0],

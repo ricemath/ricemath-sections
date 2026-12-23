@@ -124,6 +124,8 @@ impl fmt::Display for Unavailable {
     }
 }
 
+impl core::error::Error for Unavailable {}
+
 /// One output of a function with more outputs.
 pub type Field<T> = Result<Uncertain<T>, Unavailable>;
 
@@ -319,11 +321,7 @@ pub(crate) const NOT_FINITE: Unavailable = Unavailable {
 };
 
 /// Builds an output from a value, a gradient and a standard deviation.
-pub(crate) fn finish<T: Float>(
-    value: T,
-    std_dev: f64,
-    warning: Option<Warning>,
-) -> Field<T> {
+pub(crate) fn finish<T: Float>(value: T, std_dev: f64, warning: Option<Warning>) -> Field<T> {
     if !std_dev.is_finite() {
         return Err(NOT_FINITE);
     }
