@@ -157,6 +157,17 @@ Use `errors.Is` with the four sentinels and `errors.As` with pointers to the con
 
 Go results match Rust within fixture tolerances `k * eps` with field scales, not in every bit. Go's `math.Sin`, `math.Cos`, `math.Atan2`, `math.Hypot`, `math.Exp` can give other last bits than Rust libm. `sqrt` is correctly rounded in both. For `float32`, Go computes these math calls in `float64` and rounds once; ordinary arithmetic uses `T`. Products feeding a sum use `T(x*y) + z`, forcing product rounding so no architecture fuses them into an FMA (fused multiply-add).
 
+## Numbers with an uncertainty
+
+Plain calls do not change: same signature, same result bits, no new argument. A caller who wants a standard deviation adds a `U` to the name and gives one `Measured` (value and standard deviation) for each input, in the order of the plain function. `TorsionCircleU`, `TorsionHollowCircleU`, `TorsionEllipseU`, `TorsionEquilateralTriangleU`, `TorsionRectangleU`, `ShiftU` and `RotateU` are the forms in scope. The value has the same bits as the plain result.
+
+```go
+j, err := sections.TorsionCircle(10.0) // plain call
+u, err := sections.TorsionCircleU(sections.Measured[float64]{Value: 10.0, StdDev: 0.1}) // u.Value == j, u.StdDev is the standard deviation
+```
+
+The forms with the ending `Propagate` take slices of values and standard deviations, an optional correlation matrix (`nil` is the identity) and give the full gradient. A standard deviation that is negative, infinite or NaN gives a `*BadStdDevError` that names the input; a bad matrix gives a `*BadCorrelationError`. When a value plus or minus 2 standard deviations leaves the range of an input, `err` is nil, the `Warning` field names the input (`near_limit: diameter`) and `String` shows it. An output that is unavailable has NaN and an `Err` field (`*UnavailableError`). The module uses the standard library only. The reference table is `testdata/uncertain_reference.tsv`, a copy of `tests/data/uncertain_reference.tsv`.
+
 ## Tests
 
 Go tests replay six files: `sections.tsv`, `sections_f32.tsv`, `torsion.tsv`, `torsion_f32.tsv`, `plastic.tsv`, `plastic_f32.tsv` in `tests/fixtures/`, with routes and scales from `tests/common/mod.rs`. Route O uses 60-digit mpmath closed forms; S uses independent calculations without those forms; P checks geometric properties. Route X is a coarse numpy polygon check inside the generator. The gate checks the fixture manifest without regenerating it.
