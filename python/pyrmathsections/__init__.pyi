@@ -370,14 +370,13 @@ class Moments:
     ixy: float
 
 class _Measured(Protocol):
-    """Any object with the number attributes, such as pyrmathuncertain.Uncertain."""
-
+    # Any object with the number attributes, such as pyrmathuncertain.Uncertain.
     @property
     def nominal(self) -> float: ...
     @property
     def std_dev(self) -> float: ...
 
-_Number = float | _Measured
+_Number: TypeAlias = float | _Measured
 
 class NearLimitWarning(UserWarning): ...
 

@@ -139,7 +139,7 @@ def propagate(
 ) -> tuple[list[float], list[list[float]], list[int], list[float]]:
     """Call the C function; give values, gradient rows, notes and the nominal inputs."""
     native = import_module("._native", __package__)  # loads the C library only now
-    ERROR_DETAIL, LIB = native.ERROR_DETAIL, native.LIB  # noqa: N806
+    ERROR_DETAIL, LIB = native.ERROR_DETAIL, native.LIB
 
     names, outputs = SPECS[base]
     n, m = len(names), len(outputs)
