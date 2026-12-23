@@ -22,7 +22,6 @@ fn main() -> Result<(), ricemath_sections::Error> {
 area=3926.9908169872415 cx=50 cy=21.22065907891938
 ixx=685981.0040404109 iyy=2454369.2606170257 ixy=0
 ```
-
 ### Read an error
 This program gives an incorrect diameter of -100 mm.
 
@@ -38,7 +37,6 @@ fn main() {
 ```text output
 InvalidInput { name: "diameter", reason: "must be finite and greater than 0" }
 ```
-
 ### Use f32
 This program calculates the same section with f32 inputs.
 
@@ -79,7 +77,6 @@ int main(void) {
 area=3926.9908169872415 cx=50 cy=21.220659078919379
 ixx=685981.00404041086 iyy=2454369.2606170257 ixy=0
 ```
-
 ### Read an error
 This program gives an incorrect diameter of -100 mm.
 
@@ -97,7 +94,6 @@ int main(void) {
 ```text output
 status=257 invalid_input field=diameter reason=must be finite and greater than 0
 ```
-
 ### Use f32
 This program calculates the same section with f32 inputs.
 
@@ -135,7 +131,6 @@ print(f"ixx={s.ixx} iyy={s.iyy} ixy={s.ixy}")
 area=3926.9908169872415 cx=50.0 cy=21.22065907891938
 ixx=685981.0040404109 iyy=2454369.2606170257 ixy=0.0
 ```
-
 ### Read an error
 This program gives an incorrect diameter of -100 mm.
 
@@ -151,7 +146,6 @@ except sections.InvalidInputError as error:
 InvalidInputError: status=1 invalid_input
 name=diameter reason=must be finite and greater than 0
 ```
-
 ### Use f32
 This program calculates the same section with f32 inputs.
 
@@ -182,7 +176,6 @@ console.log(`ixx=${s.ixx} iyy=${s.iyy} ixy=${s.ixy}`);
 area=3926.9908169872415 cx=50 cy=21.22065907891938
 ixx=685981.0040404109 iyy=2454369.2606170257 ixy=0
 ```
-
 ### Read an error
 This program gives an incorrect diameter of -100 mm.
 
@@ -200,7 +193,6 @@ try {
 ```text output
 SectionsError: status=1 code=invalid_input input=diameter reason=must be finite and greater than 0
 ```
-
 ### Use f32
 This program calculates the same section with f32 inputs.
 
@@ -246,7 +238,6 @@ func main() {
 area=3926.9908169872415 cx=50 cy=21.22065907891938
 ixx=685981.0040404109 iyy=2.4543692606170257e+06 ixy=0
 ```
-
 ### Read an error
 This program gives an incorrect diameter of -100 mm.
 
@@ -268,7 +259,6 @@ func main() {
 ```text output
 InvalidInputError: name=diameter reason=must be finite and greater than 0
 ```
-
 ### Use f32
 This program calculates the same section with f32 inputs.
 
@@ -314,7 +304,6 @@ printf "ixx=%.15g iyy=%.15g ixy=%.15g\n", @{$s}{qw(ixx iyy ixy)};
 area=3926.99081698724 cx=50 cy=21.2206590789194
 ixx=685981.004040411 iyy=2454369.26061703 ixy=0
 ```
-
 ### Read an error
 This program gives an incorrect diameter of -100 mm.
 
@@ -332,7 +321,6 @@ if ( !$ok ) {
 ```text output
 Math::RiceMath::Sections::Error::InvalidInput: kind=invalid_input field=diameter reason=must be finite and greater than 0
 ```
-
 ### Use f32
 This program calculates the same section with f32 inputs.
 
@@ -362,7 +350,6 @@ fprintf('ixx=%.15g iyy=%.15g ixy=%.15g\n', s.ixx, s.iyy, s.ixy);
 area=3926.99081698724 cx=50 cy=21.2206590789194
 ixx=685981.004040411 iyy=2454369.26061703 ixy=0
 ```
-
 ### Read an error
 This program gives an incorrect diameter of -100 mm.
 
@@ -373,7 +360,6 @@ fprintf('empty=%d kind=%s code=%d field=%s\n', isempty(s), err.kind_name, err.co
 ```text output
 empty=1 kind=invalid_input code=257 field=diameter
 ```
-
 ### Use f32
 This program calculates the same section with f32 inputs.
 

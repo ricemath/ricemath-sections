@@ -22,7 +22,6 @@ fn main() -> Result<(), ricemath_sections::Error> {
 area=952 cx=25 cy=67.00840336134453
 ixx=971309.2661064425 iyy=84989.33333333333 ixy=0
 ```
-
 ### Read an error
 This program gives an incorrect web thickness of 60 mm for a flange width of 50 mm.
 
@@ -38,7 +37,6 @@ fn main() {
 ```text output
 InvalidInput { name: "web_thickness", reason: "must be less than the dimension that holds it" }
 ```
-
 ### Use f32
 This program calculates the same section with f32 inputs.
 
@@ -79,7 +77,6 @@ int main(void) {
 area=952 cx=25 cy=67.008403361344534
 ixx=971309.26610644255 iyy=84989.333333333328 ixy=0
 ```
-
 ### Read an error
 This program gives an incorrect web thickness of 60 mm for a flange width of 50 mm.
 
@@ -97,7 +94,6 @@ int main(void) {
 ```text output
 status=1025 invalid_input field=web_thickness reason=must be less than the dimension that holds it
 ```
-
 ### Use f32
 This program calculates the same section with f32 inputs.
 
@@ -135,7 +131,6 @@ print(f"ixx={s.ixx} iyy={s.iyy} ixy={s.ixy}")
 area=952.0 cx=25.0 cy=67.00840336134453
 ixx=971309.2661064425 iyy=84989.33333333333 ixy=0.0
 ```
-
 ### Read an error
 This program gives an incorrect web thickness of 60 mm for a flange width of 50 mm.
 
@@ -151,7 +146,6 @@ except sections.InvalidInputError as error:
 InvalidInputError: status=1 invalid_input
 name=web_thickness reason=must be less than the dimension that holds it
 ```
-
 ### Use f32
 This program calculates the same section with f32 inputs.
 
@@ -182,7 +176,6 @@ console.log(`ixx=${s.ixx} iyy=${s.iyy} ixy=${s.ixy}`);
 area=952 cx=25 cy=67.00840336134453
 ixx=971309.2661064425 iyy=84989.33333333333 ixy=0
 ```
-
 ### Read an error
 This program gives an incorrect web thickness of 60 mm for a flange width of 50 mm.
 
@@ -200,7 +193,6 @@ try {
 ```text output
 SectionsError: status=1 code=invalid_input input=web_thickness reason=must be less than the dimension that holds it
 ```
-
 ### Use f32
 This program calculates the same section with f32 inputs.
 
@@ -246,7 +238,6 @@ func main() {
 area=952 cx=25 cy=67.00840336134453
 ixx=971309.2661064425 iyy=84989.33333333333 ixy=0
 ```
-
 ### Read an error
 This program gives an incorrect web thickness of 60 mm for a flange width of 50 mm.
 
@@ -268,7 +259,6 @@ func main() {
 ```text output
 InvalidInputError: name=web_thickness reason=must be less than the dimension that holds it
 ```
-
 ### Use f32
 This program calculates the same section with f32 inputs.
 
@@ -314,7 +304,6 @@ printf "ixx=%.15g iyy=%.15g ixy=%.15g\n", @{$s}{qw(ixx iyy ixy)};
 area=952 cx=25 cy=67.0084033613445
 ixx=971309.266106443 iyy=84989.3333333333 ixy=0
 ```
-
 ### Read an error
 This program gives an incorrect web thickness of 60 mm for a flange width of 50 mm.
 
@@ -332,7 +321,6 @@ if ( !$ok ) {
 ```text output
 Math::RiceMath::Sections::Error::InvalidInput: kind=invalid_input field=web_thickness reason=must be less than the dimension that holds it
 ```
-
 ### Use f32
 This program calculates the same section with f32 inputs.
 
@@ -362,7 +350,6 @@ fprintf('ixx=%.15g iyy=%.15g ixy=%.15g\n', s.ixx, s.iyy, s.ixy);
 area=952 cx=25 cy=67.0084033613445
 ixx=971309.266106443 iyy=84989.3333333333 ixy=0
 ```
-
 ### Read an error
 This program gives an incorrect web thickness of 60 mm for a flange width of 50 mm.
 
@@ -373,7 +360,6 @@ fprintf('empty=%d kind=%s code=%d field=%s\n', isempty(s), err.kind_name, err.co
 ```text output
 empty=1 kind=invalid_input code=1025 field=web_thickness
 ```
-
 ### Use f32
 This program calculates the same section with f32 inputs.
 
