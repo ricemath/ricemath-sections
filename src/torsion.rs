@@ -347,8 +347,14 @@ fn one_u<T: Float>(m: Measured<T>, f: Prop1<T>) -> Result<Uncertain<T>, Uncertai
 
 /// `torsion_circle` with an uncertain diameter: the standard deviation of J.
 ///
+/// # Usage
+///
+/// Use when the inputs are measured and the result needs a standard deviation. Each input is one [`Measured`] in the order of the plain call; the value has the same bits as the plain result.
+///
 /// # Errors
 /// [`UncertainError::Plain`] as the plain call; [`UncertainError::BadStdDev`].
+///
+/// # Examples
 ///
 /// ```
 /// use ricemath_sections::torsion::torsion_circle_u;
@@ -357,6 +363,10 @@ fn one_u<T: Float>(m: Measured<T>, f: Prop1<T>) -> Result<Uncertain<T>, Uncertai
 /// assert!(j.std_dev > 0.0);
 /// # Ok::<(), Box<dyn core::error::Error>>(())
 /// ```
+///
+/// # See also
+///
+/// [`torsion_circle_propagate`] is the other form; [`torsion_circle`] is the plain call.
 pub fn torsion_circle_u<T: Float>(diameter: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
     one_u(diameter, torsion_circle_propagate)
 }
@@ -364,8 +374,14 @@ pub fn torsion_circle_u<T: Float>(diameter: Measured<T>) -> Result<Uncertain<T>,
 /// `torsion_circle` with arrays of value and std_dev (`[diameter]`), an optional correlation
 /// matrix, and the gradient.
 ///
+/// # Usage
+///
+/// Use for arrays of values and standard deviations, an optional correlation matrix (identity when `None`) and the full gradient, also for an exact input (standard deviation 0).
+///
 /// # Errors
 /// As [`torsion_circle_u`]; [`UncertainError::BadCorrelation`].
+///
+/// # Examples
 ///
 /// ```
 /// use ricemath_sections::torsion::torsion_circle_propagate;
@@ -373,6 +389,10 @@ pub fn torsion_circle_u<T: Float>(diameter: Measured<T>) -> Result<Uncertain<T>,
 /// assert!((p.gradient[0] - core::f64::consts::PI / 8.0 * 1000.0).abs() < 1e-9);
 /// # Ok::<(), Box<dyn core::error::Error>>(())
 /// ```
+///
+/// # See also
+///
+/// [`torsion_circle_u`] is the other form; [`torsion_circle`] is the plain call.
 pub fn torsion_circle_propagate<T: Float>(
     values: [T; 1],
     std_dev: [T; 1],
@@ -392,8 +412,14 @@ pub fn torsion_circle_propagate<T: Float>(
 
 /// `torsion_hollow_circle` with uncertain inputs (diameter, thickness).
 ///
+/// # Usage
+///
+/// Use when the inputs are measured and the result needs a standard deviation. Each input is one [`Measured`] in the order of the plain call; the value has the same bits as the plain result.
+///
 /// # Errors
 /// [`UncertainError::Plain`] as the plain call; [`UncertainError::BadStdDev`].
+///
+/// # Examples
 ///
 /// ```
 /// use ricemath_sections::torsion::torsion_hollow_circle_u;
@@ -402,6 +428,10 @@ pub fn torsion_circle_propagate<T: Float>(
 /// assert!(j.std_dev > 0.0);
 /// # Ok::<(), Box<dyn core::error::Error>>(())
 /// ```
+///
+/// # See also
+///
+/// [`torsion_hollow_circle_propagate`] is the other form; [`torsion_hollow_circle`] is the plain call.
 pub fn torsion_hollow_circle_u<T: Float>(
     diameter: Measured<T>,
     thickness: Measured<T>,
@@ -415,8 +445,14 @@ pub fn torsion_hollow_circle_u<T: Float>(
 /// matrix, and the gradient. The warning `near_limit` names `thickness` when the wall is
 /// within 2 standard deviations of half the diameter (or of 0).
 ///
+/// # Usage
+///
+/// Use for arrays of values and standard deviations, an optional correlation matrix (identity when `None`) and the full gradient, also for an exact input (standard deviation 0).
+///
 /// # Errors
 /// As [`torsion_hollow_circle_u`]; [`UncertainError::BadCorrelation`].
+///
+/// # Examples
 ///
 /// ```
 /// use ricemath_sections::torsion::torsion_hollow_circle_propagate;
@@ -424,6 +460,10 @@ pub fn torsion_hollow_circle_u<T: Float>(
 /// assert_eq!(p.output.std_dev, 0.0);
 /// # Ok::<(), Box<dyn core::error::Error>>(())
 /// ```
+///
+/// # See also
+///
+/// [`torsion_hollow_circle_u`] is the other form; [`torsion_hollow_circle`] is the plain call.
 pub fn torsion_hollow_circle_propagate<T: Float>(
     values: [T; 2],
     std_dev: [T; 2],
@@ -454,8 +494,14 @@ pub fn torsion_hollow_circle_propagate<T: Float>(
 
 /// `torsion_ellipse` with uncertain inputs (width, height).
 ///
+/// # Usage
+///
+/// Use when the inputs are measured and the result needs a standard deviation. Each input is one [`Measured`] in the order of the plain call; the value has the same bits as the plain result.
+///
 /// # Errors
 /// [`UncertainError::Plain`] as the plain call; [`UncertainError::BadStdDev`].
+///
+/// # Examples
 ///
 /// ```
 /// use ricemath_sections::torsion::torsion_ellipse_u;
@@ -464,6 +510,10 @@ pub fn torsion_hollow_circle_propagate<T: Float>(
 /// assert!(j.std_dev > 0.0);
 /// # Ok::<(), Box<dyn core::error::Error>>(())
 /// ```
+///
+/// # See also
+///
+/// [`torsion_ellipse_propagate`] is the other form; [`torsion_ellipse`] is the plain call.
 pub fn torsion_ellipse_u<T: Float>(
     width: Measured<T>,
     height: Measured<T>,
@@ -476,8 +526,14 @@ pub fn torsion_ellipse_u<T: Float>(
 /// `torsion_ellipse` with arrays (`[width, height]`), an optional correlation matrix, and the
 /// gradient.
 ///
+/// # Usage
+///
+/// Use for arrays of values and standard deviations, an optional correlation matrix (identity when `None`) and the full gradient, also for an exact input (standard deviation 0).
+///
 /// # Errors
 /// As [`torsion_ellipse_u`]; [`UncertainError::BadCorrelation`].
+///
+/// # Examples
 ///
 /// ```
 /// use ricemath_sections::torsion::torsion_ellipse_propagate;
@@ -485,6 +541,10 @@ pub fn torsion_ellipse_u<T: Float>(
 /// assert!(p.gradient[0] > 0.0 && p.gradient[1] > 0.0);
 /// # Ok::<(), Box<dyn core::error::Error>>(())
 /// ```
+///
+/// # See also
+///
+/// [`torsion_ellipse_u`] is the other form; [`torsion_ellipse`] is the plain call.
 pub fn torsion_ellipse_propagate<T: Float>(
     values: [T; 2],
     std_dev: [T; 2],
@@ -509,8 +569,14 @@ pub fn torsion_ellipse_propagate<T: Float>(
 
 /// `torsion_equilateral_triangle` with an uncertain side.
 ///
+/// # Usage
+///
+/// Use when the inputs are measured and the result needs a standard deviation. Each input is one [`Measured`] in the order of the plain call; the value has the same bits as the plain result.
+///
 /// # Errors
 /// [`UncertainError::Plain`] as the plain call; [`UncertainError::BadStdDev`].
+///
+/// # Examples
 ///
 /// ```
 /// use ricemath_sections::torsion::torsion_equilateral_triangle_u;
@@ -519,6 +585,10 @@ pub fn torsion_ellipse_propagate<T: Float>(
 /// assert!(j.std_dev > 0.0);
 /// # Ok::<(), Box<dyn core::error::Error>>(())
 /// ```
+///
+/// # See also
+///
+/// [`torsion_equilateral_triangle_propagate`] is the other form; [`torsion_equilateral_triangle`] is the plain call.
 pub fn torsion_equilateral_triangle_u<T: Float>(
     side: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
@@ -528,8 +598,14 @@ pub fn torsion_equilateral_triangle_u<T: Float>(
 /// `torsion_equilateral_triangle` with arrays (`[side]`), an optional correlation matrix, and
 /// the gradient.
 ///
+/// # Usage
+///
+/// Use for arrays of values and standard deviations, an optional correlation matrix (identity when `None`) and the full gradient, also for an exact input (standard deviation 0).
+///
 /// # Errors
 /// As [`torsion_equilateral_triangle_u`]; [`UncertainError::BadCorrelation`].
+///
+/// # Examples
 ///
 /// ```
 /// use ricemath_sections::torsion::torsion_equilateral_triangle_propagate;
@@ -537,6 +613,10 @@ pub fn torsion_equilateral_triangle_u<T: Float>(
 /// assert!(p.gradient[0] > 0.0);
 /// # Ok::<(), Box<dyn core::error::Error>>(())
 /// ```
+///
+/// # See also
+///
+/// [`torsion_equilateral_triangle_u`] is the other form; [`torsion_equilateral_triangle`] is the plain call.
 pub fn torsion_equilateral_triangle_propagate<T: Float>(
     values: [T; 1],
     std_dev: [T; 1],
@@ -589,8 +669,14 @@ fn rectangle_formula(big: f64, small: f64) -> (f64, f64, f64) {
 /// `torsion_rectangle` with uncertain inputs (width, height). The plain function swaps the two
 /// at width = height: a corner (the step is 0), shown by the warning `near_limit` on `width`.
 ///
+/// # Usage
+///
+/// Use when the inputs are measured and the result needs a standard deviation. Each input is one [`Measured`] in the order of the plain call; the value has the same bits as the plain result.
+///
 /// # Errors
 /// [`UncertainError::Plain`] as the plain call; [`UncertainError::BadStdDev`].
+///
+/// # Examples
 ///
 /// ```
 /// use ricemath_sections::torsion::torsion_rectangle_u;
@@ -599,6 +685,10 @@ fn rectangle_formula(big: f64, small: f64) -> (f64, f64, f64) {
 /// assert!(j.std_dev > 0.0 && j.warning.is_none());
 /// # Ok::<(), Box<dyn core::error::Error>>(())
 /// ```
+///
+/// # See also
+///
+/// [`torsion_rectangle_propagate`] is the other form; [`torsion_rectangle`] is the plain call.
 pub fn torsion_rectangle_u<T: Float>(
     width: Measured<T>,
     height: Measured<T>,
@@ -613,9 +703,15 @@ pub fn torsion_rectangle_u<T: Float>(
 /// is `u + s` (u: the larger std_dev of the two sides, s: the step of J at the seam), the
 /// gradient is that of the side that gives u, scaled by `(u + s) / u`.
 ///
+/// # Usage
+///
+/// Use for arrays of values and standard deviations, an optional correlation matrix (identity when `None`) and the full gradient, also for an exact input (standard deviation 0).
+///
 /// # Errors
 /// As [`torsion_rectangle_u`]; [`UncertainError::BadCorrelation`]; [`UncertainError::Unavailable`]
 /// when the step at the seam is larger than 0.01 u (a jump).
+///
+/// # Examples
 ///
 /// ```
 /// use ricemath_sections::torsion::torsion_rectangle_propagate;
@@ -623,6 +719,10 @@ pub fn torsion_rectangle_u<T: Float>(
 /// assert!(p.output.warning.is_some());
 /// # Ok::<(), Box<dyn core::error::Error>>(())
 /// ```
+///
+/// # See also
+///
+/// [`torsion_rectangle_u`] is the other form; [`torsion_rectangle`] is the plain call.
 pub fn torsion_rectangle_propagate<T: Float>(
     values: [T; 2],
     std_dev: [T; 2],

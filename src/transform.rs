@@ -239,9 +239,15 @@ fn moments_out<T: Float, const N: usize>(
 
 /// `shift` with uncertain inputs, in the order `ixx, iyy, ixy, area, dx, dy`.
 ///
+/// # Usage
+///
+/// Use when the inputs are measured and the result needs a standard deviation. Each input is one [`Measured`] in the order of the plain call; the value has the same bits as the plain result.
+///
 /// # Errors
 /// [`UncertainError`] never comes from the plain call (it has no check); it gives
 /// [`UncertainError::BadStdDev`] only.
+///
+/// # Examples
 ///
 /// ```
 /// use ricemath_sections::transform::shift_u;
@@ -251,6 +257,10 @@ fn moments_out<T: Float, const N: usize>(
 /// assert!(r.ixx?.std_dev > 0.0);
 /// # Ok::<(), Box<dyn core::error::Error>>(())
 /// ```
+///
+/// # See also
+///
+/// [`shift_propagate`] is the other form; [`shift`] is the plain call.
 pub fn shift_u<T: Float>(
     ixx: Measured<T>,
     iyy: Measured<T>,
@@ -266,8 +276,14 @@ pub fn shift_u<T: Float>(
 /// `shift` with arrays (`[ixx, iyy, ixy, area, dx, dy]`), an optional correlation matrix, and
 /// the gradient of each output.
 ///
+/// # Usage
+///
+/// Use for arrays of values and standard deviations, an optional correlation matrix (identity when `None`) and the full gradient, also for an exact input (standard deviation 0).
+///
 /// # Errors
 /// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`].
+///
+/// # Examples
 ///
 /// ```
 /// use ricemath_sections::transform::shift_propagate;
@@ -275,6 +291,10 @@ pub fn shift_u<T: Float>(
 /// assert_eq!(p.gradient[0][3], 4.0); // d ixx / d area = dy^2
 /// # Ok::<(), Box<dyn core::error::Error>>(())
 /// ```
+///
+/// # See also
+///
+/// [`shift_u`] is the other form; [`shift`] is the plain call.
 pub fn shift_propagate<T: Float>(
     values: [T; 6],
     std_dev: [T; 6],
@@ -307,8 +327,14 @@ pub fn shift_propagate<T: Float>(
 
 /// `rotate` with uncertain inputs, in the order `ixx, iyy, ixy, angle` (radians).
 ///
+/// # Usage
+///
+/// Use when the inputs are measured and the result needs a standard deviation. Each input is one [`Measured`] in the order of the plain call; the value has the same bits as the plain result.
+///
 /// # Errors
 /// [`UncertainError::BadStdDev`].
+///
+/// # Examples
 ///
 /// ```
 /// use ricemath_sections::transform::rotate_u;
@@ -318,6 +344,10 @@ pub fn shift_propagate<T: Float>(
 /// assert!(r.ixy?.std_dev > 0.0);
 /// # Ok::<(), Box<dyn core::error::Error>>(())
 /// ```
+///
+/// # See also
+///
+/// [`rotate_propagate`] is the other form; [`rotate`] is the plain call.
 pub fn rotate_u<T: Float>(
     ixx: Measured<T>,
     iyy: Measured<T>,
@@ -332,8 +362,14 @@ pub fn rotate_u<T: Float>(
 /// gradient of each output. The value at angle 0 is the input (as the plain call); the formula
 /// is smooth there, so there is no seam.
 ///
+/// # Usage
+///
+/// Use for arrays of values and standard deviations, an optional correlation matrix (identity when `None`) and the full gradient, also for an exact input (standard deviation 0).
+///
 /// # Errors
 /// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`].
+///
+/// # Examples
 ///
 /// ```
 /// use ricemath_sections::transform::rotate_propagate;
@@ -341,6 +377,10 @@ pub fn rotate_u<T: Float>(
 /// assert_eq!(p.gradient[0][0], 1.0);
 /// # Ok::<(), Box<dyn core::error::Error>>(())
 /// ```
+///
+/// # See also
+///
+/// [`rotate_u`] is the other form; [`rotate`] is the plain call.
 pub fn rotate_propagate<T: Float>(
     values: [T; 4],
     std_dev: [T; 4],
