@@ -3,7 +3,6 @@
 CircularSegment is a solid cap of a disc that a straight chord cuts off. It calculates the area, the centroid and the second moments of the section.
 The inputs are the radius in one length unit (here mm) and the half angle in radians.
 The result is a section record: area in mm², centroid in mm, second moments in mm⁴.
-Excel does not support this function yet. New rows add Excel later.
 
 ## Rust
 
@@ -458,4 +457,172 @@ fprintf('ixx=%.9g iyy=%.9g ixy=%.9g\n', s.ixx, s.iyy, s.ixy);
 ```text output
 class=single area=198.161285 cx=23.9712772 cy=2.46166611
 ixx=510.467163 iyy=23115.8242 ixy=0
+```
+
+## Excel
+
+### Get a result
+
+This formula calculates the same section.
+
+```excel run
+A1: =SECTIONS.CIRCULAR_SEGMENT(50,0.5)
+```
+
+```text output
+A1: 198.161268990129
+B1: 23.9712769302102
+C1: 2.46166622573255
+D1: 510.467244158756
+E1: 23115.8266097018
+F1: 0
+G1: 23626.2938538605
+H1: 23115.8266097018
+I1: 510.467244158756
+J1: 1.5707963267949
+K1: 1.6049982097212
+L1: 10.8005364452415
+M1: 10.8005364452415
+N1: 1.6049982097212
+O1: 23.9712769302102
+P1: 23.9712769302102
+Q1: 2.46166622573255
+R1: 3.65920567974882
+S1: 207.366554743566
+T1: 139.502200432143
+U1: 964.313527268533
+V1: 964.313527268533
+W1:
+X1: 1796.81400681613
+```
+
+### Read an error
+
+This formula gives a radius of -50 mm, which is not greater than 0.
+
+```excel run
+A1: =SECTIONS.CIRCULAR_SEGMENT(-50,0.5)
+```
+
+```text output
+A1: #NUM!
+```
+
+### Use f32
+
+This formula calculates the same section in f32.
+
+```excel run
+A1: =SECTIONS.CIRCULAR_SEGMENT_F32(50,0.5)
+```
+
+```text output
+A1: 198.161285400391
+B1: 23.9712772369385
+C1: 2.46166610717773
+D1: 510.467163085938
+E1: 23115.82421875
+F1: 0
+G1: 23626.291015625
+H1: 23115.82421875
+I1: 510.467163085938
+J1: 1.57079637050629
+K1: 1.60499799251556
+L1: 10.8005352020264
+M1: 10.8005352020264
+N1: 1.60499799251556
+O1: 23.9712772369385
+P1: 23.9712772369385
+Q1: 2.46166610717773
+R1: 3.6592059135437
+S1: 207.36653137207
+T1: 139.502166748047
+U1: 964.313415527344
+V1: 964.313415527344
+W1:
+X1: 1796.81408691406
+```
+
+## Excel XLL
+
+### Get a result
+
+This formula calculates the same section.
+
+```xll run
+A1: =SECTIONS.CIRCULAR_SEGMENT(50,0.5)
+```
+
+```text output
+A1: 198.161268990129
+B1: 23.9712769302102
+C1: 2.46166622573255
+D1: 510.467244158756
+E1: 23115.8266097018
+F1: 0
+G1: 23626.2938538605
+H1: 23115.8266097018
+I1: 510.467244158756
+J1: 1.5707963267949
+K1: 1.6049982097212
+L1: 10.8005364452415
+M1: 10.8005364452415
+N1: 1.6049982097212
+O1: 23.9712769302102
+P1: 23.9712769302102
+Q1: 2.46166622573255
+R1: 3.65920567974882
+S1: 207.366554743566
+T1: 139.502200432143
+U1: 964.313527268533
+V1: 964.313527268533
+W1:
+X1: 1796.81400681613
+```
+
+### Read an error
+
+This formula gives a radius of -50 mm, which is not greater than 0.
+
+```xll run
+A1: =SECTIONS.CIRCULAR_SEGMENT(-50,0.5)
+```
+
+```text output
+A1: #NUM!
+```
+
+### Use f32
+
+This formula calculates the same section in f32.
+
+```xll run
+A1: =SECTIONS.CIRCULAR_SEGMENT_F32(50,0.5)
+```
+
+```text output
+A1: 198.161285400391
+B1: 23.9712772369385
+C1: 2.46166610717773
+D1: 510.467163085938
+E1: 23115.82421875
+F1: 0
+G1: 23626.291015625
+H1: 23115.82421875
+I1: 510.467163085938
+J1: 1.57079637050629
+K1: 1.60499799251556
+L1: 10.8005352020264
+M1: 10.8005352020264
+N1: 1.60499799251556
+O1: 23.9712772369385
+P1: 23.9712772369385
+Q1: 2.46166610717773
+R1: 3.6592059135437
+S1: 207.36653137207
+T1: 139.502166748047
+U1: 964.313415527344
+V1: 964.313415527344
+W1:
+X1: 1796.81408691406
 ```

@@ -3,7 +3,6 @@
 HollowRectangle calculates the properties of a rectangular tube with uniform walls and sharp corners.
 The inputs are the outer width, outer height and wall thickness in millimetres.
 The result gives the area in mm² and the centroid coordinates in mm.
-Excel does not support this function yet.
 ## Rust
 
 ### Get a result
@@ -384,4 +383,172 @@ fprintf('class=%s area=%.9g cx=%.9g cy=%.9g\n', class(s.area), s.area, s.cx, s.c
 
 ```text output
 class=single area=2900 cx=50 cy=100
+```
+
+## Excel
+
+### Get a result
+
+This formula calculates the same section.
+
+```excel run
+A1: =SECTIONS.HOLLOW_RECTANGLE(100,200,5)
+```
+
+```text output
+A1: 2900
+B1: 50
+C1: 100
+D1: 15224166.6666667
+E1: 5124166.66666667
+F1: 0
+G1: 20348333.3333333
+H1: 15224166.6666667
+I1: 5124166.66666667
+J1: 0
+K1: 72.4549007568029
+L1: 42.0351522298719
+M1: 72.4549007568029
+N1: 42.0351522298719
+O1: 50
+P1: 50
+Q1: 100
+R1: 100
+S1: 152241.666666667
+T1: 152241.666666667
+U1: 102483.333333333
+V1: 102483.333333333
+W1: 187750
+X1: 115250
+```
+
+### Read an error
+
+This formula gives a wall thickness of 50 mm, which is not less than half the width.
+
+```excel run
+A1: =SECTIONS.HOLLOW_RECTANGLE(100,200,50)
+```
+
+```text output
+A1: #NUM!
+```
+
+### Use f32
+
+This formula calculates the same section in f32.
+
+```excel run
+A1: =SECTIONS.HOLLOW_RECTANGLE_F32(100,200,5)
+```
+
+```text output
+A1: 2900
+B1: 50
+C1: 100
+D1: 15224167
+E1: 5124167
+F1: 0
+G1: 20348334
+H1: 15224167
+I1: 5124167
+J1: 0
+K1: 72.4549026489258
+L1: 42.0351524353027
+M1: 72.4549026489258
+N1: 42.0351524353027
+O1: 50
+P1: 50
+Q1: 100
+R1: 100
+S1: 152241.671875
+T1: 152241.671875
+U1: 102483.34375
+V1: 102483.34375
+W1: 187750
+X1: 115250
+```
+
+## Excel XLL
+
+### Get a result
+
+This formula calculates the same section.
+
+```xll run
+A1: =SECTIONS.HOLLOW_RECTANGLE(100,200,5)
+```
+
+```text output
+A1: 2900
+B1: 50
+C1: 100
+D1: 15224166.6666667
+E1: 5124166.66666667
+F1: 0
+G1: 20348333.3333333
+H1: 15224166.6666667
+I1: 5124166.66666667
+J1: 0
+K1: 72.4549007568029
+L1: 42.0351522298719
+M1: 72.4549007568029
+N1: 42.0351522298719
+O1: 50
+P1: 50
+Q1: 100
+R1: 100
+S1: 152241.666666667
+T1: 152241.666666667
+U1: 102483.333333333
+V1: 102483.333333333
+W1: 187750
+X1: 115250
+```
+
+### Read an error
+
+This formula gives a wall thickness of 50 mm, which is not less than half the width.
+
+```xll run
+A1: =SECTIONS.HOLLOW_RECTANGLE(100,200,50)
+```
+
+```text output
+A1: #NUM!
+```
+
+### Use f32
+
+This formula calculates the same section in f32.
+
+```xll run
+A1: =SECTIONS.HOLLOW_RECTANGLE_F32(100,200,5)
+```
+
+```text output
+A1: 2900
+B1: 50
+C1: 100
+D1: 15224167
+E1: 5124167
+F1: 0
+G1: 20348334
+H1: 15224167
+I1: 5124167
+J1: 0
+K1: 72.4549026489258
+L1: 42.0351524353027
+M1: 72.4549026489258
+N1: 42.0351524353027
+O1: 50
+P1: 50
+Q1: 100
+R1: 100
+S1: 152241.671875
+T1: 152241.671875
+U1: 102483.34375
+V1: 102483.34375
+W1: 187750
+X1: 115250
 ```

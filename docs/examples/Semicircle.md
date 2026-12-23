@@ -2,7 +2,6 @@
 
 Semicircle calculates the properties of a half disc from its diameter in mm.
 The result gives area in mm², centroid in mm and second moments in mm⁴.
-Excel does not support this function yet. New rows add Excel later.
 
 ## Rust
 
@@ -373,3 +372,170 @@ class=single area=3926.99097 cx=50 cy=21.2206593
 ixx=685981.125 iyy=2454369.25 ixy=0
 ```
 
+## Excel
+
+### Get a result
+
+This formula calculates the same section.
+
+```excel run
+A1: =SECTIONS.SEMICIRCLE(100)
+```
+
+```text output
+A1: 3926.99081698724
+B1: 50
+C1: 21.2206590789194
+D1: 685981.004040411
+E1: 2454369.26061703
+F1: 0
+G1: 3140350.26465744
+H1: 2454369.26061703
+I1: 685981.004040411
+J1: 1.5707963267949
+K1: 13.2167934180828
+L1: 25
+M1: 25
+N1: 13.2167934180828
+O1: 50
+P1: 50
+Q1: 21.2206590789194
+R1: 28.7793409210806
+S1: 32326.0932419326
+T1: 23835.8830357347
+U1: 49087.3852123405
+V1: 49087.3852123405
+W1:
+X1: 83333.3333333333
+```
+
+### Read an error
+
+This formula gives a radius of -100 mm, which is not greater than 0.
+
+```excel run
+A1: =SECTIONS.SEMICIRCLE(-100)
+```
+
+```text output
+A1: #NUM!
+```
+
+### Use f32
+
+This formula calculates the same section in f32.
+
+```excel run
+A1: =SECTIONS.SEMICIRCLE_F32(100)
+```
+
+```text output
+A1: 3926.99096679688
+B1: 50
+C1: 21.2206592559814
+D1: 685981.125
+E1: 2454369.25
+F1: 0
+G1: 3140350.5
+H1: 2454369.25
+I1: 685981.125
+J1: 1.57079637050629
+K1: 13.2167940139771
+L1: 25
+M1: 25
+N1: 13.2167940139771
+O1: 50
+P1: 50
+Q1: 21.2206592559814
+R1: 28.7793407440186
+S1: 32326.099609375
+T1: 23835.88671875
+U1: 49087.38671875
+V1: 49087.38671875
+W1:
+X1: 83333.3359375
+```
+
+## Excel XLL
+
+### Get a result
+
+This formula calculates the same section.
+
+```xll run
+A1: =SECTIONS.SEMICIRCLE(100)
+```
+
+```text output
+A1: 3926.99081698724
+B1: 50
+C1: 21.2206590789194
+D1: 685981.004040411
+E1: 2454369.26061703
+F1: 0
+G1: 3140350.26465744
+H1: 2454369.26061703
+I1: 685981.004040411
+J1: 1.5707963267949
+K1: 13.2167934180828
+L1: 25
+M1: 25
+N1: 13.2167934180828
+O1: 50
+P1: 50
+Q1: 21.2206590789194
+R1: 28.7793409210806
+S1: 32326.0932419326
+T1: 23835.8830357347
+U1: 49087.3852123405
+V1: 49087.3852123405
+W1:
+X1: 83333.3333333333
+```
+
+### Read an error
+
+This formula gives a radius of -100 mm, which is not greater than 0.
+
+```xll run
+A1: =SECTIONS.SEMICIRCLE(-100)
+```
+
+```text output
+A1: #NUM!
+```
+
+### Use f32
+
+This formula calculates the same section in f32.
+
+```xll run
+A1: =SECTIONS.SEMICIRCLE_F32(100)
+```
+
+```text output
+A1: 3926.99096679688
+B1: 50
+C1: 21.2206592559814
+D1: 685981.125
+E1: 2454369.25
+F1: 0
+G1: 3140350.5
+H1: 2454369.25
+I1: 685981.125
+J1: 1.57079637050629
+K1: 13.2167940139771
+L1: 25
+M1: 25
+N1: 13.2167940139771
+O1: 50
+P1: 50
+Q1: 21.2206592559814
+R1: 28.7793407440186
+S1: 32326.099609375
+T1: 23835.88671875
+U1: 49087.38671875
+V1: 49087.38671875
+W1:
+X1: 83333.3359375
+```

@@ -3,7 +3,6 @@
 IShape calculates the properties of an I section with two centred flanges and a web.
 The inputs are the total depth, top flange width and thickness, bottom flange width and thickness, and web thickness in millimetres.
 The result gives the area in mm² and the centroid coordinates in mm.
-Excel does not support this function yet.
 ## Rust
 
 ### Get a result
@@ -384,4 +383,172 @@ fprintf('class=%s area=%.9g cx=%.9g cy=%.9g\n', class(s.area), s.area, s.cx, s.c
 
 ```text output
 class=single area=3028 cx=50 cy=101.924706
+```
+
+## Excel
+
+### Get a result
+
+This formula calculates the same section.
+
+```excel run
+A1: =SECTIONS.I_SHAPE(200,100,10,80,12,6)
+```
+
+```text output
+A1: 3028
+B1: 50
+C1: 101.924702774108
+D1: 20337140.1655658
+E1: 1348537.33333333
+F1: 0
+G1: 21685677.4988992
+H1: 20337140.1655658
+I1: 1348537.33333333
+J1: 0
+K1: 81.9534055958639
+L1: 21.1034544660514
+M1: 81.9534055958639
+N1: 21.1034544660514
+O1: 50
+P1: 50
+Q1: 101.924702774108
+R1: 98.0752972258917
+S1: 199531.02252982
+T1: 207362.513709486
+U1: 26970.7466666667
+V1: 26970.7466666667
+W1: 232659.333333333
+X1: 45802
+```
+
+### Read an error
+
+This formula gives a web thickness of 100 mm, which is not less than both flange widths.
+
+```excel run
+A1: =SECTIONS.I_SHAPE(200,100,10,80,12,100)
+```
+
+```text output
+A1: #NUM!
+```
+
+### Use f32
+
+This formula calculates the same section in f32.
+
+```excel run
+A1: =SECTIONS.I_SHAPE_F32(200,100,10,80,12,6)
+```
+
+```text output
+A1: 3028
+B1: 50
+C1: 101.924705505371
+D1: 20337140
+E1: 1348537.25
+F1: 0
+G1: 21685678
+H1: 20337140
+I1: 1348537.25
+J1: 0
+K1: 81.9534072875977
+L1: 21.1034545898438
+M1: 81.9534072875977
+N1: 21.1034545898438
+O1: 50
+P1: 50
+Q1: 101.924705505371
+R1: 98.0752944946289
+S1: 199531.015625
+T1: 207362.515625
+U1: 26970.744140625
+V1: 26970.744140625
+W1: 232659.34375
+X1: 45802
+```
+
+## Excel XLL
+
+### Get a result
+
+This formula calculates the same section.
+
+```xll run
+A1: =SECTIONS.I_SHAPE(200,100,10,80,12,6)
+```
+
+```text output
+A1: 3028
+B1: 50
+C1: 101.924702774108
+D1: 20337140.1655658
+E1: 1348537.33333333
+F1: 0
+G1: 21685677.4988992
+H1: 20337140.1655658
+I1: 1348537.33333333
+J1: 0
+K1: 81.9534055958639
+L1: 21.1034544660514
+M1: 81.9534055958639
+N1: 21.1034544660514
+O1: 50
+P1: 50
+Q1: 101.924702774108
+R1: 98.0752972258917
+S1: 199531.02252982
+T1: 207362.513709486
+U1: 26970.7466666667
+V1: 26970.7466666667
+W1: 232659.333333333
+X1: 45802
+```
+
+### Read an error
+
+This formula gives a web thickness of 100 mm, which is not less than both flange widths.
+
+```xll run
+A1: =SECTIONS.I_SHAPE(200,100,10,80,12,100)
+```
+
+```text output
+A1: #NUM!
+```
+
+### Use f32
+
+This formula calculates the same section in f32.
+
+```xll run
+A1: =SECTIONS.I_SHAPE_F32(200,100,10,80,12,6)
+```
+
+```text output
+A1: 3028
+B1: 50
+C1: 101.924705505371
+D1: 20337140
+E1: 1348537.25
+F1: 0
+G1: 21685678
+H1: 20337140
+I1: 1348537.25
+J1: 0
+K1: 81.9534072875977
+L1: 21.1034545898438
+M1: 81.9534072875977
+N1: 21.1034545898438
+O1: 50
+P1: 50
+Q1: 101.924705505371
+R1: 98.0752944946289
+S1: 199531.015625
+T1: 207362.515625
+U1: 26970.744140625
+V1: 26970.744140625
+W1: 232659.34375
+X1: 45802
 ```

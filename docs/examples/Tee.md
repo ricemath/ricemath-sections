@@ -2,7 +2,6 @@
 
 Tee calculates properties of a T section from total depth, flange width, flange thickness and web thickness in mm.
 The result gives area in mm², centroid in mm and second moments in mm⁴.
-Excel does not support this function yet. New rows add Excel later.
 
 ## Rust
 
@@ -373,3 +372,170 @@ class=single area=952 cx=25 cy=67.0084
 ixx=971309.25 iyy=84989.3359 ixy=0
 ```
 
+## Excel
+
+### Get a result
+
+This formula calculates the same section.
+
+```excel run
+A1: =SECTIONS.TEE(100,50,8,6)
+```
+
+```text output
+A1: 952
+B1: 25
+C1: 67.0084033613445
+D1: 971309.266106443
+E1: 84989.3333333333
+F1: 0
+G1: 1056298.59943978
+H1: 971309.266106443
+I1: 84989.3333333333
+J1: 0
+K1: 31.9418666102779
+L1: 9.44851892118133
+M1: 31.9418666102779
+N1: 9.44851892118133
+O1: 25
+P1: 25
+Q1: 67.0084033613445
+R1: 32.9915966386555
+S1: 14495.3351726444
+T1: 29441.1112243165
+U1: 3399.57333333333
+V1: 3399.57333333333
+W1: 26029.3333333333
+X1: 5828
+```
+
+### Read an error
+
+This formula gives a web thickness of 60 mm, which is not less than the flange width.
+
+```excel run
+A1: =SECTIONS.TEE(100,50,8,60)
+```
+
+```text output
+A1: #NUM!
+```
+
+### Use f32
+
+This formula calculates the same section in f32.
+
+```excel run
+A1: =SECTIONS.TEE_F32(100,50,8,6)
+```
+
+```text output
+A1: 952
+B1: 25
+C1: 67.0083999633789
+D1: 971309.25
+E1: 84989.3359375
+F1: 0
+G1: 1056298.625
+H1: 971309.25
+I1: 84989.3359375
+J1: 0
+K1: 31.9418659210205
+L1: 9.44851875305176
+M1: 31.9418659210205
+N1: 9.44851875305176
+O1: 25
+P1: 25
+Q1: 67.0083999633789
+R1: 32.9916000366211
+S1: 14495.3359375
+T1: 29441.107421875
+U1: 3399.57348632812
+V1: 3399.57348632812
+W1: 26029.333984375
+X1: 5828
+```
+
+## Excel XLL
+
+### Get a result
+
+This formula calculates the same section.
+
+```xll run
+A1: =SECTIONS.TEE(100,50,8,6)
+```
+
+```text output
+A1: 952
+B1: 25
+C1: 67.0084033613445
+D1: 971309.266106443
+E1: 84989.3333333333
+F1: 0
+G1: 1056298.59943978
+H1: 971309.266106443
+I1: 84989.3333333333
+J1: 0
+K1: 31.9418666102779
+L1: 9.44851892118133
+M1: 31.9418666102779
+N1: 9.44851892118133
+O1: 25
+P1: 25
+Q1: 67.0084033613445
+R1: 32.9915966386555
+S1: 14495.3351726444
+T1: 29441.1112243165
+U1: 3399.57333333333
+V1: 3399.57333333333
+W1: 26029.3333333333
+X1: 5828
+```
+
+### Read an error
+
+This formula gives a web thickness of 60 mm, which is not less than the flange width.
+
+```xll run
+A1: =SECTIONS.TEE(100,50,8,60)
+```
+
+```text output
+A1: #NUM!
+```
+
+### Use f32
+
+This formula calculates the same section in f32.
+
+```xll run
+A1: =SECTIONS.TEE_F32(100,50,8,6)
+```
+
+```text output
+A1: 952
+B1: 25
+C1: 67.0083999633789
+D1: 971309.25
+E1: 84989.3359375
+F1: 0
+G1: 1056298.625
+H1: 971309.25
+I1: 84989.3359375
+J1: 0
+K1: 31.9418659210205
+L1: 9.44851875305176
+M1: 31.9418659210205
+N1: 9.44851875305176
+O1: 25
+P1: 25
+Q1: 67.0083999633789
+R1: 32.9916000366211
+S1: 14495.3359375
+T1: 29441.107421875
+U1: 3399.57348632812
+V1: 3399.57348632812
+W1: 26029.333984375
+X1: 5828
+```
