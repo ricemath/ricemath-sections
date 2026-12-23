@@ -98,9 +98,27 @@ Not in scope: exact and integer functions, functions that take arrays or callbac
 | `torsion_rectangle` | torsion.rs | in scope | takes real numbers, returns a number or a record of numbers |
 | `torsion_thin_wall_closed` | torsion.rs | not in scope | takes an array, a slice or a callback |
 | `torsion_thin_wall_open_approx` | torsion.rs | not in scope | takes an array, a slice or a callback |
+| `torsion_circle_u` | torsion.rs | in scope | takes real numbers, returns a number or a record of numbers |
+| `torsion_circle_propagate` | torsion.rs | not in scope | takes an array, a slice or a callback |
+| `torsion_hollow_circle_u` | torsion.rs | in scope | takes real numbers, returns a number or a record of numbers |
+| `torsion_hollow_circle_propagate` | torsion.rs | not in scope | takes an array, a slice or a callback |
+| `torsion_ellipse_u` | torsion.rs | in scope | takes real numbers, returns a number or a record of numbers |
+| `torsion_ellipse_propagate` | torsion.rs | not in scope | takes an array, a slice or a callback |
+| `torsion_equilateral_triangle_u` | torsion.rs | in scope | takes real numbers, returns a number or a record of numbers |
+| `torsion_equilateral_triangle_propagate` | torsion.rs | not in scope | takes an array, a slice or a callback |
+| `torsion_rectangle_u` | torsion.rs | in scope | takes real numbers, returns a number or a record of numbers |
+| `torsion_rectangle_propagate` | torsion.rs | not in scope | takes an array, a slice or a callback |
 | `shift` | transform.rs | in scope | takes real numbers, returns a number or a record of numbers |
 | `rotate` | transform.rs | in scope | takes real numbers, returns a number or a record of numbers |
 | `principal` | transform.rs | in scope | takes real numbers, returns a number or a record of numbers |
+| `shift_u` | transform.rs | in scope | takes real numbers, returns a number or a record of numbers |
+| `shift_propagate` | transform.rs | not in scope | takes an array, a slice or a callback |
+| `rotate_u` | transform.rs | in scope | takes real numbers, returns a number or a record of numbers |
+| `rotate_propagate` | transform.rs | not in scope | takes an array, a slice or a callback |
+| `Measured::new` | uncertain.rs | in scope | takes real numbers, returns a number or a record of numbers |
+| `Measured::exact` | uncertain.rs | not in scope | helper: returns no number or record of numbers |
+| `Measured::value` | uncertain.rs | not in scope | helper: reads back a stored input or result |
+| `Measured::std_dev` | uncertain.rs | not in scope | helper: reads back a stored input or result |
 
 ## 2. Input limits of the functions in scope
 

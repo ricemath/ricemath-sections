@@ -84,6 +84,7 @@ pub mod straight;
 mod tapered;
 pub mod torsion;
 pub mod transform;
+pub mod uncertain;
 
 pub use float::Float;
 pub use input::Error;

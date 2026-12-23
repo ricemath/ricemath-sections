@@ -193,6 +193,221 @@ pub fn principal<T: Float>(m: Moments<T>) -> Principal<T> {
     }
 }
 
+// ---- Uncertain forms (`_u` and `_propagate`) ----------------------------------------------
+
+use crate::uncertain::{Field, Measured, UncertainError, finish, prep, std_of};
+
+/// The outputs of an uncertain `shift` or `rotate`: each is available or has a reason.
+#[derive(Clone, Copy, Debug, PartialEq)]
+#[must_use]
+pub struct UncertainMoments<T> {
+    /// The second moment about x.
+    pub ixx: Field<T>,
+    /// The second moment about y.
+    pub iyy: Field<T>,
+    /// The product moment.
+    pub ixy: Field<T>,
+}
+
+/// The result of `shift_propagate` and `rotate_propagate`: the outputs and, for each output
+/// (`ixx`, `iyy`, `ixy`), the full gradient over the inputs.
+#[derive(Clone, Copy, Debug, PartialEq)]
+#[must_use]
+pub struct MomentsPropagated<T, const N: usize> {
+    /// The outputs.
+    pub output: UncertainMoments<T>,
+    /// `gradient[k][i]`: derivative of output k with respect to input i.
+    pub gradient: [[T; N]; 3],
+}
+
+/// Builds the three outputs from the plain result and the gradients.
+fn moments_out<T: Float, const N: usize>(
+    plain: Moments<T>,
+    grads: [[f64; N]; 3],
+    p: &crate::uncertain::Prep<N>,
+) -> MomentsPropagated<T, N> {
+    let out = |v: T, g: &[f64; N]| finish(v, std_of(g, p), None);
+    MomentsPropagated {
+        output: UncertainMoments {
+            ixx: out(plain.ixx, &grads[0]),
+            iyy: out(plain.iyy, &grads[1]),
+            ixy: out(plain.ixy, &grads[2]),
+        },
+        gradient: grads.map(|g| g.map(T::from_f64)),
+    }
+}
+
+/// `shift` with uncertain inputs, in the order `ixx, iyy, ixy, area, dx, dy`.
+///
+/// # Usage
+///
+/// Use when the inputs are measured and the result needs a standard deviation. Each input is one [`Measured`] in the order of the plain call; the value has the same bits as the plain result.
+///
+/// # Errors
+/// [`UncertainError`] never comes from the plain call (it has no check); it gives
+/// [`UncertainError::BadStdDev`] only.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_sections::transform::shift_u;
+/// use ricemath_sections::uncertain::Measured;
+/// let m = |v, s| Measured::new(v, s);
+/// let r = shift_u(m(5.0_f64, 0.1)?, m(2.0, 0.1)?, m(0.5, 0.0)?, m(3.0, 0.1)?, m(1.0, 0.01)?, m(2.0, 0.01)?)?;
+/// assert!(r.ixx?.std_dev > 0.0);
+/// # Ok::<(), Box<dyn core::error::Error>>(())
+/// ```
+///
+/// # See also
+///
+/// [`shift_propagate`] is the other form; [`shift`] is the plain call.
+pub fn shift_u<T: Float>(
+    ixx: Measured<T>,
+    iyy: Measured<T>,
+    ixy: Measured<T>,
+    area: Measured<T>,
+    dx: Measured<T>,
+    dy: Measured<T>,
+) -> Result<UncertainMoments<T>, UncertainError> {
+    let ms = [ixx, iyy, ixy, area, dx, dy];
+    Ok(shift_propagate(ms.map(|m| m.value()), ms.map(|m| m.std_dev()), None)?.output)
+}
+
+/// `shift` with arrays (`[ixx, iyy, ixy, area, dx, dy]`), an optional correlation matrix, and
+/// the gradient of each output.
+///
+/// # Usage
+///
+/// Use for arrays of values and standard deviations, an optional correlation matrix (identity when `None`) and the full gradient, also for an exact input (standard deviation 0).
+///
+/// # Errors
+/// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_sections::transform::shift_propagate;
+/// let p = shift_propagate([5.0_f64, 2.0, 0.5, 3.0, 1.0, 2.0], [0.0; 6], None)?;
+/// assert_eq!(p.gradient[0][3], 4.0); // d ixx / d area = dy^2
+/// # Ok::<(), Box<dyn core::error::Error>>(())
+/// ```
+///
+/// # See also
+///
+/// [`shift_u`] is the other form; [`shift`] is the plain call.
+pub fn shift_propagate<T: Float>(
+    values: [T; 6],
+    std_dev: [T; 6],
+    corr: Option<&[[T; 6]; 6]>,
+) -> Result<MomentsPropagated<T, 6>, UncertainError> {
+    let p = prep(
+        &values,
+        &std_dev,
+        corr,
+        ["ixx", "iyy", "ixy", "area", "dx", "dy"],
+    )?;
+    let plain = shift(
+        Moments {
+            ixx: values[0],
+            iyy: values[1],
+            ixy: values[2],
+        },
+        values[3],
+        values[4],
+        values[5],
+    );
+    let (a, dx, dy) = (p.v[3], p.v[4], p.v[5]);
+    let grads = [
+        [1.0, 0.0, 0.0, dy * dy, 0.0, 2.0 * a * dy],
+        [0.0, 1.0, 0.0, dx * dx, 2.0 * a * dx, 0.0],
+        [0.0, 0.0, 1.0, dx * dy, a * dy, a * dx],
+    ];
+    Ok(moments_out(plain, grads, &p))
+}
+
+/// `rotate` with uncertain inputs, in the order `ixx, iyy, ixy, angle` (radians).
+///
+/// # Usage
+///
+/// Use when the inputs are measured and the result needs a standard deviation. Each input is one [`Measured`] in the order of the plain call; the value has the same bits as the plain result.
+///
+/// # Errors
+/// [`UncertainError::BadStdDev`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_sections::transform::rotate_u;
+/// use ricemath_sections::uncertain::Measured;
+/// let m = |v, s| Measured::new(v, s);
+/// let r = rotate_u(m(5.0_f64, 0.1)?, m(2.0, 0.1)?, m(0.5, 0.0)?, m(0.3, 0.01)?)?;
+/// assert!(r.ixy?.std_dev > 0.0);
+/// # Ok::<(), Box<dyn core::error::Error>>(())
+/// ```
+///
+/// # See also
+///
+/// [`rotate_propagate`] is the other form; [`rotate`] is the plain call.
+pub fn rotate_u<T: Float>(
+    ixx: Measured<T>,
+    iyy: Measured<T>,
+    ixy: Measured<T>,
+    angle: Measured<T>,
+) -> Result<UncertainMoments<T>, UncertainError> {
+    let ms = [ixx, iyy, ixy, angle];
+    Ok(rotate_propagate(ms.map(|m| m.value()), ms.map(|m| m.std_dev()), None)?.output)
+}
+
+/// `rotate` with arrays (`[ixx, iyy, ixy, angle]`), an optional correlation matrix, and the
+/// gradient of each output. The value at angle 0 is the input (as the plain call); the formula
+/// is smooth there, so there is no seam.
+///
+/// # Usage
+///
+/// Use for arrays of values and standard deviations, an optional correlation matrix (identity when `None`) and the full gradient, also for an exact input (standard deviation 0).
+///
+/// # Errors
+/// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_sections::transform::rotate_propagate;
+/// let p = rotate_propagate([5.0_f64, 2.0, 0.5, 0.0], [0.0; 4], None)?;
+/// assert_eq!(p.gradient[0][0], 1.0);
+/// # Ok::<(), Box<dyn core::error::Error>>(())
+/// ```
+///
+/// # See also
+///
+/// [`rotate_u`] is the other form; [`rotate`] is the plain call.
+pub fn rotate_propagate<T: Float>(
+    values: [T; 4],
+    std_dev: [T; 4],
+    corr: Option<&[[T; 4]; 4]>,
+) -> Result<MomentsPropagated<T, 4>, UncertainError> {
+    let p = prep(&values, &std_dev, corr, ["ixx", "iyy", "ixy", "angle"])?;
+    let plain = rotate(
+        Moments {
+            ixx: values[0],
+            iyy: values[1],
+            ixy: values[2],
+        },
+        values[3],
+    );
+    let (ixx, iyy, ixy, ang) = (p.v[0], p.v[1], p.v[2], p.v[3]);
+    let a2 = 2.0 * ang;
+    let (s, c) = (libm::sin(a2), libm::cos(a2));
+    let half = (ixx - iyy) * 0.5;
+    let out_xy = half * s + ixy * c;
+    let grads = [
+        [0.5 + 0.5 * c, 0.5 - 0.5 * c, -s, -2.0 * out_xy],
+        [0.5 - 0.5 * c, 0.5 + 0.5 * c, s, 2.0 * out_xy],
+        [0.5 * s, -0.5 * s, c, 2.0 * (half * c - ixy * s)],
+    ];
+    Ok(moments_out(plain, grads, &p))
+}
+
 #[cfg(test)]
 mod tests {
     use super::{Moments, principal, rotate, shift};

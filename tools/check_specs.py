@@ -176,6 +176,20 @@ def check_spec(
     return name
 
 
+def derived_of_plain(name: str, kind: str) -> bool:
+    """Tell whether the name is `<n>_u`, `<n>_u_f32`, `<n>_propagate` of a plain `<n>`."""
+    if kind == "struct":
+        for pre, suf in (("Uncertain", ""), ("", "Propagated")):
+            base = name[len(pre) : len(name) - len(suf)]
+            if name.startswith(pre) and name.endswith(suf) and base in DATA_TYPES:
+                return True
+        return False
+    for suffix in ("_u_f32", "_u", "_propagate"):
+        if name.endswith(suffix):
+            return (ROOT / "spec" / f"{name[: -len(suffix)]}.yaml").is_file()
+    return False
+
+
 def main() -> None:
     """Check all specs and report inconsistencies."""
     errors: list[str] = []
@@ -194,7 +208,7 @@ def main() -> None:
             continue
         sources[mod] = path.read_text(encoding="utf-8")
         for kind, name in re.findall(r"^pub (fn|struct) (\w+)", sources[mod], re.MULTILINE):
-            if name not in DATA_TYPES:
+            if name not in DATA_TYPES and not derived_of_plain(name, kind):
                 items[name] = (kind, mod)
     seen: set[str] = set()
     for spec in sorted((ROOT / "spec").glob("*.yaml")):
