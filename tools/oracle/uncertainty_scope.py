@@ -1,5 +1,6 @@
-"""Writes docs/uncertainty-scope.md: every public function of src/, in scope or not for uncertain
-numbers, and for each seam of a function in scope the step and the slopes on both sides.
+"""Write the uncertainty scope table and seam calculations.
+
+List each public function and its scope, with steps and slopes for seams.
 
 Run from the repository root:  python3 tools/oracle/uncertainty_scope.py
 Needs mpmath (50 digits). Formulas below are the exact mathematical functions written new from the
@@ -7,6 +8,7 @@ spec; they do not call the crate. Seams are read from src/ (file and line named 
 """
 
 import re
+from collections.abc import Callable
 from pathlib import Path
 
 import mpmath
@@ -17,12 +19,14 @@ ROOT = Path(__file__).resolve().parents[2]
 TYPICAL_REL = mpf("0.01")  # a typical std_dev: 1 % of the value (an input measured to 1 %)
 
 
-def squash(text):
+def squash(text: str) -> str:
+    """Normalize whitespace in a signature."""
     text = " ".join(text.split())
     return text.replace("( ", "(").replace(", )", ")").replace(",)", ")")
 
 
-def owner_name(impl_line):
+def owner_name(impl_line: str) -> str:
+    """Read the owner type of a declaration."""
     line = impl_line.split("{")[0]
     if " for " in line:
         line = line.split(" for ")[1]
@@ -30,8 +34,8 @@ def owner_name(impl_line):
     return m.group(1) if m else ""
 
 
-def public_functions():
-    """Return (key, file, signature) for each `pub fn` of src/, as tests/uncertainty_scope.rs reads them."""
+def public_functions() -> list[tuple[str, str, str]]:
+    """Return (key, file, signature) for each public source function."""
     out = []
     for path in sorted((ROOT / "src").rglob("*.rs")):
         rel = path.relative_to(ROOT / "src").as_posix()
@@ -39,17 +43,17 @@ def public_functions():
         owner, i = "", 0
         while i < len(lines):
             line = lines[i]
-            if line.startswith("impl") or line.startswith("pub trait"):
+            if line.startswith(("impl", "pub trait")):
                 owner = owner_name(line.rstrip("{ "))
-            elif line.startswith("pub struct") or line.startswith("pub enum"):
+            elif line.startswith(("pub struct", "pub enum")):
                 owner = ""
             t = line.lstrip()
-            if t.startswith("pub fn ") or t.startswith("pub const fn "):
+            if t.startswith(("pub fn ", "pub const fn ")):
                 sig = ""
                 while i < len(lines):
                     part = lines[i].strip()
                     sig += " " + part
-                    if part.endswith("{") or part.endswith(";"):
+                    if part.endswith(("{", ";")):
                         break
                     i += 1
                 sig = squash(sig.rstrip("{; "))
@@ -60,20 +64,23 @@ def public_functions():
     return out
 
 
-def classify(key, rel, sig):
+def classify(rel: str, sig: str) -> tuple[bool, str]:
     """Return (True, note) in scope, or (False, reason)."""
     params = sig.split("(", 1)[1].rsplit(")", 1)[0] if "(" in sig else ""
     ret = sig.split("->", 1)[1].strip() if "->" in sig else ""
-    if rel.startswith("batch") or rel.startswith("simd"):
+    if rel.startswith(("batch", "simd")):
         return False, "batch and SIMD function"
     if "&[" in params or "Fn" in params or "fn(" in params or "&mut" in params or "Vec" in params:
         return False, "takes an array, a slice or a callback"
-    if "&self" in params and params.strip() == "&self":
-        return False, "helper: reads back a stored input or result"
     if ret in ("u32", "usize", "bool", "Self") and "Result" not in ret and params.strip() == "":
         return False, "exact or integer function: no real input"
     if "&self" in params:
-        return False, "helper: method on a stored shape"
+        reason = (
+            "helper: reads back a stored input or result"
+            if params.strip() == "&self"
+            else "helper: method on a stored shape"
+        )
+        return False, reason
     if (
         "Result<" not in ret
         and "Moments" not in ret
@@ -85,33 +92,47 @@ def classify(key, rel, sig):
     return True, "takes real numbers, returns a number or a record of numbers"
 
 
-def num(x):
+def num(x: mpf) -> str:
+    """Format a calculated value."""
     return mpmath.nstr(x, 12)
 
 
-def slopes(f, x0):
+def slopes(f: Callable[[mpf], mpf], x0: mpf) -> tuple[mpf, mpf]:
+    """Calculate the one-sided slopes."""
     h = mpf("1e-20")  # one-sided differences; the error is of order h
     return (f(x0) - f(x0 - h)) / h, (f(x0 + h) - f(x0)) / h
 
 
-def row(function, where, seam, f, x0, step_scale, typical):
+def row(
+    function: str,
+    where: str,
+    seam: str,
+    *,
+    f: Callable[[mpf], mpf],
+    x0: mpf,
+    step_scale: str,
+    typical: mpf,
+) -> str:
+    """Render a seam and its classification."""
     left, right = slopes(f, x0)
     step = f(x0 + mpf("1e-40")) - f(x0 - mpf("1e-40"))
     kind = "corner" if abs(step) <= mpf("0.01") * typical else "jump"
     return f"| `{function}` | {where} | {seam} | {num(step)} | {num(left)} | {num(right)} | {kind} ({typical_note(step_scale, typical)}) |"
 
 
-def typical_note(scale, typical):
+def typical_note(scale: str, typical: mpf) -> str:
+    """Describe the assumed standard deviation."""
     return f"typical std_dev {num(typical)} of {scale}"
 
 
-def seam_rows():
-    r, ok = mpf(1), []
+def seam_rows() -> list[str]:
+    """Calculate the seam rows from the formulas."""
     pi = +mpmath.pi
     rows = []
 
     # torsion_rectangle: width == height swaps the roles (src/torsion.rs, `if width >= height`).
-    def j_rect(w, h=mpf(3)):
+    def j_rect(w: mpf) -> mpf:
+        h = mpf(3)
         big, small = (w, h) if w >= h else (h, w)
         tail = mpmath.nsum(
             lambda k: (
@@ -127,18 +148,21 @@ def seam_rows():
             "torsion_rectangle",
             "src/torsion.rs:199, width = height",
             "big and small swap",
-            j_rect,
-            mpf(3),
-            "J",
-            mpf("0.01") * j_rect(mpf(3)),
+            f=j_rect,
+            x0=mpf(3),
+            step_scale="J",
+            typical=mpf("0.01") * j_rect(mpf(3)),
         )
     )
 
     # principal: ixy = 0 (src/transform.rs:166) with ixx < iyy, and ixx = iyy.
-    def theta_pos(e):
+    def theta_pos(e: mpf) -> mpf:
         return mpmath.atan2(-2 * e, mpf(-1)) / 2
 
-    th = lambda e: (lambda t: pi / 2 if t <= -pi / 2 else t)(theta_pos(e))
+    def th(e: mpf) -> mpf:
+        t = theta_pos(e)
+        return pi / 2 if t <= -pi / 2 else t
+
     left_t, right_t = th(mpf("-1e-40")), th(mpf("1e-40"))
     step_t = abs(right_t - left_t)
     kind = "corner" if step_t <= mpf("0.01") * mpf("0.001") else "jump"
@@ -146,7 +170,8 @@ def seam_rows():
         f"| `principal` (theta) | src/transform.rs:166, ixy = 0 and ixx < iyy | stored angle of the same axis is pi/2 at ixy = 0 and -pi/2 + small for ixy > 0 | {num(step_t)} | 0 | 0 | {kind} (typical std_dev 0.001 rad of theta) |"
     )
 
-    def i1(e, d=mpf(0)):
+    def i1(e: mpf) -> mpf:
+        d = mpf(0)
         return (mpf(10) + mpf(10)) / 2 + mpmath.hypot(d / 2, e)
 
     rows.append(
@@ -154,10 +179,10 @@ def seam_rows():
             "principal (i1, i2)",
             "src/transform.rs:166, ixx = iyy and ixy = 0",
             "r = hypot((ixx - iyy) / 2, ixy) has a cone at the origin",
-            lambda e: i1(e),
-            mpf(0),
-            "i1",
-            mpf("0.01") * 10,
+            f=i1,
+            x0=mpf(0),
+            step_scale="i1",
+            typical=mpf("0.01") * 10,
         )
     )
     # Triangle: x0 = min(apex_offset, 0) (src/straight.rs:115); cx = (b + a) / 3 - x0.
@@ -167,10 +192,10 @@ def seam_rows():
             "Triangle::section (cx)",
             "src/straight.rs:115, apex_offset = 0",
             "left edge x0 = min(a, 0) moves the frame origin",
-            lambda a: (b + a) / 3 - min(a, mpf(0)),
-            mpf(0),
-            "cx",
-            mpf("0.01") * b / 3,
+            f=lambda a: (b + a) / 3 - min(a, mpf(0)),
+            x0=mpf(0),
+            step_scale="cx",
+            typical=mpf("0.01") * b / 3,
         )
     )
     # Trapezoid: x_max = max(b1, b2) (src/straight.rs:227, 228).
@@ -180,24 +205,27 @@ def seam_rows():
             "Trapezoid::section (x_max)",
             "src/straight.rs:227, bottom_width = top_width",
             "x0 = (b1 - b2) / 2 only when b2 > b1",
-            lambda b2: max(b1, b2),
-            b1,
-            "x_max",
-            mpf("0.01") * b1,
+            f=lambda b2: max(b1, b2),
+            x0=b1,
+            step_scale="x_max",
+            typical=mpf("0.01") * b1,
         )
     )
     # CircularSector: y_min = min(0, r cos a) (src/circular.rs:251); cy = yb - y_min.
     rr = mpf(2)
-    yb = lambda a: 2 * rr * mpmath.sin(a) / (3 * a)
+
+    def yb(a: mpf) -> mpf:
+        return 2 * rr * mpmath.sin(a) / (3 * a)
+
     rows.append(
         row(
             "CircularSector::section (cy)",
             "src/circular.rs:251, half_angle = pi/2",
             "y_min = min(0, r cos a) enters cy",
-            lambda a: yb(a) - min(mpf(0), rr * mpmath.cos(a)),
-            pi / 2,
-            "cy",
-            mpf("0.01") * yb(pi / 2),
+            f=lambda a: yb(a) - min(mpf(0), rr * mpmath.cos(a)),
+            x0=pi / 2,
+            step_scale="cy",
+            typical=mpf("0.01") * yb(pi / 2),
         )
     )
     # CircularSector xw = r sin a for a < pi/2, r from pi/2 (src/circular.rs:249), and CircularSegment (segment.rs:183).
@@ -206,16 +234,17 @@ def seam_rows():
             "CircularSector::section, CircularSegment::section (cx)",
             "src/circular.rs:249, src/segment.rs:183, half_angle = pi/2",
             "xw = r sin a below pi/2, r from pi/2",
-            lambda a: rr * mpmath.sin(a) if a < pi / 2 else rr,
-            pi / 2,
-            "cx",
-            mpf("0.01") * rr,
+            f=lambda a: rr * mpmath.sin(a) if a < pi / 2 else rr,
+            x0=pi / 2,
+            step_scale="cx",
+            typical=mpf("0.01") * rr,
         )
     )
     return rows
 
 
-def main():
+def main() -> None:
+    """Write the generated scope page."""
     funcs = public_functions()
     lines = [
         "# Scope of uncertain numbers",
@@ -233,7 +262,7 @@ def main():
     ]
     scope_keys = []
     for key, rel, sig in funcs:
-        ok, why = classify(key, rel, sig)
+        ok, why = classify(rel, sig)
         if ok:
             scope_keys.append(key)
         lines.append(f"| `{key}` | {rel} | {'in scope' if ok else 'not in scope'} | {why} |")
