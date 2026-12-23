@@ -44,11 +44,11 @@ static uint32_t to_u32(double v) {
     return (uint32_t)v;
 }
 
-static const int SHAPE_ARITY[19] = {2, 1, 2, 3, 2, 4, 3, 3, 2, 2, 2, 1, 6, 4, 4, 4, 3, 2, 4};
+static const int SHAPE_ARITY[24] = {2, 1, 2, 3, 2, 4, 3, 3, 2, 2, 2, 1, 6, 4, 4, 4, 3, 2, 4, 5, 5, 4, 5, 5};
 
 SEXP rm_r_shape(SEXP id, SEXP args) {
     int k = asInteger(id);
-    if (k < 0 || k > 18) error("unknown shape");
+    if (k < 0 || k > 23) error("unknown shape");
     const double *p = dbl(args, SHAPE_ARITY[k], "args");
     rm_sections_section s;
     rm_sections_error_detail d;
@@ -74,7 +74,13 @@ SEXP rm_r_shape(SEXP id, SEXP args) {
     case 15: st = rm_sections_tee(p[0], p[1], p[2], p[3], &s, &d); break;
     case 16: st = rm_sections_angle(p[0], p[1], p[2], &s, &d); break;
     case 17: st = rm_sections_angle_equal(p[0], p[1], &s, &d); break;
-    default: st = rm_sections_z_shape(p[0], p[1], p[2], p[3], &s, &d); break;
+    case 18: st = rm_sections_z_shape(p[0], p[1], p[2], p[3], &s, &d); break;
+    case 19: st = rm_sections_channel_filleted(p[0], p[1], p[2], p[3], p[4], &s, &d); break;
+    case 20: st = rm_sections_tee_filleted(p[0], p[1], p[2], p[3], p[4], &s, &d); break;
+    case 21: st = rm_sections_angle_filleted(p[0], p[1], p[2], p[3], &s, &d); break;
+    case 22: st = rm_sections_i_shape_symmetric_tapered(p[0], p[1], p[2], p[3], p[4], &s, &d); break;
+    case 23: st = rm_sections_channel_tapered(p[0], p[1], p[2], p[3], p[4], &s, &d); break;
+    default: error("unknown shape");
     }
     double v[24];
     memcpy(v, &s, sizeof v);

@@ -105,6 +105,11 @@ my @TABLE = (
         'root_radius'
     ],
     [ 'hollow_rectangle_rounded', 'section', 'width', 'height', 'thickness',    'outer_radius' ],
+    [ 'channel_filleted', 'section', 'depth', 'flange_width', 'flange_thickness', 'web_thickness', 'root_radius' ],
+    [ 'tee_filleted', 'section', 'depth', 'flange_width', 'flange_thickness', 'web_thickness', 'root_radius' ],
+    [ 'angle_filleted', 'section', 'leg_x', 'leg_y', 'thickness', 'root_radius' ],
+    [ 'i_shape_symmetric_tapered', 'section', 'depth', 'flange_width', 'flange_thickness', 'web_thickness', 'slope' ],
+    [ 'channel_tapered', 'section', 'depth', 'flange_width', 'flange_thickness', 'web_thickness', 'slope' ],
     [ 'channel',        'section', 'depth', 'flange_width', 'flange_thickness', 'web_thickness' ],
     [ 'tee',            'section', 'depth', 'flange_width', 'flange_thickness', 'web_thickness' ],
     [ 'angle',          'section', 'leg_x', 'leg_y',        'thickness' ],
