@@ -11,9 +11,11 @@ import re
 from collections.abc import Callable
 from pathlib import Path
 
-# mpmath builds mpf dynamically; numeric arguments use inferred types.
 import mpmath
 from mpmath import mp, mpf
+
+# mpf is created dynamically; its base class is valid in type annotations.
+from mpmath.ctx_mp_python import _mpf
 
 mp.dps = 50
 ROOT = Path(__file__).resolve().parents[2]
@@ -92,12 +94,12 @@ def classify(rel: str, sig: str) -> tuple[bool, str]:
     return True, "takes real numbers, returns a number or a record of numbers"
 
 
-def num(x) -> str:
+def num(x: _mpf) -> str:
     """Format a calculated value."""
     return str(mpmath.nstr(x, 12))
 
 
-def slopes(f: Callable, x0) -> tuple:
+def slopes(f: Callable[[_mpf], _mpf], x0: _mpf) -> tuple[_mpf, _mpf]:
     """Calculate the one-sided slopes."""
     h = mpf("1e-20")  # one-sided differences; the error is of order h
     return (f(x0) - f(x0 - h)) / h, (f(x0 + h) - f(x0)) / h
@@ -106,10 +108,10 @@ def slopes(f: Callable, x0) -> tuple:
 def row(
     description: tuple[str, str, str],
     *,
-    f: Callable,
-    x0,
+    f: Callable[[_mpf], _mpf],
+    x0: _mpf,
     step_scale: str,
-    typical,
+    typical: _mpf,
 ) -> str:
     """Render a seam and its classification."""
     function, where, seam = description
@@ -127,7 +129,7 @@ def row(
     )
 
 
-def typical_note(scale: str, typical) -> str:
+def typical_note(scale: str, typical: _mpf) -> str:
     """Describe the assumed standard deviation."""
     return f"typical std_dev {num(typical)} of {scale}"
 
@@ -138,7 +140,8 @@ def seam_rows() -> list[str]:
     rows = []
 
     # torsion_rectangle: width == height swaps the roles (src/torsion.rs, `if width >= height`).
-    def j_rect(w):
+    def j_rect(w: _mpf) -> _mpf:
+        w = mpf(w)
         h = mpf(3)
         big, small = (w, h) if w >= h else (h, w)
         tail = mpmath.nsum(
@@ -165,10 +168,10 @@ def seam_rows() -> list[str]:
     )
 
     # principal: ixy = 0 (src/transform.rs:166) with ixx < iyy, and ixx = iyy.
-    def theta_pos(e):
-        return mpmath.atan2(-2 * e, mpf(-1)) / 2
+    def theta_pos(e: _mpf) -> _mpf:
+        return mpmath.atan2(mpf(-2) * e, mpf(-1)) / 2
 
-    def th(e):
+    def th(e: _mpf) -> _mpf:
         t = theta_pos(e)
         return pi / 2 if t <= -pi / 2 else t
 
@@ -185,7 +188,7 @@ def seam_rows() -> list[str]:
         f"{kind} (typical std_dev 0.001 rad of theta) |"
     )
 
-    def i1(e):
+    def i1(e: _mpf) -> _mpf:
         d = mpf(0)
         return (mpf(10) + mpf(10)) / 2 + mpmath.hypot(d / 2, e)
 
@@ -235,8 +238,8 @@ def seam_rows() -> list[str]:
     # CircularSector: y_min = min(0, r cos a) (src/circular.rs:251); cy = yb - y_min.
     rr = mpf(2)
 
-    def yb(a):
-        return 2 * rr * mpmath.sin(a) / (3 * a)
+    def yb(a: _mpf) -> _mpf:
+        return 2 * rr * mpmath.sin(a) / (mpf(3) * a)
 
     rows.extend(
         (
