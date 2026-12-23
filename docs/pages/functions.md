@@ -20,7 +20,7 @@ It gives the size of that face and the numbers engineers use to work out how a p
   A [<abbr title="A cross section assembled from several parts.">composite section</abbr>](https://en.wikipedia.org/wiki/Composite_construction) can include a steel beam and a concrete slab.
   Give a hole a weight of -1.
 - Compare bending directions with [`rotate`](#rotate) and [`principal`](#principal).
-  Find the strongest and weakest directions, the [<abbr title="Perpendicular axes giving the largest and smallest second moments of area.">principal axes</abbr>](https://en.wikipedia.org/wiki/Second_moment_of_area#Principal_axes).
+  Find the strongest and weakest directions, the [<abbr title="Perpendicular axes giving the largest and smallest second moments of area.">principal axes</abbr>](https://en.wikipedia.org/wiki/Second_moment_of_area).
 - Measure resistance to twisting with [`torsion_hollow_circle`](#torsion_hollow_circle) or [`torsion_rectangle`](#torsion_rectangle).
   Each returns a [<abbr title="A geometric quantity used to calculate resistance to twisting.">torsion constant</abbr>](https://en.wikipedia.org/wiki/Torsion_constant).
 - Process many outlines with [`polygon_batch`](#polygon_batch), or many planks with [`rectangle_batch`](#rectangle_batch).
@@ -41,7 +41,7 @@ It gives the size of that face and the numbers engineers use to work out how a p
 - [Axes and moments](https://en.wikipedia.org/wiki/Second_moment_of_area) describe how area spreads in different directions.
 - [Composite construction](https://en.wikipedia.org/wiki/Composite_construction) combines parts into one section calculation.
 - [Twisting](https://en.wikipedia.org/wiki/Torsion_(mechanics)) uses a torsion constant to describe the shape's contribution to twist resistance.
-- [Thin-walled beams](https://en.wikipedia.org/wiki/Thin-walled_beam) have walls much thinner than their other sizes.
+- [Thin-wall torsion](https://en.wikipedia.org/wiki/Torsion_constant#Thin_walled_open_tube_of_uniform_thickness) concerns twisting in shapes with walls much thinner than their other sizes.
   The <abbr title="A shape whose wall is much thinner than its other sizes.">thin-wall</abbr> formulas are approximations for such shapes.
 - [Finite-element analysis](https://en.wikipedia.org/wiki/Finite_element_method) divides a shape into small elements for a numerical calculation.
 
@@ -72,17 +72,17 @@ They are not sources for the library's formulas or validation.
   People also call it the moment of inertia.
 - **[<abbr title="The integral of the product of the two coordinate distances over the area.">Product of inertia</abbr>](https://en.wikipedia.org/wiki/Second_moment_of_area#Product_moment_of_area):** a number that tells how lopsided a shape is.
   It is 0 for a shape that is symmetric about the axes.
-- **[Principal axes](https://en.wikipedia.org/wiki/Second_moment_of_area#Principal_axes):** the two perpendicular directions in which the second moment is largest and smallest.
+- **[Principal axes](https://en.wikipedia.org/wiki/Second_moment_of_area):** the two perpendicular directions in which the second moment is largest and smallest.
 - **[<abbr title="A length describing how far area is spread from an axis.">Radius of gyration</abbr>](https://en.wikipedia.org/wiki/Radius_of_gyration):** a length that tells how far the area is spread from an axis.
 - **[Section modulus (elastic)](https://en.wikipedia.org/wiki/Section_modulus#Elastic_section_modulus):** the second moment divided by the distance to the outer edge.
   It tells how much bending the shape can take before the outer edge reaches a given [stress](https://en.wikipedia.org/wiki/Stress_(mechanics)).
 - **[Plastic section modulus](https://en.wikipedia.org/wiki/Section_modulus#Plastic_section_modulus):** a section modulus for a beam that has [yielded](https://en.wikipedia.org/wiki/Yield_(engineering)) all the way through.
-- **[<abbr title="The line that divides a section into equal areas for plastic bending.">Plastic neutral axis</abbr>](https://en.wikipedia.org/wiki/Plastic_neutral_axis):** the line that splits the area into two equal halves.
+- **[<abbr title="The line that divides a section into equal areas for plastic bending.">Plastic neutral axis</abbr>](https://en.wikipedia.org/wiki/Section_modulus#Plastic_section_modulus):** the line that splits the area into two equal halves.
 - **[Torsion constant](https://en.wikipedia.org/wiki/Torsion_constant):** a number that tells how well a shape resists twisting.
   It is not the [polar moment](https://en.wikipedia.org/wiki/Polar_moment_of_inertia).
-- **[<abbr title="The point where a sideways load causes no twist.">Shear centre</abbr>](https://en.wikipedia.org/wiki/Shear_center):** the point where a sideways load causes no twist.
-- **[<abbr title="A geometric measure used to describe resistance to nonuniform twisting with warping.">Warping constant</abbr>](https://en.wikipedia.org/wiki/Warping_(mechanics)):** a number that tells how much a thin open shape bends out of its plane when it twists.
-- **[Thin-wall](https://en.wikipedia.org/wiki/Thin-walled_beam):** a shape whose wall is much thinner than the other sizes.
+- **<abbr title="The point where a sideways load causes no twist.">Shear centre</abbr>:** the point where a sideways load causes no twist.
+- **<abbr title="A geometric measure used to describe resistance to nonuniform twisting with warping.">Warping constant</abbr>:** a number that tells how much a thin open shape bends out of its plane when it twists.
+- **[Thin-wall](https://en.wikipedia.org/wiki/Torsion_constant#Thin_walled_open_tube_of_uniform_thickness):** a shape whose wall is much thinner than the other sizes.
   Thin-wall formulas are only close for such shapes.
 - **[<abbr title="The wide plates of an I, channel or T shape.">Flange</abbr> and <abbr title="The plate joining the flanges of an I, channel or T shape.">web</abbr>](https://en.wikipedia.org/wiki/I-beam):** in an I, channel or T shape, the flanges are the wide plates.
   The web is the plate that joins them.
