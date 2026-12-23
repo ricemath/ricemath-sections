@@ -1686,6 +1686,106 @@ Output:
 Single precision twin of C<shear_areas_cowper>. Inputs, units, results and errors are the same.
 It rounds coordinates and Poisson's ratio to C<float> and computes in C<float>.
 
+=head2 channel_filleted
+
+Call form: C<channel_filleted($depth, $flange_width, $flange_thickness, $web_thickness, $root_radius)>.
+
+All dimensions use one length unit. Radius or slope may be zero; slope is dimensionless.
+Returns a section hash reference. Area uses unit^2, distances unit, moments unit^4,
+moduli unit^3 and angles radians. Positive radius or slope has undef plastic moduli.
+
+Invalid dimensions, roots that do not fit, or overlapping tapered flanges throw
+C<InvalidInput>. Results outside the number range throw C<OutOfRange>.
+
+Example:
+
+    my $section = channel_filleted(10, 6, 1, 0.5, 0.25);
+
+=head2 channel_filleted_f32
+
+Single precision twin of C<channel_filleted>. Inputs round to float; results and errors
+follow C<channel_filleted>.
+
+=head2 tee_filleted
+
+Call form: C<tee_filleted($depth, $flange_width, $flange_thickness, $web_thickness, $root_radius)>.
+
+All dimensions use one length unit. Radius or slope may be zero; slope is dimensionless.
+Returns a section hash reference. Area uses unit^2, distances unit, moments unit^4,
+moduli unit^3 and angles radians. Positive radius or slope has undef plastic moduli.
+
+Invalid dimensions, roots that do not fit, or overlapping tapered flanges throw
+C<InvalidInput>. Results outside the number range throw C<OutOfRange>.
+
+Example:
+
+    my $section = tee_filleted(10, 6, 1, 0.5, 0.25);
+
+=head2 tee_filleted_f32
+
+Single precision twin of C<tee_filleted>. Inputs round to float; results and errors
+follow C<tee_filleted>.
+
+=head2 angle_filleted
+
+Call form: C<angle_filleted($leg_x, $leg_y, $thickness, $root_radius)>.
+
+All dimensions use one length unit. Radius or slope may be zero; slope is dimensionless.
+Returns a section hash reference. Area uses unit^2, distances unit, moments unit^4,
+moduli unit^3 and angles radians. Positive radius or slope has undef plastic moduli.
+
+Invalid dimensions, roots that do not fit, or overlapping tapered flanges throw
+C<InvalidInput>. Results outside the number range throw C<OutOfRange>.
+
+Example:
+
+    my $section = angle_filleted(6, 10, 1, 0.25);
+
+=head2 angle_filleted_f32
+
+Single precision twin of C<angle_filleted>. Inputs round to float; results and errors
+follow C<angle_filleted>.
+
+=head2 i_shape_symmetric_tapered
+
+Call form: C<i_shape_symmetric_tapered($depth, $flange_width, $flange_thickness, $web_thickness, $slope)>.
+
+All dimensions use one length unit. Radius or slope may be zero; slope is dimensionless.
+Returns a section hash reference. Area uses unit^2, distances unit, moments unit^4,
+moduli unit^3 and angles radians. Positive radius or slope has undef plastic moduli.
+
+Invalid dimensions, roots that do not fit, or overlapping tapered flanges throw
+C<InvalidInput>. Results outside the number range throw C<OutOfRange>.
+
+Example:
+
+    my $section = i_shape_symmetric_tapered(10, 6, 1, 0.5, 0.1);
+
+=head2 i_shape_symmetric_tapered_f32
+
+Single precision twin of C<i_shape_symmetric_tapered>. Inputs round to float; results and errors
+follow C<i_shape_symmetric_tapered>.
+
+=head2 channel_tapered
+
+Call form: C<channel_tapered($depth, $flange_width, $flange_thickness, $web_thickness, $slope)>.
+
+All dimensions use one length unit. Radius or slope may be zero; slope is dimensionless.
+Returns a section hash reference. Area uses unit^2, distances unit, moments unit^4,
+moduli unit^3 and angles radians. Positive radius or slope has undef plastic moduli.
+
+Invalid dimensions, roots that do not fit, or overlapping tapered flanges throw
+C<InvalidInput>. Results outside the number range throw C<OutOfRange>.
+
+Example:
+
+    my $section = channel_tapered(10, 6, 1, 0.5, 0.1);
+
+=head2 channel_tapered_f32
+
+Single precision twin of C<channel_tapered>. Inputs round to float; results and errors
+follow C<channel_tapered>.
+
 =head1 ERRORS
 
 A non-zero C status throws an object of a class under C<Math::RiceMath::Sections::Error::>.
@@ -1832,26 +1932,3 @@ See L<https://justanyone.com>.
 
 =cut
 
-=head1 ROOT FILLETS AND TAPERED FLANGES
-
-=head2 channel_filleted and channel_filleted_f32
-
-Makes sloping inner flange faces. Arguments: depth flange_width flange_thickness web_thickness root_radius. Returns a section hash reference. Invalid inputs throw a typed exception.
-
-=head2 tee_filleted and tee_filleted_f32
-
-Makes sloping inner flange faces. Arguments: depth flange_width flange_thickness web_thickness root_radius. Returns a section hash reference. Invalid inputs throw a typed exception.
-
-=head2 angle_filleted and angle_filleted_f32
-
-Makes sloping inner flange faces. Arguments: leg_x leg_y thickness root_radius. Returns a section hash reference. Invalid inputs throw a typed exception.
-
-=head2 i_shape_symmetric_tapered and i_shape_symmetric_tapered_f32
-
-Makes sloping inner flange faces. Arguments: depth flange_width flange_thickness web_thickness slope. Returns a section hash reference. Invalid inputs throw a typed exception.
-
-=head2 channel_tapered and channel_tapered_f32
-
-Makes sloping inner flange faces. Arguments: depth flange_width flange_thickness web_thickness slope. Returns a section hash reference. Invalid inputs throw a typed exception.
-
-=cut

@@ -7,6 +7,9 @@ use FindBin qw($Bin);
 use Test2::V0;
 use Math::RiceMath::Sections ();
 
+skip_all('independent reference data needs a repository checkout')
+    if !-f "$Bin/../../tests/data/fillets.tsv";
+
 my $count = 0;
 for my $file (qw(fillets tapered)) {
     open my $input, '<', "$Bin/../../tests/data/$file.tsv";
