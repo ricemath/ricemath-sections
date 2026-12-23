@@ -7,6 +7,7 @@ use ricemath_sections::{
     RegularPolygon, Section, Semicircle, Shape, Tee, Trapezoid, Triangle, VERSION, ZShape, fem,
     plastic, polygon, torsion, transform,
 };
+pub mod uncertain;
 /// Status: ok.
 pub const RM_SECTIONS_OK: i32 = 0;
 /// Status: invalid input.

@@ -1963,6 +1963,40 @@ The results were compared with reference values that were calculated with 60 dig
 
 Each C result has the same bits as the Rust result. The library gives geometry only, not a design. You are responsible for the use of a result.
 
+## Numbers with an uncertainty
+
+This section is optional. The calls above do not change. Include a second header to use a number with an uncertainty:
+
+```text
+#include "ricemath_sections_uncertain.h"
+```
+
+The header includes the plain header. It is in the release archive, in `include/`. These functions have an uncertain form: `torsion_circle`, `torsion_hollow_circle`, `torsion_ellipse`, `torsion_equilateral_triangle`, `torsion_rectangle`, `shift` and `rotate`. Each has a name with the ending `_u` (for `f32`, `_f32_u`).
+
+Each real input is one `rm_measured` (value, std_dev), in the order of the plain call. The output is one `rm_measured_out` (`shift` and `rotate`: `rm_sections_moments_u`, with one for each field). The error detail is last, as in the plain call.
+
+| Plain call | Call with an uncertainty |
+|---|---|
+| `rm_sections_torsion_rectangle(6.0, 4.0, &j, &detail)` | `rm_sections_torsion_rectangle_u(w, h, &ju, &detail)` with `rm_measured w = {6.0, 0.1}, h = {4.0, 0.1};` |
+
+The value `ju.value` has the same bits as `j`. `ju.std_dev` has the unit of the value. A `std_dev` of 0 is an exact input. The `std_dev` of the output is `sqrt(sum g[i] g[j] u[i] u[j] r[i][j])`: g is the partial derivative, u the standard deviation, r the correlation matrix (identity for independent inputs).
+
+### How to read note
+
+Always read `note` of each output. A call with a warning returns status 0.
+
+| note | Meaning |
+|---|---|
+| 0 | Nothing to report. |
+| 1 + 256 * p | near_limit: the result is valid. Input p (counted from 1) is within 2 standard deviations of its limit, or a formula seam is that near (a corner). |
+| 2 | unavailable: value and std_dev are NaN. Only this output; the others are normal. |
+
+`rm_sections_note_text(note)` gives a static text. A std_dev that is negative, infinite or NaN gives status 8 (`RM_SECTIONS_BAD_STD_DEV`) and names the input. A bad correlation matrix gives 9, and a result with no available output gives 10. A nominal value that the plain call refuses gives the status of the plain call. An error writes nothing to the outputs.
+
+### Linked inputs: the `_propagate` form
+
+For inputs that are correlated, and for other languages, use the name with the ending `_propagate` (`_f32_propagate`): `value`, `std_dev` (one element for each input), `corr` (n x n, row-major, `NULL` for independent inputs), then `out_value`, `out_std_dev`, `out_note` (one element for each output), `out_grad` (outputs x inputs, row-major, may be `NULL`) and the error detail. `out_grad` holds the full partial derivative of every input, also of an exact input.
+
 ## Release notes
 
 Newest first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-sections/blob/main/CHANGELOG.md).
