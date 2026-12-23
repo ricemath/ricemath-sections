@@ -60,6 +60,8 @@ const sectionFields = [
  * @property {() => number} rm_sections_wasm_result_ptr
  * @property {(number: number) => number} rm_sections_wasm_call
  * @property {(number: number) => number} rm_sections_wasm_call_f32
+ * @property {(number: number) => number} rm_sections_wasm_call_u
+ * @property {(number: number) => number} rm_sections_wasm_call_f32_u
  */
 
 /**
@@ -124,15 +126,15 @@ export async function load(source) {
   const badCall = (reason) => {
     throw new SectionsError(STATUS.BAD_CALL, text(exports.rm_sections_wasm_status_name(STATUS.BAD_CALL)), "", reason);
   };
-  /** @param {(number: number) => number} invoke */
-  const functions = (invoke) => {
-    /** @param {string} name @param {ArrayLike<number>} args */
-    const call = (name, args) => {
+  /** @param {(number: number) => number} invoke @param {(number: number) => number} invokeU */
+  const functions = (invoke, invokeU) => {
+    /** @param {string} name @param {ArrayLike<number>} args @param {(number: number) => number} [run] */
+    const call = (name, args, run = invoke) => {
       const number = functionNames.indexOf(name);
       if (number < 0) badCall("unknown function");
       const address = exports.rm_sections_wasm_args(args.length);
       new Float64Array(exports.memory.buffer, address, args.length).set(args);
-      const status = invoke(number);
+      const status = run(number);
       if (status !== STATUS.OK) {
         const pointer = exports.rm_sections_wasm_error_ptr();
         const record = new DataView(exports.memory.buffer, pointer, 120);
@@ -147,6 +149,54 @@ export async function load(source) {
       const pointer = exports.rm_sections_wasm_result_ptr();
       return new Float64Array(new Float64Array(exports.memory.buffer, pointer, length));
     };
+    /** @param {unknown} x @returns {boolean} */
+    const isRecord = (x) => typeof x === "object" && x !== null && "value" in x && "stdDev" in x;
+    /** @param {unknown} x @param {string} input @returns {[number, number]} */
+    const measured = (x, input) => {
+      if (typeof x === "number") return [x, 0];
+      if (typeof x === "object" && x !== null && x.constructor?.name === "Uncertain") {
+        throw new TypeError(`${input}: an Uncertain object of the RiceMath uncertain library is not accepted: its correlations would be lost; pass { value, stdDev }`);
+      }
+      if (!isRecord(x)) throw new TypeError(`${input} must be a number or a { value, stdDev } record`);
+      const { value, stdDev } = /** @type {{value: number, stdDev: number}} */ (x);
+      if (typeof value !== "number" || typeof stdDev !== "number") throw new TypeError(`${input}: value and stdDev must be numbers`);
+      return [value, stdDev];
+    };
+    /** Uncertain call. Look for a record only when an argument is not a number.
+     * @param {string} name @param {string[]} inputs @param {string[]} outputs @param {unknown[]} args */
+    const uncertain = (name, inputs, outputs, args) => {
+      const flat = args.flatMap((a, i) => (inputs.length > args.length && i === 0 && typeof a === "object" && !isRecord(a)
+        ? ["ixx", "iyy", "ixy"].map((k) => /** @type {Record<string, unknown>} */ (a)[k]) : [a]));
+      if (flat.length !== inputs.length) badCall("wrong argument count");
+      const pairs = flat.map((x, i) => measured(x, inputs[i]));
+      const values = call(name, pairs.flat(), invokeU);
+      const n = inputs.length;
+      /** @type {string[]} */ const warnings = [];
+      /** @type {Record<string, string>} */ const unavailable = {};
+      const out = outputs.map((output, k) => {
+        const at = k * (3 + n);
+        const note = values[at + 2];
+        const gradient = Array.from(values.subarray(at + 3, at + 3 + n));
+        if ((note & 255) === 2) {
+          unavailable[output] = "no correct stdDev: a formula seam is a jump here";
+          return { value: null, stdDev: null, gradient };
+        }
+        if ((note & 255) === 1) {
+          const input = inputs[(note >> 8) - 1] ?? "an input";
+          warnings.push(`near_limit: ${input} is within 2 standard deviations of its limit or of a formula seam (${output})`);
+        }
+        return { value: values[at], stdDev: values[at + 1], gradient };
+      });
+      for (const w of warnings) console.warn(w);
+      return outputs.length === 1 && outputs[0] === "j"
+        ? { ...out[0], warnings, unavailable }
+        : { ...Object.fromEntries(outputs.map((o, k) => [o, out[k]])), warnings, unavailable };
+    };
+    /** @param {unknown[]} args */
+    const plain = (args) => args.every((a) => typeof a === "number");
+    /** @param {string} name @param {string[]} inputs @param {string} method */
+    const scalar = (name, inputs) => (/** @type {unknown[]} */ ...args) =>
+      plain(args) ? call(name, /** @type {number[]} */ (args))[0] : uncertain(name, inputs, ["j"], args);
     /** @type {Record<string, any>} */
     const api = { call };
     for (const [member, name, count] of shapes) {
@@ -164,14 +214,11 @@ export async function load(source) {
         return [functionNames.indexOf(shape[1]), ...Array.from({ length: 6 },
           (_, /** @type {number} */ i) => part.params[i] ?? 0), part.dx, part.dy, part.angle, part.weight];
       }))),
-      torsionCircle: (/** @type {number} */ diameter) => call("torsion_circle", [diameter])[0],
-      torsionHollowCircle: (/** @type {number} */ diameter, /** @type {number} */ thickness) =>
-        call("torsion_hollow_circle", [diameter, thickness])[0],
-      torsionEllipse: (/** @type {number} */ width, /** @type {number} */ height) =>
-        call("torsion_ellipse", [width, height])[0],
-      torsionEquilateralTriangle: (/** @type {number} */ side) => call("torsion_equilateral_triangle", [side])[0],
-      torsionRectangle: (/** @type {number} */ width, /** @type {number} */ height) =>
-        call("torsion_rectangle", [width, height])[0],
+      torsionCircle: scalar("torsion_circle", ["diameter"]),
+      torsionHollowCircle: scalar("torsion_hollow_circle", ["diameter", "thickness"]),
+      torsionEllipse: scalar("torsion_ellipse", ["width", "height"]),
+      torsionEquilateralTriangle: scalar("torsion_equilateral_triangle", ["side"]),
+      torsionRectangle: scalar("torsion_rectangle", ["width", "height"]),
       torsionThinWallClosed: (/** @type {number} */ area, /** @type {Vertices} */ segments) =>
         call("torsion_thin_wall_closed", [area, ...segments.flat()])[0],
       torsionThinWallOpenApprox: (/** @type {Vertices} */ segments) =>
@@ -194,14 +241,17 @@ export async function load(source) {
           call("fem_shear_areas_cowper", [poissonRatio, nodes.length, ...nodes.flat(), ...triangles.flat()])),
       polygonPlastic: (/** @type {Vertices} */ vertices) =>
         objectOf(["zpx", "zpy", "xPna", "yPna"], call("polygon_plastic", vertices.flat())),
-      shift: (/** @type {MomentsArg} */ m, /** @type {number} */ area, /** @type {number} */ dx, /** @type {number} */ dy) =>
-        momentsOf(call("shift", [...momentArgs(m), area, dx, dy])),
-      rotate: (/** @type {MomentsArg} */ m, /** @type {number} */ angle) =>
-        momentsOf(call("rotate", [...momentArgs(m), angle])),
+      shift: (/** @type {any} */ m, /** @type {any} */ area, /** @type {any} */ dx, /** @type {any} */ dy) =>
+        plain([m.ixx, m.iyy, m.ixy, area, dx, dy]) ? momentsOf(call("shift", [...momentArgs(m), area, dx, dy]))
+          : uncertain("shift", ["ixx", "iyy", "ixy", "area", "dx", "dy"], ["ixx", "iyy", "ixy"], [m, area, dx, dy]),
+      rotate: (/** @type {any} */ m, /** @type {any} */ angle) =>
+        plain([m.ixx, m.iyy, m.ixy, angle]) ? momentsOf(call("rotate", [...momentArgs(m), angle]))
+          : uncertain("rotate", ["ixx", "iyy", "ixy", "angle"], ["ixx", "iyy", "ixy"], [m, angle]),
       principal: (/** @type {MomentsArg} */ m) => objectOf(["i1", "i2", "theta"], call("principal", momentArgs(m))),
     });
     return /** @type {import('./sections.js').Functions} */ (api);
   };
   return { version, exports: instance.exports, functionNames,
-    f64: functions(exports.rm_sections_wasm_call), f32: functions(exports.rm_sections_wasm_call_f32) };
+    f64: functions(exports.rm_sections_wasm_call, exports.rm_sections_wasm_call_u),
+    f32: functions(exports.rm_sections_wasm_call_f32, exports.rm_sections_wasm_call_f32_u) };
 }
