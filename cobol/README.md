@@ -561,6 +561,38 @@ Not in this language: `Angle::leg_x`, `Angle::leg_y`, `Angle::thickness`, `Angle
 
 **Method:** Exact integration of added root pieces or of the straight outline.
 
+### `hollow_rectangle_rounded` (`HollowRectangle::rounded`)
+
+**In plain words:** Makes a rectangular tube with round outer corners.
+
+**Call:** `CALL "rm_sections_hollow_rectangle_rounded" USING BY VALUE WIDTH HEIGHT THICKNESS OUTER-RADIUS BY REFERENCE RM-SECTION RM-DETAIL RETURNING ST`.
+
+**Inputs:** The scalar arguments are `COMP-2`, in the order shown. Use one length unit for all dimensions. The `_f32` form uses the float calling convention described above and `RM-SECTION-F32`.
+
+**Result:** Caller-owned `RM-SECTION`. The 24 section properties: area in L², centroid and distances in L, moments in L⁴, moduli in L³, and angles in radians.
+
+**It fails when:** Dimensions must be finite and positive. The outer radius must be greater than the wall thickness and less than half the width and half the height. A nonzero status identifies the input; the output stays unchanged.
+
+**Example:** With inputs `4.0, 6.0, 1.0, 1.5` the call returns status `0` and area `14.28318531`.
+
+**Method:** Rectangles minus rounded corner regions, combined by the parallel-axis theorem.
+
+### `i_shape_symmetric_filleted` (`IShape::symmetric_filleted`)
+
+**In plain words:** Makes an equal-flange I beam with four rounded inside corners.
+
+**Call:** `CALL "rm_sections_i_shape_symmetric_filleted" USING BY VALUE DEPTH FLANGE-WIDTH FLANGE-THICKNESS WEB-THICKNESS ROOT-RADIUS BY REFERENCE RM-SECTION RM-DETAIL RETURNING ST`.
+
+**Inputs:** The scalar arguments are `COMP-2`, in the order shown. Use one length unit for all dimensions. Radius may be zero. The `_f32` form uses the float calling convention described above and `RM-SECTION-F32`.
+
+**Result:** Caller-owned `RM-SECTION`. The 24 section properties: area in L², centroid and distances in L, moments in L⁴, moduli in L³, and angles in radians.
+
+**It fails when:** Dimensions must be finite and positive. The radius must be finite and nonnegative, and the corners must fit within the flange and web. A nonzero status identifies the input; the output stays unchanged.
+
+**Example:** With inputs `10.0, 6.0, 1.0, 0.5, 0.75` the call returns status `0` and area `16.48285413`.
+
+**Method:** Exact integration of the added corner pieces.
+
 ### `angle_filleted` (`Angle::filleted`)
 
 **In plain words:** Makes an angle with one rounded inside corner.

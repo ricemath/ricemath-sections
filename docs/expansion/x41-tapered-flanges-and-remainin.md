@@ -51,3 +51,5 @@ bindings remain for their assigned follow-on tasks. The pre-existing
 IShape::symmetric_filleted and HollowRectangle::rounded remain unchanged.
 
 Language status: all five functions are available through C, Java, Python (ctypes and pyo3), Perl, MATLAB or Octave, R, Fortran, COBOL and the Excel XLL. R uses double precision; the other bindings expose f64 and f32. Each binding replays the generated reference data in place.
+
+Fortran and COBOL also expose HollowRectangle::rounded and IShape::symmetric_filleted (`rm_sections_hollow_rectangle_rounded`, `rm_sections_i_shape_symmetric_filleted`, double and `_f32`). Each replays tests/data/rounded_tube.tsv and tests/data/i_fillet.tsv in place.
