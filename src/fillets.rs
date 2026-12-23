@@ -97,7 +97,7 @@ pub(crate) fn add<T: Float>(base: Section<T>, r: T, roots: &[(T, T, T, T)]) -> R
         ixy = ixy + sx * sy * k + area * px * py;
     }
     let section = finish(Local {
-        area: total, cx, cy, ixx, iyy, ixy,
+        area: total, cx, cy, ixx, iyy, ixy, ox: T::ZERO, oy: T::ZERO,
         x_min: T::ZERO, x_max: base.c_left + base.c_right,
         y_min: T::ZERO, y_max: base.c_bottom + base.c_top,
         zpx: None, zpy: None,
