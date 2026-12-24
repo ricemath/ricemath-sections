@@ -5,6 +5,7 @@
 #include <math.h>
 #include <string.h>
 #include "ricemath_sections.h"
+#include "ricemath_sections_uncertain.h"
 
 static const double EMPTY[1] = {0.0};
 
@@ -244,6 +245,63 @@ SEXP rm_r_moments(SEXP kind, SEXP args) {
     return finish(st, &d, v, 3);
 }
 
+/* Uncertain inputs. id 0..4: torsion circle, hollow circle, ellipse, equilateral triangle,
+   rectangle; 5: shift; 6: rotate. Returns list(status, field, reason, value, std_dev, note, grad);
+   grad is outputs x inputs, row-major. */
+typedef int32_t (*propagate_fn)(const double *, const double *, const double *, double *, double *,
+                                int32_t *, double *, rm_sections_error_detail *);
+static const propagate_fn PROPAGATE[7] = {
+    rm_sections_torsion_circle_propagate, rm_sections_torsion_hollow_circle_propagate,
+    rm_sections_torsion_ellipse_propagate, rm_sections_torsion_equilateral_triangle_propagate,
+    rm_sections_torsion_rectangle_propagate, rm_sections_shift_propagate,
+    rm_sections_rotate_propagate};
+static const int PROPAGATE_IN[7] = {1, 2, 2, 1, 2, 6, 4};
+static const int PROPAGATE_OUT[7] = {1, 1, 1, 1, 1, 3, 3};
+
+SEXP rm_r_propagate(SEXP id, SEXP value, SEXP sd, SEXP corr) {
+    int k = asInteger(id);
+    if (k < 0 || k > 6) error("unknown function");
+    int n = PROPAGATE_IN[k], m = PROPAGATE_OUT[k];
+    const double *v = dbl(value, n, "value");
+    const double *u = dbl(sd, n, "std_dev");
+    const double *r = corr == R_NilValue ? NULL : dbl(corr, (R_xlen_t)n * n, "corr");
+    double ov[3] = {0, 0, 0}, os[3] = {0, 0, 0}, grad[18];
+    int32_t on[3] = {0, 0, 0};
+    memset(grad, 0, sizeof grad);
+    rm_sections_error_detail d;
+    memset(&d, 0, sizeof d);
+    int32_t st = PROPAGATE[k](v, u, r, ov, os, on, grad, &d);
+    SEXP res = PROTECT(allocVector(VECSXP, 7));
+    SEXP nm = PROTECT(allocVector(STRSXP, 7));
+    const char *labels[7] = {"status", "field", "reason", "value", "std_dev", "note", "grad"};
+    for (int i = 0; i < 7; i++) SET_STRING_ELT(nm, i, mkChar(labels[i]));
+    setAttrib(res, R_NamesSymbol, nm);
+    char field[33], reason[129];
+    memcpy(field, d.field, 32);
+    field[32] = 0;
+    memcpy(reason, d.reason, 128);
+    reason[128] = 0;
+    SET_VECTOR_ELT(res, 0, ScalarInteger((int)st));
+    SET_VECTOR_ELT(res, 1, mkString(field));
+    SET_VECTOR_ELT(res, 2, mkString(reason));
+    SEXP a = PROTECT(allocVector(REALSXP, m));
+    SEXP b = PROTECT(allocVector(REALSXP, m));
+    SEXP c = PROTECT(allocVector(INTSXP, m));
+    SEXP g = PROTECT(allocVector(REALSXP, m * n));
+    for (int i = 0; i < m; i++) {
+        REAL(a)[i] = ov[i];
+        REAL(b)[i] = os[i];
+        INTEGER(c)[i] = (int)on[i];
+    }
+    for (int i = 0; i < m * n; i++) REAL(g)[i] = grad[i];
+    SET_VECTOR_ELT(res, 3, a);
+    SET_VECTOR_ELT(res, 4, b);
+    SET_VECTOR_ELT(res, 5, c);
+    SET_VECTOR_ELT(res, 6, g);
+    UNPROTECT(6);
+    return res;
+}
+
 SEXP rm_r_version(void) { return mkString(rm_sections_version()); }
 
 SEXP rm_r_kind_name(SEXP code) {
@@ -258,6 +316,7 @@ static const R_CallMethodDef CALLS[] = {
     {"rm_r_composite", (DL_FUNC)&rm_r_composite, 1},
     {"rm_r_fem", (DL_FUNC)&rm_r_fem, 4},
     {"rm_r_moments", (DL_FUNC)&rm_r_moments, 2},
+    {"rm_r_propagate", (DL_FUNC)&rm_r_propagate, 4},
     {"rm_r_version", (DL_FUNC)&rm_r_version, 0},
     {"rm_r_kind_name", (DL_FUNC)&rm_r_kind_name, 1},
     {NULL, NULL, 0}};

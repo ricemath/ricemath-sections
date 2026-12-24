@@ -45,7 +45,11 @@ num <- function(...) {
 
 shape <- function(id, ...) finish(.Call(C_rm_r_shape, id, num(...)), section_names, sys.call(-1))
 
-torsion <- function(id, ...) finish(.Call(C_rm_r_torsion, id, num(...)), "j", sys.call(-1))
+torsion <- function(id, ...) {
+  a <- list(...)
+  if (any(vapply(a, is_uncertain, NA))) return(uncertain_call(id, a, sys.call(-1)))
+  finish(.Call(C_rm_r_torsion, id, num(...)), "j", sys.call(-1))
+}
 
 #' Section properties of a shape
 #'
@@ -271,12 +275,16 @@ moment_values <- function(m) {
 #' @rdname moments
 #' @export
 shift <- function(moments, area, dx, dy) {
+  a <- list(moments[["ixx"]], moments[["iyy"]], moments[["ixy"]], area, dx, dy)
+  if (any(vapply(a, is_uncertain, NA))) return(uncertain_call(5L, a, sys.call()))
   finish(.Call(C_rm_r_moments, 0L, num(moment_values(moments), area, dx, dy)),
          c("ixx", "iyy", "ixy"), sys.call())
 }
 #' @rdname moments
 #' @export
 rotate <- function(moments, angle) {
+  a <- list(moments[["ixx"]], moments[["iyy"]], moments[["ixy"]], angle)
+  if (any(vapply(a, is_uncertain, NA))) return(uncertain_call(6L, a, sys.call()))
   finish(.Call(C_rm_r_moments, 1L, num(moment_values(moments), angle)),
          c("ixx", "iyy", "ixy"), sys.call())
 }
