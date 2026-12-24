@@ -643,6 +643,8 @@ Not in this language: `Angle::leg_x`, `Angle::leg_y`, `Angle::thickness`, `Angle
 
 ## Uncertainty (optional)
 
+See the [guide to numbers with an uncertainty](https://github.com/ricemath/ricemath-sections/blob/main/docs/guide/numbers-with-an-uncertainty.md) for a full example.
+
 This section is for a caller who has a measured number with a standard deviation. Plain calls do not change.
 
 Copy `rm-uncertain.cpy`. Its entries end in `-U`. Call the C function with the ending `_propagate` (COBOL passes arrays by reference). Plain call and uncertain call side by side (see `cobol/examples/uncertain.cob`):

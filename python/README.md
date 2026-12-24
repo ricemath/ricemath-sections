@@ -2047,6 +2047,8 @@ Use one length unit throughout each calculation.
 
 ## Numbers with an uncertainty
 
+See the [guide to numbers with an uncertainty](https://github.com/ricemath/ricemath-sections/blob/main/docs/guide/numbers-with-an-uncertainty.md) for a full example.
+
 Plain calls do not change. This section is only for callers who have measured numbers with a
 standard deviation. `torsion_circle`, `torsion_hollow_circle`, `torsion_ellipse`,
 `torsion_equilateral_triangle`, `torsion_rectangle`, `shift` and `rotate` (and the `_f32` forms)

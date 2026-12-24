@@ -74,6 +74,8 @@ Example: arguments 10.0_c_double, 6.0_c_double, 1.0_c_double, 0.5_c_double, 0.75
 
 ## Uncertainty (optional)
 
+See the [guide to numbers with an uncertainty](https://github.com/ricemath/ricemath-sections/blob/main/docs/guide/numbers-with-an-uncertainty.md) for a full example.
+
 This section is for a caller who has a measured number with a standard deviation. Plain calls do not change.
 
 Plain call and uncertain call side by side:

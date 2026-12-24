@@ -1048,6 +1048,8 @@ This part is for people who work on the module.
 
 ### Numbers with an uncertainty
 
+See the [guide to numbers with an uncertainty](https://github.com/ricemath/ricemath-sections/blob/main/docs/guide/numbers-with-an-uncertainty.md) for a full example.
+
 Plain calls do not change. Use this part only when you have a measured number with a standard deviation.
 
 A plain call and an uncertain call, side by side. The uncertain call takes one `{ value => ..., std_dev => ... }` hash for each input, in the same order. A plain number and a hash can be mixed. The result has the same value bits, `std_dev`, `gradient`, `warnings` and `unavailable`.

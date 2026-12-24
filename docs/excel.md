@@ -715,6 +715,8 @@ Ask a question or report a fault on the [issues page](https://github.com/ricemat
 
 ## Uncertain inputs (optional)
 
+See the [guide to numbers with an uncertainty](https://github.com/ricemath/ricemath-sections/blob/main/docs/guide/numbers-with-an-uncertainty.md) for a full example.
+
 Existing formulas do not change. The functions below add a form with `_U` at the end for a user who has a measured value with a standard deviation.
 
 The same name cannot work, because a cell holds one number: the plain function gives one number, and the uncertain form must give value, standard deviation and note. So the `_U` function is a separate name.

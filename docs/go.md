@@ -159,6 +159,8 @@ Go results match Rust within fixture tolerances `k * eps` with field scales, not
 
 ## Numbers with an uncertainty
 
+See the [guide to numbers with an uncertainty](https://github.com/ricemath/ricemath-sections/blob/main/docs/guide/numbers-with-an-uncertainty.md) for a full example.
+
 Plain calls do not change: same signature, same result bits, no new argument. A caller who wants a standard deviation adds a `U` to the name and gives one `Measured` (value and standard deviation) for each input, in the order of the plain function. `TorsionCircleU`, `TorsionHollowCircleU`, `TorsionEllipseU`, `TorsionEquilateralTriangleU`, `TorsionRectangleU`, `ShiftU` and `RotateU` are the forms in scope. The value has the same bits as the plain result.
 
 ```go
