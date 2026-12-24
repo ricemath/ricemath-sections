@@ -5,9 +5,11 @@
 #include <stddef.h>
 #include <stdint.h>
 #include <string.h>
+#include <stdio.h>
 #include <stdlib.h>
 #include "xll_abi.h"
 #include "ricemath_sections.h"
+#include "ricemath_sections_uncertain.h"
 
 static XllCallback callback;
 static _Thread_local XLOPER12 result;
@@ -24,7 +26,7 @@ static XLOPER12 *scalar(int32_t status, double value)
     return &result;
 }
 /* Coerce slices to row-major numeric arrays and release Excel's temporary. */
-static int array_values(XLOPER12 *input, double **values, size_t columns, size_t *count)
+static int array_values_ex(XLOPER12 *input, double **values, size_t columns, size_t *count, int empty_is_zero)
 {
     XLOPER12 converted = {0};
     XLOPER12 type = {.val.w = xltypeMulti, .xltype = xltypeInt};
@@ -41,12 +43,17 @@ static int array_values(XLOPER12 *input, double **values, size_t columns, size_t
         const XLOPER12 *cell = &converted.val.array.lparray[i];
         if (cell->xltype == xltypeNum) { (*values)[i] = cell->val.num; }
         else if (cell->xltype == xltypeInt) { (*values)[i] = (double)cell->val.w; }
+        else if (empty_is_zero != 0 && (cell->xltype == xltypeNil || cell->xltype == xltypeMissing)) { (*values)[i] = 0.0; }
         else { ok = 0; }
     }
     XLOPER12 *free_args[] = {&converted};
     (void)Excel12v(xlFree, NULL, 1, free_args);
     if (ok == 0) { free(*values); *values = NULL; }
     *count = length; return ok;
+}
+static int array_values(XLOPER12 *input, double **values, size_t columns, size_t *count)
+{
+    return array_values_ex(input, values, columns, count, 0);
 }
 static XLOPER12 *vector(int32_t status, const double *values, size_t count)
 {
@@ -276,7 +283,8 @@ static int array_values_f32(XLOPER12 *input, float **values, size_t columns, siz
     __declspec(dllexport) XLOPER12 *WINAPI xll_##name(PARAM_##shape) { CALL_##shape(rm_sections_##name); }
 #include "udf_list.h"
 #undef UDF
-static const struct { const char *symbol, *type, *name, *args, *help; } entries[] = {
+typedef struct { const char *symbol, *type, *name, *args, *help; } Entry;
+static const Entry entries[] = {
 #define UDF(name, id, shape, help) {"xll_" #name, TYPE_##shape, "SECTIONS." #id, ARG_##shape, help},
 #include "udf_list.h"
 #undef UDF
@@ -288,6 +296,122 @@ static void string_value(XLOPER12 *value, XCHAR *buffer, const char *text)
     for (size_t i = 0; i < len; ++i) { buffer[i + 1] = (unsigned char)text[i]; }
     buffer[0] = (XCHAR)len; value->xltype = xltypeStr; value->val.str = buffer;
 }
+/* Uncertain forms (suffix _U): one standard deviation for each input, in the same order.
+ * The result is a row for each output: value, std_dev, note. An empty standard deviation
+ * counts as 0. An unavailable output has #N/A in two cells and the reason in the note. */
+static XLOPER12 *u_error(int32_t status)
+{
+    const int32_t kind = rm_sections_error_kind(status);
+    const int bad_input = (kind >= RM_SECTIONS_INVALID_INPUT && kind <= RM_SECTIONS_OUT_OF_RANGE) ||
+                          kind == RM_SECTIONS_BAD_STD_DEV || kind == RM_SECTIONS_BAD_CORRELATION ||
+                          kind == RM_SECTIONS_UNAVAILABLE;
+    result.xltype = xltypeErr;
+    result.val.err = bad_input ? xlerrNum : xlerrValue;
+    return &result;
+}
+static XLOPER12 *u_result(int32_t status, const rm_measured_out *outs, size_t count, const char *const *inputs, size_t input_count)
+{
+    static _Thread_local XLOPER12 cells[9];
+    static _Thread_local XCHAR notes[3][256];
+    if (status != 0) { return u_error(status); }
+    for (size_t r = 0; r < count; ++r) {
+        XLOPER12 *row = &cells[r * 3];
+        const int32_t kind = outs[r].note & 255;
+        const size_t position = (size_t)(outs[r].note >> 8);
+        char text[200] = "";
+        if (kind == RM_NOTE_UNAVAILABLE) {
+            row[0].xltype = xltypeErr; row[0].val.err = xlerrNA;
+            row[1].xltype = xltypeErr; row[1].val.err = xlerrNA;
+            (void)snprintf(text, sizeof text, "%s", rm_sections_note_text(outs[r].note));
+        } else {
+            row[0].xltype = xltypeNum; row[0].val.num = outs[r].value;
+            row[1].xltype = xltypeNum; row[1].val.num = outs[r].std_dev;
+            if (kind == RM_NOTE_NEAR_LIMIT) {
+                (void)snprintf(text, sizeof text, "near_limit: %s is within 2 standard deviations of its limit or of a formula seam",
+                               position >= 1 && position <= input_count ? inputs[position - 1] : "an input");
+            }
+        }
+        string_value(&row[2], notes[r], text);
+    }
+    result.xltype = xltypeMulti; result.val.array.lparray = cells;
+    result.val.array.rows = (int32_t)count; result.val.array.columns = 3;
+    return &result;
+}
+#define MEASURED(v, s) ((rm_measured){(v), (s)})
+#define UDF_U1(name, a) \
+    __declspec(dllexport) XLOPER12 *WINAPI xll_##name##_u(double a, double a##_sd); \
+    __declspec(dllexport) XLOPER12 *WINAPI xll_##name##_u(double a, double a##_sd) \
+    { \
+        static const char *const inputs[] = {#a}; \
+        rm_measured_out out = {0}; \
+        const int32_t status = rm_sections_##name##_u(MEASURED(a, a##_sd), &out, NULL); \
+        return u_result(status, &out, 1, inputs, 1); \
+    }
+#define UDF_U2(name, a, b) \
+    __declspec(dllexport) XLOPER12 *WINAPI xll_##name##_u(double a, double b, double a##_sd, double b##_sd); \
+    __declspec(dllexport) XLOPER12 *WINAPI xll_##name##_u(double a, double b, double a##_sd, double b##_sd) \
+    { \
+        static const char *const inputs[] = {#a, #b}; \
+        rm_measured_out out = {0}; \
+        const int32_t status = rm_sections_##name##_u(MEASURED(a, a##_sd), MEASURED(b, b##_sd), &out, NULL); \
+        return u_result(status, &out, 1, inputs, 2); \
+    }
+UDF_U1(torsion_circle, diameter)
+UDF_U2(torsion_hollow_circle, diameter, thickness)
+UDF_U2(torsion_ellipse, width, height)
+UDF_U1(torsion_equilateral_triangle, side)
+UDF_U2(torsion_rectangle, width, height)
+/* Read the three moments and their three standard deviations; a missing range counts as 0. */
+static int32_t u_moments(XLOPER12 *input, XLOPER12 *deviation, rm_measured *m)
+{
+    double *values = NULL;
+    double *sd = NULL;
+    size_t count = 0;
+    size_t sd_count = 0;
+    if (array_values(input, &values, 3, &count) == 0) { return RM_SECTIONS_UNKNOWN_ERROR; }
+    int32_t status = count == 3 ? 0 : RM_SECTIONS_UNKNOWN_ERROR;
+    if (status == 0 && deviation != NULL && deviation->xltype != xltypeMissing && deviation->xltype != xltypeNil) {
+        if (array_values_ex(deviation, &sd, 3, &sd_count, 1) == 0 || sd_count != 3) { status = RM_SECTIONS_UNKNOWN_ERROR; }
+    }
+    for (size_t i = 0; status == 0 && i < 3; ++i) { m[i] = MEASURED(values[i], sd != NULL ? sd[i] : 0.0); }
+    free(values); free(sd);
+    return status;
+}
+__declspec(dllexport) XLOPER12 *WINAPI xll_shift_u(XLOPER12 *input, double area, double dx, double dy, XLOPER12 *m_sd, double area_sd, double dx_sd, double dy_sd);
+__declspec(dllexport) XLOPER12 *WINAPI xll_shift_u(XLOPER12 *input, double area, double dx, double dy, XLOPER12 *m_sd, double area_sd, double dx_sd, double dy_sd)
+{
+    static const char *const inputs[] = {"ixx", "iyy", "ixy", "area", "dx", "dy"};
+    rm_measured m[3] = {{0, 0}, {0, 0}, {0, 0}};
+    int32_t status = u_moments(input, m_sd, m);
+    if (status != 0) { return scalar(status, 0.0); }
+    rm_sections_moments_u out = {0};
+    status = rm_sections_shift_u(m[0], m[1], m[2], MEASURED(area, area_sd), MEASURED(dx, dx_sd), MEASURED(dy, dy_sd), &out, NULL);
+    rm_measured_out outs[3];
+    (void)memcpy(outs, &out, sizeof outs);
+    return u_result(status, outs, 3, inputs, 6);
+}
+__declspec(dllexport) XLOPER12 *WINAPI xll_rotate_u(XLOPER12 *input, double angle, XLOPER12 *m_sd, double angle_sd);
+__declspec(dllexport) XLOPER12 *WINAPI xll_rotate_u(XLOPER12 *input, double angle, XLOPER12 *m_sd, double angle_sd)
+{
+    static const char *const inputs[] = {"ixx", "iyy", "ixy", "angle"};
+    rm_measured m[3] = {{0, 0}, {0, 0}, {0, 0}};
+    int32_t status = u_moments(input, m_sd, m);
+    if (status != 0) { return scalar(status, 0.0); }
+    rm_sections_moments_u out = {0};
+    status = rm_sections_rotate_u(m[0], m[1], m[2], MEASURED(angle, angle_sd), &out, NULL);
+    rm_measured_out outs[3];
+    (void)memcpy(outs, &out, sizeof outs);
+    return u_result(status, outs, 3, inputs, 4);
+}
+static const Entry entries_u[] = {
+    {"xll_torsion_circle_u", "QBB$", "SECTIONS.TORSION_CIRCLE_U", "diameter,diameter_sd", "Torsion constant of a solid circular shaft with a standard deviation. One row: value, std_dev, note. Empty standard deviation is 0."},
+    {"xll_torsion_hollow_circle_u", "QBBBB$", "SECTIONS.TORSION_HOLLOW_CIRCLE_U", "diameter,thickness,diameter_sd,thickness_sd", "Torsion constant of a circular tube with standard deviations. One row: value, std_dev, note."},
+    {"xll_torsion_ellipse_u", "QBBBB$", "SECTIONS.TORSION_ELLIPSE_U", "width,height,width_sd,height_sd", "Torsion constant of a solid ellipse with standard deviations. One row: value, std_dev, note."},
+    {"xll_torsion_equilateral_triangle_u", "QBB$", "SECTIONS.TORSION_EQUILATERAL_TRIANGLE_U", "side,side_sd", "Torsion constant of a solid equilateral triangle with a standard deviation. One row: value, std_dev, note."},
+    {"xll_torsion_rectangle_u", "QBBBB$", "SECTIONS.TORSION_RECTANGLE_U", "width,height,width_sd,height_sd", "Rectangle torsion with standard deviations. One row: value, std_dev, note."},
+    {"xll_shift_u", "QQBBBQBBB$", "SECTIONS.SHIFT_U", "m,area,dx,dy,m_sd,area_sd,dx_sd,dy_sd", "Parallel axes with standard deviations. Three rows (ixx, iyy, ixy): value, std_dev, note."},
+    {"xll_rotate_u", "QQBQB$", "SECTIONS.ROTATE_U", "m,angle,m_sd,angle_sd", "Rotate axes with standard deviations. Three rows (ixx, iyy, ixy): value, std_dev, note."},
+};
 __declspec(dllexport) int WINAPI xlAutoOpen(void);
 __declspec(dllexport) int WINAPI xlAutoClose(void);
 __declspec(dllexport) XLOPER12 *WINAPI xlAddInManagerInfo12(XLOPER12 *action);
@@ -298,9 +422,11 @@ __declspec(dllexport) int WINAPI xlAutoOpen(void)
     XLOPER12 module = {0};
     if (Excel12v(xlGetName, &module, 0, NULL) != xlretSuccess) { return 0; }
     int ok = module.xltype == xltypeStr;
-    for (size_t row = 0; ok != 0 && row < sizeof entries / sizeof entries[0]; ++row) {
-        const char *texts[] = {entries[row].symbol, entries[row].type, entries[row].name,
-                              entries[row].args, "", "ricemath sections", "", "", entries[row].help};
+    const size_t plain_count = sizeof entries / sizeof entries[0];
+    for (size_t row = 0; ok != 0 && row < plain_count + sizeof entries_u / sizeof entries_u[0]; ++row) {
+        const Entry *entry = row < plain_count ? &entries[row] : &entries_u[row - plain_count];
+        const char *texts[] = {entry->symbol, entry->type, entry->name,
+                              entry->args, "", "ricemath sections", "", "", entry->help};
         XLOPER12 values[10] = {0};
         XLOPER12 registered = {0};
         XLOPER12 *args[10];
