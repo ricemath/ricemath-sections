@@ -1,3 +1,4 @@
 Plan: remove 2 expect(indexing_slicing) in src/uncertain.rs (lines ~304,347), replace indexing with safe iteration keeping arithmetic order; lower baseline.
 - 2026-12-24T04:50:47Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-e0d7d4e5e5de4bcd8261dd27c80bd3ac.md, src/uncertain.rs, tools/lint/baseline.txt.
 Removed both expects via get()-based helpers; clippy clean, baseline lowered; gate running.
+- 2026-12-24T04:52:47Z launcher: no commit for 60 s; 211 s elapsed. Files changed so far: docs/worker-notes/demand-e0d7d4e5e5de4bcd8261dd27c80bd3ac.md, src/uncertain.rs, tools/lint/baseline.txt.
