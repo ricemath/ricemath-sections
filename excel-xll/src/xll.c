@@ -338,6 +338,8 @@ static XLOPER12 *u_result(int32_t status, const rm_measured_out *outs, size_t co
     return &result;
 }
 #define MEASURED(v, s) ((rm_measured){(v), (s)})
+/* The macro arguments name C parameters and are pasted into identifiers, so they cannot take parentheses. */
+/* NOLINTBEGIN(bugprone-macro-parentheses) */
 #define UDF_U1(name, a) \
     __declspec(dllexport) XLOPER12 *WINAPI xll_##name##_u(double a, double a##_sd); \
     __declspec(dllexport) XLOPER12 *WINAPI xll_##name##_u(double a, double a##_sd) \
@@ -356,6 +358,7 @@ static XLOPER12 *u_result(int32_t status, const rm_measured_out *outs, size_t co
         const int32_t status = rm_sections_##name##_u(MEASURED(a, a##_sd), MEASURED(b, b##_sd), &out, NULL); \
         return u_result(status, &out, 1, inputs, 2); \
     }
+/* NOLINTEND(bugprone-macro-parentheses) */
 UDF_U1(torsion_circle, diameter)
 UDF_U2(torsion_hollow_circle, diameter, thickness)
 UDF_U2(torsion_ellipse, width, height)
