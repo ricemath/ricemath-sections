@@ -1,6 +1,9 @@
-"""Patch fortran/src/ricemath_sections.f90 with the generic uncertain forms (over the C _propagate calls). Idempotent.
+"""Patch fortran/src/ricemath_sections.f90 with the generic uncertain forms.
 
-Usage: python3 tools/gen_uncertain_fortran.py   (standard library only; run from the repository root)
+The forms sit over the C _propagate calls. The patch is idempotent.
+
+Usage: python3 tools/gen_uncertain_fortran.py
+(standard library only; run from the repository root)
 """
 import re
 from pathlib import Path
