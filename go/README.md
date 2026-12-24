@@ -10,7 +10,7 @@ The Go package `ricemath.com/sections` is a port of the Rust crate in the same r
 
 ## Install
 
-The Go module is not released yet. `go get` does not work yet. Build it from a checkout of the repository:
+Install the Go module with `go get ricemath.com/sections@v0.1.2`. To build it from a checkout of the repository instead:
 
 ```sh
 git clone https://github.com/ricemath/ricemath-sections
@@ -1142,9 +1142,9 @@ The forms with the ending `Propagate` take slices of values and standard deviati
 
 Newest first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-sections/blob/main/CHANGELOG.md) and [go/CHANGELOG.md](https://github.com/ricemath/ricemath-sections/blob/main/go/CHANGELOG.md).
 
-### 0.1.2 (not released yet)
+### 0.1.2
 
-- The Go module `ricemath.com/sections` has the version of the Rust crate. It is not on a registry today, and `go get` does not work yet. Build it from a checkout (see [Install](#install)).
+- The Go module `ricemath.com/sections` has the version of the Rust crate. It is on proxy.golang.org, so `go get ricemath.com/sections@v0.1.2` works. To build it from a checkout, see [Install](#install).
 - It gives every shape constructor, `Polygon` and `PolygonPlastic`, the composite section, `Shift`, `Rotate` and `PrincipalOf`, and the torsion functions.
 - The Rust crate `ricemath-sections` (crates.io), the Python package `pyrmathsections` (PyPI) and the JavaScript package `@ricemath/sections` (npm) are separate releases of the same library.
 - The warping constants and the shear centres of the Rust crate have no Go function.

@@ -338,22 +338,23 @@ static XLOPER12 *u_result(int32_t status, const rm_measured_out *outs, size_t co
     return &result;
 }
 #define MEASURED(v, s) ((rm_measured){(v), (s)})
+/* The C parameters have fixed names; a and b are only turned into text for the note. */
 #define UDF_U1(name, a) \
-    __declspec(dllexport) XLOPER12 *WINAPI xll_##name##_u(double a, double a##_sd); \
-    __declspec(dllexport) XLOPER12 *WINAPI xll_##name##_u(double a, double a##_sd) \
+    __declspec(dllexport) XLOPER12 *WINAPI xll_##name##_u(double x, double x_sd); \
+    __declspec(dllexport) XLOPER12 *WINAPI xll_##name##_u(double x, double x_sd) \
     { \
         static const char *const inputs[] = {#a}; \
         rm_measured_out out = {0}; \
-        const int32_t status = rm_sections_##name##_u(MEASURED(a, a##_sd), &out, NULL); \
+        const int32_t status = rm_sections_##name##_u(MEASURED(x, x_sd), &out, NULL); \
         return u_result(status, &out, 1, inputs, 1); \
     }
 #define UDF_U2(name, a, b) \
-    __declspec(dllexport) XLOPER12 *WINAPI xll_##name##_u(double a, double b, double a##_sd, double b##_sd); \
-    __declspec(dllexport) XLOPER12 *WINAPI xll_##name##_u(double a, double b, double a##_sd, double b##_sd) \
+    __declspec(dllexport) XLOPER12 *WINAPI xll_##name##_u(double x, double y, double x_sd, double y_sd); \
+    __declspec(dllexport) XLOPER12 *WINAPI xll_##name##_u(double x, double y, double x_sd, double y_sd) \
     { \
         static const char *const inputs[] = {#a, #b}; \
         rm_measured_out out = {0}; \
-        const int32_t status = rm_sections_##name##_u(MEASURED(a, a##_sd), MEASURED(b, b##_sd), &out, NULL); \
+        const int32_t status = rm_sections_##name##_u(MEASURED(x, x_sd), MEASURED(y, y_sd), &out, NULL); \
         return u_result(status, &out, 1, inputs, 2); \
     }
 UDF_U1(torsion_circle, diameter)
