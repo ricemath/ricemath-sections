@@ -34,3 +34,8 @@ export function call<T>(fn: () => T): T {
     throw errorFactory(code, error.message);
   }
 }
+
+/** Build an Excel error value for one cell of an array result. */
+export function cellError(code: ExcelErrorCode, message: string): Error {
+  return errorFactory(code, message);
+}

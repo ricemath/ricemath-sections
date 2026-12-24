@@ -32,7 +32,7 @@ _Static_assert(offsetof(XLOPER12, xltype) == 24, "Excel type offset");
 enum { xltypeNum = 1, xltypeStr = 2, xltypeBool = 4, xltypeErr = 16,
        xltypeMulti = 64, xltypeMissing = 128, xltypeNil = 256, xltypeInt = 2048,
        xlbitXLFree = 0x1000, xlbitDLLFree = 0x4000 };
-enum { xlerrValue = 15, xlerrNum = 36, xlretSuccess = 0,
+enum { xlerrNA = 42, xlerrValue = 15, xlerrNum = 36, xlretSuccess = 0,
        xlSpecial = 0x4000, xlFree = xlSpecial, xlCoerce = xlSpecial | 2,
        xlGetName = xlSpecial | 9, xlfRegister = 149 };
 /* MdCallBack12 receives count and argument vector before its result. */

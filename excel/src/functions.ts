@@ -1,6 +1,13 @@
 import { SectionsError, STATUS } from "../../wasm/js/sections.js";
-import type { Moments, Section } from "../../wasm/js/sections.js";
-import { call, engine } from "./engine.ts";
+import type {
+  Measured,
+  Moments,
+  Section,
+  UncertainMoments,
+  UncertainOutput,
+  UncertainScalar,
+} from "../../wasm/js/sections.js";
+import { call, cellError, engine } from "./engine.ts";
 
 type Triple = [number, number, number];
 
@@ -807,4 +814,193 @@ export function channel_tapered(
       engine().f64.channelTapered(depth, flange_width, flange_thickness, web_thickness, slope),
     ).map((value: number | null): number | string => value ?? ""),
   ]);
+}
+
+/** One result cell: a number, a note text, or an Excel error value. */
+type UResult = Pick<UncertainScalar, "warnings" | "unavailable">;
+type UCell = number | string | Error;
+
+/** An empty standard deviation cell counts as 0. */
+function mv(value: number, sd: unknown): Measured {
+  const stdDev = sd === null || sd === undefined || sd === "" ? 0 : Number(sd);
+  return { value, stdDev };
+}
+
+/** Row: value, std_dev, note. An unavailable output has #N/A in two cells and the reason. */
+function uRow(output: string, record: UncertainOutput, result: UResult): UCell[] {
+  const reason = result.unavailable[output];
+  if (reason !== undefined || record.value === null || record.stdDev === null) {
+    const text = reason ?? "unavailable";
+    return [cellError("#N/A", text), cellError("#N/A", text), text];
+  }
+  const warning = result.warnings.find((w: string): boolean => w.endsWith(`(${output})`));
+  return [record.value, record.stdDev, warning ?? ""];
+}
+
+function scalarRow(r: UncertainScalar): UCell[][] {
+  return [uRow("j", r, r)];
+}
+
+/**
+ * Torsion constant of a solid circular shaft with a standard deviation. The name of the plain function cannot take it: a cell holds one number.
+ * @customfunction TORSION_CIRCLE_U
+ * @param diameter Diameter in length units, finite and greater than zero.
+ * @param diameter_sd Standard deviation of the diameter in length units; empty counts as 0.
+ * @returns One row: value in length^4, std_dev in length^4, note (empty, or a near_limit warning).
+ */
+export function torsion_circle_u(diameter: number, diameter_sd: number): UCell[][] {
+  return call(() => scalarRow(engine().f64.torsionCircle(mv(diameter, diameter_sd))));
+}
+
+/**
+ * Torsion constant of a circular tube with standard deviations.
+ * @customfunction TORSION_HOLLOW_CIRCLE_U
+ * @param diameter Outer diameter in length units, finite and greater than zero.
+ * @param thickness Wall thickness in length units, finite, positive, less than diameter/2.
+ * @param diameter_sd Standard deviation of the diameter; empty counts as 0.
+ * @param thickness_sd Standard deviation of the thickness; empty counts as 0.
+ * @returns One row: value in length^4, std_dev in length^4, note (empty, or a near_limit warning).
+ */
+export function torsion_hollow_circle_u(
+  diameter: number,
+  thickness: number,
+  diameter_sd: number,
+  thickness_sd: number,
+): UCell[][] {
+  return call(() =>
+    scalarRow(
+      engine().f64.torsionHollowCircle(mv(diameter, diameter_sd), mv(thickness, thickness_sd)),
+    ),
+  );
+}
+
+/**
+ * Torsion constant of a solid elliptical shaft with standard deviations.
+ * @customfunction TORSION_ELLIPSE_U
+ * @param width Full axis width in length units, finite and greater than zero.
+ * @param height Full axis height in length units, finite and greater than zero.
+ * @param width_sd Standard deviation of the width; empty counts as 0.
+ * @param height_sd Standard deviation of the height; empty counts as 0.
+ * @returns One row: value in length^4, std_dev in length^4, note (empty, or a near_limit warning).
+ */
+export function torsion_ellipse_u(
+  width: number,
+  height: number,
+  width_sd: number,
+  height_sd: number,
+): UCell[][] {
+  return call(() =>
+    scalarRow(engine().f64.torsionEllipse(mv(width, width_sd), mv(height, height_sd))),
+  );
+}
+
+/**
+ * Torsion constant of a solid equilateral triangle with a standard deviation.
+ * @customfunction TORSION_EQUILATERAL_TRIANGLE_U
+ * @param side Side length in length units, finite and greater than zero.
+ * @param side_sd Standard deviation of the side; empty counts as 0.
+ * @returns One row: value in length^4, std_dev in length^4, note (empty, or a near_limit warning).
+ */
+export function torsion_equilateral_triangle_u(side: number, side_sd: number): UCell[][] {
+  return call(() => scalarRow(engine().f64.torsionEquilateralTriangle(mv(side, side_sd))));
+}
+
+/**
+ * Exact series torsion constant of a solid rectangle with standard deviations.
+ * @customfunction TORSION_RECTANGLE_U
+ * @param width Width in length units, finite and greater than zero.
+ * @param height Height in length units, finite and greater than zero.
+ * @param width_sd Standard deviation of the width; empty counts as 0.
+ * @param height_sd Standard deviation of the height; empty counts as 0.
+ * @returns One row: value in length^4, std_dev in length^4, note (empty, or a near_limit warning).
+ */
+export function torsion_rectangle_u(
+  width: number,
+  height: number,
+  width_sd: number,
+  height_sd: number,
+): UCell[][] {
+  return call(() =>
+    scalarRow(engine().f64.torsionRectangle(mv(width, width_sd), mv(height, height_sd))),
+  );
+}
+
+type MomentsU = UncertainMoments;
+
+function momentRows(r: MomentsU): UCell[][] {
+  return (["ixx", "iyy", "ixy"] as const).map((k): UCell[] => uRow(k, r[k], r));
+}
+
+function momentDevs(range: number[][]): unknown[] {
+  const row = range[0];
+  if (range.length !== 1 || row?.length !== 3)
+    throw new SectionsError(
+      STATUS.BAD_CALL,
+      "bad_call",
+      "m_sd",
+      "expected one row of 3 deviations",
+    );
+  return row;
+}
+
+/**
+ * Shift centroidal moments to parallel axes, with standard deviations.
+ * @customfunction SHIFT_U
+ * @param m One row of finite ixx, iyy, ixy in length^4.
+ * @param area Positive area in length^2.
+ * @param dx Signed centroid offset in length units.
+ * @param dy Signed centroid offset in length units.
+ * @param m_sd One row of 3 standard deviations of ixx, iyy, ixy; empty counts as 0.
+ * @param area_sd Standard deviation of the area; empty counts as 0.
+ * @param dx_sd Standard deviation of dx; empty counts as 0.
+ * @param dy_sd Standard deviation of dy; empty counts as 0.
+ * @returns Three rows (ixx, iyy, ixy), each: value in length^4, std_dev in length^4, note.
+ */
+export function shift_u(
+  m: number[][],
+  area: number,
+  dx: number,
+  dy: number,
+  m_sd: number[][],
+  area_sd: number,
+  dx_sd: number,
+  dy_sd: number,
+): UCell[][] {
+  return call(() => {
+    const v = moments(m);
+    const d = momentDevs(m_sd);
+    const r = engine().f64.shift(
+      { ixx: mv(v.ixx, d[0]), iyy: mv(v.iyy, d[1]), ixy: mv(v.ixy, d[2]) },
+      mv(area, area_sd),
+      mv(dx, dx_sd),
+      mv(dy, dy_sd),
+    );
+    return momentRows(r);
+  });
+}
+
+/**
+ * Compute moments about axes turned counterclockwise by an angle, with standard deviations.
+ * @customfunction ROTATE_U
+ * @param m One row of finite ixx, iyy, ixy in length^4.
+ * @param angle Counterclockwise radians.
+ * @param m_sd One row of 3 standard deviations of ixx, iyy, ixy; empty counts as 0.
+ * @param angle_sd Standard deviation of the angle in radians; empty counts as 0.
+ * @returns Three rows (ixx, iyy, ixy), each: value in length^4, std_dev in length^4, note.
+ */
+export function rotate_u(
+  m: number[][],
+  angle: number,
+  m_sd: number[][],
+  angle_sd: number,
+): UCell[][] {
+  return call(() => {
+    const v = moments(m);
+    const d = momentDevs(m_sd);
+    const r = engine().f64.rotate(
+      { ixx: mv(v.ixx, d[0]), iyy: mv(v.iyy, d[1]), ixy: mv(v.ixy, d[2]) },
+      mv(angle, angle_sd),
+    );
+    return momentRows(r);
+  });
 }

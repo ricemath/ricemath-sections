@@ -320,3 +320,20 @@ Plain call: `=SECTIONS.CHANNEL_TAPERED(10.0, 6.0, 1.0, 0.5, 0.1)`. The area cell
 Inputs are `depth flange_width flange_thickness web_thickness slope` in that order. Use one length unit for all dimensions. Radius may be zero. Slope is dimensionless and may be zero. Tapered flange thickness is measured at the free edge. Use `SECTIONS.CHANNEL_TAPERED_F32` for single precision.
 The result spills 24 properties in the usual section field order. The 24 section properties: area in L², centroid and distances in L, moments in L⁴, moduli in L³, and angles in radians. Positive radius or slope has no plastic moduli; zero gives the sharp section.
 Bad dimensions or an out-of-range result give `#NUM!`. Missing plastic moduli show `#N/A`. Dimensions must be finite and positive. Radius or slope must be finite and nonnegative. Roots must fit strictly within both adjacent clear runs; channel roots must not meet. Tapered root thickness must be below half the depth. Results must fit the number range.
+
+## Uncertain inputs (optional)
+
+Existing formulas do not change. The functions below add a form with `_U` at the end for a user who has a measured value with a standard deviation.
+
+The same name cannot work, because a cell holds one number: the plain function gives one number, and the uncertain form must give value, standard deviation and note. So the `_U` function is a separate name.
+
+Arguments: the inputs in the same order as the plain function, then one standard deviation for each input in the same order. An empty standard deviation cell counts as 0 (an exact input). The result is a row of three cells: value, std_dev, note. A function with more than one output gives one row for each output. The note cell is empty, or holds the text of the near_limit warning. An output that is unavailable has `#N/A` in the first two cells and the reason in the note cell. A refused call (for example a negative, infinite or NaN standard deviation) shows the error that the add-in uses for bad input, with the reason in the text.
+
+| Plain formula | Uncertain formula |
+| --- | --- |
+| `=TORSION_CIRCLE(10)` | `=TORSION_CIRCLE_U(10, 0.1)` |
+| `=TORSION_RECTANGLE(20, 10)` | `=TORSION_RECTANGLE_U(20, 10, 0.2, 0.1)` |
+| `=SHIFT(A2:C2, 1, 2)` | `=SHIFT_U(A2:C2, 1, 2, A3:C3, 0, 0)` |
+
+The `_U` forms exist for the functions that `docs/uncertainty-scope.md` marks as in scope and that Excel already has: `TORSION_CIRCLE_U`, `TORSION_HOLLOW_CIRCLE_U`, `TORSION_ELLIPSE_U`, `TORSION_EQUILATERAL_TRIANGLE_U`, `TORSION_RECTANGLE_U`, `SHIFT_U` and `ROTATE_U`. A function that Excel does not have today is not in scope and has no `_U` form here.
+

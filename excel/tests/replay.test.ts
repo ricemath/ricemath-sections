@@ -6,7 +6,7 @@ import { setEngine } from "../src/engine.ts";
 import * as functions from "../src/functions.ts";
 import { bits, fixtureRows, numbers, results, type ResultRow } from "./lib/fixtures.ts";
 
-type CustomFunction = (...args: never[]) => number | (number | string)[][];
+type CustomFunction = (...args: never[]) => number | (number | string | Error)[][];
 const bindings: Record<string, CustomFunction> = functions;
 // These 14 wrapper members are deferred by the owner to later Excel work.
 const later = [
@@ -28,7 +28,7 @@ const later = [
 const snake = (member: string): string =>
   member.replace(/[A-Z]/g, (c: string): string => `_${c.toLowerCase()}`);
 
-function invoke(item: string, args: number[], suffix = ""): number | (number | string)[][] {
+function invoke(item: string, args: number[], suffix = ""): number | (number | string | Error)[][] {
   const fn = bindings[item + suffix];
   assert.ok(fn, `missing custom function for ${item}${suffix}`);
   let inputs: unknown[] = args;

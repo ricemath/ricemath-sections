@@ -1236,6 +1236,251 @@
         "type": "any",
         "dimensionality": "matrix"
       }
+    },
+    {
+      "id": "TORSION_CIRCLE_U",
+      "name": "TORSION_CIRCLE_U",
+      "description": "One result cell: a number, a note text, or an Excel error value. */ type UResult = Pick<UncertainScalar, \"warnings\" | \"unavailable\">; type UCell = number | string | Error;  /** An empty standard deviation cell counts as 0. */ function mv(value: number, sd: unknown): Measured { const stdDev = sd === null || sd === undefined || sd === \"\" ? 0 : Number(sd); return { value, stdDev }; }  /** Row: value, std_dev, note. An unavailable output has #N/A in two cells and the reason. */ function uRow(output: string, record: UncertainOutput, result: UResult): UCell[] { const reason = result.unavailable[output]; if (reason !== undefined || record.value === null || record.stdDev === null) { const text = reason ?? \"unavailable\"; return [cellError(\"#N/A\", text), cellError(\"#N/A\", text), text]; } const warning = result.warnings.find((w: string): boolean => w.endsWith(`(${output})`)); return [record.value, record.stdDev, warning ?? \"\"]; }  function scalarRow(r: UncertainScalar): UCell[][] { return [uRow(\"j\", r, r)]; }  /** Torsion constant of a solid circular shaft with a standard deviation. The name of the plain function cannot take it: a cell holds one number.",
+      "parameters": [
+        {
+          "name": "diameter",
+          "description": "Diameter in length units, finite and greater than zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "diameter_sd",
+          "description": "Standard deviation of the diameter in length units; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "TORSION_HOLLOW_CIRCLE_U",
+      "name": "TORSION_HOLLOW_CIRCLE_U",
+      "description": "Torsion constant of a circular tube with standard deviations.",
+      "parameters": [
+        {
+          "name": "diameter",
+          "description": "Outer diameter in length units, finite and greater than zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "thickness",
+          "description": "Wall thickness in length units, finite, positive, less than diameter/2.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "diameter_sd",
+          "description": "Standard deviation of the diameter; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "thickness_sd",
+          "description": "Standard deviation of the thickness; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "TORSION_ELLIPSE_U",
+      "name": "TORSION_ELLIPSE_U",
+      "description": "Torsion constant of a solid elliptical shaft with standard deviations.",
+      "parameters": [
+        {
+          "name": "width",
+          "description": "Full axis width in length units, finite and greater than zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "height",
+          "description": "Full axis height in length units, finite and greater than zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "width_sd",
+          "description": "Standard deviation of the width; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "height_sd",
+          "description": "Standard deviation of the height; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "TORSION_EQUILATERAL_TRIANGLE_U",
+      "name": "TORSION_EQUILATERAL_TRIANGLE_U",
+      "description": "Torsion constant of a solid equilateral triangle with a standard deviation.",
+      "parameters": [
+        {
+          "name": "side",
+          "description": "Side length in length units, finite and greater than zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "side_sd",
+          "description": "Standard deviation of the side; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "TORSION_RECTANGLE_U",
+      "name": "TORSION_RECTANGLE_U",
+      "description": "Exact series torsion constant of a solid rectangle with standard deviations.",
+      "parameters": [
+        {
+          "name": "width",
+          "description": "Width in length units, finite and greater than zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "height",
+          "description": "Height in length units, finite and greater than zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "width_sd",
+          "description": "Standard deviation of the width; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "height_sd",
+          "description": "Standard deviation of the height; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SHIFT_U",
+      "name": "SHIFT_U",
+      "description": "Shift centroidal moments to parallel axes, with standard deviations.",
+      "parameters": [
+        {
+          "name": "m",
+          "description": "One row of finite ixx, iyy, ixy in length^4.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "area",
+          "description": "Positive area in length^2.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "dx",
+          "description": "Signed centroid offset in length units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "dy",
+          "description": "Signed centroid offset in length units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "m_sd",
+          "description": "One row of 3 standard deviations of ixx, iyy, ixy; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "area_sd",
+          "description": "Standard deviation of the area; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "dx_sd",
+          "description": "Standard deviation of dx; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "dy_sd",
+          "description": "Standard deviation of dy; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ROTATE_U",
+      "name": "ROTATE_U",
+      "description": "Compute moments about axes turned counterclockwise by an angle, with standard deviations.",
+      "parameters": [
+        {
+          "name": "m",
+          "description": "One row of finite ixx, iyy, ixy in length^4.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "angle",
+          "description": "Counterclockwise radians.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "m_sd",
+          "description": "One row of 3 standard deviations of ixx, iyy, ixy; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "angle_sd",
+          "description": "Standard deviation of the angle in radians; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
     }
   ]
 }
