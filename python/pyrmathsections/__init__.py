@@ -20,7 +20,7 @@ _exports: list[str] = [
 ]
 globals().update({name: getattr(_impl, name) for name in _exports})
 # Imported after the layer is loaded; this import does not load the C library.
-_uncertain = import_module("._uncertain", __name__)
+_uncertain: ModuleType = import_module("._uncertain", __name__)
 
 # The plain functions keep their calls; the wrapper adds a path for uncertain arguments.
 for _name in _uncertain.install(globals()):
