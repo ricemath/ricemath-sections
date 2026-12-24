@@ -59,7 +59,10 @@ fn guide_second_section_says_nothing_changes() -> TestResult {
         .lines()
         .filter_map(|l| l.strip_prefix("## "))
         .collect();
-    assert_eq!(sections.get(1), Some(&"Without uncertainty nothing changes"));
+    assert_eq!(
+        sections.get(1),
+        Some(&"Without uncertainty nothing changes")
+    );
     let index = read("docs/guide/index.md")?;
     assert!(index.contains("](numbers-with-an-uncertainty.md)"));
     Ok(())
@@ -75,8 +78,14 @@ fn readme_gives_the_plain_call_before_the_uncertain_section() -> TestResult {
         .ok_or("no uncertainty section")?;
     assert!(plain < later);
     let before = readme.get(..later).ok_or("slice")?.to_lowercase();
-    assert!(!before.contains("measured::new"), "uncertain type before the section");
-    assert!(!before.contains("uncertain"), "uncertainty named before the section");
+    assert!(
+        !before.contains("measured::new"),
+        "uncertain type before the section"
+    );
+    assert!(
+        !before.contains("uncertain"),
+        "uncertainty named before the section"
+    );
     let section = readme
         .get(later + 1..)
         .and_then(|s| s.split("\n## ").next())
@@ -107,7 +116,10 @@ fn functions_page_names_the_uncertain_form_for_each_function_in_scope() -> TestR
             continue;
         };
         let body = rest.split("\n### ").next().ok_or("section")?;
-        assert!(body.contains("**With an uncertainty:**"), "no line for {name}");
+        assert!(
+            body.contains("**With an uncertainty:**"),
+            "no line for {name}"
+        );
         checked += 1;
     }
     assert!(checked > 20, "only {checked} functions checked");
@@ -115,7 +127,10 @@ fn functions_page_names_the_uncertain_form_for_each_function_in_scope() -> TestR
         ("torsion_circle", "torsion_circle_u"),
         ("torsion_hollow_circle", "torsion_hollow_circle_u"),
         ("torsion_ellipse", "torsion_ellipse_u"),
-        ("torsion_equilateral_triangle", "torsion_equilateral_triangle_u"),
+        (
+            "torsion_equilateral_triangle",
+            "torsion_equilateral_triangle_u",
+        ),
         ("torsion_rectangle", "torsion_rectangle_u"),
         ("shift", "shift_u"),
         ("rotate", "rotate_u"),
@@ -124,7 +139,10 @@ fn functions_page_names_the_uncertain_form_for_each_function_in_scope() -> TestR
         let (_, rest) = page.split_once(&head).ok_or("no section")?;
         let body = rest.split("\n### ").next().ok_or("section")?;
         assert!(body.contains(&format!("`{form}`")), "{name}: no {form}");
-        assert!(body.contains("corner") && body.contains("jump"), "{name}: no corner or jump");
+        assert!(
+            body.contains("corner") && body.contains("jump"),
+            "{name}: no corner or jump"
+        );
     }
     Ok(())
 }
