@@ -2,6 +2,7 @@
 
 Uses the standard library only.
 """
+
 import sys
 import xml.etree.ElementTree as ET
 import zipfile
@@ -18,7 +19,7 @@ with zipfile.ZipFile(path) as z:
     )
     parser.EndElementHandler = builder.end
     parser.CharacterDataHandler = builder.data
-    parser.Parse(z.read(nuspec), isfinal=True)
+    parser.Parse(z.read(nuspec), 1)
     root = builder.close()
     uri = root.tag.split("}")[0].strip("{")
     ns = {"n": uri}
