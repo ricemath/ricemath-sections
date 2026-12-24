@@ -356,6 +356,26 @@ area: 19.025
 
 **Method:** Exact integration of added root pieces or of the straight outline.
 
+## Numbers with an uncertainty
+
+Plain calls do not change. A caller who has measured numbers can pass any object with the
+attributes `nominal` and `std_dev` (for example `pyrmathuncertain.Uncertain`) to
+`torsion_circle`, `torsion_hollow_circle`, `torsion_ellipse`, `torsion_equilateral_triangle`,
+`torsion_rectangle`, `shift` and `rotate` (and the `_f32` forms), mixed with plain numbers.
+
+```text
+plain call:      sections.torsion_circle(50.0)
+uncertain call:  sections.torsion_circle(Uncertain(50.0, 0.5))
+```
+
+The package does not import an uncertainty library. The result is `value + sum g[i] * (x[i] -
+x[i].nominal)`, made with the operators of your objects, so correlations are kept (also between
+two calls whose results you subtract). The gradient g, the warnings and the jumps come from the C
+function with the ending `_propagate`. If your type has a `covariance(other)` method, the call
+gives the C function the correlation of two linked inputs. `NearLimitWarning` (a `UserWarning`)
+names an input within 2 standard deviations of its limit. `shift` and `rotate` return an
+`UncertainMoments`; an unavailable field is `None` and `unavailable` gives the reason.
+
 ## Threads
 
 The C library has no state. A failure returns `kind + 256 * (position + 1)` when it identifies

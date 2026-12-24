@@ -2045,6 +2045,28 @@ The f32 type has less precision and a smaller range than f64.
 A small positive dimension can round to zero in f32 and cause `InvalidInputError`.
 Use one length unit throughout each calculation.
 
+## Numbers with an uncertainty
+
+Plain calls do not change. This section is only for callers who have measured numbers with a
+standard deviation. `torsion_circle`, `torsion_hollow_circle`, `torsion_ellipse`,
+`torsion_equilateral_triangle`, `torsion_rectangle`, `shift` and `rotate` (and the `_f32` forms)
+also accept any object that has the attributes `nominal` and `std_dev`, such as
+`pyrmathuncertain.Uncertain`, in any argument, mixed with plain numbers. This package does not
+import such a library and does not need one.
+
+```text
+plain call:      sections.torsion_rectangle(6.0, 4.0)
+uncertain call:  sections.torsion_rectangle(Uncertain(6.0, 0.1), Uncertain(4.0, 0.1))
+```
+
+The result is made with the operators of your objects, so correlations between inputs are kept.
+The value has the same bits as the plain result. A function with several fields (`shift`, `rotate`)
+returns an `UncertainMoments` with an uncertain value in each field. A field that cannot be given
+is `None`, and `unavailable` maps its name to the reason. When an input is within two standard
+deviations of its limit, the call gives the full result and issues a `NearLimitWarning` (a
+`UserWarning`) that names the input. A negative, infinite or NaN `std_dev` raises an error.
+Arrays of the batch functions do not take uncertain numbers.
+
 ## Accuracy
 
 The validation report covers 29 reference sets, each at f64 and at f32.

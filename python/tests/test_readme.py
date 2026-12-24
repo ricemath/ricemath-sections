@@ -47,7 +47,13 @@ def test_example_runs_and_prints_the_documented_output(
 def test_every_function_has_complete_documentation() -> None:
     """Given the public stubs, when compared, then all functions have complete sections."""
     stub = ast.parse((PYTHON_DIR / "pyrmathsections/__init__.pyi").read_text())
-    functions = [node for node in stub.body if isinstance(node, ast.FunctionDef)]
+    # The first overload is the plain signature; the later overload for uncertain numbers has its
+    # own section in the readme.
+    plain = {}
+    for node in stub.body:
+        if isinstance(node, ast.FunctionDef) and node.name not in plain:
+            plain[node.name] = node
+    functions = list(plain.values())
     sections = dict(
         re.findall(r"^### `(\w+)`\n(.*?)(?=^### |^## |\Z)", README, re.MULTILINE | re.DOTALL)
     )
@@ -55,9 +61,19 @@ def test_every_function_has_complete_documentation() -> None:
         name = node.name.removesuffix("_f32")
         expect(name in sections, name)
         body = sections[name]
-        signature = ast.unparse(node).split(":\n", 1)[0].removeprefix("def ")
+        signature = f"{node.name}({ast.unparse(node.args)})"
+        if node.returns is not None:
+            signature += f" -> {ast.unparse(node.returns)}"
         expect(signature in body, node.name)
-        for label in ("In plain words", "Call", "Inputs", "Result", "Errors", "Example", "Method"):
+        for label in (
+            "In plain words",
+            "Call",
+            "Inputs",
+            "Result",
+            "Errors",
+            "Example",
+            "Method",
+        ):
             expect(f"**{label}:**" in body, f"{name}: {label}")
         expect("| Name | Type | Unit | Meaning | Limits |" in body, name)
         for arg in node.args.args:
@@ -105,6 +121,7 @@ def test_first_line_and_sections() -> None:
             "Functions",
             "Errors",
             "Number types",
+            "Numbers with an uncertainty",
             "Accuracy",
             "Release notes",
             "Help",
