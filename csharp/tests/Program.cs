@@ -382,19 +382,6 @@ Run("uncertain errors and warnings", () =>
     Require(linked.StdDev > free.StdDev && Same(linked.Value, free.Value), "linked inputs");
 });
 
-static T Assert<T>(Action action) where T : Exception
-{
-    try
-    {
-        action();
-    }
-    catch (T error)
-    {
-        return error;
-    }
-    throw new InvalidOperationException("no " + typeof(T).Name);
-}
-
 // Given the README example, when it runs, then its output is equal to the page.
 Run("readme uncertain example", () =>
 {

@@ -5,7 +5,7 @@ using System.Runtime.InteropServices;
 
 namespace RiceMath.Sections;
 
-public static partial class SectionLibrary
+public static unsafe partial class SectionLibrary
 {
     private unsafe delegate int PropagateFn(double* value, double* stdDev, double* corr, double* outValue, double* outStdDev, int* outNote, double* outGrad, out ErrorDetail detail);
 
