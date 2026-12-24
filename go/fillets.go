@@ -78,7 +78,7 @@ func NewChannelFilleted[T Float](depth, flangeWidth, flangeThickness, webThickne
 	if err != nil {
 		return Filleted[T]{}, err
 	}
-	if err = checkRadius(rootRadius, flangeWidth-webThickness, (depth-2*flangeThickness)/2); err != nil {
+	if err := checkRadius(rootRadius, flangeWidth-webThickness, (depth-2*flangeThickness)/2); err != nil {
 		return Filleted[T]{}, err
 	}
 	base, err := c.Section()
@@ -98,7 +98,7 @@ func NewTeeFilleted[T Float](depth, flangeWidth, flangeThickness, webThickness, 
 	if err != nil {
 		return Filleted[T]{}, err
 	}
-	if err = checkRadius(rootRadius, (flangeWidth-webThickness)/2, depth-flangeThickness); err != nil {
+	if err := checkRadius(rootRadius, (flangeWidth-webThickness)/2, depth-flangeThickness); err != nil {
 		return Filleted[T]{}, err
 	}
 	base, err := e.Section()
@@ -118,7 +118,7 @@ func NewAngleFilleted[T Float](legX, legY, thickness, rootRadius T) (Filleted[T]
 	if err != nil {
 		return Filleted[T]{}, err
 	}
-	if err = checkRadius(rootRadius, legX-thickness, legY-thickness); err != nil {
+	if err := checkRadius(rootRadius, legX-thickness, legY-thickness); err != nil {
 		return Filleted[T]{}, err
 	}
 	base, err := a.Section()
