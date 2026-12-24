@@ -10,6 +10,29 @@ const close = (a: number, b: number): boolean => Math.abs(a - b) <= 1e-9 * Math.
 type Fn = (...args: number[]) => unknown[][];
 const ids = ["ixx", "iyy", "ixy"];
 
+function evaluate(name: string, output: string, x: number[], u: number[]): unknown[] {
+  if (name === "shift") {
+    const out = f.shift_u(
+      [x.slice(0, 3)],
+      x[3] ?? 0,
+      x[4] ?? 0,
+      x[5] ?? 0,
+      [u.slice(0, 3)],
+      u[3] ?? 0,
+      u[4] ?? 0,
+      u[5] ?? 0,
+    );
+    return out[ids.indexOf(output)] ?? [];
+  }
+  if (name === "rotate") {
+    const out = f.rotate_u([x.slice(0, 3)], x[3] ?? 0, [u.slice(0, 3)], u[3] ?? 0);
+    return out[ids.indexOf(output)] ?? [];
+  }
+  const fn = (f as unknown as Record<string, Fn | undefined>)[`${name}_u`];
+  assert.ok(fn, `${name}_u exists`);
+  return fn(...x, ...u)[0] ?? [];
+}
+
 await test("Given the reference table, when the _U functions run, then value and std_dev agree", async (t: TestContext): Promise<void> => {
   const wasm = process.env.RICEMATH_SECTIONS_WASM;
   assert.ok(wasm, "RICEMATH_SECTIONS_WASM must be set");
@@ -26,27 +49,7 @@ await test("Given the reference table, when the _U functions run, then value and
     const g = (gradient ?? "").split(",").map(Number);
     const u = x.map((v) => Math.abs(v) * 0.01);
     const variance = g.reduce((s, gi, i) => s + (gi * (u[i] ?? 0)) ** 2, 0);
-    let cells: unknown[];
-    if (name === "shift") {
-      const out = f.shift_u(
-        [x.slice(0, 3)],
-        x[3] ?? 0,
-        x[4] ?? 0,
-        x[5] ?? 0,
-        [u.slice(0, 3)],
-        u[3] ?? 0,
-        u[4] ?? 0,
-        u[5] ?? 0,
-      );
-      cells = out[ids.indexOf(output ?? "")] ?? [];
-    } else if (name === "rotate") {
-      const out = f.rotate_u([x.slice(0, 3)], x[3] ?? 0, [u.slice(0, 3)], u[3] ?? 0);
-      cells = out[ids.indexOf(output ?? "")] ?? [];
-    } else {
-      const fn = (f as unknown as Record<string, Fn | undefined>)[`${name ?? ""}_u`];
-      assert.ok(fn, `${name ?? ""}_u exists`);
-      cells = fn(...x, ...u)[0] ?? [];
-    }
+    const cells = evaluate(name ?? "", output ?? "", x, u);
     assert.equal(cells.length, 3);
     assert.ok(close(cells[1] as number, Math.sqrt(variance)), `${row}: std_dev`);
     assert.equal(typeof cells[0], "number");
