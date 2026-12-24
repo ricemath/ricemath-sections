@@ -1,5 +1,11 @@
 import { SectionsError, STATUS } from "../../wasm/js/sections.js";
-import type { Moments, Section } from "../../wasm/js/sections.js";
+import type {
+  Moments,
+  Section,
+  UncertainMoments,
+  UncertainOutput,
+  UncertainScalar,
+} from "../../wasm/js/sections.js";
 import { call, cellError, engine } from "./engine.ts";
 
 type Triple = [number, number, number];
@@ -810,32 +816,17 @@ export function channel_tapered(
 }
 
 /** One result cell: a number, a note text, or an Excel error value. */
+type UResult = Pick<UncertainScalar, "warnings" | "unavailable">;
 type UCell = number | string | Error;
-interface Measured {
-  value: number | null;
-  stdDev: number | null;
-}
-interface UResult {
-  warnings: string[];
-  unavailable: Record<string, string>;
-}
 
 /** An empty standard deviation cell counts as 0. */
-function deviation(cell: unknown): number {
-  return cell === null || cell === undefined || cell === "" ? 0 : Number(cell);
-}
-
-type MV = { value: number; stdDev: number };
-
-function measure(values: number[], devs: unknown[]): MV[] {
-  return values.map((value: number, i: number): MV => ({
-    value,
-    stdDev: deviation(devs[i]),
-  }));
+function mv(value: number, sd: unknown): Measured {
+  const stdDev = sd === null || sd === undefined || sd === "" ? 0 : Number(sd);
+  return { value, stdDev };
 }
 
 /** Row: value, std_dev, note. An unavailable output has #N/A in two cells and the reason. */
-function uRow(output: string, record: Measured, result: UResult): UCell[] {
+function uRow(output: string, record: UncertainOutput, result: UResult): UCell[] {
   const reason = result.unavailable[output];
   if (reason !== undefined || record.value === null || record.stdDev === null) {
     const text = reason ?? "unavailable";
@@ -845,7 +836,7 @@ function uRow(output: string, record: Measured, result: UResult): UCell[] {
   return [record.value, record.stdDev, warning ?? ""];
 }
 
-function scalarRow(r: Measured & UResult): UCell[][] {
+function scalarRow(r: UncertainScalar): UCell[][] {
   return [uRow("j", r, r)];
 }
 
@@ -858,7 +849,7 @@ function scalarRow(r: Measured & UResult): UCell[][] {
  */
 export function torsion_circle_u(diameter: number, diameter_sd: number): UCell[][] {
   return call(() =>
-    scalarRow(engine().f64.torsionCircle(...measure([diameter], [diameter_sd]))),
+    scalarRow(engine().f64.torsionCircle(mv(diameter, diameter_sd))),
   );
 }
 
@@ -880,7 +871,8 @@ export function torsion_hollow_circle_u(
   return call(() =>
     scalarRow(
       engine().f64.torsionHollowCircle(
-        ...measure([diameter, thickness], [diameter_sd, thickness_sd]),
+        mv(diameter, diameter_sd),
+        mv(thickness, thickness_sd),
       ),
     ),
   );
@@ -902,7 +894,7 @@ export function torsion_ellipse_u(
   height_sd: number,
 ): UCell[][] {
   return call(() =>
-    scalarRow(engine().f64.torsionEllipse(...measure([width, height], [width_sd, height_sd]))),
+    scalarRow(engine().f64.torsionEllipse(mv(width, width_sd), mv(height, height_sd))),
   );
 }
 
@@ -915,7 +907,7 @@ export function torsion_ellipse_u(
  */
 export function torsion_equilateral_triangle_u(side: number, side_sd: number): UCell[][] {
   return call(() =>
-    scalarRow(engine().f64.torsionEquilateralTriangle(...measure([side], [side_sd]))),
+    scalarRow(engine().f64.torsionEquilateralTriangle(mv(side, side_sd))),
   );
 }
 
@@ -935,11 +927,11 @@ export function torsion_rectangle_u(
   height_sd: number,
 ): UCell[][] {
   return call(() =>
-    scalarRow(engine().f64.torsionRectangle(...measure([width, height], [width_sd, height_sd]))),
+    scalarRow(engine().f64.torsionRectangle(mv(width, width_sd), mv(height, height_sd))),
   );
 }
 
-type MomentsU = Record<"ixx" | "iyy" | "ixy", Measured> & UResult;
+type MomentsU = UncertainMoments;
 
 function momentRows(r: MomentsU): UCell[][] {
   return (["ixx", "iyy", "ixy"] as const).map((k): UCell[] => uRow(k, r[k], r));
@@ -977,11 +969,14 @@ export function shift_u(
 ): UCell[][] {
   return call(() => {
     const v = moments(m);
-    const [ixx, iyy, ixy, a, x, y] = measure(
-      [v.ixx, v.iyy, v.ixy, area, dx, dy],
-      [...momentDevs(m_sd), area_sd, dx_sd, dy_sd],
-    ) as [MV, MV, MV, MV, MV, MV];
-    return momentRows(engine().f64.shift({ ixx, iyy, ixy } as never, a, x, y) as unknown as MomentsU);
+    const d = momentDevs(m_sd);
+    const r = engine().f64.shift(
+      { ixx: mv(v.ixx, d[0]), iyy: mv(v.iyy, d[1]), ixy: mv(v.ixy, d[2]) },
+      mv(area, area_sd),
+      mv(dx, dx_sd),
+      mv(dy, dy_sd),
+    );
+    return momentRows(r);
   });
 }
 
@@ -1002,10 +997,11 @@ export function rotate_u(
 ): UCell[][] {
   return call(() => {
     const v = moments(m);
-    const [ixx, iyy, ixy, a] = measure(
-      [v.ixx, v.iyy, v.ixy, angle],
-      [...momentDevs(m_sd), angle_sd],
-    ) as [MV, MV, MV, MV];
-    return momentRows(engine().f64.rotate({ ixx, iyy, ixy } as never, a) as unknown as MomentsU);
+    const d = momentDevs(m_sd);
+    const r = engine().f64.rotate(
+      { ixx: mv(v.ixx, d[0]), iyy: mv(v.iyy, d[1]), ixy: mv(v.ixy, d[2]) },
+      mv(angle, angle_sd),
+    );
+    return momentRows(r);
   });
 }
