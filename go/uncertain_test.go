@@ -176,6 +176,9 @@ func TestUncertainUFormsGiveThePlainValueAndFloat32(t *testing.T) {
 	if err != nil || tr.StdDev <= 0 {
 		t.Errorf("triangle: %v, %v", tr, err)
 	}
+}
+
+func TestUncertainUFormsOfRectangleShiftAndRotate(t *testing.T) {
 	r, err := TorsionRectangleU(Measured[float64]{6, 0.1}, Measured[float64]{4, 0.1})
 	if err != nil || r.StdDev <= 0 || r.Warning != nil {
 		t.Errorf("rectangle: %v, %v", r, err)
