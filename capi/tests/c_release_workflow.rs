@@ -1,12 +1,13 @@
 //! Offline contract checks for C archive builds and tag-only release uploads.
 use std::path::PathBuf;
 
-const TARGETS: [&str; 5] = [
+const TARGETS: [&str; 6] = [
     "x86_64-unknown-linux-gnu",
     "aarch64-unknown-linux-gnu",
     "x86_64-apple-darwin",
     "aarch64-apple-darwin",
     "x86_64-pc-windows-msvc",
+    "aarch64-pc-windows-msvc",
 ];
 const ENV_LINES: [&str; 3] = [
     "  LIB_CAPI_PACKAGE: ricemath-sections-capi",
@@ -34,6 +35,36 @@ fn job<'a>(text: &'a str, name: &str) -> Result<&'a str, String> {
         .map(str::len)
         .sum();
     Ok(&rest[..end])
+}
+
+fn validate_levels(build: &str) -> Result<(), String> {
+    let entries = build.matches("            level: ").count();
+    if entries != 10 {
+        return Err(format!("expected 10 matrix entries, found {entries}"));
+    }
+    for level in ["x86-64-v3", "x86-64-v4"] {
+        if build.matches(&format!("level: {level}\n")).count() != 2 {
+            return Err(format!("{level} needs a Linux and a Windows entry"));
+        }
+    }
+    for required in [
+        "-C target-cpu=$LEVEL -C target-feature=-fma",
+        "aarch64-pc-windows-msvc",
+        "windows-11-arm",
+        "-arch=$arch -host_arch=$arch",
+        "Microsoft.VisualStudio.Component.VC.Tools.ARM64",
+        "RICEMATH_SECTIONS_LIB",
+        "built and not run",
+        "--example \"$LIB_REPLAY_EXAMPLE\"",
+    ] {
+        if !build.contains(required) {
+            return Err(format!("missing level requirement {required}"));
+        }
+    }
+    if build.contains("native") && build.contains("target-cpu=native") {
+        return Err("target-cpu must never be native".into());
+    }
+    Ok(())
 }
 
 fn validate(text: &str) -> Result<(), String> {
@@ -80,6 +111,7 @@ fn validate(text: &str) -> Result<(), String> {
             return Err(format!("missing build requirement {required}"));
         }
     }
+    validate_levels(build)?;
     if build.contains("gh release") || build.contains("contents: write") {
         return Err("build must not publish".into());
     }
@@ -95,6 +127,7 @@ fn validate(text: &str) -> Result<(), String> {
         "needs: build",
         "contents: write",
         "capi/Cargo.toml",
+        "test \"${#archives[@]}\" -eq 10",
         "sha256sum *.tar.gz *.zip > SHA256SUMS.txt",
         "sha256sum -c SHA256SUMS.txt",
         "gh release view",
@@ -161,11 +194,41 @@ fn documents_prebuilt_archives_and_checksum_verification() {
         "ricemath-sections-capi-<version>-<target>",
         ".tar.gz",
         ".zip",
+        "-x86-64-v3",
+        "-x86-64-v4",
+        "/lib64/ld-linux-x86-64.so.2 --help",
         "sha256sum -c SHA256SUMS.txt",
     ]
     .into_iter()
     .chain(TARGETS)
     {
         assert!(text.contains(required), "missing documentation: {required}");
+    }
+}
+
+// Given the C guide, when read, then the normal archive row comes before the level rows.
+#[test]
+fn guide_lists_the_normal_archive_first() {
+    let text = std::fs::read_to_string(PathBuf::from(ROOT).join("docs/c-api.md")).expect("C guide");
+    let normal = text
+        .find("| `x86_64-unknown-linux-gnu` |")
+        .expect("normal row");
+    let v3 = text
+        .find("`x86_64-unknown-linux-gnu-x86-64-v3`")
+        .expect("v3 row");
+    assert!(normal < v3);
+    assert!(text.contains("recommended"));
+}
+
+// Given the CPU check program, when read, then it lists the v3 and v4 features and never uses native.
+#[test]
+fn cpu_program_names_all_level_features() {
+    let text = std::fs::read_to_string(PathBuf::from(ROOT).join("tests/c-archives/cpu.rs"))
+        .expect("cpu.rs");
+    for feature in [
+        "avx", "avx2", "bmi1", "bmi2", "f16c", "fma", "lzcnt", "movbe", "avx512f", "avx512bw",
+        "avx512cd", "avx512dq", "avx512vl",
+    ] {
+        assert!(text.contains(&format!("\"{feature}\"")), "{feature}");
     }
 }

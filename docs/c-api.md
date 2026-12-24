@@ -48,6 +48,25 @@ Select a target from this table.
 | `x86_64-apple-darwin` | `.dylib` | `.a` |
 | `aarch64-apple-darwin` | `.dylib` | `.a` |
 | `x86_64-pc-windows-msvc` | `.dll` | `.lib` and `.dll.lib` |
+| `aarch64-pc-windows-msvc` | `.dll` | `.lib` and `.dll.lib` |
+
+The archives above are the normal ones. They run on every processor of their target, and they are the recommended choice.
+For Linux and Windows on x86-64 there are also archives for a fixed processor level.
+Their name ends with the level: `ricemath-sections-capi-<version>-<target>-<level>`.
+
+| Archive | Level | Use |
+|---|---|---|
+| `x86_64-unknown-linux-gnu` | baseline | normal, recommended |
+| `x86_64-pc-windows-msvc` | baseline | normal, recommended |
+| `x86_64-unknown-linux-gnu-x86-64-v3` | x86-64-v3 | processors with AVX2 (about 2015 and later) |
+| `x86_64-unknown-linux-gnu-x86-64-v4` | x86-64-v4 | processors with AVX-512 |
+| `x86_64-pc-windows-msvc-x86-64-v3` | x86-64-v3 | processors with AVX2 |
+| `x86_64-pc-windows-msvc-x86-64-v4` | x86-64-v4 | processors with AVX-512 |
+
+The level builds do not use fused multiply-add, so results equal the normal archive bit for bit.
+To see the level of a Linux processor, run `/lib64/ld-linux-x86-64.so.2 --help`.
+The list at the end shows `x86-64-v3` or `x86-64-v4` when the processor supports it.
+A program stops on a processor below the level of its archive. Use the normal archive when you are not sure.
 
 Download `SHA256SUMS.txt` from the same release.
 Put it in the directory with the archives.
@@ -57,7 +76,7 @@ Run this command to verify all archives before you extract them:
 sha256sum -c SHA256SUMS.txt
 ```
 
-Download all five archives to check the full list.
+Download all ten archives to check the full list.
 To check one archive, select its line from `SHA256SUMS.txt`.
 Pass that line to `sha256sum -c -`.
 Each checked archive must report `OK`.

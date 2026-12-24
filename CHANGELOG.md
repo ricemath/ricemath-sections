@@ -2,6 +2,7 @@
 
 This file lists what is new in each release, for a user of the library. Dates use the form year-month-day.
 
+- C library: new archives for Windows on ARM64 and for x86-64-v3 and x86-64-v4 on Linux and Windows. The normal archives stay baseline, and the level archives give the same result bits.
 - C# and .NET: the torsion methods of solid shapes, `Shift` and `Rotate` also accept `Measured` numbers (value and standard deviation) under the same names and return the value, the standard deviation, the gradient and the warnings. `...Propagate` methods take spans and a correlation matrix. The plain methods do not change.
 - Guide: new page "Use numbers with an uncertainty" with a plain call and an uncertain call side by side, warnings, linked inputs and the limits of the method. README, Java and Go pages have a section of their own, and each function in `docs/pages/functions.md` has a line on its uncertain form. Plain calls do not change.
 - C# and .NET: the NuGet package `RiceMath.Sections` holds the C library for linux-x64, linux-arm64, osx-x64, osx-arm64 and win-x64 (not win-arm64), so one package is enough.
