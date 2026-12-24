@@ -11,9 +11,12 @@ path, version, rid = sys.argv[1:4]
 with zipfile.ZipFile(path) as z:
     names = z.namelist()
     nuspec = next(n for n in names if n.endswith(".nuspec"))
-    parser = ET.XMLParser()
-    parser.feed(z.read(nuspec))
-    root = parser.close()
+    reader = ET.XMLPullParser(events=("end",))
+    reader.feed(z.read(nuspec))
+    last = list(reader.read_events())[-1]
+    payload = last[1] if len(last) > 1 else None
+    assert isinstance(payload, ET.Element), "no nuspec root"
+    root: ET.Element = payload
     uri = root.tag.split("}")[0].strip("{")
     ns = {"n": uri}
     found = root.find("n:metadata", ns)
@@ -36,7 +39,9 @@ repo = meta.find("n:repository", ns)
 assert repo is not None, "repository"
 assert repo.get("url", "").startswith("https://github.com/"), "repository"
 deps = meta.find("n:dependencies", ns)
-assert deps is None or not list(deps.iter("{" + uri + "}dependency")), "package has a dependency"
+assert deps is None or not list(deps.iter("{" + uri + "}dependency")), (
+    "package has a dependency"
+)
 assert any(n.startswith("runtimes/" + rid + "/native/") for n in names), names
 assert any(n.endswith("RiceMath.Sections.xml") for n in names), "no XML documentation"
 print("nupkg ok")
