@@ -11,7 +11,7 @@ path, version, rid = sys.argv[1:4]
 with zipfile.ZipFile(path) as z:
     names = z.namelist()
     nuspec = next(n for n in names if n.endswith(".nuspec"))
-    parser = ET.XMLParser()  # noqa: S314 - the package is built by this repository, not untrusted
+    parser = ET.XMLParser()  # the package is built by this repository, not untrusted
     parser.feed(z.read(nuspec))
     root: ET.Element = parser.close()
     uri = root.tag.split("}")[0].strip("{")
