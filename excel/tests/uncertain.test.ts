@@ -33,15 +33,7 @@ function evaluate(name: string, output: string, x: number[], u: number[]): unkno
   return fn(...x, ...u)[0] ?? [];
 }
 
-await test("Given the reference table, when the _U functions run, then value and std_dev agree", async (t: TestContext): Promise<void> => {
-  const wasm = process.env.RICEMATH_SECTIONS_WASM;
-  assert.ok(wasm, "RICEMATH_SECTIONS_WASM must be set");
-  setEngine(await load(await readFile(wasm)));
-  const text = await readFile(
-    new URL("../../tests/data/uncertain_reference.tsv", import.meta.url),
-    "utf8",
-  );
-  const rows = text.split("\n").filter((l) => l && !l.startsWith("#"));
+function checkRows(rows: string[]): number {
   let checked = 0;
   for (const row of rows) {
     const [name, output, inputs, gradient] = row.split("\t");
@@ -56,6 +48,19 @@ await test("Given the reference table, when the _U functions run, then value and
     assert.equal(cells[2], "");
     checked++;
   }
+  return checked;
+}
+
+await test("Given the reference table, when the _U functions run, then value and std_dev agree", async (t: TestContext): Promise<void> => {
+  const wasm = process.env.RICEMATH_SECTIONS_WASM;
+  assert.ok(wasm, "RICEMATH_SECTIONS_WASM must be set");
+  setEngine(await load(await readFile(wasm)));
+  const text = await readFile(
+    new URL("../../tests/data/uncertain_reference.tsv", import.meta.url),
+    "utf8",
+  );
+  const rows = text.split("\n").filter((l) => l && !l.startsWith("#"));
+  const checked = checkRows(rows);
   assert.ok(checked > 20);
 
   await t.test("the value has the bits of the plain function", (): void => {

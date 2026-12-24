@@ -849,9 +849,7 @@ function scalarRow(r: UncertainScalar): UCell[][] {
  * @returns One row: value in length^4, std_dev in length^4, note (empty, or a near_limit warning).
  */
 export function torsion_circle_u(diameter: number, diameter_sd: number): UCell[][] {
-  return call(() =>
-    scalarRow(engine().f64.torsionCircle(mv(diameter, diameter_sd))),
-  );
+  return call(() => scalarRow(engine().f64.torsionCircle(mv(diameter, diameter_sd))));
 }
 
 /**
@@ -871,10 +869,7 @@ export function torsion_hollow_circle_u(
 ): UCell[][] {
   return call(() =>
     scalarRow(
-      engine().f64.torsionHollowCircle(
-        mv(diameter, diameter_sd),
-        mv(thickness, thickness_sd),
-      ),
+      engine().f64.torsionHollowCircle(mv(diameter, diameter_sd), mv(thickness, thickness_sd)),
     ),
   );
 }
@@ -907,9 +902,7 @@ export function torsion_ellipse_u(
  * @returns One row: value in length^4, std_dev in length^4, note (empty, or a near_limit warning).
  */
 export function torsion_equilateral_triangle_u(side: number, side_sd: number): UCell[][] {
-  return call(() =>
-    scalarRow(engine().f64.torsionEquilateralTriangle(mv(side, side_sd))),
-  );
+  return call(() => scalarRow(engine().f64.torsionEquilateralTriangle(mv(side, side_sd))));
 }
 
 /**
@@ -941,7 +934,12 @@ function momentRows(r: MomentsU): UCell[][] {
 function momentDevs(range: number[][]): unknown[] {
   const row = range[0];
   if (range.length !== 1 || row?.length !== 3)
-    throw new SectionsError(STATUS.BAD_CALL, "bad_call", "m_sd", "expected one row of 3 deviations");
+    throw new SectionsError(
+      STATUS.BAD_CALL,
+      "bad_call",
+      "m_sd",
+      "expected one row of 3 deviations",
+    );
   return row;
 }
 
