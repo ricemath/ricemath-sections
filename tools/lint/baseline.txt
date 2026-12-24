@@ -1,3 +1,2 @@
 # Lint exception baseline. This list only shrinks; a new exception adds its line in the same change.
 src/lib.rs 1
-src/uncertain.rs 2

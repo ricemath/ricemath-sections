@@ -295,32 +295,43 @@ pub(crate) fn prep<T: Float, const N: usize>(
     Ok(Prep { v, sd, r })
 }
 
+/// The element `m[i][j]`, or NaN when an index is out of range (never so for `i, j < N`).
+fn el<const N: usize>(m: &[[f64; N]; N], i: usize, j: usize) -> f64 {
+    m.get(i)
+        .and_then(|row| row.get(j))
+        .copied()
+        .unwrap_or(f64::NAN)
+}
+
+/// The element `v[i]`, or NaN when out of range (never so for `i < N`).
+fn at<const N: usize>(v: &[f64; N], i: usize) -> f64 {
+    v.get(i).copied().unwrap_or(f64::NAN)
+}
+
 fn bad(reason: &'static str) -> UncertainError {
     UncertainError::BadCorrelation { reason }
 }
 
 /// Refuses a matrix that is not symmetric, has a diagonal other than 1 or is not positive
 /// semidefinite (Cholesky with a tolerance).
-#[expect(
-    clippy::indexing_slicing,
-    reason = "indices are below the const size N"
-)]
 fn check_corr<const N: usize>(r: &[[f64; N]; N]) -> Result<(), UncertainError> {
     for i in 0..N {
         for j in 0..N {
-            let (a, b) = (r[i][j], r[j][i]);
+            let (a, b) = (el(r, i, j), el(r, j, i));
             if (a - b).is_nan() || (a - b).abs() > TOL {
                 return Err(bad("is not symmetric"));
             }
         }
-        if (r[i][i] - 1.0).is_nan() || (r[i][i] - 1.0).abs() > TOL {
+        let rii = el(r, i, i);
+        if (rii - 1.0).is_nan() || (rii - 1.0).abs() > TOL {
             return Err(bad("has a diagonal other than 1"));
         }
     }
     let mut l = [[0.0_f64; N]; N];
     for j in 0..N {
-        let mut d = r[j][j];
-        for x in &l[j][..j] {
+        let mut d = el(r, j, j);
+        for k in 0..j {
+            let x = el(&l, j, k);
             d -= x * x;
         }
         if d < -1e-9 {
@@ -328,26 +339,26 @@ fn check_corr<const N: usize>(r: &[[f64; N]; N]) -> Result<(), UncertainError> {
         }
         let piv = if d > TOL { libm::sqrt(d) } else { 0.0 };
         for i in (j + 1)..N {
-            let mut s = r[i][j];
+            let mut s = el(r, i, j);
             for k in 0..j {
-                s -= l[i][k] * l[j][k];
+                s -= el(&l, i, k) * el(&l, j, k);
             }
             if piv > 0.0 {
-                l[i][j] = s / piv;
+                if let Some(c) = l.get_mut(i).and_then(|row| row.get_mut(j)) {
+                    *c = s / piv;
+                }
             } else if s.abs() > 1e-9 {
                 return Err(bad("is not positive semidefinite"));
             }
         }
-        l[j][j] = piv;
+        if let Some(c) = l.get_mut(j).and_then(|row| row.get_mut(j)) {
+            *c = piv;
+        }
     }
     Ok(())
 }
 
 /// The variance `sum g[i] g[j] u[i] u[j] r[i][j]` (never below 0).
-#[expect(
-    clippy::indexing_slicing,
-    reason = "indices are below the const size N"
-)]
 pub(crate) fn variance<const N: usize>(
     g: &[f64; N],
     u: &[f64; N],
@@ -357,11 +368,11 @@ pub(crate) fn variance<const N: usize>(
     for i in 0..N {
         for j in 0..N {
             let rij = match r {
-                Some(m) => m[i][j],
+                Some(m) => el(m, i, j),
                 None if i == j => 1.0,
                 None => 0.0,
             };
-            s += g[i] * g[j] * u[i] * u[j] * rij;
+            s += at(g, i) * at(g, j) * at(u, i) * at(u, j) * rij;
         }
     }
     if s > 0.0 { s } else { 0.0 }
