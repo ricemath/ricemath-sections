@@ -37,7 +37,36 @@ fn job<'a>(text: &'a str, name: &str) -> Result<&'a str, String> {
     Ok(&rest[..end])
 }
 
-#[allow(clippy::too_many_lines, reason = "one flat list of workflow checks")]
+fn validate_levels(build: &str) -> Result<(), String> {
+    let entries = build.matches("            level: ").count();
+    if entries != 10 {
+        return Err(format!("expected 10 matrix entries, found {entries}"));
+    }
+    for level in ["x86-64-v3", "x86-64-v4"] {
+        if build.matches(&format!("level: {level}\n")).count() != 2 {
+            return Err(format!("{level} needs a Linux and a Windows entry"));
+        }
+    }
+    for required in [
+        "-C target-cpu=$LEVEL -C target-feature=-fma",
+        "aarch64-pc-windows-msvc",
+        "windows-11-arm",
+        "-arch=$arch -host_arch=$arch",
+        "Microsoft.VisualStudio.Component.VC.Tools.ARM64",
+        "RICEMATH_SECTIONS_LIB",
+        "built and not run",
+        "--example \"$LIB_REPLAY_EXAMPLE\"",
+    ] {
+        if !build.contains(required) {
+            return Err(format!("missing level requirement {required}"));
+        }
+    }
+    if build.contains("native") && build.contains("target-cpu=native") {
+        return Err("target-cpu must never be native".into());
+    }
+    Ok(())
+}
+
 fn validate(text: &str) -> Result<(), String> {
     let (header, _) = text.split_once("\njobs:\n").ok_or("missing jobs")?;
     for required in [
@@ -82,32 +111,7 @@ fn validate(text: &str) -> Result<(), String> {
             return Err(format!("missing build requirement {required}"));
         }
     }
-    let entries = build.matches("            level: ").count();
-    if entries != 10 {
-        return Err(format!("expected 10 matrix entries, found {entries}"));
-    }
-    for level in ["x86-64-v3", "x86-64-v4"] {
-        if build.matches(&format!("level: {level}\n")).count() != 2 {
-            return Err(format!("{level} needs a Linux and a Windows entry"));
-        }
-    }
-    for required in [
-        "-C target-cpu=$LEVEL -C target-feature=-fma",
-        "aarch64-pc-windows-msvc",
-        "windows-11-arm",
-        "-arch=$arch -host_arch=$arch",
-        "Microsoft.VisualStudio.Component.VC.Tools.ARM64",
-        "RICEMATH_SECTIONS_LIB",
-        "built and not run",
-        "--example \"$LIB_REPLAY_EXAMPLE\"",
-    ] {
-        if !build.contains(required) {
-            return Err(format!("missing level requirement {required}"));
-        }
-    }
-    if build.contains("native") && build.contains("target-cpu=native") {
-        return Err("target-cpu must never be native".into());
-    }
+    validate_levels(build)?;
     if build.contains("gh release") || build.contains("contents: write") {
         return Err("build must not publish".into());
     }
