@@ -36,7 +36,9 @@ repo = meta.find("n:repository", ns)
 assert repo is not None, "repository"
 assert repo.get("url", "").startswith("https://github.com/"), "repository"
 deps = meta.find("n:dependencies", ns)
-assert deps is None or not list(deps.iter("{" + uri + "}dependency")), "package has a dependency"
+assert deps is None or not list(deps.iter("{" + uri + "}dependency")), (
+    "package has a dependency"
+)
 assert any(n.startswith("runtimes/" + rid + "/native/") for n in names), names
 assert any(n.endswith("RiceMath.Sections.xml") for n in names), "no XML documentation"
 print("nupkg ok")
