@@ -686,6 +686,23 @@ static size_t u_plain_row(const char *name)
     for (size_t i = 0; i < 5; ++i) { if (strcmp(name, known[i]) == 0) { return i; } }
     return strcmp(name, "shift") == 0 ? 7u : 8u;
 }
+/* Row of the output name in the result: "j" is the only row, "ixx" 0, "iyy" 1, "ixy" 2. */
+static size_t u_output_row(const char *output)
+{
+    if (strcmp(output, "j") == 0 || (output[1] == 'x' && output[2] == 'x')) { return 0u; }
+    return output[1] == 'y' ? 1u : 2u;
+}
+/* Check one result row: value equal bit for bit, standard deviation within 1e-9, empty note. */
+static unsigned u_row_matches(const XLOPER12 *cells, double wanted, double sd)
+{
+    uint64_t actual_bits = 0;
+    uint64_t wanted_bits = 0;
+    (void)memcpy(&actual_bits, &cells[0].val.num, sizeof actual_bits);
+    (void)memcpy(&wanted_bits, &wanted, sizeof wanted_bits);
+    const int ok = cells[0].xltype == xltypeNum && actual_bits == wanted_bits && cells[1].xltype == xltypeNum &&
+                   fabs(cells[1].val.num - sd) <= 1e-9 * fmax(1.0, sd) && cells[2].xltype == xltypeStr && cells[2].val.str[0] == 0;
+    return ok ? 0u : 1u;
+}
 static unsigned u_reference_row(HMODULE module, char *line)
 {
     char *context = NULL;
@@ -704,23 +721,16 @@ static unsigned u_reference_row(HMODULE module, char *line)
     for (const char *part = strtok_s(gradient, ",", &rest); part != NULL && gcount < 8; part = strtok_s(NULL, ",", &rest)) { g[gcount++] = strtod(part, NULL); }
     double variance = 0.0;
     for (size_t i = 0; i < count; ++i) { u[i] = fabs(x[i]) * 0.01; variance += g[i] * u[i] * g[i] * u[i]; }
-    const size_t row = strcmp(output, "j") == 0 ? 0u : (size_t)(output[1] == 'x' && output[2] == 'x' ? 0 : (output[1] == 'y' ? 1 : 2));
+    const size_t row = u_output_row(output);
+    const int moments = strcmp(name, "shift") == 0 || strcmp(name, "rotate") == 0;
     const size_t rows = row == 0 && strcmp(output, "j") == 0 ? 1u : 3u;
-    const XLOPER12 *cells = u_cells(u_call(module, name, x, u, count), strcmp(name, "shift") == 0 || strcmp(name, "rotate") == 0 ? 3u : rows);
+    const XLOPER12 *cells = u_cells(u_call(module, name, x, u, count), moments ? 3u : rows);
     if (cells == NULL) { return 1; }
     cells += row * 3;
     const XLOPER12 *plain = invoke(module, u_plain_row(name), x, count);
-    const int moments = strcmp(name, "shift") == 0 || strcmp(name, "rotate") == 0;
     if (plain == NULL) { return 1; }
     const double wanted = moments ? plain->val.array.lparray[row].val.num : plain->val.num;
-    uint64_t actual_bits = 0;
-    uint64_t wanted_bits = 0;
-    (void)memcpy(&actual_bits, &cells[0].val.num, sizeof actual_bits);
-    (void)memcpy(&wanted_bits, &wanted, sizeof wanted_bits);
-    const double sd = sqrt(variance);
-    const int ok = cells[0].xltype == xltypeNum && actual_bits == wanted_bits && cells[1].xltype == xltypeNum &&
-                   fabs(cells[1].val.num - sd) <= 1e-9 * fmax(1.0, sd) && cells[2].xltype == xltypeStr && cells[2].val.str[0] == 0;
-    return ok ? 0u : 1u;
+    return u_row_matches(cells, wanted, sqrt(variance));
 }
 static unsigned check_uncertain(HMODULE module)
 {
