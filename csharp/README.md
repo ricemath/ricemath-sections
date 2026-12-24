@@ -828,7 +828,9 @@ Console.WriteLine(near);
 Output:
 
 ```text
-PLACEHOLDER
+plain: 75.1721122082089
+j: 75.1721122082089 +/- 4.883833238042727
+j: 981.7475471671778 +/- 39.26959401563365; WARNING near_limit: input thickness is within 2 standard deviations of its limit or of a formula seam
 ```
 
 A warning is not a failure: you get the full result, and `Warnings` names the input that is
