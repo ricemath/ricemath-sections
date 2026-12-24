@@ -745,8 +745,8 @@ static unsigned check_uncertain(HMODULE module)
     if (refused == NULL || refused->xltype != xltypeErr || refused->val.err != xlerrNum) { ++bad; }
     const XLOPER12 *exact = u_cells(u_call(module, "torsion_circle", x, zero, 1), 1);
     if (exact == NULL || exact[1].xltype != xltypeNum || exact[1].val.num != 0.0) { ++bad; }
-    const XLOPER12 *near = u_cells(u_call(module, "torsion_circle", near_zero, wide, 1), 1);
-    if (near == NULL || near[0].xltype != xltypeNum || near[2].val.str[0] < 10 || near[2].val.str[1] != 'n') { ++bad; }
+    const XLOPER12 *warned = u_cells(u_call(module, "torsion_circle", near_zero, wide, 1), 1);
+    if (warned == NULL || warned[0].xltype != xltypeNum || warned[2].val.str[0] < 10 || warned[2].val.str[1] != 'n') { ++bad; }
     if (bad != 0) { (void)printf("XLL uncertain: %u failures\n", bad); }
     return bad;
 }
