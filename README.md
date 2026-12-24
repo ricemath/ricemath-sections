@@ -3063,6 +3063,19 @@ With `simd`, the crate has these kernels:
 With `simd`, set `RICEMATH_SECTIONS_BATCH_KERNEL=scalar` to force the scalar kernel.
 See the [measured benchmarks](https://github.com/ricemath/ricemath-sections/blob/main/docs/benchmarks.md).
 
+## Numbers with an uncertainty
+
+Use this section only if you have measured numbers with a standard deviation. The plain calls above stay the same.
+The torsion functions, `shift` and `rotate` have a form that ends in `_u`. Give one `Measured` (value, `std_dev`) for each input, in the same order.
+The value is the same as the plain result. The result also has a `std_dev`, and a warning when an input is near its limit.
+
+```text
+plain call:      torsion_rectangle(6.0, 4.0)?
+uncertain call:  torsion_rectangle_u(Measured::new(6.0, 0.1)?, Measured::new(4.0, 0.1)?)?
+```
+
+See the [guide to numbers with an uncertainty](https://github.com/ricemath/ricemath-sections/blob/main/docs/guide/numbers-with-an-uncertainty.md) for a full example, warnings, linked inputs and the limits of the method.
+
 ## Accuracy
 
 Each result was compared with a value that a high-precision tool (mpmath, 60 digits) calculated.

@@ -1119,3 +1119,59 @@ fn readme_example_batch_kernel() -> Result<(), Box<dyn core::error::Error>> {
     println!("{}", batch_kernel());
     check_example("batch_kernel")
 }
+
+// The four blocks below are the verbatim blocks of docs/guide/numbers-with-an-uncertainty.md
+// (the guide check needs an identical copy). `tests/uncertainty_guide.rs` compares the printed
+// text of the same calls with the output blocks of the page.
+#[test]
+fn numbers_with_an_uncertainty_block_1() -> Result<(), Box<dyn core::error::Error>> {
+    use ricemath_sections::torsion::torsion_rectangle_u;
+    use ricemath_sections::torsion_rectangle;
+    use ricemath_sections::uncertain::Measured;
+    let plain = torsion_rectangle(6.0_f64, 4.0)?; // width, height in mm
+    let width = Measured::new(6.0_f64, 0.1)?; // value and std_dev, mm
+    let height = Measured::new(4.0_f64, 0.1)?;
+    let j = torsion_rectangle_u(width, height)?;
+    println!("plain J={plain} mm⁴");
+    println!("J={j} mm⁴");
+    assert_eq!(j.value.to_bits(), plain.to_bits());
+    assert!(j.warning.is_none());
+    Ok(())
+}
+
+#[test]
+fn numbers_with_an_uncertainty_block_2() -> Result<(), Box<dyn core::error::Error>> {
+    use ricemath_sections::torsion::torsion_hollow_circle_u;
+    use ricemath_sections::uncertain::Measured;
+    let diameter = Measured::new(10.0_f64, 0.1)?; // mm
+    let thickness = Measured::new(4.9_f64, 0.1)?; // the limit is 5 mm
+    let j = torsion_hollow_circle_u(diameter, thickness)?;
+    println!("{j}");
+    assert!(j.warning.is_some());
+    Ok(())
+}
+
+#[test]
+fn numbers_with_an_uncertainty_block_3() -> Result<(), Box<dyn core::error::Error>> {
+    use ricemath_sections::torsion::torsion_rectangle_u;
+    use ricemath_sections::uncertain::Measured;
+    let width = Measured::new(5.0_f64, 0.1)?; // mm
+    let height = Measured::new(5.0_f64, 0.1)?; // a square
+    let j = torsion_rectangle_u(width, height)?;
+    println!("{j}");
+    assert!(j.warning.is_some());
+    Ok(())
+}
+
+#[test]
+fn numbers_with_an_uncertainty_block_4() -> Result<(), Box<dyn core::error::Error>> {
+    use ricemath_sections::torsion::torsion_rectangle_propagate;
+    let r = [[1.0_f64, 0.8], [0.8, 1.0]]; // correlation of width and height
+    let linked = torsion_rectangle_propagate([6.0_f64, 4.0], [0.1, 0.1], Some(&r))?;
+    let independent = torsion_rectangle_propagate([6.0_f64, 4.0], [0.1, 0.1], None)?;
+    println!("linked: {}", linked.output);
+    println!("independent: {}", independent.output);
+    println!("gradient: {:?}", linked.gradient);
+    assert!(linked.output.std_dev > independent.output.std_dev);
+    Ok(())
+}
