@@ -34,13 +34,17 @@ internal static class Loader
             if (NativeLibrary.TryLoad(given, out IntPtr handle)) return handle;
             throw Missing($"{Variable} is set to \"{given}\", which cannot be loaded");
         }
-        string rid = RuntimeInformation.RuntimeIdentifier;
-        string[] folders =
+        string os = OperatingSystem.IsWindows() ? "win" : OperatingSystem.IsMacOS() ? "osx" : "linux";
+        string cpu = RuntimeInformation.ProcessArchitecture == Architecture.Arm64 ? "arm64" : "x64";
+        string[] rids = { RuntimeInformation.RuntimeIdentifier, os + "-" + cpu };
+        string home = Path.GetDirectoryName(assembly.Location) ?? ".";
+        var folders = new System.Collections.Generic.List<string>();
+        foreach (string rid in rids)
         {
-            Path.Combine(AppContext.BaseDirectory, "runtimes", rid, "native"),
-            Path.Combine(Path.GetDirectoryName(assembly.Location) ?? ".", "runtimes", rid, "native"),
-            AppContext.BaseDirectory,
-        };
+            folders.Add(Path.Combine(AppContext.BaseDirectory, "runtimes", rid, "native"));
+            folders.Add(Path.Combine(home, "runtimes", rid, "native"));
+        }
+        folders.Add(AppContext.BaseDirectory);
         foreach (string folder in folders)
         {
             string file = Path.Combine(folder, FileName);
