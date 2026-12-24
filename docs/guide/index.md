@@ -11,6 +11,7 @@ These guides follow the task groups in the [README](../../README.md#what-you-can
 - [Moment of inertia of polygons and composite sections](moment-of-inertia-of-polygons-and-composite-sections.md): Use Green's theorem for an outline and `Composite` for holes or parts weighted by a modular ratio.
 - [Principal axes and the parallel-axis theorem](principal-axes-and-parallel-axis-theorem.md): Use `shift`, `rotate` and `principal` to move axes, turn axes and find principal second moments.
 - [St. Venant torsion constant](st-venant-torsion-constant.md): Choose a closed form, the rectangle series or Bredt's thin-wall formula for torsion constant J.
+- [Numbers with an uncertainty](numbers-with-an-uncertainty.md): Give a measured value and its standard deviation, and read the standard deviation of the result. Plain calls do not change.
 
 ## Which function do I need?
 
@@ -32,6 +33,7 @@ All functions and types in this map are available at the crate root. Import `Sha
 | How do I find Saint-Venant (St. Venant) torsion constant J for a solid or hollow circle? | `torsion_circle`, `torsion_hollow_circle` | [Torsion constants](st-venant-torsion-constant.md) |
 | How do I find torsion constant J for an ellipse, equilateral triangle or rectangle? | `torsion_ellipse`, `torsion_equilateral_triangle`, `torsion_rectangle` | [Closed forms and rectangle series](st-venant-torsion-constant.md) |
 | How do I use Bredt's formula for a thin closed tube or approximate a thin open section? | `torsion_thin_wall_closed`, `torsion_thin_wall_open_approx` | [Thin-wall torsion](st-venant-torsion-constant.md) |
+| How do I use a measured value with a standard deviation, and get a standard deviation of J, Ixx or another result? | `torsion_circle_u`, `torsion_hollow_circle_u`, `torsion_ellipse_u`, `torsion_equilateral_triangle_u`, `torsion_rectangle_u`, `shift_u`, `rotate_u`; `Measured` | [Numbers with an uncertainty](numbers-with-an-uncertainty.md) |
 
 The symbols S, Z and W vary between textbooks; use the field definitions in the modulus guide. `Section.polar` is `ixx + iyy`. Use the torsion functions for J.
 

@@ -573,6 +573,8 @@ Not in this language: Shape::section, Angle::leg_x, Angle::leg_y, Angle::thickne
 
 ## Numbers with an uncertainty
 
+See the [guide to numbers with an uncertainty](https://github.com/ricemath/ricemath-sections/blob/main/docs/guide/numbers-with-an-uncertainty.md) for a full example.
+
 Plain calls do not change. `torsion_circle`, `torsion_hollow_circle`, `torsion_ellipse`,
 `torsion_equilateral_triangle`, `torsion_rectangle`, `shift` and `rotate` also accept objects of
 the S3 class `uncertain` in any argument, mixed with plain numbers. The package does not import

@@ -1965,6 +1965,8 @@ Each C result has the same bits as the Rust result. The library gives geometry o
 
 ## Numbers with an uncertainty
 
+See the [guide to numbers with an uncertainty](https://github.com/ricemath/ricemath-sections/blob/main/docs/guide/numbers-with-an-uncertainty.md) for a full example.
+
 This section is optional. The calls above do not change. Include a second header to use a number with an uncertainty:
 
 ```text

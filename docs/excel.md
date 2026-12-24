@@ -118,13 +118,13 @@ Limits of the cells: a range is a block of numbers, with no blanks, text or Bool
 | `SECTIONS.TORSION_RECTANGLE_F32` | [TORSION_RECTANGLE_F32](#single-precision-f32-functions) | width, height | one number |
 | `SECTIONS.TORSION_THIN_WALL_CLOSED_F32` | [TORSION_THIN_WALL_CLOSED_F32](#single-precision-f32-functions) | enclosed_area, segments | one number |
 | `SECTIONS.TORSION_THIN_WALL_OPEN_APPROX_F32` | [TORSION_THIN_WALL_OPEN_APPROX_F32](#single-precision-f32-functions) | segments | one number |
-| `SECTIONS.TORSION_CIRCLE_U` | [TORSION_CIRCLE_U](#uncertain-inputs-optional) | diameter, diameter_sd | a row of 3 cells |
-| `SECTIONS.TORSION_HOLLOW_CIRCLE_U` | [TORSION_HOLLOW_CIRCLE_U](#uncertain-inputs-optional) | diameter, thickness, diameter_sd, thickness_sd | a row of 3 cells |
-| `SECTIONS.TORSION_ELLIPSE_U` | [TORSION_ELLIPSE_U](#uncertain-inputs-optional) | width, height, width_sd, height_sd | a row of 3 cells |
-| `SECTIONS.TORSION_EQUILATERAL_TRIANGLE_U` | [TORSION_EQUILATERAL_TRIANGLE_U](#uncertain-inputs-optional) | side, side_sd | a row of 3 cells |
-| `SECTIONS.TORSION_RECTANGLE_U` | [TORSION_RECTANGLE_U](#uncertain-inputs-optional) | width, height, width_sd, height_sd | a row of 3 cells |
-| `SECTIONS.SHIFT_U` | [SHIFT_U](#uncertain-inputs-optional) | m, area, dx, dy, m_sd, area_sd, dx_sd, dy_sd | three rows of 3 cells |
-| `SECTIONS.ROTATE_U` | [ROTATE_U](#uncertain-inputs-optional) | m, angle, m_sd, angle_sd | three rows of 3 cells |
+| `SECTIONS.TORSION_CIRCLE_U` | [Uncertain inputs](#uncertain-inputs-optional) | the inputs of TORSION_CIRCLE, then one standard deviation for each | value, std_dev and note in a row |
+| `SECTIONS.TORSION_HOLLOW_CIRCLE_U` | [Uncertain inputs](#uncertain-inputs-optional) | the inputs of TORSION_HOLLOW_CIRCLE, then one standard deviation for each | value, std_dev and note in a row |
+| `SECTIONS.TORSION_ELLIPSE_U` | [Uncertain inputs](#uncertain-inputs-optional) | the inputs of TORSION_ELLIPSE, then one standard deviation for each | value, std_dev and note in a row |
+| `SECTIONS.TORSION_EQUILATERAL_TRIANGLE_U` | [Uncertain inputs](#uncertain-inputs-optional) | the inputs of TORSION_EQUILATERAL_TRIANGLE, then one standard deviation for each | value, std_dev and note in a row |
+| `SECTIONS.TORSION_RECTANGLE_U` | [Uncertain inputs](#uncertain-inputs-optional) | the inputs of TORSION_RECTANGLE, then one standard deviation for each | value, std_dev and note in a row |
+| `SECTIONS.SHIFT_U` | [Uncertain inputs](#uncertain-inputs-optional) | the inputs of SHIFT, then one standard deviation for each | value, std_dev and note in a row |
+| `SECTIONS.ROTATE_U` | [Uncertain inputs](#uncertain-inputs-optional) | the inputs of ROTATE, then one standard deviation for each | value, std_dev and note in a row |
 
 Not in this language: Shape::section, Angle::new, Angle::equal, Angle::leg_x, Angle::leg_y, Angle::thickness, Angle::shear_centre, ZShape::new, ZShape::depth, ZShape::flange_width, ZShape::flange_thickness, ZShape::web_thickness, ZShape::shear_centre, ZShape::warping_constant, Circle::new, Circle::diameter, HollowCircle::new, HollowCircle::diameter, HollowCircle::thickness, Rectangle::new, Rectangle::width, Rectangle::height, Channel::new, Channel::shear_centre_x, Channel::warping_constant, Composite::new, Composite::add, Composite::section, Ellipse::new, HollowEllipse::new, IShape::shear_centre_y, IShape::warping_constant, IShape::symmetric, IShape::root_radius, RegularPolygon::new, Trapezoid::new, Triangle::new, polygon_batch, rectangle_batch, batch_kernel, Tee::shear_centre_y, CircularSector::annular, CircularSector::inner_radius, CircularSector::radius, CircularSector::half_angle, Semicircle::diameter, IShape::depth, IShape::top_width, IShape::top_thickness, IShape::bottom_width, IShape::bottom_thickness, IShape::web_thickness, CircularSegment::radius, CircularSegment::half_angle.
 
@@ -721,6 +721,8 @@ The Excel add-ins have no release yet. They are in this repository and in no pac
 Ask a question or report a fault on the [issues page](https://github.com/ricemath/ricemath-sections/issues).
 
 ## Uncertain inputs (optional)
+
+See the [guide to numbers with an uncertainty](https://github.com/ricemath/ricemath-sections/blob/main/docs/guide/numbers-with-an-uncertainty.md) for a full example.
 
 Existing formulas do not change. The functions below add a form with `_U` at the end for a user who has a measured value with a standard deviation.
 

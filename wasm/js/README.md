@@ -1589,6 +1589,8 @@ Not in this language: Shape::section, Angle::leg_x, Angle::leg_y, Angle::thickne
 
 ### Numbers with an uncertainty
 
+See the [guide to numbers with an uncertainty](https://github.com/ricemath/ricemath-sections/blob/main/docs/guide/numbers-with-an-uncertainty.md) for a full example.
+
 Plain calls do not change. Use this part only when you have a measured number with a standard deviation.
 
 A plain call and an uncertain call, side by side. The uncertain call takes one `{ value, stdDev }` record for each input, in the same order. The result has the same value bits, a `stdDev`, a `gradient` and a `warnings` array. A plain number and a record can be mixed.

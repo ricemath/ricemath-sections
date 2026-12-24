@@ -1125,6 +1125,19 @@ The tests replay the reference files of the library for every function, in `floa
 
 The Rust library, on the same reference rows, has a largest error of 0.1788 of the limit for `f64` and 0.2115 of the limit for `f32`. The Go results agree with the Rust results within the limit. They are not equal in every bit, because Go math functions such as `math.Sin` and `math.Atan2` can give another last bit than the Rust math library.
 
+## Numbers with an uncertainty
+
+See the [guide to numbers with an uncertainty](https://github.com/ricemath/ricemath-sections/blob/main/docs/guide/numbers-with-an-uncertainty.md) for a full example.
+
+Plain calls do not change: same signature, same result bits, no new argument. A caller who wants a standard deviation adds a `U` to the name and gives one `Measured` (value and standard deviation) for each input, in the order of the plain function. `TorsionCircleU`, `TorsionHollowCircleU`, `TorsionEllipseU`, `TorsionEquilateralTriangleU`, `TorsionRectangleU`, `ShiftU` and `RotateU` are the forms in scope. The value has the same bits as the plain result.
+
+```go
+j, err := sections.TorsionCircle(10.0) // plain call
+u, err := sections.TorsionCircleU(sections.Measured[float64]{Value: 10.0, StdDev: 0.1}) // u.Value == j, u.StdDev is the standard deviation
+```
+
+The forms with the ending `Propagate` take slices of values and standard deviations, an optional correlation matrix (`nil` is the identity) and give the full gradient. A standard deviation that is negative, infinite or NaN gives a `*BadStdDevError` that names the input; a bad matrix gives a `*BadCorrelationError`. When a value plus or minus 2 standard deviations leaves the range of an input, `err` is nil, the `Warning` field names the input (`near_limit: diameter`) and `String` shows it. An output that is unavailable has NaN and an `Err` field (`*UnavailableError`). The inputs count as independent unless you give a correlation matrix to a form with the ending `Propagate`.
+
 ## Release notes
 
 Newest first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-sections/blob/main/CHANGELOG.md) and [go/CHANGELOG.md](https://github.com/ricemath/ricemath-sections/blob/main/go/CHANGELOG.md).

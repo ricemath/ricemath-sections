@@ -813,6 +813,24 @@ Batch and additional analytic operations are not exported by this header.
 
 Not in this language: Shape::section, Angle::leg_x, Angle::leg_y, Angle::thickness, Angle::shear_centre, ZShape::depth, ZShape::flange_width, ZShape::flange_thickness, ZShape::web_thickness, ZShape::shear_centre, ZShape::warping_constant, Circle::diameter, HollowCircle::diameter, HollowCircle::thickness, Rectangle::width, Rectangle::height, Channel::shear_centre_x, Channel::warping_constant, Tee::shear_centre_y, CircularSector::annular, CircularSector::inner_radius, CircularSector::radius, CircularSector::half_angle, Semicircle::diameter, Composite::new, Composite::add, IShape::shear_centre_y, IShape::warping_constant, IShape::root_radius, IShape::depth, IShape::top_width, IShape::top_thickness, IShape::bottom_width, IShape::bottom_thickness, IShape::web_thickness, CircularSegment::radius, CircularSegment::half_angle, polygon_batch, rectangle_batch, batch_kernel
 
+## Numbers with an uncertainty
+
+See the [guide to numbers with an uncertainty](https://github.com/ricemath/ricemath-sections/blob/main/docs/guide/numbers-with-an-uncertainty.md) for a full example.
+
+Plain calls do not change. Use this part only when you have a measured number with a standard deviation.
+
+A plain call and an uncertain call, side by side. The uncertain call takes one `Measured` (value and `stdDev`) for each input, in the same order. The result has the same value bits, a `stdDev`, a `gradient` and `warnings`. These methods have the uncertain form: `torsionCircle`, `torsionHollowCircle`, `torsionEllipse`, `torsionEquilateralTriangle`, `torsionRectangle`, `shift` and `rotate`.
+
+```java
+double plain = Sections.torsionRectangle(6.0, 4.0);
+UncertainResult measured = Sections.torsionRectangle(new Measured(6.0, 0.1), new Measured(4.0, 0.1));
+// measured.value() == plain; measured.stdDev() is 4.883833238042727
+```
+
+The inputs count as independent. If they are linked, use the method with the ending `Propagate` and give your own correlation matrix: variance = sum over i and j of g[i] g[j] u[i] u[j] r[i][j]. A `stdDev` of 0 is an exact input. A `stdDev` that is negative, infinite or NaN gives an error that names `std_dev`.
+
+When an input is within 2 standard deviations of its limit, the result is complete and `warnings()` names the input. An output that has no correct `stdDev` is not available: `isAvailable()` is false and `reason()` tells why.
+
 ## Release notes
 
 Version 0.1.2: Java 22 FFM methods for every C export, both precisions, copied errors,
