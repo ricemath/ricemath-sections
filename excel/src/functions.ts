@@ -1,5 +1,6 @@
 import { SectionsError, STATUS } from "../../wasm/js/sections.js";
 import type {
+  Measured,
   Moments,
   Section,
   UncertainMoments,
