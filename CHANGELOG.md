@@ -2,6 +2,7 @@
 
 This file lists what is new in each release, for a user of the library. Dates use the form year-month-day.
 
+- Ada, Fortran and COBOL: optional numbers with an uncertainty. Ada has `Ricemath_Sections.Uncertain` (overloads with `Measured`), Fortran has a generic interface with the name of each plain procedure, COBOL has the copybook `rm-uncertain.cpy` (entries end in `-U`). The plain calls do not change.
 - Go: functions with the ending `U` and `Propagate` for the torsion functions, `Shift` and `Rotate` take numbers with an uncertainty (`Measured`). The plain functions do not change.
 - C library: optional header `ricemath_sections_uncertain.h` with `rm_sections_<name>_u`, `_f32_u` and `_propagate` for the torsion functions, `shift` and `rotate`. The plain header does not change.
 - JavaScript, Perl and MATLAB: the torsion functions, `shift` and `rotate` accept `{ value, stdDev }` records (Perl `{ value, std_dev }` hashes, MATLAB structs with `value` and `std_dev`) under the same name. Plain calls do not change.

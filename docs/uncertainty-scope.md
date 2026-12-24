@@ -155,3 +155,9 @@ The C library exports `_u`, `_f32_u` and `_propagate` for each in-scope function
 ## 5. Go
 
 The Go package has `U` and `Propagate` forms for each in-scope function that it has (`TorsionCircle`, `TorsionHollowCircle`, `TorsionEllipse`, `TorsionEquilateralTriangle`, `TorsionRectangle`, `Shift`, `Rotate`), written natively from `src/uncertain.rs`. Errors, warnings and unavailable outputs are as in Rust.
+
+## 6. Ada, Fortran and COBOL
+
+Ada: the generic package `Ricemath_Sections.Uncertain` has `Measured` (Value, Std_Dev), an `Output` record (value, std_dev, `Note`, gradient) and an overload of each in-scope function under the same name (`Torsion_Circle`, `Torsion_Hollow_Circle`, `Torsion_Ellipse`, `Torsion_Equilateral_Triangle`, `Torsion_Rectangle`, `Shift`, `Rotate`). The derivatives are written in Ada. `Image` shows a note; `Value_Of` raises `Unavailable_Output`.
+Fortran: the type `measured` and a generic interface with the name of each plain procedure (`rm_sections_torsion_circle` and the others); the plain procedure stays a specific one. The optional argument `corr` takes the correlation matrix. The procedures call the C functions with the ending `_propagate`. `rm_note_text` gives the note text.
+COBOL: `cobol/copy/rm-uncertain.cpy` has the entries that end in `-U`; the program calls the C functions with the ending `_propagate` (example: `cobol/examples/uncertain.cob`).

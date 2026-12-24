@@ -71,3 +71,21 @@ Inputs: depth flange_width flange_thickness web_thickness root_radius. Use one l
 Errors: Dimensions must be finite and positive. The radius must be finite and nonnegative, and the corners must fit within the flange and web. Results must fit the number range. Status zero means success; otherwise output is unchanged.
 
 Example: arguments 10.0_c_double, 6.0_c_double, 1.0_c_double, 0.5_c_double, 0.75_c_double return area 16.48285413 and status zero.
+
+## Uncertainty (optional)
+
+This section is for a caller who has a measured number with a standard deviation. Plain calls do not change.
+
+Plain call and uncertain call side by side:
+
+```fortran
+st = rm_sections_torsion_rectangle(6.0_c_double, 4.0_c_double, j)
+st = rm_sections_torsion_rectangle(measured(6.0_c_double, 0.1_c_double), &
+                                   measured(4.0_c_double, 0.1_c_double), out)
+```
+
+The name is the same: the plain procedure is a specific procedure of the generic. `out` is a `measured_out` with `value`, `std_dev`, `note` and `grad`. The optional argument `corr` takes the correlation matrix.
+
+How to read the note: status 0 does not mean `out%note` is 0. `rm_note_kind(out%note)` is `RM_NOTE_NEAR_LIMIT` when an input is within 2 standard deviations of its limit; this is not an error, and `rm_note_input` gives the position of the input (from 0). `rm_note_text(out%note)` gives the text. A std_dev that is negative, infinite or NaN gives an error that names std_dev.
+
+Plain calls do not change.
