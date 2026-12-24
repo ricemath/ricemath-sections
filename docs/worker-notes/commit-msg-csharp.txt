@@ -1,7 +1,0 @@
-SECTIONS-UNCERTAIN-11-CSHARP: C# methods accept Measured numbers under the same name
-
-Measured record struct, UncertainOutput and UncertainMoments results, overloads for the
-torsion methods of solid shapes, Shift and Rotate, Propagate methods with spans, new error
-kinds, tests (ambiguity, reference replay, errors, README output), README and guide text.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
