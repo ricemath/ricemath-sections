@@ -19,7 +19,8 @@ FNS = [
 ]
 o = []
 w = o.append
-w("""  ! BEGIN GENERATED UNCERTAIN DECLARATIONS (tools/gen_uncertain_fortran.py; do not edit by hand)
+w("""\
+  ! BEGIN GENERATED UNCERTAIN DECLARATIONS (tools/gen_uncertain_fortran.py; do not edit by hand)
   ! Optional uncertain numbers. A caller who does not want \
 uncertainty never uses these names: each generic
   ! name below is the name of the plain procedure, \
