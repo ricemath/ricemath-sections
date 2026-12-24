@@ -479,7 +479,7 @@ rm -rf target/nuget target/nuget-native target/nuget-cache target/csharp-pkg
 mkdir -p "target/nuget-native/$CS_RID" target/nuget target/csharp-pkg
 cp target/release/libricemath_sections_capi.so "target/nuget-native/$CS_RID/"
 dotnet pack csharp/src/RiceMath.Sections.csproj -c Release -o target/nuget -p:NativeStage="$PWD/target/nuget-native" -p:RestoreSources="$PWD/target/csharp-nosource" --nologo -v q
-python3 -I tools/check_nupkg.py "target/nuget/RiceMath.Sections.$CS_VERSION.nupkg" "$CS_VERSION" "$CS_RID"
+python3 -I csharp/check_nupkg.py "target/nuget/RiceMath.Sections.$CS_VERSION.nupkg" "$CS_VERSION" "$CS_RID"
 CS_PKG=(-p:UsePackage=true -p:PackageVersion="$CS_VERSION" -p:RestoreSources="$PWD/target/nuget" -p:RestorePackagesPath="$PWD/target/nuget-cache")
 dotnet restore csharp/tests/RiceMath.Sections.Tests.csproj "${CS_PKG[@]}" --nologo -v q
 dotnet build csharp/tests/RiceMath.Sections.Tests.csproj --no-restore "${CS_PKG[@]}" -o target/csharp-pkg --nologo -v q
