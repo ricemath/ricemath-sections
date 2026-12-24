@@ -5,12 +5,21 @@ Uses the standard library only.
 import sys
 import xml.etree.ElementTree as ET
 import zipfile
+from xml.parsers import expat
 
 path, version, rid = sys.argv[1:4]
 with zipfile.ZipFile(path) as z:
     names = z.namelist()
     nuspec = next(n for n in names if n.endswith(".nuspec"))
-    root = ET.fromstring(z.read(nuspec))  # noqa: S314 - the package is a local build output
+    builder = ET.TreeBuilder()
+    parser = expat.ParserCreate(namespace_separator="}")
+    parser.StartElementHandler = lambda tag, attrs: builder.start(
+        "{" + tag if "}" in tag else tag, attrs
+    )
+    parser.EndElementHandler = builder.end
+    parser.CharacterDataHandler = builder.data
+    parser.Parse(z.read(nuspec), isfinal=True)
+    root = builder.close()
     uri = root.tag.split("}")[0].strip("{")
     ns = {"n": uri}
     found = root.find("n:metadata", ns)
