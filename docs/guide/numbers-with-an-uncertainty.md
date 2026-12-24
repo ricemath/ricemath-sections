@@ -56,6 +56,7 @@ The other languages follow the same rule. In each pair, the first line is the pl
 | MATLAB | `ricemath.sections.torsion_rectangle(6, 4)` | `ricemath.sections.torsion_rectangle(struct('value', 6, 'std_dev', 0.1), struct('value', 4, 'std_dev', 0.1))` |
 | Go | `sections.TorsionRectangle(6.0, 4.0)` | `sections.TorsionRectangleU(sections.Measured[float64]{Value: 6.0, StdDev: 0.1}, sections.Measured[float64]{Value: 4.0, StdDev: 0.1})` |
 | Java | `Sections.torsionRectangle(6.0, 4.0)` | `Sections.torsionRectangle(new Measured(6.0, 0.1), new Measured(4.0, 0.1))` |
+| C# | `SectionLibrary.TorsionRectangle(6.0, 4.0)` | `SectionLibrary.TorsionRectangle(new Measured(6.0, 0.1), new Measured(4.0, 0.1))` |
 | Ada | `T.Torsion_Rectangle (6.0, 4.0)` | `U.Torsion_Rectangle ((6.0, 0.1), (4.0, 0.1))` |
 | Fortran | `rm_sections_torsion_rectangle(6.0_c_double, 4.0_c_double, j)` | `rm_sections_torsion_rectangle(measured(6.0_c_double, 0.1_c_double), measured(4.0_c_double, 0.1_c_double), out)` |
 | Excel | `=TORSION_RECTANGLE(6, 4)` | `=TORSION_RECTANGLE_U(6, 4, 0.1, 0.1)` |
@@ -85,7 +86,7 @@ fn main() -> Result<(), Box<dyn core::error::Error>> {
 981.7475471671778 +/- 39.26959401563365 (warning: near_limit: thickness)
 ```
 
-Other languages show the warning in their own way: Python issues a `NearLimitWarning`, R signals a condition of class `ricemath_sections_near_limit`, JavaScript has a `warnings` array and calls `console.warn`, Perl calls `carp`, MATLAB calls `warning` with the identifier `ricemath:sections:near_limit`, Go has the `Warning` field, Java has `warnings()`, Ada and Fortran have a note, and Excel gives the note in the third cell.
+Other languages show the warning in their own way: Python issues a `NearLimitWarning`, R signals a condition of class `ricemath_sections_near_limit`, JavaScript has a `warnings` array and calls `console.warn`, Perl calls `carp`, MATLAB calls `warning` with the identifier `ricemath:sections:near_limit`, Go has the `Warning` field, Java has `warnings()`, C# has `Warnings` (and `ToString` shows them), Ada and Fortran have a note, and Excel gives the note in the third cell.
 
 Near a place where the formula changes, the result can have a corner. For `torsion_rectangle` this is a square: width equal to height. Then you get the result with the near_limit warning, and the larger `std_dev` of the two sides:
 
