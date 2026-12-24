@@ -55,9 +55,7 @@ def test_every_function_has_complete_documentation() -> None:
             plain[node.name] = node
     functions = list(plain.values())
     sections = dict(
-        re.findall(
-            r"^### `(\w+)`\n(.*?)(?=^### |^## |\Z)", README, re.MULTILINE | re.DOTALL
-        )
+        re.findall(r"^### `(\w+)`\n(.*?)(?=^### |^## |\Z)", README, re.MULTILINE | re.DOTALL)
     )
     for node in functions:
         name = node.name.removesuffix("_f32")
