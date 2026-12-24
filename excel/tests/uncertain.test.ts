@@ -56,7 +56,7 @@ async function setup(): Promise<void> {
   setEngine(await load(await readFile(wasm)));
 }
 
-const first = (rows: unknown[][]): unknown[] => rows[0] as unknown[];
+const first = (rows: unknown[][]): unknown[] => rows[0]!;
 
 await setup();
 
