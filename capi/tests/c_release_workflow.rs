@@ -37,6 +37,7 @@ fn job<'a>(text: &'a str, name: &str) -> Result<&'a str, String> {
     Ok(&rest[..end])
 }
 
+#[allow(clippy::too_many_lines, reason = "one flat list of workflow checks")]
 fn validate(text: &str) -> Result<(), String> {
     let (header, _) = text.split_once("\njobs:\n").ok_or("missing jobs")?;
     for required in [
