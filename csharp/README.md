@@ -803,6 +803,45 @@ Return the native version as a C# string. No input or units. Calls `rm_sections_
 
 Use `SectionLibrary.Composite`. The signature and units are given above.
 
+## Numbers with an uncertainty
+
+Use this section only when you have measured numbers. Plain calls do not change: same
+arguments, same result type, same result bits. For an uncertain call, give one
+`Measured(value, stdDev)` for each input, in the order of the plain method. `Measured.Exact(x)`
+is an exact input. The method has the same name. It returns an `UncertainOutput` (`Shift` and
+`Rotate` return an `UncertainMoments`) with `Value`, `StdDev`, `Gradient` and `Warnings`.
+
+```csharp
+using System;
+using System.Globalization;
+using RiceMath.Sections;
+
+CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
+double plain = SectionLibrary.TorsionRectangle(6.0, 4.0);
+var uncertain = SectionLibrary.TorsionRectangle(new Measured(6.0, 0.1), new Measured(4.0, 0.1));
+var near = SectionLibrary.TorsionHollowCircle(new Measured(10.0, 0.1), new Measured(4.9, 0.1));
+Console.WriteLine($"plain: {plain:R}");
+Console.WriteLine(uncertain);
+Console.WriteLine(near);
+```
+
+Output:
+
+```text
+PLACEHOLDER
+```
+
+A warning is not a failure: you get the full result, and `Warnings` names the input that is
+within 2 standard deviations of its limit. `ToString` shows it. When an output is unavailable
+(`IsAvailable` is false), reading `Value` or `StdDev` throws a `SectionsException` of kind
+`Unavailable` with the reason. A `stdDev` that is negative, infinite or NaN throws kind
+`BadStdDev`. For linked inputs, use the `Propagate` method (for example
+`TorsionRectanglePropagate(value, stdDev, corr)`) with spans and a correlation matrix
+(row-major; an empty span means independent inputs). Uncertain overloads exist for the double
+forms of the torsion methods of solid shapes, `Shift` and `Rotate`. The guide
+[Use numbers with an uncertainty](https://github.com/ricemath/ricemath-sections/blob/main/docs/guide/numbers-with-an-uncertainty.md)
+has the rules.
+
 ## C interface limits
 
 All functions in the C header have a C# method. This header has no C callback, so no
