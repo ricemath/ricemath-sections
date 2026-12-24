@@ -237,7 +237,8 @@ fn readme_and_guide_links_resolve() -> Result<(), Box<dyn core::error::Error>> {
         for link in text.split("](").skip(1) {
             let (target, _) = link.split_once(')').ok_or("unclosed Markdown link")?;
             // README links are absolute: a repository link is resolved from the root.
-            let is_readme = page.file_name().is_some_and(|n| n == "README.md");
+            let is_readme = page.file_name().is_some_and(|n| n == "README.md")
+                || text.contains("<!-- user-page -->");
             if is_readme && target.starts_with("https://") && !target.starts_with(BASE) {
                 continue;
             }
@@ -336,10 +337,12 @@ thread_local! {
 /// Collect the printed lines of a README example instead of printing them.
 macro_rules! println {
     ($($arg:tt)*) => {
-        use core::fmt::Write as _;
-        PRINTED.with(|p| {
-            let _ = writeln!(p.borrow_mut(), $($arg)*);
-        });
+        {
+            use core::fmt::Write as _;
+            PRINTED.with(|p| {
+                let _ = writeln!(p.borrow_mut(), $($arg)*);
+            });
+        }
     };
 }
 
