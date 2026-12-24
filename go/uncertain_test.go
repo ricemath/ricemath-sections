@@ -59,7 +59,7 @@ func plainOf(t *testing.T, name string, v []float64) []float64 {
 }
 
 // propagateOf gives the outputs, their gradients and a warning for the named function.
-func propagateOf(t *testing.T, name string, v, s []float64) ([]Uncertain[float64], [][]float64) {
+func propagateOf(t *testing.T, name string, v, s []float64) (outs []Uncertain[float64], grads [][]float64) {
 	t.Helper()
 	var p Propagated[float64]
 	var m MomentsPropagated[float64]
@@ -152,12 +152,18 @@ func TestUncertainReferenceCopyEqualsTheRepositoryTable(t *testing.T) {
 }
 
 func TestUncertainUFormsGiveThePlainValueAndFloat32(t *testing.T) {
-	plain, _ := TorsionHollowCircle(10.0, 1.0)
+	plain, err := TorsionHollowCircle(10.0, 1.0)
+	if err != nil {
+		t.Fatal(err)
+	}
 	u, err := TorsionHollowCircleU(Measured[float64]{10, 0.1}, Measured[float64]{1, 0.05})
 	if err != nil || math.Float64bits(u.Value) != math.Float64bits(plain) || u.StdDev <= 0 || u.Warning != nil {
 		t.Errorf("hollow circle: %v, %v", u, err)
 	}
-	plain32, _ := TorsionCircle(float32(10))
+	plain32, err := TorsionCircle(float32(10))
+	if err != nil {
+		t.Fatal(err)
+	}
 	u32, err := TorsionCircleU(Measured[float32]{10, 0.1})
 	if err != nil || math.Float32bits(u32.Value) != math.Float32bits(plain32) || u32.StdDev <= 0 {
 		t.Errorf("circle f32: %v, %v", u32, err)
@@ -170,6 +176,9 @@ func TestUncertainUFormsGiveThePlainValueAndFloat32(t *testing.T) {
 	if err != nil || tr.StdDev <= 0 {
 		t.Errorf("triangle: %v, %v", tr, err)
 	}
+}
+
+func TestUncertainUFormsOfRectangleShiftAndRotate(t *testing.T) {
 	r, err := TorsionRectangleU(Measured[float64]{6, 0.1}, Measured[float64]{4, 0.1})
 	if err != nil || r.StdDev <= 0 || r.Warning != nil {
 		t.Errorf("rectangle: %v, %v", r, err)
@@ -234,8 +243,14 @@ func TestUncertainCorrelationMatrix(t *testing.T) {
 		t.Errorf("std_dev %g, want %g", p.Output.StdDev, want)
 	}
 	// The identity matrix gives the same result as none.
-	q, _ := TorsionEllipsePropagate(v, s, [][]float64{{1, 0}, {0, 1}})
-	n, _ := TorsionEllipsePropagate(v, s, nil)
+	q, err := TorsionEllipsePropagate(v, s, [][]float64{{1, 0}, {0, 1}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	n, err := TorsionEllipsePropagate(v, s, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
 	if q.Output.StdDev != n.Output.StdDev {
 		t.Errorf("identity %g, none %g", q.Output.StdDev, n.Output.StdDev)
 	}
@@ -254,7 +269,10 @@ func TestUncertainNearLimitWarning(t *testing.T) {
 		t.Errorf("hollow circle: %v, %v", h, err)
 	}
 	// Far from every limit: no warning, and the string has none.
-	f, _ := TorsionCircleU(Measured[float64]{10, 0.1})
+	f, err := TorsionCircleU(Measured[float64]{10, 0.1})
+	if err != nil {
+		t.Fatal(err)
+	}
 	if f.Warning != nil || strings.Contains(f.String(), "warning") {
 		t.Errorf("no warning expected: %s", f)
 	}
@@ -266,7 +284,10 @@ func TestUncertainRectangleCorner(t *testing.T) {
 		t.Fatalf("corner: %v, %v", p.Output, err)
 	}
 	// The step is 0, so the std_dev is that of the side that gives u and the gradient agrees.
-	side, _ := TorsionRectanglePropagate([]float64{5.5, 4.5}, []float64{0.1, 0.1}, nil)
+	side, err := TorsionRectanglePropagate([]float64{5.5, 4.5}, []float64{0.1, 0.1}, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
 	if side.Output.Warning != nil {
 		t.Errorf("a point 5 std_dev from the seam has a warning: %v", side.Output)
 	}
