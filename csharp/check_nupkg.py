@@ -13,7 +13,10 @@ with zipfile.ZipFile(path) as z:
     nuspec = next(n for n in names if n.endswith(".nuspec"))
     reader = ET.XMLPullParser(events=("end",))
     reader.feed(z.read(nuspec))
-    root: ET.Element = list(reader.read_events())[-1][1]
+    last = list(reader.read_events())[-1]
+    payload = last[1] if len(last) > 1 else None
+    assert isinstance(payload, ET.Element), "no nuspec root"
+    root: ET.Element = payload
     uri = root.tag.split("}")[0].strip("{")
     ns = {"n": uri}
     found = root.find("n:metadata", ns)
