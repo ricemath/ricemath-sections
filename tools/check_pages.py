@@ -49,8 +49,9 @@ PAGES = [
     "cobol/README.md",
     "java/README.md",
     "csharp/README.md",
+    "docs/guide/numbers-with-an-uncertainty.md",
 ]
-EXEMPT = ("functions.md", "under-construction.md")
+EXEMPT = ("functions.md", "under-construction.md", "numbers-with-an-uncertainty.md")
 FLAGS = re.MULTILINE
 
 
