@@ -170,6 +170,8 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 
 **Method:** Each shape type uses its own closed formula, then a shared step fills the derived fields (principal moments, radii, moduli).
 
+**With an uncertainty:** This function takes plain numbers only.
+
 ## Basic shapes
 
 ### Rectangle::new
@@ -190,6 +192,8 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 
 **Method:** It checks the inputs and stores them.
 
+**With an uncertainty:** This function is in the scope of numbers with an uncertainty, but this release has no uncertain form for it: call it with plain numbers. It gives no `near_limit` warning and has no corner or jump with an unavailable output.
+
 ### Rectangle::width
 
 **In plain words:** Tells you the width that the shape stores. Use it to check a shape that you made.
@@ -206,6 +210,8 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 **It fails when:** It never fails.
 
 **Method:** It returns the stored value.
+
+**With an uncertainty:** This function takes plain numbers only.
 
 ### Rectangle::height
 
@@ -224,6 +230,8 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 
 **Method:** It returns the stored value.
 
+**With an uncertainty:** This function takes plain numbers only.
+
 ### Circle::new
 
 **In plain words:** Makes a solid round bar. Use it for a rod or a shaft.
@@ -241,6 +249,8 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 
 **Method:** It checks the input and stores it.
 
+**With an uncertainty:** This function is in the scope of numbers with an uncertainty, but this release has no uncertain form for it: call it with plain numbers. It gives no `near_limit` warning and has no corner or jump with an unavailable output.
+
 ### Circle::diameter
 
 **In plain words:** Tells you the diameter that the shape stores. Use it to check a shape that you made.
@@ -257,6 +267,8 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 **It fails when:** It never fails.
 
 **Method:** It returns the stored value.
+
+**With an uncertainty:** This function takes plain numbers only.
 
 ### HollowCircle::new
 
@@ -277,6 +289,8 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 
 **Method:** It checks the inputs and stores them.
 
+**With an uncertainty:** This function is in the scope of numbers with an uncertainty, but this release has no uncertain form for it: call it with plain numbers. It gives no `near_limit` warning and has no corner or jump with an unavailable output.
+
 ### HollowCircle::diameter
 
 **In plain words:** Tells you the outer diameter that the shape stores. Use it to check a shape that you made.
@@ -294,6 +308,8 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 
 **Method:** It returns the stored value.
 
+**With an uncertainty:** This function takes plain numbers only.
+
 ### HollowCircle::thickness
 
 **In plain words:** Tells you the wall thickness that the shape stores. Use it to check a shape that you made.
@@ -310,6 +326,8 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 **It fails when:** It never fails.
 
 **Method:** It returns the stored value.
+
+**With an uncertainty:** This function takes plain numbers only.
 
 ## Hollow boxes and ellipses
 
@@ -333,6 +351,8 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 
 **Method:** It checks the inputs and stores them.
 
+**With an uncertainty:** This function is in the scope of numbers with an uncertainty, but this release has no uncertain form for it: call it with plain numbers. It gives no `near_limit` warning and has no corner or jump with an unavailable output.
+
 ### HollowRectangle::rounded
 
 **In plain words:** Makes a rectangular tube with round outer corners. Use it for a square or rectangular tube from a mill.
@@ -354,6 +374,8 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 
 **Method:** It checks the inputs and stores them. The inner corner radius is `outer_radius - thickness`.
 
+**With an uncertainty:** This function is in the scope of numbers with an uncertainty, but this release has no uncertain form for it: call it with plain numbers. It gives no `near_limit` warning and has no corner or jump with an unavailable output.
+
 ### Ellipse::new
 
 **In plain words:** Makes a solid oval. Use it for an oval bar.
@@ -371,6 +393,8 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 **It fails when:** An input is not a finite number greater than 0 (`InvalidInput`; the checks run in the order of the inputs: width, height).
 
 **Method:** It checks the inputs and stores them.
+
+**With an uncertainty:** This function is in the scope of numbers with an uncertainty, but this release has no uncertain form for it: call it with plain numbers. It gives no `near_limit` warning and has no corner or jump with an unavailable output.
 
 ### HollowEllipse::new
 
@@ -391,6 +415,8 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 **It fails when:** An input is not a finite number greater than 0 (`InvalidInput`; the checks run in the order of the inputs: width, height, inner_width, inner_height). Also fails when an inner size is not less than its outer size.
 
 **Method:** It checks the inputs and stores them.
+
+**With an uncertainty:** This function is in the scope of numbers with an uncertainty, but this release has no uncertain form for it: call it with plain numbers. It gives no `near_limit` warning and has no corner or jump with an unavailable output.
 
 ## Straight-edged shapes
 
@@ -413,6 +439,8 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 
 **Method:** It checks the inputs and stores them.
 
+**With an uncertainty:** This function is in the scope of numbers with an uncertainty, but this release has no uncertain form for it: call it with plain numbers. It gives no `near_limit` warning and has no corner or jump with an unavailable output.
+
 ### Trapezoid::new
 
 **In plain words:** Makes a trapezoid with two parallel edges. Use it for a sloped bank or a tapered bar.
@@ -432,6 +460,8 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 
 **Method:** It checks the inputs and stores them.
 
+**With an uncertainty:** This function is in the scope of numbers with an uncertainty, but this release has no uncertain form for it: call it with plain numbers. It gives no `near_limit` warning and has no corner or jump with an unavailable output.
+
 ### RegularPolygon::new
 
 **In plain words:** Makes a shape with equal sides and equal angles, such as a hexagon. Use it for a hex bar or a nut.
@@ -449,6 +479,8 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 **It fails when:** An input is not a finite number greater than 0 (`InvalidInput`; the checks run in the order of the inputs: sides, circumradius). Also fails when `sides` is less than 3.
 
 **Method:** It checks the inputs and stores them. For a large side count it uses closed forms.
+
+**With an uncertainty:** This function is in the scope of numbers with an uncertainty, but this release has no uncertain form for it: call it with plain numbers. It gives no `near_limit` warning and has no corner or jump with an unavailable output.
 
 ## Circular parts
 
@@ -470,6 +502,8 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 
 **Method:** It checks the inputs and stores them.
 
+**With an uncertainty:** This function is in the scope of numbers with an uncertainty, but this release has no uncertain form for it: call it with plain numbers. It gives no `near_limit` warning and has no corner or jump with an unavailable output.
+
 ### CircularSector::annular
 
 **In plain words:** Makes a pie slice with the middle cut out. Use it for a part of a ring.
@@ -489,6 +523,8 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 
 **Method:** It checks the inputs and removes the inner sector.
 
+**With an uncertainty:** This function is in the scope of numbers with an uncertainty, but this release has no uncertain form for it: call it with plain numbers. It gives no `near_limit` warning and has no corner or jump with an unavailable output.
+
 ### CircularSector::inner_radius
 
 **In plain words:** Tells you the inner radius that the shape stores. Use it to check a shape that you made.
@@ -505,6 +541,8 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 **It fails when:** It never fails.
 
 **Method:** It returns the stored value.
+
+**With an uncertainty:** This function takes plain numbers only.
 
 ### CircularSector::radius
 
@@ -523,6 +561,8 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 
 **Method:** It returns the stored value.
 
+**With an uncertainty:** This function takes plain numbers only.
+
 ### CircularSector::half_angle
 
 **In plain words:** Tells you the half angle that the shape stores. Use it to check a shape that you made.
@@ -539,6 +579,8 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 **It fails when:** It never fails.
 
 **Method:** It returns the stored value.
+
+**With an uncertainty:** This function takes plain numbers only.
 
 ### Semicircle::new
 
@@ -557,6 +599,8 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 
 **Method:** It checks the input and stores it.
 
+**With an uncertainty:** This function is in the scope of numbers with an uncertainty, but this release has no uncertain form for it: call it with plain numbers. It gives no `near_limit` warning and has no corner or jump with an unavailable output.
+
 ### Semicircle::diameter
 
 **In plain words:** Tells you the diameter that the shape stores. Use it to check a shape that you made.
@@ -573,6 +617,8 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 **It fails when:** It never fails.
 
 **Method:** It returns the stored value.
+
+**With an uncertainty:** This function takes plain numbers only.
 
 ### CircularSegment::new
 
@@ -592,6 +638,8 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 
 **Method:** It checks the inputs and stores them. The section step uses strip quadrature.
 
+**With an uncertainty:** This function is in the scope of numbers with an uncertainty, but this release has no uncertain form for it: call it with plain numbers. It gives no `near_limit` warning and has no corner or jump with an unavailable output.
+
 ### CircularSegment::radius
 
 **In plain words:** Tells you the radius that the shape stores. Use it to check a shape that you made.
@@ -609,6 +657,8 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 
 **Method:** It returns the stored value.
 
+**With an uncertainty:** This function takes plain numbers only.
+
 ### CircularSegment::half_angle
 
 **In plain words:** Tells you the half angle that the shape stores. Use it to check a shape that you made.
@@ -625,6 +675,8 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 **It fails when:** It never fails.
 
 **Method:** It returns the stored value.
+
+**With an uncertainty:** This function takes plain numbers only.
 
 ## I, channel, tee, angle and Z shapes
 
@@ -651,6 +703,8 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 
 **Method:** It checks the inputs and stores them.
 
+**With an uncertainty:** This function is in the scope of numbers with an uncertainty, but this release has no uncertain form for it: call it with plain numbers. It gives no `near_limit` warning and has no corner or jump with an unavailable output.
+
 ### IShape::symmetric
 
 **In plain words:** Makes an I beam with two equal flanges. Use it for a rolled I beam with sharp corners.
@@ -670,6 +724,8 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 **It fails when:** An input is not a finite number greater than 0 (`InvalidInput`; the checks run in the order of the inputs: depth, flange_width, flange_thickness, web_thickness). Also fails when `flange_thickness` is not less than half of `depth`, or when `web_thickness` is not less than `flange_width`.
 
 **Method:** It checks the inputs and stores them.
+
+**With an uncertainty:** This function is in the scope of numbers with an uncertainty, but this release has no uncertain form for it: call it with plain numbers. It gives no `near_limit` warning and has no corner or jump with an unavailable output.
 
 ### IShape::symmetric_filleted
 
@@ -692,6 +748,8 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 
 **Method:** It checks the inputs. Each fillet adds a square of side r and removes a quarter disc.
 
+**With an uncertainty:** This function is in the scope of numbers with an uncertainty, but this release has no uncertain form for it: call it with plain numbers. It gives no `near_limit` warning and has no corner or jump with an unavailable output.
+
 ### IShape::root_radius
 
 **In plain words:** Tells you the root radius of the fillets that the shape stores. Use it to check a shape that you made.
@@ -708,6 +766,8 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 **It fails when:** It never fails.
 
 **Method:** It returns the stored value.
+
+**With an uncertainty:** This function takes plain numbers only.
 
 ### IShape::depth
 
@@ -726,6 +786,8 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 
 **Method:** It returns the stored value.
 
+**With an uncertainty:** This function takes plain numbers only.
+
 ### IShape::top_width
 
 **In plain words:** Tells you the top flange width that the shape stores. Use it to check a shape that you made.
@@ -742,6 +804,8 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 **It fails when:** It never fails.
 
 **Method:** It returns the stored value.
+
+**With an uncertainty:** This function takes plain numbers only.
 
 ### IShape::top_thickness
 
@@ -760,6 +824,8 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 
 **Method:** It returns the stored value.
 
+**With an uncertainty:** This function takes plain numbers only.
+
 ### IShape::bottom_width
 
 **In plain words:** Tells you the bottom flange width that the shape stores. Use it to check a shape that you made.
@@ -776,6 +842,8 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 **It fails when:** It never fails.
 
 **Method:** It returns the stored value.
+
+**With an uncertainty:** This function takes plain numbers only.
 
 ### IShape::bottom_thickness
 
@@ -794,6 +862,8 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 
 **Method:** It returns the stored value.
 
+**With an uncertainty:** This function takes plain numbers only.
+
 ### IShape::web_thickness
 
 **In plain words:** Tells you the web thickness that the shape stores. Use it to check a shape that you made.
@@ -810,6 +880,8 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 **It fails when:** It never fails.
 
 **Method:** It returns the stored value.
+
+**With an uncertainty:** This function takes plain numbers only.
 
 ### IShape::shear_centre_y
 
@@ -828,6 +900,8 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 
 **Method:** It uses the thin-wall midline model with the two flange stiffnesses.
 
+**With an uncertainty:** This function takes plain numbers only.
+
 ### IShape::warping_constant
 
 **In plain words:** Tells you how strongly the I beam resists out-of-plane bending when it twists. Use it for a lateral buckling check.
@@ -844,6 +918,8 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 **It fails when:** It never fails.
 
 **Method:** It uses the thin-wall midline model.
+
+**With an uncertainty:** This function takes plain numbers only.
 
 ### Channel::new
 
@@ -865,6 +941,8 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 
 **Method:** It checks the inputs and stores them.
 
+**With an uncertainty:** This function is in the scope of numbers with an uncertainty, but this release has no uncertain form for it: call it with plain numbers. It gives no `near_limit` warning and has no corner or jump with an unavailable output.
+
 ### Channel::shear_centre_x
 
 **In plain words:** Tells you where the shear centre of a channel lies. It is outside the web, so a load through the web makes the channel twist.
@@ -882,6 +960,8 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 
 **Method:** It uses the thin-wall midline model.
 
+**With an uncertainty:** This function takes plain numbers only.
+
 ### Channel::warping_constant
 
 **In plain words:** Tells you how strongly the channel resists out-of-plane bending when it twists.
@@ -898,6 +978,8 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 **It fails when:** It never fails.
 
 **Method:** It uses the thin-wall midline model.
+
+**With an uncertainty:** This function takes plain numbers only.
 
 ### Tee::new
 
@@ -919,6 +1001,8 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 
 **Method:** It checks the inputs and stores them. The depth includes the flange.
 
+**With an uncertainty:** This function is in the scope of numbers with an uncertainty, but this release has no uncertain form for it: call it with plain numbers. It gives no `near_limit` warning and has no corner or jump with an unavailable output.
+
 ### Tee::shear_centre_y
 
 **In plain words:** Tells you the height of the shear centre of a T shape.
@@ -935,6 +1019,8 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 **It fails when:** It never fails.
 
 **Method:** It uses the thin-wall midline model.
+
+**With an uncertainty:** This function takes plain numbers only.
 
 ### Angle::new
 
@@ -955,6 +1041,8 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 
 **Method:** It checks the inputs and stores them.
 
+**With an uncertainty:** This function is in the scope of numbers with an uncertainty, but this release has no uncertain form for it: call it with plain numbers. It gives no `near_limit` warning and has no corner or jump with an unavailable output.
+
 ### Angle::equal
 
 **In plain words:** Makes an L-shaped angle with two equal legs.
@@ -973,6 +1061,8 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 
 **Method:** It checks the inputs and stores them.
 
+**With an uncertainty:** This function is in the scope of numbers with an uncertainty, but this release has no uncertain form for it: call it with plain numbers. It gives no `near_limit` warning and has no corner or jump with an unavailable output.
+
 ### Angle::leg_x
 
 **In plain words:** Tells you the leg length along x that the shape stores. Use it to check a shape that you made.
@@ -989,6 +1079,8 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 **It fails when:** It never fails.
 
 **Method:** It returns the stored value.
+
+**With an uncertainty:** This function takes plain numbers only.
 
 ### Angle::leg_y
 
@@ -1007,6 +1099,8 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 
 **Method:** It returns the stored value.
 
+**With an uncertainty:** This function takes plain numbers only.
+
 ### Angle::thickness
 
 **In plain words:** Tells you the thickness that the shape stores. Use it to check a shape that you made.
@@ -1024,6 +1118,8 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 
 **Method:** It returns the stored value.
 
+**With an uncertainty:** This function takes plain numbers only.
+
 ### Angle::shear_centre
 
 **In plain words:** Tells you where the shear centre of an angle lies. It lies at the corner point, half a thickness from each outer face.
@@ -1040,6 +1136,8 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 **It fails when:** It never fails.
 
 **Method:** It uses the thin-wall midline model.
+
+**With an uncertainty:** This function takes plain numbers only.
 
 ### ZShape::new
 
@@ -1061,6 +1159,8 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 
 **Method:** It checks the inputs and stores them.
 
+**With an uncertainty:** This function is in the scope of numbers with an uncertainty, but this release has no uncertain form for it: call it with plain numbers. It gives no `near_limit` warning and has no corner or jump with an unavailable output.
+
 ### ZShape::depth
 
 **In plain words:** Tells you the total depth that the shape stores. Use it to check a shape that you made.
@@ -1077,6 +1177,8 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 **It fails when:** It never fails.
 
 **Method:** It returns the stored value.
+
+**With an uncertainty:** This function takes plain numbers only.
 
 ### ZShape::flange_width
 
@@ -1095,6 +1197,8 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 
 **Method:** It returns the stored value.
 
+**With an uncertainty:** This function takes plain numbers only.
+
 ### ZShape::flange_thickness
 
 **In plain words:** Tells you the flange thickness that the shape stores. Use it to check a shape that you made.
@@ -1111,6 +1215,8 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 **It fails when:** It never fails.
 
 **Method:** It returns the stored value.
+
+**With an uncertainty:** This function takes plain numbers only.
 
 ### ZShape::web_thickness
 
@@ -1129,6 +1235,8 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 
 **Method:** It returns the stored value.
 
+**With an uncertainty:** This function takes plain numbers only.
+
 ### ZShape::shear_centre
 
 **In plain words:** Tells you where the shear centre of a Z shape lies.
@@ -1146,6 +1254,8 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 
 **Method:** It uses the thin-wall midline model.
 
+**With an uncertainty:** This function takes plain numbers only.
+
 ### ZShape::warping_constant
 
 **In plain words:** Tells you how strongly the Z shape resists out-of-plane bending when it twists.
@@ -1162,6 +1272,8 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 **It fails when:** It never fails.
 
 **Method:** It uses the thin-wall midline model.
+
+**With an uncertainty:** This function takes plain numbers only.
 
 ## Polygons and composite sections
 
@@ -1182,6 +1294,8 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 
 **Method:** It applies Green's theorem to the edges.
 
+**With an uncertainty:** This function takes plain numbers only.
+
 ### polygon_plastic
 
 **In plain words:** Gives the plastic section moduli and the two lines that split the area into equal halves. Use it when you design for full yield of the section.
@@ -1199,6 +1313,8 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 
 **Method:** It finds the equal-area lines, then takes the moment of each half about them.
 
+**With an uncertainty:** This function takes plain numbers only.
+
 ### Composite::new
 
 **In plain words:** Starts an empty composite section. Use it before you add the parts of a built-up shape.
@@ -1215,6 +1331,8 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 **It fails when:** It never fails. Asking for `section` before you add a part gives `ZeroArea`.
 
 **Method:** It sets all sums to 0.
+
+**With an uncertainty:** This function takes plain numbers only.
 
 ### Composite::add
 
@@ -1236,6 +1354,8 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 
 **Method:** It moves the part, then adds its weighted area and moments to the sums.
 
+**With an uncertainty:** This function takes plain numbers only.
+
 ### Composite::section
 
 **In plain words:** Gives the section numbers of all parts together.
@@ -1252,6 +1372,8 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 **It fails when:** There is no part, or the weighted area is not greater than 0 (`ZeroArea`); or a result is out of range, or the centroid is outside the box of the parts (`OutOfRange`).
 
 **Method:** It sums the weighted areas and moments, then uses the parallel-axis rule about the new centroid.
+
+**With an uncertainty:** This function takes plain numbers only.
 
 ## Moments and axes
 
@@ -1274,6 +1396,8 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 
 **Method:** It applies the parallel-axis rule: add area times the distance squared.
 
+**With an uncertainty:** `shift_u` takes one `Measured` for each of `ixx`, `iyy`, `ixy`, `area`, `dx` and `dy`, in that order. The value has the same bits as the plain result, and the result has a `std_dev`. It has no input limit, so it gives no `near_limit` warning. It has no corner and no jump: every output is available. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
+
 ### rotate
 
 **In plain words:** Turns the axes by an angle and gives the new second moments. Use it when your load is not along the axes of the shape.
@@ -1292,6 +1416,8 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 
 **Method:** It applies the tensor rotation formulas.
 
+**With an uncertainty:** `rotate_u` takes one `Measured` for each of `ixx`, `iyy`, `ixy` and `angle`, in that order. The value has the same bits as the plain result, and the result has a `std_dev`. It has no input limit, so it gives no `near_limit` warning. It has no corner and no jump: every output is available. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
+
 ### principal
 
 **In plain words:** Finds the largest and smallest second moments and the angle of the largest. Use it to find the weak and the strong direction of a shape.
@@ -1308,6 +1434,8 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 **It fails when:** It does not check its inputs. A NaN or infinite input gives a NaN or infinite field.
 
 **Method:** It solves the eigenvalue problem of the 2 by 2 moment tensor.
+
+**With an uncertainty:** This function is in the scope of numbers with an uncertainty, but this release has no uncertain form for it: call it with plain numbers. It gives no `near_limit` warning and has no corner or jump with an unavailable output.
 
 ## Torsion constants
 
@@ -1328,6 +1456,8 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 
 **Method:** It uses the exact formula for a circle.
 
+**With an uncertainty:** `torsion_circle_u` takes one `Measured` for `diameter`. The value has the same bits as the plain result, and the result has a `std_dev`. The diameter must be greater than 0. The call gives the warning `near_limit` on `diameter` when the diameter is within 2 standard deviations of 0. It has no corner and no jump: the result is always available. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
+
 ### torsion_hollow_circle
 
 **In plain words:** Tells you how well a round pipe resists twisting.
@@ -1345,6 +1475,8 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 **It fails when:** An input is not a finite number greater than 0, or `thickness` is not less than half of `diameter` (`InvalidInput`), or the result is out of range (`OutOfRange`).
 
 **Method:** It uses the exact formula for a ring.
+
+**With an uncertainty:** `torsion_hollow_circle_u` takes one `Measured` for `diameter` and one for `thickness`, in that order. The value has the same bits as the plain result, and the result has a `std_dev`. The thickness must be greater than 0 and less than half the diameter. The call gives the warning `near_limit` on `thickness` when the thickness is within 2 standard deviations of 0 or of half the diameter. It has no corner and no jump: the result is always available. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
 
 ### torsion_ellipse
 
@@ -1364,6 +1496,8 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 
 **Method:** It uses the exact formula for an ellipse.
 
+**With an uncertainty:** `torsion_ellipse_u` takes one `Measured` for `width` and one for `height`, in that order. The value has the same bits as the plain result, and the result has a `std_dev`. Each must be greater than 0. The call gives the warning `near_limit` on `width` or `height` when it is within 2 standard deviations of 0. It has no corner and no jump: the result is always available. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
+
 ### torsion_equilateral_triangle
 
 **In plain words:** Tells you how well a bar with an equal-sided triangle section resists twisting.
@@ -1380,6 +1514,8 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 **It fails when:** `side` is not a finite number greater than 0 (`InvalidInput`), or the result is out of range (`OutOfRange`).
 
 **Method:** It uses the exact formula for an equilateral triangle.
+
+**With an uncertainty:** `torsion_equilateral_triangle_u` takes one `Measured` for `side`. The value has the same bits as the plain result, and the result has a `std_dev`. The side must be greater than 0. The call gives the warning `near_limit` on `side` when the side is within 2 standard deviations of 0. It has no corner and no jump: the result is always available. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
 
 ### torsion_rectangle
 
@@ -1399,6 +1535,8 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 
 **Method:** It sums an exact series.
 
+**With an uncertainty:** `torsion_rectangle_u` takes one `Measured` for `width` and one for `height`, in that order. The value has the same bits as the plain result, and the result has a `std_dev`. Each must be greater than 0. The call gives the warning `near_limit` when an input is within 2 standard deviations of 0. At `width` equal to `height` the formula has a corner: the result is complete, the warning `near_limit` names `width`, and the larger `std_dev` is given. It has no jump: the result is always available. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
+
 ### torsion_thin_wall_closed
 
 **In plain words:** Tells you how well a thin closed tube of any shape resists twisting. Use it for a box or a hull that is not round.
@@ -1417,6 +1555,8 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 
 **Method:** It uses the Bredt formula: 4 times the area squared, divided by the sum of length over thickness.
 
+**With an uncertainty:** This function takes plain numbers only.
+
 ### torsion_thin_wall_open_approx
 
 **In plain words:** Gives a close value for how well a thin open section resists twisting. Use it for an angle, a channel or an I shape made of thin strips.
@@ -1433,6 +1573,8 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 **It fails when:** `segments` is empty or holds a bad number (`InvalidInput`), or the result is not finite or is 0 (`OutOfRange`). The library does not check that the strips are thin.
 
 **Method:** It sums length times thickness cubed over all strips, then divides by 3.
+
+**With an uncertainty:** This function takes plain numbers only.
 
 ## Batch
 
@@ -1455,6 +1597,8 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 
 **Method:** It runs the same steps as `polygon` for each slot, and gives the same bits.
 
+**With an uncertainty:** This function takes plain numbers only.
+
 ### rectangle_batch
 
 **In plain words:** Computes many solid rectangles in one call.
@@ -1473,6 +1617,8 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 
 **Method:** It runs the same steps as `Rectangle`, and gives the same bits.
 
+**With an uncertainty:** This function takes plain numbers only.
+
 ### batch_kernel
 
 **In plain words:** Tells you which code path the batch functions use in this build.
@@ -1489,6 +1635,8 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 **It fails when:** It never fails.
 
 **Method:** It returns the name of the kernel that was chosen at build time.
+
+**With an uncertainty:** This function takes plain numbers only.
 
 ## Circular roots and sloping flanges
 
@@ -1516,6 +1664,8 @@ assert!(section.area > 0.0);
 
 **Method:** Exact circular areas and the parallel-axis rule. No table of shapes is used.
 
+**With an uncertainty:** This function is in the scope of numbers with an uncertainty, but this release has no uncertain form for it: call it with plain numbers. It gives no `near_limit` warning and has no corner or jump with an unavailable output.
+
 ### Tee::filleted
 
 **In plain words:** Makes a tee with two rounded corners below the flange.
@@ -1539,6 +1689,8 @@ assert!(section.area > 0.0);
 **It fails when:** Base dimensions are invalid, then when root_radius is invalid or reaches its strict fit limit (`InvalidInput`). A result outside the float range gives `OutOfRange` at construction.
 
 **Method:** Exact circular areas and the parallel-axis rule. No table of shapes is used.
+
+**With an uncertainty:** This function is in the scope of numbers with an uncertainty, but this release has no uncertain form for it: call it with plain numbers. It gives no `near_limit` warning and has no corner or jump with an unavailable output.
 
 ### Angle::filleted
 
@@ -1564,6 +1716,8 @@ assert!(section.area > 0.0);
 
 **Method:** Exact circular areas and the parallel-axis rule. No table of shapes is used.
 
+**With an uncertainty:** This function is in the scope of numbers with an uncertainty, but this release has no uncertain form for it: call it with plain numbers. It gives no `near_limit` warning and has no corner or jump with an unavailable output.
+
 ### IShape::symmetric_tapered
 
 **In plain words:** Makes a symmetric I shape with flanges that thicken toward the web.
@@ -1587,6 +1741,8 @@ assert!(section.area > 0.0);
 **It fails when:** Base dimensions are invalid, then when slope is invalid or reaches its strict fit limit (`InvalidInput`). A result outside the float range gives `OutOfRange` at construction.
 
 **Method:** Exact straight outline integrated by the polygon method. No table of shapes is used.
+
+**With an uncertainty:** This function is in the scope of numbers with an uncertainty, but this release has no uncertain form for it: call it with plain numbers. It gives no `near_limit` warning and has no corner or jump with an unavailable output.
 
 ### Channel::tapered
 
@@ -1619,3 +1775,6 @@ assert!(section.area > 0.0);
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-sections/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-sections/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+**With an uncertainty:** This function is in the scope of numbers with an uncertainty, but this release has no uncertain form for it: call it with plain numbers. It gives no `near_limit` warning and has no corner or jump with an unavailable output.
+
