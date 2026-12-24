@@ -16,6 +16,11 @@ It calls the native library `ricemath_sections_capi` through `LibraryImport`.
 dotnet add package RiceMath.Sections --version 0.1.2
 ```
 
+The package holds the C library in `runtimes/<platform>/native` for these platforms:
+`linux-x64`, `linux-arm64`, `osx-x64`, `osx-arm64` and `win-x64`.
+The platform `win-arm64` is not built, so the package has no library for it.
+On `win-arm64` build the C library yourself and set `RICEMATH_SECTIONS_LIB`.
+
 The library is found in this order:
 
 1. The file named by the environment variable `RICEMATH_SECTIONS_LIB`.
