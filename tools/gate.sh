@@ -472,6 +472,19 @@ cargo run --offline --locked $J --quiet -p ricemath-sections-wasm --example fixt
 RICEMATH_SECTIONS_LIB="$PWD/target/release/libricemath_sections_capi.so" \
   dotnet target/csharp/RiceMath.Sections.Tests.dll target/csharp-fixture-results.tsv capi/include/ricemath_sections.h csharp/README.md
 env -u RICEMATH_SECTIONS_LIB dotnet target/csharp/RiceMath.Sections.Tests.dll --missing-lib | grep -q RICEMATH_SECTIONS_LIB
+step "C#: NuGet package for this platform, metadata, and replay from the local package folder"
+CS_VERSION=$(sed -n 's/^version = "\(.*\)"$/\1/p' Cargo.toml | head -n 1)
+case "$(uname -m)" in aarch64|arm64) CS_RID=linux-arm64 ;; *) CS_RID=linux-x64 ;; esac
+rm -rf target/nuget target/nuget-native target/nuget-cache target/csharp-pkg
+mkdir -p "target/nuget-native/$CS_RID" target/nuget target/csharp-pkg
+cp target/release/libricemath_sections_capi.so "target/nuget-native/$CS_RID/"
+dotnet pack csharp/src/RiceMath.Sections.csproj -c Release -o target/nuget -p:NativeStage="$PWD/target/nuget-native" -p:RestoreSources="$PWD/target/csharp-nosource" --nologo -v q
+python3 -I tools/check_nupkg.py "target/nuget/RiceMath.Sections.$CS_VERSION.nupkg" "$CS_VERSION" "$CS_RID"
+CS_PKG=(-p:UsePackage=true -p:PackageVersion="$CS_VERSION" -p:RestoreSources="$PWD/target/nuget" -p:RestorePackagesPath="$PWD/target/nuget-cache")
+dotnet restore csharp/tests/RiceMath.Sections.Tests.csproj "${CS_PKG[@]}" --nologo -v q
+dotnet build csharp/tests/RiceMath.Sections.Tests.csproj --no-restore "${CS_PKG[@]}" -o target/csharp-pkg --nologo -v q
+env -u RICEMATH_SECTIONS_LIB -u LD_LIBRARY_PATH \
+  dotnet target/csharp-pkg/RiceMath.Sections.Tests.dll target/csharp-fixture-results.tsv capi/include/ricemath_sections.h csharp/README.md
 step "R: package builds against the C library, tests and fixture replay pass (r/)"
 mkdir -p target/r/lib
 cargo run --offline --locked $J --release --quiet -p ricemath-sections-wasm --example fixture_results > target/r/fixture_results.tsv

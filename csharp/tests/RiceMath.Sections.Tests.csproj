@@ -9,8 +9,12 @@
     <IsPackable>false</IsPackable>
   </PropertyGroup>
 
-  <ItemGroup>
+  <!-- UsePackage=true replays against the packed package (PackageVersion) instead of the project. -->
+  <ItemGroup Condition="'$(UsePackage)' != 'true'">
     <ProjectReference Include="../src/RiceMath.Sections.csproj" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(UsePackage)' == 'true'">
+    <PackageReference Include="RiceMath.Sections" Version="$(PackageVersion)" />
   </ItemGroup>
 
 </Project>
