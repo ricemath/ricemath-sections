@@ -28,7 +28,7 @@ const later = [
 const snake = (member: string): string =>
   member.replace(/[A-Z]/g, (c: string): string => `_${c.toLowerCase()}`);
 
-function invoke(item: string, args: number[], suffix = ""): number | (number | string)[][] {
+function invoke(item: string, args: number[], suffix = ""): number | (number | string | Error)[][] {
   const fn = bindings[item + suffix];
   assert.ok(fn, `missing custom function for ${item}${suffix}`);
   let inputs: unknown[] = args;
