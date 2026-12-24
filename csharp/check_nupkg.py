@@ -11,10 +11,9 @@ path, version, rid = sys.argv[1:4]
 with zipfile.ZipFile(path) as z:
     names = z.namelist()
     nuspec = next(n for n in names if n.endswith(".nuspec"))
-    parser = ET.XMLPullParser(["end"])
+    parser = ET.XMLParser()  # noqa: S314 - the package is built by this repository, not untrusted
     parser.feed(z.read(nuspec))
-    parser.close()
-    *_, (_, root) = parser.read_events()
+    root: ET.Element = parser.close()
     uri = root.tag.split("}")[0].strip("{")
     ns = {"n": uri}
     found = root.find("n:metadata", ns)
