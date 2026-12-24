@@ -339,12 +339,16 @@ target/cobol/errors
 target/cobol/formed
 "${COBC[@]}" -o target/cobol/rounded cobol/tests/rounded.cob "${CAPI_LINK[@]}"
 target/cobol/rounded
+"${COBC[@]}" -o target/cobol/uncertain cobol/examples/uncertain.cob "${CAPI_LINK[@]}"
+target/cobol/uncertain | grep -qx "uncertain: ok"
 
 step "Fortran: interfaces and generated root/taper references"
 require_tool gfortran
 mkdir -p target/fortran
 gfortran -std=f2018 -Wall -Jtarget/fortran -Itarget/fortran fortran/src/ricemath_sections.f90 fortran/test/formed.f90 "${CAPI_LINK[@]}" -o target/fortran/formed
 (cd fortran && ../target/fortran/formed)
+gfortran -std=f2018 -Wall -Jtarget/fortran -Itarget/fortran fortran/src/ricemath_sections.f90 fortran/test/uncertain.f90 "${CAPI_LINK[@]}" -o target/fortran/uncertain
+target/fortran/uncertain tests/data/uncertain_reference.tsv
 awk '$0 == "<!-- expected output of cobol/examples/pipe.cob -->" { m = 1; next }
   m && !f && $0 == "```text" { f = 1; next }
   f && $0 == "```" { exit }
@@ -559,6 +563,11 @@ step "Ada: gnatprove level 2 (silver) on the SPARK units"
 if command -v gnatprove >/dev/null 2>&1; then
   gnatprove -P ada/ricemath_sections.gpr -XRICEMATH_ADA_OBJ="$ADA_OBJ" --level=2 --mode=silver -q
 else echo "SKIPPED: gnatprove"; fi
+step "Ada: uncertain forms (plain literal calls, reference table, near_limit, errors)"
+if command -v gprbuild >/dev/null 2>&1; then
+  gprbuild -P ada/uncertain_check.gpr -XRICEMATH_ADA_OBJ="$ADA_OBJ" -q
+  "$ADA_OBJ/bin/uncertain_check" tests/data/uncertain_reference.tsv
+else echo "SKIPPED: gprbuild"; fi
 step "Ada: AUnit tests, Float and Long_Float"
 if command -v gprbuild >/dev/null 2>&1 && gprls -P ada/tests.gpr -XRICEMATH_ADA_OBJ="$ADA_OBJ" >/dev/null 2>&1; then
   gprbuild -P ada/tests.gpr -XRICEMATH_ADA_OBJ="$ADA_OBJ" -q

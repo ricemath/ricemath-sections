@@ -641,6 +641,24 @@ Not in this language: `Angle::leg_x`, `Angle::leg_y`, `Angle::thickness`, `Angle
 
 **Method:** Exact integration of added root pieces or of the straight outline.
 
+## Uncertainty (optional)
+
+This section is for a caller who has a measured number with a standard deviation. Plain calls do not change.
+
+Copy `rm-uncertain.cpy`. Its entries end in `-U`. Call the C function with the ending `_propagate` (COBOL passes arrays by reference). Plain call and uncertain call side by side (see `cobol/examples/uncertain.cob`):
+
+```cobol
+CALL "rm_sections_torsion_rectangle" USING BY VALUE W-WIDTH W-HEIGHT
+    BY REFERENCE W-J RM-DETAIL RETURNING ST
+CALL "rm_sections_torsion_rectangle_propagate" USING
+    BY REFERENCE RM-U-VALUE-U RM-U-STD-DEV-U OMITTED
+    RM-U-OUT-VALUE-U RM-U-OUT-STD-DEV-U RM-U-NOTE-U RM-U-GRAD-U
+    RM-DETAIL RETURNING ST
+```
+
+How to read the note: status 0 does not mean note 0. `RM-U-NOTE(1)` is kind + 256 * (input position + 1). Kind 1 (`RM-NOTE-NEAR-LIMIT-U`) is not an error: the result is complete, and the input is within 2 standard deviations of its limit. Kind 2 is unavailable. `CALL "rm_sections_note_text"` gives the text.
+
+Plain calls do not change.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
