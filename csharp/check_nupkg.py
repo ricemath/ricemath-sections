@@ -11,9 +11,10 @@ path, version, rid = sys.argv[1:4]
 with zipfile.ZipFile(path) as z:
     names = z.namelist()
     nuspec = next(n for n in names if n.endswith(".nuspec"))
-    parser = ET.XMLParser()
+    parser = ET.XMLPullParser(["end"])
     parser.feed(z.read(nuspec))
-    root = parser.close()
+    parser.close()
+    *_, (_, root) = parser.read_events()
     uri = root.tag.split("}")[0].strip("{")
     ns = {"n": uri}
     found = root.find("n:metadata", ns)
