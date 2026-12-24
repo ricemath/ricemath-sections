@@ -1,6 +1,6 @@
 import { SectionsError, STATUS } from "../../wasm/js/sections.js";
 import type { Moments, Section } from "../../wasm/js/sections.js";
-import { call, engine } from "./engine.ts";
+import { call, cellError, engine } from "./engine.ts";
 
 type Triple = [number, number, number];
 
@@ -807,4 +807,57 @@ export function channel_tapered(
       engine().f64.channelTapered(depth, flange_width, flange_thickness, web_thickness, slope),
     ).map((value: number | null): number | string => value ?? ""),
   ]);
+}
+
+/** One result cell: a number, a note text, or an Excel error value. */
+type UCell = number | string | Error;
+interface Measured {
+  value: number | null;
+  stdDev: number | null;
+}
+interface UResult {
+  warnings: string[];
+  unavailable: Record<string, string>;
+}
+
+/** An empty standard deviation cell counts as 0. */
+function deviation(cell: number | string | null | undefined): number {
+  return cell === null || cell === undefined || cell === "" ? 0 : Number(cell);
+}
+
+function pairsOf(values: number[], devs: number[][]): { value: number; stdDev: number }[] {
+  const row = devs[0] ?? [];
+  return values.map((value: number, i: number): { value: number; stdDev: number } => ({
+    value,
+    stdDev: deviation(row[i]),
+  }));
+}
+
+/** Row: value, std_dev, note. An unavailable output has #N/A in two cells and the reason. */
+function uRow(output: string, record: Measured, result: UResult): UCell[] {
+  const reason = result.unavailable[output];
+  if (reason !== undefined || record.value === null || record.stdDev === null) {
+    const text = reason ?? "unavailable";
+    return [cellError("#N/A", text), cellError("#N/A", text), text];
+  }
+  const warning = result.warnings.find((w: string): boolean => w.endsWith(`(${output})`));
+  return [record.value, record.stdDev, warning ?? ""];
+}
+
+function sameWarnings(output: string, result: UResult): UResult {
+  return { ...result, warnings: result.warnings.filter((w) => w.endsWith(`(${output})`)) };
+}
+
+/**
+ * Torsion constant of a solid circular shaft with a standard deviation; a cell holds one number, so the name differs.
+ * @customfunction TORSION_CIRCLE_U
+ * @param diameter Diameter in length units, finite and greater than zero.
+ * @param diameter_sd Standard deviation of the diameter in length units; empty counts as 0.
+ * @returns One row: value in length^4, std_dev in length^4, note (empty or a near_limit warning).
+ */
+export function torsion_circle_u(diameter: number, diameter_sd: number): (number | string)[][] {
+  return call(() => {
+    const r = engine().f64.torsionCircle(...pairsOf([diameter], [[diameter_sd]])) as Measured & UResult;
+    return [uRow("j", r, r) as (number | string)[]];
+  });
 }
