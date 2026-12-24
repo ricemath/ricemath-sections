@@ -1,4 +1,7 @@
-"""Check a .nupkg: licence, readme, repository, version and the native library (standard library only)."""
+"""Check a .nupkg: licence, readme, repository, version and the native library.
+
+Uses the standard library only.
+"""
 import sys
 import xml.etree.ElementTree as ET
 import zipfile

@@ -20,10 +20,13 @@ FNS = [
 o = []
 w = o.append
 w("""  ! BEGIN GENERATED UNCERTAIN DECLARATIONS (tools/gen_uncertain_fortran.py; do not edit by hand)
-  ! Optional uncertain numbers. A caller who does not want uncertainty never uses these names: each generic
-  ! name below is the name of the plain procedure, and the plain procedure stays a specific procedure of it.
+  ! Optional uncertain numbers. A caller who does not want \
+uncertainty never uses these names: each generic
+  ! name below is the name of the plain procedure, \
+and the plain procedure stays a specific procedure of it.
   ! The _u procedures call the C functions with the ending _propagate.
-  ! ALWAYS READ the note component of each output: status 0 does not mean note 0.
+  ! ALWAYS READ the note component of each output: \
+status 0 does not mean note 0.
 """)
 w("""
   integer(c_int32_t), parameter :: RM_NOTE_NEAR_LIMIT = 1
@@ -58,7 +61,8 @@ w("""
     end function rm_cnote_text
 """)
 for n, _a, _k in FNS:
-    w(f"""    integer(c_int32_t) function rm_cprop_{n}(value, std_dev, corr, ov, os, on, og, detail) &
+    w(f"""    integer(c_int32_t) function rm_cprop_{n}(value, std_dev, corr, ov, os, on, \
+og, detail) &
         bind(c, name='rm_sections_{n}_propagate')
       import
       real(c_double), intent(in) :: value(*), std_dev(*)
@@ -139,12 +143,14 @@ for n, a, k in FNS:
         w(f"    call rm_u_fill(out, ov(1), os(1), on(1), g, {ni})\n")
     else:
         for i, f in enumerate(["ixx", "iyy", "ixy"]):
-            w(f"    call rm_u_fill(out%{f}, ov({i+1}), os({i+1}), on({i+1}), g({i*ni+1}:{(i+1)*ni}), {ni})\n")
+            w(f"    call rm_u_fill(out%{f}, ov({i+1}), os({i+1}), on({i+1}), \
+g({i*ni+1}:{(i+1)*ni}), {ni})\n")
     w(f"  end function rm_sections_{n}_u\n")
 w("  ! END GENERATED UNCERTAIN PROCEDURES\n")
 path = "fortran/src/ricemath_sections.f90"
 text = Path(path).read_text()
-text = re.sub(r"  ! BEGIN GENERATED UNCERTAIN.*?  ! END GENERATED UNCERTAIN [A-Z]+\n", "", text, flags=re.DOTALL)
+pattern = r"  ! BEGIN GENERATED UNCERTAIN.*?  ! END GENERATED UNCERTAIN [A-Z]+\n"
+text = re.sub(pattern, "", text, flags=re.DOTALL)
 joined = "".join(o)
 decl, procs = joined.split("  ! BEGIN GENERATED UNCERTAIN PROCEDURES (do not edit by hand)\n")
 procs = "  ! BEGIN GENERATED UNCERTAIN PROCEDURES (do not edit by hand)\n" + procs
