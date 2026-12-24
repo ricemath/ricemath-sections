@@ -194,7 +194,7 @@ export async function load(source) {
     };
     /** @param {unknown[]} args */
     const plain = (args) => args.every((a) => typeof a === "number");
-    /** @param {string} name @param {string[]} inputs @param {string} method */
+    /** @param {string} name @param {string[]} inputs */
     const scalar = (name, inputs) => (/** @type {unknown[]} */ ...args) =>
       plain(args) ? call(name, /** @type {number[]} */ (args))[0] : uncertain(name, inputs, ["j"], args);
     /** @type {Record<string, any>} */
