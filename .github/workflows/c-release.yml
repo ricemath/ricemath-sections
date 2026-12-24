@@ -94,6 +94,9 @@ jobs:
         with:
           toolchain: 1.100.1
           targets: ${{ matrix.target }}
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
       - name: Select the processor level flags
         run: |
           if [[ "$LEVEL" != baseline ]]; then
@@ -258,7 +261,8 @@ jobs:
         with:
           pattern: c-note-*
           merge-multiple: true
-          path: notes      - name: Check the tag, archive set and checksums
+          path: notes
+      - name: Check the tag, archive set and checksums
         shell: bash
         run: |
           version=$(sed -n 's/^version = "\([^"]*\)"/\1/p' Cargo.toml)

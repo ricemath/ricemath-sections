@@ -205,8 +205,12 @@ fn documents_prebuilt_archives_and_checksum_verification() {
 #[test]
 fn guide_lists_the_normal_archive_first() {
     let text = std::fs::read_to_string(PathBuf::from(ROOT).join("docs/c-api.md")).expect("C guide");
-    let normal = text.find("| `x86_64-unknown-linux-gnu` |").expect("normal row");
-    let v3 = text.find("`x86_64-unknown-linux-gnu-x86-64-v3`").expect("v3 row");
+    let normal = text
+        .find("| `x86_64-unknown-linux-gnu` |")
+        .expect("normal row");
+    let v3 = text
+        .find("`x86_64-unknown-linux-gnu-x86-64-v3`")
+        .expect("v3 row");
     assert!(normal < v3);
     assert!(text.contains("recommended"));
 }
@@ -214,7 +218,8 @@ fn guide_lists_the_normal_archive_first() {
 // Given the CPU check program, when read, then it lists the v3 and v4 features and never uses native.
 #[test]
 fn cpu_program_names_all_level_features() {
-    let text = std::fs::read_to_string(PathBuf::from(ROOT).join("tests/c-archives/cpu.rs")).expect("cpu.rs");
+    let text = std::fs::read_to_string(PathBuf::from(ROOT).join("tests/c-archives/cpu.rs"))
+        .expect("cpu.rs");
     for feature in [
         "avx", "avx2", "bmi1", "bmi2", "f16c", "fma", "lzcnt", "movbe", "avx512f", "avx512bw",
         "avx512cd", "avx512dq", "avx512vl",

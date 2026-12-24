@@ -17,7 +17,11 @@ fn v3() -> bool {
 #[cfg(target_arch = "x86_64")]
 fn v4() -> bool {
     use std::arch::is_x86_feature_detected as has;
-    v3() && has!("avx512f") && has!("avx512bw") && has!("avx512cd") && has!("avx512dq") && has!("avx512vl")
+    v3() && has!("avx512f")
+        && has!("avx512bw")
+        && has!("avx512cd")
+        && has!("avx512dq")
+        && has!("avx512vl")
 }
 
 #[cfg(not(target_arch = "x86_64"))]
