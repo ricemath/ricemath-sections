@@ -2,6 +2,7 @@
 
 This file lists what is new in each release, for a user of the library. Dates use the form year-month-day.
 
+- C# and .NET: the NuGet package `RiceMath.Sections` holds the C library for linux-x64, linux-arm64, osx-x64, osx-arm64 and win-x64 (not win-arm64), so one package is enough.
 - Ada, Fortran and COBOL: optional numbers with an uncertainty. Ada has `Ricemath_Sections.Uncertain` (overloads with `Measured`), Fortran has a generic interface with the name of each plain procedure, COBOL has the copybook `rm-uncertain.cpy` (entries end in `-U`). The plain calls do not change.
 - Go: functions with the ending `U` and `Propagate` for the torsion functions, `Shift` and `Rotate` take numbers with an uncertainty (`Measured`). The plain functions do not change.
 - C library: optional header `ricemath_sections_uncertain.h` with `rm_sections_<name>_u`, `_f32_u` and `_propagate` for the torsion functions, `shift` and `rotate`. The plain header does not change.
