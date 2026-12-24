@@ -1,7 +1,7 @@
 """Check a .nupkg: licence, readme, repository, version and the native library (standard library only)."""
 import sys
-import zipfile
 import xml.etree.ElementTree as ET
+import zipfile
 
 path, version, rid = sys.argv[1:4]
 with zipfile.ZipFile(path) as z:
@@ -10,7 +10,9 @@ with zipfile.ZipFile(path) as z:
     root = ET.fromstring(z.read(nuspec))
     uri = root.tag.split("}")[0].strip("{")
     ns = {"n": uri}
-    meta = root.find("n:metadata", ns)
+    found = root.find("n:metadata", ns)
+    assert found is not None, "no metadata"
+    meta: ET.Element = found
 
 
 def get(tag):
