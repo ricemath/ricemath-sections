@@ -32,6 +32,10 @@ Ops.uncertain <- function(e1, e2) {
   )
 }
 
+# The package code calls the operators from its own namespace: register the class method so
+# that S3 dispatch finds it there.
+registerS3method("Ops", "uncertain", Ops.uncertain, envir = baseenv())
+
 assign("nominal", function(x) x$nominal, envir = globalenv())
 assign("std_dev", function(x) sqrt(sum((x$coef * x$sd[names(x$coef)])^2)), envir = globalenv())
 assign("covariance", function(a, b) {
