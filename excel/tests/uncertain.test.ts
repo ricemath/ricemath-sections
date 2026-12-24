@@ -1,7 +1,6 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { test } from "node:test";
-import type { TestContext } from "node:test";
 import { load } from "../../wasm/js/sections.js";
 import { setEngine } from "../src/engine.ts";
 import * as f from "../src/functions.ts";
@@ -51,34 +50,41 @@ function checkRows(rows: string[]): number {
   return checked;
 }
 
-await test("Given the reference table, when the _U functions run, then value and std_dev agree", async (t: TestContext): Promise<void> => {
+async function setup(): Promise<void> {
   const wasm = process.env.RICEMATH_SECTIONS_WASM;
   assert.ok(wasm, "RICEMATH_SECTIONS_WASM must be set");
   setEngine(await load(await readFile(wasm)));
-  const text = await readFile(
-    new URL("../../tests/data/uncertain_reference.tsv", import.meta.url),
-    "utf8",
-  );
-  const rows = text.split("\n").filter((l) => l && !l.startsWith("#"));
-  const checked = checkRows(rows);
-  assert.ok(checked > 20);
+}
 
-  await t.test("the value has the bits of the plain function", (): void => {
-    assert.ok(Object.is(f.torsion_circle_u(10, 0.1)[0]?.[0], f.torsion_circle(10)));
-    assert.deepEqual(f.torsion_circle_u(10, 0)[0]?.slice(1, 3), [0, ""]);
-  });
-  await t.test("an empty standard deviation cell counts as 0", (): void => {
-    assert.equal(f.torsion_circle_u(10, null as never)[0]?.[1], 0);
-    assert.equal(f.torsion_rectangle_u(3, 4, "" as never, undefined as never)[0]?.[1], 0);
-  });
-  await t.test("near_limit gives the warning text in the note cell", (): void => {
-    const row = f.torsion_circle_u(0.1, 0.06)[0] ?? [];
-    assert.equal(typeof row[0], "number");
-    assert.match(String(row[2]), /near_limit: diameter/);
-  });
-  await t.test("a refused call names std_dev and a bad value is an error", (): void => {
-    assert.throws(() => f.torsion_circle_u(10, -1), /std_dev/);
-    assert.throws(() => f.torsion_circle_u(10, NaN), /std_dev/);
-    assert.throws(() => f.torsion_circle_u(-1, 0.1), /#NUM!/);
-  });
+const first = (rows: unknown[][]): unknown[] => rows[0] as unknown[];
+
+await setup();
+
+await test("Given the reference table, when the _U functions run, then value and std_dev agree", async (): Promise<void> => {
+  const url = new URL("../../tests/data/uncertain_reference.tsv", import.meta.url);
+  const text = await readFile(url, "utf8");
+  const rows = text.split("\n").filter((l) => l && !l.startsWith("#"));
+  assert.ok(checkRows(rows) > 20);
+});
+
+await test("the value has the bits of the plain function", (): void => {
+  assert.ok(Object.is(first(f.torsion_circle_u(10, 0.1))[0], f.torsion_circle(10)));
+  assert.deepEqual(first(f.torsion_circle_u(10, 0)).slice(1, 3), [0, ""]);
+});
+
+await test("an empty standard deviation cell counts as 0", (): void => {
+  assert.equal(first(f.torsion_circle_u(10, null as never))[1], 0);
+  assert.equal(first(f.torsion_rectangle_u(3, 4, "" as never, undefined as never))[1], 0);
+});
+
+await test("near_limit gives the warning text in the note cell", (): void => {
+  const row = first(f.torsion_circle_u(0.1, 0.06));
+  assert.equal(typeof row[0], "number");
+  assert.match(String(row[2]), /near_limit: diameter/);
+});
+
+await test("a refused call names std_dev and a bad value is an error", (): void => {
+  assert.throws(() => f.torsion_circle_u(10, -1), /std_dev/);
+  assert.throws(() => f.torsion_circle_u(10, NaN), /std_dev/);
+  assert.throws(() => f.torsion_circle_u(-1, 0.1), /#NUM!/);
 });
