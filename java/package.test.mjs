@@ -31,7 +31,10 @@ test('Given maven.yml, when inspected, then only v tags publish and all actions 
 test('Given the C release matrix, when Java platforms are compared, then every native runner is retained and replayed', () => {
   const c = readFileSync('.github/workflows/c-release.yml', 'utf8');
   const pairs = text => [...text.matchAll(/- target: (\S+)\n\s+os: (\S+)/g)].map(m => m.slice(1));
-  assert.deepEqual(pairs(workflow), pairs(c));
+  // The C release also builds Windows on ARM64 and processor-level archives; the Java platforms stay the baseline set.
+  const baseline = [...c.matchAll(/- target: (\S+)\n\s+os: (\S+)\n[^\n]*\n[^\n]*\n\s+level: baseline/g)]
+    .map(m => m.slice(1)).filter(([target]) => target !== 'aarch64-pc-windows-msvc');
+  assert.deepEqual(pairs(workflow), baseline);
   assert.match(workflow, /matrix: &platforms/);
   assert.match(workflow, /matrix: \*platforms/);
   assert.match(workflow, /needs: jar/);
