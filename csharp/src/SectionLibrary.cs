@@ -53,7 +53,7 @@ public static partial class SectionLibrary
     public static SectionErrorKind ErrorKind(int code)
     {
         int kind = Native.ErrorKind(code);
-        return kind is >= 1 and <= 7 ? (SectionErrorKind)kind : SectionErrorKind.UnknownError;
+        return kind is >= 1 and <= 10 ? (SectionErrorKind)kind : SectionErrorKind.UnknownError;
     }
 
     /// <summary>Calls <c>rm_sections_error_kind_name</c>.</summary>
