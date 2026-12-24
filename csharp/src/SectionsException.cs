@@ -13,6 +13,15 @@ public enum SectionErrorKind
     NullPointer = 5,
     Panic = 6,
     UnknownError = 7,
+
+    /// <summary>A standard deviation is negative, infinite or NaN (uncertain calls only).</summary>
+    BadStdDev = 8,
+
+    /// <summary>The correlation matrix is not valid (uncertain calls only).</summary>
+    BadCorrelation = 9,
+
+    /// <summary>No output has a correct standard deviation, or an unavailable output was read.</summary>
+    Unavailable = 10,
 }
 
 /// <summary>Thrown when the C library rejects an input. The process keeps running.</summary>
@@ -72,7 +81,7 @@ public sealed class SectionsException : Exception
     {
         int code = detail.Code != 0 ? detail.Code : status;
         int raw = code & 255;
-        SectionErrorKind kind = raw is >= 1 and <= 7 ? (SectionErrorKind)raw : SectionErrorKind.UnknownError;
+        SectionErrorKind kind = raw is >= 1 and <= 10 ? (SectionErrorKind)raw : SectionErrorKind.UnknownError;
         fixed (ErrorDetail* d = &detail)
         {
             return new SectionsException(

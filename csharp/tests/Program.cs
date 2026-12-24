@@ -284,5 +284,119 @@ Run("loader message", () =>
     Require(output.Contains("RICEMATH_SECTIONS_LIB", StringComparison.Ordinal) && output.Contains("ricemath_sections_capi", StringComparison.Ordinal), output);
 });
 
+static bool Same(double a, double b) => BitConverter.DoubleToInt64Bits(a) == BitConverter.DoubleToInt64Bits(b);
+
+static double[] PlainValues(string function, double[] x) => function switch
+{
+    "torsion_circle" => [SectionLibrary.TorsionCircle(x[0])],
+    "torsion_hollow_circle" => [SectionLibrary.TorsionHollowCircle(x[0], x[1])],
+    "torsion_ellipse" => [SectionLibrary.TorsionEllipse(x[0], x[1])],
+    "torsion_equilateral_triangle" => [SectionLibrary.TorsionEquilateralTriangle(x[0])],
+    "torsion_rectangle" => [SectionLibrary.TorsionRectangle(x[0], x[1])],
+    "shift" => ((Func<double[]>)(() => { var m = SectionLibrary.Shift(x[0], x[1], x[2], x[3], x[4], x[5]); return [m.Ixx, m.Iyy, m.Ixy]; }))(),
+    "rotate" => ((Func<double[]>)(() => { var m = SectionLibrary.Rotate(x[0], x[1], x[2], x[3]); return [m.Ixx, m.Iyy, m.Ixy]; }))(),
+    _ => throw new InvalidOperationException("unknown function " + function),
+};
+
+static UncertainOutput[] UncertainOutputs(string function, Measured[] x) => function switch
+{
+    "torsion_circle" => [SectionLibrary.TorsionCircle(x[0])],
+    "torsion_hollow_circle" => [SectionLibrary.TorsionHollowCircle(x[0], x[1])],
+    "torsion_ellipse" => [SectionLibrary.TorsionEllipse(x[0], x[1])],
+    "torsion_equilateral_triangle" => [SectionLibrary.TorsionEquilateralTriangle(x[0])],
+    "torsion_rectangle" => [SectionLibrary.TorsionRectangle(x[0], x[1])],
+    "shift" => ((Func<UncertainOutput[]>)(() => { var m = SectionLibrary.Shift(x[0], x[1], x[2], x[3], x[4], x[5]); return [m.Ixx, m.Iyy, m.Ixy]; }))(),
+    "rotate" => ((Func<UncertainOutput[]>)(() => { var m = SectionLibrary.Rotate(x[0], x[1], x[2], x[3]); return [m.Ixx, m.Iyy, m.Ixy]; }))(),
+    _ => throw new InvalidOperationException("unknown function " + function),
+};
+
+static bool Near(double a, double b) => Math.Abs(a - b) <= 1e-12 * Math.Max(1.0, Math.Max(Math.Abs(a), Math.Abs(b)));
+
+// Given plain calls with double and float arguments, when they are compiled and run, then no overload is ambiguous and the type is unchanged.
+Run("plain calls stay unambiguous", () =>
+{
+    double d = SectionLibrary.TorsionRectangle(6.0, 4.0);
+    float f = SectionLibrary.TorsionRectangle(6.0f, 4.0f);
+    double c = SectionLibrary.TorsionCircle(10.0);
+    float cf = SectionLibrary.TorsionCircle(10.0f);
+    Moments md = SectionLibrary.Shift(5.0, 2.0, 0.5, 3.0, 1.0, 2.0);
+    MomentsF32 mf = SectionLibrary.Shift(5.0f, 2.0f, 0.5f, 3.0f, 1.0f, 2.0f);
+    Moments rd = SectionLibrary.Rotate(5.0, 2.0, 0.5, 0.3);
+    MomentsF32 rf = SectionLibrary.Rotate(5.0f, 2.0f, 0.5f, 0.3f);
+    Require(d > 0 && f > 0 && c > 0 && cf > 0 && md.Ixx > 0 && mf.Ixx > 0 && rd.Ixx > 0 && rf.Ixx > 0, "plain results");
+    // The uncertain value has the same bits as the plain value.
+    Require(Same(SectionLibrary.TorsionRectangle(new Measured(6.0, 0.1), new Measured(4.0, 0.1)).Value, d), "bits");
+    Require(Same(SectionLibrary.TorsionCircle(Measured.Exact(10.0)).Value, c), "bits circle");
+});
+
+// Given the reference table, when the overloads run, then Value, StdDev and gradient agree with it.
+Run("uncertain replay", () =>
+{
+    string path = args.Length > 3 ? args[3] : "tests/data/uncertain_reference.tsv";
+    int rows = 0;
+    foreach (string line in File.ReadAllLines(path))
+    {
+        if (line.StartsWith('#') || line.Length == 0) continue;
+        string[] col = line.Split('\t');
+        double[] x = col[2].Split(',').Select(s => double.Parse(s, CultureInfo.InvariantCulture)).ToArray();
+        double[] g = col[3].Split(',').Select(s => double.Parse(s, CultureInfo.InvariantCulture)).ToArray();
+        int index = Array.IndexOf(new[] { "j", "ixx", "iyy", "ixy" }, col[1]);
+        Require(index >= 0, "output " + col[1]);
+        int o = col[0].StartsWith("torsion", StringComparison.Ordinal) ? 0 : index - 1;
+        double[] u = x.Select((_, i) => 0.001 * (i + 1)).ToArray();
+        Measured[] m = x.Select((v, i) => new Measured(v, u[i])).ToArray();
+        UncertainOutput result = UncertainOutputs(col[0], m)[o];
+        Require(Same(result.Value, PlainValues(col[0], x)[o]), "value bits " + col[0] + " " + col[2]);
+        Require(result.Gradient.Count == g.Length, "gradient length");
+        for (int i = 0; i < g.Length; i++) Require(Near(result.Gradient[i], g[i]), $"gradient {col[0]} {col[2]} [{i}]: {result.Gradient[i]} vs {g[i]}");
+        if (result.Warnings.Count == 0)
+        {
+            double variance = 0.0;
+            for (int i = 0; i < g.Length; i++) variance += g[i] * g[i] * u[i] * u[i];
+            Require(Near(result.StdDev, Math.Sqrt(variance)), "std_dev " + col[0] + " " + col[2]);
+        }
+        UncertainOutput exact = UncertainOutputs(col[0], x.Select(Measured.Exact).ToArray())[o];
+        Require(exact.StdDev == 0.0 && exact.Gradient.Count == g.Length, "exact inputs");
+        rows++;
+    }
+    Require(rows >= 20, "rows " + rows);
+});
+
+// Given a bad std_dev, a bad correlation and a warning, when the overloads run, then the binding reports them.
+Run("uncertain errors and warnings", () =>
+{
+    foreach (double bad in new[] { -0.1, double.PositiveInfinity, double.NaN })
+    {
+        var error = Assert<SectionsException>(() => SectionLibrary.TorsionCircle(new Measured(10.0, bad)));
+        Require(error.Kind == SectionErrorKind.BadStdDev && error.Field == "std_dev" && error.Message.Contains("std_dev", StringComparison.Ordinal), error.Message);
+    }
+    var range = Assert<SectionsException>(() => SectionLibrary.TorsionCircle(new Measured(-1.0, 0.1)));
+    Require(range.Kind == SectionErrorKind.InvalidInput, "nominal outside range is the plain error");
+    var corr = Assert<SectionsException>(() => SectionLibrary.TorsionRectanglePropagate([6.0, 4.0], [0.1, 0.1], [1.0, 0.5, 0.2, 1.0]));
+    Require(corr.Kind == SectionErrorKind.BadCorrelation, "correlation " + corr.Kind);
+    UncertainOutput near = SectionLibrary.TorsionHollowCircle(new Measured(10.0, 0.1), new Measured(4.9, 0.1));
+    Require(near.IsAvailable && near.Warnings.Count == 1 && near.Warnings[0].Contains("thickness", StringComparison.Ordinal), "warning");
+    Require(near.ToString().Contains("WARNING", StringComparison.Ordinal), "ToString shows the warning");
+    var linked = SectionLibrary.TorsionRectanglePropagate([6.0, 4.0], [0.1, 0.1], [1.0, 0.8, 0.8, 1.0])[0];
+    var free = SectionLibrary.TorsionRectanglePropagate([6.0, 4.0], [0.1, 0.1])[0];
+    Require(linked.StdDev > free.StdDev && Same(linked.Value, free.Value), "linked inputs");
+});
+
+// Given the README example, when it runs, then its output is equal to the page.
+Run("readme uncertain example", () =>
+{
+    string page = File.ReadAllText(readme);
+    int section = page.IndexOf("\n## Numbers with an uncertainty\n", StringComparison.Ordinal);
+    Require(section > page.IndexOf("\n## Example\n", StringComparison.Ordinal), "section order");
+    int start = page.IndexOf("```text", section, StringComparison.Ordinal);
+    int end = page.IndexOf("```", start + 7, StringComparison.Ordinal);
+    string expected = page[(start + 7)..end].Trim().ReplaceLineEndings("\n");
+    var plain = SectionLibrary.TorsionRectangle(6.0, 4.0);
+    var uncertain = SectionLibrary.TorsionRectangle(new Measured(6.0, 0.1), new Measured(4.0, 0.1));
+    var near = SectionLibrary.TorsionHollowCircle(new Measured(10.0, 0.1), new Measured(4.9, 0.1));
+    string actual = string.Join("\n", $"plain: {plain.ToString("R", CultureInfo.InvariantCulture)}", uncertain.ToString(), near.ToString());
+    Require(actual == expected, "page:\n" + expected + "\nactual:\n" + actual);
+});
+
 Console.WriteLine(failures == 0 ? "ALL PASSED" : failures + " FAILED");
 return failures == 0 ? 0 : 1;
