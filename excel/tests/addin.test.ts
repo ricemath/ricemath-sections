@@ -109,7 +109,7 @@ await test(
       await import("../src/register.ts");
       await ready;
       const functions = await import("../src/functions.ts");
-      assert.equal(associated.size, 54);
+      assert.equal(associated.size, 56);
       assert.equal(associated.get("TORSION_CIRCLE"), functions.torsion_circle);
       assert.ok(functions.torsion_circle(2) > 0);
       assert.throws(() => functions.torsion_circle(0), TypeError);
