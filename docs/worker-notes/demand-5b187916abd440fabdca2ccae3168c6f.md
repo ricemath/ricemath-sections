@@ -1,0 +1,2 @@
+- Plan: check the 6 named functions in go/, ada/, wasm/, excel/ against the C header; add missing ones in the folder style with tests; commit per language.
+- Limits: 40 min, 25 turns. Only focused tests, not the whole gate.
