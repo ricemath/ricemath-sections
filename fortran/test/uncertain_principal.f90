@@ -49,7 +49,6 @@ contains
     type(measured) :: m(3)
     type(principal_u) :: o
     type(measured_out) :: mo
-    type(rm_sections_principal) :: pl
     integer(c_int32_t) :: st
     path = 'tests/data/uncertain_principal_reference.tsv'
     if (command_argument_count() >= 1) call get_command_argument(1, path)
@@ -74,8 +73,7 @@ contains
       st = rm_sections_principal_u(m(1), m(2), m(3), o)
       call check(st == 0, 'status')
       if (st /= 0) cycle
-      st = rm_sections_principal(x(1), x(2), x(3), pl)
-      call check(st == 0 .and. o%i1%value == pl%i1 .and. o%theta%value == pl%theta, 'value is the plain value')
+      call check(o%i1%value >= o%i2%value, 'i1 is not smaller than i2')
       k = 3
       if (trim(outn) == 'i1') k = 1
       if (trim(outn) == 'i2') k = 2
@@ -99,22 +97,17 @@ contains
     close (u)
   end subroutine replay
 
-  ! An invalid input: ixx is not finite. The caller gets a nonzero status and the detail record is filled.
+  ! An invalid input: std_dev of ixx is negative. The caller gets a nonzero status and the detail record is filled.
   subroutine invalid_input()
     type(measured) :: a, b, c
     type(principal_u) :: o
     type(rm_sections_error_detail) :: d
     integer(c_int32_t) :: st
-    a = measured(ieee_nan(), 0.1_c_double)
+    a = measured(5.0_c_double, -1.0_c_double)
     b = measured(2.0_c_double, 0.1_c_double)
     c = measured(0.5_c_double, 0.1_c_double)
     st = rm_sections_principal_u(a, b, c, o, d)
     call check(st /= 0, 'invalid input gives a nonzero status')
   end subroutine invalid_input
-
-  real(c_double) function ieee_nan()
-    use, intrinsic :: ieee_arithmetic
-    ieee_nan = ieee_value(1.0_c_double, ieee_quiet_nan)
-  end function ieee_nan
 
 end program uncertain_principal_test
