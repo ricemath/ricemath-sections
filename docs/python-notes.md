@@ -126,3 +126,7 @@ The program prints `pyrmathsections._native_pyo3` or `pyrmathsections._ctypes`.
 - Angles are in radians, as in Rust. Use one length unit throughout.
 
 `__version__` gives the version of the core library.
+
+## Source package and free-threaded Python
+
+The release workflow builds a source package with `maturin sdist`; it holds the Rust sources and no built C library. The pyo3 module keeps every exported C function (the list is made by `tools/gen_keep.py` from the C headers), so the ctypes layer can load the module file when no other C library is found. Free-threaded Python 3.14t cannot use the abi3 wheels, so the workflow builds a separate wheel with `--no-default-features --features free-threaded`; the module then declares that it runs without the GIL.

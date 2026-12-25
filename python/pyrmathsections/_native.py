@@ -2,6 +2,7 @@
 """C ABI layouts and one prototype table for both floating point precisions."""
 
 import ctypes as ct
+import importlib.util
 import os
 import sys
 from pathlib import Path
@@ -74,10 +75,15 @@ def load() -> ct.CDLL:
     bundled = Path(__file__).resolve().parent / "_lib" / filename
     default = Path(__file__).resolve().parents[2] / "target" / "release" / filename
     explicit = os.environ.get("RICEMATH_SECTIONS_LIB")
+    # Last place: the compiled pyo3 module file, which keeps the C functions (found, not imported).
+    spec = importlib.util.find_spec(f"{__package__}._native_pyo3")
+    module_file = Path(spec.origin) if spec is not None and spec.origin else None
     if explicit is not None:
         path = Path(explicit).resolve()
     elif bundled.is_file():
         path = bundled
+    elif not default.is_file() and module_file is not None:
+        path = module_file
     else:
         path = default
     try:
@@ -86,7 +92,7 @@ def load() -> ct.CDLL:
         message = (
             f"Cannot load RICEMATH_SECTIONS_LIB={explicit!r}; "
             f"wheel library: {bundled}; "
-            f"repository library: {default}: {error}"
+            f"repository library: {default}; module file: {module_file}: {error}"
         )
         raise LibraryNotFoundError(message) from error
     for suffix, scalar in (("", ct.c_double), ("_f32", ct.c_float)):
