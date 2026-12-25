@@ -48,5 +48,3 @@ bindings = "pyo3"
 manifest-path = "pyo3/Cargo.toml"
 module-name = "pyrmathsections._native_pyo3"
 python-source = "."
-# The root crate lists two benches that the crates.io package leaves out; the source package needs them to parse the manifest.
-include = [{ path = "../benches/*.rs", format = "sdist" }]

@@ -10,10 +10,11 @@ keywords = ["section-properties", "moment-of-inertia", "section-modulus", "torsi
 categories = ["science", "mathematics", "no-std"]
 repository = "https://github.com/ricemath/ricemath-sections"
 include = [
-    "/src/**", "/tests/**", "/examples/**", "/README.md", "/LICENSE-MIT",
+    "/src/**", "/tests/**", "/examples/**", "/benches/**", "/README.md", "/LICENSE-MIT",
     "/LICENSE-APACHE", "/NOTICE", "/PROVENANCE.md", "/CHANGELOG.md",
     "/CITATION.cff", "/Cargo.toml",
-    # These tests read docs/, tools/ or benches/, which the package leaves out.
+    # benches/ stays in the package: the manifest declares two benches, and the source package needs the files.
+    # These tests read docs/ or tools/, which the package leaves out.
     "!/tests/benchmarks_doc.rs", "!/tests/doc_examples.rs", "!/tests/fn_docs.rs",
     "!/tests/validation_pages.rs",
 ]
