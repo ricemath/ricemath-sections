@@ -80,6 +80,10 @@ package body Ricemath_Header_Coverage_Tests is
          return "torsion_constant_fem";
       elsif C = "fem_warping_constant" then
          return "warping_constant_fem";
+      elsif C = "fem_shear_areas_pilkey" then
+         return "shear_areas_pilkey";
+      elsif C = "fem_shear_areas_cowper" then
+         return "shear_areas_cowper";
       elsif C = "fem_shear_centre" then
          return "shear_centre_trefftz";
       elsif C = "i_shape_symmetric_filleted" then
