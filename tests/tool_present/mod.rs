@@ -1,8 +1,7 @@
 //! Shared helper: tells a test whether an outside program starts on this machine.
 
 /// True when `program` starts. In the gate a missing program is an error, not a skip.
-// Used by test crates that start an outside program; not every test crate includes it.
-#[allow(dead_code)]
+#[expect(clippy::print_stderr, reason = "the SKIP line is the report that a program is missing")]
 pub(crate) fn tool_present(program: &str, version_argument: &str) -> bool {
     let starts = std::process::Command::new(program)
         .arg(version_argument)

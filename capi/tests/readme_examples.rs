@@ -1,5 +1,6 @@
 //! Checks the examples of `docs/c-api.md`: each complete program of the Quick start and each function
 //! example is compiled with `cc`, run, and its output is compared with the text block after it.
+#[cfg(all(unix, not(target_env = "musl")))]
 #[path = "tool_present/mod.rs"]
 mod tool_present;
 
@@ -10,6 +11,7 @@ mod tests {
     use std::path::{Path, PathBuf};
     use std::process::Command;
 
+    #[cfg(all(unix, not(target_env = "musl")))]
     use super::tool_present::tool_present;
 
     fn root() -> PathBuf {
