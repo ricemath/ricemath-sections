@@ -111,6 +111,7 @@ for (const kind of ['f64', 'f32']) {
   const moments = { ixx: 72, iyy: 32, ixy: 0 };
   equal(Object.values(f.shift(moments, 24, 2, 3)), Array.from(f.call('shift', [72, 32, 0, 24, 2, 3])));
   equal(Object.values(f.principal(moments)), Array.from(f.call('principal', [72, 32, 0])));
+  equal(Object.values(f.angleEqual(50, 5)), Array.from(f.call('angle_equal', [50, 5])));
 }
 assert.throws(() => m.f64.rectangle(0, 6),
   (e) => e instanceof SectionsError && e.status === 1 && e.input === 'width');
