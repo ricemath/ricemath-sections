@@ -729,9 +729,7 @@ fn moments_u<T: Float, const N: usize>(
 fn principal_u<T: Float>(
     r: Result<transform::PrincipalPropagated<T>, UncertainError>,
 ) -> URaw<T, 3, 3> {
-    r.map(|p| {
-        ([p.output.i1, p.output.i2, p.output.theta], p.gradient)
-    })
+    r.map(|p| ([p.output.i1, p.output.i2, p.output.theta], p.gradient))
 }
 
 /// The uncertain form of function `function` (21 to 25 torsion, 29 shift, 30 rotate, 31 principal).
