@@ -1,31 +1,80 @@
-"""Compare the rm_ functions exported by a static C library with the rm_ declarations of C headers.
+#!/usr/bin/env python3
+"""Check that the C header declarations and the exported rm_ functions are the same list.
 
-Usage: python3 -I tools/check_c_exports.py LIBRARY.a HEADER.h [HEADER.h ...]
+Usage: python3 -I tools/check_c_exports.py <static library> <header> [<header> ...]
 
-Exit 0 when both lists are non-empty and equal. Exit 1 when a name is in one list only,
-when a list is empty, or when nm is missing or fails. Standard library only.
+Exports come from `nm -g --defined-only`: symbols of type T whose name starts with rm_
+(on macOS one leading underscore is removed first). Declarations come from the headers:
+comments, preprocessor lines and typedef statements are removed, and a name is a declaration
+when it starts with rm_ and is directly before ( at file level (not inside a parameter list,
+a struct body or a function body). Prints each name that is in one list only and exits 1.
+Also exits 1 when a list is empty, when nm is missing, or when a file cannot be read.
 """
-
-import asyncio
 import re
 import shutil
+import subprocess
 import sys
-from pathlib import Path
 
-COMMENT = re.compile(r"/\*.*?\*/|//[^\n]*", re.DOTALL)
-EXTERN_C = re.compile(r'\bextern\s*"C"\s*$')
-TYPEDEF_OR_STATIC = re.compile(r"\b(typedef|static)\b")
-DECLARED_NAME = re.compile(r"\b(rm_\w+)$")
+PREFIX = "rm_"
 
 
-def strip_comments(text: str) -> str:
-    """Replace each comment by one space, so the tokens on both sides stay apart."""
-    return COMMENT.sub(" ", text)
+def export_names(library, darwin=False):
+    nm = shutil.which("nm")
+    if nm is None:
+        raise SystemExit("check_c_exports: nm is not installed")
+    result = subprocess.run(
+        [nm, "-g", "--defined-only", library],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if result.returncode != 0:
+        raise SystemExit(f"check_c_exports: nm failed on {library}: {result.stderr.strip()}")
+    names = set()
+    for line in result.stdout.splitlines():
+        parts = line.split()
+        if len(parts) != 3 or parts[1] != "T":
+            continue
+        name = parts[2]
+        if darwin and name.startswith("_"):
+            name = name[1:]
+        if name.startswith(PREFIX):
+            names.add(name)
+    return names
 
 
-def strip_preprocessor(text: str) -> str:
-    """Blank every preprocessor line, including the lines continued with a backslash."""
-    kept: list[str] = []
+def strip_comments(text):
+    """Replace each comment with one space (strings are kept as they are)."""
+    out = []
+    i = 0
+    n = len(text)
+    while i < n:
+        c = text[i]
+        if text.startswith("/*", i):
+            end = text.find("*/", i + 2)
+            end = n if end < 0 else end + 2
+            out.append(" ")
+            i = end
+        elif text.startswith("//", i):
+            end = text.find("\n", i)
+            end = n if end < 0 else end
+            out.append(" ")
+            i = end
+        elif c == '"' or c == "'":
+            j = i + 1
+            while j < n and text[j] != c:
+                j += 2 if text[j] == "\\" else 1
+            out.append(text[i:j + 1])
+            i = j + 1
+        else:
+            out.append(c)
+            i += 1
+    return "".join(out)
+
+
+def strip_preprocessor(text):
+    """Remove preprocessor lines, including lines continued with a backslash."""
+    kept = []
     continued = False
     for line in text.split("\n"):
         if continued or line.lstrip().startswith("#"):
@@ -36,113 +85,112 @@ def strip_preprocessor(text: str) -> str:
     return "\n".join(kept)
 
 
-def file_level_statements(code: str) -> list[str]:
-    """Split code into file-level statements.
-
-    All parentheses are hidden except one "(" marker at the first level. Braces hide their
-    contents, except the body of extern "C" { ... }, which is transparent.
-    """
-    statements: list[str] = []
-    stack: list[str] = []  # "body" hides its contents; "transparent" is extern "C"
+def mask_nested(segment):
+    """Replace every character inside () or {} (and the brackets themselves) with a space,
+    keeping the outer parenthesis of a call so that `name(` stays visible."""
+    out = []
     paren = 0
-    buf: list[str] = []
-    for ch in code:
-        hidden = paren > 0 or "body" in stack
-        if ch == "{":
-            is_extern = not hidden and EXTERN_C.search("".join(buf).rstrip()) is not None
-            stack.append("transparent" if is_extern else "body")
-            buf.clear()
-        elif ch == "}":
-            if stack:
-                stack.pop()
-            buf.clear()
-        elif ch in "()":
-            if ch == "(" and paren == 0 and not hidden:
-                buf.append("(")
-            paren = max(0, paren + (1 if ch == "(" else -1))
-        elif ch == ";":
-            if not hidden:
-                statements.append("".join(buf))
-                buf.clear()
-        elif not hidden:
-            buf.append(ch)
-    return statements
+    brace = 0
+    for c in segment:
+        if c == "{":
+            out.append(" ")
+            brace += 1
+        elif c == "}":
+            brace -= 1
+            out.append(" ")
+        elif c == "(":
+            out.append("(" if paren == 0 and brace == 0 else " ")
+            paren += 1
+        elif c == ")":
+            paren -= 1
+            out.append(")" if paren == 0 and brace == 0 else " ")
+        else:
+            out.append(c if paren == 0 and brace == 0 else " ")
+    return "".join(out)
 
 
-def declared_name(statement: str) -> str | None:
-    """Return the rm_ name directly before the first "(" of a declaration, or None."""
-    if "(" not in statement or TYPEDEF_OR_STATIC.search(statement):
-        return None
-    head = statement.split("(", 1)[0].rstrip()
-    match = DECLARED_NAME.search(head)
-    return match.group(1) if match else None
+def segments(text):
+    """Yield the file-level statements: ended by ; at depth 0, or by } that closes a
+    file-level body."""
+    depth_paren = 0
+    depth_brace = 0
+    start = 0
+    for i, c in enumerate(text):
+        if c == "(":
+            depth_paren += 1
+        elif c == ")":
+            depth_paren -= 1
+        elif c == "{":
+            depth_brace += 1
+        elif c == "}":
+            if depth_brace > 0:
+                depth_brace -= 1
+            if depth_brace == 0 and depth_paren == 0:
+                yield text[start:i + 1]
+                start = i + 1
+        elif c == ";" and depth_paren == 0 and depth_brace == 0:
+            yield text[start:i + 1]
+            start = i + 1
 
 
-def read_declarations(text: str) -> set[str]:
-    """Return the set of rm_ names declared at file level in a C header text."""
-    code = strip_preprocessor(strip_comments(text))
-    names = {declared_name(statement) for statement in file_level_statements(code)}
-    return {name for name in names if name is not None}
-
-
-async def run_nm(nm: str, library: str) -> tuple[int, str]:
-    """Run nm -g --defined-only on the library and return its exit code and output."""
-    process = await asyncio.create_subprocess_exec(
-        nm, "-g", "--defined-only", library,
-        stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.DEVNULL,
-    )
-    stdout, _ = await process.communicate()
-    return process.returncode or 0, stdout.decode("utf-8", errors="replace")
-
-
-def read_exports(library: str) -> set[str] | None:
-    """Return the rm_ names with a global text (T) symbol, or None when nm is missing or fails."""
-    nm = shutil.which("nm")
-    if nm is None:
-        return None
-    code, output = asyncio.run(run_nm(nm, library))
-    if code != 0:
-        return None
-    names: set[str] = set()
-    for line in output.splitlines():
-        parts = line.split()
-        if len(parts) != 3 or parts[1] != "T":
+def header_names(text):
+    """Names of the rm_ functions declared at file level in one header text."""
+    names = []
+    cleaned = strip_preprocessor(strip_comments(text))
+    # The C++ linkage block is not a body: its braces do not hide the declarations in it.
+    cleaned = re.sub(r'extern\s+"C"\s*\{', " ", cleaned)
+    for segment in segments(cleaned):
+        tokens = re.findall(r"[A-Za-z_]\w*", segment)
+        if not tokens or "typedef" in tokens:
             continue
-        name = parts[2]
-        if sys.platform == "darwin" and name.startswith("_"):
-            name = name[1:]
-        if name.startswith("rm_"):
-            names.add(name)
+        if "static" in tokens and "inline" in tokens:
+            continue
+        if "static" in tokens:
+            continue
+        masked = mask_nested(segment)
+        for match in re.finditer(r"\b(" + PREFIX + r"\w+)\s*\(", masked):
+            names.append(match.group(1))
+            break
     return names
 
 
-def main(argv: list[str]) -> int:
-    """Compare the library exports with the header declarations and return the exit code."""
+def read_header_names(paths):
+    names = set()
+    for path in paths:
+        try:
+            with open(path, encoding="utf-8") as handle:
+                text = handle.read()
+        except OSError as error:
+            raise SystemExit(f"check_c_exports: cannot read {path}: {error}")
+        names.update(header_names(text))
+    return names
+
+
+def main(argv):
     if len(argv) < 2:
-        print("usage: check_c_exports.py LIBRARY.a HEADER.h [HEADER.h ...]", file=sys.stderr)
+        print("usage: check_c_exports.py <library> <header> [<header> ...]", file=sys.stderr)
         return 1
-    library, headers = argv[0], argv[1:]
-    exported = read_exports(library)
-    if exported is None:
-        print("nm is missing or failed on " + library, file=sys.stderr)
-        return 1
-    declared: set[str] = set()
-    for header in headers:
-        declared |= read_declarations(Path(header).read_text(encoding="utf-8"))
-    failed = False
+    library = argv[0]
+    headers = argv[1:]
+    exported = export_names(library, darwin=sys.platform == "darwin")
+    declared = read_header_names(headers)
     if not exported:
-        print("no rm_ function is exported by " + library)
-        failed = True
+        print(f"check_c_exports: no exported {PREFIX} functions in {library}")
+        return 1
     if not declared:
-        print("no rm_ declaration is found in the headers")
-        failed = True
+        print(f"check_c_exports: no {PREFIX} declarations in the headers")
+        return 1
+    failed = False
     for name in sorted(exported - declared):
-        print("exported, not in the header: " + name)
+        print(f"{name}: exported, not in the header")
         failed = True
     for name in sorted(declared - exported):
-        print("in the header, not exported: " + name)
+        print(f"{name}: in the header, not exported")
         failed = True
-    return 1 if failed else 0
+    if failed:
+        return 1
+    print(f"check_c_exports: {len(declared)} declarations match {len(exported)} exports")
+    return 0
 
 
 if __name__ == "__main__":
