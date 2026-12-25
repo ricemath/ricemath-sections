@@ -320,7 +320,8 @@ def render(root, works, funcs, gaps, pubs):
             a, b = t.index(RB), t.index(RE) + len(RE)
             t = t[:a] + line + t[b:]
         else:
-            t = t.rstrip("\n") + "\n\n" + line + "\n"
+            k = t.rfind("\nCopyright (c)")
+            t = t[:k] + "\n" + line + "\n" + t[k:] if k >= 0 else t.rstrip("\n") + "\n\n" + line + "\n"
         files["README.md"] = t
     return files
 
