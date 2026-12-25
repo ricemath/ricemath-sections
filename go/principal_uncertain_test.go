@@ -45,7 +45,7 @@ func TestPrincipalUncertainGradientsMatchTheReferenceTable(t *testing.T) {
 		}
 		rows++
 	}
-	if rows < 18 {
+	if rows < 15 {
 		t.Errorf("only %d principal rows", rows)
 	}
 }

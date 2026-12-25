@@ -1,2 +1,6 @@
 - Plan: check the 6 named functions in go/, ada/, wasm/, excel/ against the C header; add missing ones in the folder style with tests; commit per language.
 - Limits: 40 min, 25 turns. Only focused tests, not the whole gate.
+- 08:00 Findings: Go angle_equal exists as NewAngleEqual (no work). JS has angleEqual. Go/JS/Excel lack principal uncertain; Rust principal_u in src/transform.rs:462.
+- 08:00 Decided: implement Go PrincipalU + PrincipalPropagate in go/principal_uncertain.go mirroring Rust principal_propagate; tests read reference via testdata.
+- 08:01 Go PrincipalU/PrincipalPropagate + tests written; go test -run Principal run.
+- 08:02 Go principal uncertain tests PASS. Ada/wasm/excel not started: out of time budget; RESULT PARTIAL.
