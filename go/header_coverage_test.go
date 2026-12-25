@@ -1,6 +1,7 @@
 package sections
 
 import (
+	"io/fs"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -56,12 +57,13 @@ func TestHeaderFunctionsAreInGo(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	// fs.ReadFile over os.DirFS reads only names of the package folder from filepath.Glob.
+	pkg := os.DirFS(".")
 	for _, f := range files {
 		if strings.HasSuffix(f, "_test.go") {
 			continue
 		}
-		// The file names come from filepath.Glob of the package folder, not from input.
-		b, err := os.ReadFile(filepath.Clean(f)) // #nosec G304 -- names from filepath.Glob of the package folder
+		b, err := fs.ReadFile(pkg, f)
 		if err != nil {
 			t.Fatal(err)
 		}
