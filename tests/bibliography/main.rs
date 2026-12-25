@@ -6,27 +6,25 @@ use std::process::Command;
 
 fn run(arg: &str) -> Option<(bool, String)> {
     let root = env!("CARGO_MANIFEST_DIR");
-    match Command::new("python3")
+    let Ok(out) = Command::new("python3")
         .args(["-I", "tools/bibliography.py", arg])
         .current_dir(root)
         .output()
-    {
-        Ok(out) => Some((
-            out.status.success(),
-            format!(
-                "{}{}",
-                String::from_utf8_lossy(&out.stdout),
-                String::from_utf8_lossy(&out.stderr)
-            ),
-        )),
-        Err(_) => {
-            assert!(
-                std::env::var_os("RICEMATH_REPO_TESTS").is_none(),
-                "python3 is required"
-            );
-            None
-        }
-    }
+    else {
+        assert!(
+            std::env::var_os("RICEMATH_REPO_TESTS").is_none(),
+            "python3 is required"
+        );
+        return None;
+    };
+    Some((
+        out.status.success(),
+        format!(
+            "{}{}",
+            String::from_utf8_lossy(&out.stdout),
+            String::from_utf8_lossy(&out.stderr)
+        ),
+    ))
 }
 
 #[test]
