@@ -32,8 +32,7 @@ def test_import_keeps_the_gil_off() -> None:
         [
             sys.executable,
             "-c",
-            "import sys; assert not sys._is_gil_enabled(); "
-            "import pyrmathsections; assert not sys._is_gil_enabled()",
+            "import sys; a = sys._is_gil_enabled; assert not a(); import pyrmathsections; assert not a()",
         ],
         capture_output=True,
         text=True,
