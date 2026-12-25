@@ -24,18 +24,10 @@ class ScopeFormsTest(unittest.TestCase):
         assert "principal" in checker.scope_names(PAGE)
 
     def test_removed_form_fails(self) -> None:
-        """Removing a declaration gives its name."""
-        cut = "\n".join(
-            ln for ln in HEADER.splitlines() if not ln.startswith("int32_t rm_sections_principal_f32_u(")
-        )
-        assert checker.missing_forms(PAGE, cut) == ["rm_sections_principal_f32_u"]
-
-    def test_removed_propagate_fails(self) -> None:
-        """Removing the _propagate form of rotate is found."""
-        cut = "\n".join(
-            ln for ln in HEADER.splitlines() if not ln.startswith("int32_t rm_sections_rotate_propagate(")
-        )
-        assert checker.missing_forms(PAGE, cut) == ["rm_sections_rotate_propagate"]
+        """Removing a _u or a _propagate declaration gives its name."""
+        for name in ("rm_sections_principal_f32_u", "rm_sections_rotate_propagate"):
+            cut = "\n".join(ln for ln in HEADER.splitlines() if not ln.startswith(f"int32_t {name}("))
+            assert checker.missing_forms(PAGE, cut) == [name]
 
 
 if __name__ == "__main__":

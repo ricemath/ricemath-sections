@@ -40,7 +40,7 @@ def missing_forms(page: str, header: str) -> list[str]:
 def main(argv: list[str]) -> int:
     """Run the check."""
     if len(argv) != 3:
-        sys.stderr.write(__doc__ or "")
+        sys.stderr.write(__doc__)
         return 2
     try:
         page = Path(argv[1]).read_text()
