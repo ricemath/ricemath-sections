@@ -19,7 +19,7 @@ function run(root: string, ...args: string[]): ReturnType<typeof spawnSync> {
     encoding: "utf8",
   });
 }
-await test("Given JSDoc, when metadata is checked, then 54 functions match", (): void => {
+await test("Given JSDoc, when metadata is checked, then 56 functions match", (): void => {
   const result = run(new URL("../../", import.meta.url).pathname, "functions-json", "--check");
   assert.equal(result.status, 0, String(result.stderr));
   const data = JSON.parse(
@@ -27,7 +27,7 @@ await test("Given JSDoc, when metadata is checked, then 54 functions match", ():
   ) as {
     functions: { id: string; parameters: { dimensionality: string }[]; result: { type: string } }[];
   };
-  assert.equal(data.functions.length, 54);
+  assert.equal(data.functions.length, 56);
   assert.equal(data.functions.find((f) => f.id === "POLYGON")?.result.type, "any");
   assert.equal(
     data.functions.find((f) => f.id === "SHIFT")?.parameters[0]?.dimensionality,

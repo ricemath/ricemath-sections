@@ -104,6 +104,29 @@
       }
     },
     {
+      "id": "ANGLE_EQUAL",
+      "name": "ANGLE_EQUAL",
+      "description": "Equal-leg angle section of a given leg and thickness.",
+      "parameters": [
+        {
+          "name": "leg",
+          "description": "Leg length in length units, finite and greater than zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "thickness",
+          "description": "Thickness in length units, finite and greater than zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
       "id": "TORSION_THIN_WALL_CLOSED",
       "name": "TORSION_THIN_WALL_CLOSED",
       "description": "Thin-wall torsion constant of a closed tube; thinness and closure are assumed.",
@@ -813,6 +836,53 @@
           "description": "At least three finite x,y rows in length units forming a nonzero simple boundary.",
           "type": "number",
           "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "PRINCIPAL_U",
+      "name": "PRINCIPAL_U",
+      "description": "Principal moments and direction with standard deviations (one row: i1, i2, theta, each with std_dev and note).",
+      "parameters": [
+        {
+          "name": "ixx",
+          "description": "Second moment in length^4; finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "iyy",
+          "description": "Second moment in length^4; finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ixy",
+          "description": "Product moment in length^4; finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ixx_sd",
+          "description": "Standard deviation of ixx; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "iyy_sd",
+          "description": "Standard deviation of iyy; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ixy_sd",
+          "description": "Standard deviation of ixy; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
         }
       ],
       "result": {
