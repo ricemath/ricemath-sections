@@ -2,6 +2,7 @@ with Ada.Text_IO;
 with Ada.Strings.Fixed;
 with Ada.Characters.Handling;
 with Ada.Directories;
+with Ada.Strings.Unbounded;
 with AUnit.Assertions;
 
 --  Reads the C header and the Ada sources from the repository root (the gate runs from there).
@@ -9,62 +10,38 @@ with AUnit.Assertions;
 --  The 13 shape constructors are pending: the task SECTIONS-SHAPE-FUNCTIONS-IN-ADA-EXCEL-XLL adds them and empties Pending.
 package body Ricemath_Header_Coverage_Tests is
    use AUnit.Assertions;
+   use Ada.Strings.Unbounded;
 
-   type Pair is record
-      Name   : access constant String;
-      Reason : access constant String;
-   end record;
-
-   Reason_Version : aliased constant String :=
-     "the Ada package has the constant Version, not a function";
-   Reason_Errors : aliased constant String :=
-     "Ada raises or returns an Error record (ricemath_sections-errors.ads), not an error-kind call";
-   Reason_Names : aliased constant String :=
-     "Ada error names are the image of the Error_Kind type, not a function";
+   --  Exceptions: the names that Ada does not offer as a function (each with its reason, in Skip below).
+   --  Pending: the 13 shape constructors; the task SECTIONS-SHAPE-FUNCTIONS-IN-ADA-EXCEL-XLL adds them and empties this list.
 
    function Read_File (Path : String) return String is
       use Ada.Text_IO;
       F    : File_Type;
-      Text : String (1 .. 0);
-      Buf  : String (1 .. 1_000_000);
-      Last : Natural := 0;
+      Text : Unbounded_String;
    begin
       Open (F, In_File, Path);
       while not End_Of_File (F) loop
-         declare
-            Line : constant String := Get_Line (F);
-         begin
-            Ada.Strings.Fixed.Move (Line, Buf (Last + 1 .. Last + Line'Length));
-            Last := Last + Line'Length + 1;
-            Buf (Last) := ASCII.LF;
-         end;
+         Append (Text, Get_Line (F) & ASCII.LF);
       end loop;
       Close (F);
-      Text := Buf (1 .. Last);
-      return Text;
+      return To_String (Text);
    end Read_File;
 
-   --  Lower-case text with the names of all Ada sources.
+   --  Lower-case text with the contents of all Ada specifications of ada/src.
    function Ada_Sources return String is
       use Ada.Directories;
-      Search : Search_Type;
+      Search  : Search_Type;
       Entry_E : Directory_Entry_Type;
-      Acc : access String := new String'("");
-      Result : access String;
+      Text    : Unbounded_String;
    begin
       Start_Search (Search, "ada/src", "*.ads");
       while More_Entries (Search) loop
          Get_Next_Entry (Search, Entry_E);
-         declare
-            Text : constant String := Read_File (Full_Name (Entry_E));
-            Old  : constant String := Acc.all;
-         begin
-            Result := new String'(Old & Text);
-            Acc := Result;
-         end;
+         Append (Text, Read_File (Full_Name (Entry_E)));
       end loop;
       End_Search (Search);
-      return Ada.Characters.Handling.To_Lower (Acc.all);
+      return Ada.Characters.Handling.To_Lower (To_String (Text));
    end Ada_Sources;
 
    --  The Ada identifier of a snake-case name is the same word with case folded.
