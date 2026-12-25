@@ -144,14 +144,18 @@ def uncertain_table() -> str:
     """C table of the uncertain (propagate) exports: name, input count, output names."""
     out = 'static const char *rm_uout_j[] = {"j"};\n'
     out += 'static const char *rm_uout_moments[] = {"ixx", "iyy", "ixy"};\n'
+    out += 'static const char *rm_uout_principal[] = {"i1", "i2", "theta"};\n'
     rows = ""
     for name, args in UFUNC.findall(UHEADER.read_text()):
         if name.endswith("_f32"):
             continue
         n_in = args.count("rm_measured ")
         moments = "rm_sections_moments_u" in args
-        outs = "rm_uout_moments" if moments else "rm_uout_j"
-        n_out = 3 if moments else 1
+        if name == "principal":
+            outs, n_out = "rm_uout_principal", 3
+        else:
+            outs = "rm_uout_moments" if moments else "rm_uout_j"
+            n_out = 3 if moments else 1
         rows += (
             f'    {{"{name}", {n_in}, {n_out}, {outs}, '
             f"rm_sections_{name}_propagate}},\n"
