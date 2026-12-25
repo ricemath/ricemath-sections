@@ -17,7 +17,7 @@ The package is not on Maven Central yet. Until then, build it from the source. I
 3. Make the jar: `jar --create --file ricemath-sections.jar -C build/classes .`.
 4. Put the jar on the class path of your program. Start Java with `-Dricemath.sections.lib=<path of the checkout>/target/release/libricemath_sections_capi.so` (the file name is different on macOS and Windows; see below) and with `--enable-native-access=ALL-UNNAMED`.
 
-When the package is on Maven Central, this command installs it. The jar includes the native library:
+When the package is on Maven Central, this command installs it:
 
 ```xml
 <dependency>
