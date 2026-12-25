@@ -2,6 +2,7 @@
 
 This file lists what is new in each release, for a user of the library. Dates use the form year-month-day.
 
+- Excel XLL: `SECTIONS.ANGLE_EQUAL`, `SECTIONS.HOLLOW_ELLIPSE`, `SECTIONS.REGULAR_POLYGON` and `SECTIONS.TRAPEZOID` give the 24 section fields of the matching C functions. `composite` is not offered yet in Excel XLL: its parts are a table of tagged records with no worksheet layout.
 - Fortran: `rm_sections_principal_u` takes numbers with an uncertainty (`measured` values) and gives `i1`, `i2`, `theta` with their gradients and notes. The plain `rm_sections_principal` does not change.
 - Go, Excel (Office.js) and JavaScript: the principal moments with an uncertainty and the angle_equal function are offered where the C library has them. Ada does not offer the 19 shape functions yet; a coverage test lists them as pending.
 - Python: the release workflow builds a source package (not on PyPI yet) for systems without a wheel, and wheels for free-threaded Python 3.14t.
