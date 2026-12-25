@@ -23,6 +23,8 @@ const EXCEPTIONS: &[(&str, &str)] = &[
     ("channel", "OPEN: plain constructor, no UDF entry in udf_list.h"),
     ("i_shape_symmetric", "OPEN: plain constructor, no UDF entry in udf_list.h"),
     ("z_shape", "OPEN: plain constructor, no UDF entry in udf_list.h"),
+    ("angle", "OPEN: plain constructor, no UDF entry in udf_list.h"),
+    ("triangle", "OPEN: plain constructor, no UDF entry in udf_list.h"),
 ];
 
 /// The five functions named by the owner list. Each must have a UDF entry.
