@@ -30,8 +30,7 @@ RB, RE = "<!-- bibliography:begin -->", "<!-- bibliography:end -->"
 
 
 def slug(heading):
-    s = re.sub(r"[^a-z0-9 _-]", "", heading.strip().lower())
-    return s.replace(" ", "-")
+    return re.sub(r"[^a-z0-9 _-]", "", heading.strip().lower()).replace(" ", "-")
 
 
 def load(root):
@@ -298,7 +297,7 @@ def rustdoc_text(root, mod, funcs, pubs, sources):
         k = j
         while k > 0 and lines[k - 1].lstrip().startswith("///"):
             k -= 1
-        ind = re.match(r"\s*", lines[i])[0]
+        ind = lines[i][: len(lines[i]) - len(lines[i].lstrip())]
         block = lines[k:j]
         for x, ln in enumerate(block):
             if ln.strip() == "/// # References":
