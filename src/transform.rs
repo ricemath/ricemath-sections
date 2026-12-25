@@ -195,7 +195,9 @@ pub fn principal<T: Float>(m: Moments<T>) -> Principal<T> {
 
 // ---- Uncertain forms (`_u` and `_propagate`) ----------------------------------------------
 
-use crate::uncertain::{Field, Measured, UncertainError, finish, prep, std_of};
+use crate::uncertain::{
+    Field, Measured, Unavailable, UncertainError, finish, prep, std_of, variance,
+};
 
 /// The outputs of an uncertain `shift` or `rotate`: each is available or has a reason.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -406,6 +408,149 @@ pub fn rotate_propagate<T: Float>(
         [0.5 * s, -0.5 * s, c, 2.0 * (half * c - ixy * s)],
     ];
     Ok(moments_out(plain, grads, &p))
+}
+
+/// The outputs of an uncertain `principal`: each is available or has a reason.
+#[derive(Clone, Copy, Debug, PartialEq)]
+#[must_use]
+pub struct UncertainPrincipal<T> {
+    /// The larger principal moment.
+    pub i1: Field<T>,
+    /// The smaller principal moment.
+    pub i2: Field<T>,
+    /// The angle of the first principal axis.
+    pub theta: Field<T>,
+}
+
+/// The result of `principal_propagate`: the outputs and the gradient of each output
+/// (`i1`, `i2`, `theta`) over the inputs `ixx, iyy, ixy`. An unavailable output has NaN gradient.
+#[derive(Clone, Copy, Debug, PartialEq)]
+#[must_use]
+pub struct PrincipalPropagated<T> {
+    /// The outputs.
+    pub output: UncertainPrincipal<T>,
+    /// `gradient[k][i]`: derivative of output k with respect to input i.
+    pub gradient: [[T; 3]; 3],
+}
+
+/// `principal` with uncertain inputs, in the order `ixx, iyy, ixy`.
+///
+/// # Usage
+///
+/// Use when the moments are measured. The value of each output has the same bits as the plain
+/// result. `theta` is unavailable at the jump (`ixx < iyy` with `ixy` within 2 standard
+/// deviations of 0, or `ixx = iyy` and `ixy = 0`); `i1` and `i2` have the warning `near_limit`
+/// on `ixx` near the cone at `ixx = iyy`, `ixy = 0`.
+///
+/// # Errors
+/// [`UncertainError::BadStdDev`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_sections::transform::principal_u;
+/// use ricemath_sections::uncertain::Measured;
+/// let m = |v, s| Measured::new(v, s);
+/// let r = principal_u(m(5.0_f64, 0.1)?, m(2.0, 0.1)?, m(0.5, 0.05)?)?;
+/// assert!(r.i1?.std_dev > 0.0);
+/// # Ok::<(), Box<dyn core::error::Error>>(())
+/// ```
+///
+/// # See also
+///
+/// [`principal_propagate`] is the other form; [`principal`] is the plain call.
+pub fn principal_u<T: Float>(
+    ixx: Measured<T>,
+    iyy: Measured<T>,
+    ixy: Measured<T>,
+) -> Result<UncertainPrincipal<T>, UncertainError> {
+    let ms = [ixx, iyy, ixy];
+    Ok(principal_propagate(ms.map(|m| m.value()), ms.map(|m| m.std_dev()), None)?.output)
+}
+
+/// `principal` with arrays (`[ixx, iyy, ixy]`), an optional correlation matrix, and the gradient
+/// of each output (see [`PrincipalPropagated`]).
+///
+/// # Usage
+///
+/// Use for arrays, a correlation matrix (identity when `None`) and the full gradient, also for
+/// an exact input (standard deviation 0). Seams: `theta` jumps by pi where `ixy = 0` and
+/// `ixx < iyy`; it is unavailable when `ixy` is within 2 standard deviations of 0 there, and at
+/// `ixx = iyy`, `ixy = 0`. At the cone `ixx = iyy`, `ixy = 0` the outputs `i1` and `i2` have a
+/// corner: they get the warning `near_limit` on `ixx` when `r` is within 2 standard deviations of 0.
+///
+/// # Errors
+/// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_sections::transform::principal_propagate;
+/// let p = principal_propagate([5.0_f64, 2.0, 0.0], [0.0; 3], None)?;
+/// assert_eq!(p.gradient[0][0], 1.0); // d i1 / d ixx
+/// # Ok::<(), Box<dyn core::error::Error>>(())
+/// ```
+///
+/// # See also
+///
+/// [`principal_u`] is the other form; [`principal`] is the plain call.
+pub fn principal_propagate<T: Float>(
+    values: [T; 3],
+    std_dev: [T; 3],
+    corr: Option<&[[T; 3]; 3]>,
+) -> Result<PrincipalPropagated<T>, UncertainError> {
+    let p = prep(&values, &std_dev, corr, ["ixx", "iyy", "ixy"])?;
+    let plain = principal(Moments {
+        ixx: values[0],
+        iyy: values[1],
+        ixy: values[2],
+    });
+    let (d, c) = (p.v[0] - p.v[1], p.v[2]);
+    let r = libm::hypot(d * 0.5, c);
+    // r = 0 is the cone: take the symmetric subgradient 0 for the r part.
+    let (gr_d, gr_c) = if r > 0.0 {
+        (d * 0.25 / r, c / r)
+    } else {
+        (0.0, 0.0)
+    };
+    let g1 = [0.5 + gr_d, 0.5 - gr_d, gr_c];
+    let g2 = [0.5 - gr_d, 0.5 + gr_d, -gr_c];
+    let q = d * d + 4.0 * c * c;
+    let g3 = [c / q, -c / q, -d / q];
+    // The corner: r within 2 standard deviations of 0 (uncertainty of d/2 and c, as given).
+    let sd_dc = libm::sqrt(
+        variance(&[0.5, -0.5, 0.0], &p.sd, p.r.as_ref())
+            + variance(&[0.0, 0.0, 1.0], &p.sd, p.r.as_ref()),
+    );
+    let corner = r - 2.0 * sd_dc <= 0.0;
+    let warn = if corner {
+        Some(crate::uncertain::near("ixx"))
+    } else {
+        None
+    };
+    // The jump of theta: ixy within 2 sd of 0 while ixx < iyy, or the origin of the cone.
+    let jump = q == 0.0 || (d < 0.0 && p.sd[2] > 0.0 && c.abs() - 2.0 * p.sd[2] <= 0.0);
+    let theta = if jump {
+        Err(Unavailable {
+            reason: "theta jumps by pi where ixy = 0 and ixx < iyy, and is undefined at ixx = iyy, ixy = 0",
+        })
+    } else {
+        finish(plain.theta, std_of(&g3, &p), None)
+    };
+    let nan = T::from_f64(f64::NAN);
+    let g3t = if theta.is_ok() {
+        g3.map(T::from_f64)
+    } else {
+        [nan; 3]
+    };
+    Ok(PrincipalPropagated {
+        output: UncertainPrincipal {
+            i1: finish(plain.i1, std_of(&g1, &p), warn),
+            i2: finish(plain.i2, std_of(&g2, &p), warn),
+            theta,
+        },
+        gradient: [g1.map(T::from_f64), g2.map(T::from_f64), g3t],
+    })
 }
 
 #[cfg(test)]

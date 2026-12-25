@@ -229,6 +229,66 @@ static void threads(void) {
   for (i = 0; i < 4; i++) { pthread_join(t[i], NULL); CHECK(w[i].bad == 0); }
 }
 
+/* principal: three outputs; replay of tests/data/uncertain_principal_reference.tsv, the jump and the cone. */
+static void principal_forms(const char *path) {
+  char line[4096];
+  int rows = 0;
+  FILE *f = fopen(path, "r");
+  if (!f) { printf("FAIL cannot open %s\n", path); failures++; return; }
+  while (fgets(line, sizeof line, f)) {
+    char *name, *out, *in, *gr, *save;
+    double v[8], g[8], s[3], ov[3], os[3], grad[9];
+    int32_t note[3];
+    int o, i;
+    struct rm_sections_principal pl;
+    rm_sections_principal_uout pu;
+    rm_measured m[3];
+    if (line[0] == '#' || line[0] == '\n') continue;
+    name = strtok_r(line, "\t", &save); out = strtok_r(NULL, "\t", &save);
+    in = strtok_r(NULL, "\t", &save); gr = strtok_r(NULL, "\t\n", &save);
+    CHECK(strcmp(name, "principal") == 0 && list(in, v) == 3 && list(gr, g) == 3);
+    o = !strcmp(out, "i1") ? 0 : !strcmp(out, "i2") ? 1 : 2;
+    for (i = 0; i < 3; i++) { s[i] = 0.01 * fabs(v[i]); m[i].value = v[i]; m[i].std_dev = s[i]; }
+    CHECK(rm_sections_principal(v[0], v[1], v[2], &pl, NULL) == 0);
+    CHECK(rm_sections_principal_u(m[0], m[1], m[2], &pu, NULL) == 0);
+    CHECK(memcmp(&pu.i1.value, &pl.i1, sizeof(double)) == 0 && memcmp(&pu.theta.value, &pl.theta, sizeof(double)) == 0);
+    CHECK(rm_sections_principal_propagate(v, s, NULL, ov, os, note, grad, NULL) == 0);
+    for (i = 0; i < 3; i++) CHECK(near(grad[o * 3 + i], g[i], 1e-9) || fabs(grad[o * 3 + i] - g[i]) < 1e-12);
+    rows++;
+  }
+  fclose(f);
+  CHECK(rows == 15);
+  { /* The jump: ixx < iyy and ixy within 2 std_dev of 0: theta is unavailable, i1 and i2 are valid. */
+    rm_measured a = { 1.0, 0.01 }, b = { 4.0, 0.01 }, c = { 0.005, 0.01 };
+    rm_sections_principal_uout pu;
+    CHECK(rm_sections_principal_u(a, b, c, &pu, NULL) == 0);
+    CHECK((pu.theta.note & 255) == RM_NOTE_UNAVAILABLE && isnan(pu.theta.value) && isnan(pu.theta.std_dev));
+    CHECK(pu.i1.note == 0 && pu.i1.std_dev > 0 && pu.i2.std_dev > 0);
+    CHECK(strncmp(rm_sections_note_text(pu.theta.note), "unavailable", 11) == 0);
+  }
+  { /* The cone: ixx = iyy, ixy = 0. */
+    rm_measured a = { 2.0, 0.01 }, c = { 0.0, 0.01 };
+    rm_sections_principal_uout pu;
+    CHECK(rm_sections_principal_u(a, a, c, &pu, NULL) == 0);
+    CHECK(pu.i1.note == RM_NOTE_NEAR_LIMIT + 256 * 1 && pu.i2.note == pu.i1.note && (pu.theta.note & 255) == RM_NOTE_UNAVAILABLE);
+  }
+  { /* Linked inputs and an error: a matrix that is not symmetric. */
+    double v[3] = { 5.0, 2.0, 0.5 }, s[3] = { 0.1, 0.1, 0.05 }, ov[3], os[3], os2[3], grad[9];
+    double c[9] = { 1, 0.5, 0, 0.5, 1, 0, 0, 0, 1 }, bad[9] = { 1, 0.5, 0, 0.1, 1, 0, 0, 0, 1 };
+    int32_t note[3];
+    CHECK(rm_sections_principal_propagate(v, s, c, ov, os, note, grad, NULL) == 0);
+    CHECK(rm_sections_principal_propagate(v, s, NULL, ov, os2, note, grad, NULL) == 0 && fabs(os[0] - os2[0]) > 1e-6);
+    CHECK(rm_sections_principal_propagate(v, s, bad, ov, os, note, grad, NULL) != 0);
+  }
+  { rm_measured_f32 a = { 5.0f, 0.1f }, b = { 2.0f, 0.1f }, c = { 0.5f, 0.05f };
+    rm_sections_principal_uout_f32 pu;
+    float v[3] = { 5.0f, 2.0f, 0.5f }, s[3] = { 0.1f, 0.1f, 0.05f }, ov[3], os[3], grad[9];
+    int32_t note[3];
+    CHECK(rm_sections_principal_f32_u(a, b, c, &pu, NULL) == 0 && pu.i1.std_dev > 0 && pu.theta.std_dev > 0);
+    CHECK(rm_sections_principal_f32_propagate(v, s, NULL, ov, os, note, grad, NULL) == 0 && os[0] > 0);
+  }
+}
+
 int main(int argc, char **argv) {
   layout();
   errors();
@@ -237,6 +297,7 @@ int main(int argc, char **argv) {
   f32();
   threads();
   replay(argc > 1 ? argv[1] : "tests/data/uncertain_reference.tsv");
+  principal_forms(argc > 2 ? argv[2] : "tests/data/uncertain_principal_reference.tsv");
   if (failures) { printf("uncertain: %d failures\n", failures); return 1; }
   printf("uncertain: ok\n");
   return 0;

@@ -115,6 +115,8 @@ Not in scope: exact and integer functions, functions that take arrays or callbac
 | `shift_propagate` | transform.rs | not in scope | takes an array, a slice or a callback |
 | `rotate_u` | transform.rs | in scope | takes real numbers, returns a number or a record of numbers |
 | `rotate_propagate` | transform.rs | not in scope | takes an array, a slice or a callback |
+| `principal_u` | transform.rs | in scope | takes real numbers, returns a number or a record of numbers |
+| `principal_propagate` | transform.rs | not in scope | takes an array, a slice or a callback |
 | `Measured::new` | uncertain.rs | in scope | takes real numbers, returns a number or a record of numbers |
 | `Measured::exact` | uncertain.rs | not in scope | helper: returns no number or record of numbers |
 | `Measured::value` | uncertain.rs | not in scope | helper: reads back a stored input or result |
@@ -150,7 +152,7 @@ function: the exact step is 0 and both slopes are equal. `i_shape.rs:479`, `holl
 
 ## 4. C library
 
-The C library exports `_u`, `_f32_u` and `_propagate` for each in-scope function that it has (`torsion_*`, `shift`, `rotate`), in `capi/include/ricemath_sections_uncertain.h`. No in-scope function has a jump, so no output of the C library is unavailable today; the note kind exists for later rows.
+The C library exports `_u`, `_f32_u` and `_propagate` (and `_f32_propagate`) for each in-scope free function of `src/` (`torsion_*`, `shift`, `rotate`, `principal`), in `capi/include/ricemath_sections_uncertain.h`. `tools/check_scope_forms.py` (in the gate) fails when one of these forms is missing. `principal` has three outputs (`i1`, `i2`, `theta`) in the struct `rm_sections_principal_uout`. Its output `theta` has a jump (table 3): it is unavailable (note kind 2) when `ixx < iyy` and `ixy` is within 2 standard deviations of 0, and at `ixx = iyy`, `ixy = 0`; `i1` and `i2` have the corner at the same place and the note `near_limit` on `ixx`. The in-scope associated functions (`Type::new`, `Type::filleted` and the like, which return a `Section`) have no form in the C header: their C plain forms are not in the header either, so the check covers free functions only, and these constructors are an open gap.
 
 ## 5. Go
 

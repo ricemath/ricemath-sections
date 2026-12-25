@@ -2355,6 +2355,7 @@ static const rm_entry rm_table[] = {
 };
 static const char *rm_uout_j[] = {"j"};
 static const char *rm_uout_moments[] = {"ixx", "iyy", "ixy"};
+static const char *rm_uout_principal[] = {"i1", "i2", "theta"};
 static const rm_uentry rm_utable[] = {
     {"torsion_circle", 1, 1, rm_uout_j, rm_sections_torsion_circle_propagate},
     {"torsion_hollow_circle", 2, 1, rm_uout_j, rm_sections_torsion_hollow_circle_propagate},
@@ -2363,4 +2364,5 @@ static const rm_uentry rm_utable[] = {
     {"torsion_rectangle", 2, 1, rm_uout_j, rm_sections_torsion_rectangle_propagate},
     {"shift", 6, 3, rm_uout_moments, rm_sections_shift_propagate},
     {"rotate", 4, 3, rm_uout_moments, rm_sections_rotate_propagate},
+    {"principal", 3, 3, rm_uout_principal, rm_sections_principal_propagate},
 };
