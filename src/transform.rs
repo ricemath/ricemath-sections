@@ -519,7 +519,7 @@ pub fn principal_propagate<T: Float>(
     let corner = r - 2.0 * sd_dc <= 0.0;
     let warn = if corner { Some(crate::uncertain::near("ixx")) } else { None };
     // The jump of theta: ixy within 2 sd of 0 while ixx < iyy, or the origin of the cone.
-    let jump = q == 0.0 || (d < 0.0 && c.abs() - 2.0 * p.sd[2] <= 0.0);
+    let jump = q == 0.0 || (d < 0.0 && p.sd[2] > 0.0 && c.abs() - 2.0 * p.sd[2] <= 0.0);
     let theta = if jump {
         Err(Unavailable {
             reason: "theta jumps by pi where ixy = 0 and ixx < iyy, and is undefined at ixx = iyy, ixy = 0",
