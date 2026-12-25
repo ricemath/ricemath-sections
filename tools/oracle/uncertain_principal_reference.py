@@ -21,7 +21,7 @@ ROOT = Path(__file__).resolve().parents[1].parent
 
 
 def principal(ixx: Num, iyy: Num, ixy: Num) -> tuple[Num, Num, Num]:
-    """The outputs i1, i2 and theta."""
+    """Return the outputs i1, i2 and theta."""
     mean, r = (ixx + iyy) / 2, mp.sqrt(((ixx - iyy) / 2) ** 2 + ixy**2)
     return (mean + r, mean - r, mp.atan2(-2 * ixy, ixx - iyy) / 2)
 

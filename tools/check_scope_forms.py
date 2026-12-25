@@ -1,4 +1,4 @@
-"""Check that each in-scope free function of docs/uncertainty-scope.md has uncertain forms in the C header.
+"""Check that each in-scope function of the scope page has uncertain forms in the C header.
 
 Usage: python3 -I tools/check_scope_forms.py <scope page> <uncertain header>
 
