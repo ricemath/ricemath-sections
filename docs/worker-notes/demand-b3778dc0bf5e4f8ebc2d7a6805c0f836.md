@@ -3,3 +3,5 @@
 - Why: review findings say gate fails on Go lint, Ada format, Excel eslint, and missing header coverage tests.
 - Start: inspect current state against base 6234a536.
 - Go lint fixed (gosec nolint, math.Pow expansion); go focused tests pass. Next: Ada format, Excel eslint.
+- Excel eslint/prettier/header coverage pass; Ada principal + angle_equal exist. Next: Ada build.
+- Excel eslint/prettier/header coverage pass; Ada principal + angle_equal exist. Next: Ada build.
