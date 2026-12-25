@@ -1,5 +1,6 @@
 // Uncertain principal under Node: the gradient of each output agrees with
 // tests/data/uncertain_principal_reference.tsv (mpmath reference), and a plain call is unchanged.
+// stdDev is 1e-3: with stdDev 1 some rows lie at a formula seam, where theta is unavailable (null).
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { load } from '../js/sections.js';
@@ -16,7 +17,7 @@ for (const row of rows) {
   if (fn !== 'principal') continue;
   const x = inputs.split(',').map(Number);
   const g = gradient.split(',').map(Number);
-  const rec = m.f64.principal({ ixx: { value: x[0], stdDev: 1 }, iyy: { value: x[1], stdDev: 1 }, ixy: { value: x[2], stdDev: 1 } });
+  const rec = m.f64.principal({ ixx: { value: x[0], stdDev: 1e-3 }, iyy: { value: x[1], stdDev: 1e-3 }, ixy: { value: x[2], stdDev: 1e-3 } });
   const got = rec[output].gradient;
   assert.equal(got.length, 3, `${output} gradient length`);
   got.forEach((v, i) => assert.ok(close(v, g[i]), `${output} gradient ${i}: ${v} vs ${g[i]}`));
