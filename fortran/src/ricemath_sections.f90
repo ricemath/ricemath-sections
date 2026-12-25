@@ -987,7 +987,7 @@ module ricemath_sections
     end function rm_sections_shift
     module procedure rm_sections_shift_u
   end interface rm_sections_shift
-  interface rm_sections_principal
+  interface
     integer(c_int32_t) function rm_sections_principal(ixx, iyy, ixy, out, detail) &
         bind(c, name='rm_sections_principal')
       import
@@ -997,8 +997,7 @@ module ricemath_sections
       type(rm_sections_principal), intent(out) :: out
       type(rm_sections_error_detail), intent(inout), optional :: detail
     end function rm_sections_principal
-    module procedure rm_sections_principal_u
-  end interface rm_sections_principal
+  end interface
   interface rm_sections_rotate
     integer(c_int32_t) function rm_sections_rotate(ixx, iyy, ixy, angle, out, detail) &
         bind(c, name='rm_sections_rotate')
