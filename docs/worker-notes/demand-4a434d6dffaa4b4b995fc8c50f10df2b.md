@@ -1,1 +1,2 @@
 - Plan: add Fortran principal_u and Excel XLL angle_equal, composite, hollow_ellipse, regular_polygon, trapezoid per the packet; tests first, then docs, CHANGELOG.
+- Added 4 UDFs (angle_equal, hollow_ellipse, regular_polygon, trapezoid) to udf_list.h; adding XLL macros next. Harness replay table not extended (Windows-only harness; can't run here). composite still open.

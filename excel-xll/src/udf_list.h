@@ -53,3 +53,9 @@ UDF(i_shape_symmetric_tapered, I_SHAPE_SYMMETRIC_TAPERED, TAPERED, "Root or tape
 UDF(i_shape_symmetric_tapered_f32, I_SHAPE_SYMMETRIC_TAPERED_F32, TAPERED_F32, "Root or tapered section. Length inputs; slope is dimensionless. 24 section properties.")
 UDF(channel_tapered, CHANNEL_TAPERED, TAPERED, "Root or tapered section. Length inputs; slope is dimensionless. 24 section properties.")
 UDF(channel_tapered_f32, CHANNEL_TAPERED_F32, TAPERED_F32, "Root or tapered section. Length inputs; slope is dimensionless. 24 section properties.")
+
+/* Section forms with four-, three- and two-input worksheet arguments; each returns the 24 section fields. */
+UDF(angle_equal, ANGLE_EQUAL, ANGLE_EQUAL, "Equal leg angle. Leg and thickness in length; 24 section fields in length, length^2, length^3, length^4 and radians.")
+UDF(hollow_ellipse, HOLLOW_ELLIPSE, HOLLOW_ELLIPSE, "Elliptical tube. Outer and inner width and height in length; 24 section fields in length, length^2, length^3, length^4 and radians.")
+UDF(regular_polygon, REGULAR_POLYGON, REGULAR_POLYGON, "Regular polygon. Sides as a count from 3; circumradius in length; 24 section fields in length, length^2, length^3, length^4 and radians.")
+UDF(trapezoid, TRAPEZOID, TRAPEZOID, "Trapezoid section. Bottom width, top width and height in length; 24 section fields in length, length^2, length^3, length^4 and radians.")

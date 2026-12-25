@@ -278,6 +278,22 @@ static int array_values_f32(XLOPER12 *input, float **values, size_t columns, siz
 #define TYPE_TAPERED_F32 TYPE_TAPERED
 #define ARG_TAPERED_F32 ARG_TAPERED
 #define CALL_TAPERED_F32(fn) F32_CALL(rm_sections_section_f32, 24, NULL, fn, (float)depth, (float)flange_width, (float)flange_thickness, (float)web_thickness, (float)slope)
+#define PARAM_ANGLE_EQUAL double leg, double thickness
+#define TYPE_ANGLE_EQUAL "QBB$"
+#define ARG_ANGLE_EQUAL "leg,thickness"
+#define CALL_ANGLE_EQUAL(fn) rm_sections_section out = {0}; int32_t status = fn(leg, thickness, &out, NULL); double data[24]; memcpy(data, &out, sizeof data); return vector(status, data, 24)
+#define PARAM_HOLLOW_ELLIPSE double width, double height, double inner_width, double inner_height
+#define TYPE_HOLLOW_ELLIPSE "QBBBB$"
+#define ARG_HOLLOW_ELLIPSE "width,height,inner_width,inner_height"
+#define CALL_HOLLOW_ELLIPSE(fn) rm_sections_section out = {0}; int32_t status = fn(width, height, inner_width, inner_height, &out, NULL); double data[24]; memcpy(data, &out, sizeof data); return vector(status, data, 24)
+#define PARAM_REGULAR_POLYGON double sides, double circumradius
+#define TYPE_REGULAR_POLYGON "QBB$"
+#define ARG_REGULAR_POLYGON "sides,circumradius"
+#define CALL_REGULAR_POLYGON(fn) rm_sections_section out = {0}; int32_t status = fn((uint32_t)sides, circumradius, &out, NULL); double data[24]; memcpy(data, &out, sizeof data); return vector(status, data, 24)
+#define PARAM_TRAPEZOID double bottom_width, double top_width, double height
+#define TYPE_TRAPEZOID "QBBB$"
+#define ARG_TRAPEZOID "bottom_width,top_width,height"
+#define CALL_TRAPEZOID(fn) rm_sections_section out = {0}; int32_t status = fn(bottom_width, top_width, height, &out, NULL); double data[24]; memcpy(data, &out, sizeof data); return vector(status, data, 24)
 #define UDF(name, id, shape, help) \
     __declspec(dllexport) XLOPER12 *WINAPI xll_##name(PARAM_##shape); \
     __declspec(dllexport) XLOPER12 *WINAPI xll_##name(PARAM_##shape) { CALL_##shape(rm_sections_##name); }
