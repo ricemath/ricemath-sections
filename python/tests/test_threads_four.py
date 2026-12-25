@@ -28,9 +28,16 @@ def test_import_keeps_the_gil_off() -> None:
     probe = getattr(sys, "_is_gil_enabled", None)
     if probe is None or probe():
         pytest.skip("this Python has no switched-off GIL")
-    code = (
-        "import sys; assert not sys._is_gil_enabled(); "
-        "import pyrmathsections; assert not sys._is_gil_enabled()"
+    done = subprocess.run(
+        [
+            sys.executable,
+            "-c",
+            "import sys; assert not sys._is_gil_enabled(); "
+            "import pyrmathsections; assert not sys._is_gil_enabled()",
+        ],
+        capture_output=True,
+        text=True,
+        check=False,
+        timeout=30,
     )
-    done = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, check=False)  # noqa: S603
     require(done.returncode == 0, "the import switched the GIL on: " + done.stderr)
