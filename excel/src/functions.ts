@@ -86,6 +86,24 @@ export function torsion_rectangle(width: number, height: number): number {
 }
 
 /**
+ * Equal-leg angle section of a given leg and thickness.
+ * @customfunction ANGLE_EQUAL
+ * @param leg Leg length in length units, finite and greater than zero.
+ * @param thickness Thickness in length units, finite and greater than zero.
+ * @returns Section properties of the angle, as a row of values.
+ */
+export function angle_equal(
+  leg: number,
+  thickness: number,
+): (number | string)[][] {
+  return call(() => [
+    Object.values(engine().f64.angleEqual(leg, thickness)).map(
+      (value: number | null): number | string => value ?? "",
+    ),
+  ]);
+}
+
+/**
  * Thin-wall torsion constant of a closed tube; thinness and closure are assumed.
  * @customfunction TORSION_THIN_WALL_CLOSED
  * @param enclosed_area Wall mid-line enclosed area in length^2, finite and positive.
