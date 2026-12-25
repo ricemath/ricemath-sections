@@ -1,0 +1,1 @@
+- Plan: add Fortran principal_u and Excel XLL angle_equal, composite, hollow_ellipse, regular_polygon, trapezoid per the packet; tests first, then docs, CHANGELOG.
