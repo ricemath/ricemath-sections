@@ -30,6 +30,7 @@ def render() -> str:
         "",
         "/// One pointer to each exported C function; the linker keeps the symbols it names.",
         "#[used]",
+        "#[rustfmt::skip]",
         f"pub(crate) static KEEP: [AtomicPtr<()>; {len(entries)}] = [",
     ]
     lines += [f"    AtomicPtr::new({entry} as *mut ())," for entry in entries]
