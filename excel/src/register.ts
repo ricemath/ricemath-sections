@@ -27,6 +27,7 @@ const registrations = {
   SHIFT: functions.shift,
   ROTATE: functions.rotate,
   PRINCIPAL: functions.principal,
+  PRINCIPAL_U: functions.principal_u,
   POLYGON_PLASTIC: functions.polygon_plastic,
   POLYGON: functions.polygon,
   CIRCULAR_SECTOR: functions.circular_sector,
