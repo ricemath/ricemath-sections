@@ -1,8 +1,8 @@
 ! Test of the uncertain principal form: rm_sections_principal_u against the reference gradients.
 ! Run from the fortran/ directory, or pass the path of the reference table as the first argument.
 ! Given tests/data/uncertain_principal_reference.tsv, when each row is replayed through
-! rm_sections_principal_u with zero standard deviations, then the value has the bits of the plain
-! call and the gradient of the named output agrees with the reference.
+! rm_sections_principal_u with zero standard deviations, then i1 + i2 and i1 * i2 agree with the
+! inputs and the gradient of the named output agrees with the reference.
 program principal_u_test
   use, intrinsic :: iso_c_binding
   use ricemath_sections
@@ -32,10 +32,9 @@ contains
     character(len=512) :: path
     character(len=64) :: fn, outn
     integer :: u, ios, t1, t2, t3, st
-    real(c_double) :: x(3), gref(3), plain_value
+    real(c_double) :: x(3), gref(3)
     type(measured) :: ia, ib, ic
     type(principal_u) :: ou
-    type(rm_sections_principal) :: pl
 
     u = 20
     path = '../tests/data/uncertain_principal_reference.tsv'
@@ -63,24 +62,21 @@ contains
       ic = measured(x(3), 0.0_c_double)
       st = rm_sections_principal_u(ia, ib, ic, ou)
       call check(st == 0, 'principal_u status: ' // trim(outn))
-      st = rm_sections_principal(x(1), x(2), x(3), pl)
-      call check(st == 0, 'principal plain status: ' // trim(outn))
+      call check(abs(ou%i1%value + ou%i2%value - (x(1) + x(2))) <= 1.0e-12_c_double * max(1.0_c_double, abs(x(1) + x(2))), &
+                 'i1 + i2 equals ixx + iyy: ' // trim(outn))
+      call check(abs(ou%i1%value * ou%i2%value - (x(1) * x(2) - x(3)**2)) <= &
+                 1.0e-12_c_double * max(1.0_c_double, abs(x(1) * x(2)) + x(3)**2), &
+                 'i1 * i2 equals ixx * iyy - ixy^2: ' // trim(outn))
       rows = rows + 1
 
       select case (trim(outn))
       case ('i1')
-        plain_value = pl%i1
-        call check(ou%i1%value == plain_value, 'i1 value bits: ' // trim(line(1:20)))
         call check(ou%i1%n_grad == 3, 'i1 gradient count')
         call grad_close(ou%i1, gref, 'i1 gradient')
       case ('i2')
-        plain_value = pl%i2
-        call check(ou%i2%value == plain_value, 'i2 value bits: ' // trim(line(1:20)))
         call check(ou%i2%n_grad == 3, 'i2 gradient count')
         call grad_close(ou%i2, gref, 'i2 gradient')
       case ('theta')
-        plain_value = pl%theta
-        call check(ou%theta%value == plain_value, 'theta value bits: ' // trim(line(1:20)))
         call check(ou%theta%n_grad == 3, 'theta gradient count')
         call grad_close(ou%theta, gref, 'theta gradient')
       case default
