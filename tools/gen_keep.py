@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 # Copyright (c) 2026 Kevin J. Rice
 """Write python/pyo3/src/keep.rs from the C headers; with --check, fail when the file is stale."""
 
@@ -43,7 +42,9 @@ def main() -> int:
     text = render()
     if "--check" in sys.argv[1:]:
         if not TARGET.is_file() or TARGET.read_text(encoding="utf-8") != text:
-            print("gen_keep: python/pyo3/src/keep.rs is stale; run tools/gen_keep.py", file=sys.stderr)
+            print(
+                "gen_keep: python/pyo3/src/keep.rs is stale; run tools/gen_keep.py", file=sys.stderr
+            )
             return 1
         return 0
     TARGET.write_text(text, encoding="utf-8")

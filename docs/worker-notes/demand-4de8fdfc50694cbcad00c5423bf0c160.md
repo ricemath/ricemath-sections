@@ -4,3 +4,5 @@ Plan: read AGENTS.md, then cargo features, keep.rs, gen_keep.py, sdist script, w
 - sdist needs license-files=[] in pyproject (dup LICENSE conflict); testing sdist_install_check
 - gate edited; next workflow jobs, docs, run gate
 - docs done; gate run found 3 node test failures; fixing
+- running full gate in background (log /tmp/gate2.log)
+- fixed ruff; rerunning gate (/tmp/gate3.log)
