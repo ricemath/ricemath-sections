@@ -61,7 +61,7 @@ func TestHeaderFunctionsAreInGo(t *testing.T) {
 			continue
 		}
 		// The file names come from filepath.Glob of the package folder, not from input.
-		b, err := os.ReadFile(f) //nolint:gosec // G304: fixed package folder, no outside input
+		b, err := os.ReadFile(filepath.Clean(f))
 		if err != nil {
 			t.Fatal(err)
 		}
