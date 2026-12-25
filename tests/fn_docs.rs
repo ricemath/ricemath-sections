@@ -3,6 +3,9 @@ use std::fs;
 use std::path::Path;
 use std::process::{Command, Output};
 
+mod tool_present;
+use tool_present::tool_present;
+
 fn check(source: &str) -> Output {
     let root = Path::new(env!("CARGO_MANIFEST_DIR"));
     let tree = root.join("target/fn-docs-test");
@@ -18,6 +21,9 @@ fn check(source: &str) -> Output {
 
 #[test]
 fn public_function_docs_are_enforced() {
+    if !tool_present("python3", "--version") {
+        return;
+    }
     // Given missing sections, when checked, then report the path, line and every section.
     let bad = check("pub fn missing() -> Result<(), ()> { Ok(()) }\n");
     let output = String::from_utf8(bad.stdout).expect("UTF-8 diagnostics");
