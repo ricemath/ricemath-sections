@@ -1,7 +1,11 @@
-"""Coverage test: each function of capi/include/ricemath_sections.h is in fortran/src/ricemath_sections.f90.
+"""Coverage test for the Fortran binding.
+
+Each function of capi/include/ricemath_sections.h must be in
+fortran/src/ricemath_sections.f90.
 
 Usage: python3 tools/check_fortran_coverage.py [--self-test]
---self-test removes one function from a copy of the Fortran text and checks that the test fails and names it.
+--self-test removes one function from a copy of the Fortran text.
+It checks that the test fails and names the function.
 Standard library only; run from the repository root.
 """
 
@@ -11,17 +15,20 @@ from pathlib import Path
 
 HEADER = Path("capi/include/ricemath_sections.h")
 FORTRAN = Path("fortran/src/ricemath_sections.f90")
-# Header names that Fortran does not declare, each with a reason ("not written yet" is not a reason).
+# Header names that Fortran does not declare, each with a reason.
+# "not written yet" is not a reason.
 EXCEPTIONS: dict[str, str] = {}
 
 
 def header_functions(text: str) -> list[str]:
+    """Return the sorted C function names in the header text."""
     return sorted(set(re.findall(r"\b(rm_sections_[a-z0-9_]+)\s*\(", text)))
 
 
 def missing(
     header_text: str, fortran_text: str, exceptions: dict[str, str] = EXCEPTIONS
 ) -> list[str]:
+    """Return header functions that Fortran lacks and that have no exception."""
     low = fortran_text.lower()
     return [
         n
@@ -32,6 +39,7 @@ def missing(
 
 
 def main() -> int:
+    """Run the coverage test or its self-test; return the exit code."""
     header = HEADER.read_text()
     fortran = FORTRAN.read_text()
     for name, reason in EXCEPTIONS.items():
