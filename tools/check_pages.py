@@ -48,6 +48,7 @@ PAGES = [
     "go/README.md",
     "r/README.md",
     "cobol/README.md",
+    "fortran/README.md",
     "java/README.md",
     "csharp/README.md",
     "docs/guide/numbers-with-an-uncertainty.md",
@@ -261,6 +262,9 @@ def self_test() -> int:
     assert not check_page("p.md", omitted, funcs, plain)
     collision = good + "\nNot in this language: Rectangle::new\n"
     assert not check_page("p.md", collision, funcs, plain)
+    assert "fortran/README.md" in PAGES
+    gone = good.replace("### polygon", "### other").replace("Says pol.", "Says other.")
+    assert any("function polygon" in e for e in check_page("fortran/README.md", gone, funcs, plain))
     technical = good.replace(FOOTER, "") + "## Technical notes\n\nSee PLAN.md\n" + FOOTER
     assert not check_page("p.md", technical, funcs, plain)
     assert not check_page("functions.md", f"# F\n{LANGUAGES}\n{FOOTER}", funcs, plain)

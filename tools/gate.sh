@@ -353,6 +353,8 @@ gfortran -std=f2018 -Wall -Jtarget/fortran -Itarget/fortran fortran/src/ricemath
 (cd fortran && ../target/fortran/formed)
 gfortran -std=f2018 -Wall -Jtarget/fortran -Itarget/fortran fortran/src/ricemath_sections.f90 fortran/test/uncertain.f90 "${CAPI_LINK[@]}" -o target/fortran/uncertain
 target/fortran/uncertain tests/data/uncertain_reference.tsv
+gfortran -std=f2018 -Wall -Jtarget/fortran -Itarget/fortran fortran/src/ricemath_sections.f90 fortran/test/page.f90 "${CAPI_LINK[@]}" -o target/fortran/page
+target/fortran/page
 awk '$0 == "<!-- expected output of cobol/examples/pipe.cob -->" { m = 1; next }
   m && !f && $0 == "```text" { f = 1; next }
   f && $0 == "```" { exit }
