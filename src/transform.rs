@@ -68,6 +68,10 @@ pub struct Principal<T> {
 ///
 /// [`rotate`] turns axes without translating them;
 /// [`principal`] finds the principal moments and their axis angle.
+///
+/// # References
+///
+/// derived; gere_goodno (Gere and Goodno, unknown), see-also, locator missing, not read (no source text was read). Method: docs/methods/transform.md#shift.
 pub fn shift<T: Float>(m: Moments<T>, area: T, dx: T, dy: T) -> Moments<T> {
     Moments {
         ixx: m.ixx + area * dy * dy,
@@ -111,6 +115,10 @@ pub fn shift<T: Float>(m: Moments<T>, area: T, dx: T, dy: T) -> Moments<T> {
 ///
 /// [`shift`] translates parallel axes;
 /// [`principal`] finds the angle of the larger principal moment.
+///
+/// # References
+///
+/// derived; gere_goodno (Gere and Goodno, unknown), see-also, locator missing, not read (no source text was read). Method: docs/methods/transform.md#rotate.
 pub fn rotate<T: Float>(m: Moments<T>, angle: T) -> Moments<T> {
     // A zero rotation returns the input unchanged, so it adds no rounding error.
     if angle == T::ZERO {
@@ -162,6 +170,10 @@ pub fn rotate<T: Float>(m: Moments<T>, angle: T) -> Moments<T> {
 ///
 /// [`rotate`] evaluates moments at a chosen angle, including `theta`;
 /// [`shift`] moves centroidal moments to parallel axes.
+///
+/// # References
+///
+/// derived; gere_goodno (Gere and Goodno, unknown), see-also, locator missing, not read (no source text was read). Method: docs/methods/transform.md#principal.
 pub fn principal<T: Float>(m: Moments<T>) -> Principal<T> {
     if m.ixy == T::ZERO {
         return if m.ixx >= m.iyy {
@@ -263,6 +275,10 @@ fn moments_out<T: Float, const N: usize>(
 /// # See also
 ///
 /// [`shift_propagate`] is the other form; [`shift`] is the plain call.
+///
+/// # References
+///
+/// Same method as `shift`.
 pub fn shift_u<T: Float>(
     ixx: Measured<T>,
     iyy: Measured<T>,
@@ -297,6 +313,10 @@ pub fn shift_u<T: Float>(
 /// # See also
 ///
 /// [`shift_u`] is the other form; [`shift`] is the plain call.
+///
+/// # References
+///
+/// Same method as `shift`.
 pub fn shift_propagate<T: Float>(
     values: [T; 6],
     std_dev: [T; 6],
@@ -350,6 +370,10 @@ pub fn shift_propagate<T: Float>(
 /// # See also
 ///
 /// [`rotate_propagate`] is the other form; [`rotate`] is the plain call.
+///
+/// # References
+///
+/// Same method as `rotate`.
 pub fn rotate_u<T: Float>(
     ixx: Measured<T>,
     iyy: Measured<T>,
@@ -383,6 +407,10 @@ pub fn rotate_u<T: Float>(
 /// # See also
 ///
 /// [`rotate_u`] is the other form; [`rotate`] is the plain call.
+///
+/// # References
+///
+/// Same method as `rotate`.
 pub fn rotate_propagate<T: Float>(
     values: [T; 4],
     std_dev: [T; 4],
@@ -459,6 +487,10 @@ pub struct PrincipalPropagated<T> {
 /// # See also
 ///
 /// [`principal_propagate`] is the other form; [`principal`] is the plain call.
+///
+/// # References
+///
+/// Same method as `principal`.
 pub fn principal_u<T: Float>(
     ixx: Measured<T>,
     iyy: Measured<T>,
@@ -494,6 +526,10 @@ pub fn principal_u<T: Float>(
 /// # See also
 ///
 /// [`principal_u`] is the other form; [`principal`] is the plain call.
+///
+/// # References
+///
+/// Same method as `principal`.
 pub fn principal_propagate<T: Float>(
     values: [T; 3],
     std_dev: [T; 3],

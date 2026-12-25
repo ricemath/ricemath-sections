@@ -50,6 +50,10 @@ impl<T: Float> Rectangle<T> {
     /// # See also
     ///
     /// [`crate::HollowRectangle::new`] constructs a tube; [`Shape::section`] computes section properties.
+    ///
+    /// # References
+    ///
+    /// definition. Method: docs/methods/basic.md#rectanglenew.
     pub fn new(width: T, height: T) -> Result<Self, Error> {
         check_length("width", width)?;
         check_length("height", height)?;
@@ -76,6 +80,10 @@ impl<T: Float> Rectangle<T> {
     /// # See also
     ///
     /// [`Self::height`] reads the y extent; [`Shape::section`] computes area and moments.
+    ///
+    /// # References
+    ///
+    /// definition. Method: docs/methods/basic.md#rectangle-accessors.
     pub fn width(&self) -> T {
         self.width
     }
@@ -100,6 +108,10 @@ impl<T: Float> Rectangle<T> {
     /// # See also
     ///
     /// [`Self::width`] reads the x extent; [`Shape::section`] computes area and moments.
+    ///
+    /// # References
+    ///
+    /// definition. Method: docs/methods/basic.md#rectangle-accessors.
     pub fn height(&self) -> T {
         self.height
     }
@@ -168,6 +180,10 @@ impl<T: Float> Circle<T> {
     /// # See also
     ///
     /// [`HollowCircle::new`] constructs a pipe; [`Shape::section`] computes section properties.
+    ///
+    /// # References
+    ///
+    /// definition. Method: docs/methods/basic.md#circlenew.
     pub fn new(diameter: T) -> Result<Self, Error> {
         check_length("diameter", diameter)?;
         Ok(Self { diameter })
@@ -194,6 +210,10 @@ impl<T: Float> Circle<T> {
     /// # See also
     ///
     /// [`Self::new`] checks a diameter; [`HollowCircle::diameter`] reads a pipe outer diameter.
+    ///
+    /// # References
+    ///
+    /// definition. Method: docs/methods/basic.md#circle-accessors.
     pub fn diameter(&self) -> T {
         self.diameter
     }
@@ -270,6 +290,10 @@ impl<T: Float> HollowCircle<T> {
     /// # See also
     ///
     /// [`Circle::new`] constructs a solid circle; [`Shape::section`] computes section properties.
+    ///
+    /// # References
+    ///
+    /// definition. Method: docs/methods/basic.md#hollowcirclenew.
     pub fn new(diameter: T, thickness: T) -> Result<Self, Error> {
         check_length("diameter", diameter)?;
         check_length("thickness", thickness)?;
@@ -301,6 +325,10 @@ impl<T: Float> HollowCircle<T> {
     /// # See also
     ///
     /// [`Self::thickness`] reads radial wall thickness; [`Circle::diameter`] reads a solid diameter.
+    ///
+    /// # References
+    ///
+    /// definition. Method: docs/methods/basic.md#hollowcircle-accessors.
     pub fn diameter(&self) -> T {
         self.diameter
     }
@@ -326,6 +354,10 @@ impl<T: Float> HollowCircle<T> {
     /// # See also
     ///
     /// [`Self::diameter`] reads the outer diameter; [`Self::new`] checks the wall dimensions.
+    ///
+    /// # References
+    ///
+    /// definition. Method: docs/methods/basic.md#hollowcircle-accessors.
     pub fn thickness(&self) -> T {
         self.thickness
     }

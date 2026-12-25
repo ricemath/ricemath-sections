@@ -78,6 +78,10 @@ impl<T: Float> HollowRectangle<T> {
     ///
     /// [`crate::Rectangle::new`] constructs a solid rectangle;
     /// [`HollowEllipse::new`] constructs a tube with elliptical boundaries.
+    ///
+    /// # References
+    ///
+    /// definition. Method: docs/methods/hollow_box_ellipse.md#hollowrectanglenew.
     pub fn new(width: T, height: T, thickness: T) -> Result<Self, Error> {
         check_length("width", width)?;
         check_length("height", height)?;
@@ -112,6 +116,10 @@ impl<T: Float> HollowRectangle<T> {
     /// ```
     /// # See also
     /// [`Self::new`] constructs sharp corners; [`Shape::section`] evaluates geometry.
+    ///
+    /// # References
+    ///
+    /// definition. Method: docs/methods/hollow_box_ellipse.md#hollowrectanglerounded.
     pub fn rounded(width: T, height: T, thickness: T, outer_radius: T) -> Result<Self, Error> {
         let mut tube = Self::new(width, height, thickness)?;
         check_length("outer_radius", outer_radius)?;
@@ -273,6 +281,10 @@ impl<T: Float> Ellipse<T> {
     ///
     /// [`HollowEllipse::new`] adds a concentric hole;
     /// [`crate::Circle::new`] takes one diameter for a circle.
+    ///
+    /// # References
+    ///
+    /// definition. Method: docs/methods/hollow_box_ellipse.md#ellipsenew.
     pub fn new(width: T, height: T) -> Result<Self, Error> {
         check_length("width", width)?;
         check_length("height", height)?;
@@ -373,6 +385,10 @@ impl<T: Float> HollowEllipse<T> {
     ///
     /// [`Ellipse::new`] constructs a solid ellipse;
     /// [`crate::HollowCircle::new`] takes an outer diameter and wall thickness.
+    ///
+    /// # References
+    ///
+    /// definition. Method: docs/methods/hollow_box_ellipse.md#hollowellipsenew.
     pub fn new(width: T, height: T, inner_width: T, inner_height: T) -> Result<Self, Error> {
         check_length("width", width)?;
         check_length("height", height)?;

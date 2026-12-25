@@ -3176,3 +3176,7 @@ See the [inputs, errors and example](docs/pages/functions.md#channeltapered). Av
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-sections/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-sections/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+<!-- bibliography:begin -->
+Sources: 72 of 103 public functions in the registered modules have a complete source and method; 31 are open gaps. See [the bibliography](docs/pages/bibliography.md) and `docs/missing-citations.txt`.
+<!-- bibliography:end -->
