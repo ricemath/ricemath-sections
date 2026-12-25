@@ -2,6 +2,7 @@
 
 This file lists what is new in each release, for a user of the library. Dates use the form year-month-day.
 
+- Go, Excel (Office.js) and JavaScript: the principal moments with an uncertainty and the angle_equal function are offered where the C library has them. Ada does not offer the 19 shape functions yet; a coverage test lists them as pending.
 - Python: the release workflow builds a source package (not on PyPI yet) for systems without a wheel, and wheels for free-threaded Python 3.14t.
 - C library: new archives for Windows on ARM64 and for x86-64-v3 and x86-64-v4 on Linux and Windows. The normal archives stay baseline, and the level archives give the same result bits.
 - C# and .NET: the torsion methods of solid shapes, `Shift` and `Rotate` also accept `Measured` numbers (value and standard deviation) under the same names and return the value, the standard deviation, the gradient and the warnings. `...Propagate` methods take spans and a correlation matrix. The plain methods do not change.
