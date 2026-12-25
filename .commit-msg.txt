@@ -1,0 +1,7 @@
+SECTIONS-FUNCTIONS-IN-GO-ADA-JS-EXCEL: worker notes, status check of review findings
+
+Checked the review findings against HEAD. Go lint (staticcheck, golangci-lint) and
+rustfmt 2024 on wasm/src/lib.rs pass. The Ada uncertain file passes gnatformat --check.
+Remaining work is not done: Ada, wasm and Excel functions, their coverage tests and docs.
+
+Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>
