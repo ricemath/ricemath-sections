@@ -726,7 +726,13 @@ fn moments_u<T: Float, const N: usize>(
     r.map(|p| ([p.output.ixx, p.output.iyy, p.output.ixy], p.gradient))
 }
 
-/// The uncertain form of function `function` (21 to 25 torsion, 29 shift, 30 rotate).
+fn principal_u<T: Float>(
+    r: Result<transform::PrincipalPropagated<T>, UncertainError>,
+) -> URaw<T, 3, 3> {
+    r.map(|p| ([p.output.i1, p.output.i2, p.output.theta], p.gradient))
+}
+
+/// The uncertain form of function `function` (21 to 25 torsion, 29 shift, 30 rotate, 31 principal).
 ///
 /// # Errors
 /// Returns the error record of the call.
@@ -756,6 +762,9 @@ pub fn call_u<T: Float>(function: u32, args: &[f64]) -> Result<Vec<f64>, RmSecti
         ),
         30 => uncertain_run(["ixx", "iyy", "ixy", "angle"], args, |v, s, c| {
             moments_u(transform::rotate_propagate::<T>(v, s, c))
+        }),
+        31 => uncertain_run(["ixx", "iyy", "ixy"], args, |v, s, c| {
+            principal_u(transform::principal_propagate::<T>(v, s, c))
         }),
         _ => Err(bad_call_record("no uncertain form")),
     }

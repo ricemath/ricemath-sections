@@ -372,4 +372,56 @@ package body Ricemath_Sections.Uncertain is
              N),
           Make (P.Ixy, [S / 2.0, -S / 2.0, C, D * C - E * S], M, Corr, N)));
    end Rotate;
+
+   function Fail (E : Errors.Error) return Principal_Result
+   is (False, E);
+
+   function Principal
+     (Ixx, Iyy, Ixy : Measured; Corr : Matrix := No_Correlation)
+      return Principal_Result
+   is
+      M     : constant Meas_Array := [Ixx, Iyy, Ixy];
+      K     : constant Natural := Pre_Check (M, Corr);
+      N0    : constant Note := (None, 0);
+      NL    : constant Note := (Near_Limit, 1);
+      P     : constant Plain_Transform.Values.Principal :=
+        Plain_Transform.Principal
+          (Plain_Transform.Values.Moments'(Ixx.Value, Iyy.Value, Ixy.Value));
+      D     : constant Real := Ixx.Value - Iyy.Value;
+      C     : constant Real := Ixy.Value;
+      R     : constant Real := Math.Hypot (D * 0.5, C);
+      Gd    : constant Real := (if R > 0.0 then D * 0.25 / R else 0.0);
+      Gc    : constant Real := (if R > 0.0 then C / R else 0.0);
+      Q     : constant Real := D * D + 4.0 * C * C;
+      Sd_A  : constant Real := Std_Of ([0.5, -0.5, 0.0], M, Corr);
+      Sd_B  : constant Real := Std_Of ([0.0, 0.0, 1.0], M, Corr);
+      Sd_Dc : constant Real := Sqrt (Sd_A * Sd_A + Sd_B * Sd_B);
+      Warn  : constant Note := (if R - 2.0 * Sd_Dc <= 0.0 then NL else N0);
+      Jump  : constant Boolean :=
+        Q = 0.0
+        or else (D < 0.0
+                 and then Ixy.Std_Dev > 0.0
+                 and then (abs C) - 2.0 * Ixy.Std_Dev <= 0.0);
+      Theta : Output;
+   begin
+      if K /= 0 then
+         return Fail (Fault_Of (M, K));
+      end if;
+      if Jump then
+         Theta :=
+           (Value   => P.Theta,
+            Std_Dev => 0.0,
+            Note    => (Unavailable, 0),
+            Count   => 0,
+            Grad    => [others => 0.0]);
+      else
+         Theta := Make (P.Theta, [C / Q, -C / Q, -D / Q], M, Corr, N0);
+      end if;
+      return
+        (True,
+         (Kind => Zero_Area),
+         (I1    => Make (P.I1, [0.5 + Gd, 0.5 - Gd, Gc], M, Corr, Warn),
+          I2    => Make (P.I2, [0.5 - Gd, 0.5 + Gd, -Gc], M, Corr, Warn),
+          Theta => Theta));
+   end Principal;
 end Ricemath_Sections.Uncertain;

@@ -104,4 +104,26 @@ is
    function Rotate
      (Ixx, Iyy, Ixy, Angle : Measured; Corr : Matrix := No_Correlation)
       return Moments_Result;
+
+   --  The uncertain principal moments: I1 and I2 (with the near_limit note
+   --  on Ixx when r is within 2 standard deviations of 0) and Theta, which is
+   --  Unavailable where the angle jumps or is undefined.
+   type Principal_Output is record
+      I1, I2, Theta : Output;
+   end record;
+
+   type Principal_Result (Ok : Boolean := False) is record
+      Fault : Errors.Error;
+      case Ok is
+         when True =>
+            Item : Principal_Output;
+
+         when False =>
+            null;
+      end case;
+   end record;
+
+   function Principal
+     (Ixx, Iyy, Ixy : Measured; Corr : Matrix := No_Correlation)
+      return Principal_Result;
 end Ricemath_Sections.Uncertain;

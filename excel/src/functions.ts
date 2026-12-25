@@ -86,6 +86,21 @@ export function torsion_rectangle(width: number, height: number): number {
 }
 
 /**
+ * Equal-leg angle section of a given leg and thickness.
+ * @customfunction ANGLE_EQUAL
+ * @param leg Leg length in length units, finite and greater than zero.
+ * @param thickness Thickness in length units, finite and greater than zero.
+ * @returns Section properties of the angle, as a row of values.
+ */
+export function angle_equal(leg: number, thickness: number): (number | string)[][] {
+  return call(() => [
+    Object.values(engine().f64.angleEqual(leg, thickness)).map(
+      (value: number | null): number | string => value ?? "",
+    ),
+  ]);
+}
+
+/**
  * Thin-wall torsion constant of a closed tube; thinness and closure are assumed.
  * @customfunction TORSION_THIN_WALL_CLOSED
  * @param enclosed_area Wall mid-line enclosed area in length^2, finite and positive.
@@ -566,6 +581,35 @@ export function polygon_plastic_f32(vertices: number[][]): number[][] {
   return call(() => {
     const result = engine().f32.polygonPlastic(f32pairs(vertices));
     return [[result.zpx, result.zpy, result.xPna, result.yPna]];
+  });
+}
+
+/**
+ * Principal moments and direction with standard deviations (one row: i1, i2, theta, each with std_dev and note).
+ * @customfunction PRINCIPAL_U
+ * @param ixx Second moment in length^4; finite.
+ * @param iyy Second moment in length^4; finite.
+ * @param ixy Product moment in length^4; finite.
+ * @param ixx_sd Standard deviation of ixx; empty counts as 0.
+ * @param iyy_sd Standard deviation of iyy; empty counts as 0.
+ * @param ixy_sd Standard deviation of ixy; empty counts as 0.
+ * @returns One row: i1 value, std_dev, note; i2 value, std_dev, note; theta value, std_dev, note. An unavailable output has #N/A.
+ */
+export function principal_u(
+  ixx: number,
+  iyy: number,
+  ixy: number,
+  ixx_sd: number,
+  iyy_sd: number,
+  ixy_sd: number,
+): UCell[][] {
+  return call(() => {
+    const r = engine().f64.principal({
+      ixx: mv(ixx, ixx_sd),
+      iyy: mv(iyy, iyy_sd),
+      ixy: mv(ixy, ixy_sd),
+    });
+    return [["i1", "i2", "theta"].flatMap((o) => uRow(o, r[o as "i1"], r))];
   });
 }
 

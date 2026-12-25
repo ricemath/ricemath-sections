@@ -2,11 +2,13 @@
 
 This file lists what is new in each release, for a user of the library. Dates use the form year-month-day.
 
+- Go, Excel (Office.js) and JavaScript: the principal moments with an uncertainty and the angle_equal function are offered where the C library has them. Ada does not offer the 19 shape functions yet; a coverage test lists them as pending.
 - Python: the release workflow builds a source package (not on PyPI yet) for systems without a wheel, and wheels for free-threaded Python 3.14t.
 - C library: new archives for Windows on ARM64 and for x86-64-v3 and x86-64-v4 on Linux and Windows. The normal archives stay baseline, and the level archives give the same result bits.
 - C# and .NET: the torsion methods of solid shapes, `Shift` and `Rotate` also accept `Measured` numbers (value and standard deviation) under the same names and return the value, the standard deviation, the gradient and the warnings. `...Propagate` methods take spans and a correlation matrix. The plain methods do not change.
 - Guide: new page "Use numbers with an uncertainty" with a plain call and an uncertain call side by side, warnings, linked inputs and the limits of the method. README, Java and Go pages have a section of their own, and each function in `docs/pages/functions.md` has a line on its uncertain form. Plain calls do not change.
 - C# and .NET: the NuGet package `RiceMath.Sections` holds the C library for linux-x64, linux-arm64, osx-x64, osx-arm64 and win-x64 (not win-arm64), so one package is enough.
+- Ada: `Ricemath_Sections.Uncertain.Principal` takes numbers with an uncertainty (`Measured`) and gives `I1`, `I2` and `Theta` with their gradients and notes. The plain `Principal` does not change. Go (`PrincipalU`), WebAssembly/JavaScript and Excel already had this form under their own names; `angle_equal` is in Go (`NewAngleEqual`), Ada, Excel and WebAssembly.
 - Ada, Fortran and COBOL: optional numbers with an uncertainty. Ada has `Ricemath_Sections.Uncertain` (overloads with `Measured`), Fortran has a generic interface with the name of each plain procedure, COBOL has the copybook `rm-uncertain.cpy` (entries end in `-U`). The plain calls do not change.
 - Go: functions with the ending `U` and `Propagate` for the torsion functions, `Shift` and `Rotate` take numbers with an uncertainty (`Measured`). The plain functions do not change.
 - C library: optional header `ricemath_sections_uncertain.h` with `rm_sections_<name>_u`, `_f32_u` and `_propagate` for the torsion functions, `shift` and `rotate`. The plain header does not change.

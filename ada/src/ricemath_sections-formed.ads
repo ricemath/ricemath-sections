@@ -19,6 +19,9 @@ is
       return Section_Result;
    function Angle_Filleted
      (Leg_X, Leg_Y, Thickness, Root_Radius : Real) return Section_Result;
+   --  Equal-leg angle (the Rust Angle::equal form): leg and thickness, with
+   --  Invalid_Input for leg or thickness, and thickness not below the leg.
+   function Angle_Equal (Leg, Thickness : Real) return Section_Result;
    --  Hollow rectangle with concentric rounded corners. Errors: Invalid_Input
    --  for width, height, thickness or outer_radius (t < r, 2r < each side).
    function Hollow_Rectangle_Rounded

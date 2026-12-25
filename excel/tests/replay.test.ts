@@ -8,7 +8,7 @@ import { bits, fixtureRows, numbers, results, type ResultRow } from "./lib/fixtu
 
 type CustomFunction = (...args: never[]) => number | (number | string | Error)[][];
 const bindings: Record<string, CustomFunction> = functions;
-// These 14 wrapper members are deferred by the owner to later Excel work.
+// These 13 wrapper members are deferred by the owner to later Excel work.
 const later = [
   "rectangle",
   "circle",
@@ -21,7 +21,6 @@ const later = [
   "iShapeSymmetric",
   "channel",
   "angle",
-  "angleEqual",
   "zShape",
   "composite",
 ];
@@ -99,7 +98,7 @@ function checkCoverage(members: string[], bound: Record<string, CustomFunction>)
   assert.deepEqual(unbound.sort(), [...later].sort(), "later wrapper members changed");
 }
 
-await test("Given the wrapper, when coverage is checked, then only the 14 named later members are unbound", async (): Promise<void> => {
+await test("Given the wrapper, when coverage is checked, then only the 13 named later members are unbound", async (): Promise<void> => {
   const path = process.env.RICEMATH_SECTIONS_WASM;
   assert.ok(path, "RICEMATH_SECTIONS_WASM must be set");
   const wasm = await load(await readFile(path));
