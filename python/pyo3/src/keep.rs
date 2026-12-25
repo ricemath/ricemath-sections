@@ -7,7 +7,7 @@ use core::sync::atomic::AtomicPtr;
 /// One pointer to each exported C function; the linker keeps the symbols it names.
 #[used]
 #[rustfmt::skip]
-pub(crate) static KEEP: [AtomicPtr<()>; 121] = [
+pub(crate) static KEEP: [AtomicPtr<()>; 125] = [
     AtomicPtr::new(ricemath_sections_capi::rm_sections_rectangle as *mut ()),
     AtomicPtr::new(ricemath_sections_capi::rm_sections_rectangle_f32 as *mut ()),
     AtomicPtr::new(ricemath_sections_capi::rm_sections_circle as *mut ()),
@@ -115,6 +115,8 @@ pub(crate) static KEEP: [AtomicPtr<()>; 121] = [
     AtomicPtr::new(ricemath_sections_capi::uncertain::rm_sections_shift_f32_u as *mut ()),
     AtomicPtr::new(ricemath_sections_capi::uncertain::rm_sections_rotate_u as *mut ()),
     AtomicPtr::new(ricemath_sections_capi::uncertain::rm_sections_rotate_f32_u as *mut ()),
+    AtomicPtr::new(ricemath_sections_capi::uncertain::rm_sections_principal_u as *mut ()),
+    AtomicPtr::new(ricemath_sections_capi::uncertain::rm_sections_principal_f32_u as *mut ()),
     AtomicPtr::new(ricemath_sections_capi::uncertain::rm_sections_torsion_circle_propagate as *mut ()),
     AtomicPtr::new(ricemath_sections_capi::uncertain::rm_sections_torsion_circle_f32_propagate as *mut ()),
     AtomicPtr::new(ricemath_sections_capi::uncertain::rm_sections_torsion_hollow_circle_propagate as *mut ()),
@@ -129,4 +131,6 @@ pub(crate) static KEEP: [AtomicPtr<()>; 121] = [
     AtomicPtr::new(ricemath_sections_capi::uncertain::rm_sections_shift_f32_propagate as *mut ()),
     AtomicPtr::new(ricemath_sections_capi::uncertain::rm_sections_rotate_propagate as *mut ()),
     AtomicPtr::new(ricemath_sections_capi::uncertain::rm_sections_rotate_f32_propagate as *mut ()),
+    AtomicPtr::new(ricemath_sections_capi::uncertain::rm_sections_principal_propagate as *mut ()),
+    AtomicPtr::new(ricemath_sections_capi::uncertain::rm_sections_principal_f32_propagate as *mut ()),
 ];
