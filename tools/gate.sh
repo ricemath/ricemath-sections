@@ -356,6 +356,10 @@ gfortran -std=f2018 -Wall -Jtarget/fortran -Itarget/fortran fortran/src/ricemath
 gfortran -std=f2018 -Wall -Jtarget/fortran -Itarget/fortran fortran/src/ricemath_sections.f90 fortran/test/uncertain.f90 "${CAPI_LINK[@]}" -o target/fortran/uncertain
 target/fortran/uncertain tests/data/uncertain_reference.tsv
 gfortran -std=f2018 -Wall -Jtarget/fortran -Itarget/fortran fortran/src/ricemath_sections.f90 fortran/test/page.f90 "${CAPI_LINK[@]}" -o target/fortran/page
+gfortran -std=f2018 -Wall -Jtarget/fortran -Itarget/fortran fortran/src/ricemath_sections.f90 fortran/test/uncertain_principal.f90 "${CAPI_LINK[@]}" -o target/fortran/uncertain_principal
+target/fortran/uncertain_principal tests/data/uncertain_principal_reference.tsv
+python3 tools/check_fortran_coverage.py
+python3 tools/check_fortran_coverage.py --self-test
 target/fortran/page
 awk '$0 == "<!-- expected output of cobol/examples/pipe.cob -->" { m = 1; next }
   m && !f && $0 == "```text" { f = 1; next }
