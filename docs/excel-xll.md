@@ -279,6 +279,11 @@ SECTIONS.TORSION_CIRCLE(-1) = #NUM!
 | `SECTIONS.I_SHAPE_SYMMETRIC_TAPERED` | depth, flange_width, flange_thickness, web_thickness, slope | `rm_sections_i_shape_symmetric_tapered` |
 | `SECTIONS.I_SHAPE_SYMMETRIC_TAPERED_F32` | depth, flange_width, flange_thickness, web_thickness, slope | `rm_sections_i_shape_symmetric_tapered_f32` |
 | `SECTIONS.CHANNEL_TAPERED` | depth, flange_width, flange_thickness, web_thickness, slope | `rm_sections_channel_tapered` |
+| `SECTIONS.ANGLE_EQUAL` | leg, thickness (L) | `rm_sections_angle_equal` |
+| `SECTIONS.HOLLOW_ELLIPSE` | width, height, inner_width, inner_height (L) | `rm_sections_hollow_ellipse` |
+| `SECTIONS.REGULAR_POLYGON` | sides, circumradius (L) | `rm_sections_regular_polygon` |
+| `SECTIONS.TRAPEZOID` | bottom_width, top_width, height (L) | `rm_sections_trapezoid` |
+| `SECTIONS.COMPOSITE` | parts, 11 values per row (L) | `rm_sections_composite` |
 | `SECTIONS.CHANNEL_TAPERED_F32` | depth, flange_width, flange_thickness, web_thickness, slope | `rm_sections_channel_tapered_f32` |
 
 ### `CHANNEL_FILLETED`
