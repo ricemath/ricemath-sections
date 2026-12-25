@@ -260,6 +260,20 @@ package body Ricemath_Sections.Formed is
          return (False, (Out_Of_Range, To_Text ("area")));
    end Angle_Filleted;
 
+   function Angle_Equal (Leg, Thickness : Real) return Section_Result is
+      T : constant Real := Thickness;
+   begin
+      if not Valid (Leg) then
+         return Invalid ("leg");
+      elsif not Valid (T) or else T >= Leg then
+         return Invalid ("thickness");
+      end if;
+      return Base ([(0.0, 0.0, Leg, T), (0.0, T, T, Leg - T)], Leg, Leg);
+   exception
+      when Constraint_Error =>
+         return (False, (Out_Of_Range, To_Text ("area")));
+   end Angle_Equal;
+
    function Tapered
      (D, B, T, W, Slope : Real; I_Shape : Boolean) return Section_Result
    is

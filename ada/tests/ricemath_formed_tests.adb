@@ -189,6 +189,15 @@ package body Ricemath_Formed_Tests is
       Assert (not Channel_Filleted (10.0, 6.0, 1.0, 0.5, -1.0).Ok, "channel radius");
       Assert (not Tee_Filleted (10.0, 6.0, 1.0, 0.5, 2.75).Ok, "tee radius");
       Assert (not Angle_Filleted (6.0, 10.0, 0.5, -1.0).Ok, "angle radius");
+      --  Given an equal-leg angle 6 x 6 of thickness 0.5, when Angle_Equal runs, then the area is 2 * 6 * 0.5 - 0.25.
+      declare
+         R : constant Section_Result := Angle_Equal (6.0, 0.5);
+      begin
+         Assert (R.Ok, "angle equal result");
+         Assert (abs (R.Value.Area - 5.75) < 1.0E-12, "angle equal area");
+      end;
+      Assert (not Angle_Equal (6.0, 6.0).Ok, "angle equal thickness at leg");
+      Assert (not Angle_Equal (-6.0, 0.5).Ok, "angle equal leg");
       Assert (not IShape_Symmetric_Tapered (10.0, 6.0, 1.0, 0.5, 5.0).Ok, "I slope");
       Assert (not Channel_Tapered (10.0, 6.0, 1.0, 0.5, -0.1).Ok, "channel slope");
    end Replay;
