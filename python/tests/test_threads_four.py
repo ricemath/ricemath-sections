@@ -9,9 +9,6 @@ import pytest
 from test_replay import read_records, require
 from test_threads import evaluate
 
-PROBE = ["import sys", "assert not sys._is_gil_enabled()", "import pyrmathsections"]
-PROBE.append(PROBE[1])
-
 
 def test_four_threads_equal_one_thread_bits() -> None:
     """Given the replay rows, when 4 threads run them, then each result has the serial bits."""
@@ -35,7 +32,7 @@ def test_import_keeps_the_gil_off() -> None:
         [
             sys.executable,
             "-c",
-            ";".join(PROBE),
+            "import sys, pyrmathsections; assert not sys._is_gil_enabled()",
         ],
         capture_output=True,
         text=True,
