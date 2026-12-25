@@ -41,6 +41,7 @@ export interface UncertainMoments {
 export interface MeasuredMoments { ixx: number | Measured; iyy: number | Measured; ixy: number | Measured }
 export interface Moments { ixx: number; iyy: number; ixy: number; }
 export interface Principal { i1: number; i2: number; theta: number; }
+export interface UncertainPrincipal { i1: Uncertain; i2: Uncertain; theta: Uncertain; warnings: string[]; unavailable: Record<string, string>; }
 export interface Part {
   shape: string;
   params: number[];
@@ -101,6 +102,7 @@ export interface Functions {
   rotate(moments: Moments, angle: number): Moments;
   rotate(moments: MeasuredMoments, angle: number | Measured): UncertainMoments;
   principal(moments: Moments): Principal;
+  principal(moments: MeasuredMoments): UncertainPrincipal;
 }
 export interface Sections {
   version: string;

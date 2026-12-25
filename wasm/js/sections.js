@@ -247,7 +247,9 @@ export async function load(source) {
       rotate: (/** @type {any} */ m, /** @type {any} */ angle) =>
         plain([m.ixx, m.iyy, m.ixy, angle]) ? momentsOf(call("rotate", [...momentArgs(m), angle]))
           : uncertain("rotate", ["ixx", "iyy", "ixy", "angle"], ["ixx", "iyy", "ixy"], [m, angle]),
-      principal: (/** @type {MomentsArg} */ m) => objectOf(["i1", "i2", "theta"], call("principal", momentArgs(m))),
+      principal: (/** @type {any} */ m) =>
+        plain(momentArgs(m)) ? objectOf(["i1", "i2", "theta"], call("principal", momentArgs(m)))
+          : uncertain("principal", ["ixx", "iyy", "ixy"], ["i1", "i2", "theta"], [m]),
     });
     return /** @type {import('./sections.js').Functions} */ (api);
   };
