@@ -156,6 +156,8 @@ Use the module `ricemath_sections` and `iso_c_binding`. Each function below call
 
 **Errors:** It does not check its inputs. A NaN or infinite input gives a NaN or infinite field.
 
+The uncertain form is `rm_sections_principal_u(ixx, iyy, ixy, out, detail, corr)`. Its inputs are `measured` values (value and standard deviation) and its output is a `principal_u` with `i1`, `i2` and `theta`, each with a gradient and a note. Read the note of each output.
+
 ### rotate
 
 **In plain words:** Turns the axes by an angle and gives the new second moments. Use it when your load is not along the axes of the shape.
