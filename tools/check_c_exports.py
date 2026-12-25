@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Check that the C header declarations and the exported rm_ functions are the same list.
 
 Usage: python3 -I tools/check_c_exports.py <static library> <header> [<header> ...]
@@ -10,28 +9,42 @@ when it starts with rm_ and is directly before ( at file level (not inside a par
 a struct body or a function body). Prints each name that is in one list only and exits 1.
 Also exits 1 when a list is empty, when nm is missing, or when a file cannot be read.
 """
+
+import asyncio
 import re
 import shutil
-import subprocess
 import sys
+from pathlib import Path
 
 PREFIX = "rm_"
 
 
-def export_names(library, darwin=False):
+async def _run_nm(nm: str, library: str) -> tuple[int, str, str]:
+    """Run nm and return its exit code, standard output and standard error."""
+    process = await asyncio.create_subprocess_exec(
+        nm,
+        "-g",
+        "--defined-only",
+        library,
+        stdout=asyncio.subprocess.PIPE,
+        stderr=asyncio.subprocess.PIPE,
+    )
+    out, err = await process.communicate()
+    return process.returncode or 0, out.decode("utf-8", "replace"), err.decode("utf-8", "replace")
+
+
+def export_names(library: str, *, darwin: bool) -> set[str]:
+    """Return the rm_ names of the T symbols in a static library."""
     nm = shutil.which("nm")
     if nm is None:
-        raise SystemExit("check_c_exports: nm is not installed")
-    result = subprocess.run(
-        [nm, "-g", "--defined-only", library],
-        capture_output=True,
-        text=True,
-        check=False,
-    )
-    if result.returncode != 0:
-        raise SystemExit(f"check_c_exports: nm failed on {library}: {result.stderr.strip()}")
-    names = set()
-    for line in result.stdout.splitlines():
+        msg = "check_c_exports: nm is not installed"
+        raise SystemExit(msg)
+    code, stdout, stderr = asyncio.run(_run_nm(nm, library))
+    if code != 0:
+        msg = f"check_c_exports: nm failed on {library}: {stderr.strip()}"
+        raise SystemExit(msg)
+    names: set[str] = set()
+    for line in stdout.splitlines():
         parts = line.split()
         if len(parts) != 3 or parts[1] != "T":
             continue
@@ -43,9 +56,9 @@ def export_names(library, darwin=False):
     return names
 
 
-def strip_comments(text):
+def strip_comments(text: str) -> str:
     """Replace each comment with one space (strings are kept as they are)."""
-    out = []
+    out: list[str] = []
     i = 0
     n = len(text)
     while i < n:
@@ -60,11 +73,11 @@ def strip_comments(text):
             end = n if end < 0 else end
             out.append(" ")
             i = end
-        elif c == '"' or c == "'":
+        elif c in {'"', "'"}:
             j = i + 1
             while j < n and text[j] != c:
                 j += 2 if text[j] == "\\" else 1
-            out.append(text[i:j + 1])
+            out.append(text[i : j + 1])
             i = j + 1
         else:
             out.append(c)
@@ -72,9 +85,9 @@ def strip_comments(text):
     return "".join(out)
 
 
-def strip_preprocessor(text):
+def strip_preprocessor(text: str) -> str:
     """Remove preprocessor lines, including lines continued with a backslash."""
-    kept = []
+    kept: list[str] = []
     continued = False
     for line in text.split("\n"):
         if continued or line.lstrip().startswith("#"):
@@ -85,10 +98,12 @@ def strip_preprocessor(text):
     return "\n".join(kept)
 
 
-def mask_nested(segment):
-    """Replace every character inside () or {} (and the brackets themselves) with a space,
-    keeping the outer parenthesis of a call so that `name(` stays visible."""
-    out = []
+def mask_nested(segment: str) -> str:
+    """Blank every character inside () or {} and the braces themselves.
+
+    The outer parenthesis of a call is kept, so that `name(` stays visible.
+    """
+    out: list[str] = []
     paren = 0
     brace = 0
     for c in segment:
@@ -109,9 +124,9 @@ def mask_nested(segment):
     return "".join(out)
 
 
-def segments(text):
-    """Yield the file-level statements: ended by ; at depth 0, or by } that closes a
-    file-level body."""
+def segments(text: str) -> list[str]:
+    """Split the file-level statements, each ended by ; or by a } that closes a body."""
+    found: list[str] = []
     depth_paren = 0
     depth_brace = 0
     start = 0
@@ -126,48 +141,48 @@ def segments(text):
             if depth_brace > 0:
                 depth_brace -= 1
             if depth_brace == 0 and depth_paren == 0:
-                yield text[start:i + 1]
+                found.append(text[start : i + 1])
                 start = i + 1
         elif c == ";" and depth_paren == 0 and depth_brace == 0:
-            yield text[start:i + 1]
+            found.append(text[start : i + 1])
             start = i + 1
+    return found
 
 
-def header_names(text):
-    """Names of the rm_ functions declared at file level in one header text."""
-    names = []
+def header_names(text: str) -> list[str]:
+    """Return the names of the rm_ functions declared at file level in one header text."""
+    names: list[str] = []
     cleaned = strip_preprocessor(strip_comments(text))
     # The C++ linkage block is not a body: its braces do not hide the declarations in it.
     cleaned = re.sub(r'extern\s+"C"\s*\{', " ", cleaned)
     for segment in segments(cleaned):
         tokens = re.findall(r"[A-Za-z_]\w*", segment)
-        if not tokens or "typedef" in tokens:
-            continue
-        if "static" in tokens and "inline" in tokens:
-            continue
-        if "static" in tokens:
+        if not tokens or "typedef" in tokens or "static" in tokens:
             continue
         masked = mask_nested(segment)
-        for match in re.finditer(r"\b(" + PREFIX + r"\w+)\s*\(", masked):
+        match = re.search(r"\b(" + PREFIX + r"\w+)\s*\(", masked)
+        if match is not None:
             names.append(match.group(1))
-            break
     return names
 
 
-def read_header_names(paths):
-    names = set()
+def read_header_names(paths: list[str]) -> set[str]:
+    """Return the declared rm_ names of all the header files."""
+    names: set[str] = set()
     for path in paths:
         try:
-            with open(path, encoding="utf-8") as handle:
-                text = handle.read()
+            text = Path(path).read_text(encoding="utf-8")
         except OSError as error:
-            raise SystemExit(f"check_c_exports: cannot read {path}: {error}")
+            msg = f"check_c_exports: cannot read {path}: {error}"
+            raise SystemExit(msg) from error
         names.update(header_names(text))
     return names
 
 
-def main(argv):
-    if len(argv) < 2:
+def main(argv: list[str]) -> int:
+    """Compare the exports of the library with the declarations of the headers."""
+    min_args = 2
+    if len(argv) < min_args:
         print("usage: check_c_exports.py <library> <header> [<header> ...]", file=sys.stderr)
         return 1
     library = argv[0]
