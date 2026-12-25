@@ -208,7 +208,7 @@ fn polygon_finish<T: Float>(
 ///
 /// # References
 ///
-/// algorithm; gere_goodno (Gere and Goodno, unknown), formula, locator missing, not read (no source text was read). Method: docs/methods/batch.md#rectangle_batch. Open gap: bulk form of Shape::section of Rectangle; that trait method is not an entry of this register yet; no source text was read.
+/// algorithm; `gere_goodno` (Gere and Goodno, unknown), formula, locator missing, not read (no source text was read). Method: `docs/methods/batch.md#rectangle_batch`. Open gap: bulk form of `Shape::section` of `Rectangle`; that trait method is not an entry of this register yet; no source text was read.
 pub fn rectangle_batch<T: Float>(
     width: &[T],
     height: &[T],
@@ -264,7 +264,7 @@ pub fn rectangle_batch<T: Float>(
 ///
 /// # References
 ///
-/// definition. Method: docs/methods/batch.md#batch_kernel.
+/// definition. Method: `docs/methods/batch.md#batch_kernel`.
 #[must_use]
 pub fn batch_kernel() -> &'static str {
     #[cfg(feature = "simd")]

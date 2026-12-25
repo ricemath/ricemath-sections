@@ -192,7 +192,7 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 
 **Method:** It checks the inputs and stores them.
 
-**Sources:** definition. Method: docs/methods/basic.md#rectanglenew.
+**Sources:** definition. Method: `docs/methods/basic.md#rectanglenew`.
 
 **With an uncertainty:** This function is in the scope of numbers with an uncertainty, but this release has no uncertain form for it: call it with plain numbers. It gives no `near_limit` warning and has no corner or jump with an unavailable output.
 
@@ -213,7 +213,7 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 
 **Method:** It returns the stored value.
 
-**Sources:** definition. Method: docs/methods/basic.md#rectangle-accessors.
+**Sources:** definition. Method: `docs/methods/basic.md#rectangle-accessors`.
 
 **With an uncertainty:** This function takes plain numbers only.
 
@@ -234,7 +234,7 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 
 **Method:** It returns the stored value.
 
-**Sources:** definition. Method: docs/methods/basic.md#rectangle-accessors.
+**Sources:** definition. Method: `docs/methods/basic.md#rectangle-accessors`.
 
 **With an uncertainty:** This function takes plain numbers only.
 
@@ -255,7 +255,7 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 
 **Method:** It checks the input and stores it.
 
-**Sources:** definition. Method: docs/methods/basic.md#circlenew.
+**Sources:** definition. Method: `docs/methods/basic.md#circlenew`.
 
 **With an uncertainty:** This function is in the scope of numbers with an uncertainty, but this release has no uncertain form for it: call it with plain numbers. It gives no `near_limit` warning and has no corner or jump with an unavailable output.
 
@@ -276,7 +276,7 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 
 **Method:** It returns the stored value.
 
-**Sources:** definition. Method: docs/methods/basic.md#circle-accessors.
+**Sources:** definition. Method: `docs/methods/basic.md#circle-accessors`.
 
 **With an uncertainty:** This function takes plain numbers only.
 
@@ -299,7 +299,7 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 
 **Method:** It checks the inputs and stores them.
 
-**Sources:** definition. Method: docs/methods/basic.md#hollowcirclenew.
+**Sources:** definition. Method: `docs/methods/basic.md#hollowcirclenew`.
 
 **With an uncertainty:** This function is in the scope of numbers with an uncertainty, but this release has no uncertain form for it: call it with plain numbers. It gives no `near_limit` warning and has no corner or jump with an unavailable output.
 
@@ -320,7 +320,7 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 
 **Method:** It returns the stored value.
 
-**Sources:** definition. Method: docs/methods/basic.md#hollowcircle-accessors.
+**Sources:** definition. Method: `docs/methods/basic.md#hollowcircle-accessors`.
 
 **With an uncertainty:** This function takes plain numbers only.
 
@@ -341,7 +341,7 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 
 **Method:** It returns the stored value.
 
-**Sources:** definition. Method: docs/methods/basic.md#hollowcircle-accessors.
+**Sources:** definition. Method: `docs/methods/basic.md#hollowcircle-accessors`.
 
 **With an uncertainty:** This function takes plain numbers only.
 
@@ -367,7 +367,7 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 
 **Method:** It checks the inputs and stores them.
 
-**Sources:** definition. Method: docs/methods/hollow_box_ellipse.md#hollowrectanglenew.
+**Sources:** definition. Method: `docs/methods/hollow_box_ellipse.md#hollowrectanglenew`.
 
 **With an uncertainty:** This function is in the scope of numbers with an uncertainty, but this release has no uncertain form for it: call it with plain numbers. It gives no `near_limit` warning and has no corner or jump with an unavailable output.
 
@@ -392,7 +392,7 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 
 **Method:** It checks the inputs and stores them. The inner corner radius is `outer_radius - thickness`.
 
-**Sources:** definition. Method: docs/methods/hollow_box_ellipse.md#hollowrectanglerounded.
+**Sources:** definition. Method: `docs/methods/hollow_box_ellipse.md#hollowrectanglerounded`.
 
 **With an uncertainty:** This function is in the scope of numbers with an uncertainty, but this release has no uncertain form for it: call it with plain numbers. It gives no `near_limit` warning and has no corner or jump with an unavailable output.
 
@@ -414,7 +414,7 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 
 **Method:** It checks the inputs and stores them.
 
-**Sources:** definition. Method: docs/methods/hollow_box_ellipse.md#ellipsenew.
+**Sources:** definition. Method: `docs/methods/hollow_box_ellipse.md#ellipsenew`.
 
 **With an uncertainty:** This function is in the scope of numbers with an uncertainty, but this release has no uncertain form for it: call it with plain numbers. It gives no `near_limit` warning and has no corner or jump with an unavailable output.
 
@@ -438,7 +438,7 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 
 **Method:** It checks the inputs and stores them.
 
-**Sources:** definition. Method: docs/methods/hollow_box_ellipse.md#hollowellipsenew.
+**Sources:** definition. Method: `docs/methods/hollow_box_ellipse.md#hollowellipsenew`.
 
 **With an uncertainty:** This function is in the scope of numbers with an uncertainty, but this release has no uncertain form for it: call it with plain numbers. It gives no `near_limit` warning and has no corner or jump with an unavailable output.
 
@@ -526,7 +526,7 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 
 **Method:** It checks the inputs and stores them.
 
-**Sources:** definition. Method: docs/methods/circular.md#circularsectornew.
+**Sources:** definition. Method: `docs/methods/circular.md#circularsectornew`.
 
 **With an uncertainty:** This function is in the scope of numbers with an uncertainty, but this release has no uncertain form for it: call it with plain numbers. It gives no `near_limit` warning and has no corner or jump with an unavailable output.
 
@@ -549,7 +549,7 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 
 **Method:** It checks the inputs and removes the inner sector.
 
-**Sources:** definition. Method: docs/methods/circular.md#circularsectorannular.
+**Sources:** definition. Method: `docs/methods/circular.md#circularsectorannular`.
 
 **With an uncertainty:** This function is in the scope of numbers with an uncertainty, but this release has no uncertain form for it: call it with plain numbers. It gives no `near_limit` warning and has no corner or jump with an unavailable output.
 
@@ -570,7 +570,7 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 
 **Method:** It returns the stored value.
 
-**Sources:** definition. Method: docs/methods/circular.md#circularsector-accessors.
+**Sources:** definition. Method: `docs/methods/circular.md#circularsector-accessors`.
 
 **With an uncertainty:** This function takes plain numbers only.
 
@@ -591,7 +591,7 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 
 **Method:** It returns the stored value.
 
-**Sources:** definition. Method: docs/methods/circular.md#circularsector-accessors.
+**Sources:** definition. Method: `docs/methods/circular.md#circularsector-accessors`.
 
 **With an uncertainty:** This function takes plain numbers only.
 
@@ -612,7 +612,7 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 
 **Method:** It returns the stored value.
 
-**Sources:** definition. Method: docs/methods/circular.md#circularsector-accessors.
+**Sources:** definition. Method: `docs/methods/circular.md#circularsector-accessors`.
 
 **With an uncertainty:** This function takes plain numbers only.
 
@@ -633,7 +633,7 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 
 **Method:** It checks the input and stores it.
 
-**Sources:** definition. Method: docs/methods/circular.md#semicirclenew.
+**Sources:** definition. Method: `docs/methods/circular.md#semicirclenew`.
 
 **With an uncertainty:** This function is in the scope of numbers with an uncertainty, but this release has no uncertain form for it: call it with plain numbers. It gives no `near_limit` warning and has no corner or jump with an unavailable output.
 
@@ -654,7 +654,7 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 
 **Method:** It returns the stored value.
 
-**Sources:** definition. Method: docs/methods/circular.md#semicircle-accessors.
+**Sources:** definition. Method: `docs/methods/circular.md#semicircle-accessors`.
 
 **With an uncertainty:** This function takes plain numbers only.
 
@@ -741,7 +741,7 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 
 **Method:** It checks the inputs and stores them.
 
-**Sources:** definition. Method: docs/methods/i_shape.md#ishapenew.
+**Sources:** definition. Method: `docs/methods/i_shape.md#ishapenew`.
 
 **With an uncertainty:** This function is in the scope of numbers with an uncertainty, but this release has no uncertain form for it: call it with plain numbers. It gives no `near_limit` warning and has no corner or jump with an unavailable output.
 
@@ -765,7 +765,7 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 
 **Method:** It checks the inputs and stores them.
 
-**Sources:** definition. Method: docs/methods/i_shape.md#ishapesymmetric.
+**Sources:** definition. Method: `docs/methods/i_shape.md#ishapesymmetric`.
 
 **With an uncertainty:** This function is in the scope of numbers with an uncertainty, but this release has no uncertain form for it: call it with plain numbers. It gives no `near_limit` warning and has no corner or jump with an unavailable output.
 
@@ -790,7 +790,7 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 
 **Method:** It checks the inputs. Each fillet adds a square of side r and removes a quarter disc.
 
-**Sources:** definition. Method: docs/methods/i_shape.md#ishapesymmetric_filleted.
+**Sources:** definition. Method: `docs/methods/i_shape.md#ishapesymmetric_filleted`.
 
 **With an uncertainty:** This function is in the scope of numbers with an uncertainty, but this release has no uncertain form for it: call it with plain numbers. It gives no `near_limit` warning and has no corner or jump with an unavailable output.
 
@@ -811,7 +811,7 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 
 **Method:** It returns the stored value.
 
-**Sources:** definition. Method: docs/methods/i_shape.md#ishape-accessors.
+**Sources:** definition. Method: `docs/methods/i_shape.md#ishape-accessors`.
 
 **With an uncertainty:** This function takes plain numbers only.
 
@@ -832,7 +832,7 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 
 **Method:** It returns the stored value.
 
-**Sources:** definition. Method: docs/methods/i_shape.md#ishape-accessors.
+**Sources:** definition. Method: `docs/methods/i_shape.md#ishape-accessors`.
 
 **With an uncertainty:** This function takes plain numbers only.
 
@@ -853,7 +853,7 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 
 **Method:** It returns the stored value.
 
-**Sources:** definition. Method: docs/methods/i_shape.md#ishape-accessors.
+**Sources:** definition. Method: `docs/methods/i_shape.md#ishape-accessors`.
 
 **With an uncertainty:** This function takes plain numbers only.
 
@@ -874,7 +874,7 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 
 **Method:** It returns the stored value.
 
-**Sources:** definition. Method: docs/methods/i_shape.md#ishape-accessors.
+**Sources:** definition. Method: `docs/methods/i_shape.md#ishape-accessors`.
 
 **With an uncertainty:** This function takes plain numbers only.
 
@@ -895,7 +895,7 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 
 **Method:** It returns the stored value.
 
-**Sources:** definition. Method: docs/methods/i_shape.md#ishape-accessors.
+**Sources:** definition. Method: `docs/methods/i_shape.md#ishape-accessors`.
 
 **With an uncertainty:** This function takes plain numbers only.
 
@@ -916,7 +916,7 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 
 **Method:** It returns the stored value.
 
-**Sources:** definition. Method: docs/methods/i_shape.md#ishape-accessors.
+**Sources:** definition. Method: `docs/methods/i_shape.md#ishape-accessors`.
 
 **With an uncertainty:** This function takes plain numbers only.
 
@@ -937,7 +937,7 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 
 **Method:** It returns the stored value.
 
-**Sources:** definition. Method: docs/methods/i_shape.md#ishape-accessors.
+**Sources:** definition. Method: `docs/methods/i_shape.md#ishape-accessors`.
 
 **With an uncertainty:** This function takes plain numbers only.
 
@@ -958,7 +958,7 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 
 **Method:** It uses the thin-wall midline model with the two flange stiffnesses.
 
-**Sources:** textbook; gere_goodno (Gere and Goodno, unknown), formula, locator missing, not read (no source text was read). Method: docs/methods/i_shape.md#ishapeshear_centre_y. Open gap: no source text was read (read: none) and no full derivation is written here; the closed form is in the spec.
+**Sources:** textbook; `gere_goodno` (Gere and Goodno, unknown), formula, locator missing, not read (no source text was read). Method: `docs/methods/i_shape.md#ishapeshear_centre_y`. Open gap: no source text was read (read: none) and no full derivation is written here; the closed form is in the spec.
 
 **With an uncertainty:** This function takes plain numbers only.
 
@@ -979,7 +979,7 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 
 **Method:** It uses the thin-wall midline model.
 
-**Sources:** textbook; gere_goodno (Gere and Goodno, unknown), formula, locator missing, not read (no source text was read). Method: docs/methods/i_shape.md#ishapewarping_constant. Open gap: no source text was read (read: none) and no full derivation is written here; the closed form is in the spec.
+**Sources:** textbook; `gere_goodno` (Gere and Goodno, unknown), formula, locator missing, not read (no source text was read). Method: `docs/methods/i_shape.md#ishapewarping_constant`. Open gap: no source text was read (read: none) and no full derivation is written here; the closed form is in the spec.
 
 **With an uncertainty:** This function takes plain numbers only.
 
@@ -1003,7 +1003,7 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 
 **Method:** It checks the inputs and stores them.
 
-**Sources:** definition. Method: docs/methods/channel_tee.md#channelnew.
+**Sources:** definition. Method: `docs/methods/channel_tee.md#channelnew`.
 
 **With an uncertainty:** This function is in the scope of numbers with an uncertainty, but this release has no uncertain form for it: call it with plain numbers. It gives no `near_limit` warning and has no corner or jump with an unavailable output.
 
@@ -1024,7 +1024,7 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 
 **Method:** It uses the thin-wall midline model.
 
-**Sources:** textbook; gere_goodno (Gere and Goodno, unknown), formula, locator missing, not read (no source text was read). Method: docs/methods/channel_tee.md#channelshear_centre_x. Open gap: no source text was read (read: none) and no full derivation is written here; the closed form is in the spec.
+**Sources:** textbook; `gere_goodno` (Gere and Goodno, unknown), formula, locator missing, not read (no source text was read). Method: `docs/methods/channel_tee.md#channelshear_centre_x`. Open gap: no source text was read (read: none) and no full derivation is written here; the closed form is in the spec.
 
 **With an uncertainty:** This function takes plain numbers only.
 
@@ -1045,7 +1045,7 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 
 **Method:** It uses the thin-wall midline model.
 
-**Sources:** textbook; gere_goodno (Gere and Goodno, unknown), formula, locator missing, not read (no source text was read). Method: docs/methods/channel_tee.md#channelwarping_constant. Open gap: no source text was read (read: none) and no full derivation is written here; the closed form is in the spec.
+**Sources:** textbook; `gere_goodno` (Gere and Goodno, unknown), formula, locator missing, not read (no source text was read). Method: `docs/methods/channel_tee.md#channelwarping_constant`. Open gap: no source text was read (read: none) and no full derivation is written here; the closed form is in the spec.
 
 **With an uncertainty:** This function takes plain numbers only.
 
@@ -1069,7 +1069,7 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 
 **Method:** It checks the inputs and stores them. The depth includes the flange.
 
-**Sources:** definition. Method: docs/methods/channel_tee.md#teenew.
+**Sources:** definition. Method: `docs/methods/channel_tee.md#teenew`.
 
 **With an uncertainty:** This function is in the scope of numbers with an uncertainty, but this release has no uncertain form for it: call it with plain numbers. It gives no `near_limit` warning and has no corner or jump with an unavailable output.
 
@@ -1090,7 +1090,7 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 
 **Method:** It uses the thin-wall midline model.
 
-**Sources:** textbook; gere_goodno (Gere and Goodno, unknown), formula, locator missing, not read (no source text was read). Method: docs/methods/channel_tee.md#teeshear_centre_y. Open gap: no source text was read (read: none) and no full derivation is written here; the closed form is in the spec.
+**Sources:** textbook; `gere_goodno` (Gere and Goodno, unknown), formula, locator missing, not read (no source text was read). Method: `docs/methods/channel_tee.md#teeshear_centre_y`. Open gap: no source text was read (read: none) and no full derivation is written here; the closed form is in the spec.
 
 **With an uncertainty:** This function takes plain numbers only.
 
@@ -1113,7 +1113,7 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 
 **Method:** It checks the inputs and stores them.
 
-**Sources:** definition. Method: docs/methods/angle_z.md#anglenew.
+**Sources:** definition. Method: `docs/methods/angle_z.md#anglenew`.
 
 **With an uncertainty:** This function is in the scope of numbers with an uncertainty, but this release has no uncertain form for it: call it with plain numbers. It gives no `near_limit` warning and has no corner or jump with an unavailable output.
 
@@ -1135,7 +1135,7 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 
 **Method:** It checks the inputs and stores them.
 
-**Sources:** definition. Method: docs/methods/angle_z.md#angleequal.
+**Sources:** definition. Method: `docs/methods/angle_z.md#angleequal`.
 
 **With an uncertainty:** This function is in the scope of numbers with an uncertainty, but this release has no uncertain form for it: call it with plain numbers. It gives no `near_limit` warning and has no corner or jump with an unavailable output.
 
@@ -1156,7 +1156,7 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 
 **Method:** It returns the stored value.
 
-**Sources:** definition. Method: docs/methods/angle_z.md#angle-accessors.
+**Sources:** definition. Method: `docs/methods/angle_z.md#angle-accessors`.
 
 **With an uncertainty:** This function takes plain numbers only.
 
@@ -1177,7 +1177,7 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 
 **Method:** It returns the stored value.
 
-**Sources:** definition. Method: docs/methods/angle_z.md#angle-accessors.
+**Sources:** definition. Method: `docs/methods/angle_z.md#angle-accessors`.
 
 **With an uncertainty:** This function takes plain numbers only.
 
@@ -1198,7 +1198,7 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 
 **Method:** It returns the stored value.
 
-**Sources:** definition. Method: docs/methods/angle_z.md#angle-accessors.
+**Sources:** definition. Method: `docs/methods/angle_z.md#angle-accessors`.
 
 **With an uncertainty:** This function takes plain numbers only.
 
@@ -1219,7 +1219,7 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 
 **Method:** It uses the thin-wall midline model.
 
-**Sources:** textbook; gere_goodno (Gere and Goodno, unknown), formula, locator missing, not read (no source text was read). Method: docs/methods/angle_z.md#angleshear_centre. Open gap: no source text was read (read: none) and no full derivation is written here; the closed form is in the spec.
+**Sources:** textbook; `gere_goodno` (Gere and Goodno, unknown), formula, locator missing, not read (no source text was read). Method: `docs/methods/angle_z.md#angleshear_centre`. Open gap: no source text was read (read: none) and no full derivation is written here; the closed form is in the spec.
 
 **With an uncertainty:** This function takes plain numbers only.
 
@@ -1243,7 +1243,7 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 
 **Method:** It checks the inputs and stores them.
 
-**Sources:** definition. Method: docs/methods/angle_z.md#zshapenew.
+**Sources:** definition. Method: `docs/methods/angle_z.md#zshapenew`.
 
 **With an uncertainty:** This function is in the scope of numbers with an uncertainty, but this release has no uncertain form for it: call it with plain numbers. It gives no `near_limit` warning and has no corner or jump with an unavailable output.
 
@@ -1264,7 +1264,7 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 
 **Method:** It returns the stored value.
 
-**Sources:** definition. Method: docs/methods/angle_z.md#zshape-accessors.
+**Sources:** definition. Method: `docs/methods/angle_z.md#zshape-accessors`.
 
 **With an uncertainty:** This function takes plain numbers only.
 
@@ -1285,7 +1285,7 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 
 **Method:** It returns the stored value.
 
-**Sources:** definition. Method: docs/methods/angle_z.md#zshape-accessors.
+**Sources:** definition. Method: `docs/methods/angle_z.md#zshape-accessors`.
 
 **With an uncertainty:** This function takes plain numbers only.
 
@@ -1306,7 +1306,7 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 
 **Method:** It returns the stored value.
 
-**Sources:** definition. Method: docs/methods/angle_z.md#zshape-accessors.
+**Sources:** definition. Method: `docs/methods/angle_z.md#zshape-accessors`.
 
 **With an uncertainty:** This function takes plain numbers only.
 
@@ -1327,7 +1327,7 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 
 **Method:** It returns the stored value.
 
-**Sources:** definition. Method: docs/methods/angle_z.md#zshape-accessors.
+**Sources:** definition. Method: `docs/methods/angle_z.md#zshape-accessors`.
 
 **With an uncertainty:** This function takes plain numbers only.
 
@@ -1348,7 +1348,7 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 
 **Method:** It uses the thin-wall midline model.
 
-**Sources:** textbook; gere_goodno (Gere and Goodno, unknown), formula, locator missing, not read (no source text was read). Method: docs/methods/angle_z.md#zshapeshear_centre. Open gap: no source text was read (read: none) and no full derivation is written here; the closed form is in the spec.
+**Sources:** textbook; `gere_goodno` (Gere and Goodno, unknown), formula, locator missing, not read (no source text was read). Method: `docs/methods/angle_z.md#zshapeshear_centre`. Open gap: no source text was read (read: none) and no full derivation is written here; the closed form is in the spec.
 
 **With an uncertainty:** This function takes plain numbers only.
 
@@ -1369,7 +1369,7 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 
 **Method:** It uses the thin-wall midline model.
 
-**Sources:** textbook; gere_goodno (Gere and Goodno, unknown), formula, locator missing, not read (no source text was read). Method: docs/methods/angle_z.md#zshapewarping_constant. Open gap: no source text was read (read: none) and no full derivation is written here; the closed form is in the spec.
+**Sources:** textbook; `gere_goodno` (Gere and Goodno, unknown), formula, locator missing, not read (no source text was read). Method: `docs/methods/angle_z.md#zshapewarping_constant`. Open gap: no source text was read (read: none) and no full derivation is written here; the closed form is in the spec.
 
 **With an uncertainty:** This function takes plain numbers only.
 
@@ -1392,7 +1392,7 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 
 **Method:** It applies Green's theorem to the edges.
 
-**Sources:** textbook; gere_goodno (Gere and Goodno, unknown), formula, locator missing, not read (no source text was read). Method: docs/methods/polygon.md#polygon. Open gap: no source text was read (read: none) and no full derivation is written here; the closed form is in the spec.
+**Sources:** textbook; `gere_goodno` (Gere and Goodno, unknown), formula, locator missing, not read (no source text was read). Method: `docs/methods/polygon.md#polygon`. Open gap: no source text was read (read: none) and no full derivation is written here; the closed form is in the spec.
 
 **With an uncertainty:** This function takes plain numbers only.
 
@@ -1413,7 +1413,7 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 
 **Method:** It finds the equal-area lines, then takes the moment of each half about them.
 
-**Sources:** textbook; gere_goodno (Gere and Goodno, unknown), algorithm, locator missing, not read (no source text was read). Method: docs/methods/plastic.md#polygon_plastic. Open gap: no source text was read (read: none) and no full derivation is written here; the closed form is in the spec.
+**Sources:** textbook; `gere_goodno` (Gere and Goodno, unknown), algorithm, locator missing, not read (no source text was read). Method: `docs/methods/plastic.md#polygon_plastic`. Open gap: no source text was read (read: none) and no full derivation is written here; the closed form is in the spec.
 
 **With an uncertainty:** This function takes plain numbers only.
 
@@ -1434,7 +1434,7 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 
 **Method:** It sets all sums to 0.
 
-**Sources:** definition. Method: docs/methods/composite.md#compositenew.
+**Sources:** definition. Method: `docs/methods/composite.md#compositenew`.
 
 **With an uncertainty:** This function takes plain numbers only.
 
@@ -1458,7 +1458,7 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 
 **Method:** It moves the part, then adds its weighted area and moments to the sums.
 
-**Sources:** algorithm; gere_goodno (Gere and Goodno, unknown), formula, locator missing, not read (no source text was read). Method: docs/methods/composite.md#compositeadd. Open gap: textbook parallel-axis sums; the derivation from the parallel-axis rule is not written out in this file; no source text was read.
+**Sources:** algorithm; `gere_goodno` (Gere and Goodno, unknown), formula, locator missing, not read (no source text was read). Method: `docs/methods/composite.md#compositeadd`. Open gap: textbook parallel-axis sums; the derivation from the parallel-axis rule is not written out in this file; no source text was read.
 
 **With an uncertainty:** This function takes plain numbers only.
 
@@ -1479,7 +1479,7 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 
 **Method:** It sums the weighted areas and moments, then uses the parallel-axis rule about the new centroid.
 
-**Sources:** algorithm; gere_goodno (Gere and Goodno, unknown), formula, locator missing, not read (no source text was read). Method: docs/methods/composite.md#compositesection. Open gap: textbook parallel-axis sums; the derivation is not written out in this file; no source text was read.
+**Sources:** algorithm; `gere_goodno` (Gere and Goodno, unknown), formula, locator missing, not read (no source text was read). Method: `docs/methods/composite.md#compositesection`. Open gap: textbook parallel-axis sums; the derivation is not written out in this file; no source text was read.
 
 **With an uncertainty:** This function takes plain numbers only.
 
@@ -1504,7 +1504,7 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 
 **Method:** It applies the parallel-axis rule: add area times the distance squared.
 
-**Sources:** derived; gere_goodno (Gere and Goodno, unknown), see-also, locator missing, not read (no source text was read). Method: docs/methods/transform.md#shift.
+**Sources:** derived; `gere_goodno` (Gere and Goodno, unknown), see-also, locator missing, not read (no source text was read). Method: `docs/methods/transform.md#shift`.
 
 **With an uncertainty:** `shift_u` takes one `Measured` for each of `ixx`, `iyy`, `ixy`, `area`, `dx` and `dy`, in that order. The value has the same bits as the plain result, and the result has a `std_dev`. It has no input limit, so it gives no `near_limit` warning. It has no corner and no jump: every output is available. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
 
@@ -1526,7 +1526,7 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 
 **Method:** It applies the tensor rotation formulas.
 
-**Sources:** derived; gere_goodno (Gere and Goodno, unknown), see-also, locator missing, not read (no source text was read). Method: docs/methods/transform.md#rotate.
+**Sources:** derived; `gere_goodno` (Gere and Goodno, unknown), see-also, locator missing, not read (no source text was read). Method: `docs/methods/transform.md#rotate`.
 
 **With an uncertainty:** `rotate_u` takes one `Measured` for each of `ixx`, `iyy`, `ixy` and `angle`, in that order. The value has the same bits as the plain result, and the result has a `std_dev`. It has no input limit, so it gives no `near_limit` warning. It has no corner and no jump: every output is available. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
 
@@ -1547,7 +1547,7 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 
 **Method:** It solves the eigenvalue problem of the 2 by 2 moment tensor.
 
-**Sources:** derived; gere_goodno (Gere and Goodno, unknown), see-also, locator missing, not read (no source text was read). Method: docs/methods/transform.md#principal.
+**Sources:** derived; `gere_goodno` (Gere and Goodno, unknown), see-also, locator missing, not read (no source text was read). Method: `docs/methods/transform.md#principal`.
 
 **With an uncertainty:** This function is in the scope of numbers with an uncertainty, but this release has no uncertain form for it: call it with plain numbers. It gives no `near_limit` warning and has no corner or jump with an unavailable output.
 
@@ -1570,7 +1570,7 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 
 **Method:** It uses the exact formula for a circle.
 
-**Sources:** derived; gere_goodno (Gere and Goodno, unknown), see-also, locator missing, not read (no source text was read). Method: docs/methods/torsion.md#torsion_circle.
+**Sources:** derived; `gere_goodno` (Gere and Goodno, unknown), see-also, locator missing, not read (no source text was read). Method: `docs/methods/torsion.md#torsion_circle`.
 
 **With an uncertainty:** `torsion_circle_u` takes one `Measured` for `diameter`. The value has the same bits as the plain result, and the result has a `std_dev`. The diameter must be greater than 0. The call gives the warning `near_limit` on `diameter` when the diameter is within 2 standard deviations of 0. It has no corner and no jump: the result is always available. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
 
@@ -1592,7 +1592,7 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 
 **Method:** It uses the exact formula for a ring.
 
-**Sources:** derived; gere_goodno (Gere and Goodno, unknown), see-also, locator missing, not read (no source text was read). Method: docs/methods/torsion.md#torsion_hollow_circle.
+**Sources:** derived; `gere_goodno` (Gere and Goodno, unknown), see-also, locator missing, not read (no source text was read). Method: `docs/methods/torsion.md#torsion_hollow_circle`.
 
 **With an uncertainty:** `torsion_hollow_circle_u` takes one `Measured` for `diameter` and one for `thickness`, in that order. The value has the same bits as the plain result, and the result has a `std_dev`. The thickness must be greater than 0 and less than half the diameter. The call gives the warning `near_limit` on `thickness` when the thickness is within 2 standard deviations of 0 or of half the diameter. It has no corner and no jump: the result is always available. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
 
@@ -1614,7 +1614,7 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 
 **Method:** It uses the exact formula for an ellipse.
 
-**Sources:** derived; gere_goodno (Gere and Goodno, unknown), see-also, locator missing, not read (no source text was read). Method: docs/methods/torsion.md#torsion_ellipse.
+**Sources:** derived; `gere_goodno` (Gere and Goodno, unknown), see-also, locator missing, not read (no source text was read). Method: `docs/methods/torsion.md#torsion_ellipse`.
 
 **With an uncertainty:** `torsion_ellipse_u` takes one `Measured` for `width` and one for `height`, in that order. The value has the same bits as the plain result, and the result has a `std_dev`. Each must be greater than 0. The call gives the warning `near_limit` on `width` or `height` when it is within 2 standard deviations of 0. It has no corner and no jump: the result is always available. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
 
@@ -1635,7 +1635,7 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 
 **Method:** It uses the exact formula for an equilateral triangle.
 
-**Sources:** textbook; gere_goodno (Gere and Goodno, unknown), formula, locator missing, not read (no source text was read). Method: docs/methods/torsion.md#torsion_equilateral_triangle. Open gap: no source text was read (read: none) and no full derivation is written here; the closed form is in the spec.
+**Sources:** textbook; `gere_goodno` (Gere and Goodno, unknown), formula, locator missing, not read (no source text was read). Method: `docs/methods/torsion.md#torsion_equilateral_triangle`. Open gap: no source text was read (read: none) and no full derivation is written here; the closed form is in the spec.
 
 **With an uncertainty:** `torsion_equilateral_triangle_u` takes one `Measured` for `side`. The value has the same bits as the plain result, and the result has a `std_dev`. The side must be greater than 0. The call gives the warning `near_limit` on `side` when the side is within 2 standard deviations of 0. It has no corner and no jump: the result is always available. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
 
@@ -1657,7 +1657,7 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 
 **Method:** It sums an exact series.
 
-**Sources:** algorithm; gere_goodno (Gere and Goodno, unknown), formula, locator missing, not read (no source text was read). Method: docs/methods/torsion.md#torsion_rectangle. Open gap: series of the Prandtl stress function; no source text was read and the series is not derived here.
+**Sources:** algorithm; `gere_goodno` (Gere and Goodno, unknown), formula, locator missing, not read (no source text was read). Method: `docs/methods/torsion.md#torsion_rectangle`. Open gap: series of the Prandtl stress function; no source text was read and the series is not derived here.
 
 **With an uncertainty:** `torsion_rectangle_u` takes one `Measured` for `width` and one for `height`, in that order. The value has the same bits as the plain result, and the result has a `std_dev`. Each must be greater than 0. The call gives the warning `near_limit` when an input is within 2 standard deviations of 0. At `width` equal to `height` the formula has a corner: the result is complete, the warning `near_limit` names `width`, and the larger `std_dev` is given. It has no jump: the result is always available. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
 
@@ -1679,7 +1679,7 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 
 **Method:** It uses the Bredt formula: 4 times the area squared, divided by the sum of length over thickness.
 
-**Sources:** derived; gere_goodno (Gere and Goodno, unknown), see-also, locator missing, not read (no source text was read). Method: docs/methods/torsion.md#torsion_thin_wall_closed.
+**Sources:** derived; `gere_goodno` (Gere and Goodno, unknown), see-also, locator missing, not read (no source text was read). Method: `docs/methods/torsion.md#torsion_thin_wall_closed`.
 
 **With an uncertainty:** This function takes plain numbers only.
 
@@ -1700,7 +1700,7 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 
 **Method:** It sums length times thickness cubed over all strips, then divides by 3.
 
-**Sources:** textbook; gere_goodno (Gere and Goodno, unknown), formula, locator missing, not read (no source text was read). Method: docs/methods/torsion.md#torsion_thin_wall_open_approx. Open gap: no source text was read (read: none) and no full derivation is written here; the closed form is in the spec.
+**Sources:** textbook; `gere_goodno` (Gere and Goodno, unknown), formula, locator missing, not read (no source text was read). Method: `docs/methods/torsion.md#torsion_thin_wall_open_approx`. Open gap: no source text was read (read: none) and no full derivation is written here; the closed form is in the spec.
 
 **With an uncertainty:** This function takes plain numbers only.
 
@@ -1747,7 +1747,7 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 
 **Method:** It runs the same steps as `Rectangle`, and gives the same bits.
 
-**Sources:** algorithm; gere_goodno (Gere and Goodno, unknown), formula, locator missing, not read (no source text was read). Method: docs/methods/batch.md#rectangle_batch. Open gap: bulk form of Shape::section of Rectangle; that trait method is not an entry of this register yet; no source text was read.
+**Sources:** algorithm; `gere_goodno` (Gere and Goodno, unknown), formula, locator missing, not read (no source text was read). Method: `docs/methods/batch.md#rectangle_batch`. Open gap: bulk form of `Shape::section` of `Rectangle`; that trait method is not an entry of this register yet; no source text was read.
 
 **With an uncertainty:** This function takes plain numbers only.
 
@@ -1768,7 +1768,7 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 
 **Method:** It returns the name of the kernel that was chosen at build time.
 
-**Sources:** definition. Method: docs/methods/batch.md#batch_kernel.
+**Sources:** definition. Method: `docs/methods/batch.md#batch_kernel`.
 
 **With an uncertainty:** This function takes plain numbers only.
 
@@ -1798,7 +1798,7 @@ assert!(section.area > 0.0);
 
 **Method:** Exact circular areas and the parallel-axis rule. No table of shapes is used.
 
-**Sources:** algorithm; gere_goodno (Gere and Goodno, unknown), formula, locator missing, not read (no source text was read). Method: docs/methods/channel_tee.md#channelfilleted. Open gap: derived in src/fillets.rs, not written out here as a full derivation; no source text was read.
+**Sources:** algorithm; `gere_goodno` (Gere and Goodno, unknown), formula, locator missing, not read (no source text was read). Method: `docs/methods/channel_tee.md#channelfilleted`. Open gap: derived in src/fillets.rs, not written out here as a full derivation; no source text was read.
 
 **With an uncertainty:** This function is in the scope of numbers with an uncertainty, but this release has no uncertain form for it: call it with plain numbers. It gives no `near_limit` warning and has no corner or jump with an unavailable output.
 
@@ -1826,7 +1826,7 @@ assert!(section.area > 0.0);
 
 **Method:** Exact circular areas and the parallel-axis rule. No table of shapes is used.
 
-**Sources:** algorithm; gere_goodno (Gere and Goodno, unknown), formula, locator missing, not read (no source text was read). Method: docs/methods/channel_tee.md#teefilleted. Open gap: derived in src/fillets.rs, not written out here as a full derivation; no source text was read.
+**Sources:** algorithm; `gere_goodno` (Gere and Goodno, unknown), formula, locator missing, not read (no source text was read). Method: `docs/methods/channel_tee.md#teefilleted`. Open gap: derived in src/fillets.rs, not written out here as a full derivation; no source text was read.
 
 **With an uncertainty:** This function is in the scope of numbers with an uncertainty, but this release has no uncertain form for it: call it with plain numbers. It gives no `near_limit` warning and has no corner or jump with an unavailable output.
 
@@ -1854,7 +1854,7 @@ assert!(section.area > 0.0);
 
 **Method:** Exact circular areas and the parallel-axis rule. No table of shapes is used.
 
-**Sources:** algorithm; gere_goodno (Gere and Goodno, unknown), formula, locator missing, not read (no source text was read). Method: docs/methods/angle_z.md#anglefilleted. Open gap: derived in src/fillets.rs, not written out as a full derivation in this method file; no source text was read.
+**Sources:** algorithm; `gere_goodno` (Gere and Goodno, unknown), formula, locator missing, not read (no source text was read). Method: `docs/methods/angle_z.md#anglefilleted`. Open gap: derived in src/fillets.rs, not written out as a full derivation in this method file; no source text was read.
 
 **With an uncertainty:** This function is in the scope of numbers with an uncertainty, but this release has no uncertain form for it: call it with plain numbers. It gives no `near_limit` warning and has no corner or jump with an unavailable output.
 
@@ -1882,7 +1882,7 @@ assert!(section.area > 0.0);
 
 **Method:** Exact straight outline integrated by the polygon method. No table of shapes is used.
 
-**Sources:** algorithm; gere_goodno (Gere and Goodno, unknown), formula, locator missing, not read (no source text was read). Method: docs/methods/i_shape.md#ishapesymmetric_tapered. Open gap: derived in src/tapered.rs, not written out here as a full derivation; no source text was read.
+**Sources:** algorithm; `gere_goodno` (Gere and Goodno, unknown), formula, locator missing, not read (no source text was read). Method: `docs/methods/i_shape.md#ishapesymmetric_tapered`. Open gap: derived in src/tapered.rs, not written out here as a full derivation; no source text was read.
 
 **With an uncertainty:** This function is in the scope of numbers with an uncertainty, but this release has no uncertain form for it: call it with plain numbers. It gives no `near_limit` warning and has no corner or jump with an unavailable output.
 
@@ -1910,7 +1910,7 @@ assert!(section.area > 0.0);
 
 **Method:** Exact straight outline integrated by the polygon method. No table of shapes is used.
 
-**Sources:** algorithm; gere_goodno (Gere and Goodno, unknown), formula, locator missing, not read (no source text was read). Method: docs/methods/channel_tee.md#channeltapered. Open gap: derived in src/tapered.rs, not written out here as a full derivation; no source text was read.
+**Sources:** algorithm; `gere_goodno` (Gere and Goodno, unknown), formula, locator missing, not read (no source text was read). Method: `docs/methods/channel_tee.md#channeltapered`. Open gap: derived in src/tapered.rs, not written out here as a full derivation; no source text was read.
 
 
 ---

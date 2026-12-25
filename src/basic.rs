@@ -53,7 +53,7 @@ impl<T: Float> Rectangle<T> {
     ///
     /// # References
     ///
-    /// definition. Method: docs/methods/basic.md#rectanglenew.
+    /// definition. Method: `docs/methods/basic.md#rectanglenew`.
     pub fn new(width: T, height: T) -> Result<Self, Error> {
         check_length("width", width)?;
         check_length("height", height)?;
@@ -83,7 +83,7 @@ impl<T: Float> Rectangle<T> {
     ///
     /// # References
     ///
-    /// definition. Method: docs/methods/basic.md#rectangle-accessors.
+    /// definition. Method: `docs/methods/basic.md#rectangle-accessors`.
     pub fn width(&self) -> T {
         self.width
     }
@@ -111,7 +111,7 @@ impl<T: Float> Rectangle<T> {
     ///
     /// # References
     ///
-    /// definition. Method: docs/methods/basic.md#rectangle-accessors.
+    /// definition. Method: `docs/methods/basic.md#rectangle-accessors`.
     pub fn height(&self) -> T {
         self.height
     }
@@ -183,7 +183,7 @@ impl<T: Float> Circle<T> {
     ///
     /// # References
     ///
-    /// definition. Method: docs/methods/basic.md#circlenew.
+    /// definition. Method: `docs/methods/basic.md#circlenew`.
     pub fn new(diameter: T) -> Result<Self, Error> {
         check_length("diameter", diameter)?;
         Ok(Self { diameter })
@@ -213,7 +213,7 @@ impl<T: Float> Circle<T> {
     ///
     /// # References
     ///
-    /// definition. Method: docs/methods/basic.md#circle-accessors.
+    /// definition. Method: `docs/methods/basic.md#circle-accessors`.
     pub fn diameter(&self) -> T {
         self.diameter
     }
@@ -293,7 +293,7 @@ impl<T: Float> HollowCircle<T> {
     ///
     /// # References
     ///
-    /// definition. Method: docs/methods/basic.md#hollowcirclenew.
+    /// definition. Method: `docs/methods/basic.md#hollowcirclenew`.
     pub fn new(diameter: T, thickness: T) -> Result<Self, Error> {
         check_length("diameter", diameter)?;
         check_length("thickness", thickness)?;
@@ -328,7 +328,7 @@ impl<T: Float> HollowCircle<T> {
     ///
     /// # References
     ///
-    /// definition. Method: docs/methods/basic.md#hollowcircle-accessors.
+    /// definition. Method: `docs/methods/basic.md#hollowcircle-accessors`.
     pub fn diameter(&self) -> T {
         self.diameter
     }
@@ -357,7 +357,7 @@ impl<T: Float> HollowCircle<T> {
     ///
     /// # References
     ///
-    /// definition. Method: docs/methods/basic.md#hollowcircle-accessors.
+    /// definition. Method: `docs/methods/basic.md#hollowcircle-accessors`.
     pub fn thickness(&self) -> T {
         self.thickness
     }

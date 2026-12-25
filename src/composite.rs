@@ -74,7 +74,7 @@ impl<T: Float> Composite<T> {
     ///
     /// # References
     ///
-    /// definition. Method: docs/methods/composite.md#compositenew.
+    /// definition. Method: `docs/methods/composite.md#compositenew`.
     #[must_use]
     pub fn new() -> Self {
         Self {
@@ -132,7 +132,7 @@ impl<T: Float> Composite<T> {
     ///
     /// # References
     ///
-    /// algorithm; gere_goodno (Gere and Goodno, unknown), formula, locator missing, not read (no source text was read). Method: docs/methods/composite.md#compositeadd. Open gap: textbook parallel-axis sums; the derivation from the parallel-axis rule is not written out in this file; no source text was read.
+    /// algorithm; `gere_goodno` (Gere and Goodno, unknown), formula, locator missing, not read (no source text was read). Method: `docs/methods/composite.md#compositeadd`. Open gap: textbook parallel-axis sums; the derivation from the parallel-axis rule is not written out in this file; no source text was read.
     pub fn add(
         &mut self,
         part: &Section<T>,
@@ -225,7 +225,7 @@ impl<T: Float> Composite<T> {
     ///
     /// # References
     ///
-    /// algorithm; gere_goodno (Gere and Goodno, unknown), formula, locator missing, not read (no source text was read). Method: docs/methods/composite.md#compositesection. Open gap: textbook parallel-axis sums; the derivation is not written out in this file; no source text was read.
+    /// algorithm; `gere_goodno` (Gere and Goodno, unknown), formula, locator missing, not read (no source text was read). Method: `docs/methods/composite.md#compositesection`. Open gap: textbook parallel-axis sums; the derivation is not written out in this file; no source text was read.
     pub fn section(&self) -> Result<Section<T>, Error> {
         if self.count == 0 || self.s0.partial_cmp(&T::ZERO) != Some(core::cmp::Ordering::Greater) {
             return Err(Error::ZeroArea);

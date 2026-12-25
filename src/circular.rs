@@ -79,7 +79,7 @@ impl<T: Float> CircularSector<T> {
     ///
     /// # References
     ///
-    /// definition. Method: docs/methods/circular.md#circularsectornew.
+    /// definition. Method: `docs/methods/circular.md#circularsectornew`.
     pub fn new(radius: T, half_angle: T) -> Result<Self, Error> {
         check_length("radius", radius)?;
         if half_angle.is_finite() && half_angle > T::ZERO && half_angle <= T::PI {
@@ -121,7 +121,7 @@ impl<T: Float> CircularSector<T> {
     ///
     /// # References
     ///
-    /// definition. Method: docs/methods/circular.md#circularsectorannular.
+    /// definition. Method: `docs/methods/circular.md#circularsectorannular`.
     pub fn annular(radius: T, inner_radius: T, half_angle: T) -> Result<Self, Error> {
         let mut sector = Self::new(radius, half_angle)?;
         check_length("inner_radius", inner_radius)?;
@@ -154,7 +154,7 @@ impl<T: Float> CircularSector<T> {
     ///
     /// # References
     ///
-    /// definition. Method: docs/methods/circular.md#circularsector-accessors.
+    /// definition. Method: `docs/methods/circular.md#circularsector-accessors`.
     pub fn inner_radius(&self) -> T {
         self.inner_radius
     }
@@ -178,7 +178,7 @@ impl<T: Float> CircularSector<T> {
     ///
     /// # References
     ///
-    /// definition. Method: docs/methods/circular.md#circularsector-accessors.
+    /// definition. Method: `docs/methods/circular.md#circularsector-accessors`.
     pub fn radius(&self) -> T {
         self.radius
     }
@@ -204,7 +204,7 @@ impl<T: Float> CircularSector<T> {
     ///
     /// # References
     ///
-    /// definition. Method: docs/methods/circular.md#circularsector-accessors.
+    /// definition. Method: `docs/methods/circular.md#circularsector-accessors`.
     pub fn half_angle(&self) -> T {
         self.half_angle
     }
@@ -329,7 +329,7 @@ impl<T: Float> Semicircle<T> {
     ///
     /// # References
     ///
-    /// definition. Method: docs/methods/circular.md#semicirclenew.
+    /// definition. Method: `docs/methods/circular.md#semicirclenew`.
     pub fn new(diameter: T) -> Result<Self, Error> {
         check_length("diameter", diameter)?;
         Ok(Self { diameter })
@@ -354,7 +354,7 @@ impl<T: Float> Semicircle<T> {
     ///
     /// # References
     ///
-    /// definition. Method: docs/methods/circular.md#semicircle-accessors.
+    /// definition. Method: `docs/methods/circular.md#semicircle-accessors`.
     pub fn diameter(&self) -> T {
         self.diameter
     }

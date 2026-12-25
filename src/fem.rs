@@ -62,7 +62,7 @@ const PER_NODE: usize = 5;
 ///
 /// # References
 ///
-/// definition. Method: docs/methods/fem.md#fem_work_len.
+/// definition. Method: `docs/methods/fem.md#fem_work_len`.
 #[must_use]
 pub const fn fem_work_len(nodes: usize) -> usize {
     nodes.saturating_mul(PER_NODE)
@@ -451,7 +451,7 @@ fn pole<T: Float>(mesh: &Mesh<'_, T>, w: &[T]) -> Result<[T; 2], Error> {
 ///
 /// # References
 ///
-/// algorithm; pilkey2002 (Pilkey, 2002), algorithm, locator missing, not read (no source text was read). Method: docs/methods/fem.md#torsion_constant_fem. Open gap: finite-element method written from the boundary-value problem; the books of the register were not read (read: none).
+/// algorithm; `pilkey2002` (Pilkey, 2002), algorithm, locator missing, not read (no source text was read). Method: `docs/methods/fem.md#torsion_constant_fem`. Open gap: finite-element method written from the boundary-value problem; the books of the register were not read (read: none).
 pub fn torsion_constant_fem<T: Float>(
     nodes: &[[T; 2]],
     triangles: &[[usize; 3]],
@@ -500,7 +500,7 @@ pub fn torsion_constant_fem<T: Float>(
 ///
 /// # References
 ///
-/// algorithm; pilkey2002 (Pilkey, 2002), algorithm, locator missing, not read (no source text was read). Method: docs/methods/fem.md#shear_centre_trefftz. Open gap: finite-element method written from the boundary-value problem; the books of the register were not read (read: none).
+/// algorithm; `pilkey2002` (Pilkey, 2002), algorithm, locator missing, not read (no source text was read). Method: `docs/methods/fem.md#shear_centre_trefftz`. Open gap: finite-element method written from the boundary-value problem; the books of the register were not read (read: none).
 pub fn shear_centre_trefftz<T: Float>(
     nodes: &[[T; 2]],
     triangles: &[[usize; 3]],
@@ -549,7 +549,7 @@ pub fn shear_centre_trefftz<T: Float>(
 ///
 /// # References
 ///
-/// algorithm; pilkey2002 (Pilkey, 2002), algorithm, locator missing, not read (no source text was read). Method: docs/methods/fem.md#warping_constant_fem. Open gap: finite-element method written from the boundary-value problem; the books of the register were not read (read: none).
+/// algorithm; `pilkey2002` (Pilkey, 2002), algorithm, locator missing, not read (no source text was read). Method: `docs/methods/fem.md#warping_constant_fem`. Open gap: finite-element method written from the boundary-value problem; the books of the register were not read (read: none).
 pub fn warping_constant_fem<T: Float>(
     nodes: &[[T; 2]],
     triangles: &[[usize; 3]],
@@ -591,7 +591,7 @@ pub fn warping_constant_fem<T: Float>(
 ///
 /// # References
 ///
-/// definition. Method: docs/methods/fem.md#shear_work_len.
+/// definition. Method: `docs/methods/fem.md#shear_work_len`.
 #[must_use]
 pub const fn shear_work_len(nodes: usize) -> usize {
     nodes.saturating_mul(7)
@@ -787,7 +787,7 @@ fn shear_areas<T: Float>(
 ///
 /// # References
 ///
-/// algorithm; pilkey2002 (Pilkey, 2002), algorithm, locator missing, not read (no source text was read). Method: docs/methods/fem.md#shear_areas_pilkey. Open gap: finite-element method written from the boundary-value problem; the books of the register were not read (read: none).
+/// algorithm; `pilkey2002` (Pilkey, 2002), algorithm, locator missing, not read (no source text was read). Method: `docs/methods/fem.md#shear_areas_pilkey`. Open gap: finite-element method written from the boundary-value problem; the books of the register were not read (read: none).
 pub fn shear_areas_pilkey<T: Float>(
     nodes: &[[T; 2]],
     triangles: &[[usize; 3]],
@@ -824,7 +824,7 @@ pub fn shear_areas_pilkey<T: Float>(
 ///
 /// # References
 ///
-/// algorithm; cowper1966 (Cowper, 1966), formula, locator missing, not read (no source text was read). Method: docs/methods/fem.md#shear_areas_cowper. Open gap: finite-element method written from the boundary-value problem; the books of the register were not read (read: none).
+/// algorithm; `cowper1966` (Cowper, 1966), formula, locator missing, not read (no source text was read). Method: `docs/methods/fem.md#shear_areas_cowper`. Open gap: finite-element method written from the boundary-value problem; the books of the register were not read (read: none).
 pub fn shear_areas_cowper<T: Float>(
     nodes: &[[T; 2]],
     triangles: &[[usize; 3]],

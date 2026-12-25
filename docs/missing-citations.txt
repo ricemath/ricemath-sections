@@ -2,7 +2,7 @@ Angle::shear_centre	no source text was read (read: none) and no full derivation 
 Angle::filleted	derived in src/fillets.rs, not written out as a full derivation in this method file; no source text was read
 ZShape::shear_centre	no source text was read (read: none) and no full derivation is written here; the closed form is in the spec
 ZShape::warping_constant	no source text was read (read: none) and no full derivation is written here; the closed form is in the spec
-rectangle_batch	bulk form of Shape::section of Rectangle; that trait method is not an entry of this register yet; no source text was read
+rectangle_batch	bulk form of `Shape::section` of `Rectangle`; that trait method is not an entry of this register yet; no source text was read
 Channel::shear_centre_x	no source text was read (read: none) and no full derivation is written here; the closed form is in the spec
 Channel::warping_constant	no source text was read (read: none) and no full derivation is written here; the closed form is in the spec
 Channel::filleted	derived in src/fillets.rs, not written out here as a full derivation; no source text was read

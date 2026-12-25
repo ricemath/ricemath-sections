@@ -71,7 +71,7 @@ pub struct Principal<T> {
 ///
 /// # References
 ///
-/// derived; gere_goodno (Gere and Goodno, unknown), see-also, locator missing, not read (no source text was read). Method: docs/methods/transform.md#shift.
+/// derived; `gere_goodno` (Gere and Goodno, unknown), see-also, locator missing, not read (no source text was read). Method: `docs/methods/transform.md#shift`.
 pub fn shift<T: Float>(m: Moments<T>, area: T, dx: T, dy: T) -> Moments<T> {
     Moments {
         ixx: m.ixx + area * dy * dy,
@@ -118,7 +118,7 @@ pub fn shift<T: Float>(m: Moments<T>, area: T, dx: T, dy: T) -> Moments<T> {
 ///
 /// # References
 ///
-/// derived; gere_goodno (Gere and Goodno, unknown), see-also, locator missing, not read (no source text was read). Method: docs/methods/transform.md#rotate.
+/// derived; `gere_goodno` (Gere and Goodno, unknown), see-also, locator missing, not read (no source text was read). Method: `docs/methods/transform.md#rotate`.
 pub fn rotate<T: Float>(m: Moments<T>, angle: T) -> Moments<T> {
     // A zero rotation returns the input unchanged, so it adds no rounding error.
     if angle == T::ZERO {
@@ -173,7 +173,7 @@ pub fn rotate<T: Float>(m: Moments<T>, angle: T) -> Moments<T> {
 ///
 /// # References
 ///
-/// derived; gere_goodno (Gere and Goodno, unknown), see-also, locator missing, not read (no source text was read). Method: docs/methods/transform.md#principal.
+/// derived; `gere_goodno` (Gere and Goodno, unknown), see-also, locator missing, not read (no source text was read). Method: `docs/methods/transform.md#principal`.
 pub fn principal<T: Float>(m: Moments<T>) -> Principal<T> {
     if m.ixy == T::ZERO {
         return if m.ixx >= m.iyy {

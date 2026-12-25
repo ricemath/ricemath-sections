@@ -54,7 +54,7 @@ use crate::section::{Local, Section, finish};
 ///
 /// # References
 ///
-/// textbook; gere_goodno (Gere and Goodno, unknown), formula, locator missing, not read (no source text was read). Method: docs/methods/polygon.md#polygon. Open gap: no source text was read (read: none) and no full derivation is written here; the closed form is in the spec.
+/// textbook; `gere_goodno` (Gere and Goodno, unknown), formula, locator missing, not read (no source text was read). Method: `docs/methods/polygon.md#polygon`. Open gap: no source text was read (read: none) and no full derivation is written here; the closed form is in the spec.
 pub fn polygon<T: Float>(vertices: &[[T; 2]]) -> Result<Section<T>, Error> {
     if vertices.len() < 3 {
         return Err(Error::TooFewVertices {

@@ -38,7 +38,7 @@ use crate::{Error, Float};
 ///
 /// # References
 ///
-/// derived; gere_goodno (Gere and Goodno, unknown), see-also, locator missing, not read (no source text was read). Method: docs/methods/torsion.md#torsion_circle.
+/// derived; `gere_goodno` (Gere and Goodno, unknown), see-also, locator missing, not read (no source text was read). Method: `docs/methods/torsion.md#torsion_circle`.
 pub fn torsion_circle<T: Float>(diameter: T) -> Result<T, Error> {
     check_length("diameter", diameter)?;
     let j = T::PI / T::from_f64(32.0) * (diameter * diameter) * (diameter * diameter);
@@ -80,7 +80,7 @@ pub fn torsion_circle<T: Float>(diameter: T) -> Result<T, Error> {
 ///
 /// # References
 ///
-/// derived; gere_goodno (Gere and Goodno, unknown), see-also, locator missing, not read (no source text was read). Method: docs/methods/torsion.md#torsion_hollow_circle.
+/// derived; `gere_goodno` (Gere and Goodno, unknown), see-also, locator missing, not read (no source text was read). Method: `docs/methods/torsion.md#torsion_hollow_circle`.
 pub fn torsion_hollow_circle<T: Float>(diameter: T, thickness: T) -> Result<T, Error> {
     check_length("diameter", diameter)?;
     check_length("thickness", thickness)?;
@@ -127,7 +127,7 @@ pub fn torsion_hollow_circle<T: Float>(diameter: T, thickness: T) -> Result<T, E
 ///
 /// # References
 ///
-/// derived; gere_goodno (Gere and Goodno, unknown), see-also, locator missing, not read (no source text was read). Method: docs/methods/torsion.md#torsion_ellipse.
+/// derived; `gere_goodno` (Gere and Goodno, unknown), see-also, locator missing, not read (no source text was read). Method: `docs/methods/torsion.md#torsion_ellipse`.
 pub fn torsion_ellipse<T: Float>(width: T, height: T) -> Result<T, Error> {
     check_length("width", width)?;
     check_length("height", height)?;
@@ -169,7 +169,7 @@ pub fn torsion_ellipse<T: Float>(width: T, height: T) -> Result<T, Error> {
 ///
 /// # References
 ///
-/// textbook; gere_goodno (Gere and Goodno, unknown), formula, locator missing, not read (no source text was read). Method: docs/methods/torsion.md#torsion_equilateral_triangle. Open gap: no source text was read (read: none) and no full derivation is written here; the closed form is in the spec.
+/// textbook; `gere_goodno` (Gere and Goodno, unknown), formula, locator missing, not read (no source text was read). Method: `docs/methods/torsion.md#torsion_equilateral_triangle`. Open gap: no source text was read (read: none) and no full derivation is written here; the closed form is in the spec.
 pub fn torsion_equilateral_triangle<T: Float>(side: T) -> Result<T, Error> {
     check_length("side", side)?;
     let j = T::from_f64(3.0).sqrt() * (side * side) * (side * side) / T::from_f64(80.0);
@@ -212,7 +212,7 @@ pub fn torsion_equilateral_triangle<T: Float>(side: T) -> Result<T, Error> {
 ///
 /// # References
 ///
-/// algorithm; gere_goodno (Gere and Goodno, unknown), formula, locator missing, not read (no source text was read). Method: docs/methods/torsion.md#torsion_rectangle. Open gap: series of the Prandtl stress function; no source text was read and the series is not derived here.
+/// algorithm; `gere_goodno` (Gere and Goodno, unknown), formula, locator missing, not read (no source text was read). Method: `docs/methods/torsion.md#torsion_rectangle`. Open gap: series of the Prandtl stress function; no source text was read and the series is not derived here.
 pub fn torsion_rectangle<T: Float>(width: T, height: T) -> Result<T, Error> {
     check_length("width", width)?;
     check_length("height", height)?;
@@ -280,7 +280,7 @@ pub fn torsion_rectangle<T: Float>(width: T, height: T) -> Result<T, Error> {
 ///
 /// # References
 ///
-/// derived; gere_goodno (Gere and Goodno, unknown), see-also, locator missing, not read (no source text was read). Method: docs/methods/torsion.md#torsion_thin_wall_closed.
+/// derived; `gere_goodno` (Gere and Goodno, unknown), see-also, locator missing, not read (no source text was read). Method: `docs/methods/torsion.md#torsion_thin_wall_closed`.
 pub fn torsion_thin_wall_closed<T: Float>(
     enclosed_area: T,
     segments: &[[T; 2]],
@@ -330,7 +330,7 @@ pub fn torsion_thin_wall_closed<T: Float>(
 ///
 /// # References
 ///
-/// textbook; gere_goodno (Gere and Goodno, unknown), formula, locator missing, not read (no source text was read). Method: docs/methods/torsion.md#torsion_thin_wall_open_approx. Open gap: no source text was read (read: none) and no full derivation is written here; the closed form is in the spec.
+/// textbook; `gere_goodno` (Gere and Goodno, unknown), formula, locator missing, not read (no source text was read). Method: `docs/methods/torsion.md#torsion_thin_wall_open_approx`. Open gap: no source text was read (read: none) and no full derivation is written here; the closed form is in the spec.
 pub fn torsion_thin_wall_open_approx<T: Float>(segments: &[[T; 2]]) -> Result<T, Error> {
     check_segments(segments)?;
     let mut sum = T::ZERO;
