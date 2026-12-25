@@ -142,9 +142,7 @@ fn moments_out<T: Float, const N: usize>(
     r.map(|p| ([p.output.ixx, p.output.iyy, p.output.ixy], p.gradient))
 }
 
-fn principal_out<T: Float>(
-    r: Result<PrincipalPropagated<T>, UncertainError>,
-) -> Raw<T, 3, 3> {
+fn principal_out<T: Float>(r: Result<PrincipalPropagated<T>, UncertainError>) -> Raw<T, 3, 3> {
     r.map(|p| ([p.output.i1, p.output.i2, p.output.theta], p.gradient))
 }
 

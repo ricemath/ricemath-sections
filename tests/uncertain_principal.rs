@@ -19,11 +19,16 @@ fn m(v: f64, s: f64) -> Result<Measured<f64>, UncertainError> {
     Measured::new(v, s)
 }
 
-fn reference() -> Result<Vec<(String, Vec<f64>, Vec<f64>)>, Box<dyn core::error::Error>> {
+type RefRow = (String, Vec<f64>, Vec<f64>);
+
+fn reference() -> Result<Vec<RefRow>, Box<dyn core::error::Error>> {
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
     let text = std::fs::read_to_string(root.join("tests/data/uncertain_principal_reference.tsv"))?;
     let mut rows = Vec::new();
-    for line in text.lines().filter(|l| !l.starts_with('#') && !l.is_empty()) {
+    for line in text
+        .lines()
+        .filter(|l| !l.starts_with('#') && !l.is_empty())
+    {
         let f: Vec<&str> = line.split('\t').collect();
         let num = |s: &str| -> Result<Vec<f64>, core::num::ParseFloatError> {
             s.split(',').map(str::parse).collect()
@@ -34,7 +39,10 @@ fn reference() -> Result<Vec<(String, Vec<f64>, Vec<f64>)>, Box<dyn core::error:
 }
 
 fn index(out: &str) -> usize {
-    ["i1", "i2", "theta"].iter().position(|n| *n == out).unwrap_or(99)
+    ["i1", "i2", "theta"]
+        .iter()
+        .position(|n| *n == out)
+        .unwrap_or(99)
 }
 
 #[test]
@@ -76,8 +84,17 @@ fn correlated_inputs_use_the_full_matrix() -> R {
 
 #[test]
 fn value_bits_are_the_plain_bits() -> R {
-    for x in [[5.0, 2.0, 0.5], [1.2, 3.4, -0.7], [2.0, 2.0, 0.0], [1.0, 4.0, 0.0]] {
-        let p = principal(Moments { ixx: x[0], iyy: x[1], ixy: x[2] });
+    for x in [
+        [5.0, 2.0, 0.5],
+        [1.2, 3.4, -0.7],
+        [2.0, 2.0, 0.0],
+        [1.0, 4.0, 0.0],
+    ] {
+        let p = principal(Moments {
+            ixx: x[0],
+            iyy: x[1],
+            ixy: x[2],
+        });
         let r = principal_u(m(x[0], 0.0)?, m(x[1], 0.0)?, m(x[2], 0.0)?)?;
         assert_eq!(r.i1?.value.to_bits(), p.i1.to_bits());
         assert_eq!(r.i2?.value.to_bits(), p.i2.to_bits());
@@ -96,10 +113,22 @@ fn theta_jump_is_unavailable() -> R {
     assert!(r.theta.is_err());
     assert!(r.i1?.std_dev > 0.0 && r.i2?.std_dev > 0.0);
     // Far from the jump, or with ixx > iyy, theta is available.
-    assert!(principal_u(m(1.0, 0.01)?, m(4.0, 0.01)?, m(0.5, 0.01)?)?.theta.is_ok());
-    assert!(principal_u(m(4.0, 0.01)?, m(1.0, 0.01)?, m(0.005, 0.01)?)?.theta.is_ok());
+    assert!(
+        principal_u(m(1.0, 0.01)?, m(4.0, 0.01)?, m(0.5, 0.01)?)?
+            .theta
+            .is_ok()
+    );
+    assert!(
+        principal_u(m(4.0, 0.01)?, m(1.0, 0.01)?, m(0.005, 0.01)?)?
+            .theta
+            .is_ok()
+    );
     // An exact ixy = 0 is a point of the stored range: no jump to report.
-    assert!(principal_u(m(1.0, 0.01)?, m(4.0, 0.01)?, m(0.0, 0.0)?)?.theta.is_ok());
+    assert!(
+        principal_u(m(1.0, 0.01)?, m(4.0, 0.01)?, m(0.0, 0.0)?)?
+            .theta
+            .is_ok()
+    );
     // Gradient of an unavailable output is NaN.
     let p = principal_propagate([1.0_f64, 4.0, 0.005], [0.01; 3], None)?;
     assert!(p.gradient[2].iter().all(|g| g.is_nan()));
@@ -117,7 +146,12 @@ fn cone_has_the_warning_and_theta_is_unavailable() -> R {
         assert!(f.std_dev.is_finite() && f.std_dev > 0.0);
     }
     // Away from the cone there is no warning.
-    assert!(principal_u(m(5.0, 0.01)?, m(2.0, 0.01)?, m(0.5, 0.01)?)?.i1?.warning.is_none());
+    assert!(
+        principal_u(m(5.0, 0.01)?, m(2.0, 0.01)?, m(0.5, 0.01)?)?
+            .i1?
+            .warning
+            .is_none()
+    );
     Ok(())
 }
 
@@ -129,7 +163,11 @@ fn bad_inputs_are_refused_and_f32_runs() -> R {
     ));
     let bad = [[1.0, 2.0, 0.0], [2.0, 1.0, 0.0], [0.0, 0.0, 1.0]];
     assert!(principal_propagate([1.0, 2.0, 3.0], [0.1; 3], Some(&bad)).is_err());
-    let r = principal_u(Measured::new(5.0_f32, 0.1)?, Measured::new(2.0, 0.1)?, Measured::new(0.5, 0.05)?)?;
+    let r = principal_u(
+        Measured::new(5.0_f32, 0.1)?,
+        Measured::new(2.0, 0.1)?,
+        Measured::new(0.5, 0.05)?,
+    )?;
     assert!(r.i1?.std_dev > 0.0 && r.theta?.std_dev > 0.0);
     Ok(())
 }

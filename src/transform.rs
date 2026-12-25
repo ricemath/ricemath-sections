@@ -195,7 +195,9 @@ pub fn principal<T: Float>(m: Moments<T>) -> Principal<T> {
 
 // ---- Uncertain forms (`_u` and `_propagate`) ----------------------------------------------
 
-use crate::uncertain::{Field, Measured, Unavailable, UncertainError, finish, prep, std_of, variance};
+use crate::uncertain::{
+    Field, Measured, Unavailable, UncertainError, finish, prep, std_of, variance,
+};
 
 /// The outputs of an uncertain `shift` or `rotate`: each is available or has a reason.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -506,7 +508,11 @@ pub fn principal_propagate<T: Float>(
     let (d, c) = (p.v[0] - p.v[1], p.v[2]);
     let r = libm::hypot(d * 0.5, c);
     // r = 0 is the cone: take the symmetric subgradient 0 for the r part.
-    let (gr_d, gr_c) = if r > 0.0 { (d * 0.25 / r, c / r) } else { (0.0, 0.0) };
+    let (gr_d, gr_c) = if r > 0.0 {
+        (d * 0.25 / r, c / r)
+    } else {
+        (0.0, 0.0)
+    };
     let g1 = [0.5 + gr_d, 0.5 - gr_d, gr_c];
     let g2 = [0.5 - gr_d, 0.5 + gr_d, -gr_c];
     let q = d * d + 4.0 * c * c;
@@ -517,7 +523,11 @@ pub fn principal_propagate<T: Float>(
             + variance(&[0.0, 0.0, 1.0], &p.sd, p.r.as_ref()),
     );
     let corner = r - 2.0 * sd_dc <= 0.0;
-    let warn = if corner { Some(crate::uncertain::near("ixx")) } else { None };
+    let warn = if corner {
+        Some(crate::uncertain::near("ixx"))
+    } else {
+        None
+    };
     // The jump of theta: ixy within 2 sd of 0 while ixx < iyy, or the origin of the cone.
     let jump = q == 0.0 || (d < 0.0 && p.sd[2] > 0.0 && c.abs() - 2.0 * p.sd[2] <= 0.0);
     let theta = if jump {
@@ -528,7 +538,11 @@ pub fn principal_propagate<T: Float>(
         finish(plain.theta, std_of(&g3, &p), None)
     };
     let nan = T::from_f64(f64::NAN);
-    let g3t = if theta.is_ok() { g3.map(T::from_f64) } else { [nan; 3] };
+    let g3t = if theta.is_ok() {
+        g3.map(T::from_f64)
+    } else {
+        [nan; 3]
+    };
     Ok(PrincipalPropagated {
         output: UncertainPrincipal {
             i1: finish(plain.i1, std_of(&g1, &p), warn),
