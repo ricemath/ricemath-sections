@@ -17,7 +17,7 @@
 #include "xll_abi.h"
 #include "ricemath_sections.h"
 
-static unsigned seen[59];
+static unsigned seen[64];
 static unsigned failures;
 static unsigned frees;
 static int fail_registration;

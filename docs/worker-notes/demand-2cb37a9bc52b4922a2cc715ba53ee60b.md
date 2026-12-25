@@ -4,3 +4,4 @@
 - Run only focused tests and changed-file gate steps, not whole gate.
 - 16:46 XLL: udf_list.h already has angle_equal/hollow_ellipse/regular_polygon/trapezoid/composite; harness.c tables (59) lack the 5. Fortran principal_u exists + test. Next: append 5 rows to harness tables, build+run harness under wine if quick.
 - 16:46 appended 5 rows to harness.c tables (64 entries). Next: compile XLL + harness with mingw, run under wine.
+- 16:47 fixed harness seen[59]->[64]; compiling xll + harness
