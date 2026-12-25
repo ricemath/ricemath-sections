@@ -114,13 +114,13 @@ def mask_nested(segment: str) -> str:
             brace -= 1
             out.append(" ")
         elif c == "(":
-            out.append("(" if paren == 0 and brace == 0 else " ")
+            out.append("(" if paren == 0 == brace else " ")
             paren += 1
         elif c == ")":
             paren -= 1
-            out.append(")" if paren == 0 and brace == 0 else " ")
+            out.append(")" if paren == 0 == brace else " ")
         else:
-            out.append(c if paren == 0 and brace == 0 else " ")
+            out.append(c if paren == 0 == brace else " ")
     return "".join(out)
 
 
@@ -140,10 +140,10 @@ def segments(text: str) -> list[str]:
         elif c == "}":
             if depth_brace > 0:
                 depth_brace -= 1
-            if depth_brace == 0 and depth_paren == 0:
+            if depth_brace == 0 == depth_paren:
                 found.append(text[start : i + 1])
                 start = i + 1
-        elif c == ";" and depth_paren == 0 and depth_brace == 0:
+        elif c == ";" and depth_paren == 0 == depth_brace:
             found.append(text[start : i + 1])
             start = i + 1
     return found
