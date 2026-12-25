@@ -258,6 +258,17 @@ begin
          Check (Raised, "unavailable output raises");
    end;
 
+   --  A negative std_dev on principal is an error that names std_dev.
+   declare
+      R : constant U.Principal_Result :=
+        Principal ((4.0, 0.1), (1.0, 0.1), (2.5, -0.1));
+   begin
+      Check (not R.Ok, "principal: bad std_dev is an error");
+      Check
+        (Ricemath_Sections.Errors.Image (R.Fault.Name) = "std_dev",
+         "principal: the error names std_dev");
+   end;
+
    if Failures /= 0 then
       Ada.Text_IO.Put_Line ("FAILED:" & Natural'Image (Failures));
       Ada.Command_Line.Set_Exit_Status (Ada.Command_Line.Failure);
