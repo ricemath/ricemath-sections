@@ -793,6 +793,6 @@ int main(int argc, char **argv)
     action.val.num = 2.0; check(info(&action)->val.err == xlerrValue);
     check(info(NULL)->val.err == xlerrValue); check(close_xll() == 1);
     check(FreeLibrary(module) != 0);
-    (void)printf("XLL: 59 registrations (7 uncertain), existing exact results, 70 formed references and the uncertain reference rows plus invalid input checks; failures=%u\n", failures);
+    (void)printf("XLL: 64 registrations (7 uncertain), existing exact results, 70 formed references and the uncertain reference rows plus invalid input checks; failures=%u\n", failures);
     return failures != 0 ? 1 : 0;
 }
