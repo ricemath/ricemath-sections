@@ -12,15 +12,20 @@ import (
 // headerExceptions lists the C names that the Go package does not offer as a function, each with its reason.
 // Names are the C names without the prefix rm_sections_ and without the suffix _f32.
 var headerExceptions = map[string]string{
-	"version":          "the Go package has its own version constant, not a function",
-	"error_kind":       "Go returns errors as values (errors.go), not as an error-kind call",
-	"error_kind_name":  "Go error values print their own text (errors.go)",
-	"status_name":      "Go error values print their own text (errors.go)",
-	"principal":        "Go name is PrincipalOf (sections.go)",
-	"angle_equal":      "Go name is AngleEqual (angle_z.go)",
-	"regular_polygon":  "Go name is RegularPolygon (polygon.go)",
-	"torsion_circle":   "Go name is TorsionCircle (torsion.go)",
-	"fem_shear_centre": "Go name is FEMShearCentre (fem.go)",
+	"version":         "the Go package has its own version constant, not a function",
+	"error_kind":      "Go returns errors as values (errors.go), not as an error-kind call",
+	"error_kind_name": "Go error values print their own text (errors.go)",
+	"status_name":     "Go error values print their own text (errors.go)",
+}
+
+// headerAliases gives the Go identifier of a C name that Go names in another way (checked in the Go sources).
+var headerAliases = map[string]string{
+	"principal":              "PrincipalOf",
+	"fem_shear_areas_cowper": "ShearAreasCowper",
+	"fem_shear_areas_pilkey": "ShearAreasPilkey",
+	"fem_shear_centre":       "ShearCentreTrefftz",
+	"fem_torsion_constant":   "TorsionConstantFem",
+	"fem_warping_constant":   "WarpingConstantFem",
 }
 
 // headerGoName gives the Go identifier of a C name without the prefix: snake case to a name in Go's style.
@@ -73,7 +78,16 @@ func TestHeaderFunctionsAreInGo(t *testing.T) {
 			continue
 		}
 		g := headerGoName(n)
-		if !strings.Contains(src, "func "+g+"[") && !strings.Contains(src, "func "+g+"(") {
+		if a, ok := headerAliases[n]; ok {
+			g = a
+		}
+		found := false
+		for _, id := range []string{g, "New" + g} {
+			if strings.Contains(src, "func "+id+"[") || strings.Contains(src, "func "+id+"(") {
+				found = true
+			}
+		}
+		if !found {
 			missing = append(missing, n+" ("+g+")")
 		}
 	}
