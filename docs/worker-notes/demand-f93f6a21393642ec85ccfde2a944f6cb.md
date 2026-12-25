@@ -1,3 +1,4 @@
 - Plan: fix gate findings (cargo fmt in wasm/src/lib.rs; header_coverage_test.go gosec/prealloc; principal_uncertain_test.go staticcheck). Then check ada/excel coverage tests and the pending list.
 - Only run focused tests for changed files; do not run full gate.
 - fmt/staticcheck findings already fixed at head; added gosec nosec in header_coverage_test.go
+- last: committed gosec fix; go HeaderCoverage/Principal tests ok; wasm replay needs built artifact (not run)
