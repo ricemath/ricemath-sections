@@ -10,7 +10,7 @@ keywords = ["section-properties", "moment-of-inertia", "section-modulus", "torsi
 categories = ["science", "mathematics", "no-std"]
 repository = "https://github.com/ricemath/ricemath-sections"
 include = [
-    "/src/**", "/tests/**", "/examples/**", "/benches/**", "/README.md", "/LICENSE-MIT",
+    "/src/**", "/tests/**", "/examples/**", "/README.md", "/LICENSE-MIT",
     "/LICENSE-APACHE", "/NOTICE", "/PROVENANCE.md", "/CHANGELOG.md",
     "/CITATION.cff", "/Cargo.toml",
     # These tests read docs/, tools/ or benches/, which the package leaves out.
