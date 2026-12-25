@@ -8,6 +8,8 @@ export PATH="$JS_TOOLS/node_modules/.bin:$HOME/.local/bin:$HOME/.cargo/bin:$PATH
 cd "$(dirname "$0")/.."
 export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
 export CARGO_NET_OFFLINE=true
+# A missing program is an error in the gate: tests that start a program must not skip it.
+export RICEMATH_REPO_TESTS=1
 J="-j 2"
 
 step() { printf '\n== %s\n' "$*"; }
@@ -545,7 +547,6 @@ step "WebAssembly: npm README example, section order and links"
   node --test wasm/tests/readme.mjs
 
 export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=-trimpath
-export RICEMATH_REPO_TESTS=1
 # ~/.cache is not writable here: go-build is mode 0700 and owned by another
 # user, and staticcheck and golangci-lint cannot create files under ~/.cache.
 # This run keeps those caches under target/. Later steps keep the default.

@@ -1,11 +1,18 @@
 //! Checks the examples of `docs/c-api.md`: each complete program of the Quick start and each function
 //! example is compiled with `cc`, run, and its output is compared with the text block after it.
+#[cfg(all(unix, not(target_env = "musl")))]
+#[path = "tool_present/mod.rs"]
+mod tool_present;
+
 #[cfg(test)]
 mod tests {
 
     use core::fmt::Write as _;
     use std::path::{Path, PathBuf};
     use std::process::Command;
+
+    #[cfg(all(unix, not(target_env = "musl")))]
+    use super::tool_present::tool_present;
 
     fn root() -> PathBuf {
         Path::new(env!("CARGO_MANIFEST_DIR"))
@@ -14,6 +21,7 @@ mod tests {
             .to_path_buf()
     }
 
+    #[cfg(all(unix, not(target_env = "musl")))]
     /// Finds the static library of the C crate; builds it when it is missing.
     fn static_library() -> PathBuf {
         let name = "libricemath_sections_capi.a";
@@ -120,6 +128,7 @@ mod tests {
         out
     }
 
+    #[cfg(all(unix, not(target_env = "musl")))]
     fn compile(source: &Path, binary: &Path, lib: &Path) {
         let status = Command::new("cc")
             .args(["-std=c99", "-Wall", "-Wextra", "-I"])
@@ -133,6 +142,7 @@ mod tests {
         assert!(status.success(), "cc failed on {}", source.display());
     }
 
+    #[cfg(all(unix, not(target_env = "musl")))]
     fn run(binary: &Path) -> String {
         let out = Command::new(binary).output().expect("the program runs");
         assert!(out.status.success(), "{} failed", binary.display());
@@ -146,8 +156,12 @@ mod tests {
         std::fs::read_to_string(root().join("docs/c-api.md")).expect("docs/c-api.md")
     }
 
+    #[cfg(all(unix, not(target_env = "musl")))]
     #[test]
     fn quick_start_programs_print_the_text_after_them() {
+        if !tool_present("cc", "--version") {
+            return;
+        }
         let text = page();
         let lines: Vec<&str> = text.lines().collect();
         let examples = programs(&lines);
@@ -168,8 +182,12 @@ mod tests {
         std::fs::remove_dir_all(&dir).ok();
     }
 
+    #[cfg(all(unix, not(target_env = "musl")))]
     #[test]
     fn every_function_example_prints_the_text_after_it() {
+        if !tool_present("cc", "--version") {
+            return;
+        }
         let text = page();
         let lines: Vec<&str> = text.lines().collect();
         let examples = function_examples(&lines);
