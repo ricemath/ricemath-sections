@@ -1,0 +1,4 @@
+SECTIONS-FUNCTIONS-IN-GO-ADA-JS-EXCEL: remove stray root file .commit-msg.txt
+
+The file was committed to the repository root by mistake. It is removed from the branch.
+No source, test or reference data is changed.
