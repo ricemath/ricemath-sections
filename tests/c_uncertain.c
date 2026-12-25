@@ -241,7 +241,7 @@ static void principal_forms(const char *path) {
     int32_t note[3];
     int o, i;
     struct rm_sections_principal pl;
-    rm_sections_principal_u pu;
+    rm_sections_principal_uout pu;
     rm_measured m[3];
     if (line[0] == '#' || line[0] == '\n') continue;
     name = strtok_r(line, "\t", &save); out = strtok_r(NULL, "\t", &save);
@@ -260,7 +260,7 @@ static void principal_forms(const char *path) {
   CHECK(rows == 15);
   { /* The jump: ixx < iyy and ixy within 2 std_dev of 0: theta is unavailable, i1 and i2 are valid. */
     rm_measured a = { 1.0, 0.01 }, b = { 4.0, 0.01 }, c = { 0.005, 0.01 };
-    rm_sections_principal_u pu;
+    rm_sections_principal_uout pu;
     CHECK(rm_sections_principal_u(a, b, c, &pu, NULL) == 0);
     CHECK((pu.theta.note & 255) == RM_NOTE_UNAVAILABLE && isnan(pu.theta.value) && isnan(pu.theta.std_dev));
     CHECK(pu.i1.note == 0 && pu.i1.std_dev > 0 && pu.i2.std_dev > 0);
@@ -268,7 +268,7 @@ static void principal_forms(const char *path) {
   }
   { /* The cone: ixx = iyy, ixy = 0. */
     rm_measured a = { 2.0, 0.01 }, c = { 0.0, 0.01 };
-    rm_sections_principal_u pu;
+    rm_sections_principal_uout pu;
     CHECK(rm_sections_principal_u(a, a, c, &pu, NULL) == 0);
     CHECK(pu.i1.note == RM_NOTE_NEAR_LIMIT + 256 * 1 && pu.i2.note == pu.i1.note && (pu.theta.note & 255) == RM_NOTE_UNAVAILABLE);
   }
@@ -281,7 +281,7 @@ static void principal_forms(const char *path) {
     CHECK(rm_sections_principal_propagate(v, s, bad, ov, os, note, grad, NULL) != 0);
   }
   { rm_measured_f32 a = { 5.0f, 0.1f }, b = { 2.0f, 0.1f }, c = { 0.5f, 0.05f };
-    rm_sections_principal_u_f32 pu;
+    rm_sections_principal_uout_f32 pu;
     float v[3] = { 5.0f, 2.0f, 0.5f }, s[3] = { 0.1f, 0.1f, 0.05f }, ov[3], os[3], grad[9];
     int32_t note[3];
     CHECK(rm_sections_principal_f32_u(a, b, c, &pu, NULL) == 0 && pu.i1.std_dev > 0 && pu.theta.std_dev > 0);
