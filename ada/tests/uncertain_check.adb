@@ -100,6 +100,28 @@ procedure Uncertain_Check is
             Plain := T.Torsion_Rectangle (V (1), V (2)).Value;
             Out_Of := R.Item;
          end;
+      elsif Fn = "principal" then
+         declare
+            R : constant U.Principal_Result :=
+              Principal
+                ((V (1), 1.0E-3), (V (2), 1.0E-3), (V (3), 1.0E-3));
+            Q : constant X.Values.Principal :=
+              X.Principal ((V (1), V (2), V (3)));
+         begin
+            Ok := R.Ok;
+            if Ok then
+               if Outn = "i1" then
+                  Out_Of := R.Item.I1;
+                  Plain := Q.I1;
+               elsif Outn = "i2" then
+                  Out_Of := R.Item.I2;
+                  Plain := Q.I2;
+               else
+                  Out_Of := R.Item.Theta;
+                  Plain := Q.Theta;
+               end if;
+            end if;
+         end;
       else
          declare
             P : X.Values.Moments;
@@ -167,6 +189,11 @@ procedure Uncertain_Check is
    end Replay;
 begin
    Replay (Ada.Command_Line.Argument (1));
+   --  The principal reference table (theta is unavailable only at the cone
+   --  and on the jump; the rows of the table are all available).
+   if Ada.Command_Line.Argument_Count >= 2 then
+      Replay (Ada.Command_Line.Argument (2));
+   end if;
 
    --  Plain literal calls: no qualified expression is needed.
    declare
