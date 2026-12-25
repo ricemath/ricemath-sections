@@ -92,10 +92,7 @@ export function torsion_rectangle(width: number, height: number): number {
  * @param thickness Thickness in length units, finite and greater than zero.
  * @returns Section properties of the angle, as a row of values.
  */
-export function angle_equal(
-  leg: number,
-  thickness: number,
-): (number | string)[][] {
+export function angle_equal(leg: number, thickness: number): (number | string)[][] {
   return call(() => [
     Object.values(engine().f64.angleEqual(leg, thickness)).map(
       (value: number | null): number | string => value ?? "",
