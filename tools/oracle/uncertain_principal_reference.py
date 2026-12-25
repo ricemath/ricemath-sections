@@ -1,4 +1,4 @@
-"""Write tests/data/uncertain_principal_reference.tsv: partial derivatives of `principal` (mpmath, 50 digits).
+"""Write tests/data/uncertain_principal_reference.tsv (partials of `principal`, mpmath, 50 digits).
 
 The formulas are the principal moments of the second-moment tensor (the eigenvalues of
 [[ixx, -ixy], [-ixy, iyy]] and the axis angle theta = atan2(-2 ixy, ixx - iyy) / 2). They do not
@@ -31,17 +31,24 @@ POINTS = [[5.0, 2.0, 0.5], [1.2, 3.4, -0.7], [4.0, 1.0, 2.5], [2.0, 2.0, -1.0], 
 
 def main() -> None:
     """Write the table."""
-    lines = ["# function\toutput\tinputs\tgradient (mpmath, 50 digits; made by tools/oracle/uncertain_principal_reference.py)"]
+    head = "# function\toutput\tinputs\tgradient (mpmath, 50 digits; made by "
+    lines = [head + "tools/oracle/uncertain_principal_reference.py)"]
     for p in POINTS:
         pt = tuple(mpf(x) for x in p)
         ins = ",".join(str(mpmath.nstr(x, 17)) for x in pt)
         for k, out in enumerate(["i1", "i2", "theta"]):
             g = [
-                mp.diff(lambda *a, k=k: principal(*a)[k], pt, tuple(1 if j == i else 0 for j in range(3)))
+                mp.diff(
+                    lambda *a, k=k: principal(*a)[k],
+                    pt,
+                    tuple(1 if j == i else 0 for j in range(3)),
+                )
                 for i in range(3)
             ]
-            lines.append(f"principal\t{out}\t{ins}\t" + ",".join(str(mpmath.nstr(x, 40)) for x in g))
-    (ROOT / "tests" / "data" / "uncertain_principal_reference.tsv").write_text("\n".join(lines) + "\n")
+            grad = ",".join(str(mpmath.nstr(x, 40)) for x in g)
+            lines.append(f"principal\t{out}\t{ins}\t{grad}")
+    target = ROOT / "tests" / "data" / "uncertain_principal_reference.tsv"
+    target.write_text("\n".join(lines) + "\n")
 
 
 if __name__ == "__main__":
