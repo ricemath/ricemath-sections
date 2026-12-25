@@ -420,10 +420,8 @@ package body Ricemath_Sections.Uncertain is
       return
         (True,
          (Kind => Zero_Area),
-         (I1    =>
-            Make (P.I1, [0.5 + Gd, 0.5 - Gd, Gc], M, Corr, Warn),
-          I2    =>
-            Make (P.I2, [0.5 - Gd, 0.5 + Gd, -Gc], M, Corr, Warn),
+         (I1    => Make (P.I1, [0.5 + Gd, 0.5 - Gd, Gc], M, Corr, Warn),
+          I2    => Make (P.I2, [0.5 - Gd, 0.5 + Gd, -Gc], M, Corr, Warn),
           Theta => Theta));
    end Principal;
 end Ricemath_Sections.Uncertain;
