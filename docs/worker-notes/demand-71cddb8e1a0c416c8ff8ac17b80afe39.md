@@ -1,0 +1,2 @@
+- 19:26 Start: inspect branch state, Go/Ada/wasm/excel principal and angle_equal, coverage tests. Plan: fix gate-failing items first (fmt, clippy, gosec/prealloc), then add functions.
+- 19:26 fixed go lint: gosec nolint, prealloc keys, Pow->mul in principal test. next: go test

@@ -60,7 +60,7 @@ func TestPrincipalUStdDevFromInputs(t *testing.T) {
 	// I1 gradient is (0.5 + d/4r, 0.5 - d/4r, c/r) with d = 3, c = 0.5, r = hypot(1.5, 0.5).
 	r := math.Hypot(1.5, 0.5)
 	gd := 3 * 0.25 / r
-	want := math.Sqrt(math.Pow(0.5+gd, 2)*0.01 + math.Pow(0.5-gd, 2)*0.01)
+	want := math.Sqrt((0.5+gd)*(0.5+gd)*0.01 + (0.5-gd)*(0.5-gd)*0.01)
 	if !closeTo(out.I1.StdDev, want, 1e-12) {
 		t.Errorf("I1 std_dev = %g, want %g", out.I1.StdDev, want)
 	}

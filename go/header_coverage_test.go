@@ -60,14 +60,15 @@ func TestHeaderFunctionsAreInGo(t *testing.T) {
 		if strings.HasSuffix(f, "_test.go") {
 			continue
 		}
-		b, err := os.ReadFile(f)
+		// The file names come from filepath.Glob of the package folder, not from input.
+		b, err := os.ReadFile(f) //nolint:gosec // G304: fixed package folder, no outside input
 		if err != nil {
 			t.Fatal(err)
 		}
 		src += string(b)
 	}
 
-	var keys []string
+	keys := make([]string, 0, len(names))
 	for n := range names {
 		keys = append(keys, n)
 	}
