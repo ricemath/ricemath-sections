@@ -56,12 +56,10 @@ def file_level_statements(code: str) -> list[str]:
             if stack:
                 stack.pop()
             buf.clear()
-        elif ch == "(":
-            if paren == 0 and not hidden:
+        elif ch in "()":
+            if ch == "(" and paren == 0 and not hidden:
                 buf.append("(")
-            paren += 1
-        elif ch == ")":
-            paren = max(0, paren - 1)
+            paren = max(0, paren + (1 if ch == "(" else -1))
         elif ch == ";":
             if not hidden:
                 statements.append("".join(buf))
