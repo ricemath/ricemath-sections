@@ -1,0 +1,7 @@
+go: header coverage reads package files through fs.ReadFile (gosec G304)
+
+The header coverage test reads the Go files of the package folder with
+fs.ReadFile over os.DirFS, so the gosec finding on os.ReadFile is gone.
+The math.Pow and prealloc findings were already fixed at this head.
+
+Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>
