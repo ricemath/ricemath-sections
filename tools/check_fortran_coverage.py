@@ -21,7 +21,7 @@ def header_functions(text):
 def missing(header_text, fortran_text, exceptions=EXCEPTIONS):
     low = fortran_text.lower()
     return [n for n in header_functions(header_text)
-            if n not in exceptions and not re.search(r"bind\(c,\s*name='{}'\)".format(re.escape(n)), low)]
+            if n not in exceptions and not re.search(rf"bind\(c,\s*name='{re.escape(n)}'\)", low)]
 
 
 def main():
@@ -34,7 +34,7 @@ def main():
     if "--self-test" in sys.argv:
         names = header_functions(header)
         victim = names[0]
-        cut = re.sub(r"bind\(c,\s*name='%s'\)".format(re.escape(victim)), "bind(c, name='x')", fortran.lower())
+        cut = re.sub(rf"bind\(c,\s*name='{re.escape(victim)}'\)", "bind(c, name='x')", fortran.lower())
         found = missing(header, cut)
         if victim not in found:
             print("self-test failed: the test did not name", victim)
