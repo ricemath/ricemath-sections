@@ -73,6 +73,24 @@ package body Ricemath_Header_Coverage_Tests is
       return False;
    end Mentioned;
 
+   --  The Ada identifier of a C name where Ada spells it in another way (checked in ada/src).
+   function Ada_Name (C : String) return String is
+   begin
+      if C = "fem_torsion_constant" then
+         return "torsion_constant_fem";
+      elsif C = "fem_warping_constant" then
+         return "warping_constant_fem";
+      elsif C = "fem_shear_centre" then
+         return "shear_centre_trefftz";
+      elsif C = "i_shape_symmetric_filleted" then
+         return "ishape_symmetric_filleted";
+      elsif C = "i_shape_symmetric_tapered" then
+         return "ishape_symmetric_tapered";
+      else
+         return C;
+      end if;
+   end Ada_Name;
+
    procedure Header_Names_Are_In_Ada (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
       Header  : constant String := Read_File ("capi/include/ricemath_sections.h");
@@ -111,7 +129,7 @@ package body Ricemath_Header_Coverage_Tests is
                     or else Name = "regular_polygon" or else Name = "trapezoid"
                     or else Name = "triangle" or else Name = "z_shape";
                begin
-                  if not Skip and then not Mentioned (Sources, Name) then
+                  if not Skip and then not Mentioned (Sources, Ada_Name (Name)) then
                      Missing := Missing + 1;
                      Ada.Text_IO.Put_Line ("missing in ada/src: " & Name);
                   end if;
