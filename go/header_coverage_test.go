@@ -63,7 +63,7 @@ func TestHeaderFunctionsAreInGo(t *testing.T) {
 		if strings.HasSuffix(f, "_test.go") {
 			continue
 		}
-		b, err := fs.ReadFile(pkg, f) // #nosec G304 -- f comes from filepath.Glob in the package folder
+		b, err := fs.ReadFile(pkg, f)
 		if err != nil {
 			t.Fatal(err)
 		}
