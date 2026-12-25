@@ -115,11 +115,19 @@ dependencies = [
 ]
 
 [[package]]
+name = "ricemath-sections-capi"
+version = "0.1.2"
+dependencies = [
+ "ricemath-sections",
+]
+
+[[package]]
 name = "ricemath-sections-pyo3"
 version = "0.1.2"
 dependencies = [
  "pyo3",
  "ricemath-sections",
+ "ricemath-sections-capi",
 ]
 
 [[package]]

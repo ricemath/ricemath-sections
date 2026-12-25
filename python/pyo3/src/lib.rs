@@ -3,6 +3,7 @@
 
 #[rustfmt::skip]
 mod batch;
+mod keep;
 #[rustfmt::skip]
 mod geometry;
 #[rustfmt::skip]
@@ -207,7 +208,8 @@ mod shapes {
 }
 
 /// The module `pyrmathsections._native_pyo3`.
-#[pymodule(name = "_native_pyo3")]
+#[cfg_attr(not(feature = "free-threaded"), pymodule(name = "_native_pyo3"))]
+#[cfg_attr(feature = "free-threaded", pymodule(name = "_native_pyo3", gil_used = false))]
 #[rustfmt::skip]
 fn native_pyo3(py: Python<'_>, m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add("__version__", ricemath_sections::VERSION)?;
