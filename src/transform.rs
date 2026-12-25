@@ -512,9 +512,10 @@ pub fn principal_propagate<T: Float>(
     let q = d * d + 4.0 * c * c;
     let g3 = [c / q, -c / q, -d / q];
     // The corner: r within 2 standard deviations of 0 (uncertainty of d/2 and c, as given).
-    let sd_r = std_of(&[gr_d * 2.0, 0.0, gr_c].map(|x| x), &p).max(0.0);
-    let sd_dc = libm::sqrt(variance(&[0.5, -0.5, 0.0], &p.sd, p.r.as_ref()) + variance(&[0.0, 0.0, 1.0], &p.sd, p.r.as_ref()));
-    let _ = sd_r;
+    let sd_dc = libm::sqrt(
+        variance(&[0.5, -0.5, 0.0], &p.sd, p.r.as_ref())
+            + variance(&[0.0, 0.0, 1.0], &p.sd, p.r.as_ref()),
+    );
     let corner = r - 2.0 * sd_dc <= 0.0;
     let warn = if corner { Some(crate::uncertain::near("ixx")) } else { None };
     // The jump of theta: ixy within 2 sd of 0 while ixx < iyy, or the origin of the cone.

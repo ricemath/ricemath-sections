@@ -53,6 +53,8 @@ typedef struct { float value, std_dev; int32_t note; } rm_measured_out_f32;
 
 typedef struct rm_sections_moments_u { rm_measured_out ixx, iyy, ixy; } rm_sections_moments_u;
 typedef struct rm_sections_moments_u_f32 { rm_measured_out_f32 ixx, iyy, ixy; } rm_sections_moments_u_f32;
+typedef struct rm_sections_principal_u { rm_measured_out i1, i2, theta; } rm_sections_principal_u;
+typedef struct rm_sections_principal_u_f32 { rm_measured_out_f32 i1, i2, theta; } rm_sections_principal_u_f32;
 
 #ifdef __cplusplus
 extern "C" {
@@ -74,8 +76,10 @@ int32_t rm_sections_shift_u(rm_measured ixx, rm_measured iyy, rm_measured ixy, r
 int32_t rm_sections_shift_f32_u(rm_measured_f32 ixx, rm_measured_f32 iyy, rm_measured_f32 ixy, rm_measured_f32 area, rm_measured_f32 dx, rm_measured_f32 dy, rm_sections_moments_u_f32 *out, rm_sections_error_detail *detail);
 int32_t rm_sections_rotate_u(rm_measured ixx, rm_measured iyy, rm_measured ixy, rm_measured angle, rm_sections_moments_u *out, rm_sections_error_detail *detail);
 int32_t rm_sections_rotate_f32_u(rm_measured_f32 ixx, rm_measured_f32 iyy, rm_measured_f32 ixy, rm_measured_f32 angle, rm_sections_moments_u_f32 *out, rm_sections_error_detail *detail);
+int32_t rm_sections_principal_u(rm_measured ixx, rm_measured iyy, rm_measured ixy, rm_sections_principal_u *out, rm_sections_error_detail *detail);
+int32_t rm_sections_principal_f32_u(rm_measured_f32 ixx, rm_measured_f32 iyy, rm_measured_f32 ixy, rm_sections_principal_u_f32 *out, rm_sections_error_detail *detail);
 
-/* Lower-level forms. Inputs, then outputs: 1 output (3 for shift and rotate). */
+/* Lower-level forms. Inputs, then outputs: 1 output (3 for shift, rotate and principal). */
 int32_t rm_sections_torsion_circle_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_sections_error_detail *detail);
 int32_t rm_sections_torsion_circle_f32_propagate(const float *value, const float *std_dev, const float *corr, float *out_value, float *out_std_dev, int32_t *out_note, float *out_grad, rm_sections_error_detail *detail);
 int32_t rm_sections_torsion_hollow_circle_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_sections_error_detail *detail);
@@ -90,6 +94,8 @@ int32_t rm_sections_shift_propagate(const double *value, const double *std_dev, 
 int32_t rm_sections_shift_f32_propagate(const float *value, const float *std_dev, const float *corr, float *out_value, float *out_std_dev, int32_t *out_note, float *out_grad, rm_sections_error_detail *detail);
 int32_t rm_sections_rotate_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_sections_error_detail *detail);
 int32_t rm_sections_rotate_f32_propagate(const float *value, const float *std_dev, const float *corr, float *out_value, float *out_std_dev, int32_t *out_note, float *out_grad, rm_sections_error_detail *detail);
+int32_t rm_sections_principal_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_sections_error_detail *detail);
+int32_t rm_sections_principal_f32_propagate(const float *value, const float *std_dev, const float *corr, float *out_value, float *out_std_dev, int32_t *out_note, float *out_grad, rm_sections_error_detail *detail);
 
 #ifdef __cplusplus
 }

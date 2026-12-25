@@ -11,7 +11,7 @@ use super::{
 use core::array::from_fn;
 use ricemath_sections::Float;
 use ricemath_sections::torsion;
-use ricemath_sections::transform::{self, MomentsPropagated};
+use ricemath_sections::transform::{self, MomentsPropagated, PrincipalPropagated};
 use ricemath_sections::uncertain::{Field, Propagated, UncertainError, WarningKind};
 
 /// Status: a standard deviation is negative, infinite or NaN.
@@ -57,6 +57,18 @@ pub struct RmMomentsU<T> {
     pub iyy: RmMeasuredOut<T>,
     /// The product moment.
     pub ixy: RmMeasuredOut<T>,
+}
+
+/// The outputs of an uncertain `principal`.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct RmPrincipalU<T> {
+    /// The larger principal moment.
+    pub i1: RmMeasuredOut<T>,
+    /// The smaller principal moment.
+    pub i2: RmMeasuredOut<T>,
+    /// The angle of the first principal axis.
+    pub theta: RmMeasuredOut<T>,
 }
 
 /// Static text of a note.
@@ -128,6 +140,12 @@ fn moments_out<T: Float, const N: usize>(
     r: Result<MomentsPropagated<T, N>, UncertainError>,
 ) -> Raw<T, N, 3> {
     r.map(|p| ([p.output.ixx, p.output.iyy, p.output.ixy], p.gradient))
+}
+
+fn principal_out<T: Float>(
+    r: Result<PrincipalPropagated<T>, UncertainError>,
+) -> Raw<T, 3, 3> {
+    r.map(|p| ([p.output.i1, p.output.i2, p.output.theta], p.gradient))
 }
 
 fn compute<T: Float, const N: usize, const M: usize>(
@@ -487,4 +505,24 @@ export_pair!(
     rotate_propagate,
     moments_out,
     [ixx, iyy, ixy, angle]
+);
+export_pair!(
+    f64,
+    rm_sections_principal_u,
+    rm_sections_principal_propagate,
+    RmPrincipalU<f64>,
+    transform,
+    principal_propagate,
+    principal_out,
+    [ixx, iyy, ixy]
+);
+export_pair!(
+    f32,
+    rm_sections_principal_f32_u,
+    rm_sections_principal_f32_propagate,
+    RmPrincipalU<f32>,
+    transform,
+    principal_propagate,
+    principal_out,
+    [ixx, iyy, ixy]
 );
