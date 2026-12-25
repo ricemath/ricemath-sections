@@ -59,3 +59,4 @@ UDF(angle_equal, ANGLE_EQUAL, ANGLE_EQUAL, "Equal leg angle. Leg and thickness i
 UDF(hollow_ellipse, HOLLOW_ELLIPSE, HOLLOW_ELLIPSE, "Elliptical tube. Outer and inner width and height in length; 24 section fields in length, length^2, length^3, length^4 and radians.")
 UDF(regular_polygon, REGULAR_POLYGON, REGULAR_POLYGON, "Regular polygon. Sides as a count from 3; circumradius in length; 24 section fields in length, length^2, length^3, length^4 and radians.")
 UDF(trapezoid, TRAPEZOID, TRAPEZOID, "Trapezoid section. Bottom width, top width and height in length; 24 section fields in length, length^2, length^3, length^4 and radians.")
+UDF(composite, COMPOSITE, COMPOSITE, "Composite section from parts. One row per part: shape code, six shape values, dx, dy, angle, weight; 24 section fields in length, length^2, length^3, length^4 and radians.")

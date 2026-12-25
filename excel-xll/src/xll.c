@@ -294,6 +294,32 @@ static int array_values_f32(XLOPER12 *input, float **values, size_t columns, siz
 #define TYPE_TRAPEZOID "QBBB$"
 #define ARG_TRAPEZOID "bottom_width,top_width,height"
 #define CALL_TRAPEZOID(fn) rm_sections_section out = {0}; int32_t status = fn(bottom_width, top_width, height, &out, NULL); double data[24]; memcpy(data, &out, sizeof data); return vector(status, data, 24)
+#define PARAM_COMPOSITE XLOPER12 *input
+#define TYPE_COMPOSITE "QQ$"
+#define ARG_COMPOSITE "parts"
+#define CALL_COMPOSITE(fn) double *values = NULL; size_t count = 0; if (array_values(input, &values, 11, &count) == 0) { return scalar(RM_SECTIONS_UNKNOWN_ERROR, 0); } rm_sections_section out = {0}; int32_t status = composite_call(values, count, &out); free(values); double data[24]; memcpy(data, &out, sizeof data); return vector(status, data, 24)
+/* Composite: one row per part, 11 values (shape code, six shape values, dx, dy, angle, weight). */
+static int32_t composite_call(const double *values, size_t count, rm_sections_section *out)
+{
+    if (count % 11 != 0) { return RM_SECTIONS_UNKNOWN_ERROR; }
+    size_t n = count / 11;
+    rm_sections_part *parts = malloc((n == 0 ? 1 : n) * sizeof *parts);
+    if (parts == NULL) { return RM_SECTIONS_UNKNOWN_ERROR; }
+    for (size_t i = 0; i < n; ++i) {
+        const double *row = values + i * 11;
+        if (!(row[0] >= 0.0 && row[0] <= 4294967295.0)) { free(parts); return RM_SECTIONS_UNKNOWN_ERROR; }
+        parts[i].shape = (uint32_t)row[0];
+        for (size_t j = 0; j < 6; ++j) { parts[i].params[j] = row[1 + j]; }
+        parts[i].dx = row[7];
+        parts[i].dy = row[8];
+        parts[i].angle = row[9];
+        parts[i].weight = row[10];
+    }
+    int32_t status = rm_sections_composite(parts, n, out, NULL);
+    free(parts);
+    return status;
+}
+
 #define UDF(name, id, shape, help) \
     __declspec(dllexport) XLOPER12 *WINAPI xll_##name(PARAM_##shape); \
     __declspec(dllexport) XLOPER12 *WINAPI xll_##name(PARAM_##shape) { CALL_##shape(rm_sections_##name); }
