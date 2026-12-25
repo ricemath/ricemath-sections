@@ -865,6 +865,15 @@ module ricemath_sections
       type(rm_sections_shear_areas_f32), intent(out) :: out
       type(rm_sections_error_detail), intent(inout), optional :: detail
     end function rm_sections_fem_shear_areas_cowper_f32
+    integer(c_int32_t) function rm_sections_principal(ixx, iyy, ixy, out, detail) &
+        bind(c, name='rm_sections_principal')
+      import
+      real(c_double), value :: ixx
+      real(c_double), value :: iyy
+      real(c_double), value :: ixy
+      type(rm_sections_principal), intent(out) :: out
+      type(rm_sections_error_detail), intent(inout), optional :: detail
+    end function rm_sections_principal
     integer(c_int32_t) function rm_sections_shift_f32(ixx, iyy, ixy, area, dx, dy, out, detail) &
         bind(c, name='rm_sections_shift_f32')
       import
@@ -1000,18 +1009,6 @@ module ricemath_sections
     end function rm_sections_rotate
     module procedure rm_sections_rotate_u
   end interface rm_sections_rotate
-  interface rm_sections_principal
-    integer(c_int32_t) function rm_sections_principal(ixx, iyy, ixy, out, detail) &
-        bind(c, name='rm_sections_principal')
-      import
-      real(c_double), value :: ixx
-      real(c_double), value :: iyy
-      real(c_double), value :: ixy
-      type(rm_sections_principal), intent(out) :: out
-      type(rm_sections_error_detail), intent(inout), optional :: detail
-    end function rm_sections_principal
-    module procedure rm_sections_principal_u
-  end interface rm_sections_principal
 
 
 
