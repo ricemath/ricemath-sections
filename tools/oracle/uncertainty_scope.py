@@ -364,7 +364,11 @@ def main() -> None:
         ),
         "",
     ]
-    (ROOT / "docs" / "uncertainty-scope.md").write_text("\n".join(lines))
+    page = ROOT / "docs" / "uncertainty-scope.md"
+    # Sections 4 and later describe the language bindings; they are kept as they stand.
+    old = page.read_text() if page.exists() else ""
+    tail = old[old.index("\n## 4.") :] if "\n## 4." in old else ""
+    page.write_text("\n".join(lines) + tail)
     print(f"{len(funcs)} functions, {len(scope_keys)} in scope")
 
 
