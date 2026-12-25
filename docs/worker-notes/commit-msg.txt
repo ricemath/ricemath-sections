@@ -1,0 +1,5 @@
+SECTIONS-REFACTORY-36-FILLETS: fix 3 govet shadow sites in go/fillets.go
+
+Reuse the outer err in the three checkRadius if statements. No arithmetic or signature change.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
