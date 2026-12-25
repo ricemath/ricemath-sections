@@ -1,6 +1,0 @@
-- 19:26 Start: inspect branch state, Go/Ada/wasm/excel principal and angle_equal, coverage tests. Plan: fix gate-failing items first (fmt, clippy, gosec/prealloc), then add functions.
-- 19:26 fixed go lint: gosec nolint, prealloc keys, Pow->mul in principal test. next: go test
-- 19:27 Go done (commit exists in snapshot 29e6dedd). wasm fmt already clean. Checking ada/wasm/excel next.
-- 19:27 wasm built; check-types and principal_uncertain pass. next: replay, excel tests
-- 19:28 ada test_main built; run from repo root. replay ok; excel no node_modules
-- 19:28 Ada test_main 25/25 pass (run from repo root). wasm replay+types+principal pass. excel vitest not runnable (no node_modules); excel header_coverage.mjs OK. Last line: about 5 min remain, committing.
