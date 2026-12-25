@@ -865,15 +865,6 @@ module ricemath_sections
       type(rm_sections_shear_areas_f32), intent(out) :: out
       type(rm_sections_error_detail), intent(inout), optional :: detail
     end function rm_sections_fem_shear_areas_cowper_f32
-    integer(c_int32_t) function rm_sections_principal(ixx, iyy, ixy, out, detail) &
-        bind(c, name='rm_sections_principal')
-      import
-      real(c_double), value :: ixx
-      real(c_double), value :: iyy
-      real(c_double), value :: ixy
-      type(rm_sections_principal), intent(out) :: out
-      type(rm_sections_error_detail), intent(inout), optional :: detail
-    end function rm_sections_principal
     integer(c_int32_t) function rm_sections_shift_f32(ixx, iyy, ixy, area, dx, dy, out, detail) &
         bind(c, name='rm_sections_shift_f32')
       import
@@ -1009,6 +1000,19 @@ module ricemath_sections
     end function rm_sections_rotate
     module procedure rm_sections_rotate_u
   end interface rm_sections_rotate
+  interface rm_sections_principal
+    integer(c_int32_t) function rm_sections_principal(ixx, iyy, ixy, out, detail) &
+        bind(c, name='rm_sections_principal')
+      import
+      real(c_double), value :: ixx
+      real(c_double), value :: iyy
+      real(c_double), value :: ixy
+      type(rm_sections_principal), intent(out) :: out
+      type(rm_sections_error_detail), intent(inout), optional :: detail
+    end function rm_sections_principal
+    module procedure rm_sections_principal_u
+  end interface rm_sections_principal
+
 
 
   ! BEGIN GENERATED UNCERTAIN DECLARATIONS (tools/gen_uncertain_fortran.py; do not edit by hand)
@@ -1039,6 +1043,10 @@ module ricemath_sections
   type :: moments_u
     type(measured_out) :: ixx, iyy, ixy
   end type moments_u
+
+  type :: principal_u
+    type(measured_out) :: i1, i2, theta
+  end type principal_u
 
   interface
     function rm_cnote_text(note) bind(c, name='rm_sections_note_text')
@@ -1109,6 +1117,15 @@ module ricemath_sections
       integer(c_int32_t), intent(out) :: on(*)
       type(rm_sections_error_detail), intent(inout), optional :: detail
     end function rm_cprop_rotate
+    integer(c_int32_t) function rm_cprop_principal(value, std_dev, corr, ov, os, on, og, detail) &
+        bind(c, name='rm_sections_principal_propagate')
+      import
+      real(c_double), intent(in) :: value(*), std_dev(*)
+      real(c_double), intent(in), optional :: corr(*)
+      real(c_double), intent(out) :: ov(*), os(*), og(*)
+      integer(c_int32_t), intent(out) :: on(*)
+      type(rm_sections_error_detail), intent(inout), optional :: detail
+    end function rm_cprop_principal
   end interface
   ! END GENERATED UNCERTAIN DECLARATIONS
 
@@ -1173,6 +1190,7 @@ contains
     allocate (character(len=n) :: s)
     s = transfer(d%reason(1:n), s)
   end function rm_detail_reason
+
 
 
 
@@ -1386,6 +1404,33 @@ contains
     call rm_u_fill(out%iyy, ov(2), os(2), on(2), g(5:8), 4)
     call rm_u_fill(out%ixy, ov(3), os(3), on(3), g(9:12), 4)
   end function rm_sections_rotate_u
+
+  integer(c_int32_t) function rm_sections_principal_u(ixx, iyy, ixy, out, detail, corr) result(status)
+    type(measured), intent(in) :: ixx
+    type(measured), intent(in) :: iyy
+    type(measured), intent(in) :: ixy
+    type(principal_u), intent(out) :: out
+    type(rm_sections_error_detail), intent(inout), optional :: detail
+    real(c_double), intent(in), optional :: corr(3,3)
+    real(c_double) :: v(3), s(3), c(9), ov(3), os(3), g(9)
+    integer(c_int32_t) :: on(3)
+    v = [ixx%value, iyy%value, ixy%value]
+    s = [ixx%std_dev, iyy%std_dev, ixy%std_dev]
+    ov = 0.0_c_double
+    os = 0.0_c_double
+    on = 0
+    g = 0.0_c_double
+    if (present(corr)) then
+      c = reshape(transpose(corr), [9])
+      status = rm_cprop_principal(v, s, c, ov, os, on, g, detail)
+    else
+      status = rm_cprop_principal(v, s, ov=ov, os=os, on=on, og=g, detail=detail)
+    end if
+    if (status /= 0) return
+    call rm_u_fill(out%i1, ov(1), os(1), on(1), g(1:3), 3)
+    call rm_u_fill(out%i2, ov(2), os(2), on(2), g(4:6), 3)
+    call rm_u_fill(out%theta, ov(3), os(3), on(3), g(7:9), 3)
+  end function rm_sections_principal_u
   ! END GENERATED UNCERTAIN PROCEDURES
 
 end module ricemath_sections

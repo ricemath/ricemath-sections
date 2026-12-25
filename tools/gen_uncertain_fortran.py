@@ -16,7 +16,11 @@ FNS = [
     ("torsion_rectangle", ["width", "height"], 1),
     ("shift", ["ixx", "iyy", "ixy", "area", "dx", "dy"], 3),
     ("rotate", ["ixx", "iyy", "ixy", "angle"], 3),
+    ("principal", ["ixx", "iyy", "ixy"], 3),
 ]
+# Output field names of the procedures whose outputs are not moments.
+OUT_FIELDS = {"principal": ["i1", "i2", "theta"]}
+OUT_TYPES = {"principal": "principal_u"}
 o = []
 w = o.append
 w("""\
@@ -52,6 +56,10 @@ w("""
   type :: moments_u
     type(measured_out) :: ixx, iyy, ixy
   end type moments_u
+
+  type :: principal_u
+    type(measured_out) :: i1, i2, theta
+  end type principal_u
 """)
 w("""
   interface
@@ -119,7 +127,8 @@ for n, a, k in FNS:
 """)
     for x in a:
         w(f"    type(measured), intent(in) :: {x}\n")
-    outt = "measured_out" if k == 1 else "moments_u"
+    outt = "measured_out" if k == 1 else OUT_TYPES.get(n, "moments_u")
+    fields = OUT_FIELDS.get(n, ["ixx", "iyy", "ixy"])
     w(f"""    type({outt}), intent(out) :: out
     type(rm_sections_error_detail), intent(inout), optional :: detail
     real(c_double), intent(in), optional :: corr({ni},{ni})
@@ -143,7 +152,7 @@ for n, a, k in FNS:
     if k == 1:
         w(f"    call rm_u_fill(out, ov(1), os(1), on(1), g, {ni})\n")
     else:
-        for i, f in enumerate(["ixx", "iyy", "ixy"]):
+        for i, f in enumerate(fields):
             w(f"    call rm_u_fill(out%{f}, ov({i+1}), os({i+1}), on({i+1}), \
 g({i*ni+1}:{(i+1)*ni}), {ni})\n")
     w(f"  end function rm_sections_{n}_u\n")
