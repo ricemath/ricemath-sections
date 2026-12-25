@@ -108,7 +108,11 @@ blocks = dict(
 )
 require("publish" in blocks, "job publish is missing")
 publish = blocks["publish"]
-build_jobs = [name for name in blocks if name != "publish"]
+# A job whose artifacts are all named extra- is not a wheel job: publish takes only wheels-*.
+build_jobs = [
+    name for name in blocks
+    if name != "publish" and not ("name: extra-" in blocks[name] and "name: wheels-" not in blocks[name])
+]
 require(build_jobs, "the build jobs are missing")
 needs = re.search(r"^    needs: (.+)$", publish, re.MULTILINE)
 require(needs is not None, "job publish must have needs")
@@ -195,7 +199,7 @@ def fail(message):
 
 
 def allowed(path):
-    if path in FILES or path.startswith(("src/", "tests/", "examples/")):
+    if path in FILES or path.startswith(("src/", "tests/", "examples/", "benches/")):
         return True
     return any(path == extra or path.startswith(extra.rstrip("/") + "/") for extra in EXTRA)
 
@@ -653,6 +657,31 @@ cargo fmt --manifest-path python/pyo3/Cargo.toml --check
 cargo clippy --offline --locked $J --manifest-path python/pyo3/Cargo.toml --all-targets -- -D warnings
 cargo build --offline --locked $J --release --manifest-path python/pyo3/Cargo.toml
 unset CARGO_TARGET_DIR
+
+step "Python: source package (sdist) content, install with no C library, replay"
+python3 -I tools/gen_keep.py --check
+rm -rf target/sdist-gate
+(cd python && CARGO_TARGET_DIR="$OLDPWD/target/pyo3" maturin sdist --out "$OLDPWD/target/sdist-gate")
+python3 -I - <<'PY'
+import glob
+import tarfile
+
+(archive,) = glob.glob("target/sdist-gate/*.tar.gz")
+names = tarfile.open(archive).getnames()
+base = names[0].split("/")[0]
+for need in ("src/lib.rs", "capi/src/lib.rs", "python/pyo3/src/lib.rs", "python/pyo3/src/keep.rs",
+             "python/pyo3/Cargo.lock", "Cargo.lock", "LICENSE-MIT", "LICENSE-APACHE"):
+    if f"{base}/{need}" not in names:
+        raise SystemExit(f"gate: ERROR: the source package has no {need}")
+bad = [n for n in names if n.lower().endswith((".so", ".dylib", ".dll", ".a", ".lib", ".pyd"))]
+if bad or any("/_lib/" in n for n in names):
+    raise SystemExit(f"gate: ERROR: the source package holds built files: {bad}")
+print(f"source package {archive}: {len(names)} files, no built library")
+PY
+bash tools/python/sdist_install_check.sh target/sdist-gate target/python/fixture_results.tsv
+
+step "Python: pyo3 module checks with the free-threaded feature (normal Python)"
+cargo check --offline --locked --manifest-path python/pyo3/Cargo.toml --target-dir target/pyo3 --no-default-features --features free-threaded
 
 PERL_FILES=$(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) | sort)
 

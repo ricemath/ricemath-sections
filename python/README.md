@@ -16,6 +16,12 @@ pip install pyrmathsections
 - A wheel is a prebuilt package. Wheels are available for these platforms: Linux (x86_64 and aarch64), macOS (x86_64 and arm64) and Windows (x64).
 - The wheel has no runtime dependency.
 
+| Platform | Package | State |
+| --- | --- | --- |
+| Linux, macOS and Windows (Python 3.11 or later) | wheel | on PyPI |
+| Other systems that have Rust (for example FreeBSD, riscv64 or ppc64le) | source package | not on PyPI yet |
+| Free-threaded Python 3.14t | wheel for 3.14t | built by the release workflow; not on PyPI yet |
+
 Read the [install guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/python-install.md), the [wheel notes](https://github.com/ricemath/ricemath-sections/blob/main/docs/python-wheels.md) and the [notes for Python users](https://github.com/ricemath/ricemath-sections/blob/main/docs/python-notes.md).
 
 Import with `import pyrmathsections as sections`.
