@@ -14,7 +14,8 @@ UNDER = BASE + "docs/pages/under-construction.md#"
 LANGUAGE_DATA = (  # a "*" stands for " (under construction)"; the value is a path or an anchor
     "Rust=README.md;Go=go/README.md;Python=python/README.md;"
     "JavaScript and TypeScript=wasm/js/README.md;C=docs/c-api.md;R=r/README.md;Perl=docs/perl.md;"
-    "Java=java/README.md;Ada*=ada;Kotlin*=kotlin;Fortran*=fortran;MATLAB and Octave=docs/matlab.md;"
+    "Java=java/README.md;Ada=docs/ada.md;Kotlin*=kotlin;Fortran=fortran/README.md;"
+    "MATLAB and Octave=docs/matlab.md;"
     "C# and .NET=csharp/README.md;Excel=docs/excel.md;PHP*=php;Swift*=swift;Visual Basic*=vb;"
     "COBOL=cobol/README.md"
 )
