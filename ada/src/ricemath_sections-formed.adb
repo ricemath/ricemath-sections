@@ -639,6 +639,12 @@ package body Ricemath_Sections.Formed is
       elsif not Is_Finite (Apex_Offset) then
          return Invalid ("apex_offset");
       end if;
+      if Apex_Offset < 0.0 then
+         --  The origin is the lower left of the box: shift right.
+         return Geometry.Polygon
+           ([(-Apex_Offset, 0.0), (Base_Length - Apex_Offset, 0.0),
+              (0.0, Height)]);
+      end if;
       return Geometry.Polygon ([(0.0, 0.0), (Base_Length, 0.0), (Apex_Offset,
          Height)]);
    end Triangle;
