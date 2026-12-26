@@ -1,7 +1,0 @@
-SECTIONS-GITHUB-GATE-RUNS-ONLY-FOR-SHARED-BRANCHES: the GitHub gate runs for shared branches only
-
-The gate workflow ran for each push of each task branch. Its trigger now
-runs on pushes to main, dev-*, release/** and tags, and on pull requests.
-A concurrency group cancels superseded runs except for tags and release branches.
-
-Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>
