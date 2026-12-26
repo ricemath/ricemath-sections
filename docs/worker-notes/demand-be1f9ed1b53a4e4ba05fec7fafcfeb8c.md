@@ -4,3 +4,4 @@ harness arrays: insert 10 new entries before _U entries; new replay file excel-x
 xll.c + udf_list.h edited for 5 fns; next harness arrays + five.c replay + docs
 harness arrays done; adding replay_five inline in harness.c; then docs; then try windows build
 built capi for windows; linking harness needs -lsynchronization; running wine
+wine replay passes (differences=0); only docs/excel-xll.md rows missing; next docs + CHANGELOG + functions.md

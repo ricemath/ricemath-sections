@@ -280,6 +280,16 @@ SECTIONS.TORSION_CIRCLE(-1) = #NUM!
 | `SECTIONS.I_SHAPE_SYMMETRIC_TAPERED_F32` | depth, flange_width, flange_thickness, web_thickness, slope | `rm_sections_i_shape_symmetric_tapered_f32` |
 | `SECTIONS.CHANNEL_TAPERED` | depth, flange_width, flange_thickness, web_thickness, slope | `rm_sections_channel_tapered` |
 | `SECTIONS.CHANNEL_TAPERED_F32` | depth, flange_width, flange_thickness, web_thickness, slope | `rm_sections_channel_tapered_f32` |
+| `SECTIONS.ANGLE_EQUAL` | leg, thickness (L) | `rm_sections_angle_equal` |
+| `SECTIONS.ANGLE_EQUAL_F32` | leg, thickness (L) | `rm_sections_angle_equal_f32` |
+| `SECTIONS.COMPOSITE` | parts: a range with 11 columns | `rm_sections_composite` |
+| `SECTIONS.COMPOSITE_F32` | parts: a range with 11 columns | `rm_sections_composite_f32` |
+| `SECTIONS.HOLLOW_ELLIPSE` | width, height, inner_width, inner_height (L) | `rm_sections_hollow_ellipse` |
+| `SECTIONS.HOLLOW_ELLIPSE_F32` | width, height, inner_width, inner_height (L) | `rm_sections_hollow_ellipse_f32` |
+| `SECTIONS.REGULAR_POLYGON` | sides (whole number), circumradius (L) | `rm_sections_regular_polygon` |
+| `SECTIONS.REGULAR_POLYGON_F32` | sides (whole number), circumradius (L) | `rm_sections_regular_polygon_f32` |
+| `SECTIONS.TRAPEZOID` | bottom_width, top_width, height (L) | `rm_sections_trapezoid` |
+| `SECTIONS.TRAPEZOID_F32` | bottom_width, top_width, height (L) | `rm_sections_trapezoid_f32` |
 
 ### `CHANNEL_FILLETED`
 
@@ -320,6 +330,41 @@ Plain call: `=SECTIONS.CHANNEL_TAPERED(10.0, 6.0, 1.0, 0.5, 0.1)`. The area cell
 Inputs are `depth flange_width flange_thickness web_thickness slope` in that order. Use one length unit for all dimensions. Radius may be zero. Slope is dimensionless and may be zero. Tapered flange thickness is measured at the free edge. Use `SECTIONS.CHANNEL_TAPERED_F32` for single precision.
 The result spills 24 properties in the usual section field order. The 24 section properties: area in L², centroid and distances in L, moments in L⁴, moduli in L³, and angles in radians. Positive radius or slope has no plastic moduli; zero gives the sharp section.
 Bad dimensions or an out-of-range result give `#NUM!`. Missing plastic moduli show `#N/A`. Dimensions must be finite and positive. Radius or slope must be finite and nonnegative. Roots must fit strictly within both adjacent clear runs; channel roots must not meet. Tapered root thickness must be below half the depth. Results must fit the number range.
+
+### `ANGLE_EQUAL`
+
+Plain call: `=SECTIONS.ANGLE_EQUAL(5.0, 0.5)`.
+
+Inputs are `leg thickness` in that order. Use one length unit. The two legs have the same length. The thickness must be less than the leg. Use `SECTIONS.ANGLE_EQUAL_F32` for single precision.
+The result spills 24 properties in the usual section field order: area in L², centroid and distances in L, moments in L⁴, moduli in L³, and angles in radians. Bad input gives `#NUM!`. 
+
+### `COMPOSITE`
+
+Plain call: `=SECTIONS.COMPOSITE(A1:K2)`.
+
+The input is a range with 11 columns and one row for each part: `shape`, six shape parameters, `dx`, `dy`, `angle`, `weight`. The `shape` number and the parameter order are those of the C type `rm_sections_part`. Unused parameters are ignored. A part with a `shape` that is not a whole number, or is negative, gives `#NUM!`. Use `SECTIONS.COMPOSITE_F32` for single precision.
+The result spills 24 properties in the usual section field order: area in L², centroid and distances in L, moments in L⁴, moduli in L³, and angles in radians. Bad input gives `#NUM!`. 
+
+### `HOLLOW_ELLIPSE`
+
+Plain call: `=SECTIONS.HOLLOW_ELLIPSE(10.0, 6.0, 8.0, 4.0)`.
+
+Inputs are `width height inner_width inner_height` in that order. Use one length unit. Each inner size must be less than its outer size. Use `SECTIONS.HOLLOW_ELLIPSE_F32` for single precision.
+The result spills 24 properties in the usual section field order: area in L², centroid and distances in L, moments in L⁴, moduli in L³, and angles in radians. Bad input gives `#NUM!`. 
+
+### `REGULAR_POLYGON`
+
+Plain call: `=SECTIONS.REGULAR_POLYGON(6, 5.0)`.
+
+Inputs are `sides circumradius` in that order. The number of sides must be a whole number of 3 or more. A number that is not whole gives `#NUM!`. Use `SECTIONS.REGULAR_POLYGON_F32` for single precision.
+The result spills 24 properties in the usual section field order: area in L², centroid and distances in L, moments in L⁴, moduli in L³, and angles in radians. Bad input gives `#NUM!`. 
+
+### `TRAPEZOID`
+
+Plain call: `=SECTIONS.TRAPEZOID(8.0, 4.0, 6.0)`.
+
+Inputs are `bottom_width top_width height` in that order. Use one length unit. Use `SECTIONS.TRAPEZOID_F32` for single precision.
+The result spills 24 properties in the usual section field order: area in L², centroid and distances in L, moments in L⁴, moduli in L³, and angles in radians. Bad input gives `#NUM!`. 
 
 ## Uncertain inputs (optional)
 
