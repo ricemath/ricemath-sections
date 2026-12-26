@@ -50,6 +50,10 @@ impl<T: Float> Angle<T> {
     /// # See also
     ///
     /// [`Self::equal`] constructs equal legs; [`Shape::section`] computes section properties.
+    ///
+    /// # References
+    ///
+    /// definition. Method: `docs/methods/angle_z.md#anglenew`.
     pub fn new(leg_x: T, leg_y: T, thickness: T) -> Result<Self, Error> {
         check_length("leg_x", leg_x)?;
         check_length("leg_y", leg_y)?;
@@ -91,6 +95,10 @@ impl<T: Float> Angle<T> {
     /// # See also
     ///
     /// [`Self::new`] accepts independent leg lengths; [`Shape::section`] computes section properties.
+    ///
+    /// # References
+    ///
+    /// definition. Method: `docs/methods/angle_z.md#angleequal`.
     pub fn equal(leg: T, thickness: T) -> Result<Self, Error> {
         check_length("leg", leg)?;
         check_length("thickness", thickness)?;
@@ -123,6 +131,10 @@ impl<T: Float> Angle<T> {
     /// # See also
     ///
     /// [`Self::leg_y`] reads the vertical leg; [`Self::thickness`] reads the shared thickness.
+    ///
+    /// # References
+    ///
+    /// definition. Method: `docs/methods/angle_z.md#angle-accessors`.
     pub fn leg_x(&self) -> T {
         self.leg_x
     }
@@ -147,6 +159,10 @@ impl<T: Float> Angle<T> {
     /// # See also
     ///
     /// [`Self::leg_x`] reads the horizontal leg; [`Self::thickness`] reads the shared thickness.
+    ///
+    /// # References
+    ///
+    /// definition. Method: `docs/methods/angle_z.md#angle-accessors`.
     pub fn leg_y(&self) -> T {
         self.leg_y
     }
@@ -171,6 +187,10 @@ impl<T: Float> Angle<T> {
     /// # See also
     ///
     /// [`Self::leg_x`] reads the horizontal extent; [`Self::leg_y`] reads the vertical extent.
+    ///
+    /// # References
+    ///
+    /// definition. Method: `docs/methods/angle_z.md#angle-accessors`.
     pub fn thickness(&self) -> T {
         self.thickness
     }
@@ -195,6 +215,10 @@ impl<T: Float> Angle<T> {
     /// # See also
     ///
     /// [`Shape::section`] computes the area centroid, which generally differs.
+    ///
+    /// # References
+    ///
+    /// textbook; `gere_goodno` (Gere and Goodno, unknown), formula, locator missing, not read (no source text was read). Method: `docs/methods/angle_z.md#angleshear_centre`. Open gap: no source text was read (read: none) and no full derivation is written here; the closed form is in the spec.
     pub fn shear_centre(&self) -> [T; 2] {
         [self.thickness * T::HALF; 2]
     }
@@ -270,6 +294,10 @@ impl<T: Float> ZShape<T> {
     /// # See also
     ///
     /// [`crate::Channel::new`] constructs a channel; [`Shape::section`] computes section properties.
+    ///
+    /// # References
+    ///
+    /// definition. Method: `docs/methods/angle_z.md#zshapenew`.
     pub fn new(
         depth: T,
         flange_width: T,
@@ -311,6 +339,10 @@ impl<T: Float> ZShape<T> {
     /// # See also
     ///
     /// [`Self::flange_thickness`] reads flange thickness; [`Self::flange_width`] reads flange width.
+    ///
+    /// # References
+    ///
+    /// definition. Method: `docs/methods/angle_z.md#zshape-accessors`.
     pub fn depth(&self) -> T {
         self.depth
     }
@@ -335,6 +367,10 @@ impl<T: Float> ZShape<T> {
     /// # See also
     ///
     /// [`Self::web_thickness`] reads web thickness; [`Self::depth`] reads total depth.
+    ///
+    /// # References
+    ///
+    /// definition. Method: `docs/methods/angle_z.md#zshape-accessors`.
     pub fn flange_width(&self) -> T {
         self.flange_width
     }
@@ -359,6 +395,10 @@ impl<T: Float> ZShape<T> {
     /// # See also
     ///
     /// [`Self::web_thickness`] reads web thickness; [`Self::depth`] reads total depth.
+    ///
+    /// # References
+    ///
+    /// definition. Method: `docs/methods/angle_z.md#zshape-accessors`.
     pub fn flange_thickness(&self) -> T {
         self.flange_thickness
     }
@@ -383,6 +423,10 @@ impl<T: Float> ZShape<T> {
     /// # See also
     ///
     /// [`Self::flange_thickness`] reads flange thickness; [`Self::flange_width`] reads flange width.
+    ///
+    /// # References
+    ///
+    /// definition. Method: `docs/methods/angle_z.md#zshape-accessors`.
     pub fn web_thickness(&self) -> T {
         self.web_thickness
     }
@@ -406,6 +450,10 @@ impl<T: Float> ZShape<T> {
     /// # See also
     ///
     /// [`Self::warping_constant`] uses this pole; [`Shape::section`] computes the centroid.
+    ///
+    /// # References
+    ///
+    /// textbook; `gere_goodno` (Gere and Goodno, unknown), formula, locator missing, not read (no source text was read). Method: `docs/methods/angle_z.md#zshapeshear_centre`. Open gap: no source text was read (read: none) and no full derivation is written here; the closed form is in the spec.
     pub fn shear_centre(&self) -> [T; 2] {
         [
             self.flange_width - self.web_thickness * T::HALF,
@@ -435,6 +483,10 @@ impl<T: Float> ZShape<T> {
     /// # See also
     ///
     /// [`Self::shear_centre`] gives the pole; [`Shape::section`] gives area moments.
+    ///
+    /// # References
+    ///
+    /// textbook; `gere_goodno` (Gere and Goodno, unknown), formula, locator missing, not read (no source text was read). Method: `docs/methods/angle_z.md#zshapewarping_constant`. Open gap: no source text was read (read: none) and no full derivation is written here; the closed form is in the spec.
     pub fn warping_constant(&self) -> T {
         let b = self.flange_width - self.web_thickness * T::HALF;
         let h = self.depth - self.flange_thickness;
@@ -514,6 +566,10 @@ impl<T: Float> Angle<T> {
     /// ```
     /// # See also
     /// [`Self::new`], [`Shape::section`].
+    ///
+    /// # References
+    ///
+    /// algorithm; `gere_goodno` (Gere and Goodno, unknown), formula, locator missing, not read (no source text was read). Method: `docs/methods/angle_z.md#anglefilleted`. Open gap: derived in src/fillets.rs, not written out as a full derivation in this method file; no source text was read.
     pub fn filleted(
         leg_x: T,
         leg_y: T,
