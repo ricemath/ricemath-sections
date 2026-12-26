@@ -1549,7 +1549,7 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 
 **Sources:** derived; `gere_goodno` (Gere and Goodno, unknown), see-also, locator missing, not read (no source text was read). Method: `docs/methods/transform.md#principal`.
 
-**With an uncertainty:** This function is in the scope of numbers with an uncertainty, but this release has no uncertain form for it: call it with plain numbers. It gives no `near_limit` warning and has no corner or jump with an unavailable output.
+**With an uncertainty:** In Fortran, `rm_sections_principal_u` takes one `measured` for each of `ixx`, `iyy` and `ixy`, and gives `i1`, `i2` and `theta` with a `std_dev`, a gradient and a note each. The note of `theta` is unavailable when the angle has a jump, and the notes of `i1` and `i2` are `near_limit` when `ixx` equals `iyy` and `ixy` is zero. A language that has no uncertain form for this function takes plain numbers.
 
 ## Torsion constants
 
