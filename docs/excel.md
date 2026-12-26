@@ -86,6 +86,19 @@ Limits of the cells: a range is a block of numbers, with no blanks, text or Bool
 | `SECTIONS.CIRCULAR_SECTOR` | [CIRCULAR_SECTOR](#circular_sector) | radius, half_angle | a row of 24 cells |
 | `SECTIONS.CIRCULAR_SEGMENT` | [CIRCULAR_SEGMENT](#circular_segment) | radius, half_angle | a row of 24 cells |
 | `SECTIONS.HOLLOW_RECTANGLE` | [HOLLOW_RECTANGLE](#hollow_rectangle) | width, height, thickness | a row of 24 cells |
+| `SECTIONS.RECTANGLE` | [RECTANGLE](#rectangle) | width, height | a row of 24 cells |
+| `SECTIONS.CIRCLE` | [CIRCLE](#circle) | diameter | a row of 24 cells |
+| `SECTIONS.HOLLOW_CIRCLE` | [HOLLOW_CIRCLE](#hollow_circle) | diameter, thickness | a row of 24 cells |
+| `SECTIONS.ELLIPSE` | [ELLIPSE](#ellipse) | width, height | a row of 24 cells |
+| `SECTIONS.HOLLOW_ELLIPSE` | [HOLLOW_ELLIPSE](#hollow_ellipse) | width, height, inner_width, inner_height | a row of 24 cells |
+| `SECTIONS.TRIANGLE` | [TRIANGLE](#triangle) | base, height, apex_offset | a row of 24 cells |
+| `SECTIONS.TRAPEZOID` | [TRAPEZOID](#trapezoid) | bottom_width, top_width, height | a row of 24 cells |
+| `SECTIONS.REGULAR_POLYGON` | [REGULAR_POLYGON](#regular_polygon) | sides, circumradius | a row of 24 cells |
+| `SECTIONS.I_SHAPE_SYMMETRIC` | [I_SHAPE_SYMMETRIC](#i_shape_symmetric) | depth, flange_width, flange_thickness, web_thickness | a row of 24 cells |
+| `SECTIONS.CHANNEL` | [CHANNEL](#channel) | depth, flange_width, flange_thickness, web_thickness | a row of 24 cells |
+| `SECTIONS.ANGLE` | [ANGLE](#angle) | leg_x, leg_y, thickness | a row of 24 cells |
+| `SECTIONS.Z_SHAPE` | [Z_SHAPE](#z_shape) | depth, flange_width, flange_thickness, web_thickness | a row of 24 cells |
+| `SECTIONS.COMPOSITE` | [COMPOSITE](#composite) | range | a row of 24 cells |
 | `SECTIONS.I_SHAPE` | [I_SHAPE](#i_shape) | depth, top_width, top_thickness, bottom_width, bottom_thickness, web_thickness | a row of 24 cells |
 | `SECTIONS.SEMICIRCLE` | [SEMICIRCLE](#semicircle) | diameter | a row of 24 cells |
 | `SECTIONS.TEE` | [TEE](#tee) | depth, flange_width, flange_thickness, web_thickness | a row of 24 cells |
@@ -105,6 +118,19 @@ Limits of the cells: a range is a block of numbers, with no blanks, text or Bool
 | `SECTIONS.CIRCULAR_SECTOR_F32` | [CIRCULAR_SECTOR_F32](#single-precision-f32-functions) | radius, half_angle | a row of 24 cells |
 | `SECTIONS.CIRCULAR_SEGMENT_F32` | [CIRCULAR_SEGMENT_F32](#single-precision-f32-functions) | radius, half_angle | a row of 24 cells |
 | `SECTIONS.HOLLOW_RECTANGLE_F32` | [HOLLOW_RECTANGLE_F32](#single-precision-f32-functions) | width, height, thickness | a row of 24 cells |
+| `SECTIONS.RECTANGLE_F32` | [RECTANGLE_F32](#single-precision-f32-functions) | width, height | a row of 24 cells |
+| `SECTIONS.CIRCLE_F32` | [CIRCLE_F32](#single-precision-f32-functions) | diameter | a row of 24 cells |
+| `SECTIONS.HOLLOW_CIRCLE_F32` | [HOLLOW_CIRCLE_F32](#single-precision-f32-functions) | diameter, thickness | a row of 24 cells |
+| `SECTIONS.ELLIPSE_F32` | [ELLIPSE_F32](#single-precision-f32-functions) | width, height | a row of 24 cells |
+| `SECTIONS.HOLLOW_ELLIPSE_F32` | [HOLLOW_ELLIPSE_F32](#single-precision-f32-functions) | width, height, inner_width, inner_height | a row of 24 cells |
+| `SECTIONS.TRIANGLE_F32` | [TRIANGLE_F32](#single-precision-f32-functions) | base, height, apex_offset | a row of 24 cells |
+| `SECTIONS.TRAPEZOID_F32` | [TRAPEZOID_F32](#single-precision-f32-functions) | bottom_width, top_width, height | a row of 24 cells |
+| `SECTIONS.REGULAR_POLYGON_F32` | [REGULAR_POLYGON_F32](#single-precision-f32-functions) | sides, circumradius | a row of 24 cells |
+| `SECTIONS.I_SHAPE_SYMMETRIC_F32` | [I_SHAPE_SYMMETRIC_F32](#single-precision-f32-functions) | depth, flange_width, flange_thickness, web_thickness | a row of 24 cells |
+| `SECTIONS.CHANNEL_F32` | [CHANNEL_F32](#single-precision-f32-functions) | depth, flange_width, flange_thickness, web_thickness | a row of 24 cells |
+| `SECTIONS.ANGLE_F32` | [ANGLE_F32](#single-precision-f32-functions) | leg_x, leg_y, thickness | a row of 24 cells |
+| `SECTIONS.Z_SHAPE_F32` | [Z_SHAPE_F32](#single-precision-f32-functions) | depth, flange_width, flange_thickness, web_thickness | a row of 24 cells |
+| `SECTIONS.COMPOSITE_F32` | [COMPOSITE_F32](#single-precision-f32-functions) | range | a row of 24 cells |
 | `SECTIONS.I_SHAPE_F32` | [I_SHAPE_F32](#single-precision-f32-functions) | depth, top_width, top_thickness, bottom_width, bottom_thickness, web_thickness | a row of 24 cells |
 | `SECTIONS.SEMICIRCLE_F32` | [SEMICIRCLE_F32](#single-precision-f32-functions) | diameter | a row of 24 cells |
 | `SECTIONS.TEE_F32` | [TEE_F32](#single-precision-f32-functions) | depth, flange_width, flange_thickness, web_thickness | a row of 24 cells |
@@ -555,6 +581,210 @@ Call `=SECTIONS.TEE(depth, flange_width, flange_thickness, web_thickness)`. Inpu
 
 The result spills into one row of 24 cells in the [POLYGON](#polygon) order: area (L²); cx, cy (L); ixx, iyy, ixy, polar, i1, i2 (L⁴); theta (radians); rx, ry, r1, r2 and the four extreme-fibre distances (L); the four elastic and two plastic moduli (L³). Unavailable plastic moduli are blank. Invalid dimensions give `#NUM!` with the input name.
 
+### `RECTANGLE`
+
+**In plain words:** Rectangle with its corner at the origin.
+
+Rectangle with its corner at the origin.
+
+Call `=SECTIONS.RECTANGLE(width, height)`. Inputs can be numbers or cell addresses; calculations use double precision (`f64`).
+
+| Input | Unit | Meaning and limits |
+|---|---|---|
+| `width` | L | Width in length units, finite and greater than zero. |
+| `height` | L | Height in length units, finite and greater than zero. |
+
+The result spills into one row of 24 cells in the [POLYGON](#polygon) order. Cells that are not computed are blank. Invalid input gives `#NUM!` with the input name.
+
+### `CIRCLE`
+
+**In plain words:** Solid circle.
+
+Solid circle.
+
+Call `=SECTIONS.CIRCLE(diameter)`. Inputs can be numbers or cell addresses; calculations use double precision (`f64`).
+
+| Input | Unit | Meaning and limits |
+|---|---|---|
+| `diameter` | L | Diameter in length units, finite and greater than zero. |
+
+The result spills into one row of 24 cells in the [POLYGON](#polygon) order. Cells that are not computed are blank. Invalid input gives `#NUM!` with the input name.
+
+### `HOLLOW_CIRCLE`
+
+**In plain words:** Circular tube.
+
+Circular tube.
+
+Call `=SECTIONS.HOLLOW_CIRCLE(diameter, thickness)`. Inputs can be numbers or cell addresses; calculations use double precision (`f64`).
+
+| Input | Unit | Meaning and limits |
+|---|---|---|
+| `diameter` | L | Outer diameter in length units, finite and greater than zero. |
+| `thickness` | L | Wall thickness in length units, finite, positive and less than diameter/2. |
+
+The result spills into one row of 24 cells in the [POLYGON](#polygon) order. Cells that are not computed are blank. Invalid input gives `#NUM!` with the input name.
+
+### `ELLIPSE`
+
+**In plain words:** Solid ellipse.
+
+Solid ellipse.
+
+Call `=SECTIONS.ELLIPSE(width, height)`. Inputs can be numbers or cell addresses; calculations use double precision (`f64`).
+
+| Input | Unit | Meaning and limits |
+|---|---|---|
+| `width` | L | Full width in length units, finite and greater than zero. |
+| `height` | L | Full height in length units, finite and greater than zero. |
+
+The result spills into one row of 24 cells in the [POLYGON](#polygon) order. Cells that are not computed are blank. Invalid input gives `#NUM!` with the input name.
+
+### `HOLLOW_ELLIPSE`
+
+**In plain words:** Hollow ellipse.
+
+Hollow ellipse.
+
+Call `=SECTIONS.HOLLOW_ELLIPSE(width, height, inner_width, inner_height)`. Inputs can be numbers or cell addresses; calculations use double precision (`f64`).
+
+| Input | Unit | Meaning and limits |
+|---|---|---|
+| `width` | L | Outer width in length units, finite and greater than zero. |
+| `height` | L | Outer height in length units, finite and greater than zero. |
+| `inner_width` | L | Inner width in length units, finite, positive and less than width. |
+| `inner_height` | L | Inner height in length units, finite, positive and less than height. |
+
+The result spills into one row of 24 cells in the [POLYGON](#polygon) order. Cells that are not computed are blank. Invalid input gives `#NUM!` with the input name.
+
+### `TRIANGLE`
+
+**In plain words:** Triangle on a horizontal base.
+
+Triangle on a horizontal base.
+
+Call `=SECTIONS.TRIANGLE(base, height, apex_offset)`. Inputs can be numbers or cell addresses; calculations use double precision (`f64`).
+
+| Input | Unit | Meaning and limits |
+|---|---|---|
+| `base` | L | Base length in length units, finite and greater than zero. |
+| `height` | L | Height in length units, finite and greater than zero. |
+| `apex_offset` | L | Horizontal offset of the apex from the base start, in length units, finite. |
+
+The result spills into one row of 24 cells in the [POLYGON](#polygon) order. Cells that are not computed are blank. Invalid input gives `#NUM!` with the input name.
+
+### `TRAPEZOID`
+
+**In plain words:** Trapezoid with horizontal parallel sides.
+
+Trapezoid with horizontal parallel sides.
+
+Call `=SECTIONS.TRAPEZOID(bottom_width, top_width, height)`. Inputs can be numbers or cell addresses; calculations use double precision (`f64`).
+
+| Input | Unit | Meaning and limits |
+|---|---|---|
+| `bottom_width` | L | Bottom width in length units, finite and greater than zero. |
+| `top_width` | L | Top width in length units, finite and greater than zero. |
+| `height` | L | Height in length units, finite and greater than zero. |
+
+The result spills into one row of 24 cells in the [POLYGON](#polygon) order. Cells that are not computed are blank. Invalid input gives `#NUM!` with the input name.
+
+### `REGULAR_POLYGON`
+
+**In plain words:** Regular polygon.
+
+Regular polygon.
+
+Call `=SECTIONS.REGULAR_POLYGON(sides, circumradius)`. Inputs can be numbers or cell addresses; calculations use double precision (`f64`).
+
+| Input | Unit | Meaning and limits |
+|---|---|---|
+| `sides` | none | Number of sides, a whole number of 3 or more. |
+| `circumradius` | L | Circumradius in length units, finite and greater than zero. |
+
+The result spills into one row of 24 cells in the [POLYGON](#polygon) order. Cells that are not computed are blank. Invalid input gives `#NUM!` with the input name.
+
+### `I_SHAPE_SYMMETRIC`
+
+**In plain words:** I beam with equal flanges and sharp corners.
+
+I beam with equal flanges and sharp corners.
+
+Call `=SECTIONS.I_SHAPE_SYMMETRIC(depth, flange_width, flange_thickness, web_thickness)`. Inputs can be numbers or cell addresses; calculations use double precision (`f64`).
+
+| Input | Unit | Meaning and limits |
+|---|---|---|
+| `depth` | L | Total depth in length units, finite and greater than zero. |
+| `flange_width` | L | Flange width in length units, finite and greater than zero. |
+| `flange_thickness` | L | Flange thickness in length units, finite, positive and less than depth/2. |
+| `web_thickness` | L | Web thickness in length units, finite, positive and less than flange_width. |
+
+The result spills into one row of 24 cells in the [POLYGON](#polygon) order. Cells that are not computed are blank. Invalid input gives `#NUM!` with the input name.
+
+### `CHANNEL`
+
+**In plain words:** Channel section with sharp corners.
+
+Channel section with sharp corners.
+
+Call `=SECTIONS.CHANNEL(depth, flange_width, flange_thickness, web_thickness)`. Inputs can be numbers or cell addresses; calculations use double precision (`f64`).
+
+| Input | Unit | Meaning and limits |
+|---|---|---|
+| `depth` | L | Total depth in length units, finite and greater than zero. |
+| `flange_width` | L | Flange width in length units, finite and greater than zero. |
+| `flange_thickness` | L | Flange thickness in length units, finite, positive and less than depth/2. |
+| `web_thickness` | L | Web thickness in length units, finite, positive and less than flange_width. |
+
+The result spills into one row of 24 cells in the [POLYGON](#polygon) order. Cells that are not computed are blank. Invalid input gives `#NUM!` with the input name.
+
+### `ANGLE`
+
+**In plain words:** Angle section with unequal legs.
+
+Angle section with unequal legs.
+
+Call `=SECTIONS.ANGLE(leg_x, leg_y, thickness)`. Inputs can be numbers or cell addresses; calculations use double precision (`f64`).
+
+| Input | Unit | Meaning and limits |
+|---|---|---|
+| `leg_x` | L | Leg length along x in length units, finite and greater than zero. |
+| `leg_y` | L | Leg length along y in length units, finite and greater than zero. |
+| `thickness` | L | Leg thickness in length units, finite, positive and less than both legs. |
+
+The result spills into one row of 24 cells in the [POLYGON](#polygon) order. Cells that are not computed are blank. Invalid input gives `#NUM!` with the input name.
+
+### `Z_SHAPE`
+
+**In plain words:** Z section with sharp corners.
+
+Z section with sharp corners.
+
+Call `=SECTIONS.Z_SHAPE(depth, flange_width, flange_thickness, web_thickness)`. Inputs can be numbers or cell addresses; calculations use double precision (`f64`).
+
+| Input | Unit | Meaning and limits |
+|---|---|---|
+| `depth` | L | Total depth in length units, finite and greater than zero. |
+| `flange_width` | L | Flange width in length units, finite and greater than zero. |
+| `flange_thickness` | L | Flange thickness in length units, finite, positive and less than depth/2. |
+| `web_thickness` | L | Web thickness in length units, finite, positive and less than flange_width. |
+
+The result spills into one row of 24 cells in the [POLYGON](#polygon) order. Cells that are not computed are blank. Invalid input gives `#NUM!` with the input name.
+
+### `COMPOSITE`
+
+**In plain words:** Composite of shape parts.
+
+Composite of shape parts.
+
+Call `=SECTIONS.COMPOSITE(range)`. Inputs can be numbers or cell addresses; calculations use double precision (`f64`).
+
+| Input | Unit | Meaning and limits |
+|---|---|---|
+| `range` | mixed | One row for each part: shape number (0 rectangle, 1 circle, 2 hollow_circle, 3 hollow_rectangle, 4 ellipse, 5 hollow_ellipse, 6 triangle, 7 trapezoid, 8 regular_polygon, 9 circular_sector, 10 circular_segment, 11 semicircle, 12 i_shape, 13 i_shape_symmetric, 14 channel, 15 tee, 16 angle, 17 angle_equal, 18 z_shape), six shape parameters (unused ones 0), dx, dy, angle in radians, weight (1 solid, -1 hole). |
+
+The result spills into one row of 24 cells in the [POLYGON](#polygon) order. Cells that are not computed are blank. Invalid input gives `#NUM!` with the input name.
+
 ### `HOLLOW_RECTANGLE_ROUNDED`
 
 - **In plain words:** Makes a rectangular tube with round outer corners. Use it for a square or rectangular tube from a mill.
@@ -692,7 +922,7 @@ The result spills into one row of 24 cells in the [POLYGON](#polygon) order: are
 
 ### Single-precision (f32) functions
 
-Each of these 17 functions has a second form with the ending `_F32`, for example `SECTIONS.TORSION_CIRCLE_F32(diameter)`: CIRCULAR_SECTOR, CIRCULAR_SEGMENT, HOLLOW_RECTANGLE, I_SHAPE, SEMICIRCLE, TEE, POLYGON_PLASTIC, PRINCIPAL, ROTATE, SHIFT, TORSION_CIRCLE, TORSION_ELLIPSE, TORSION_EQUILATERAL_TRIANGLE, TORSION_HOLLOW_CIRCLE, TORSION_RECTANGLE, TORSION_THIN_WALL_CLOSED and TORSION_THIN_WALL_OPEN_APPROX. The arguments and the order of the results are those of the function without the ending.
+Each of these 30 functions has a second form with the ending `_F32`, for example `SECTIONS.TORSION_CIRCLE_F32(diameter)`: CIRCULAR_SECTOR, CIRCULAR_SEGMENT, HOLLOW_RECTANGLE, RECTANGLE, CIRCLE, HOLLOW_CIRCLE, ELLIPSE, HOLLOW_ELLIPSE, TRIANGLE, TRAPEZOID, REGULAR_POLYGON, I_SHAPE_SYMMETRIC, CHANNEL, ANGLE, Z_SHAPE, COMPOSITE, I_SHAPE, SEMICIRCLE, TEE, POLYGON_PLASTIC, PRINCIPAL, ROTATE, SHIFT, TORSION_CIRCLE, TORSION_ELLIPSE, TORSION_EQUILATERAL_TRIANGLE, TORSION_HOLLOW_CIRCLE, TORSION_RECTANGLE, TORSION_THIN_WALL_CLOSED and TORSION_THIN_WALL_OPEN_APPROX. The arguments and the order of the results are those of the function without the ending.
 
 Use an `_F32` function when you must get the same bits as the f32 function of the library, for example to compare a result with a single-precision program. Each input is rounded to f32 one time, the library f32 function runs, and the result goes to the cell with no more rounding. The errors are the same as for the f64 function. For all other work, use the f64 function: it has more digits.
 

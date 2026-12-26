@@ -1551,6 +1551,712 @@
         "type": "number",
         "dimensionality": "matrix"
       }
+    },
+    {
+      "id": "RECTANGLE",
+      "name": "RECTANGLE",
+      "description": "Rectangle with its corner at the origin.",
+      "parameters": [
+        {
+          "name": "width",
+          "description": "Width in length units, finite and greater than zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "height",
+          "description": "Height in length units, finite and greater than zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CIRCLE",
+      "name": "CIRCLE",
+      "description": "Solid circle.",
+      "parameters": [
+        {
+          "name": "diameter",
+          "description": "Diameter in length units, finite and greater than zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "HOLLOW_CIRCLE",
+      "name": "HOLLOW_CIRCLE",
+      "description": "Circular tube.",
+      "parameters": [
+        {
+          "name": "diameter",
+          "description": "Outer diameter in length units, finite and greater than zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "thickness",
+          "description": "Wall thickness in length units, finite, positive and less than diameter/2.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ELLIPSE",
+      "name": "ELLIPSE",
+      "description": "Solid ellipse.",
+      "parameters": [
+        {
+          "name": "width",
+          "description": "Full width in length units, finite and greater than zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "height",
+          "description": "Full height in length units, finite and greater than zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "HOLLOW_ELLIPSE",
+      "name": "HOLLOW_ELLIPSE",
+      "description": "Hollow ellipse.",
+      "parameters": [
+        {
+          "name": "width",
+          "description": "Outer width in length units, finite and greater than zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "height",
+          "description": "Outer height in length units, finite and greater than zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "inner_width",
+          "description": "Inner width in length units, finite, positive and less than width.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "inner_height",
+          "description": "Inner height in length units, finite, positive and less than height.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "TRIANGLE",
+      "name": "TRIANGLE",
+      "description": "Triangle on a horizontal base.",
+      "parameters": [
+        {
+          "name": "base",
+          "description": "Base length in length units, finite and greater than zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "height",
+          "description": "Height in length units, finite and greater than zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "apex_offset",
+          "description": "Horizontal offset of the apex from the base start, in length units, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "TRAPEZOID",
+      "name": "TRAPEZOID",
+      "description": "Trapezoid with horizontal parallel sides.",
+      "parameters": [
+        {
+          "name": "bottom_width",
+          "description": "Bottom width in length units, finite and greater than zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "top_width",
+          "description": "Top width in length units, finite and greater than zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "height",
+          "description": "Height in length units, finite and greater than zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "REGULAR_POLYGON",
+      "name": "REGULAR_POLYGON",
+      "description": "Regular polygon.",
+      "parameters": [
+        {
+          "name": "sides",
+          "description": "Number of sides, a whole number of 3 or more.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "circumradius",
+          "description": "Circumradius in length units, finite and greater than zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "I_SHAPE_SYMMETRIC",
+      "name": "I_SHAPE_SYMMETRIC",
+      "description": "I beam with equal flanges and sharp corners.",
+      "parameters": [
+        {
+          "name": "depth",
+          "description": "Total depth in length units, finite and greater than zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "flange_width",
+          "description": "Flange width in length units, finite and greater than zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "flange_thickness",
+          "description": "Flange thickness in length units, finite, positive and less than depth/2.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "web_thickness",
+          "description": "Web thickness in length units, finite, positive and less than flange_width.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CHANNEL",
+      "name": "CHANNEL",
+      "description": "Channel section with sharp corners.",
+      "parameters": [
+        {
+          "name": "depth",
+          "description": "Total depth in length units, finite and greater than zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "flange_width",
+          "description": "Flange width in length units, finite and greater than zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "flange_thickness",
+          "description": "Flange thickness in length units, finite, positive and less than depth/2.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "web_thickness",
+          "description": "Web thickness in length units, finite, positive and less than flange_width.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ANGLE",
+      "name": "ANGLE",
+      "description": "Angle section with unequal legs.",
+      "parameters": [
+        {
+          "name": "leg_x",
+          "description": "Leg length along x in length units, finite and greater than zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "leg_y",
+          "description": "Leg length along y in length units, finite and greater than zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "thickness",
+          "description": "Leg thickness in length units, finite, positive and less than both legs.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "Z_SHAPE",
+      "name": "Z_SHAPE",
+      "description": "Z section with sharp corners.",
+      "parameters": [
+        {
+          "name": "depth",
+          "description": "Total depth in length units, finite and greater than zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "flange_width",
+          "description": "Flange width in length units, finite and greater than zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "flange_thickness",
+          "description": "Flange thickness in length units, finite, positive and less than depth/2.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "web_thickness",
+          "description": "Web thickness in length units, finite, positive and less than flange_width.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "COMPOSITE",
+      "name": "COMPOSITE",
+      "description": "Composite of shape parts.",
+      "parameters": [
+        {
+          "name": "range",
+          "description": "One row for each part: shape number (0 rectangle, 1 circle, 2 hollow_circle, 3 hollow_rectangle, 4 ellipse, 5 hollow_ellipse, 6 triangle, 7 trapezoid, 8 regular_polygon, 9 circular_sector, 10 circular_segment, 11 semicircle, 12 i_shape, 13 i_shape_symmetric, 14 channel, 15 tee, 16 angle, 17 angle_equal, 18 z_shape), six shape parameters (unused ones 0), dx, dy, angle in radians, weight (1 solid, -1 hole).",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "RECTANGLE_F32",
+      "name": "RECTANGLE_F32",
+      "description": "Rectangle with its corner at the origin, in single precision (f32).",
+      "parameters": [
+        {
+          "name": "width",
+          "description": "Width in length units, finite and greater than zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "height",
+          "description": "Height in length units, finite and greater than zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CIRCLE_F32",
+      "name": "CIRCLE_F32",
+      "description": "Solid circle, in single precision (f32).",
+      "parameters": [
+        {
+          "name": "diameter",
+          "description": "Diameter in length units, finite and greater than zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "HOLLOW_CIRCLE_F32",
+      "name": "HOLLOW_CIRCLE_F32",
+      "description": "Circular tube, in single precision (f32).",
+      "parameters": [
+        {
+          "name": "diameter",
+          "description": "Outer diameter in length units, finite and greater than zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "thickness",
+          "description": "Wall thickness in length units, finite, positive and less than diameter/2.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ELLIPSE_F32",
+      "name": "ELLIPSE_F32",
+      "description": "Solid ellipse, in single precision (f32).",
+      "parameters": [
+        {
+          "name": "width",
+          "description": "Full width in length units, finite and greater than zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "height",
+          "description": "Full height in length units, finite and greater than zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "HOLLOW_ELLIPSE_F32",
+      "name": "HOLLOW_ELLIPSE_F32",
+      "description": "Hollow ellipse, in single precision (f32).",
+      "parameters": [
+        {
+          "name": "width",
+          "description": "Outer width in length units, finite and greater than zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "height",
+          "description": "Outer height in length units, finite and greater than zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "inner_width",
+          "description": "Inner width in length units, finite, positive and less than width.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "inner_height",
+          "description": "Inner height in length units, finite, positive and less than height.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "TRIANGLE_F32",
+      "name": "TRIANGLE_F32",
+      "description": "Triangle on a horizontal base, in single precision (f32).",
+      "parameters": [
+        {
+          "name": "base",
+          "description": "Base length in length units, finite and greater than zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "height",
+          "description": "Height in length units, finite and greater than zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "apex_offset",
+          "description": "Horizontal offset of the apex from the base start, in length units, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "TRAPEZOID_F32",
+      "name": "TRAPEZOID_F32",
+      "description": "Trapezoid with horizontal parallel sides, in single precision (f32).",
+      "parameters": [
+        {
+          "name": "bottom_width",
+          "description": "Bottom width in length units, finite and greater than zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "top_width",
+          "description": "Top width in length units, finite and greater than zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "height",
+          "description": "Height in length units, finite and greater than zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "REGULAR_POLYGON_F32",
+      "name": "REGULAR_POLYGON_F32",
+      "description": "Regular polygon, in single precision (f32).",
+      "parameters": [
+        {
+          "name": "sides",
+          "description": "Number of sides, a whole number of 3 or more.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "circumradius",
+          "description": "Circumradius in length units, finite and greater than zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "I_SHAPE_SYMMETRIC_F32",
+      "name": "I_SHAPE_SYMMETRIC_F32",
+      "description": "I beam with equal flanges and sharp corners, in single precision (f32).",
+      "parameters": [
+        {
+          "name": "depth",
+          "description": "Total depth in length units, finite and greater than zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "flange_width",
+          "description": "Flange width in length units, finite and greater than zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "flange_thickness",
+          "description": "Flange thickness in length units, finite, positive and less than depth/2.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "web_thickness",
+          "description": "Web thickness in length units, finite, positive and less than flange_width.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CHANNEL_F32",
+      "name": "CHANNEL_F32",
+      "description": "Channel section with sharp corners, in single precision (f32).",
+      "parameters": [
+        {
+          "name": "depth",
+          "description": "Total depth in length units, finite and greater than zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "flange_width",
+          "description": "Flange width in length units, finite and greater than zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "flange_thickness",
+          "description": "Flange thickness in length units, finite, positive and less than depth/2.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "web_thickness",
+          "description": "Web thickness in length units, finite, positive and less than flange_width.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ANGLE_F32",
+      "name": "ANGLE_F32",
+      "description": "Angle section with unequal legs, in single precision (f32).",
+      "parameters": [
+        {
+          "name": "leg_x",
+          "description": "Leg length along x in length units, finite and greater than zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "leg_y",
+          "description": "Leg length along y in length units, finite and greater than zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "thickness",
+          "description": "Leg thickness in length units, finite, positive and less than both legs.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "Z_SHAPE_F32",
+      "name": "Z_SHAPE_F32",
+      "description": "Z section with sharp corners, in single precision (f32).",
+      "parameters": [
+        {
+          "name": "depth",
+          "description": "Total depth in length units, finite and greater than zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "flange_width",
+          "description": "Flange width in length units, finite and greater than zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "flange_thickness",
+          "description": "Flange thickness in length units, finite, positive and less than depth/2.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "web_thickness",
+          "description": "Web thickness in length units, finite, positive and less than flange_width.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "COMPOSITE_F32",
+      "name": "COMPOSITE_F32",
+      "description": "Composite of shape parts, in single precision (f32).",
+      "parameters": [
+        {
+          "name": "range",
+          "description": "One row for each part: shape number (0 rectangle, 1 circle, 2 hollow_circle, 3 hollow_rectangle, 4 ellipse, 5 hollow_ellipse, 6 triangle, 7 trapezoid, 8 regular_polygon, 9 circular_sector, 10 circular_segment, 11 semicircle, 12 i_shape, 13 i_shape_symmetric, 14 channel, 15 tee, 16 angle, 17 angle_equal, 18 z_shape), six shape parameters (unused ones 0), dx, dy, angle in radians, weight (1 solid, -1 hole).",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
     }
   ]
 }

@@ -37,4 +37,48 @@ is
    function Channel_Tapered
      (Depth, Flange_Width, Flange_Thickness, Web_Thickness, Slope : Real)
       return Section_Result;
+   --  The plain shapes, from the origin at the lower left of the box. Each
+   --  function checks its dimensions in the order of its parameters and gives
+   --  Invalid_Input with the first bad name, or Out_Of_Range. Lengths use one
+   --  unit L. Plastic moduli are absent. Regular_Polygon takes at least 3
+   --  sides.
+   function Rectangle (Width, Height : Real) return Section_Result;
+   function Circle (Diameter : Real) return Section_Result;
+   function Hollow_Circle (Diameter, Thickness : Real) return Section_Result;
+   function Hollow_Rectangle
+     (Width, Height, Thickness : Real) return Section_Result;
+   --  Circular_Sector and Circular_Segment take a radius and a half angle in
+   --  radians in (0, Pi]; Semicircle takes the diameter of the flat side.
+   function Circular_Sector (Radius, Half_Angle : Real) return Section_Result;
+   function Circular_Segment (Radius, Half_Angle : Real) return Section_Result;
+   function Semicircle (Diameter : Real) return Section_Result;
+   function Ellipse (Width, Height : Real) return Section_Result;
+   function Hollow_Ellipse
+     (Width, Height, Inner_Width, Inner_Height : Real) return Section_Result;
+   function Triangle
+     (Base_Length, Height, Apex_Offset : Real) return Section_Result;
+   function Trapezoid
+     (Bottom_Width, Top_Width, Height : Real) return Section_Result;
+   function Regular_Polygon
+     (Sides : Positive; Circumradius : Real) return Section_Result;
+   function IShape
+     (Depth,
+      Top_Width,
+      Top_Thickness,
+      Bottom_Width,
+      Bottom_Thickness,
+      Web_Thickness : Real) return Section_Result;
+   function IShape_Symmetric
+     (Depth, Flange_Width, Flange_Thickness, Web_Thickness : Real)
+      return Section_Result;
+   function Channel
+     (Depth, Flange_Width, Flange_Thickness, Web_Thickness : Real)
+      return Section_Result;
+   function Tee
+     (Depth, Flange_Width, Flange_Thickness, Web_Thickness : Real)
+      return Section_Result;
+   function Angle (Leg_X, Leg_Y, Thickness : Real) return Section_Result;
+   function Z_Shape
+     (Depth, Flange_Width, Flange_Thickness, Web_Thickness : Real)
+      return Section_Result;
 end Ricemath_Sections.Formed;

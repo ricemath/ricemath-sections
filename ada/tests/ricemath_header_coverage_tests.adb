@@ -7,13 +7,11 @@ with AUnit.Assertions;
 
 --  Reads the C header and the Ada sources from the repository root (the gate runs from there).
 --  Names without the prefix and the _f32 suffix. A name in Exceptions is allowed with its reason.
---  The 13 shape constructors are pending: the task SECTIONS-SHAPE-FUNCTIONS-IN-ADA-EXCEL-XLL adds them and empties Pending.
 package body Ricemath_Header_Coverage_Tests is
    use AUnit.Assertions;
    use Ada.Strings.Unbounded;
 
    --  Exceptions: the names that Ada does not offer as a function (each with its reason, in Skip below).
-   --  Pending: the 13 shape constructors; the task SECTIONS-SHAPE-FUNCTIONS-IN-ADA-EXCEL-XLL adds them and empties this list.
 
    function Read_File (Path : String) return String is
       use Ada.Text_IO;
@@ -86,6 +84,10 @@ package body Ricemath_Header_Coverage_Tests is
          return "shear_areas_cowper";
       elsif C = "fem_shear_centre" then
          return "shear_centre_trefftz";
+      elsif C = "i_shape" then
+         return "ishape";
+      elsif C = "i_shape_symmetric" then
+         return "ishape_symmetric";
       elsif C = "i_shape_symmetric_filleted" then
          return "ishape_symmetric_filleted";
       elsif C = "i_shape_symmetric_tapered" then
@@ -126,16 +128,8 @@ package body Ricemath_Header_Coverage_Tests is
                   Skip : constant Boolean :=
                     Name = "version" or else Name = "error_kind"
                     or else Name = "error_kind_name" or else Name = "status_name"
-                    or else Name = "angle" or else Name = "channel" or else Name = "circle"
-                    or else Name = "composite" or else Name = "ellipse"
-                    or else Name = "hollow_circle" or else Name = "hollow_ellipse"
-                    or else Name = "i_shape_symmetric" or else Name = "rectangle"
-                    or else Name = "regular_polygon" or else Name = "trapezoid"
-                    or else Name = "triangle" or else Name = "z_shape"
-                    --  Pending: the 6 plain shape functions; the task SECTIONS-SHAPE-FUNCTIONS-IN-ADA-EXCEL-XLL writes them.
-                    or else Name = "circular_sector" or else Name = "circular_segment"
-                    or else Name = "hollow_rectangle" or else Name = "i_shape"
-                    or else Name = "semicircle" or else Name = "tee";
+                    --  composite takes an array of parts; Ada does not offer it as a function.
+                    or else Name = "composite";
                begin
                   if not Skip and then not Mentioned (Sources, Ada_Name (Name)) then
                      Missing := Missing + 1;

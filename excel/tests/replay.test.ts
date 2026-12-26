@@ -8,22 +8,8 @@ import { bits, fixtureRows, numbers, results, type ResultRow } from "./lib/fixtu
 
 type CustomFunction = (...args: never[]) => number | (number | string | Error)[][];
 const bindings: Record<string, CustomFunction> = functions;
-// These 13 wrapper members are deferred by the owner to later Excel work.
-const later = [
-  "rectangle",
-  "circle",
-  "hollowCircle",
-  "ellipse",
-  "hollowEllipse",
-  "triangle",
-  "trapezoid",
-  "regularPolygon",
-  "iShapeSymmetric",
-  "channel",
-  "angle",
-  "zShape",
-  "composite",
-];
+// Every wrapper member has a custom function; no member is deferred.
+const later: string[] = [];
 const snake = (member: string): string =>
   member.replace(/[A-Z]/g, (c: string): string => `_${c.toLowerCase()}`);
 
@@ -33,6 +19,13 @@ function invoke(item: string, args: number[], suffix = ""): number | (number | s
   let inputs: unknown[] = args;
   if (["polygon", "polygon_plastic", "torsion_thin_wall_open_approx"].includes(item)) {
     inputs = [pairs(args)];
+  } else if (item === "composite") {
+    // One row for each part: shape, six parameters, dx, dy, angle, weight.
+    inputs = [
+      Array.from({ length: args.length / 11 }, (_, i: number): number[] =>
+        args.slice(11 * i, 11 * i + 11),
+      ),
+    ];
   } else if (item === "torsion_thin_wall_closed") {
     inputs = [args[0], pairs(args.slice(1))];
   } else if (["shift", "rotate", "principal"].includes(item)) {
@@ -98,7 +91,7 @@ function checkCoverage(members: string[], bound: Record<string, CustomFunction>)
   assert.deepEqual(unbound.sort(), [...later].sort(), "later wrapper members changed");
 }
 
-await test("Given the wrapper, when coverage is checked, then only the 13 named later members are unbound", async (): Promise<void> => {
+await test("Given the wrapper, when coverage is checked, then every member is bound", async (): Promise<void> => {
   const path = process.env.RICEMATH_SECTIONS_WASM;
   assert.ok(path, "RICEMATH_SECTIONS_WASM must be set");
   const wasm = await load(await readFile(path));
@@ -112,12 +105,11 @@ await test("Given the wrapper, when coverage is checked, then only the 13 named 
   assert.throws((): void => {
     checkCoverage([...members, "newMember"], bindings);
   }, /missing custom function for newMember/);
+  const noRectangle = { ...bindings };
+  delete noRectangle.rectangle;
   assert.throws((): void => {
-    checkCoverage(
-      members.filter((m): boolean => m !== "rectangle"),
-      bindings,
-    );
-  }, /later wrapper members changed/);
+    checkCoverage(members, noRectangle);
+  }, /missing custom function for rectangle/);
 });
 
 await test("Given generated fixtures, when read, then every f64 fixture row occurs in the native stream", async (): Promise<void> => {
@@ -301,6 +293,19 @@ await test("Given formed references, when called through Excel, then all five co
 });
 
 const f32Names = [
+  "rectangle",
+  "circle",
+  "hollow_circle",
+  "ellipse",
+  "hollow_ellipse",
+  "triangle",
+  "trapezoid",
+  "regular_polygon",
+  "i_shape_symmetric",
+  "channel",
+  "angle",
+  "z_shape",
+  "composite",
   "circular_sector",
   "circular_segment",
   "hollow_rectangle",
