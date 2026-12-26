@@ -19,31 +19,12 @@ const exceptions = new Map([
   ["status_name", "errors reach the cell as #VALUE! or as a message; there is no worksheet call"],
 ]);
 
-// Pending: the 13 shape constructors. The task SECTIONS-SHAPE-FUNCTIONS-IN-ADA-EXCEL-XLL adds them and empties this list.
-const pending = new Set(
-  [
-    "angle",
-    "channel",
-    "circle",
-    "composite",
-    "ellipse",
-    "hollow_circle",
-    "hollow_ellipse",
-    "i_shape_symmetric",
-    "rectangle",
-    "regular_polygon",
-    "trapezoid",
-    "triangle",
-    "z_shape",
-  ].map((n) => n),
-);
-
 const names = new Set(
   [...header.matchAll(/rm_sections_([a-z0-9_]+)\(/g)].map((m) => m[1].replace(/_f32$/, "")),
 );
 const missing = [];
 for (const n of [...names].sort()) {
-  if (exceptions.has(n) || pending.has(n)) continue;
+  if (exceptions.has(n)) continue;
   const re = new RegExp(`export\\s+(function|const)\\s+${n}\\b`);
   if (!re.test(src)) missing.push(n);
 }
