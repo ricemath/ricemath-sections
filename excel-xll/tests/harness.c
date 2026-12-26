@@ -277,6 +277,25 @@ static void check_f32(HMODULE module)
 static const char *const five_names[] = {"angle_equal", "composite", "hollow_ellipse", "regular_polygon", "trapezoid"};
 static unsigned five_success[5];
 static unsigned five_error[5];
+static const XLOPER12 *invoke_five(FARPROC proc, size_t which, const double *args, size_t count)
+{
+    if (which == 1) {
+        if (count % 11 != 0) { return NULL; }
+        XLOPER12 cells[512] = {0};
+        for (size_t i = 0; i < count; ++i) { cells[i].xltype = xltypeNum; cells[i].val.num = args[i]; }
+        XLOPER12 range = {.xltype = xltypeMulti};
+        range.val.array.lparray = cells;
+        range.val.array.columns = 11;
+        range.val.array.rows = (int32_t)(count / 11);
+        return ((Slice)(void (*)(void))proc)(&range);
+    }
+    switch (which) {
+    case 0: case 3: return count == 2 ? ((Binary)(void (*)(void))proc)(args[0], args[1]) : NULL;
+    case 4: return count == 3 ? ((Triple)(void (*)(void))proc)(args[0], args[1], args[2]) : NULL;
+    case 2: return count == 4 ? ((Quad)(void (*)(void))proc)(args[0], args[1], args[2], args[3]) : NULL;
+    default: return NULL;
+    }
+}
 static unsigned replay_five(HMODULE module, char **fields, unsigned *replayed)
 {
     size_t which = 0;
@@ -293,17 +312,8 @@ static unsigned replay_five(HMODULE module, char **fields, unsigned *replayed)
     if (strlen(fields[5]) != 1 || fields[5][0] < '0' || fields[5][0] > '7') { return 1; }
     if (proc == NULL || decode(fields[4], args, &count) == 0 || decode(fields[6], expected, &outputs) == 0) { return 1; }
     const int status = fields[5][0] - '0';
-    XLOPER12 *got = NULL;
-    if (which == 1) {
-        XLOPER12 cells[512] = {0};
-        XLOPER12 range = {.xltype = xltypeMulti};
-        for (size_t i = 0; i < count; ++i) { cells[i].xltype = xltypeNum; cells[i].val.num = args[i]; }
-        range.val.array.lparray = cells; range.val.array.columns = 11; range.val.array.rows = (int32_t)(count / 11);
-        if (count % 11 != 0) { return 1; }
-        got = ((Slice)(void (*)(void))proc)(&range);
-    } else if (which == 0 || which == 3) { got = count == 2 ? ((Binary)(void (*)(void))proc)(args[0], args[1]) : NULL; }
-    else if (which == 4) { got = count == 3 ? ((Triple)(void (*)(void))proc)(args[0], args[1], args[2]) : NULL; }
-    else { got = count == 4 ? ((Quad)(void (*)(void))proc)(args[0], args[1], args[2], args[3]) : NULL; }
+    const XLOPER12 *got = invoke_five(proc, which, args, count);
+    if (got == NULL) { return 1; }
     if (status == 0) { ++five_success[which]; } else { ++five_error[which]; }
     return matches(got, status, expected, outputs) == 0 ? 1u : 0u;
 }
@@ -349,6 +359,15 @@ static unsigned report_f32_coverage(void)
     }
     return differences;
 }
+static unsigned report_five_coverage(void)
+{
+    unsigned differences = 0;
+    for (size_t i = 0; i < 5; ++i) {
+        if (five_success[i] == 0 || five_error[i] == 0) { ++differences; }
+        (void)printf("XLL five %s: %u exact rows, %u invalid rows\n", five_names[i], five_success[i], five_error[i]);
+    }
+    return differences;
+}
 static unsigned replay(HMODULE module, const char *path)
 {
     FILE *file = fopen(path, "r");
@@ -376,10 +395,7 @@ static unsigned replay(HMODULE module, const char *path)
         (void)printf("XLL shape %s: %u exact 24-cell rows, %u invalid rows\n", names[i + 19], shape_success[i], shape_error[i]);
     }
     differences += report_f32_coverage();
-    for (size_t i = 0; i < 5; ++i) {
-        if (five_success[i] == 0 || five_error[i] == 0) { ++differences; }
-        (void)printf("XLL five %s: %u exact rows, %u invalid rows\n", five_names[i], five_success[i], five_error[i]);
-    }
+    differences += report_five_coverage();
     (void)printf("XLL replay: %u f64/f32 rows, %u unregistered rows, %u total rows; differences=%u\n", replayed, skipped, rows, differences);
     return differences;
 }
