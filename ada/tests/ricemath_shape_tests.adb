@@ -69,6 +69,15 @@ package body Ricemath_Shape_Tests is
          end if;
       end Run;
 
+      --  A number of the file; nan, inf and -inf are words of the file.
+      function Num (Text : String) return Real is
+         V : Long_Float;
+         P : Boolean;
+      begin
+         Parse (Text, V, P);
+         return Real (V);
+      end Num;
+
       --  The comma-separated params of a row.
       function Params (Text : String) return Reals is
          Result : Reals := [others => 1.0];
@@ -77,12 +86,12 @@ package body Ricemath_Shape_Tests is
       begin
          for I in Text'Range loop
             if Text (I) = ',' then
-               Result (Slot) := Real'Value (Text (Start .. I - 1));
+               Result (Slot) := Num (Text (Start .. I - 1));
                Slot := Slot + 1;
                Start := I + 1;
             end if;
          end loop;
-         Result (Slot) := Real'Value (Text (Start .. Text'Last));
+         Result (Slot) := Num (Text (Start .. Text'Last));
          return Result;
       end Params;
    begin
