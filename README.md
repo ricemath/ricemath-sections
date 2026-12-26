@@ -11,7 +11,7 @@
 - No unsafe code in the default build.
 - `f32` and `f64`.
 - The same result bits on every platform.
-- One dependency: `libm`.
+- Two dependencies: `libm` and the shared number crate `ricemath-core` (alias `num_core`), whose `Measured` type is shared by the ricemath libraries.
 - Geometry only: no shape database, no design code check and no material data.
 
 A result is not a design. You are responsible for the use of a result.
@@ -3171,7 +3171,7 @@ See the [inputs, errors and example](docs/pages/functions.md#channeltapered). Av
 
 
 <!-- bibliography:begin -->
-Sources: 72 of 103 public functions in the registered modules have a complete source and method; 31 are open gaps. See [the bibliography](docs/pages/bibliography.md) and `docs/missing-citations.txt`.
+Sources: 68 of 99 public functions in the registered modules have a complete source and method; 31 are open gaps. See [the bibliography](docs/pages/bibliography.md) and `docs/missing-citations.txt`.
 <!-- bibliography:end -->
 
 ---
