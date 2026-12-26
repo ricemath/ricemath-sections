@@ -452,19 +452,3 @@ of = "principal"
 module = "transform"
 kind = "same-as"
 of = "principal"
-
-["Measured::new"]
-module = "uncertain"
-kind = "definition"
-method = "docs/methods/uncertain.md#measurednew"
-
-["Measured::exact"]
-module = "uncertain"
-kind = "definition"
-method = "docs/methods/uncertain.md#measuredexact"
-
-["Measured::*"]
-module = "uncertain"
-kind = "definition"
-method = "docs/methods/uncertain.md#measured-accessors"
-

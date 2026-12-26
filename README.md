@@ -3171,7 +3171,7 @@ See the [inputs, errors and example](docs/pages/functions.md#channeltapered). Av
 
 
 <!-- bibliography:begin -->
-Sources: 72 of 103 public functions in the registered modules have a complete source and method; 31 are open gaps. See [the bibliography](docs/pages/bibliography.md) and `docs/missing-citations.txt`.
+Sources: 68 of 99 public functions in the registered modules have a complete source and method; 31 are open gaps. See [the bibliography](docs/pages/bibliography.md) and `docs/missing-citations.txt`.
 <!-- bibliography:end -->
 
 ---
