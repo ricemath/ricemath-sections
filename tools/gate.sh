@@ -234,6 +234,75 @@ if size > LIMIT:
 print(f"crates.io package: {len(paths)} files, archive {size} bytes")
 PY
 
+step "crates.io package: the unpacked package passes its own tests (no python3, node or git)"
+python3 -I - "$PWD" <<'PY'
+import glob
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tarfile
+import tempfile
+
+repo = sys.argv[1]
+
+
+def fail(message):
+    raise SystemExit(f"gate: ERROR: {message}")
+
+
+run = subprocess.run(
+    ["cargo", "package", "--no-verify", "--allow-dirty", "--offline"],
+    cwd=repo, capture_output=True, text=True, check=False,
+)
+if run.returncode != 0:
+    fail(f"cargo package failed (exit {run.returncode}): {run.stderr.strip()}")
+crates = glob.glob(os.path.join(repo, "target", "package", "ricemath-sections-*.crate"))
+if len(crates) != 1:
+    fail(f"expected exactly one ricemath-sections .crate file, found {len(crates)}")
+work = tempfile.mkdtemp(prefix="ricemath-package-test-")
+try:
+    with tarfile.open(crates[0], "r:gz") as tar:
+        tar.extractall(work, filter="data")
+    unpacked = glob.glob(os.path.join(work, "ricemath-sections-*"))
+    if len(unpacked) != 1:
+        fail("the .crate file does not hold one package folder")
+    bin_dir = os.path.join(work, "bin")
+    os.mkdir(bin_dir)
+    for tool in ("cargo", "rustc", "cc", "gcc", "ld", "as", "ar"):
+        found = shutil.which(tool)
+        if found:
+            os.symlink(found, os.path.join(bin_dir, tool))
+    for tool in ("python3", "node", "git"):
+        path = os.path.join(bin_dir, tool)
+        with open(path, "w") as handle:
+            handle.write(f"#!/bin/sh\necho '{tool} is not available in the package test' >&2\nexit 127\n")
+        os.chmod(path, 0o755)
+    env = {
+        "PATH": bin_dir,
+        "HOME": os.environ.get("HOME", work),
+        "CARGO_TARGET_DIR": os.path.join(repo, "target", "package-test"),
+    }
+    for name in ("CARGO_HOME", "RUSTUP_HOME", "RUSTUP_TOOLCHAIN", "TMPDIR"):
+        if name in os.environ:
+            env[name] = os.environ[name]
+    test = subprocess.run(
+        [os.path.join(bin_dir, "cargo"), "test", "--offline"],
+        cwd=unpacked[0], env=env, capture_output=True, text=True, check=False,
+    )
+    if test.returncode != 0:
+        print(test.stdout)
+        print(test.stderr, file=sys.stderr)
+        fail(f"cargo test in the unpacked package failed (exit {test.returncode})")
+    total = sum(int(n) for n in re.findall(r"^test result: ok\. (\d+) passed", test.stdout, re.M))
+    if total == 0:
+        fail("the unpacked package ran 0 tests")
+    print(f"unpacked package: {total} tests passed")
+finally:
+    shutil.rmtree(work, ignore_errors=True)
+PY
+
 step "python/pyproject.toml has the version of Cargo.toml (standard-library check, with its self-test)"
 python3 -I <<'PY'
 import tomllib
