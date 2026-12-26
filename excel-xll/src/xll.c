@@ -278,6 +278,80 @@ static int array_values_f32(XLOPER12 *input, float **values, size_t columns, siz
 #define TYPE_TAPERED_F32 TYPE_TAPERED
 #define ARG_TAPERED_F32 ARG_TAPERED
 #define CALL_TAPERED_F32(fn) F32_CALL(rm_sections_section_f32, 24, NULL, fn, (float)depth, (float)flange_width, (float)flange_thickness, (float)web_thickness, (float)slope)
+/* Five more constructors: angle_equal, composite, hollow_ellipse, regular_polygon, trapezoid. */
+#define PARAM_ANGLE_EQUAL double leg, double thickness
+#define TYPE_ANGLE_EQUAL "QBB$"
+#define ARG_ANGLE_EQUAL "leg,thickness"
+#define CALL_ANGLE_EQUAL(fn) rm_sections_section out = {0}; int32_t status = fn(leg, thickness, &out, NULL); double data[24]; memcpy(data, &out, sizeof data); return vector(status, data, 24)
+#define PARAM_HOLLOW_ELLIPSE double width, double height, double inner_width, double inner_height
+#define TYPE_HOLLOW_ELLIPSE "QBBBB$"
+#define ARG_HOLLOW_ELLIPSE "width,height,inner_width,inner_height"
+#define CALL_HOLLOW_ELLIPSE(fn) rm_sections_section out = {0}; int32_t status = fn(width, height, inner_width, inner_height, &out, NULL); double data[24]; memcpy(data, &out, sizeof data); return vector(status, data, 24)
+#define PARAM_TRAPEZOID double bottom_width, double top_width, double height
+#define TYPE_TRAPEZOID "QBBB$"
+#define ARG_TRAPEZOID "bottom_width,top_width,height"
+#define CALL_TRAPEZOID(fn) rm_sections_section out = {0}; int32_t status = fn(bottom_width, top_width, height, &out, NULL); double data[24]; memcpy(data, &out, sizeof data); return vector(status, data, 24)
+#define PARAM_REGULAR_POLYGON double sides, double circumradius
+#define TYPE_REGULAR_POLYGON "QBB$"
+#define ARG_REGULAR_POLYGON "sides,circumradius"
+/* Excel passes sides as a double: only a whole number in the range of uint32_t is a valid count. */
+static int whole_u32(double value, uint32_t *out)
+{
+    if (!(value >= 0.0 && value <= 4294967295.0) || value != (double)(uint32_t)value) { return 0; }
+    *out = (uint32_t)value; return 1;
+}
+#define CALL_REGULAR_POLYGON(fn) uint32_t count = 0; if (whole_u32(sides, &count) == 0) { return scalar(RM_SECTIONS_INVALID_INPUT, 0); } \
+    rm_sections_section out = {0}; int32_t status = fn(count, circumradius, &out, NULL); double data[24]; memcpy(data, &out, sizeof data); return vector(status, data, 24)
+/* Composite: one row for each part, 11 columns: shape, six shape parameters, dx, dy, angle, weight. */
+#define PARAM_COMPOSITE XLOPER12 *input
+#define TYPE_COMPOSITE "QQ$"
+#define ARG_COMPOSITE "parts"
+#define CALL_COMPOSITE(fn) INPUT(11) \
+    rm_sections_part *parts = calloc(count / 11 + 1, sizeof *parts); \
+    if (parts == NULL) { free(values); return scalar(RM_SECTIONS_UNKNOWN_ERROR, 0); } \
+    int32_t status = 0; \
+    for (size_t i = 0; status == 0 && i < count / 11; ++i) { \
+        const double *row = &values[i * 11]; \
+        if (whole_u32(row[0], &parts[i].shape) == 0) { status = RM_SECTIONS_INVALID_INPUT; } \
+        for (size_t k = 0; k < 6; ++k) { parts[i].params[k] = row[1 + k]; } \
+        parts[i].dx = row[7]; parts[i].dy = row[8]; parts[i].angle = row[9]; parts[i].weight = row[10]; \
+    } \
+    rm_sections_section out = {0}; \
+    if (status == 0) { status = fn(parts, count / 11, &out, NULL); } \
+    double data[24]; memcpy(data, &out, sizeof data); free(parts); free(values); return vector(status, data, 24)
+#define PARAM_ANGLE_EQUAL_F32 PARAM_ANGLE_EQUAL
+#define TYPE_ANGLE_EQUAL_F32 TYPE_ANGLE_EQUAL
+#define ARG_ANGLE_EQUAL_F32 ARG_ANGLE_EQUAL
+#define CALL_ANGLE_EQUAL_F32(fn) F32_CALL(rm_sections_section_f32, 24, NULL, fn, (float)leg, (float)thickness)
+#define PARAM_HOLLOW_ELLIPSE_F32 PARAM_HOLLOW_ELLIPSE
+#define TYPE_HOLLOW_ELLIPSE_F32 TYPE_HOLLOW_ELLIPSE
+#define ARG_HOLLOW_ELLIPSE_F32 ARG_HOLLOW_ELLIPSE
+#define CALL_HOLLOW_ELLIPSE_F32(fn) F32_CALL(rm_sections_section_f32, 24, NULL, fn, (float)width, (float)height, (float)inner_width, (float)inner_height)
+#define PARAM_TRAPEZOID_F32 PARAM_TRAPEZOID
+#define TYPE_TRAPEZOID_F32 TYPE_TRAPEZOID
+#define ARG_TRAPEZOID_F32 ARG_TRAPEZOID
+#define CALL_TRAPEZOID_F32(fn) F32_CALL(rm_sections_section_f32, 24, NULL, fn, (float)bottom_width, (float)top_width, (float)height)
+#define PARAM_REGULAR_POLYGON_F32 PARAM_REGULAR_POLYGON
+#define TYPE_REGULAR_POLYGON_F32 TYPE_REGULAR_POLYGON
+#define ARG_REGULAR_POLYGON_F32 ARG_REGULAR_POLYGON
+#define CALL_REGULAR_POLYGON_F32(fn) uint32_t count = 0; if (whole_u32(sides, &count) == 0) { return scalar(RM_SECTIONS_INVALID_INPUT, 0); } \
+    F32_CALL(rm_sections_section_f32, 24, NULL, fn, count, (float)circumradius)
+#define PARAM_COMPOSITE_F32 PARAM_COMPOSITE
+#define TYPE_COMPOSITE_F32 TYPE_COMPOSITE
+#define ARG_COMPOSITE_F32 ARG_COMPOSITE
+#define CALL_COMPOSITE_F32(fn) INPUT_F32(11) \
+    rm_sections_part_f32 *parts = calloc(count / 11 + 1, sizeof *parts); \
+    if (parts == NULL) { free(values); return scalar(RM_SECTIONS_UNKNOWN_ERROR, 0); } \
+    int32_t status = 0; \
+    for (size_t i = 0; status == 0 && i < count / 11; ++i) { \
+        const float *row = &values[i * 11]; \
+        if (whole_u32((double)row[0], &parts[i].shape) == 0) { status = RM_SECTIONS_INVALID_INPUT; } \
+        for (size_t k = 0; k < 6; ++k) { parts[i].params[k] = row[1 + k]; } \
+        parts[i].dx = row[7]; parts[i].dy = row[8]; parts[i].angle = row[9]; parts[i].weight = row[10]; \
+    } \
+    rm_sections_section_f32 out = {0}; \
+    if (status == 0) { status = fn(parts, count / 11, &out, NULL); } \
+    free(parts); free(values); return result_f32(status, &out, 24)
 #define UDF(name, id, shape, help) \
     __declspec(dllexport) XLOPER12 *WINAPI xll_##name(PARAM_##shape); \
     __declspec(dllexport) XLOPER12 *WINAPI xll_##name(PARAM_##shape) { CALL_##shape(rm_sections_##name); }
