@@ -291,10 +291,9 @@ def render_page(works: dict, funcs: dict) -> str:
              "`docs/missing-citations.txt`."), ""]
     for k, w in works.items():
         page.extend((f"## {k}", ""))
-        page.append(f"{authors_of(w)}, *{w.get('title', '')}*, {w.get('year', '')}. "
-                    f"Kind: {w.get('kind', '')}. "
-                    f"Checked: {w.get('checked', 'no')}.")
-        page.append("")
+        page.extend((f"{authors_of(w)}, *{w.get('title', '')}*, {w.get('year', '')}. "
+                     f"Kind: {w.get('kind', '')}. "
+                     f"Checked: {w.get('checked', 'no')}.", ""))
         page.extend(f"- `{n}`: {r.get('role')}, locator {r.get('locator', 'missing')}, "
                     f"{WORDS[r.get('read', 'none')]}"
                     for n, e in funcs.items() for r in e.get("refs", []) if r.get("work") == k)
