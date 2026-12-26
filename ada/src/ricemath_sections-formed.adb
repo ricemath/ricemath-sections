@@ -76,10 +76,10 @@ package body Ricemath_Sections.Formed is
       X, Y, Sx, Sy : Real;
    end record;
    type Roots is array (Positive range <>) of Root;
-   type Rectangle is record
+   type Part is record
       X, Y, W, H : Real;
    end record;
-   type Rectangles is array (Positive range <>) of Rectangle;
+   type Parts is array (Positive range <>) of Part;
 
    function Invalid (Name : String) return Section_Result is
    begin
@@ -110,7 +110,7 @@ package body Ricemath_Sections.Formed is
       return (True, (Kind => Zero_Area), others => <>);
    end Dimensions;
 
-   function Base (Parts : Rectangles; B, D : Real) return Section_Result is
+   function Base (Parts : Parts; B, D : Real) return Section_Result is
       L       : Local;
       A, X, Y : Real;
    begin
