@@ -4,6 +4,7 @@ This file lists what is new in each release, for a user of the library. Dates us
 
 ## Unreleased
 
+- Package (contributors): the gate and the platform run test the unpacked crate package as a user gets it; tests that read repository files stay out of the package and run in the gate.
 - Rust API change (for release 0.2.0): `Measured`, `Warning`, `WarningKind`, `Uncertain`, `Unavailable`, `Field` and `Fraction` in `ricemath_sections::uncertain` are now the shared types of `ricemath-core` (`ricemath_core::measured`), so a measured value goes into any ricemath library. `Measured::new` gives the shared `UncertainError`; `From` turns it into the `UncertainError` of this library. `WarningKind` gains the variant `OutsideCalibration`. No result, warning or error text changes.
 - CI: the GitHub gate runs for pushes to `main`, `dev-*`, `release/**` and tags, and for pull requests, not for each task branch push.
 - Gate (contributors): the Ada coding rules check (gnatcheck) runs in the gate when its folder `$HOME/.local/opt/gnatcheck/gate-bin` exists, and a finding is an error. The AUnit tests are an error when gprbuild is found and AUnit is missing. The rules file has four rules, with the cyclomatic limit of 20. No library result changes.
