@@ -293,6 +293,19 @@ await test("Given formed references, when called through Excel, then all five co
 });
 
 const f32Names = [
+  "rectangle",
+  "circle",
+  "hollow_circle",
+  "ellipse",
+  "hollow_ellipse",
+  "triangle",
+  "trapezoid",
+  "regular_polygon",
+  "i_shape_symmetric",
+  "channel",
+  "angle",
+  "z_shape",
+  "composite",
   "circular_sector",
   "circular_segment",
   "hollow_rectangle",
