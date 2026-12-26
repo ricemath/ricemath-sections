@@ -1,0 +1,170 @@
+with AUnit.Assertions;
+with Ricemath_Fixture;
+with Ricemath_Sections.Errors;
+with Ricemath_Sections.Formed;
+
+--  Replays the plain shape rows of tests/fixtures/sections*.tsv (Ada reads the
+--  generated file; no value is typed here) at the row tolerance k of the file.
+package body Ricemath_Shape_Tests is
+   use AUnit.Assertions;
+   use Ricemath_Fixture;
+   use Ricemath_Sections.Errors;
+
+   generic
+      type Real is digits <>;
+   procedure Replay (Path : String);
+   procedure Replay (Path : String) is
+      package F is new Ricemath_Sections.Formed (Real);
+      use F;
+      type Reals is array (1 .. 6) of Real;
+      Tab   : constant Table := Read (Path);
+      Eps   : constant Long_Float := Long_Float (Real'Model_Epsilon);
+      Count : Natural := 0;
+
+      function Is_Shape (Item : String) return Boolean is
+        (Item in "rectangle" | "circle" | "hollow_circle" | "hollow_rectangle"
+         | "ellipse" | "hollow_ellipse" | "triangle" | "trapezoid"
+         | "regular_polygon" | "i_shape" | "i_shape_symmetric" | "channel"
+         | "tee" | "angle" | "z_shape");
+
+      function Run (Item : String; P : Reals) return Section_Result is
+      begin
+         if Item = "rectangle" then
+            return Rectangle (P (1), P (2));
+         elsif Item = "circle" then
+            return Circle (P (1));
+         elsif Item = "hollow_circle" then
+            return Hollow_Circle (P (1), P (2));
+         elsif Item = "hollow_rectangle" then
+            return Hollow_Rectangle (P (1), P (2), P (3));
+         elsif Item = "ellipse" then
+            return Ellipse (P (1), P (2));
+         elsif Item = "hollow_ellipse" then
+            return Hollow_Ellipse (P (1), P (2), P (3), P (4));
+         elsif Item = "triangle" then
+            return Triangle (P (1), P (2), P (3));
+         elsif Item = "trapezoid" then
+            return Trapezoid (P (1), P (2), P (3));
+         elsif Item = "regular_polygon" then
+            return Regular_Polygon (Positive (Real'Max (1.0, P (1))), P (2));
+         elsif Item = "i_shape" then
+            return IShape (P (1), P (2), P (3), P (4), P (5), P (6));
+         elsif Item = "i_shape_symmetric" then
+            return IShape_Symmetric (P (1), P (2), P (3), P (4));
+         elsif Item = "channel" then
+            return Channel (P (1), P (2), P (3), P (4));
+         elsif Item = "tee" then
+            return Tee (P (1), P (2), P (3), P (4));
+         elsif Item = "angle" then
+            return Angle (P (1), P (2), P (3));
+         else
+            return Z_Shape (P (1), P (2), P (3), P (4));
+         end if;
+      end Run;
+
+      --  The comma-separated params of a row.
+      function Params (Text : String) return Reals is
+         Result : Reals := [others => 1.0];
+         Start  : Positive := Text'First;
+         Slot   : Positive := 1;
+      begin
+         for I in Text'Range loop
+            if Text (I) = ',' then
+               Result (Slot) := Real'Value (Text (Start .. I - 1));
+               Slot := Slot + 1;
+               Start := I + 1;
+            end if;
+         end loop;
+         Result (Slot) := Real'Value (Text (Start .. Text'Last));
+         return Result;
+      end Params;
+   begin
+      for Row in 1 .. Row_Count (Tab) loop
+         declare
+            Item  : constant String := Field (Tab, Row, 1);
+            Error : constant String := Field (Tab, Row, Column (Tab, "error"));
+         begin
+            if Is_Shape (Item) and then Item /= "regular_polygon"
+              or else (Item = "regular_polygon"
+                       and then Field (Tab, Row, 3) (Field (Tab, Row, 3)'First) in '0' .. '9')
+            then
+               declare
+                  R : constant Section_Result :=
+                    Run (Item, Params (Field (Tab, Row, 3)));
+                  V : Long_Float;
+                  P : Boolean;
+               begin
+                  if Error = "-" then
+                     Assert (R.Ok, Path & Row'Image & " " & Item & " result");
+                     for C in 6 .. Column (Tab, "k") - 1 loop
+                        declare
+                           Name : constant String := Field_Name (Tab, C);
+                           S    : constant F.Geometry.Values.Section := R.Value;
+                           Got  : constant Long_Float :=
+                             Long_Float
+                               (if Name = "area" then S.Area
+                                elsif Name = "cx" then S.Cx
+                                elsif Name = "cy" then S.Cy
+                                elsif Name = "ixx" then S.Ixx
+                                elsif Name = "iyy" then S.Iyy
+                                elsif Name = "ixy" then S.Ixy
+                                elsif Name = "polar" then S.Polar
+                                elsif Name = "i1" then S.I1
+                                elsif Name = "i2" then S.I2
+                                elsif Name = "theta" then S.Theta
+                                elsif Name = "rx" then S.Rx
+                                elsif Name = "ry" then S.Ry
+                                elsif Name = "r1" then S.R1
+                                elsif Name = "r2" then S.R2
+                                elsif Name = "c_left" then S.C_Left
+                                elsif Name = "c_right" then S.C_Right
+                                elsif Name = "c_bottom" then S.C_Bottom
+                                elsif Name = "c_top" then S.C_Top
+                                elsif Name = "zx_bottom" then S.Zx_Bottom
+                                elsif Name = "zx_top" then S.Zx_Top
+                                elsif Name = "zy_left" then S.Zy_Left
+                                else S.Zy_Right);
+                        begin
+                           --  Plastic moduli are absent in Ada.
+                           if Name /= "zpx" and then Name /= "zpy" then
+                              Parse (Field (Tab, Row, C), V, P);
+                              Assert (Matches (Tab, Row, Name, Got, Eps, P),
+                                      Path & Row'Image & " " & Item & " " & Name);
+                           end if;
+                        end;
+                     end loop;
+                  else
+                     Assert (not R.Ok and then R.Fault.Kind = Invalid_Input,
+                             Path & Row'Image & " " & Item & " invalid input");
+                     Assert (Error = "InvalidInput:" & Image (R.Fault.Name),
+                             Path & Row'Image & " " & Item & " " & Error);
+                  end if;
+                  Count := Count + 1;
+               end;
+            end if;
+         end;
+      end loop;
+      Assert (Count > 100, "shape rows replayed: " & Path);
+   end Replay;
+
+   procedure References (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      procedure Single is new Replay (Float);
+      procedure Double is new Replay (Long_Float);
+   begin
+      Single ("tests/fixtures/sections_f32.tsv");
+      Double ("tests/fixtures/sections.tsv");
+   end References;
+
+   overriding procedure Register_Tests (T : in out Test_Case) is
+   begin
+      AUnit.Test_Cases.Registration.Register_Routine
+        (T, References'Access, "plain shape reference rows and invalid inputs");
+   end Register_Tests;
+
+   overriding function Name (T : Test_Case) return AUnit.Message_String is
+      pragma Unreferenced (T);
+   begin
+      return AUnit.Format ("shapes");
+   end Name;
+end Ricemath_Shape_Tests;
