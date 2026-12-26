@@ -44,7 +44,7 @@ def header_functions(text: str) -> list[str]:
 
 def xll_names(text: str) -> set[str]:
     """Return the C function names that the XLL text wraps."""
-    names = {"rm_sections_" + n for n in re.findall(r"^UDF\((\w+),", text, re.M)}
+    names = {"rm_sections_" + n for n in re.findall(r"^UDF\((\w+),", text, re.MULTILINE)}
     names |= {"rm_sections_" + n + "_u" for n in re.findall(r"UDF_U\d\((\w+)", text)}
     return names
 
@@ -67,7 +67,7 @@ def main() -> int:
             return 1
     if "--self-test" in sys.argv:
         victim = "rm_sections_" + "z_shape"
-        cut = re.sub(r"^UDF\(z_shape,.*$", "", xll, flags=re.M)
+        cut = re.sub(r"^UDF\(z_shape,.*$", "", xll, flags=re.MULTILINE)
         found = missing(header, cut)
         if victim not in found:
             print("self-test failed: the test did not name", victim)
