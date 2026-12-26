@@ -18,20 +18,42 @@ XLL_FILES = (Path("excel-xll/src/udf_list.h"), Path("excel-xll/src/xll.c"))
 # Header names that the XLL does not offer, each with a reason.
 # "not written yet" is not a reason.
 EXCEPTIONS: dict[str, str] = {
-    "rm_sections_error_kind": "helper for C callers that maps a status to a kind; the XLL uses it inside the code and gives #NUM! or #VALUE!",
-    "rm_sections_error_kind_name": "helper for C callers that gives a text for a kind; a worksheet cell shows the Excel error value",
-    "rm_sections_status_name": "helper for C callers that gives a text for a status; a worksheet cell shows the Excel error value",
-    "rm_sections_version": "gives the library version as text for C callers; it is not a section calculation",
+    "rm_sections_error_kind": (
+        "helper for C callers that maps a status to a kind; "
+        "the XLL uses it inside the code and gives #NUM! or #VALUE!"
+    ),
+    "rm_sections_error_kind_name": (
+        "helper for C callers that gives a text for a kind; "
+        "a worksheet cell shows the Excel error value"
+    ),
+    "rm_sections_status_name": (
+        "helper for C callers that gives a text for a status; "
+        "a worksheet cell shows the Excel error value"
+    ),
+    "rm_sections_version": (
+        "gives the library version as text for C callers; "
+        "it is not a section calculation"
+    ),
 }
-# Single-precision forms that the XLL does not offer: the XLL gives these functions in double
-# precision only (the harness replay skips their f32 rows); the f64 form has the same worksheet arguments.
+# Single-precision forms that the XLL does not offer: the XLL gives these functions in
+# double precision only (the harness replay skips their f32 rows); the f64 form has the
+# same worksheet arguments.
 F32_DOUBLE_ONLY = (
-    "fem_shear_areas_cowper", "fem_shear_areas_pilkey", "fem_shear_centre", "fem_torsion_constant",
-    "fem_warping_constant", "hollow_rectangle_rounded", "i_shape_symmetric_filleted", "polygon",
+    "fem_shear_areas_cowper",
+    "fem_shear_areas_pilkey",
+    "fem_shear_centre",
+    "fem_torsion_constant",
+    "fem_warping_constant",
+    "hollow_rectangle_rounded",
+    "i_shape_symmetric_filleted",
+    "polygon",
 )
 EXCEPTIONS.update(
     {
-        f"rm_sections_{n}_f32": "the XLL gives this function in double precision only; an Excel cell holds a double"
+        f"rm_sections_{n}_f32": (
+            "the XLL gives this function in double precision only; "
+            "an Excel cell holds a double"
+        )
         for n in F32_DOUBLE_ONLY
     }
 )
