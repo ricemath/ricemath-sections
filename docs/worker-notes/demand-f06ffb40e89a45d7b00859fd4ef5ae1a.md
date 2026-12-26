@@ -1,0 +1,2 @@
+Start: check state of Ada 6 functions (circular_sector, circular_segment, hollow_rectangle, i_shape, semicircle, tee) vs base.
+Found: hollow_rectangle,i_shape,tee exist in Ada Formed; missing circular_sector, circular_segment, semicircle. Adding to Formed + tests + docs.
