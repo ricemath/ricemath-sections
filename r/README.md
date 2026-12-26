@@ -692,14 +692,6 @@ The source is in the [r folder](https://github.com/ricemath/ricemath-sections/tr
 
 **Method:** Exact integration of added root pieces or of the straight outline.
 
-
----
-**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
-
-Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-sections/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-sections/blob/main/LICENSE-APACHE), at your option.
-
-<!-- user-page -->
-
 ### `hollow_rectangle_rounded`
 
 **In plain words:** Makes a rectangular tube with rounded outer corners.
@@ -731,3 +723,10 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 **Example:** `s <- i_shape_symmetric_filleted(10.0, 6.0, 1.0, 0.5, 0.4); cat(sprintf("%.10g", s$area))` prints `16.13734518`.
 
 **Method:** Exact integration of the outline with its circular arcs.
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-sections/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-sections/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->
