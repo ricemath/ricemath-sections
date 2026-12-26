@@ -264,6 +264,8 @@ if run.returncode != 0:
 crates = glob.glob(os.path.join(repo, "target", "package", "ricemath-sections-*.crate"))
 if len(crates) != 1:
     fail(f"expected exactly one ricemath-sections .crate file, found {len(crates)}")
+# The test binaries hold the path of the unpacked folder: build them fresh each time.
+shutil.rmtree(os.path.join(repo, "target", "package-test"), ignore_errors=True)
 work = tempfile.mkdtemp(prefix="ricemath-package-test-")
 try:
     with tarfile.open(crates[0], "r:gz") as tar:
