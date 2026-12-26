@@ -19,7 +19,7 @@ Nothing is published: there is no AppSource listing and no package registry entr
 
 **Which one to choose.** Use the Office add-in if you use Excel on the web or on a Mac. Use the XLL if you use 64-bit Windows desktop Excel and want no web server. **Load only one of them** in an Excel session, because both register the same names. Neither add-in is signed.
 
-**Office add-in steps.** Owner steps, not run by the gate as an Excel installation procedure. Run the commands from the repository root. The gate checks the local build but never serves HTTPS, opens Excel, uploads manifests, or runs the online validator.
+**Office add-in steps.** Do these steps by hand on your computer. Run the commands from the repository root.
 
 1. Install the wasm target and the host tools, if needed. You need Rust and Node.
 
@@ -40,7 +40,7 @@ Nothing is published: there is no AppSource listing and no package registry entr
 
 3. Serve `target/excel/dist` over HTTPS on `localhost:3000`, with your own server and a certificate that Excel trusts. Check that `https://localhost:3000/excel/src/functions.html` and the wasm and JavaScript files next to it load. The URLs in the manifest are placeholders for local sideloading, not a deployed service.
 4. In Excel, use **Insert > Add-ins > Upload My Add-in**, and select `target/excel/dist/excel/manifest.xml`. If the menu differs, use the sideload steps of your Excel. Wait for the runtime to start, then enter `=SECTIONS.TORSION_CIRCLE(2)`.
-5. Optional: run `office-addin-manifest validate` on `target/excel/dist/excel/manifest.xml`. This online check differs from the offline manifest check of the gate.
+5. Optional: run `office-addin-manifest validate` on `target/excel/dist/excel/manifest.xml`.
 
 **Import.** Excel has no import line. After step 4, the `SECTIONS.` functions are in every worksheet.
 

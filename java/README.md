@@ -44,7 +44,6 @@ A missing platform error names the platform and the `ricemath.sections.lib` over
 The library file is `libricemath_sections_capi.so` on Linux,
 `libricemath_sections_capi.dylib` on macOS or `ricemath_sections_capi.dll` on Windows.
 
-To build locally without Maven or downloads, run `tools/gate.sh`.
 Its host jar is `target/ricemath-sections.jar`; release jars contain every platform above.
 
 ## Example
@@ -842,6 +841,10 @@ When an input is within 2 standard deviations of its limit, the result is comple
 
 Version 0.1.2: Java 22 FFM methods for every C export, both precisions, copied errors,
 composite sections and triangle-mesh calculations. The jar uses the matching native library.
+
+## Technical notes
+
+To build locally without Maven or downloads, run `tools/gate.sh`.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

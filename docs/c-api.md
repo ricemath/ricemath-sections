@@ -151,7 +151,7 @@ reason=must be finite and greater than 0
 
 ### A longer program
 
-The program `capi/examples/example.c` ([link](https://github.com/ricemath/ricemath-sections/blob/main/capi/examples/example.c)) uses several shapes. The gate builds it with the static and the shared library, runs both, and compares each output with this block.
+The program `capi/examples/example.c` ([link](https://github.com/ricemath/ricemath-sections/blob/main/capi/examples/example.c)) uses several shapes. It is built with the static and the shared library, both are run, and each output is compared with this block.
 
 <!-- expected output of capi/examples/example.c -->
 ```text
