@@ -5,3 +5,4 @@ Plan: fix PATH for gnatcheck in tools/gate.sh, verify rules file, make gprbuild 
 05:32 planted goto: gnatcheck exit=1, goto_probe.adb:5:10 goto statement. Next: full gate run -> target/gate.log
 - 2026-12-26T11:34:06Z launcher: no commit for 60 s; 151 s elapsed. Files changed so far: CHANGELOG.md, ada/gnatcheck.rules, docs/worker-notes/demand-11bd37de149241be869dbca21b0de4bd.md, tools/gate.sh.
 - 2026-12-26T11:35:07Z launcher: no commit for 60 s; 211 s elapsed. Files changed so far: CHANGELOG.md, ada/gnatcheck.rules, docs/worker-notes/demand-11bd37de149241be869dbca21b0de4bd.md, tools/gate.sh.
+- 2026-12-26T11:36:08Z launcher: no commit for 60 s; 272 s elapsed. Files changed so far: CHANGELOG.md, ada/gnatcheck.rules, docs/worker-notes/demand-11bd37de149241be869dbca21b0de4bd.md, tools/gate.sh.
