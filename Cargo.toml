@@ -20,7 +20,7 @@ include = [
     "!/tests/bibliography/**",
     # These tests read capi/include/ricemath_sections.h, which the package leaves out.
     "!/tests/plain_api_unchanged.rs", "!/tests/plain_api_write.rs", "!/tests/plain_api/**",
-    "!/tests/data/plain_api.txt",
+    "!/tests/data/plain_api.txt", "!/tests/tool_present/**",
 ]
 
 [features]
