@@ -726,7 +726,8 @@ package body Ricemath_Sections.Formed is
    function Valid_Half_Angle (A : Real) return Boolean is
      (Is_Finite (A) and then A > 0.0 and then A <= Pi);
 
-   function Circular_Sector (Radius, Half_Angle : Real) return Section_Result is
+   function Circular_Sector (Radius, Half_Angle : Real)
+      return Section_Result is
       A, R2, R4, Q, Yb, S2, C, Xw, Ymin : Real;
       L : Local;
    begin
@@ -741,7 +742,8 @@ package body Ricemath_Sections.Formed is
       Q := 2.0 * R2 * Radius * Sin (Half_Angle) / 3.0;
       Yb := Q / A;
       S2 := Sin (2.0 * Half_Angle);
-      Xw := (if Half_Angle >= Pi / 2.0 then Radius else Radius * Sin (Half_Angle));
+      Xw := (if Half_Angle >= Pi / 2.0 then Radius
+             else Radius * Sin (Half_Angle));
       C := Radius * Cos (Half_Angle);
       Ymin := (if C < 0.0 then C else 0.0);
       L.Area := A;
@@ -757,7 +759,8 @@ package body Ricemath_Sections.Formed is
          return (False, (Out_Of_Range, To_Text ("area")));
    end Circular_Sector;
 
-   function Circular_Segment (Radius, Half_Angle : Real) return Section_Result is
+   function Circular_Segment (Radius, Half_Angle : Real)
+      return Section_Result is
       Nodes   : constant array (1 .. 8) of Long_Float :=
         [0.095_012_509_837_637_44, 0.281_603_550_779_258_9,
          0.458_016_777_657_227_37, 0.617_876_244_402_643_8,
@@ -818,7 +821,8 @@ package body Ricemath_Sections.Formed is
             Ixx := Ixx_O - Area * Yb * Yb;
          end;
       end if;
-      Xw := (if Half_Angle >= Pi / 2.0 then Radius else Radius * Sin (Half_Angle));
+      Xw := (if Half_Angle >= Pi / 2.0 then Radius
+             else Radius * Sin (Half_Angle));
       Sh := Sin (Half_Angle / 2.0);
       Sh2 := Sh * Sh;
       L.Area := Area;
