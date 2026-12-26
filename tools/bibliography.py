@@ -287,8 +287,8 @@ def render_page(works: dict, funcs: dict) -> str:
     """Render the bibliography page."""
     page = ["# Bibliography", "",
             "Each work that a public function names, the functions that use it and what was read.",
-            "A work with `read: none` was not read; its functions stay in "
-            "`docs/missing-citations.txt`.", ""]
+            ("A work with `read: none` was not read; its functions stay in "
+             "`docs/missing-citations.txt`."), ""]
     for k, w in works.items():
         page.append(f"## {k}")
         page.append("")
@@ -463,7 +463,8 @@ def self_test() -> None:
         "alpha: complete but in docs/missing-citations.txt")
     has(run(**{mc: "beta\twhy\n"}), "gap name is not in docs/bibliography/first-gaps.txt")
     ghost = SAMPLE_FUNCS + '["ghost"]\nmodule = "m"\nkind = "definition"\n'
-    has(run(**{ft: ghost + 'method = "docs/methods/m.md#beta"\n'}), "ghost: the name does not exist")
+    has(run(**{ft: ghost + 'method = "docs/methods/m.md#beta"\n'}),
+        "ghost: the name does not exist")
     has(run(**{ft: SAMPLE_FUNCS.replace('work = "w1"', 'work = "nope"')}), "names no work")
     has(run(**{ft: SAMPLE_FUNCS.replace('read = "direct"', 'read = "via"')}), "write `via`")
     has(run(**{"docs/methods/m.md": "# m\n\n## alpha\n"}),
