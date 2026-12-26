@@ -2,3 +2,4 @@ Plan: fix PATH for gnatcheck in tools/gate.sh, verify rules file, make gprbuild 
 05:31 edited ada/gnatcheck.rules to exact form; next gate.sh Ada steps
 05:32 gate.sh Ada edits done (PATH, gnatcheck findings, AUnit hard error); running gnatcheck
 05:32 gate fixed to -from=gnatcheck.rules (path is relative to gpr dir). planted-goto proof: copy in target/goto-proof
+05:32 planted goto: gnatcheck exit=1, goto_probe.adb:5:10 goto statement. Next: full gate run -> target/gate.log

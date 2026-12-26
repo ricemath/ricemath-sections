@@ -5,6 +5,7 @@ This file lists what is new in each release, for a user of the library. Dates us
 ## Unreleased
 
 - CI: the GitHub gate runs for pushes to `main`, `dev-*`, `release/**` and tags, and for pull requests, not for each task branch push.
+- Gate (contributors): the Ada coding rules check (gnatcheck) runs in the gate when its folder `$HOME/.local/opt/gnatcheck/gate-bin` exists, and a finding is an error. The AUnit tests are an error when gprbuild is found and AUnit is missing. The rules file has four rules, with the cyclomatic limit of 20. No library result changes.
 - Excel XLL: the nine plain shape functions `rectangle`, `circle`, `ellipse`, `hollow_circle`, `channel`, `i_shape_symmetric`, `z_shape`, `angle` and `triangle` (and their `_F32` forms) are in the add-in. They have no `_U` form, because the C library has none.
 - Excel XLL: the functions `angle_equal`, `composite`, `hollow_ellipse`, `regular_polygon` and `trapezoid` (and their `_F32` forms) are in the add-in. They have no `_U` form, because the C library has none.
 - Fortran: `rm_sections_principal_u` takes numbers with an uncertainty and gives `i1`, `i2` and `theta` with their gradients and notes. A coverage test checks that each function of the C header is in `fortran/`. The plain `rm_sections_principal` does not change.
