@@ -352,6 +352,40 @@ static int whole_u32(double value, uint32_t *out)
     rm_sections_section_f32 out = {0}; \
     if (status == 0) { status = fn(parts, count / 11, &out, NULL); } \
     free(parts); free(values); return result_f32(status, &out, 24)
+/* Nine plain shape constructors. circle uses the SEMICIRCLE form (one diameter);
+ * channel, i_shape_symmetric and z_shape use the TEE form (four lengths). */
+#define PARAM_PLAIN_WH double width, double height
+#define TYPE_PLAIN_WH "QBB$"
+#define ARG_PLAIN_WH "width,height"
+#define CALL_PLAIN_WH(fn) rm_sections_section out = {0}; int32_t status = fn(width, height, &out, NULL); double data[24]; memcpy(data, &out, sizeof data); return vector(status, data, 24)
+#define PARAM_PLAIN_HC double diameter, double thickness
+#define TYPE_PLAIN_HC "QBB$"
+#define ARG_PLAIN_HC "diameter,thickness"
+#define CALL_PLAIN_HC(fn) rm_sections_section out = {0}; int32_t status = fn(diameter, thickness, &out, NULL); double data[24]; memcpy(data, &out, sizeof data); return vector(status, data, 24)
+#define PARAM_PLAIN_TRI double base, double height, double apex_offset
+#define TYPE_PLAIN_TRI "QBBB$"
+#define ARG_PLAIN_TRI "base,height,apex_offset"
+#define CALL_PLAIN_TRI(fn) rm_sections_section out = {0}; int32_t status = fn(base, height, apex_offset, &out, NULL); double data[24]; memcpy(data, &out, sizeof data); return vector(status, data, 24)
+#define PARAM_PLAIN_ANGLE double leg_x, double leg_y, double thickness
+#define TYPE_PLAIN_ANGLE "QBBB$"
+#define ARG_PLAIN_ANGLE "leg_x,leg_y,thickness"
+#define CALL_PLAIN_ANGLE(fn) rm_sections_section out = {0}; int32_t status = fn(leg_x, leg_y, thickness, &out, NULL); double data[24]; memcpy(data, &out, sizeof data); return vector(status, data, 24)
+#define PARAM_PLAIN_WH_F32 PARAM_PLAIN_WH
+#define TYPE_PLAIN_WH_F32 TYPE_PLAIN_WH
+#define ARG_PLAIN_WH_F32 ARG_PLAIN_WH
+#define CALL_PLAIN_WH_F32(fn) F32_CALL(rm_sections_section_f32, 24, NULL, fn, (float)width, (float)height)
+#define PARAM_PLAIN_HC_F32 PARAM_PLAIN_HC
+#define TYPE_PLAIN_HC_F32 TYPE_PLAIN_HC
+#define ARG_PLAIN_HC_F32 ARG_PLAIN_HC
+#define CALL_PLAIN_HC_F32(fn) F32_CALL(rm_sections_section_f32, 24, NULL, fn, (float)diameter, (float)thickness)
+#define PARAM_PLAIN_TRI_F32 PARAM_PLAIN_TRI
+#define TYPE_PLAIN_TRI_F32 TYPE_PLAIN_TRI
+#define ARG_PLAIN_TRI_F32 ARG_PLAIN_TRI
+#define CALL_PLAIN_TRI_F32(fn) F32_CALL(rm_sections_section_f32, 24, NULL, fn, (float)base, (float)height, (float)apex_offset)
+#define PARAM_PLAIN_ANGLE_F32 PARAM_PLAIN_ANGLE
+#define TYPE_PLAIN_ANGLE_F32 TYPE_PLAIN_ANGLE
+#define ARG_PLAIN_ANGLE_F32 ARG_PLAIN_ANGLE
+#define CALL_PLAIN_ANGLE_F32(fn) F32_CALL(rm_sections_section_f32, 24, NULL, fn, (float)leg_x, (float)leg_y, (float)thickness)
 #define UDF(name, id, shape, help) \
     __declspec(dllexport) XLOPER12 *WINAPI xll_##name(PARAM_##shape); \
     __declspec(dllexport) XLOPER12 *WINAPI xll_##name(PARAM_##shape) { CALL_##shape(rm_sections_##name); }

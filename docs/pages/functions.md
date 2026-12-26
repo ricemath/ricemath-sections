@@ -196,6 +196,8 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 
 **With an uncertainty:** This function is in the scope of numbers with an uncertainty, but this release has no uncertain form for it: call it with plain numbers. It gives no `near_limit` warning and has no corner or jump with an unavailable output.
 
+**Excel XLL:** Call `SECTIONS.RECTANGLE` (and `SECTIONS.RECTANGLE_F32` for single precision). The result is the 24 section properties.
+
 ### Rectangle::width
 
 **In plain words:** Tells you the width that the shape stores. Use it to check a shape that you made.
@@ -259,6 +261,8 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 
 **With an uncertainty:** This function is in the scope of numbers with an uncertainty, but this release has no uncertain form for it: call it with plain numbers. It gives no `near_limit` warning and has no corner or jump with an unavailable output.
 
+**Excel XLL:** Call `SECTIONS.CIRCLE` (and `SECTIONS.CIRCLE_F32` for single precision). The result is the 24 section properties.
+
 ### Circle::diameter
 
 **In plain words:** Tells you the diameter that the shape stores. Use it to check a shape that you made.
@@ -302,6 +306,8 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 **Sources:** definition. Method: `docs/methods/basic.md#hollowcirclenew`.
 
 **With an uncertainty:** This function is in the scope of numbers with an uncertainty, but this release has no uncertain form for it: call it with plain numbers. It gives no `near_limit` warning and has no corner or jump with an unavailable output.
+
+**Excel XLL:** Call `SECTIONS.HOLLOW_CIRCLE` (and `SECTIONS.HOLLOW_CIRCLE_F32` for single precision). The result is the 24 section properties.
 
 ### HollowCircle::diameter
 
@@ -418,6 +424,8 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 
 **With an uncertainty:** This function is in the scope of numbers with an uncertainty, but this release has no uncertain form for it: call it with plain numbers. It gives no `near_limit` warning and has no corner or jump with an unavailable output.
 
+**Excel XLL:** Call `SECTIONS.ELLIPSE` (and `SECTIONS.ELLIPSE_F32` for single precision). The result is the 24 section properties.
+
 ### HollowEllipse::new
 
 **In plain words:** Makes an oval tube. Use it when you know the outer and the inner oval sizes.
@@ -466,6 +474,8 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 **Method:** It checks the inputs and stores them.
 
 **With an uncertainty:** This function is in the scope of numbers with an uncertainty, but this release has no uncertain form for it: call it with plain numbers. It gives no `near_limit` warning and has no corner or jump with an unavailable output.
+
+**Excel XLL:** Call `SECTIONS.TRIANGLE` (and `SECTIONS.TRIANGLE_F32` for single precision). The result is the 24 section properties.
 
 ### Trapezoid::new
 
@@ -775,6 +785,8 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 
 **With an uncertainty:** This function is in the scope of numbers with an uncertainty, but this release has no uncertain form for it: call it with plain numbers. It gives no `near_limit` warning and has no corner or jump with an unavailable output.
 
+**Excel XLL:** Call `SECTIONS.I_SHAPE_SYMMETRIC` (and `SECTIONS.I_SHAPE_SYMMETRIC_F32` for single precision). The result is the 24 section properties.
+
 ### IShape::symmetric_filleted
 
 **In plain words:** Makes an equal-flange I beam with rounded inside corners. Use it for a rolled I beam from a mill.
@@ -1013,6 +1025,8 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 
 **With an uncertainty:** This function is in the scope of numbers with an uncertainty, but this release has no uncertain form for it: call it with plain numbers. It gives no `near_limit` warning and has no corner or jump with an unavailable output.
 
+**Excel XLL:** Call `SECTIONS.CHANNEL` (and `SECTIONS.CHANNEL_F32` for single precision). The result is the 24 section properties.
+
 ### Channel::shear_centre_x
 
 **In plain words:** Tells you where the shear centre of a channel lies. It is outside the web, so a load through the web makes the channel twist.
@@ -1122,6 +1136,8 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 **Sources:** definition. Method: `docs/methods/angle_z.md#anglenew`.
 
 **With an uncertainty:** This function is in the scope of numbers with an uncertainty, but this release has no uncertain form for it: call it with plain numbers. It gives no `near_limit` warning and has no corner or jump with an unavailable output.
+
+**Excel XLL:** Call `SECTIONS.ANGLE` (and `SECTIONS.ANGLE_F32` for single precision). The result is the 24 section properties.
 
 ### Angle::equal
 
@@ -1254,6 +1270,8 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 **Sources:** definition. Method: `docs/methods/angle_z.md#zshapenew`.
 
 **With an uncertainty:** This function is in the scope of numbers with an uncertainty, but this release has no uncertain form for it: call it with plain numbers. It gives no `near_limit` warning and has no corner or jump with an unavailable output.
+
+**Excel XLL:** Call `SECTIONS.Z_SHAPE` (and `SECTIONS.Z_SHAPE_F32` for single precision). The result is the 24 section properties.
 
 ### ZShape::depth
 

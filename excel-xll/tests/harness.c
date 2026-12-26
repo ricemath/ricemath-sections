@@ -17,14 +17,14 @@
 #include "xll_abi.h"
 #include "ricemath_sections.h"
 
-static unsigned seen[69];
+static unsigned seen[87];
 static unsigned failures;
 static unsigned frees;
 static int fail_registration;
 static int fail_name;
-static const char *const names[] = {"TORSION_CIRCLE", "TORSION_HOLLOW_CIRCLE", "TORSION_ELLIPSE", "TORSION_EQUILATERAL_TRIANGLE", "TORSION_RECTANGLE", "TORSION_THIN_WALL_CLOSED", "TORSION_THIN_WALL_OPEN_APPROX", "SHIFT", "ROTATE", "PRINCIPAL", "POLYGON_PLASTIC", "POLYGON", "FEM_TORSION_CONSTANT", "FEM_WARPING_CONSTANT", "FEM_SHEAR_CENTRE", "FEM_SHEAR_AREAS_PILKEY", "FEM_SHEAR_AREAS_COWPER", "HOLLOW_RECTANGLE_ROUNDED", "I_SHAPE_SYMMETRIC_FILLETED", "CIRCULAR_SECTOR", "CIRCULAR_SEGMENT", "HOLLOW_RECTANGLE", "I_SHAPE", "SEMICIRCLE", "TEE", "TORSION_CIRCLE_F32", "TORSION_HOLLOW_CIRCLE_F32", "TORSION_ELLIPSE_F32", "TORSION_EQUILATERAL_TRIANGLE_F32", "TORSION_RECTANGLE_F32", "TORSION_THIN_WALL_CLOSED_F32", "TORSION_THIN_WALL_OPEN_APPROX_F32", "SHIFT_F32", "ROTATE_F32", "PRINCIPAL_F32", "POLYGON_PLASTIC_F32", "CIRCULAR_SECTOR_F32", "CIRCULAR_SEGMENT_F32", "HOLLOW_RECTANGLE_F32", "I_SHAPE_F32", "SEMICIRCLE_F32", "TEE_F32", "CHANNEL_FILLETED", "CHANNEL_FILLETED_F32", "TEE_FILLETED", "TEE_FILLETED_F32", "ANGLE_FILLETED", "ANGLE_FILLETED_F32", "I_SHAPE_SYMMETRIC_TAPERED", "I_SHAPE_SYMMETRIC_TAPERED_F32", "CHANNEL_TAPERED", "CHANNEL_TAPERED_F32", "ANGLE_EQUAL", "ANGLE_EQUAL_F32", "COMPOSITE", "COMPOSITE_F32", "HOLLOW_ELLIPSE", "HOLLOW_ELLIPSE_F32", "REGULAR_POLYGON", "REGULAR_POLYGON_F32", "TRAPEZOID", "TRAPEZOID_F32", "TORSION_CIRCLE_U", "TORSION_HOLLOW_CIRCLE_U", "TORSION_ELLIPSE_U", "TORSION_EQUILATERAL_TRIANGLE_U", "TORSION_RECTANGLE_U", "SHIFT_U", "ROTATE_U"};
-static const char *const types[] = {"QB$", "QBB$", "QBB$", "QB$", "QBB$", "QBQ$", "QQ$", "QQBBB$", "QQB$", "QQ$", "QQ$", "QQ$", "QQQ$", "QQQ$", "QQQ$", "QQQB$", "QQQB$", "QBBBB$", "QBBBBB$", "QBB$", "QBB$", "QBBB$", "QBBBBBB$", "QB$", "QBBBB$", "QB$", "QBB$", "QBB$", "QB$", "QBB$", "QBQ$", "QQ$", "QQBBB$", "QQB$", "QQ$", "QQ$", "QBB$", "QBB$", "QBBB$", "QBBBBBB$", "QB$", "QBBBB$", "QBBBBB$", "QBBBBB$", "QBBBBB$", "QBBBBB$", "QBBBB$", "QBBBB$", "QBBBBB$", "QBBBBB$", "QBBBBB$", "QBBBBB$", "QBB$", "QBB$", "QQ$", "QQ$", "QBBBB$", "QBBBB$", "QBB$", "QBB$", "QBBB$", "QBBB$", "QBB$", "QBBBB$", "QBBBB$", "QBB$", "QBBBB$", "QQBBBQBBB$", "QQBQB$"};
-static const char *const symbols[] = {"xll_torsion_circle", "xll_torsion_hollow_circle", "xll_torsion_ellipse", "xll_torsion_equilateral_triangle", "xll_torsion_rectangle", "xll_torsion_thin_wall_closed", "xll_torsion_thin_wall_open_approx", "xll_shift", "xll_rotate", "xll_principal", "xll_polygon_plastic", "xll_polygon", "xll_fem_torsion_constant", "xll_fem_warping_constant", "xll_fem_shear_centre", "xll_fem_shear_areas_pilkey", "xll_fem_shear_areas_cowper", "xll_hollow_rectangle_rounded", "xll_i_shape_symmetric_filleted", "xll_circular_sector", "xll_circular_segment", "xll_hollow_rectangle", "xll_i_shape", "xll_semicircle", "xll_tee", "xll_torsion_circle_f32", "xll_torsion_hollow_circle_f32", "xll_torsion_ellipse_f32", "xll_torsion_equilateral_triangle_f32", "xll_torsion_rectangle_f32", "xll_torsion_thin_wall_closed_f32", "xll_torsion_thin_wall_open_approx_f32", "xll_shift_f32", "xll_rotate_f32", "xll_principal_f32", "xll_polygon_plastic_f32", "xll_circular_sector_f32", "xll_circular_segment_f32", "xll_hollow_rectangle_f32", "xll_i_shape_f32", "xll_semicircle_f32", "xll_tee_f32", "xll_channel_filleted", "xll_channel_filleted_f32", "xll_tee_filleted", "xll_tee_filleted_f32", "xll_angle_filleted", "xll_angle_filleted_f32", "xll_i_shape_symmetric_tapered", "xll_i_shape_symmetric_tapered_f32", "xll_channel_tapered", "xll_channel_tapered_f32", "xll_angle_equal", "xll_angle_equal_f32", "xll_composite", "xll_composite_f32", "xll_hollow_ellipse", "xll_hollow_ellipse_f32", "xll_regular_polygon", "xll_regular_polygon_f32", "xll_trapezoid", "xll_trapezoid_f32", "xll_torsion_circle_u", "xll_torsion_hollow_circle_u", "xll_torsion_ellipse_u", "xll_torsion_equilateral_triangle_u", "xll_torsion_rectangle_u", "xll_shift_u", "xll_rotate_u"};
+static const char *const names[] = {"TORSION_CIRCLE", "TORSION_HOLLOW_CIRCLE", "TORSION_ELLIPSE", "TORSION_EQUILATERAL_TRIANGLE", "TORSION_RECTANGLE", "TORSION_THIN_WALL_CLOSED", "TORSION_THIN_WALL_OPEN_APPROX", "SHIFT", "ROTATE", "PRINCIPAL", "POLYGON_PLASTIC", "POLYGON", "FEM_TORSION_CONSTANT", "FEM_WARPING_CONSTANT", "FEM_SHEAR_CENTRE", "FEM_SHEAR_AREAS_PILKEY", "FEM_SHEAR_AREAS_COWPER", "HOLLOW_RECTANGLE_ROUNDED", "I_SHAPE_SYMMETRIC_FILLETED", "CIRCULAR_SECTOR", "CIRCULAR_SEGMENT", "HOLLOW_RECTANGLE", "I_SHAPE", "SEMICIRCLE", "TEE", "TORSION_CIRCLE_F32", "TORSION_HOLLOW_CIRCLE_F32", "TORSION_ELLIPSE_F32", "TORSION_EQUILATERAL_TRIANGLE_F32", "TORSION_RECTANGLE_F32", "TORSION_THIN_WALL_CLOSED_F32", "TORSION_THIN_WALL_OPEN_APPROX_F32", "SHIFT_F32", "ROTATE_F32", "PRINCIPAL_F32", "POLYGON_PLASTIC_F32", "CIRCULAR_SECTOR_F32", "CIRCULAR_SEGMENT_F32", "HOLLOW_RECTANGLE_F32", "I_SHAPE_F32", "SEMICIRCLE_F32", "TEE_F32", "CHANNEL_FILLETED", "CHANNEL_FILLETED_F32", "TEE_FILLETED", "TEE_FILLETED_F32", "ANGLE_FILLETED", "ANGLE_FILLETED_F32", "I_SHAPE_SYMMETRIC_TAPERED", "I_SHAPE_SYMMETRIC_TAPERED_F32", "CHANNEL_TAPERED", "CHANNEL_TAPERED_F32", "ANGLE_EQUAL", "ANGLE_EQUAL_F32", "COMPOSITE", "COMPOSITE_F32", "HOLLOW_ELLIPSE", "HOLLOW_ELLIPSE_F32", "REGULAR_POLYGON", "REGULAR_POLYGON_F32", "TRAPEZOID", "TRAPEZOID_F32", "TORSION_CIRCLE_U", "TORSION_HOLLOW_CIRCLE_U", "TORSION_ELLIPSE_U", "TORSION_EQUILATERAL_TRIANGLE_U", "TORSION_RECTANGLE_U", "SHIFT_U", "ROTATE_U", "RECTANGLE", "RECTANGLE_F32", "CIRCLE", "CIRCLE_F32", "ELLIPSE", "ELLIPSE_F32", "HOLLOW_CIRCLE", "HOLLOW_CIRCLE_F32", "CHANNEL", "CHANNEL_F32", "I_SHAPE_SYMMETRIC", "I_SHAPE_SYMMETRIC_F32", "Z_SHAPE", "Z_SHAPE_F32", "ANGLE", "ANGLE_F32", "TRIANGLE", "TRIANGLE_F32"};
+static const char *const types[] = {"QB$", "QBB$", "QBB$", "QB$", "QBB$", "QBQ$", "QQ$", "QQBBB$", "QQB$", "QQ$", "QQ$", "QQ$", "QQQ$", "QQQ$", "QQQ$", "QQQB$", "QQQB$", "QBBBB$", "QBBBBB$", "QBB$", "QBB$", "QBBB$", "QBBBBBB$", "QB$", "QBBBB$", "QB$", "QBB$", "QBB$", "QB$", "QBB$", "QBQ$", "QQ$", "QQBBB$", "QQB$", "QQ$", "QQ$", "QBB$", "QBB$", "QBBB$", "QBBBBBB$", "QB$", "QBBBB$", "QBBBBB$", "QBBBBB$", "QBBBBB$", "QBBBBB$", "QBBBB$", "QBBBB$", "QBBBBB$", "QBBBBB$", "QBBBBB$", "QBBBBB$", "QBB$", "QBB$", "QQ$", "QQ$", "QBBBB$", "QBBBB$", "QBB$", "QBB$", "QBBB$", "QBBB$", "QBB$", "QBBBB$", "QBBBB$", "QBB$", "QBBBB$", "QQBBBQBBB$", "QQBQB$", "QBB$", "QBB$", "QB$", "QB$", "QBB$", "QBB$", "QBB$", "QBB$", "QBBBB$", "QBBBB$", "QBBBB$", "QBBBB$", "QBBBB$", "QBBBB$", "QBBB$", "QBBB$", "QBBB$", "QBBB$"};
+static const char *const symbols[] = {"xll_torsion_circle", "xll_torsion_hollow_circle", "xll_torsion_ellipse", "xll_torsion_equilateral_triangle", "xll_torsion_rectangle", "xll_torsion_thin_wall_closed", "xll_torsion_thin_wall_open_approx", "xll_shift", "xll_rotate", "xll_principal", "xll_polygon_plastic", "xll_polygon", "xll_fem_torsion_constant", "xll_fem_warping_constant", "xll_fem_shear_centre", "xll_fem_shear_areas_pilkey", "xll_fem_shear_areas_cowper", "xll_hollow_rectangle_rounded", "xll_i_shape_symmetric_filleted", "xll_circular_sector", "xll_circular_segment", "xll_hollow_rectangle", "xll_i_shape", "xll_semicircle", "xll_tee", "xll_torsion_circle_f32", "xll_torsion_hollow_circle_f32", "xll_torsion_ellipse_f32", "xll_torsion_equilateral_triangle_f32", "xll_torsion_rectangle_f32", "xll_torsion_thin_wall_closed_f32", "xll_torsion_thin_wall_open_approx_f32", "xll_shift_f32", "xll_rotate_f32", "xll_principal_f32", "xll_polygon_plastic_f32", "xll_circular_sector_f32", "xll_circular_segment_f32", "xll_hollow_rectangle_f32", "xll_i_shape_f32", "xll_semicircle_f32", "xll_tee_f32", "xll_channel_filleted", "xll_channel_filleted_f32", "xll_tee_filleted", "xll_tee_filleted_f32", "xll_angle_filleted", "xll_angle_filleted_f32", "xll_i_shape_symmetric_tapered", "xll_i_shape_symmetric_tapered_f32", "xll_channel_tapered", "xll_channel_tapered_f32", "xll_angle_equal", "xll_angle_equal_f32", "xll_composite", "xll_composite_f32", "xll_hollow_ellipse", "xll_hollow_ellipse_f32", "xll_regular_polygon", "xll_regular_polygon_f32", "xll_trapezoid", "xll_trapezoid_f32", "xll_torsion_circle_u", "xll_torsion_hollow_circle_u", "xll_torsion_ellipse_u", "xll_torsion_equilateral_triangle_u", "xll_torsion_rectangle_u", "xll_shift_u", "xll_rotate_u", "xll_rectangle", "xll_rectangle_f32", "xll_circle", "xll_circle_f32", "xll_ellipse", "xll_ellipse_f32", "xll_hollow_circle", "xll_hollow_circle_f32", "xll_channel", "xll_channel_f32", "xll_i_shape_symmetric", "xll_i_shape_symmetric_f32", "xll_z_shape", "xll_z_shape_f32", "xll_angle", "xll_angle_f32", "xll_triangle", "xll_triangle_f32"};
 static void check(int ok)
 {
     if (ok == 0) { ++failures; }
@@ -274,9 +274,11 @@ static void check_f32(HMODULE module)
 /* Given a fixture row of one of the five constructors (angle_equal, composite, hollow_ellipse,
  * regular_polygon, trapezoid), when its UDF runs, then the result equals the fixture result.
  * Returns 2 when the name is not one of the five, else 0 for a match and 1 for a difference. */
-static const char *const five_names[] = {"angle_equal", "composite", "hollow_ellipse", "regular_polygon", "trapezoid"};
-static unsigned five_success[5];
-static unsigned five_error[5];
+#define FIVE_COUNT 14
+static const char *const five_names[FIVE_COUNT] = {"angle_equal", "composite", "hollow_ellipse", "regular_polygon", "trapezoid",
+    "rectangle", "circle", "ellipse", "hollow_circle", "channel", "i_shape_symmetric", "z_shape", "angle", "triangle"};
+static unsigned five_success[FIVE_COUNT];
+static unsigned five_error[FIVE_COUNT];
 static const XLOPER12 *invoke_five(FARPROC proc, size_t which, const double *args, size_t count)
 {
     if (which == 1) {
@@ -289,18 +291,22 @@ static const XLOPER12 *invoke_five(FARPROC proc, size_t which, const double *arg
         range.val.array.rows = (int32_t)(count / 11);
         return ((Slice)(void (*)(void))proc)(&range);
     }
+    if (which >= 5 && count == 1) { return ((Unary)(void (*)(void))proc)(args[0]); }
     switch (which) {
     case 0: case 3: return count == 2 ? ((Binary)(void (*)(void))proc)(args[0], args[1]) : NULL;
     case 4: return count == 3 ? ((Triple)(void (*)(void))proc)(args[0], args[1], args[2]) : NULL;
     case 2: return count == 4 ? ((Quad)(void (*)(void))proc)(args[0], args[1], args[2], args[3]) : NULL;
+    case 5: case 7: case 8: return count == 2 ? ((Binary)(void (*)(void))proc)(args[0], args[1]) : NULL;
+    case 12: case 13: return count == 3 ? ((Triple)(void (*)(void))proc)(args[0], args[1], args[2]) : NULL;
+    case 9: case 10: case 11: return count == 4 ? ((Quad)(void (*)(void))proc)(args[0], args[1], args[2], args[3]) : NULL;
     default: return NULL;
     }
 }
 static unsigned replay_five(HMODULE module, char **fields, unsigned *replayed)
 {
     size_t which = 0;
-    for (; which < 5; ++which) { if (strcmp(fields[2], five_names[which]) == 0) { break; } }
-    if (which == 5) { return 2; }
+    for (; which < FIVE_COUNT; ++which) { if (strcmp(fields[2], five_names[which]) == 0) { break; } }
+    if (which == FIVE_COUNT) { return 2; }
     char symbol[64];
     (void)snprintf(symbol, sizeof symbol, "xll_%s%s", five_names[which], strcmp(fields[1], "f32") == 0 ? "_f32" : "");
     FARPROC proc = GetProcAddress(module, symbol);
@@ -362,7 +368,7 @@ static unsigned report_f32_coverage(void)
 static unsigned report_five_coverage(void)
 {
     unsigned differences = 0;
-    for (size_t i = 0; i < 5; ++i) {
+    for (size_t i = 0; i < FIVE_COUNT; ++i) {
         if (five_success[i] == 0 || five_error[i] == 0) { ++differences; }
         (void)printf("XLL five %s: %u exact rows, %u invalid rows\n", five_names[i], five_success[i], five_error[i]);
     }

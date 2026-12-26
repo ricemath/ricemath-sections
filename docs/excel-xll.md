@@ -290,6 +290,24 @@ SECTIONS.TORSION_CIRCLE(-1) = #NUM!
 | `SECTIONS.REGULAR_POLYGON_F32` | sides (whole number), circumradius (L) | `rm_sections_regular_polygon_f32` |
 | `SECTIONS.TRAPEZOID` | bottom_width, top_width, height (L) | `rm_sections_trapezoid` |
 | `SECTIONS.TRAPEZOID_F32` | bottom_width, top_width, height (L) | `rm_sections_trapezoid_f32` |
+| `SECTIONS.RECTANGLE` | width, height (L) | `rm_sections_rectangle` |
+| `SECTIONS.RECTANGLE_F32` | width, height (L) | `rm_sections_rectangle_f32` |
+| `SECTIONS.CIRCLE` | diameter (L) | `rm_sections_circle` |
+| `SECTIONS.CIRCLE_F32` | diameter (L) | `rm_sections_circle_f32` |
+| `SECTIONS.ELLIPSE` | width, height (L) | `rm_sections_ellipse` |
+| `SECTIONS.ELLIPSE_F32` | width, height (L) | `rm_sections_ellipse_f32` |
+| `SECTIONS.HOLLOW_CIRCLE` | diameter, thickness (L) | `rm_sections_hollow_circle` |
+| `SECTIONS.HOLLOW_CIRCLE_F32` | diameter, thickness (L) | `rm_sections_hollow_circle_f32` |
+| `SECTIONS.CHANNEL` | depth, flange_width, flange_thickness, web_thickness (L) | `rm_sections_channel` |
+| `SECTIONS.CHANNEL_F32` | depth, flange_width, flange_thickness, web_thickness (L) | `rm_sections_channel_f32` |
+| `SECTIONS.I_SHAPE_SYMMETRIC` | depth, flange_width, flange_thickness, web_thickness (L) | `rm_sections_i_shape_symmetric` |
+| `SECTIONS.I_SHAPE_SYMMETRIC_F32` | depth, flange_width, flange_thickness, web_thickness (L) | `rm_sections_i_shape_symmetric_f32` |
+| `SECTIONS.Z_SHAPE` | depth, flange_width, flange_thickness, web_thickness (L) | `rm_sections_z_shape` |
+| `SECTIONS.Z_SHAPE_F32` | depth, flange_width, flange_thickness, web_thickness (L) | `rm_sections_z_shape_f32` |
+| `SECTIONS.ANGLE` | leg_x, leg_y, thickness (L) | `rm_sections_angle` |
+| `SECTIONS.ANGLE_F32` | leg_x, leg_y, thickness (L) | `rm_sections_angle_f32` |
+| `SECTIONS.TRIANGLE` | base, height, apex_offset (L) | `rm_sections_triangle` |
+| `SECTIONS.TRIANGLE_F32` | base, height, apex_offset (L) | `rm_sections_triangle_f32` |
 
 ### `CHANNEL_FILLETED`
 
@@ -367,6 +385,71 @@ Inputs are `bottom_width top_width height` in that order. Use one length unit. U
 The result spills 24 properties in the usual section field order: area in L², centroid and distances in L, moments in L⁴, moduli in L³, and angles in radians. Bad input gives `#NUM!`. 
 
 None of these five functions has a `_U` form, because the C library has no uncertain form for them. None of them takes a callback, so all five are in the XLL.
+
+### `RECTANGLE`
+
+Plain call: `=SECTIONS.RECTANGLE(6.0, 4.0)`.
+
+Inputs are `width height` in that order. Use one length unit. Use `SECTIONS.RECTANGLE_F32` for single precision.
+The result spills 24 properties in the usual section field order: area in L², centroid and distances in L, moments in L⁴, moduli in L³, and angles in radians. Bad input gives `#NUM!`. 
+
+### `CIRCLE`
+
+Plain call: `=SECTIONS.CIRCLE(5.0)`.
+
+Inputs are `diameter` in that order. Use one length unit. Use `SECTIONS.CIRCLE_F32` for single precision.
+The result spills 24 properties in the usual section field order: area in L², centroid and distances in L, moments in L⁴, moduli in L³, and angles in radians. Bad input gives `#NUM!`. 
+
+### `ELLIPSE`
+
+Plain call: `=SECTIONS.ELLIPSE(8.0, 5.0)`.
+
+Inputs are `width height` in that order. Use one length unit. Use `SECTIONS.ELLIPSE_F32` for single precision.
+The result spills 24 properties in the usual section field order: area in L², centroid and distances in L, moments in L⁴, moduli in L³, and angles in radians. Bad input gives `#NUM!`. 
+
+### `HOLLOW_CIRCLE`
+
+Plain call: `=SECTIONS.HOLLOW_CIRCLE(10.0, 1.0)`.
+
+Inputs are `diameter thickness` in that order. Use one length unit. Use `SECTIONS.HOLLOW_CIRCLE_F32` for single precision.
+The result spills 24 properties in the usual section field order: area in L², centroid and distances in L, moments in L⁴, moduli in L³, and angles in radians. Bad input gives `#NUM!`. 
+
+### `CHANNEL`
+
+Plain call: `=SECTIONS.CHANNEL(10.0, 4.0, 0.6, 0.4)`.
+
+Inputs are `depth flange_width flange_thickness web_thickness` in that order. Use one length unit. Use `SECTIONS.CHANNEL_F32` for single precision.
+The result spills 24 properties in the usual section field order: area in L², centroid and distances in L, moments in L⁴, moduli in L³, and angles in radians. Bad input gives `#NUM!`. 
+
+### `I_SHAPE_SYMMETRIC`
+
+Plain call: `=SECTIONS.I_SHAPE_SYMMETRIC(10.0, 5.0, 0.6, 0.4)`.
+
+Inputs are `depth flange_width flange_thickness web_thickness` in that order. Use one length unit. Use `SECTIONS.I_SHAPE_SYMMETRIC_F32` for single precision.
+The result spills 24 properties in the usual section field order: area in L², centroid and distances in L, moments in L⁴, moduli in L³, and angles in radians. Bad input gives `#NUM!`. 
+
+### `Z_SHAPE`
+
+Plain call: `=SECTIONS.Z_SHAPE(10.0, 4.0, 0.6, 0.4)`.
+
+Inputs are `depth flange_width flange_thickness web_thickness` in that order. Use one length unit. Use `SECTIONS.Z_SHAPE_F32` for single precision.
+The result spills 24 properties in the usual section field order: area in L², centroid and distances in L, moments in L⁴, moduli in L³, and angles in radians. Bad input gives `#NUM!`. 
+
+### `ANGLE`
+
+Plain call: `=SECTIONS.ANGLE(6.0, 4.0, 0.5)`.
+
+Inputs are `leg_x leg_y thickness` in that order. Use one length unit. Use `SECTIONS.ANGLE_F32` for single precision.
+The result spills 24 properties in the usual section field order: area in L², centroid and distances in L, moments in L⁴, moduli in L³, and angles in radians. Bad input gives `#NUM!`. 
+
+### `TRIANGLE`
+
+Plain call: `=SECTIONS.TRIANGLE(6.0, 4.0, 1.0)`.
+
+Inputs are `base height apex_offset` in that order. Use one length unit. Use `SECTIONS.TRIANGLE_F32` for single precision.
+The result spills 24 properties in the usual section field order: area in L², centroid and distances in L, moments in L⁴, moduli in L³, and angles in radians. Bad input gives `#NUM!`. 
+
+None of these nine functions has a `_U` form, because the C library has no uncertain form for them. None of them takes a callback, so all nine are in the XLL. The function `SECTIONS.CIRCLE` is a section; the torsion constant of a circle is `SECTIONS.TORSION_CIRCLE`.
 
 ## Uncertain inputs (optional)
 
