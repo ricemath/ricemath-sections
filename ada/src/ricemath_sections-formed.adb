@@ -461,8 +461,8 @@ package body Ricemath_Sections.Formed is
          return (False, (Out_Of_Range, To_Text ("area")));
    end Rectangle;
 
-   function Hollow_Rectangle (Width, Height, Thickness : Real)
-      return Section_Result is
+   function Hollow_Rectangle
+     (Width, Height, Thickness : Real) return Section_Result is
    begin
       if not Valid (Width) then
          return Invalid ("width");
@@ -474,21 +474,29 @@ package body Ricemath_Sections.Formed is
       then
          return Invalid ("thickness");
       end if;
-      return Base
-        ([(0.0, 0.0, Width, Thickness),
-          (0.0, Height - Thickness, Width, Thickness),
-          (0.0, Thickness, Thickness, Height - 2.0 * Thickness),
-          (Width - Thickness, Thickness, Thickness, Height - 2.0 * Thickness)],
-         Width, Height);
+      return
+        Base
+          ([(0.0, 0.0, Width, Thickness),
+            (0.0, Height - Thickness, Width, Thickness),
+            (0.0, Thickness, Thickness, Height - 2.0 * Thickness),
+            (Width - Thickness,
+             Thickness,
+             Thickness,
+             Height - 2.0 * Thickness)],
+           Width,
+           Height);
    exception
       when Constraint_Error =>
          return (False, (Out_Of_Range, To_Text ("area")));
    end Hollow_Rectangle;
 
    function IShape
-     (Depth, Top_Width, Top_Thickness, Bottom_Width, Bottom_Thickness,
-        Web_Thickness : Real)
-      return Section_Result
+     (Depth,
+      Top_Width,
+      Top_Thickness,
+      Bottom_Width,
+      Bottom_Thickness,
+      Web_Thickness : Real) return Section_Result
    is
       Wide : constant Real := Real'Max (Top_Width, Bottom_Width);
    begin
@@ -510,13 +518,19 @@ package body Ricemath_Sections.Formed is
       then
          return Invalid ("web_thickness");
       end if;
-      return Base
-        ([((Wide - Bottom_Width) / 2.0, 0.0, Bottom_Width, Bottom_Thickness),
-          ((Wide - Web_Thickness) / 2.0, Bottom_Thickness, Web_Thickness,
-           Depth - Top_Thickness - Bottom_Thickness),
-          ((Wide - Top_Width) / 2.0, Depth - Top_Thickness, Top_Width,
+      return
+        Base
+          ([((Wide - Bottom_Width) / 2.0, 0.0, Bottom_Width, Bottom_Thickness),
+            ((Wide - Web_Thickness) / 2.0,
+             Bottom_Thickness,
+             Web_Thickness,
+             Depth - Top_Thickness - Bottom_Thickness),
+            ((Wide - Top_Width) / 2.0,
+             Depth - Top_Thickness,
+             Top_Width,
              Top_Thickness)],
-         Wide, Depth);
+           Wide,
+           Depth);
    exception
       when Constraint_Error =>
          return (False, (Out_Of_Range, To_Text ("area")));
@@ -524,7 +538,7 @@ package body Ricemath_Sections.Formed is
 
    function IShape_Symmetric
      (Depth, Flange_Width, Flange_Thickness, Web_Thickness : Real)
-        return Section_Result
+      return Section_Result
    is
       E : constant Section_Result :=
         Dimensions (Depth, Flange_Width, Flange_Thickness, Web_Thickness);
@@ -532,13 +546,16 @@ package body Ricemath_Sections.Formed is
       if not E.Ok then
          return E;
       end if;
-      return Base
-        ([(0.0, 0.0, Flange_Width, Flange_Thickness),
-          ((Flange_Width - Web_Thickness) / 2.0, Flange_Thickness,
+      return
+        Base
+          ([(0.0, 0.0, Flange_Width, Flange_Thickness),
+            ((Flange_Width - Web_Thickness) / 2.0,
+             Flange_Thickness,
              Web_Thickness,
-           Depth - 2.0 * Flange_Thickness),
-          (0.0, Depth - Flange_Thickness, Flange_Width, Flange_Thickness)],
-         Flange_Width, Depth);
+             Depth - 2.0 * Flange_Thickness),
+            (0.0, Depth - Flange_Thickness, Flange_Width, Flange_Thickness)],
+           Flange_Width,
+           Depth);
    exception
       when Constraint_Error =>
          return (False, (Out_Of_Range, To_Text ("area")));
@@ -546,7 +563,7 @@ package body Ricemath_Sections.Formed is
 
    function Channel
      (Depth, Flange_Width, Flange_Thickness, Web_Thickness : Real)
-        return Section_Result
+      return Section_Result
    is
       E : constant Section_Result :=
         Dimensions (Depth, Flange_Width, Flange_Thickness, Web_Thickness);
@@ -554,12 +571,16 @@ package body Ricemath_Sections.Formed is
       if not E.Ok then
          return E;
       end if;
-      return Base
-        ([(0.0, 0.0, Flange_Width, Flange_Thickness),
-          (0.0, Flange_Thickness, Web_Thickness, Depth - 2.0
-             * Flange_Thickness),
-          (0.0, Depth - Flange_Thickness, Flange_Width, Flange_Thickness)],
-         Flange_Width, Depth);
+      return
+        Base
+          ([(0.0, 0.0, Flange_Width, Flange_Thickness),
+            (0.0,
+             Flange_Thickness,
+             Web_Thickness,
+             Depth - 2.0 * Flange_Thickness),
+            (0.0, Depth - Flange_Thickness, Flange_Width, Flange_Thickness)],
+           Flange_Width,
+           Depth);
    exception
       when Constraint_Error =>
          return (False, (Out_Of_Range, To_Text ("area")));
@@ -567,20 +588,24 @@ package body Ricemath_Sections.Formed is
 
    function Tee
      (Depth, Flange_Width, Flange_Thickness, Web_Thickness : Real)
-        return Section_Result
+      return Section_Result
    is
       E : constant Section_Result :=
-        Dimensions (Depth, Flange_Width, Flange_Thickness, Web_Thickness,
-           Tee => True);
+        Dimensions
+          (Depth, Flange_Width, Flange_Thickness, Web_Thickness, Tee => True);
    begin
       if not E.Ok then
          return E;
       end if;
-      return Base
-        ([(0.0, Depth - Flange_Thickness, Flange_Width, Flange_Thickness),
-          ((Flange_Width - Web_Thickness) / 2.0, 0.0, Web_Thickness,
-           Depth - Flange_Thickness)],
-         Flange_Width, Depth);
+      return
+        Base
+          ([(0.0, Depth - Flange_Thickness, Flange_Width, Flange_Thickness),
+            ((Flange_Width - Web_Thickness) / 2.0,
+             0.0,
+             Web_Thickness,
+             Depth - Flange_Thickness)],
+           Flange_Width,
+           Depth);
    exception
       when Constraint_Error =>
          return (False, (Out_Of_Range, To_Text ("area")));
@@ -598,10 +623,12 @@ package body Ricemath_Sections.Formed is
       then
          return Invalid ("thickness");
       end if;
-      return Base
-        ([(0.0, 0.0, Leg_X, Thickness), (0.0, Thickness, Thickness, Leg_Y
-           - Thickness)],
-         Leg_X, Leg_Y);
+      return
+        Base
+          ([(0.0, 0.0, Leg_X, Thickness),
+            (0.0, Thickness, Thickness, Leg_Y - Thickness)],
+           Leg_X,
+           Leg_Y);
    exception
       when Constraint_Error =>
          return (False, (Out_Of_Range, To_Text ("area")));
@@ -609,28 +636,35 @@ package body Ricemath_Sections.Formed is
 
    function Z_Shape
      (Depth, Flange_Width, Flange_Thickness, Web_Thickness : Real)
-        return Section_Result
+      return Section_Result
    is
-      E : constant Section_Result :=
+      E      : constant Section_Result :=
         Dimensions (Depth, Flange_Width, Flange_Thickness, Web_Thickness);
       Offset : constant Real := Flange_Width - Web_Thickness;
    begin
       if not E.Ok then
          return E;
       end if;
-      return Base
-        ([(0.0, 0.0, Flange_Width, Flange_Thickness),
-          (Offset, Flange_Thickness, Web_Thickness, Depth - 2.0
-             * Flange_Thickness),
-          (Offset, Depth - Flange_Thickness, Flange_Width, Flange_Thickness)],
-         Offset + Flange_Width, Depth);
+      return
+        Base
+          ([(0.0, 0.0, Flange_Width, Flange_Thickness),
+            (Offset,
+             Flange_Thickness,
+             Web_Thickness,
+             Depth - 2.0 * Flange_Thickness),
+            (Offset,
+             Depth - Flange_Thickness,
+             Flange_Width,
+             Flange_Thickness)],
+           Offset + Flange_Width,
+           Depth);
    exception
       when Constraint_Error =>
          return (False, (Out_Of_Range, To_Text ("area")));
    end Z_Shape;
 
-   function Triangle (Base_Length, Height, Apex_Offset : Real)
-      return Section_Result is
+   function Triangle
+     (Base_Length, Height, Apex_Offset : Real) return Section_Result is
    begin
       if not Valid (Base_Length) then
          return Invalid ("base");
@@ -641,16 +675,20 @@ package body Ricemath_Sections.Formed is
       end if;
       if Apex_Offset < 0.0 then
          --  The origin is the lower left of the box: shift right.
-         return Geometry.Polygon
-           ([(-Apex_Offset, 0.0), (Base_Length - Apex_Offset, 0.0),
-              (0.0, Height)]);
+         return
+           Geometry.Polygon
+             ([(-Apex_Offset, 0.0),
+               (Base_Length - Apex_Offset, 0.0),
+               (0.0, Height)]);
       end if;
-      return Geometry.Polygon ([(0.0, 0.0), (Base_Length, 0.0), (Apex_Offset,
-         Height)]);
+      return
+        Geometry.Polygon
+          ([(0.0, 0.0), (Base_Length, 0.0), (Apex_Offset, Height)]);
    end Triangle;
 
-   function Trapezoid (Bottom_Width, Top_Width, Height : Real)
-      return Section_Result is
+   function Trapezoid
+     (Bottom_Width, Top_Width, Height : Real) return Section_Result
+   is
       Shift : constant Real := (Bottom_Width - Top_Width) / 2.0;
    begin
       if not Valid (Bottom_Width) then
@@ -661,17 +699,24 @@ package body Ricemath_Sections.Formed is
          return Invalid ("height");
       end if;
       if Shift >= 0.0 then
-         return Geometry.Polygon
-           ([(0.0, 0.0), (Bottom_Width, 0.0), (Shift + Top_Width, Height),
-              (Shift, Height)]);
+         return
+           Geometry.Polygon
+             ([(0.0, 0.0),
+               (Bottom_Width, 0.0),
+               (Shift + Top_Width, Height),
+               (Shift, Height)]);
       end if;
-      return Geometry.Polygon
-        ([(-Shift, 0.0), (-Shift + Bottom_Width, 0.0), (Top_Width, Height),
-           (0.0, Height)]);
+      return
+        Geometry.Polygon
+          ([(-Shift, 0.0),
+            (-Shift + Bottom_Width, 0.0),
+            (Top_Width, Height),
+            (0.0, Height)]);
    end Trapezoid;
 
-   function Sym_Local (Area, Ixx, Iyy, Half_W, Half_H : Real)
-      return Section_Result is
+   function Sym_Local
+     (Area, Ixx, Iyy, Half_W, Half_H : Real) return Section_Result
+   is
       L : Local;
    begin
       L.Area := Area;
@@ -691,9 +736,13 @@ package body Ricemath_Sections.Formed is
          return Invalid ("diameter");
       end if;
       D2 := Diameter * Diameter;
-      return Sym_Local
-        (Pi * D2 / 4.0, Pi * D2 * D2 / 64.0, Pi * D2 * D2 / 64.0, Diameter
-           / 2.0, Diameter / 2.0);
+      return
+        Sym_Local
+          (Pi * D2 / 4.0,
+           Pi * D2 * D2 / 64.0,
+           Pi * D2 * D2 / 64.0,
+           Diameter / 2.0,
+           Diameter / 2.0);
    end Circle;
 
    function Hollow_Circle (Diameter, Thickness : Real) return Section_Result is
@@ -707,10 +756,19 @@ package body Ricemath_Sections.Formed is
       end if;
       Inner := Diameter - 2.0 * Thickness;
       --  d**4 - di**4 = 4 t (d - t) (d**2 + di**2): no cancellation.
-      I := Pi / 64.0 * 4.0 * Thickness * (Diameter - Thickness)
+      I :=
+        Pi
+        / 64.0
+        * 4.0
+        * Thickness
+        * (Diameter - Thickness)
         * (Diameter * Diameter + Inner * Inner);
-      return Sym_Local
-        (Pi * Thickness * (Diameter - Thickness), I, I, Diameter / 2.0,
+      return
+        Sym_Local
+          (Pi * Thickness * (Diameter - Thickness),
+           I,
+           I,
+           Diameter / 2.0,
            Diameter / 2.0);
    end Hollow_Circle;
 
@@ -729,13 +787,13 @@ package body Ricemath_Sections.Formed is
       return X - Sin (X);
    end X_Minus_Sin;
 
-   function Valid_Half_Angle (A : Real) return Boolean is
-     (Is_Finite (A) and then A > 0.0 and then A <= Pi);
+   function Valid_Half_Angle (A : Real) return Boolean
+   is (Is_Finite (A) and then A > 0.0 and then A <= Pi);
 
-   function Circular_Sector (Radius, Half_Angle : Real)
-      return Section_Result is
+   function Circular_Sector (Radius, Half_Angle : Real) return Section_Result
+   is
       A, R2, R4, Q, Yb, S2, C, Xw, Ymin : Real;
-      L : Local;
+      L                                 : Local;
    begin
       if not Valid (Radius) then
          return Invalid ("radius");
@@ -748,8 +806,8 @@ package body Ricemath_Sections.Formed is
       Q := 2.0 * R2 * Radius * Sin (Half_Angle) / 3.0;
       Yb := Q / A;
       S2 := Sin (2.0 * Half_Angle);
-      Xw := (if Half_Angle >= Pi / 2.0 then Radius
-             else Radius * Sin (Half_Angle));
+      Xw :=
+        (if Half_Angle >= Pi / 2.0 then Radius else Radius * Sin (Half_Angle));
       C := Radius * Cos (Half_Angle);
       Ymin := (if C < 0.0 then C else 0.0);
       L.Area := A;
@@ -765,20 +823,30 @@ package body Ricemath_Sections.Formed is
          return (False, (Out_Of_Range, To_Text ("area")));
    end Circular_Sector;
 
-   function Circular_Segment (Radius, Half_Angle : Real)
-      return Section_Result is
-      Nodes   : constant array (1 .. 8) of Long_Float :=
-        [0.095_012_509_837_637_44, 0.281_603_550_779_258_9,
-         0.458_016_777_657_227_37, 0.617_876_244_402_643_8,
-         0.755_404_408_355_003, 0.865_631_202_387_831_8,
-         0.944_575_023_073_232_6, 0.989_400_934_991_649_9];
-      Weights : constant array (1 .. 8) of Long_Float :=
-        [0.189_450_610_455_068_5, 0.182_603_415_044_923_58,
-         0.169_156_519_395_002_54, 0.149_595_988_816_576_74,
-         0.124_628_971_255_533_88, 0.095_158_511_682_492_79,
-         0.062_253_523_938_647_894, 0.027_152_459_411_754_096];
+   function Circular_Segment (Radius, Half_Angle : Real) return Section_Result
+   is
+      Nodes                                   :
+        constant array (1 .. 8) of Long_Float :=
+          [0.095_012_509_837_637_44,
+           0.281_603_550_779_258_9,
+           0.458_016_777_657_227_37,
+           0.617_876_244_402_643_8,
+           0.755_404_408_355_003,
+           0.865_631_202_387_831_8,
+           0.944_575_023_073_232_6,
+           0.989_400_934_991_649_9];
+      Weights                                 :
+        constant array (1 .. 8) of Long_Float :=
+          [0.189_450_610_455_068_5,
+           0.182_603_415_044_923_58,
+           0.169_156_519_395_002_54,
+           0.149_595_988_816_576_74,
+           0.124_628_971_255_533_88,
+           0.095_158_511_682_492_79,
+           0.062_253_523_938_647_894,
+           0.027_152_459_411_754_096];
       R2, R4, Area, Cb, Ixx, Iyy, Xw, Sh, Sh2 : Real;
-      L : Local;
+      L                                       : Local;
    begin
       if not Valid (Radius) then
          return Invalid ("radius");
@@ -789,14 +857,16 @@ package body Ricemath_Sections.Formed is
       R4 := R2 * R2;
       if Half_Angle <= Pi / 2.0 then
          declare
-            Sa, Sm, Si, Sj : Real := 0.0;
+            Sa, Sm, Si, Sj  : Real := 0.0;
             U, Cu, Su, H, F : Real;
          begin
             for K in Nodes'Range loop
                U := Half_Angle * From_F64 (Nodes (K));
                Cu := Cos (U);
                Su := Sin (U);
-               H := 2.0 * Sin ((Half_Angle + U) * 0.5)
+               H :=
+                 2.0
+                 * Sin ((Half_Angle + U) * 0.5)
                  * Sin ((Half_Angle - U) * 0.5);
                F := From_F64 (Weights (K)) * Half_Angle * Cu;
                Sa := Sa + 2.0 * F * H;
@@ -811,24 +881,30 @@ package body Ricemath_Sections.Formed is
          end;
       else
          declare
-            Sa : constant Real := Sin (Half_Angle);
-            Ca : constant Real := Cos (Half_Angle);
-            S2 : constant Real := Sin (2.0 * Half_Angle);
+            Sa           : constant Real := Sin (Half_Angle);
+            Ca           : constant Real := Cos (Half_Angle);
+            S2           : constant Real := Sin (2.0 * Half_Angle);
             Q, Yb, Ixx_O : Real;
          begin
             Area := R2 / 2.0 * (2.0 * Half_Angle - S2);
             Q := 2.0 * R2 * Radius * Sa * Sa * Sa / 3.0;
             Yb := Q / Area;
-            Ixx_O := R4 / 8.0 * (2.0 * Half_Angle + S2)
+            Ixx_O :=
+              R4
+              / 8.0
+              * (2.0 * Half_Angle + S2)
               - R4 * Sa * Ca * Ca * Ca / 2.0;
-            Iyy := R4 / 8.0 * (2.0 * Half_Angle - S2)
+            Iyy :=
+              R4
+              / 8.0
+              * (2.0 * Half_Angle - S2)
               - R4 * Ca * Sa * Sa * Sa / 6.0;
             Cb := Yb - Radius * Ca;
             Ixx := Ixx_O - Area * Yb * Yb;
          end;
       end if;
-      Xw := (if Half_Angle >= Pi / 2.0 then Radius
-             else Radius * Sin (Half_Angle));
+      Xw :=
+        (if Half_Angle >= Pi / 2.0 then Radius else Radius * Sin (Half_Angle));
       Sh := Sin (Half_Angle / 2.0);
       Sh2 := Sh * Sh;
       L.Area := Area;
@@ -846,7 +922,7 @@ package body Ricemath_Sections.Formed is
 
    function Semicircle (Diameter : Real) return Section_Result is
       R, R4, Yb, Ixx : Real;
-      L : Local;
+      L              : Local;
    begin
       if not Valid (Diameter) then
          return Invalid ("diameter");
@@ -875,11 +951,13 @@ package body Ricemath_Sections.Formed is
       elsif not Valid (Height) then
          return Invalid ("height");
       end if;
-      return Sym_Local
-        (Pi * Width * Height / 4.0,
-         Pi / 64.0 * Width * Height * Height * Height,
-         Pi / 64.0 * Width * Width * Width * Height,
-         Width / 2.0, Height / 2.0);
+      return
+        Sym_Local
+          (Pi * Width * Height / 4.0,
+           Pi / 64.0 * Width * Height * Height * Height,
+           Pi / 64.0 * Width * Width * Width * Height,
+           Width / 2.0,
+           Height / 2.0);
    end Ellipse;
 
    function Hollow_Ellipse
@@ -900,24 +978,41 @@ package body Ricemath_Sections.Formed is
       Dh := Height - Inner_Height;
       --  w h**3 - wi hi**3 = dw h**3 + wi (h - hi) (h**2 + h hi + hi**2): no
       --  cancellation.
-      Cubic_H := Dw * Height * Height * Height
-        + Inner_Width * Dh * (Height * Height + Height * Inner_Height
-           + Inner_Height * Inner_Height);
-      Cubic_W := Dh * Width * Width * Width
-        + Inner_Height * Dw * (Width * Width + Width * Inner_Width
-           + Inner_Width * Inner_Width);
-      return Sym_Local
-        (Pi / 4.0 * (Dw * Height + Inner_Width * Dh), Pi / 64.0 * Cubic_H,
+      Cubic_H :=
+        Dw
+        * Height
+        * Height
+        * Height
+        + Inner_Width
+          * Dh
+          * (Height
+             * Height
+             + Height * Inner_Height
+             + Inner_Height * Inner_Height);
+      Cubic_W :=
+        Dh
+        * Width
+        * Width
+        * Width
+        + Inner_Height
+          * Dw
+          * (Width * Width + Width * Inner_Width + Inner_Width * Inner_Width);
+      return
+        Sym_Local
+          (Pi / 4.0 * (Dw * Height + Inner_Width * Dh),
+           Pi / 64.0 * Cubic_H,
            Pi / 64.0 * Cubic_W,
-         Width / 2.0, Height / 2.0);
+           Width / 2.0,
+           Height / 2.0);
    end Hollow_Ellipse;
 
-   function Regular_Polygon (Sides : Positive; Circumradius : Real)
-      return Section_Result is
-      N    : constant Real := Real (Sides);
-      Turn : constant Real := 2.0 * Pi / N;
-      S2   : constant Real := Sin (Turn);
-      L    : Local;
+   function Regular_Polygon
+     (Sides : Positive; Circumradius : Real) return Section_Result
+   is
+      N                                     : constant Real := Real (Sides);
+      Turn                                  : constant Real := 2.0 * Pi / N;
+      S2                                    : constant Real := Sin (Turn);
+      L                                     : Local;
       Phi, X, Y, X_Min, X_Max, Y_Min, Y_Max : Real;
    begin
       if Sides < 3 then
@@ -933,32 +1028,47 @@ package body Ricemath_Sections.Formed is
          X := Circumradius * Cos (Phi);
          Y := Circumradius * Sin (Phi);
          if K = 0 then
-            X_Min := X; X_Max := X; Y_Min := Y; Y_Max := Y;
+            X_Min := X;
+            X_Max := X;
+            Y_Min := Y;
+            Y_Max := Y;
          else
-            X_Min := Real'Min (X_Min, X); X_Max := Real'Max (X_Max, X);
-            Y_Min := Real'Min (Y_Min, Y); Y_Max := Real'Max (Y_Max, Y);
+            X_Min := Real'Min (X_Min, X);
+            X_Max := Real'Max (X_Max, X);
+            Y_Min := Real'Min (Y_Min, Y);
+            Y_Max := Real'Max (Y_Max, Y);
          end if;
       end loop;
       if Sides > 4096 then
          --  Closed form of the box: the extreme vertices of a large polygon.
          declare
-            Half  : constant Real := Pi / N;
-            Apo   : constant Real := Circumradius * Cos (Half);
-            Q     : constant Natural := (Sides mod 4 + 2) mod 4;
-            Top   : constant Real := (if Sides mod 2 = 1
-               then Circumradius else Apo);
+            Half   : constant Real := Pi / N;
+            Apo    : constant Real := Circumradius * Cos (Half);
+            Q      : constant Natural := (Sides mod 4 + 2) mod 4;
+            Top    : constant Real :=
+              (if Sides mod 2 = 1 then Circumradius else Apo);
             X_Half : constant Real :=
               (case Natural'Min (Q, 4 - Q) is
-                 when 0 => Circumradius,
-                 when 1 => Circumradius * Cos (Half / 2.0),
+                 when 0      => Circumradius,
+                 when 1      => Circumradius * Cos (Half / 2.0),
                  when others => Apo);
          begin
-            X_Min := -X_Half; X_Max := X_Half; Y_Min := -Apo; Y_Max := Top;
+            X_Min := -X_Half;
+            X_Max := X_Half;
+            Y_Min := -Apo;
+            Y_Max := Top;
          end;
       end if;
       L.Area := N * Circumradius * Circumradius * S2 / 2.0;
-      L.Ixx := N * Circumradius * Circumradius * Circumradius * Circumradius
-         * S2 * (2.0 + Cos (Turn)) / 24.0;
+      L.Ixx :=
+        N
+        * Circumradius
+        * Circumradius
+        * Circumradius
+        * Circumradius
+        * S2
+        * (2.0 + Cos (Turn))
+        / 24.0;
       L.Iyy := L.Ixx;
       L.Cx := -X_Min;
       L.Cy := -Y_Min;
