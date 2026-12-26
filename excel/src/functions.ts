@@ -1057,10 +1057,7 @@ export function rotate_u(
  * @param height Height in length units, finite and greater than zero.
  * @returns One row of 24 cells in the order of POLYGON; the cells that are not computed are blank.
  */
-export function rectangle(
-  width: number,
-  height: number,
-): (number | string)[][] {
+export function rectangle(width: number, height: number): (number | string)[][] {
   return call(() => [
     Object.values(engine().f64.rectangle(width, height)).map(
       (value: number | null): number | string => value ?? "",
@@ -1074,9 +1071,7 @@ export function rectangle(
  * @param diameter Diameter in length units, finite and greater than zero.
  * @returns One row of 24 cells in the order of POLYGON; the cells that are not computed are blank.
  */
-export function circle(
-  diameter: number,
-): (number | string)[][] {
+export function circle(diameter: number): (number | string)[][] {
   return call(() => [
     Object.values(engine().f64.circle(diameter)).map(
       (value: number | null): number | string => value ?? "",
@@ -1091,10 +1086,7 @@ export function circle(
  * @param thickness Wall thickness in length units, finite, positive and less than diameter/2.
  * @returns One row of 24 cells in the order of POLYGON; the cells that are not computed are blank.
  */
-export function hollow_circle(
-  diameter: number,
-  thickness: number,
-): (number | string)[][] {
+export function hollow_circle(diameter: number, thickness: number): (number | string)[][] {
   return call(() => [
     Object.values(engine().f64.hollowCircle(diameter, thickness)).map(
       (value: number | null): number | string => value ?? "",
@@ -1109,10 +1101,7 @@ export function hollow_circle(
  * @param height Full height in length units, finite and greater than zero.
  * @returns One row of 24 cells in the order of POLYGON; the cells that are not computed are blank.
  */
-export function ellipse(
-  width: number,
-  height: number,
-): (number | string)[][] {
+export function ellipse(width: number, height: number): (number | string)[][] {
   return call(() => [
     Object.values(engine().f64.ellipse(width, height)).map(
       (value: number | null): number | string => value ?? "",
@@ -1150,11 +1139,7 @@ export function hollow_ellipse(
  * @param apex_offset Horizontal offset of the apex from the base start, in length units, finite.
  * @returns One row of 24 cells in the order of POLYGON; the cells that are not computed are blank.
  */
-export function triangle(
-  base: number,
-  height: number,
-  apex_offset: number,
-): (number | string)[][] {
+export function triangle(base: number, height: number, apex_offset: number): (number | string)[][] {
   return call(() => [
     Object.values(engine().f64.triangle(base, height, apex_offset)).map(
       (value: number | null): number | string => value ?? "",
@@ -1189,10 +1174,7 @@ export function trapezoid(
  * @param circumradius Circumradius in length units, finite and greater than zero.
  * @returns One row of 24 cells in the order of POLYGON; the cells that are not computed are blank.
  */
-export function regular_polygon(
-  sides: number,
-  circumradius: number,
-): (number | string)[][] {
+export function regular_polygon(sides: number, circumradius: number): (number | string)[][] {
   return call(() => [
     Object.values(engine().f64.regularPolygon(sides, circumradius)).map(
       (value: number | null): number | string => value ?? "",
@@ -1216,9 +1198,9 @@ export function i_shape_symmetric(
   web_thickness: number,
 ): (number | string)[][] {
   return call(() => [
-    Object.values(engine().f64.iShapeSymmetric(depth, flange_width, flange_thickness, web_thickness)).map(
-      (value: number | null): number | string => value ?? "",
-    ),
+    Object.values(
+      engine().f64.iShapeSymmetric(depth, flange_width, flange_thickness, web_thickness),
+    ).map((value: number | null): number | string => value ?? ""),
   ]);
 }
 
@@ -1252,11 +1234,7 @@ export function channel(
  * @param thickness Leg thickness in length units, finite, positive and less than both legs.
  * @returns One row of 24 cells in the order of POLYGON; the cells that are not computed are blank.
  */
-export function angle(
-  leg_x: number,
-  leg_y: number,
-  thickness: number,
-): (number | string)[][] {
+export function angle(leg_x: number, leg_y: number, thickness: number): (number | string)[][] {
   return call(() => [
     Object.values(engine().f64.angle(leg_x, leg_y, thickness)).map(
       (value: number | null): number | string => value ?? "",
@@ -1287,9 +1265,25 @@ export function z_shape(
 }
 
 const SHAPE_NAMES = [
-  "rectangle", "circle", "hollow_circle", "hollow_rectangle", "ellipse", "hollow_ellipse",
-  "triangle", "trapezoid", "regular_polygon", "circular_sector", "circular_segment", "semicircle",
-  "i_shape", "i_shape_symmetric", "channel", "tee", "angle", "angle_equal", "z_shape",
+  "rectangle",
+  "circle",
+  "hollow_circle",
+  "hollow_rectangle",
+  "ellipse",
+  "hollow_ellipse",
+  "triangle",
+  "trapezoid",
+  "regular_polygon",
+  "circular_sector",
+  "circular_segment",
+  "semicircle",
+  "i_shape",
+  "i_shape_symmetric",
+  "channel",
+  "tee",
+  "angle",
+  "angle_equal",
+  "z_shape",
 ];
 
 function parts(range: number[][], round: (x: number) => number): Part[] {
@@ -1297,11 +1291,19 @@ function parts(range: number[][], round: (x: number) => number): Part[] {
     const [shape, ...rest] = row;
     const name = SHAPE_NAMES[shape ?? -1];
     if (row.length !== 11 || name === undefined)
-      throw new SectionsError(STATUS.BAD_CALL, "bad_call", "range", "expected 11 columns and a shape number from 0 to 18");
+      throw new SectionsError(
+        STATUS.BAD_CALL,
+        "bad_call",
+        "range",
+        "expected 11 columns and a shape number from 0 to 18",
+      );
     return {
       shape: name,
       params: rest.slice(0, 6).map(round),
-      dx: round(rest[6] ?? 0), dy: round(rest[7] ?? 0), angle: round(rest[8] ?? 0), weight: round(rest[9] ?? 0),
+      dx: round(rest[6] ?? 0),
+      dy: round(rest[7] ?? 0),
+      angle: round(rest[8] ?? 0),
+      weight: round(rest[9] ?? 0),
     };
   });
 }
@@ -1327,10 +1329,7 @@ export function composite(range: number[][]): (number | string)[][] {
  * @param height Height in length units, finite and greater than zero.
  * @returns One row of 24 cells in the order of POLYGON; the cells that are not computed are blank.
  */
-export function rectangle_f32(
-  width: number,
-  height: number,
-): (number | string)[][] {
+export function rectangle_f32(width: number, height: number): (number | string)[][] {
   return call(() => [cells(engine().f32.rectangle(f32(width), f32(height)))]);
 }
 
@@ -1340,9 +1339,7 @@ export function rectangle_f32(
  * @param diameter Diameter in length units, finite and greater than zero.
  * @returns One row of 24 cells in the order of POLYGON; the cells that are not computed are blank.
  */
-export function circle_f32(
-  diameter: number,
-): (number | string)[][] {
+export function circle_f32(diameter: number): (number | string)[][] {
   return call(() => [cells(engine().f32.circle(f32(diameter)))]);
 }
 
@@ -1353,10 +1350,7 @@ export function circle_f32(
  * @param thickness Wall thickness in length units, finite, positive and less than diameter/2.
  * @returns One row of 24 cells in the order of POLYGON; the cells that are not computed are blank.
  */
-export function hollow_circle_f32(
-  diameter: number,
-  thickness: number,
-): (number | string)[][] {
+export function hollow_circle_f32(diameter: number, thickness: number): (number | string)[][] {
   return call(() => [cells(engine().f32.hollowCircle(f32(diameter), f32(thickness)))]);
 }
 
@@ -1367,10 +1361,7 @@ export function hollow_circle_f32(
  * @param height Full height in length units, finite and greater than zero.
  * @returns One row of 24 cells in the order of POLYGON; the cells that are not computed are blank.
  */
-export function ellipse_f32(
-  width: number,
-  height: number,
-): (number | string)[][] {
+export function ellipse_f32(width: number, height: number): (number | string)[][] {
   return call(() => [cells(engine().f32.ellipse(f32(width), f32(height)))]);
 }
 
@@ -1389,7 +1380,9 @@ export function hollow_ellipse_f32(
   inner_width: number,
   inner_height: number,
 ): (number | string)[][] {
-  return call(() => [cells(engine().f32.hollowEllipse(f32(width), f32(height), f32(inner_width), f32(inner_height)))]);
+  return call(() => [
+    cells(engine().f32.hollowEllipse(f32(width), f32(height), f32(inner_width), f32(inner_height))),
+  ]);
 }
 
 /**
@@ -1421,7 +1414,9 @@ export function trapezoid_f32(
   top_width: number,
   height: number,
 ): (number | string)[][] {
-  return call(() => [cells(engine().f32.trapezoid(f32(bottom_width), f32(top_width), f32(height)))]);
+  return call(() => [
+    cells(engine().f32.trapezoid(f32(bottom_width), f32(top_width), f32(height))),
+  ]);
 }
 
 /**
@@ -1431,10 +1426,7 @@ export function trapezoid_f32(
  * @param circumradius Circumradius in length units, finite and greater than zero.
  * @returns One row of 24 cells in the order of POLYGON; the cells that are not computed are blank.
  */
-export function regular_polygon_f32(
-  sides: number,
-  circumradius: number,
-): (number | string)[][] {
+export function regular_polygon_f32(sides: number, circumradius: number): (number | string)[][] {
   return call(() => [cells(engine().f32.regularPolygon(f32(sides), f32(circumradius)))]);
 }
 
@@ -1453,7 +1445,16 @@ export function i_shape_symmetric_f32(
   flange_thickness: number,
   web_thickness: number,
 ): (number | string)[][] {
-  return call(() => [cells(engine().f32.iShapeSymmetric(f32(depth), f32(flange_width), f32(flange_thickness), f32(web_thickness)))]);
+  return call(() => [
+    cells(
+      engine().f32.iShapeSymmetric(
+        f32(depth),
+        f32(flange_width),
+        f32(flange_thickness),
+        f32(web_thickness),
+      ),
+    ),
+  ]);
 }
 
 /**
@@ -1471,7 +1472,16 @@ export function channel_f32(
   flange_thickness: number,
   web_thickness: number,
 ): (number | string)[][] {
-  return call(() => [cells(engine().f32.channel(f32(depth), f32(flange_width), f32(flange_thickness), f32(web_thickness)))]);
+  return call(() => [
+    cells(
+      engine().f32.channel(
+        f32(depth),
+        f32(flange_width),
+        f32(flange_thickness),
+        f32(web_thickness),
+      ),
+    ),
+  ]);
 }
 
 /**
@@ -1482,11 +1492,7 @@ export function channel_f32(
  * @param thickness Leg thickness in length units, finite, positive and less than both legs.
  * @returns One row of 24 cells in the order of POLYGON; the cells that are not computed are blank.
  */
-export function angle_f32(
-  leg_x: number,
-  leg_y: number,
-  thickness: number,
-): (number | string)[][] {
+export function angle_f32(leg_x: number, leg_y: number, thickness: number): (number | string)[][] {
   return call(() => [cells(engine().f32.angle(f32(leg_x), f32(leg_y), f32(thickness)))]);
 }
 
@@ -1505,7 +1511,11 @@ export function z_shape_f32(
   flange_thickness: number,
   web_thickness: number,
 ): (number | string)[][] {
-  return call(() => [cells(engine().f32.zShape(f32(depth), f32(flange_width), f32(flange_thickness), f32(web_thickness)))]);
+  return call(() => [
+    cells(
+      engine().f32.zShape(f32(depth), f32(flange_width), f32(flange_thickness), f32(web_thickness)),
+    ),
+  ]);
 }
 
 /**
