@@ -2,6 +2,7 @@
 
 This file lists what is new in each release, for a user of the library. Dates use the form year-month-day.
 
+- Excel XLL: the nine plain shape functions `rectangle`, `circle`, `ellipse`, `hollow_circle`, `channel`, `i_shape_symmetric`, `z_shape`, `angle` and `triangle` (and their `_F32` forms) are in the add-in. They have no `_U` form, because the C library has none.
 - Excel XLL: the functions `angle_equal`, `composite`, `hollow_ellipse`, `regular_polygon` and `trapezoid` (and their `_F32` forms) are in the add-in. They have no `_U` form, because the C library has none.
 - Fortran: `rm_sections_principal_u` takes numbers with an uncertainty and gives `i1`, `i2` and `theta` with their gradients and notes. A coverage test checks that each function of the C header is in `fortran/`. The plain `rm_sections_principal` does not change.
 - Go, Excel (Office.js) and JavaScript: the principal moments with an uncertainty and the angle_equal function are offered where the C library has them. Ada does not offer the 19 shape functions yet; a coverage test lists them as pending.
