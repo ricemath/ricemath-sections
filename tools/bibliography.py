@@ -271,15 +271,15 @@ def render_bib(works: dict) -> str:
     """Render works.bib."""
     bib = []
     for k, w in works.items():
-        bib.append(f"@misc{{{k},")
-        bib.append(f"  author = {{{authors_of(w)}}},")
-        bib.append(f"  title = {{{w.get('title', '')}}},")
-        bib.append(f"  year = {{{w.get('year', '')}}},")
+        bib.extend((f"@misc{{{k},",
+                    f"  author = {{{authors_of(w)}}},",
+                    f"  title = {{{w.get('title', '')}}},",
+                    f"  year = {{{w.get('year', '')}}},"))
         bib.extend(f"  {f} = {{{w[f]}}}," for f in
                    ("container", "volume", "issue", "pages", "publisher", "edition", "doi", "url")
                    if w.get(f))
-        bib.append(f"  note = {{kind: {w.get('kind', '')}; checked: {w.get('checked', 'no')}}}")
-        bib.append("}\n")
+        bib.extend((f"  note = {{kind: {w.get('kind', '')}; checked: {w.get('checked', 'no')}}}",
+                    "}\n"))
     return "\n".join(bib)
 
 
@@ -290,8 +290,7 @@ def render_page(works: dict, funcs: dict) -> str:
             ("A work with `read: none` was not read; its functions stay in "
              "`docs/missing-citations.txt`."), ""]
     for k, w in works.items():
-        page.append(f"## {k}")
-        page.append("")
+        page.extend((f"## {k}", ""))
         page.append(f"{authors_of(w)}, *{w.get('title', '')}*, {w.get('year', '')}. "
                     f"Kind: {w.get('kind', '')}. "
                     f"Checked: {w.get('checked', 'no')}.")
@@ -455,7 +454,7 @@ def self_test() -> None:
     def has(errs: list, text: str) -> None:
         assert any(text in e for e in errs), (text, errs)
 
-    assert run() == [], run()
+    assert not run(), run()
     ft, mc, fg = FUNCS_TOML, "docs/missing-citations.txt", "docs/bibliography/first-gaps.txt"
     has(run(**{"src/m.rs": SAMPLE_SRC + "\npub fn gamma() {}\n"}),
         "gamma: public function with no entry")
