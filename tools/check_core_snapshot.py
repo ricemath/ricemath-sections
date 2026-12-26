@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Check vendor/generated/num-core against its SNAPSHOT list (standard library only).
 
 Each `file <sha256> <path>` line of SNAPSHOT names one file. The check fails for a missing,
@@ -51,8 +50,8 @@ def check(folder: Path) -> list[str]:
         return [f"{folder}: SNAPSHOT is missing"]
     listed = read_list(snap)
     found = [listed_fault(folder, rel, sha) for rel, sha in sorted(listed.items())]
-    for p in sorted(folder.rglob("*")):
-        found.append(extra_fault(p, p.relative_to(folder).as_posix(), listed))
+    rels = {p: p.relative_to(folder).as_posix() for p in sorted(folder.rglob("*"))}
+    found.extend(extra_fault(p, rel, listed) for p, rel in rels.items())
     return [e for e in found if e]
 
 
