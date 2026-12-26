@@ -618,7 +618,7 @@ if command -v gnatformat >/dev/null 2>&1; then
 else echo "SKIPPED: gnatformat"; fi
 step "Ada: gnatcheck"
 if command -v gnatcheck >/dev/null 2>&1; then
-  if ! gnatcheck -P ada/ricemath_sections.gpr -XRICEMATH_ADA_OBJ="$ADA_OBJ" -rules -from=ada/gnatcheck.rules; then
+  if ! gnatcheck -P ada/ricemath_sections.gpr -XRICEMATH_ADA_OBJ="$ADA_OBJ" -rules -from=gnatcheck.rules; then
     # Findings go to gnatcheck.out in the object folder, not to the screen.
     find "$ADA_OBJ" -name 'gnatcheck.out' -exec cat {} + 2>/dev/null || true
     fail "gnatcheck reported findings or an unknown rule (see above)"
