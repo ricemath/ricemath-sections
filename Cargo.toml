@@ -18,6 +18,9 @@ include = [
     "!/tests/benchmarks_doc.rs", "!/tests/doc_examples.rs", "!/tests/fn_docs.rs",
     "!/tests/validation_pages.rs", "!/tests/uncertainty_guide.rs", "!/tests/uncertainty_scope.rs",
     "!/tests/bibliography/**",
+    # These tests read capi/include/ricemath_sections.h, which the package leaves out.
+    "!/tests/plain_api_unchanged.rs", "!/tests/plain_api_write.rs", "!/tests/plain_api/**",
+    "!/tests/data/plain_api.txt",
 ]
 
 [features]

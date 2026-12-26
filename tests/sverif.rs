@@ -411,7 +411,7 @@ fn float_cannot_be_implemented_outside_the_crate() {
     let triple = tmp_parent
         .and_then(|d| d.file_name())
         .and_then(|n| n.to_str())
-        .filter(|name| name.contains('-'))
+        .filter(|name| name.matches('-').count() >= 2) // a target triple has 2 or more hyphens
         .map(str::to_owned);
     let build = |name: &str, src: &str| {
         let file = dir.join(format!("{name}.rs"));
