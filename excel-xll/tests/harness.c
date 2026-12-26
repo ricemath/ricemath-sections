@@ -271,9 +271,47 @@ static void check_f32(HMODULE module)
         check(matches(got, 7, NULL, 0));
     }
 }
+/* Given a fixture row of one of the five constructors (angle_equal, composite, hollow_ellipse,
+ * regular_polygon, trapezoid), when its UDF runs, then the result equals the fixture result.
+ * Returns 2 when the name is not one of the five, else 0 for a match and 1 for a difference. */
+static const char *const five_names[] = {"angle_equal", "composite", "hollow_ellipse", "regular_polygon", "trapezoid"};
+static unsigned five_success[5];
+static unsigned five_error[5];
+static unsigned replay_five(HMODULE module, char **fields, unsigned *replayed)
+{
+    size_t which = 0;
+    for (; which < 5; ++which) { if (strcmp(fields[2], five_names[which]) == 0) { break; } }
+    if (which == 5) { return 2; }
+    char symbol[64];
+    (void)snprintf(symbol, sizeof symbol, "xll_%s%s", five_names[which], strcmp(fields[1], "f32") == 0 ? "_f32" : "");
+    FARPROC proc = GetProcAddress(module, symbol);
+    double args[512] = {0};
+    double expected[512] = {0};
+    size_t count = 0;
+    size_t outputs = 0;
+    ++*replayed;
+    if (strlen(fields[5]) != 1 || fields[5][0] < '0' || fields[5][0] > '7') { return 1; }
+    if (proc == NULL || decode(fields[4], args, &count) == 0 || decode(fields[6], expected, &outputs) == 0) { return 1; }
+    const int status = fields[5][0] - '0';
+    XLOPER12 *got = NULL;
+    if (which == 1) {
+        XLOPER12 cells[512] = {0};
+        XLOPER12 range = {.xltype = xltypeMulti};
+        for (size_t i = 0; i < count; ++i) { cells[i].xltype = xltypeNum; cells[i].val.num = args[i]; }
+        range.val.array.lparray = cells; range.val.array.columns = 11; range.val.array.rows = (int32_t)(count / 11);
+        if (count % 11 != 0) { return 1; }
+        got = ((Slice)(void (*)(void))proc)(&range);
+    } else if (which == 0 || which == 3) { got = count == 2 ? ((Binary)(void (*)(void))proc)(args[0], args[1]) : NULL; }
+    else if (which == 4) { got = count == 3 ? ((Triple)(void (*)(void))proc)(args[0], args[1], args[2]) : NULL; }
+    else { got = count == 4 ? ((Quad)(void (*)(void))proc)(args[0], args[1], args[2], args[3]) : NULL; }
+    if (status == 0) { ++five_success[which]; } else { ++five_error[which]; }
+    return matches(got, status, expected, outputs) == 0 ? 1u : 0u;
+}
 static unsigned replay_row(HMODULE module, char **fields, unsigned *replayed, unsigned *skipped)
 {
     size_t row = 0;
+    const unsigned five = replay_five(module, fields, replayed);
+    if (five != 2) { return five; }
     for (; row < 25; ++row) { if (strcmp(fields[2], symbols[row] + 4) == 0) { break; } }
     if (row == 25) { ++*skipped; return 0; }
     if (strcmp(fields[1], "f32") == 0) {
@@ -338,6 +376,10 @@ static unsigned replay(HMODULE module, const char *path)
         (void)printf("XLL shape %s: %u exact 24-cell rows, %u invalid rows\n", names[i + 19], shape_success[i], shape_error[i]);
     }
     differences += report_f32_coverage();
+    for (size_t i = 0; i < 5; ++i) {
+        if (five_success[i] == 0 || five_error[i] == 0) { ++differences; }
+        (void)printf("XLL five %s: %u exact rows, %u invalid rows\n", five_names[i], five_success[i], five_error[i]);
+    }
     (void)printf("XLL replay: %u f64/f32 rows, %u unregistered rows, %u total rows; differences=%u\n", replayed, skipped, rows, differences);
     return differences;
 }
@@ -474,6 +516,37 @@ static void check_udf(HMODULE module, size_t i)
     if (i == 0 || i == 3) { value = ((Unary)(void (*)(void))proc)(-1.0); }
     else { value = ((Binary)(void (*)(void))proc)(4.0, -1.0); }
     check(value != NULL && value->xltype == xltypeErr && value->val.err == xlerrNum);
+}
+/* Given one invalid input for each of the five new UDFs, when it is called, then the result is #NUM!. */
+static int is_num_error(const XLOPER12 *value)
+{
+    return value != NULL && value->xltype == xltypeErr && value->val.err == xlerrNum;
+}
+static void check_five_invalid(HMODULE module)
+{
+    static const char *const symbols_five[] = {"xll_angle_equal", "xll_angle_equal_f32", "xll_hollow_ellipse", "xll_hollow_ellipse_f32",
+                                               "xll_trapezoid", "xll_trapezoid_f32", "xll_regular_polygon", "xll_regular_polygon_f32"};
+    FARPROC procs[8];
+    for (size_t i = 0; i < 8; ++i) { procs[i] = GetProcAddress(module, symbols_five[i]); check(procs[i] != NULL); }
+    if (failures != 0 && (procs[0] == NULL || procs[7] == NULL)) { return; }
+    check(is_num_error(((Binary)(void (*)(void))procs[0])(-1.0, 1.0)));
+    check(is_num_error(((Binary)(void (*)(void))procs[1])(-1.0, 1.0)));
+    check(is_num_error(((Quad)(void (*)(void))procs[2])(1.0, 1.0, 2.0, 2.0)));
+    check(is_num_error(((Quad)(void (*)(void))procs[3])(1.0, 1.0, 2.0, 2.0)));
+    check(is_num_error(((Triple)(void (*)(void))procs[4])(0.0, 0.0, 1.0)));
+    check(is_num_error(((Triple)(void (*)(void))procs[5])(0.0, 0.0, 1.0)));
+    check(is_num_error(((Binary)(void (*)(void))procs[6])(2.5, 1.0)));
+    check(is_num_error(((Binary)(void (*)(void))procs[7])(2.5, 1.0)));
+    check(is_num_error(((Binary)(void (*)(void))procs[6])(2.0, 1.0)));
+    for (size_t f = 0; f < 2; ++f) {
+        FARPROC proc = GetProcAddress(module, f == 0 ? "xll_composite" : "xll_composite_f32");
+        XLOPER12 cells[11] = {0};
+        for (size_t i = 0; i < 11; ++i) { cells[i].xltype = xltypeNum; cells[i].val.num = 1.0; }
+        cells[0].val.num = -1.0;
+        XLOPER12 range = {.xltype = xltypeMulti};
+        range.val.array.lparray = cells; range.val.array.columns = 11; range.val.array.rows = 1;
+        check(proc != NULL && is_num_error(((Slice)(void (*)(void))proc)(&range)));
+    }
 }
 static void check_added(HMODULE module)
 {
@@ -782,6 +855,7 @@ int main(int argc, char **argv)
     }
     check_f32(module);
     check_added(module);
+    check_five_invalid(module);
     check_large_slice(module);
     check_fem(module);
     formed_references(module);
