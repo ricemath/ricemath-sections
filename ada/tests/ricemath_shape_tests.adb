@@ -25,7 +25,8 @@ package body Ricemath_Shape_Tests is
         (Item in "rectangle" | "circle" | "hollow_circle" | "hollow_rectangle"
          | "ellipse" | "hollow_ellipse" | "triangle" | "trapezoid"
          | "regular_polygon" | "i_shape" | "i_shape_symmetric" | "channel"
-         | "tee" | "angle" | "z_shape");
+         | "tee" | "angle" | "z_shape" | "circular_sector" | "circular_segment"
+         | "semicircle");
 
       function Run (Item : String; P : Reals) return Section_Result is
       begin
@@ -55,6 +56,12 @@ package body Ricemath_Shape_Tests is
             return Channel (P (1), P (2), P (3), P (4));
          elsif Item = "tee" then
             return Tee (P (1), P (2), P (3), P (4));
+         elsif Item = "circular_sector" then
+            return Circular_Sector (P (1), P (2));
+         elsif Item = "circular_segment" then
+            return Circular_Segment (P (1), P (2));
+         elsif Item = "semicircle" then
+            return Semicircle (P (1));
          elsif Item = "angle" then
             return Angle (P (1), P (2), P (3));
          else
