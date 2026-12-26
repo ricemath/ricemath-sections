@@ -600,6 +600,14 @@ tar -xf "$tmp/go.tar" -C "$tmp"
 rm -rf "$tmp"
 
 ADA_OBJ="$PWD/target/ada"
+# gnatcheck is installed outside the default PATH on this box; put its folder first when it exists.
+if [ -d "$HOME/.local/opt/gnatcheck/gate-bin" ]; then
+  PATH="$HOME/.local/opt/gnatcheck/gate-bin:$PATH"; export PATH
+fi
+# AUnit is found through the system GPR path (/usr/share/gpr/aunit.gpr).
+if [ -d /usr/share/gpr ]; then
+  GPR_PROJECT_PATH="/usr/share/gpr${GPR_PROJECT_PATH:+:$GPR_PROJECT_PATH}"; export GPR_PROJECT_PATH
+fi
 step "Ada: build with warnings as errors (ada/)"
 if command -v gprbuild >/dev/null 2>&1; then
   gprbuild -P ada/ricemath_sections.gpr -XRICEMATH_ADA_OBJ="$ADA_OBJ" -q
@@ -610,7 +618,11 @@ if command -v gnatformat >/dev/null 2>&1; then
 else echo "SKIPPED: gnatformat"; fi
 step "Ada: gnatcheck"
 if command -v gnatcheck >/dev/null 2>&1; then
-  gnatcheck -P ada/ricemath_sections.gpr -XRICEMATH_ADA_OBJ="$ADA_OBJ" -rules -from=ada/gnatcheck.rules
+  if ! gnatcheck -P ada/ricemath_sections.gpr -XRICEMATH_ADA_OBJ="$ADA_OBJ" -rules -from=ada/gnatcheck.rules; then
+    # Findings go to gnatcheck.out in the object folder, not to the screen.
+    find "$ADA_OBJ" -name 'gnatcheck.out' -exec cat {} + 2>/dev/null || true
+    fail "gnatcheck reported findings or an unknown rule (see above)"
+  fi
 else echo "SKIPPED: gnatcheck"; fi
 step "Ada: gnatprove level 2 (silver) on the SPARK units"
 if command -v gnatprove >/dev/null 2>&1; then
@@ -622,7 +634,9 @@ if command -v gprbuild >/dev/null 2>&1; then
   "$ADA_OBJ/bin/uncertain_check" tests/data/uncertain_reference.tsv
 else echo "SKIPPED: gprbuild"; fi
 step "Ada: AUnit tests, Float and Long_Float"
-if command -v gprbuild >/dev/null 2>&1 && gprls -P ada/tests.gpr -XRICEMATH_ADA_OBJ="$ADA_OBJ" >/dev/null 2>&1; then
+if command -v gprbuild >/dev/null 2>&1; then
+  gprls -P ada/tests.gpr -XRICEMATH_ADA_OBJ="$ADA_OBJ" >/dev/null 2>&1 \
+    || fail "AUnit (aunit.gpr) is not found by gprbuild; install AUnit or set GPR_PROJECT_PATH"
   gprbuild -P ada/tests.gpr -XRICEMATH_ADA_OBJ="$ADA_OBJ" -q
   "$ADA_OBJ/bin/test_main"
 else echo "SKIPPED: aunit"; fi
