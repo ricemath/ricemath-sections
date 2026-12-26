@@ -246,6 +246,9 @@ import tarfile
 import tempfile
 
 repo = sys.argv[1]
+# ricemath-core 0.1.3 is not on crates.io yet: patch it to the checked copy, for the package and for its test.
+# Remove the patch when 0.1.3 is published.
+patch = ["--config", f'patch.crates-io.ricemath-core.path="{repo}/vendor/generated/num-core"']
 
 
 def fail(message):
@@ -253,7 +256,7 @@ def fail(message):
 
 
 run = subprocess.run(
-    ["cargo", "package", "--no-verify", "--allow-dirty", "--offline"],
+    ["cargo", "package", "--no-verify", "--allow-dirty", "--offline", *patch],
     cwd=repo, capture_output=True, text=True, check=False,
 )
 if run.returncode != 0:
@@ -288,7 +291,7 @@ try:
         if name in os.environ:
             env[name] = os.environ[name]
     test = subprocess.run(
-        [os.path.join(bin_dir, "cargo"), "test", "--offline"],
+        [os.path.join(bin_dir, "cargo"), "test", "--offline", *patch],
         cwd=unpacked[0], env=env, capture_output=True, text=True, check=False,
     )
     if test.returncode != 0:
