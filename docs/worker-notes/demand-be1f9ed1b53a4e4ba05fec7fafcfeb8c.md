@@ -1,0 +1,2 @@
+start: read AGENTS.md, inspect excel-xll for the five functions
+read xll.c/replay.c; plan: add 5 UDFs (+f32) to udf_list.h/xll.c, replay rows, docs
