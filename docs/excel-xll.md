@@ -366,6 +366,8 @@ Plain call: `=SECTIONS.TRAPEZOID(8.0, 4.0, 6.0)`.
 Inputs are `bottom_width top_width height` in that order. Use one length unit. Use `SECTIONS.TRAPEZOID_F32` for single precision.
 The result spills 24 properties in the usual section field order: area in L², centroid and distances in L, moments in L⁴, moduli in L³, and angles in radians. Bad input gives `#NUM!`. 
 
+None of these five functions has a `_U` form, because the C library has no uncertain form for them. None of them takes a callback, so all five are in the XLL.
+
 ## Uncertain inputs (optional)
 
 Existing formulas do not change. The functions below add a form with `_U` at the end for a user who has a measured value with a standard deviation.

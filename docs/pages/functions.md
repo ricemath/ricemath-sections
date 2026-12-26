@@ -442,6 +442,8 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 
 **With an uncertainty:** This function is in the scope of numbers with an uncertainty, but this release has no uncertain form for it: call it with plain numbers. It gives no `near_limit` warning and has no corner or jump with an unavailable output.
 
+**Excel XLL:** Call `SECTIONS.HOLLOW_ELLIPSE` (and `SECTIONS.HOLLOW_ELLIPSE_F32` for single precision). The result is the 24 section properties.
+
 ## Straight-edged shapes
 
 ### Triangle::new
@@ -486,6 +488,8 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 
 **With an uncertainty:** This function is in the scope of numbers with an uncertainty, but this release has no uncertain form for it: call it with plain numbers. It gives no `near_limit` warning and has no corner or jump with an unavailable output.
 
+**Excel XLL:** Call `SECTIONS.TRAPEZOID` (and `SECTIONS.TRAPEZOID_F32` for single precision). The result is the 24 section properties.
+
 ### RegularPolygon::new
 
 **In plain words:** Makes a shape with equal sides and equal angles, such as a hexagon. Use it for a hex bar or a nut.
@@ -505,6 +509,8 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 **Method:** It checks the inputs and stores them. For a large side count it uses closed forms.
 
 **With an uncertainty:** This function is in the scope of numbers with an uncertainty, but this release has no uncertain form for it: call it with plain numbers. It gives no `near_limit` warning and has no corner or jump with an unavailable output.
+
+**Excel XLL:** Call `SECTIONS.REGULAR_POLYGON` (and `SECTIONS.REGULAR_POLYGON_F32` for single precision). The result is the 24 section properties.
 
 ## Circular parts
 
@@ -1139,6 +1145,8 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 
 **With an uncertainty:** This function is in the scope of numbers with an uncertainty, but this release has no uncertain form for it: call it with plain numbers. It gives no `near_limit` warning and has no corner or jump with an unavailable output.
 
+**Excel XLL:** Call `SECTIONS.ANGLE_EQUAL` (and `SECTIONS.ANGLE_EQUAL_F32` for single precision). The result is the 24 section properties.
+
 ### Angle::leg_x
 
 **In plain words:** Tells you the leg length along x that the shape stores. Use it to check a shape that you made.
@@ -1482,6 +1490,8 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 **Sources:** algorithm; `gere_goodno` (Gere and Goodno, unknown), formula, locator missing, not read (no source text was read). Method: `docs/methods/composite.md#compositesection`. Open gap: textbook parallel-axis sums; the derivation is not written out in this file; no source text was read.
 
 **With an uncertainty:** This function takes plain numbers only.
+
+**Excel XLL:** Call `SECTIONS.COMPOSITE` (and `SECTIONS.COMPOSITE_F32` for single precision). The result is the 24 section properties.
 
 ## Moments and axes
 
