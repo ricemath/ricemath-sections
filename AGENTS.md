@@ -8,7 +8,8 @@
    library). To add a source: check its licence, then add a row to `PROVENANCE.md` first.
 2. **Source denylist. Do not read, run or copy:** Numerical Recipes (any edition, book code or text), GSL and
    any other GPL or LGPL code, the source of Boost, and the source code of another section-property library
-   (for example sectionproperties). Textbooks may be read.
+   (for example sectionproperties).
+   Owner decision of 2026-12-25. Use only public academic papers, government publications, and open source works whose licence fits MIT OR Apache-2.0. Do not read or use a paid standard (ISO, IEC, ASTM and others), a draft or a copy of one, or code with a licence that conflicts with MIT or Apache-2.0. Trace each formula and number to a source that was read; a number from memory is not a source. A free paper gives us the formula, not the right to copy its text, tables or figures.
 3. Copy no table of commercial shapes (AISC, Eurocode, a steel producer's catalogue). This crate has no shape
    database.
 4. Write the Rust code new from the formula in the spec.
@@ -65,6 +66,14 @@ C# binding rows edit `csharp/`, their gate steps and the user pages. They may ad
    (taken from another source, named in `via`) or `none` (no source text was read).
 2. Never write an equation number, page, section, DOI or locator that you did not read. A missing locator is
    written `missing`. A textbook that was not read is cited `read: none`.
+
+## 4a. Bibliography rule
+
+A new public function comes with its entry in `docs/bibliography/functions.toml` and its method section in
+`docs/methods/<module>.md` (or a `same-as` entry). A function that is not complete goes in
+`docs/missing-citations.txt`. Run `python3 -I tools/bibliography.py --write`, then `--check` (the gate does).
+The form is in `docs/bibliography/README.md`. Write "the formula is published in ...", never that a paper makes a
+work public domain.
 
 ## 5. Quality rules
 

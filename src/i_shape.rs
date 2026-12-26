@@ -61,6 +61,10 @@ impl<T: Float> IShape<T> {
     /// # See also
     ///
     /// [`Self::warping_constant`] uses the same thin-wall midlines.
+    ///
+    /// # References
+    ///
+    /// textbook; `gere_goodno` (Gere and Goodno, unknown), formula, locator missing, not read (no source text was read). Method: `docs/methods/i_shape.md#ishapeshear_centre_y`. Open gap: no source text was read (read: none) and no full derivation is written here; the closed form is in the spec.
     pub fn shear_centre_y(&self) -> T {
         let (h, i1, i2) = self.warping_terms();
         self.bottom_thickness / T::TWO + h * (i1 / (i1 + i2))
@@ -92,6 +96,10 @@ impl<T: Float> IShape<T> {
     /// # See also
     ///
     /// [`Self::shear_centre_y`] gives the pole's y coordinate.
+    ///
+    /// # References
+    ///
+    /// textbook; `gere_goodno` (Gere and Goodno, unknown), formula, locator missing, not read (no source text was read). Method: `docs/methods/i_shape.md#ishapewarping_constant`. Open gap: no source text was read (read: none) and no full derivation is written here; the closed form is in the spec.
     pub fn warping_constant(&self) -> T {
         let (h, i1, i2) = self.warping_terms();
         h * h * (i1 / (i1 + i2)) * i2
@@ -138,6 +146,10 @@ impl<T: Float> IShape<T> {
     ///
     /// [`Self::symmetric`] takes one shared flange size;
     /// [`Self::depth`] returns the total depth.
+    ///
+    /// # References
+    ///
+    /// definition. Method: `docs/methods/i_shape.md#ishapenew`.
     pub fn new(
         depth: T,
         top_width: T,
@@ -201,6 +213,10 @@ impl<T: Float> IShape<T> {
     ///
     /// [`Self::new`] accepts unequal flanges;
     /// [`Self::top_width`] returns the stored flange width.
+    ///
+    /// # References
+    ///
+    /// definition. Method: `docs/methods/i_shape.md#ishapesymmetric`.
     pub fn symmetric(
         depth: T,
         flange_width: T,
@@ -252,6 +268,10 @@ impl<T: Float> IShape<T> {
     /// # See also
     ///
     /// [`Self::symmetric`] gives sharp corners; [`Self::root_radius`] reads r.
+    ///
+    /// # References
+    ///
+    /// definition. Method: `docs/methods/i_shape.md#ishapesymmetric_filleted`.
     pub fn symmetric_filleted(
         depth: T,
         flange_width: T,
@@ -291,6 +311,10 @@ impl<T: Float> IShape<T> {
     /// # See also
     ///
     /// [`Self::symmetric_filleted`] adds root fillets.
+    ///
+    /// # References
+    ///
+    /// definition. Method: `docs/methods/i_shape.md#ishape-accessors`.
     pub fn root_radius(&self) -> T {
         self.root_radius
     }
@@ -319,6 +343,10 @@ impl<T: Float> IShape<T> {
     ///
     /// [`Self::top_thickness`] returns the top flange thickness;
     /// [`Self::bottom_thickness`] returns the bottom flange thickness.
+    ///
+    /// # References
+    ///
+    /// definition. Method: `docs/methods/i_shape.md#ishape-accessors`.
     pub fn depth(&self) -> T {
         self.depth
     }
@@ -347,6 +375,10 @@ impl<T: Float> IShape<T> {
     ///
     /// [`Self::bottom_width`] returns the other flange width;
     /// [`Self::web_thickness`] returns the web width.
+    ///
+    /// # References
+    ///
+    /// definition. Method: `docs/methods/i_shape.md#ishape-accessors`.
     pub fn top_width(&self) -> T {
         self.top_width
     }
@@ -375,6 +407,10 @@ impl<T: Float> IShape<T> {
     ///
     /// [`Self::bottom_thickness`] returns the other flange thickness;
     /// [`Self::top_width`] returns the top flange width.
+    ///
+    /// # References
+    ///
+    /// definition. Method: `docs/methods/i_shape.md#ishape-accessors`.
     pub fn top_thickness(&self) -> T {
         self.top_thickness
     }
@@ -403,6 +439,10 @@ impl<T: Float> IShape<T> {
     ///
     /// [`Self::top_width`] returns the other flange width;
     /// [`Self::web_thickness`] returns the web width.
+    ///
+    /// # References
+    ///
+    /// definition. Method: `docs/methods/i_shape.md#ishape-accessors`.
     pub fn bottom_width(&self) -> T {
         self.bottom_width
     }
@@ -431,6 +471,10 @@ impl<T: Float> IShape<T> {
     ///
     /// [`Self::top_thickness`] returns the other flange thickness;
     /// [`Self::bottom_width`] returns the bottom flange width.
+    ///
+    /// # References
+    ///
+    /// definition. Method: `docs/methods/i_shape.md#ishape-accessors`.
     pub fn bottom_thickness(&self) -> T {
         self.bottom_thickness
     }
@@ -459,6 +503,10 @@ impl<T: Float> IShape<T> {
     ///
     /// [`Self::depth`] returns the total height;
     /// [`Self::top_thickness`] returns a flange thickness.
+    ///
+    /// # References
+    ///
+    /// definition. Method: `docs/methods/i_shape.md#ishape-accessors`.
     pub fn web_thickness(&self) -> T {
         self.web_thickness
     }
@@ -568,6 +616,10 @@ impl<T: Float> IShape<T> {
     /// ```
     /// # See also
     /// [`Self::symmetric`], [`Shape::section`].
+    ///
+    /// # References
+    ///
+    /// algorithm; `gere_goodno` (Gere and Goodno, unknown), formula, locator missing, not read (no source text was read). Method: `docs/methods/i_shape.md#ishapesymmetric_tapered`. Open gap: derived in src/tapered.rs, not written out here as a full derivation; no source text was read.
     pub fn symmetric_tapered(
         depth: T,
         flange_width: T,

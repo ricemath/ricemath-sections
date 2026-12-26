@@ -56,6 +56,10 @@ use crate::section::Plastic;
 ///
 /// [`crate::polygon()`] computes area and elastic properties without plastic moduli;
 /// [`crate::Rectangle::new`] provides both kinds for a rectangle.
+///
+/// # References
+///
+/// textbook; `gere_goodno` (Gere and Goodno, unknown), algorithm, locator missing, not read (no source text was read). Method: `docs/methods/plastic.md#polygon_plastic`. Open gap: no source text was read (read: none) and no full derivation is written here; the closed form is in the spec.
 pub fn polygon_plastic<T: Float>(vertices: &[[T; 2]]) -> Result<Plastic<T>, Error> {
     let n = vertices.len();
     if n < 3 {

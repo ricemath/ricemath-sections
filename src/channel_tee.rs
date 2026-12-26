@@ -141,6 +141,10 @@ impl<T: Float> Channel<T> {
     /// # See also
     /// [`Tee::new`] (one flange), [`IShape`](crate::IShape) (web in the middle),
     /// [`ZShape`](crate::ZShape) (flanges to opposite sides).
+    ///
+    /// # References
+    ///
+    /// definition. Method: `docs/methods/channel_tee.md#channelnew`.
     pub fn new(
         depth: T,
         flange_width: T,
@@ -180,6 +184,10 @@ impl<T: Float> Channel<T> {
     ///
     /// # See also
     /// [`Self::warping_constant`], [`Tee::shear_centre_y`].
+    ///
+    /// # References
+    ///
+    /// textbook; `gere_goodno` (Gere and Goodno, unknown), formula, locator missing, not read (no source text was read). Method: `docs/methods/channel_tee.md#channelshear_centre_x`. Open gap: no source text was read (read: none) and no full derivation is written here; the closed form is in the spec.
     pub fn shear_centre_x(&self) -> T {
         let b = self.flange_width - self.web_thickness * T::HALF;
         let h = self.depth - self.flange_thickness;
@@ -207,6 +215,10 @@ impl<T: Float> Channel<T> {
     ///
     /// # See also
     /// [`Self::shear_centre_x`].
+    ///
+    /// # References
+    ///
+    /// textbook; `gere_goodno` (Gere and Goodno, unknown), formula, locator missing, not read (no source text was read). Method: `docs/methods/channel_tee.md#channelwarping_constant`. Open gap: no source text was read (read: none) and no full derivation is written here; the closed form is in the spec.
     pub fn warping_constant(&self) -> T {
         let b = self.flange_width - self.web_thickness * T::HALF;
         let h = self.depth - self.flange_thickness;
@@ -302,6 +314,10 @@ impl<T: Float> Tee<T> {
     /// # See also
     /// [`Channel::new`] (two flanges), [`IShape`](crate::IShape) (flanges at top and bottom),
     /// [`Angle`](crate::Angle) (two legs at a corner).
+    ///
+    /// # References
+    ///
+    /// definition. Method: `docs/methods/channel_tee.md#teenew`.
     pub fn new(
         depth: T,
         flange_width: T,
@@ -340,6 +356,10 @@ impl<T: Float> Tee<T> {
     ///
     /// # See also
     /// [`Channel::shear_centre_x`], [`Self::flange_thickness`].
+    ///
+    /// # References
+    ///
+    /// textbook; `gere_goodno` (Gere and Goodno, unknown), formula, locator missing, not read (no source text was read). Method: `docs/methods/channel_tee.md#teeshear_centre_y`. Open gap: no source text was read (read: none) and no full derivation is written here; the closed form is in the spec.
     pub fn shear_centre_y(&self) -> T {
         self.depth - self.flange_thickness * T::HALF
     }
@@ -401,6 +421,10 @@ impl<T: Float> Channel<T> {
     /// ```
     /// # See also
     /// [`Self::new`], [`Shape::section`].
+    ///
+    /// # References
+    ///
+    /// algorithm; `gere_goodno` (Gere and Goodno, unknown), formula, locator missing, not read (no source text was read). Method: `docs/methods/channel_tee.md#channelfilleted`. Open gap: derived in src/fillets.rs, not written out here as a full derivation; no source text was read.
     pub fn filleted(
         depth: T,
         flange_width: T,
@@ -448,6 +472,10 @@ impl<T: Float> Tee<T> {
     /// ```
     /// # See also
     /// [`Self::new`], [`Shape::section`].
+    ///
+    /// # References
+    ///
+    /// algorithm; `gere_goodno` (Gere and Goodno, unknown), formula, locator missing, not read (no source text was read). Method: `docs/methods/channel_tee.md#teefilleted`. Open gap: derived in src/fillets.rs, not written out here as a full derivation; no source text was read.
     pub fn filleted(
         depth: T,
         flange_width: T,
@@ -505,6 +533,10 @@ impl<T: Float> Channel<T> {
     /// ```
     /// # See also
     /// [`Self::new`], [`Shape::section`].
+    ///
+    /// # References
+    ///
+    /// algorithm; `gere_goodno` (Gere and Goodno, unknown), formula, locator missing, not read (no source text was read). Method: `docs/methods/channel_tee.md#channeltapered`. Open gap: derived in src/tapered.rs, not written out here as a full derivation; no source text was read.
     pub fn tapered(
         depth: T,
         flange_width: T,

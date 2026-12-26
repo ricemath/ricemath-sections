@@ -59,6 +59,10 @@ const PER_NODE: usize = 5;
 ///
 /// # See also
 /// [`torsion_constant_fem`]. Citation: none (an implementation detail of this crate).
+///
+/// # References
+///
+/// definition. Method: `docs/methods/fem.md#fem_work_len`.
 #[must_use]
 pub const fn fem_work_len(nodes: usize) -> usize {
     nodes.saturating_mul(PER_NODE)
@@ -444,6 +448,10 @@ fn pole<T: Float>(mesh: &Mesh<'_, T>, w: &[T]) -> Result<[T; 2], Error> {
 /// non-finite coordinate, a bad index, a short `work` or a disconnected mesh; [`Error::ZeroArea`]
 /// for a triangle without area; [`Error::OutOfRange`] when the result leaves the range of `T` or
 /// the solver does not converge.
+///
+/// # References
+///
+/// algorithm; `pilkey2002` (Pilkey, 2002), algorithm, locator missing, not read (no source text was read). Method: `docs/methods/fem.md#torsion_constant_fem`. Open gap: finite-element method written from the boundary-value problem; the books of the register were not read (read: none).
 pub fn torsion_constant_fem<T: Float>(
     nodes: &[[T; 2]],
     triangles: &[[usize; 3]],
@@ -489,6 +497,10 @@ pub fn torsion_constant_fem<T: Float>(
 ///
 /// # Errors
 /// The errors of [`torsion_constant_fem`].
+///
+/// # References
+///
+/// algorithm; `pilkey2002` (Pilkey, 2002), algorithm, locator missing, not read (no source text was read). Method: `docs/methods/fem.md#shear_centre_trefftz`. Open gap: finite-element method written from the boundary-value problem; the books of the register were not read (read: none).
 pub fn shear_centre_trefftz<T: Float>(
     nodes: &[[T; 2]],
     triangles: &[[usize; 3]],
@@ -534,6 +546,10 @@ pub fn shear_centre_trefftz<T: Float>(
 ///
 /// # Errors
 /// The errors of [`torsion_constant_fem`].
+///
+/// # References
+///
+/// algorithm; `pilkey2002` (Pilkey, 2002), algorithm, locator missing, not read (no source text was read). Method: `docs/methods/fem.md#warping_constant_fem`. Open gap: finite-element method written from the boundary-value problem; the books of the register were not read (read: none).
 pub fn warping_constant_fem<T: Float>(
     nodes: &[[T; 2]],
     triangles: &[[usize; 3]],
@@ -572,6 +588,10 @@ pub fn warping_constant_fem<T: Float>(
 ///
 /// # See also
 /// [`fem_work_len`]. Citation: none (an implementation detail of this crate).
+///
+/// # References
+///
+/// definition. Method: `docs/methods/fem.md#shear_work_len`.
 #[must_use]
 pub const fn shear_work_len(nodes: usize) -> usize {
     nodes.saturating_mul(7)
@@ -764,6 +784,10 @@ fn shear_areas<T: Float>(
 /// # Errors
 /// [`Error::InvalidInput`] for a `poisson_ratio` outside the range or a short `work`; else the
 /// errors of [`torsion_constant_fem`].
+///
+/// # References
+///
+/// algorithm; `pilkey2002` (Pilkey, 2002), algorithm, locator missing, not read (no source text was read). Method: `docs/methods/fem.md#shear_areas_pilkey`. Open gap: finite-element method written from the boundary-value problem; the books of the register were not read (read: none).
 pub fn shear_areas_pilkey<T: Float>(
     nodes: &[[T; 2]],
     triangles: &[[usize; 3]],
@@ -797,6 +821,10 @@ pub fn shear_areas_pilkey<T: Float>(
 ///
 /// # Errors
 /// The errors of [`shear_areas_pilkey`].
+///
+/// # References
+///
+/// algorithm; `cowper1966` (Cowper, 1966), formula, locator missing, not read (no source text was read). Method: `docs/methods/fem.md#shear_areas_cowper`. Open gap: finite-element method written from the boundary-value problem; the books of the register were not read (read: none).
 pub fn shear_areas_cowper<T: Float>(
     nodes: &[[T; 2]],
     triangles: &[[usize; 3]],

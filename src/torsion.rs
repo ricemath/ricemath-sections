@@ -35,6 +35,10 @@ use crate::{Error, Float};
 ///
 /// [`torsion_hollow_circle`] handles a circular tube;
 /// [`torsion_ellipse`] handles unequal full axes.
+///
+/// # References
+///
+/// derived; `gere_goodno` (Gere and Goodno, unknown), see-also, locator missing, not read (no source text was read). Method: `docs/methods/torsion.md#torsion_circle`.
 pub fn torsion_circle<T: Float>(diameter: T) -> Result<T, Error> {
     check_length("diameter", diameter)?;
     let j = T::PI / T::from_f64(32.0) * (diameter * diameter) * (diameter * diameter);
@@ -73,6 +77,10 @@ pub fn torsion_circle<T: Float>(diameter: T) -> Result<T, Error> {
 ///
 /// [`torsion_circle`] handles a solid circle;
 /// [`torsion_thin_wall_closed`] handles other thin closed tubes.
+///
+/// # References
+///
+/// derived; `gere_goodno` (Gere and Goodno, unknown), see-also, locator missing, not read (no source text was read). Method: `docs/methods/torsion.md#torsion_hollow_circle`.
 pub fn torsion_hollow_circle<T: Float>(diameter: T, thickness: T) -> Result<T, Error> {
     check_length("diameter", diameter)?;
     check_length("thickness", thickness)?;
@@ -116,6 +124,10 @@ pub fn torsion_hollow_circle<T: Float>(diameter: T, thickness: T) -> Result<T, E
 ///
 /// [`torsion_circle`] is the equal-axis case;
 /// [`crate::Ellipse::new`] gives ellipse area properties.
+///
+/// # References
+///
+/// derived; `gere_goodno` (Gere and Goodno, unknown), see-also, locator missing, not read (no source text was read). Method: `docs/methods/torsion.md#torsion_ellipse`.
 pub fn torsion_ellipse<T: Float>(width: T, height: T) -> Result<T, Error> {
     check_length("width", width)?;
     check_length("height", height)?;
@@ -154,6 +166,10 @@ pub fn torsion_ellipse<T: Float>(width: T, height: T) -> Result<T, Error> {
 ///
 /// [`crate::Triangle::new`] gives general triangle area properties;
 /// [`torsion_rectangle`] gives the exact series for a solid rectangle.
+///
+/// # References
+///
+/// textbook; `gere_goodno` (Gere and Goodno, unknown), formula, locator missing, not read (no source text was read). Method: `docs/methods/torsion.md#torsion_equilateral_triangle`. Open gap: no source text was read (read: none) and no full derivation is written here; the closed form is in the spec.
 pub fn torsion_equilateral_triangle<T: Float>(side: T) -> Result<T, Error> {
     check_length("side", side)?;
     let j = T::from_f64(3.0).sqrt() * (side * side) * (side * side) / T::from_f64(80.0);
@@ -193,6 +209,10 @@ pub fn torsion_equilateral_triangle<T: Float>(side: T) -> Result<T, Error> {
 ///
 /// [`torsion_thin_wall_open_approx`] approximates assemblies of thin strips;
 /// [`crate::Rectangle::new`] gives rectangle area properties.
+///
+/// # References
+///
+/// algorithm; `gere_goodno` (Gere and Goodno, unknown), formula, locator missing, not read (no source text was read). Method: `docs/methods/torsion.md#torsion_rectangle`. Open gap: series of the Prandtl stress function; no source text was read and the series is not derived here.
 pub fn torsion_rectangle<T: Float>(width: T, height: T) -> Result<T, Error> {
     check_length("width", width)?;
     check_length("height", height)?;
@@ -257,6 +277,10 @@ pub fn torsion_rectangle<T: Float>(width: T, height: T) -> Result<T, Error> {
 ///
 /// [`torsion_thin_wall_open_approx`] approximates open sections;
 /// [`torsion_hollow_circle`] is exact for a circular tube.
+///
+/// # References
+///
+/// derived; `gere_goodno` (Gere and Goodno, unknown), see-also, locator missing, not read (no source text was read). Method: `docs/methods/torsion.md#torsion_thin_wall_closed`.
 pub fn torsion_thin_wall_closed<T: Float>(
     enclosed_area: T,
     segments: &[[T; 2]],
@@ -303,6 +327,10 @@ pub fn torsion_thin_wall_closed<T: Float>(
 ///
 /// [`torsion_thin_wall_closed`] handles closed tubes;
 /// [`torsion_rectangle`] uses the exact series for a solid rectangle.
+///
+/// # References
+///
+/// textbook; `gere_goodno` (Gere and Goodno, unknown), formula, locator missing, not read (no source text was read). Method: `docs/methods/torsion.md#torsion_thin_wall_open_approx`. Open gap: no source text was read (read: none) and no full derivation is written here; the closed form is in the spec.
 pub fn torsion_thin_wall_open_approx<T: Float>(segments: &[[T; 2]]) -> Result<T, Error> {
     check_segments(segments)?;
     let mut sum = T::ZERO;
@@ -367,6 +395,10 @@ fn one_u<T: Float>(m: Measured<T>, f: Prop1<T>) -> Result<Uncertain<T>, Uncertai
 /// # See also
 ///
 /// [`torsion_circle_propagate`] is the other form; [`torsion_circle`] is the plain call.
+///
+/// # References
+///
+/// Same method as `torsion_circle`.
 pub fn torsion_circle_u<T: Float>(diameter: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
     one_u(diameter, torsion_circle_propagate)
 }
@@ -393,6 +425,10 @@ pub fn torsion_circle_u<T: Float>(diameter: Measured<T>) -> Result<Uncertain<T>,
 /// # See also
 ///
 /// [`torsion_circle_u`] is the other form; [`torsion_circle`] is the plain call.
+///
+/// # References
+///
+/// Same method as `torsion_circle`.
 pub fn torsion_circle_propagate<T: Float>(
     values: [T; 1],
     std_dev: [T; 1],
@@ -432,6 +468,10 @@ pub fn torsion_circle_propagate<T: Float>(
 /// # See also
 ///
 /// [`torsion_hollow_circle_propagate`] is the other form; [`torsion_hollow_circle`] is the plain call.
+///
+/// # References
+///
+/// Same method as `torsion_hollow_circle`.
 pub fn torsion_hollow_circle_u<T: Float>(
     diameter: Measured<T>,
     thickness: Measured<T>,
@@ -464,6 +504,10 @@ pub fn torsion_hollow_circle_u<T: Float>(
 /// # See also
 ///
 /// [`torsion_hollow_circle_u`] is the other form; [`torsion_hollow_circle`] is the plain call.
+///
+/// # References
+///
+/// Same method as `torsion_hollow_circle`.
 pub fn torsion_hollow_circle_propagate<T: Float>(
     values: [T; 2],
     std_dev: [T; 2],
@@ -514,6 +558,10 @@ pub fn torsion_hollow_circle_propagate<T: Float>(
 /// # See also
 ///
 /// [`torsion_ellipse_propagate`] is the other form; [`torsion_ellipse`] is the plain call.
+///
+/// # References
+///
+/// Same method as `torsion_ellipse`.
 pub fn torsion_ellipse_u<T: Float>(
     width: Measured<T>,
     height: Measured<T>,
@@ -545,6 +593,10 @@ pub fn torsion_ellipse_u<T: Float>(
 /// # See also
 ///
 /// [`torsion_ellipse_u`] is the other form; [`torsion_ellipse`] is the plain call.
+///
+/// # References
+///
+/// Same method as `torsion_ellipse`.
 pub fn torsion_ellipse_propagate<T: Float>(
     values: [T; 2],
     std_dev: [T; 2],
@@ -589,6 +641,10 @@ pub fn torsion_ellipse_propagate<T: Float>(
 /// # See also
 ///
 /// [`torsion_equilateral_triangle_propagate`] is the other form; [`torsion_equilateral_triangle`] is the plain call.
+///
+/// # References
+///
+/// Same method as `torsion_equilateral_triangle`.
 pub fn torsion_equilateral_triangle_u<T: Float>(
     side: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
@@ -617,6 +673,10 @@ pub fn torsion_equilateral_triangle_u<T: Float>(
 /// # See also
 ///
 /// [`torsion_equilateral_triangle_u`] is the other form; [`torsion_equilateral_triangle`] is the plain call.
+///
+/// # References
+///
+/// Same method as `torsion_equilateral_triangle`.
 pub fn torsion_equilateral_triangle_propagate<T: Float>(
     values: [T; 1],
     std_dev: [T; 1],
@@ -689,6 +749,10 @@ fn rectangle_formula(big: f64, small: f64) -> (f64, f64, f64) {
 /// # See also
 ///
 /// [`torsion_rectangle_propagate`] is the other form; [`torsion_rectangle`] is the plain call.
+///
+/// # References
+///
+/// Same method as `torsion_rectangle`.
 pub fn torsion_rectangle_u<T: Float>(
     width: Measured<T>,
     height: Measured<T>,
@@ -723,6 +787,10 @@ pub fn torsion_rectangle_u<T: Float>(
 /// # See also
 ///
 /// [`torsion_rectangle_u`] is the other form; [`torsion_rectangle`] is the plain call.
+///
+/// # References
+///
+/// Same method as `torsion_rectangle`.
 pub fn torsion_rectangle_propagate<T: Float>(
     values: [T; 2],
     std_dev: [T; 2],

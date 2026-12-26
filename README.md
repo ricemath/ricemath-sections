@@ -3170,6 +3170,10 @@ See the [inputs, errors and example](docs/pages/functions.md#ishapesymmetric_tap
 See the [inputs, errors and example](docs/pages/functions.md#channeltapered). Available in Rust, C, Java, Python, Perl, MATLAB and Octave, R, Fortran, COBOL and Excel XLL.
 
 
+<!-- bibliography:begin -->
+Sources: 72 of 103 public functions in the registered modules have a complete source and method; 31 are open gaps. See [the bibliography](docs/pages/bibliography.md) and `docs/missing-citations.txt`.
+<!-- bibliography:end -->
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
