@@ -110,11 +110,11 @@ package body Ricemath_Sections.Formed is
       return (True, (Kind => Zero_Area), others => <>);
    end Dimensions;
 
-   function Base (Parts : Parts; B, D : Real) return Section_Result is
+   function Base (Items : Parts; B, D : Real) return Section_Result is
       L       : Local;
       A, X, Y : Real;
    begin
-      for P of Parts loop
+      for P of Items loop
          A := P.W * P.H;
          L.Area := L.Area + A;
          L.Cx := L.Cx + A * (P.X + P.W / 2.0);
@@ -122,7 +122,7 @@ package body Ricemath_Sections.Formed is
       end loop;
       L.Cx := L.Cx / L.Area;
       L.Cy := L.Cy / L.Area;
-      for P of Parts loop
+      for P of Items loop
          A := P.W * P.H;
          X := P.X + P.W / 2.0 - L.Cx;
          Y := P.Y + P.H / 2.0 - L.Cy;
@@ -448,4 +448,365 @@ package body Ricemath_Sections.Formed is
         Tapered
           (Depth, Flange_Width, Flange_Thickness, Web_Thickness, Slope, False);
    end Channel_Tapered;
+   function Rectangle (Width, Height : Real) return Section_Result is
+   begin
+      if not Valid (Width) then
+         return Invalid ("width");
+      elsif not Valid (Height) then
+         return Invalid ("height");
+      end if;
+      return Base ([(0.0, 0.0, Width, Height)], Width, Height);
+   exception
+      when Constraint_Error =>
+         return (False, (Out_Of_Range, To_Text ("area")));
+   end Rectangle;
+
+   function Hollow_Rectangle (Width, Height, Thickness : Real)
+      return Section_Result is
+   begin
+      if not Valid (Width) then
+         return Invalid ("width");
+      elsif not Valid (Height) then
+         return Invalid ("height");
+      elsif not Valid (Thickness)
+        or else Thickness >= Width / 2.0
+        or else Thickness >= Height / 2.0
+      then
+         return Invalid ("thickness");
+      end if;
+      return Base
+        ([(0.0, 0.0, Width, Thickness),
+          (0.0, Height - Thickness, Width, Thickness),
+          (0.0, Thickness, Thickness, Height - 2.0 * Thickness),
+          (Width - Thickness, Thickness, Thickness, Height - 2.0 * Thickness)],
+         Width, Height);
+   exception
+      when Constraint_Error =>
+         return (False, (Out_Of_Range, To_Text ("area")));
+   end Hollow_Rectangle;
+
+   function IShape
+     (Depth, Top_Width, Top_Thickness, Bottom_Width, Bottom_Thickness,
+        Web_Thickness : Real)
+      return Section_Result
+   is
+      Wide : constant Real := Real'Max (Top_Width, Bottom_Width);
+   begin
+      if not Valid (Depth) then
+         return Invalid ("depth");
+      elsif not Valid (Top_Width) then
+         return Invalid ("top_width");
+      elsif not Valid (Top_Thickness) then
+         return Invalid ("top_thickness");
+      elsif not Valid (Bottom_Width) then
+         return Invalid ("bottom_width");
+      elsif not Valid (Bottom_Thickness) then
+         return Invalid ("bottom_thickness");
+      elsif Top_Thickness + Bottom_Thickness >= Depth then
+         return Invalid ("top_thickness");
+      elsif not Valid (Web_Thickness)
+        or else Web_Thickness >= Top_Width
+        or else Web_Thickness >= Bottom_Width
+      then
+         return Invalid ("web_thickness");
+      end if;
+      return Base
+        ([((Wide - Bottom_Width) / 2.0, 0.0, Bottom_Width, Bottom_Thickness),
+          ((Wide - Web_Thickness) / 2.0, Bottom_Thickness, Web_Thickness,
+           Depth - Top_Thickness - Bottom_Thickness),
+          ((Wide - Top_Width) / 2.0, Depth - Top_Thickness, Top_Width,
+             Top_Thickness)],
+         Wide, Depth);
+   exception
+      when Constraint_Error =>
+         return (False, (Out_Of_Range, To_Text ("area")));
+   end IShape;
+
+   function IShape_Symmetric
+     (Depth, Flange_Width, Flange_Thickness, Web_Thickness : Real)
+        return Section_Result
+   is
+      E : constant Section_Result :=
+        Dimensions (Depth, Flange_Width, Flange_Thickness, Web_Thickness);
+   begin
+      if not E.Ok then
+         return E;
+      end if;
+      return Base
+        ([(0.0, 0.0, Flange_Width, Flange_Thickness),
+          ((Flange_Width - Web_Thickness) / 2.0, Flange_Thickness,
+             Web_Thickness,
+           Depth - 2.0 * Flange_Thickness),
+          (0.0, Depth - Flange_Thickness, Flange_Width, Flange_Thickness)],
+         Flange_Width, Depth);
+   exception
+      when Constraint_Error =>
+         return (False, (Out_Of_Range, To_Text ("area")));
+   end IShape_Symmetric;
+
+   function Channel
+     (Depth, Flange_Width, Flange_Thickness, Web_Thickness : Real)
+        return Section_Result
+   is
+      E : constant Section_Result :=
+        Dimensions (Depth, Flange_Width, Flange_Thickness, Web_Thickness);
+   begin
+      if not E.Ok then
+         return E;
+      end if;
+      return Base
+        ([(0.0, 0.0, Flange_Width, Flange_Thickness),
+          (0.0, Flange_Thickness, Web_Thickness, Depth - 2.0
+             * Flange_Thickness),
+          (0.0, Depth - Flange_Thickness, Flange_Width, Flange_Thickness)],
+         Flange_Width, Depth);
+   exception
+      when Constraint_Error =>
+         return (False, (Out_Of_Range, To_Text ("area")));
+   end Channel;
+
+   function Tee
+     (Depth, Flange_Width, Flange_Thickness, Web_Thickness : Real)
+        return Section_Result
+   is
+      E : constant Section_Result :=
+        Dimensions (Depth, Flange_Width, Flange_Thickness, Web_Thickness,
+           Tee => True);
+   begin
+      if not E.Ok then
+         return E;
+      end if;
+      return Base
+        ([(0.0, Depth - Flange_Thickness, Flange_Width, Flange_Thickness),
+          ((Flange_Width - Web_Thickness) / 2.0, 0.0, Web_Thickness,
+           Depth - Flange_Thickness)],
+         Flange_Width, Depth);
+   exception
+      when Constraint_Error =>
+         return (False, (Out_Of_Range, To_Text ("area")));
+   end Tee;
+
+   function Angle (Leg_X, Leg_Y, Thickness : Real) return Section_Result is
+   begin
+      if not Valid (Leg_X) then
+         return Invalid ("leg_x");
+      elsif not Valid (Leg_Y) then
+         return Invalid ("leg_y");
+      elsif not Valid (Thickness)
+        or else Thickness >= Leg_X
+        or else Thickness >= Leg_Y
+      then
+         return Invalid ("thickness");
+      end if;
+      return Base
+        ([(0.0, 0.0, Leg_X, Thickness), (0.0, Thickness, Thickness, Leg_Y
+           - Thickness)],
+         Leg_X, Leg_Y);
+   exception
+      when Constraint_Error =>
+         return (False, (Out_Of_Range, To_Text ("area")));
+   end Angle;
+
+   function Z_Shape
+     (Depth, Flange_Width, Flange_Thickness, Web_Thickness : Real)
+        return Section_Result
+   is
+      E : constant Section_Result :=
+        Dimensions (Depth, Flange_Width, Flange_Thickness, Web_Thickness);
+      Offset : constant Real := Flange_Width - Web_Thickness;
+   begin
+      if not E.Ok then
+         return E;
+      end if;
+      return Base
+        ([(0.0, 0.0, Flange_Width, Flange_Thickness),
+          (Offset, Flange_Thickness, Web_Thickness, Depth - 2.0
+             * Flange_Thickness),
+          (Offset, Depth - Flange_Thickness, Flange_Width, Flange_Thickness)],
+         Offset + Flange_Width, Depth);
+   exception
+      when Constraint_Error =>
+         return (False, (Out_Of_Range, To_Text ("area")));
+   end Z_Shape;
+
+   function Triangle (Base_Length, Height, Apex_Offset : Real)
+      return Section_Result is
+   begin
+      if not Valid (Base_Length) then
+         return Invalid ("base");
+      elsif not Valid (Height) then
+         return Invalid ("height");
+      elsif not Is_Finite (Apex_Offset) then
+         return Invalid ("apex_offset");
+      end if;
+      return Geometry.Polygon ([(0.0, 0.0), (Base_Length, 0.0), (Apex_Offset,
+         Height)]);
+   end Triangle;
+
+   function Trapezoid (Bottom_Width, Top_Width, Height : Real)
+      return Section_Result is
+      Shift : constant Real := (Bottom_Width - Top_Width) / 2.0;
+   begin
+      if not Valid (Bottom_Width) then
+         return Invalid ("bottom_width");
+      elsif not Valid (Top_Width) then
+         return Invalid ("top_width");
+      elsif not Valid (Height) then
+         return Invalid ("height");
+      end if;
+      if Shift >= 0.0 then
+         return Geometry.Polygon
+           ([(0.0, 0.0), (Bottom_Width, 0.0), (Shift + Top_Width, Height),
+              (Shift, Height)]);
+      end if;
+      return Geometry.Polygon
+        ([(-Shift, 0.0), (-Shift + Bottom_Width, 0.0), (Top_Width, Height),
+           (0.0, Height)]);
+   end Trapezoid;
+
+   function Sym_Local (Area, Ixx, Iyy, Half_W, Half_H : Real)
+      return Section_Result is
+      L : Local;
+   begin
+      L.Area := Area;
+      L.Ixx := Ixx;
+      L.Iyy := Iyy;
+      L.Cx := Half_W;
+      L.Cy := Half_H;
+      L.X_Max := Half_W + Half_W;
+      L.Y_Max := Half_H + Half_H;
+      return Finish (L);
+   end Sym_Local;
+
+   function Circle (Diameter : Real) return Section_Result is
+      D2 : Real;
+   begin
+      if not Valid (Diameter) then
+         return Invalid ("diameter");
+      end if;
+      D2 := Diameter * Diameter;
+      return Sym_Local
+        (Pi * D2 / 4.0, Pi * D2 * D2 / 64.0, Pi * D2 * D2 / 64.0, Diameter
+           / 2.0, Diameter / 2.0);
+   end Circle;
+
+   function Hollow_Circle (Diameter, Thickness : Real) return Section_Result is
+      Inner : Real;
+      I     : Real;
+   begin
+      if not Valid (Diameter) then
+         return Invalid ("diameter");
+      elsif not Valid (Thickness) or else Thickness >= Diameter / 2.0 then
+         return Invalid ("thickness");
+      end if;
+      Inner := Diameter - 2.0 * Thickness;
+      --  d**4 - di**4 = 4 t (d - t) (d**2 + di**2): no cancellation.
+      I := Pi / 64.0 * 4.0 * Thickness * (Diameter - Thickness)
+        * (Diameter * Diameter + Inner * Inner);
+      return Sym_Local
+        (Pi * Thickness * (Diameter - Thickness), I, I, Diameter / 2.0,
+           Diameter / 2.0);
+   end Hollow_Circle;
+
+   function Ellipse (Width, Height : Real) return Section_Result is
+   begin
+      if not Valid (Width) then
+         return Invalid ("width");
+      elsif not Valid (Height) then
+         return Invalid ("height");
+      end if;
+      return Sym_Local
+        (Pi * Width * Height / 4.0,
+         Pi / 64.0 * Width * Height * Height * Height,
+         Pi / 64.0 * Width * Width * Width * Height,
+         Width / 2.0, Height / 2.0);
+   end Ellipse;
+
+   function Hollow_Ellipse
+     (Width, Height, Inner_Width, Inner_Height : Real) return Section_Result
+   is
+      Dw, Dh, Cubic_H, Cubic_W : Real;
+   begin
+      if not Valid (Width) then
+         return Invalid ("width");
+      elsif not Valid (Height) then
+         return Invalid ("height");
+      elsif not Valid (Inner_Width) or else Inner_Width >= Width then
+         return Invalid ("inner_width");
+      elsif not Valid (Inner_Height) or else Inner_Height >= Height then
+         return Invalid ("inner_height");
+      end if;
+      Dw := Width - Inner_Width;
+      Dh := Height - Inner_Height;
+      --  w h**3 - wi hi**3 = dw h**3 + wi (h - hi) (h**2 + h hi + hi**2): no
+      --  cancellation.
+      Cubic_H := Dw * Height * Height * Height
+        + Inner_Width * Dh * (Height * Height + Height * Inner_Height
+           + Inner_Height * Inner_Height);
+      Cubic_W := Dh * Width * Width * Width
+        + Inner_Height * Dw * (Width * Width + Width * Inner_Width
+           + Inner_Width * Inner_Width);
+      return Sym_Local
+        (Pi / 4.0 * (Dw * Height + Inner_Width * Dh), Pi / 64.0 * Cubic_H,
+           Pi / 64.0 * Cubic_W,
+         Width / 2.0, Height / 2.0);
+   end Hollow_Ellipse;
+
+   function Regular_Polygon (Sides : Positive; Circumradius : Real)
+      return Section_Result is
+      N    : constant Real := Real (Sides);
+      Turn : constant Real := 2.0 * Pi / N;
+      S2   : constant Real := Sin (Turn);
+      L    : Local;
+      Phi, X, Y, X_Min, X_Max, Y_Min, Y_Max : Real;
+   begin
+      if Sides < 3 then
+         return Invalid ("sides");
+      elsif not Valid (Circumradius) then
+         return Invalid ("circumradius");
+      end if;
+      --  The vertex k lies at -pi/2 - pi/n + 2 pi k/n: the bottom edge is
+      --  flat.
+      for K in 0 .. Sides - 1 loop
+         exit when K >= 4096;
+         Phi := -(Pi / 2.0) - Pi / N + Turn * Real (K);
+         X := Circumradius * Cos (Phi);
+         Y := Circumradius * Sin (Phi);
+         if K = 0 then
+            X_Min := X; X_Max := X; Y_Min := Y; Y_Max := Y;
+         else
+            X_Min := Real'Min (X_Min, X); X_Max := Real'Max (X_Max, X);
+            Y_Min := Real'Min (Y_Min, Y); Y_Max := Real'Max (Y_Max, Y);
+         end if;
+      end loop;
+      if Sides > 4096 then
+         --  Closed form of the box: the extreme vertices of a large polygon.
+         declare
+            Half  : constant Real := Pi / N;
+            Apo   : constant Real := Circumradius * Cos (Half);
+            Q     : constant Natural := (Sides mod 4 + 2) mod 4;
+            Top   : constant Real := (if Sides mod 2 = 1
+               then Circumradius else Apo);
+            X_Half : constant Real :=
+              (case Natural'Min (Q, 4 - Q) is
+                 when 0 => Circumradius,
+                 when 1 => Circumradius * Cos (Half / 2.0),
+                 when others => Apo);
+         begin
+            X_Min := -X_Half; X_Max := X_Half; Y_Min := -Apo; Y_Max := Top;
+         end;
+      end if;
+      L.Area := N * Circumradius * Circumradius * S2 / 2.0;
+      L.Ixx := N * Circumradius * Circumradius * Circumradius * Circumradius
+         * S2 * (2.0 + Cos (Turn)) / 24.0;
+      L.Iyy := L.Ixx;
+      L.Cx := -X_Min;
+      L.Cy := -Y_Min;
+      L.X_Max := X_Max - X_Min;
+      L.Y_Max := Y_Max - Y_Min;
+      return Finish (L);
+   exception
+      when Constraint_Error =>
+         return (False, (Out_Of_Range, To_Text ("area")));
+   end Regular_Polygon;
 end Ricemath_Sections.Formed;
