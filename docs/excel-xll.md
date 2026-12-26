@@ -2,11 +2,10 @@
 
 This page is for the XLL add-in: it installs in 64-bit Excel for Windows desktop and calls the native library. For every function, with its inputs, result, errors and examples, read [the main Excel page](https://github.com/ricemath/ricemath-sections/blob/main/docs/excel.md). That page also tells you which add-in to choose. This page keeps the install steps and the technical text of the XLL.
 
-## Status
+## Install
 
-The XLL supports **64-bit Excel for Windows desktop only**. It offers double precision and the single-precision forms listed below
-through the C library. It is not signed and is not published.
-Owner decision D55: this add-in is **never code-signed**.
+The XLL works in **64-bit Excel for Windows desktop only**. It offers double precision and the single-precision forms listed below
+through the C library. It is not signed and is not published. This add-in is **never code-signed**.
 
 The results are geometry only, with no shape database, design code checks,
 material data or assigned units. A result is not a design. The user is
@@ -150,37 +149,9 @@ non-numeric range cell, allocation failure or unknown C error maps to `#VALUE!`.
 Ranges must contain numbers; blanks, text and Boolean cells are not accepted
 by the numeric range conversion. The harness checks both error classes.
 
-## Build
+## Install and unblock
 
-Run from the repository root. Install mingw-w64 (`x86_64-w64-mingw32-gcc`),
-the Rust `x86_64-pc-windows-gnu` target and wine before running the XLL checks.
-Use the project gate:
-
-```sh
-nice -n 10 tools/gate.sh
-```
-
-The gate builds the static library with:
-
-```sh
-nice -n 10 cargo build --offline --locked -j 2 --release --target x86_64-pc-windows-gnu -p ricemath-sections-capi
-```
-
-It queries the Rust native static libraries with `cargo rustc --offline
---locked -j 2 --release --target x86_64-pc-windows-gnu -p
-ricemath-sections-capi --crate-type staticlib -- --print native-static-libs`.
-It links `excel-xll/src/xll.c` with that library using mingw-w64, `-shared`
-and `-static-libgcc`. The output is **`target/xll/ricemath_sections.xll`**;
-the host test program is `target/xll/harness.exe`. There is no signing step,
-certificate requirement or certificate placeholder in the build.
-
-The gate reports skipped steps if prerequisites are absent. To validate this
-binding, check that all four XLL steps actually run and that the final line is
-`GATE GREEN`.
-
-## Install and unblock (owner steps)
-
-These are manual owner steps on a Windows computer with 64-bit desktop Excel.
+Do these steps by hand on a Windows computer with 64-bit desktop Excel.
 Only load a binary whose origin you trust.
 
 1. Copy `ricemath_sections.xll` to a trusted local folder that will remain in place.
@@ -193,7 +164,7 @@ Only load a binary whose origin you trust.
    its checkbox.
 4. Enter `=SECTIONS.TORSION_CIRCLE(4)` in a cell to check that it is loaded.
 
-The add-in is never signed (D55). **Windows SmartScreen or Excel may warn
+The add-in is never signed. **Windows SmartScreen or Excel may warn
 about an unsigned add-in.** Unblocking does not sign the binary. Follow the
 organization's security policy; an administrator may prohibit unsigned XLLs.
 Do not disable security controls to bypass that policy.
@@ -212,45 +183,7 @@ because no such file is included.
 Compile-time size checks pin 64-bit pointers, two-byte UTF-16 `XCHAR`, the
 32-byte `XLOPER12`, and its type field at offset 24. The harness supplies the
 Excel callback and checks registration, exports, coercion and result layouts.
-It does not replace an owner installation check in Excel.
-
-## Lint and tests
-
-The gate compiles C11 at `-O2` with `-Wall -Wextra -Wpedantic -Werror`,
-`-Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes
--Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef
--Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer`.
-It runs clang-tidy with `excel-xll/.clang-tidy`, warnings as errors, the
-`x86_64-w64-mingw32` target and MinGW system headers. It runs cppcheck for
-`win64` with warning, style, performance and portability checks,
-`--error-exitcode=1 --inline-suppr --std=c11`.
-
-Lint exceptions must use `// NOLINT(<check>): <reason>` or
-`// cppcheck-suppress <id> ; <reason>`. The replay and document checks are embedded in `harness.c`, matching
-`replay.c` and `docs.c`, so the fixed gate compiles and checks them together.
-
-The gate generates the Rust fixture replay results, then runs this command
-from the repository root:
-
-```sh
-WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" wine target/xll/harness.exe target/xll/ricemath_sections.xll target/xll/fixture_results.tsv tests/fixtures
-```
-
-The wine prefix is isolated in `target/xll/wine`. The DLL overrides disable
-Mono and HTML components. The harness loads the XLL, checks all 42
-registrations and exports, compares results bit for bit with the C API,
-and replays the supported f64 and f32 fixture rows against Rust outputs.
-All 17 f32 forms are also compared directly with the f32 C API using inputs
-that require rounding; checked functions require invalid-input coverage. For each of the
-six sharp-corner/circular section functions above, the replay requires valid
-and invalid fixture rows and compares all 24 output cells with direct C API
-results and the Rust result bits. Invalid rows must give `#NUM!`.
-`excel-xll/tests/docs.c` calls exported UDFs from three modules (torsion,
-transform and plastic), prints the example below using 12 significant digits,
-and compares it line by line with this document. Integers omit trailing zeros.
-It also requires one function-table row per registered ID. A missing document,
-changed example or missing ID fails the harness; an example mismatch reports
-the first differing document line and both values.
+It does not replace an installation check that you do in Excel.
 
 ## Example
 
@@ -467,3 +400,70 @@ Arguments: the inputs in the same order as the plain function, then one standard
 
 The `_U` forms exist for the functions that `docs/uncertainty-scope.md` marks as in scope and that Excel already has: `TORSION_CIRCLE_U`, `TORSION_HOLLOW_CIRCLE_U`, `TORSION_ELLIPSE_U`, `TORSION_EQUILATERAL_TRIANGLE_U`, `TORSION_RECTANGLE_U`, `SHIFT_U` and `ROTATE_U`. A function that Excel does not have today is not in scope and has no `_U` form here.
 
+## Technical notes
+
+### Build
+
+Run from the repository root. Install mingw-w64 (`x86_64-w64-mingw32-gcc`),
+the Rust `x86_64-pc-windows-gnu` target and wine before running the XLL checks.
+Use the project gate:
+
+```sh
+nice -n 10 tools/gate.sh
+```
+
+The gate builds the static library with:
+
+```sh
+nice -n 10 cargo build --offline --locked -j 2 --release --target x86_64-pc-windows-gnu -p ricemath-sections-capi
+```
+
+It queries the Rust native static libraries with `cargo rustc --offline
+--locked -j 2 --release --target x86_64-pc-windows-gnu -p
+ricemath-sections-capi --crate-type staticlib -- --print native-static-libs`.
+It links `excel-xll/src/xll.c` with that library using mingw-w64, `-shared`
+and `-static-libgcc`. The output is **`target/xll/ricemath_sections.xll`**;
+the host test program is `target/xll/harness.exe`. There is no signing step,
+certificate requirement or certificate placeholder in the build.
+
+The gate reports skipped steps if prerequisites are absent. To validate this
+binding, check that all four XLL steps actually run and that the final line is
+`GATE GREEN`.
+
+### Lint and tests
+
+The gate compiles C11 at `-O2` with `-Wall -Wextra -Wpedantic -Werror`,
+`-Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes
+-Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef
+-Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer`.
+It runs clang-tidy with `excel-xll/.clang-tidy`, warnings as errors, the
+`x86_64-w64-mingw32` target and MinGW system headers. It runs cppcheck for
+`win64` with warning, style, performance and portability checks,
+`--error-exitcode=1 --inline-suppr --std=c11`.
+
+Lint exceptions must use `// NOLINT(<check>): <reason>` or
+`// cppcheck-suppress <id> ; <reason>`. The replay and document checks are embedded in `harness.c`, matching
+`replay.c` and `docs.c`, so the fixed gate compiles and checks them together.
+
+The gate generates the Rust fixture replay results, then runs this command
+from the repository root:
+
+```sh
+WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" wine target/xll/harness.exe target/xll/ricemath_sections.xll target/xll/fixture_results.tsv tests/fixtures
+```
+
+The wine prefix is isolated in `target/xll/wine`. The DLL overrides disable
+Mono and HTML components. The harness loads the XLL, checks all 42
+registrations and exports, compares results bit for bit with the C API,
+and replays the supported f64 and f32 fixture rows against Rust outputs.
+All 17 f32 forms are also compared directly with the f32 C API using inputs
+that require rounding; checked functions require invalid-input coverage. For each of the
+six sharp-corner/circular section functions above, the replay requires valid
+and invalid fixture rows and compares all 24 output cells with direct C API
+results and the Rust result bits. Invalid rows must give `#NUM!`.
+`excel-xll/tests/docs.c` calls exported UDFs from three modules (torsion,
+transform and plastic), prints the example below using 12 significant digits,
+and compares it line by line with this document. Integers omit trailing zeros.
+It also requires one function-table row per registered ID. A missing document,
+changed example or missing ID fails the harness; an example mismatch reports
+the first differing document line and both values.
