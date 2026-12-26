@@ -86,6 +86,8 @@ package body Ricemath_Header_Coverage_Tests is
          return "shear_centre_trefftz";
       elsif C = "i_shape" then
          return "ishape";
+      elsif C = "i_shape_symmetric" then
+         return "ishape_symmetric";
       elsif C = "i_shape_symmetric_filleted" then
          return "ishape_symmetric_filleted";
       elsif C = "i_shape_symmetric_tapered" then
