@@ -93,6 +93,35 @@ test('Given the release workflow, when pins are checked, then every action is pi
   assert.doesNotMatch(releaseWorkflow, /secrets\./);
   assert.doesNotMatch(releaseWorkflow, /gate\.log|tee |tail -n/);
 });
+test('Given the release workflow, when its jobs are read, then each job tests the unpacked package', () => {
+  const workflow = readFileSync(new URL('./release-ci.yml', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
+  const job = (name) => {
+    const start = workflow.indexOf(`\n  ${name}:\n`);
+    assert.notEqual(start, -1, name);
+    const next = workflow.slice(start + 1).search(/\n  [a-z]+:\n/);
+    return next === -1 ? workflow.slice(start) : workflow.slice(start, start + 1 + next);
+  };
+  for (const name of ['native', 'musl', 'emulated']) {
+    const text = job(name);
+    assert.match(text, /cargo package --no-verify --allow-dirty --locked/, name);
+    assert.match(text, /"\$LIB_CRATE"-\*\.crate/, name);
+    assert.match(text, /tar -xzf /, name);
+    assert.match(text, /package-test/, name);
+    assert.doesNotMatch(text, /cargo test --release --locked --workspace/, name);
+  }
+  for (const name of ['native', 'musl', 'emulated']) {
+    assert.match(job(name), /expected exactly one \.crate file/, name);
+  }
+  assert.match(job('native'), /RUNNER_OS" = Windows \]; then pkg_dir="\$\(cygpath -u "\$pkg_dir"\)"/);
+  assert.match(job('emulated'), /CROSS_CONFIG="\$GITHUB_WORKSPACE\/\.github\/cross\.toml"/);
+  const cross = readFileSync(new URL('../cross.toml', import.meta.url), 'utf8');
+  for (const target of ['i686-unknown-linux-gnu', 'armv7-unknown-linux-gnueabihf', 's390x-unknown-linux-gnu',
+    'riscv64gc-unknown-linux-gnu', 'powerpc64le-unknown-linux-gnu']) {
+    assert.match(cross, new RegExp(`\\[target\\.${target}\\]`), target);
+  }
+  assert.match(cross, /\[target\.s390x-unknown-linux-gnu\]\nrunner = "native"/);
+  assert.match(cross, /\[target\.powerpc64le-unknown-linux-gnu\]\nrunner = "native"/);
+});
 for (const action of ['actions/checkout@1234 # v4',
   'actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683']) {
   test(`Given invalid pin ${action}, when checked, then it fails`, (t) => {
