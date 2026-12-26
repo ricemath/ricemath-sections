@@ -24,7 +24,7 @@ def read_list(snap: Path) -> dict[str, str]:
 
 
 def listed_fault(folder: Path, rel: str, sha: str) -> str | None:
-    """The fault of one listed file, or None."""
+    """Return the fault of one listed file, or None."""
     p = folder / rel
     if p.is_symlink():
         return f"{rel}: is a link"
@@ -36,7 +36,7 @@ def listed_fault(folder: Path, rel: str, sha: str) -> str | None:
 
 
 def extra_fault(p: Path, rel: str, listed: dict[str, str]) -> str | None:
-    """The fault of one file found in the folder, or None."""
+    """Return the fault of one file found in the folder, or None."""
     if rel in listed or rel == "SNAPSHOT":
         return None
     if p.is_symlink():
@@ -45,18 +45,19 @@ def extra_fault(p: Path, rel: str, listed: dict[str, str]) -> str | None:
 
 
 def check(folder: Path) -> list[str]:
-    """All faults of a folder, each naming its file."""
+    """Return all faults of a folder, each naming its file."""
     snap = folder / "SNAPSHOT"
     if not snap.is_file():
         return [f"{folder}: SNAPSHOT is missing"]
     listed = read_list(snap)
     found = [listed_fault(folder, rel, sha) for rel, sha in sorted(listed.items())]
-    found += [extra_fault(p, p.relative_to(folder).as_posix(), listed) for p in sorted(folder.rglob("*"))]
+    for p in sorted(folder.rglob("*")):
+        found.append(extra_fault(p, p.relative_to(folder).as_posix(), listed))
     return [e for e in found if e]
 
 
 def fresh(work: Path) -> Path:
-    """A new copy of the default folder."""
+    """Make a new copy of the default folder."""
     d = work / "copy"
     if d.exists():
         shutil.rmtree(d)
@@ -65,7 +66,7 @@ def fresh(work: Path) -> Path:
 
 
 def self_test() -> int:
-    """Each fault kind must be found; a clean copy must pass."""
+    """Find each fault kind in a copy; a clean copy must pass."""
     work = ROOT / "target" / "check_core_snapshot_selftest"
     if work.exists():
         shutil.rmtree(work)
