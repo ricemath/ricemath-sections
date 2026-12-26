@@ -11,7 +11,7 @@ In MATLAB and Octave you call the library as `ricemath.sections.<function>`. The
 You need Rust, a C compiler and one of these:
 
 - **Octave 8.0.0 or newer** with `mkoctfile`. Octave can also install the result as a package.
-- **MATLAB R2018a or newer.** The gate does not run MATLAB, so the MATLAB steps are not tested here. The Octave steps are tested.
+- **MATLAB R2018a or newer.** The Octave steps are tested. The MATLAB steps are not tested.
 
 The build was made and checked on Linux. On another platform, use the matching static library and linker options.
 
@@ -53,7 +53,7 @@ addpath('matlab/src', 'matlab/generated', 'target/matlab');
 - Octave can install the library as a package (`pkg install`). MATLAB uses `addpath` only.
 - The build command is `mkoctfile --mex` in Octave and `mex` in MATLAB.
 - Octave 8.0.0 or newer is needed. MATLAB R2018a or newer is needed.
-- The Octave steps are tested. The MATLAB steps are not run by the gate.
+- The Octave steps are tested.
 
 ## Quick start
 
