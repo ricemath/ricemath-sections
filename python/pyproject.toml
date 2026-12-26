@@ -48,6 +48,3 @@ bindings = "pyo3"
 manifest-path = "pyo3/Cargo.toml"
 module-name = "pyrmathsections._native_pyo3"
 python-source = "."
-# The source package holds the checked copy of the shared number crate: pyo3/Cargo.toml patches
-# ricemath-core to this folder until version 0.1.3 is published.
-include = [{ path = "../vendor/generated/num-core/**", format = "sdist" }]
