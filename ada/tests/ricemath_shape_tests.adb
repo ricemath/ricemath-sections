@@ -84,10 +84,7 @@ package body Ricemath_Shape_Tests is
             Item  : constant String := Field (Tab, Row, 1);
             Error : constant String := Field (Tab, Row, Column (Tab, "error"));
          begin
-            if Is_Shape (Item) and then Item /= "regular_polygon"
-              or else (Item = "regular_polygon"
-                       and then Field (Tab, Row, 3) (Field (Tab, Row, 3)'First) in '0' .. '9')
-            then
+            if Is_Shape (Item) then
                declare
                   R : constant Section_Result :=
                     Run (Item, Params (Field (Tab, Row, 3)));
@@ -133,6 +130,9 @@ package body Ricemath_Shape_Tests is
                            end if;
                         end;
                      end loop;
+                  elsif Error = "OutOfRange" then
+                     Assert (not R.Ok and then R.Fault.Kind = Out_Of_Range,
+                             Path & Row'Image & " " & Item & " out of range");
                   else
                      Assert (not R.Ok and then R.Fault.Kind = Invalid_Input,
                              Path & Row'Image & " " & Item & " invalid input");
