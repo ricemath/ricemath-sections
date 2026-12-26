@@ -528,7 +528,7 @@ static void check_five_invalid(HMODULE module)
                                                "xll_trapezoid", "xll_trapezoid_f32", "xll_regular_polygon", "xll_regular_polygon_f32"};
     FARPROC procs[8];
     for (size_t i = 0; i < 8; ++i) { procs[i] = GetProcAddress(module, symbols_five[i]); check(procs[i] != NULL); }
-    if (failures != 0 && (procs[0] == NULL || procs[7] == NULL)) { return; }
+    for (size_t i = 0; i < 8; ++i) { if (procs[i] == NULL) { return; } }
     check(is_num_error(((Binary)(void (*)(void))procs[0])(-1.0, 1.0)));
     check(is_num_error(((Binary)(void (*)(void))procs[1])(-1.0, 1.0)));
     check(is_num_error(((Quad)(void (*)(void))procs[2])(1.0, 1.0, 2.0, 2.0)));
