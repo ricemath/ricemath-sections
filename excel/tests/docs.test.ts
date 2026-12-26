@@ -119,7 +119,7 @@ await test("Given function metadata, when reading the guide, then every ID and r
     assert.ok(document.includes(`\n## ${section}\n`), `section ${section}`);
   }
   assert.doesNotMatch(document, /\bTODO\b/);
-  assert.match(document, /Owner steps[^\n]*not run by the gate/);
+  assert.match(document, /Do these steps by hand on your computer/);
   assert.match(document, /nothing (?:is )?published/i);
   const readme = await readFile(new URL("../../README.md", import.meta.url), "utf8");
   assert.ok(
