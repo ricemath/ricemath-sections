@@ -814,6 +814,9 @@ cppcheck --platform=win64 --enable=warning,style,performance,portability --error
 step "XLL: UDF harness under wine"
     cargo run --offline --locked $J --quiet -p ricemath-sections-wasm --example fixture_results > target/xll/fixture_results.tsv
     WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" wine target/xll/harness.exe target/xll/ricemath_sections.xll target/xll/fixture_results.tsv tests/fixtures
+step "XLL: coverage of the C header"
+python3 tools/check_xll_coverage.py
+python3 tools/check_xll_coverage.py --self-test
 
 step "examples: each docs/examples run block prints its output block (standard-library check)"
 mkdir -p target/examples-check/tmp target/examples-check/cache
