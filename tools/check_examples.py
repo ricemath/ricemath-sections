@@ -325,10 +325,13 @@ def run_rust_programs(programs: list[str], tmp: Path) -> list[Outcome]:
     pkg = tmp / "rust"
     (pkg / "src" / "bin").mkdir(parents=True, exist_ok=True)
     root = os.path.relpath(ROOT, pkg)
+    core = ROOT / "vendor" / "generated" / "num-core"
     (pkg / "Cargo.toml").write_text(
         '[package]\nname = "examples-check"\nversion = "0.0.0"\n'
         'edition = "2021"\npublish = false\n\n'
-        f'[dependencies]\nricemath-sections = {{ path = "{root}" }}\n\n[workspace]\n',
+        f'[dependencies]\nricemath-sections = {{ path = "{root}" }}\n\n'
+        f'[patch.crates-io]\nricemath-core = {{ path = "{core}" }}\n\n'
+        '[workspace]\n',
         encoding="utf-8",
     )
     lock = ROOT / "Cargo.lock"

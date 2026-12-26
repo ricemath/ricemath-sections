@@ -6,7 +6,7 @@ Give a measured value and its standard deviation to a function of this library. 
 
 ## When to use it
 
-Use a number with an uncertainty when a dimension comes from a measurement, for example a caliper reading of 6.0 mm with a spread of 0.1 mm. Each input is one measured number: a value and a standard deviation (`std_dev`).
+Use a number with an uncertainty when a dimension comes from a measurement, for example a caliper reading of 6.0 mm with a spread of 0.1 mm. Each input is one measured number: a value and a standard deviation (`std_dev`). In Rust this type is shared by the ricemath libraries (`ricemath_core::measured::Measured`), so one measured value goes into a `_u` function of any of them.
 
 `std_dev` is the spread of your measurement, in the unit of the value. For a temperature it is a difference. A `std_dev` of 0 means that the input is exact. A `std_dev` that is negative, infinite or NaN gives an error that names `std_dev`.
 

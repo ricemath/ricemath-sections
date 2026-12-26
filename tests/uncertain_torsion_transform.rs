@@ -27,7 +27,7 @@ fn close(a: f64, b: f64, tol: f64) -> bool {
 }
 
 fn m(v: f64, s: f64) -> Result<Measured<f64>, UncertainError> {
-    Measured::new(v, s)
+    Ok(Measured::new(v, s)?)
 }
 
 #[test]

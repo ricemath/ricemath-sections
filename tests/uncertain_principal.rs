@@ -16,7 +16,7 @@ use ricemath_sections::uncertain::{Measured, UncertainError, WarningKind};
 type R = Result<(), Box<dyn core::error::Error>>;
 
 fn m(v: f64, s: f64) -> Result<Measured<f64>, UncertainError> {
-    Measured::new(v, s)
+    Ok(Measured::new(v, s)?)
 }
 
 type RefRow = (String, Vec<f64>, Vec<f64>);
