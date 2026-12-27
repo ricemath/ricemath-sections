@@ -18,3 +18,7 @@ __pycache__/
 /mutants.out/
 /r/src/*.o
 /r/src/*.so
+swift/.build/
+kotlin/build/
+vb/**/bin/
+vb/**/obj/

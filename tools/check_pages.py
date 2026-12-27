@@ -19,7 +19,8 @@ LANGUAGE_DATA = (  # name=path of the page
     "Visual Basic=vb/README.md;COBOL=cobol/README.md"
 )
 LANGUAGES = "**Languages:** " + " | ".join(
-    f"[{n}]({BASE + t})" for n, t in (item.split("=") for item in LANGUAGE_DATA.split(";"))
+    f"[{n}]({BASE + t})"
+    for n, t in (item.split("=") for item in LANGUAGE_DATA.split(";"))
 )
 IN_PREPARATION = "<!-- package: in preparation -->"
 FOOTER = (
@@ -167,13 +168,17 @@ def check_page(
         body = next((secs[a] for a in sorted(alts) if a in secs), None)
         if body is None:
             if not alts & omitted:
-                errs.append(f"{name}: function {func} is not documented and not omitted")
+                errs.append(
+                    f"{name}: function {func} is not documented and not omitted"
+                )
         elif plain_of(body) != plain[func]:
             errs.append(f"{name}: In plain words of {func} differs from functions.md")
     return errs
 
 
-def available_functions(name: str, funcs: list[str], secs: Mapping[str, str]) -> list[str]:
+def available_functions(
+    name: str, funcs: list[str], secs: Mapping[str, str]
+) -> list[str]:
     """Select functions whose declared availability includes this page's language."""
     if name == "README.md":
         return funcs
@@ -188,7 +193,10 @@ def available_functions(name: str, funcs: list[str], secs: Mapping[str, str]) ->
     if language is None:
         for entry in LANGUAGE_DATA.split(";"):
             label, target = entry.split("=")
-            if name == target or name in (target + "/README.md", "docs/" + target + ".md"):
+            if name == target or name in (
+                target + "/README.md",
+                "docs/" + target + ".md",
+            ):
                 language = label
                 break
     selected = []
@@ -212,7 +220,9 @@ def run(root: Path) -> int:
         text = path.read_text(encoding="utf-8") if path.is_file() else ""
         if MARKER in text:
             name = path.relative_to(root).as_posix()
-            errs += check_page(name, text, available_functions(name, funcs, secs), plain)
+            errs += check_page(
+                name, text, available_functions(name, funcs, secs), plain
+            )
     for err in errs:
         print(f"check_pages: ERROR: {err}")
     if not errs:
@@ -226,10 +236,16 @@ def self_test() -> int:
     funcs_for_test = ["Channel::new", "Channel::tapered"]
     mixed = {norm("Channel::tapered"): "**Availability:** Rust, C, Python."}
     assert available_functions("docs/c-api.md", funcs_for_test, mixed) == funcs_for_test
-    assert available_functions("python/README.md", funcs_for_test, mixed) == funcs_for_test
-    assert available_functions("java/README.md", funcs_for_test, mixed) == ["Channel::new"]
+    assert (
+        available_functions("python/README.md", funcs_for_test, mixed) == funcs_for_test
+    )
+    assert available_functions("java/README.md", funcs_for_test, mixed) == [
+        "Channel::new"
+    ]
     assert available_functions("README.md", funcs_for_test, added) == funcs_for_test
-    assert available_functions("go/README.md", funcs_for_test, added) == ["Channel::new"]
+    assert available_functions("go/README.md", funcs_for_test, added) == [
+        "Channel::new"
+    ]
     ports = {
         norm(
             "Channel::tapered"
@@ -237,9 +253,13 @@ def self_test() -> int:
     }
     for page in ("go/README.md", "docs/ada.md", "wasm/js/README.md", "docs/excel.md"):
         assert available_functions(page, funcs_for_test, ports) == funcs_for_test
-    assert available_functions("python/README.md", funcs_for_test, ports) == ["Channel::new"]
+    assert available_functions("python/README.md", funcs_for_test, ports) == [
+        "Channel::new"
+    ]
     funcs = ["Rectangle::new", "polygon"]
-    tail = "\n\n**Inputs:** a\n\n**Result:** b\n\n**It fails when:** c\n\n**Method:** d\n"
+    tail = (
+        "\n\n**Inputs:** a\n\n**Result:** b\n\n**It fails when:** c\n\n**Method:** d\n"
+    )
     ftext = "\n".join(f"### {f}\n\n{PLAIN} Says {f[:3]}.{tail}" for f in funcs)
     assert not check_functions(ftext, funcs)
     for bad in (ftext.replace("### polygon", "### x"), ftext.replace(PLAIN, "x")):
@@ -261,21 +281,39 @@ def self_test() -> int:
     for text, start in cases:
         errs = check_page("p.md", text, funcs, plain)
         assert any(e.startswith(start) for e in errs), (start, errs)
-    omitted = good.replace("### polygon", "### other") + "\nNot in this language: polygon\n"
+    omitted = (
+        good.replace("### polygon", "### other") + "\nNot in this language: polygon\n"
+    )
     assert not check_page("p.md", omitted, funcs, plain)
     collision = good + "\nNot in this language: Rectangle::new\n"
     assert not check_page("p.md", collision, funcs, plain)
     assert "fortran/README.md" in PAGES
     gone = good.replace("### polygon", "### other").replace("Says pol.", "Says other.")
-    assert any("function polygon" in e for e in check_page("fortran/README.md", gone, funcs, plain))
-    technical = good.replace(FOOTER, "") + "## Technical notes\n\nSee PLAN.md\n" + FOOTER
+    assert any(
+        "function polygon" in e
+        for e in check_page("fortran/README.md", gone, funcs, plain)
+    )
+    technical = (
+        good.replace(FOOTER, "") + "## Technical notes\n\nSee PLAN.md\n" + FOOTER
+    )
     assert not check_page("p.md", technical, funcs, plain)
     assert not check_page("functions.md", f"# F\n{LANGUAGES}\n{FOOTER}", funcs, plain)
-    for page in ("kotlin/README.md", "php/README.md", "swift/README.md", "vb/README.md"):
+    for page in (
+        "kotlin/README.md",
+        "php/README.md",
+        "swift/README.md",
+        "vb/README.md",
+    ):
         assert page in PAGES
-        assert not check_page(page, good.replace("# P", f"# P\n{IN_PREPARATION}"), funcs, {})
-        assert not check_page(page, f"# P\n{IN_PREPARATION}\n{LANGUAGES}\n\n## Release notes\n"
-                              f"\n{FOOTER}\n", funcs, plain)
+        assert not check_page(
+            page, good.replace("# P", f"# P\n{IN_PREPARATION}"), funcs, {}
+        )
+        assert not check_page(
+            page,
+            f"# P\n{IN_PREPARATION}\n{LANGUAGES}\n\n## Release notes\n\n{FOOTER}\n",
+            funcs,
+            plain,
+        )
         assert check_page(page, good.replace("### polygon", "### other"), funcs, plain)
         stub = f"# P\n{LANGUAGES}\n\n## Release notes\n\n{FOOTER}\n"
         assert any("function" in e for e in check_page(page, stub, funcs, plain))
@@ -286,5 +324,7 @@ def self_test() -> int:
 
 if __name__ == "__main__":
     sys.exit(
-        self_test() if "--self-test" in sys.argv else run(Path(__file__).resolve().parent.parent)
+        self_test()
+        if "--self-test" in sys.argv
+        else run(Path(__file__).resolve().parent.parent)
     )
