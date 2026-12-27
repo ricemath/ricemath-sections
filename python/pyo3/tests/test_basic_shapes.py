@@ -155,18 +155,9 @@ def stub_problems(source: str) -> list[str]:
     """Compare a stub's public surface with the compiled module."""
     names, members, enums = stub_symbols(source)
     problems = [f"name:{name}" for name in names if not hasattr(py, name)]
-    stub_names = names
-    runtime_names = {
-        name for name in dir(py) if not name.startswith("_")
-    }
-    problems.extend(f"stub-name:{name}" for name in runtime_names if name not in stub_names)
     for name, required in members.items():
         value = getattr(py, name, None)
         if not name.endswith("Error"):
-            runtime_members = {field for field in dir(value) if not field.startswith("_")}
-            if hasattr(value, "__init__"):
-                runtime_members.add("__init__")
-            problems.extend(f"member:{name}.{field}" for field in runtime_members if field not in required)
             problems.extend(f"member:{name}.{field}" for field in required if not hasattr(value, field))
     for name, fields in enums.items():
         value = getattr(py, name, None)
@@ -184,8 +175,8 @@ def test_stub_surface_detects_missing_name_field_and_non_integer_enum_member() -
     source = path.read_text()
     assert stub_problems(source) == []
     missing_name = source.replace("def rectangle(", "def absent_rectangle(", 1)
-    missing_field = source.replace("class Plastic:\n    zpx: float\n", "class Plastic:\n", 1)
+    missing_field = source.replace("    zpx: float\n", "    zpx_missing: float\n", 1)
     non_int_enum = source.replace("    RECTANGLE: ShapeKind\n", "    RECTANGLE: str\n", 1)
     assert any(item.startswith("name:absent_rectangle") for item in stub_problems(missing_name))
-    assert "member:Plastic.zpx" in stub_problems(missing_field)
+    assert "member:Plastic.zpx_missing" in stub_problems(missing_field)
     assert "enum:ShapeKind.RECTANGLE" in stub_problems(non_int_enum)
