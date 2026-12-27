@@ -71,4 +71,4 @@ First release of the crate `ricemath-sections` on crates.io.
 
 ## Python enum compatibility
 
-- `ShapeKind` is an integer enum in both Python bindings, so enum members and their integer values work consistently.
+- I can pass either a `ShapeKind` member or its integer value to composite geometry in both Python bindings.
