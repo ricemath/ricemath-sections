@@ -203,8 +203,8 @@ def test_shape_kind_is_shared_integer_enum_and_round_trips() -> None:
     assert copy.copy(member) is member
     # This round-trip uses only the locally created enum member.
     assert pickle.loads(pickle.dumps(member)) is member
-    for layer in (ct, py):
-        for suffix in SUFFIXES:
+    for suffix in SUFFIXES:
+        for layer in (ct, py):
             from_member = getattr(layer, "composite" + suffix)(
                 [layer.Part(member, [2.0, 3.0])],
             )
@@ -223,11 +223,11 @@ def test_shape_kind_is_shared_integer_enum_and_round_trips() -> None:
                 else getattr(from_int, field)
                 for field in FIELDS["Section"]
             )
-        assert py.Part(member, [2.0, 3.0]).shape is member
-        assert getattr(ct, part_name)(int(member), [2.0, 3.0]).shape is member
         errors = []
         for layer in (ct, py):
             with pytest.raises(layer.SectionsError) as caught:
                 getattr(layer, "composite" + suffix)([layer.Part(99, [2.0, 3.0])])
             errors.append((type(caught.value).__name__, str(caught.value)))
         assert errors[0] == errors[1]
+    assert py.Part(member, [2.0, 3.0]).shape is member
+    assert getattr(ct, part_name)(int(member), [2.0, 3.0]).shape is member
