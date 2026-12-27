@@ -749,7 +749,7 @@ import zipfile
 with zipfile.ZipFile(sys.argv[1]) as wheel:
     names = set(wheel.namelist())
     for name in ("LICENSE-MIT", "LICENSE-APACHE", "NOTICE"):
-        matches = [path for path in names if path.endswith(".dist-info/" + name)]
+        matches = [path for path in names if path.endswith(".dist-info/licenses/" + name)]
         if len(matches) != 1 or wheel.read(matches[0]) != open(name, "rb").read():
             raise SystemExit(f"gate: ERROR: wheel {name} missing or differs from root")
 PYWHEEL
