@@ -1,7 +1,9 @@
 # Copyright (c) 2026 Kevin J. Rice
 """The pyo3 geometry, torsion and transform functions equal the ctypes ones bit for bit."""
 
+import copy
 import math
+import pickle
 import random
 from collections.abc import Callable
 
@@ -188,3 +190,25 @@ def test_shape_kind_numbers_and_records() -> None:
     part = py.Part(py.ShapeKind.RECTANGLE, (2.0, 3.0))
     if (part.shape, part.params, part.weight) != (0, [2.0, 3.0], 1.0):
         pytest.fail("Part fields")
+
+
+def test_shape_kind_is_shared_integer_enum_and_round_trips() -> None:
+    """Given either binding, enum members act as ints and survive copy and pickle."""
+    import pyrmathsections
+
+    assert pyrmathsections.ShapeKind is ct.ShapeKind is py.ShapeKind
+    member = py.ShapeKind.RECTANGLE
+    assert isinstance(member, int)
+    assert copy.copy(member) is member
+    assert pickle.loads(pickle.dumps(member)) is member
+    for suffix in SUFFIXES:
+        from_member = getattr(py, "composite" + suffix)([py.Part(member, [2.0, 3.0])])
+        from_int = getattr(py, "composite" + suffix)([py.Part(int(member), [2.0, 3.0])])
+        assert from_member == from_int
+        assert py.Part(member, [2.0, 3.0]).shape is member
+        errors = []
+        for layer in (ct, py):
+            with pytest.raises(layer.SectionsError) as caught:
+                getattr(layer, "composite" + suffix)([layer.Part(99, [2.0, 3.0])])
+            errors.append((type(caught.value), str(caught.value)))
+        assert errors[0] == errors[1]
