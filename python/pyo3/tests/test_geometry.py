@@ -196,14 +196,14 @@ def test_shape_kind_numbers_and_records() -> None:
 
 
 def test_shape_kind_is_shared_integer_enum_and_round_trips() -> None:
-    """Given either binding, enum members act as ints and survive copy and pickle."""
+    """Given either binding, enum members act as ints and support copy and pickle."""
     shape_kind_name = "ShapeKind"
     part_name = "Part"
     assert pyrmathsections.ShapeKind is getattr(ct, shape_kind_name) is py.ShapeKind
     member = py.ShapeKind.RECTANGLE
     assert isinstance(member, int)
     assert copy.copy(member) is member
-    # This round-trip uses only the locally created enum member.
+    # This pickle contains only the locally created enum member.
     stream = io.BytesIO()
     pickle.Pickler(stream).dump(member)
     operations = list(pickletools.genops(stream.getvalue()))
