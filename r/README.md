@@ -582,7 +582,15 @@ another package. It knows the class name, the accessors `nominal()` and `std_dev
 `covariance(a, b)` and the operators of the class.
 
 ```r
-torsion_rectangle(6, 4)                           # plain call
+library(ricemathsections)
+
+# A measured number: a value and its standard deviation. The package reads it with the
+# accessors nominal() and std_dev(), so this small example defines them.
+measured <- function(value, sd) structure(list(value = value, sd = sd), class = "uncertain")
+nominal <- function(x) x$value
+std_dev <- function(x) x$sd
+
+torsion_rectangle(6, 4)                                # plain call
 torsion_rectangle(measured(6, 0.1), measured(4, 0.1))  # uncertain call
 ```
 
