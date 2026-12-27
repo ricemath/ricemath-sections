@@ -12,7 +12,12 @@ fn shared_library() -> PathBuf {
         .ancestors()
         .map(|dir| dir.join(SHORT))
         .find(|candidate| candidate.is_file())
-        .unwrap_or_else(|| panic!("no {SHORT} above {}; build the capi package first", exe.display()));
+        .unwrap_or_else(|| {
+            panic!(
+                "no {SHORT} above {}; build the capi package first",
+                exe.display()
+            )
+        });
     lib
 }
 
@@ -61,9 +66,14 @@ fn linked_program_needs_only_the_short_name() {
         .expect("run cc");
     assert!(status.success(), "linking with the full path failed");
     let text = readelf_dynamic(&exe);
-    let needed: Vec<&str> = text.lines().filter(|line| line.contains("(NEEDED)")).collect();
+    let needed: Vec<&str> = text
+        .lines()
+        .filter(|line| line.contains("(NEEDED)"))
+        .collect();
     assert!(
-        needed.iter().any(|line| line.contains(&format!("[{SHORT}]"))),
+        needed
+            .iter()
+            .any(|line| line.contains(&format!("[{SHORT}]"))),
         "no NEEDED {SHORT}: {needed:?}"
     );
     assert!(
