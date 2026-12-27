@@ -253,7 +253,7 @@ class Plastic:
     def __init__(self, zpx: float, zpy: float, x_pna: float, y_pna: float) -> None: ...
 
 class Part:
-    shape: int
+    shape: ShapeKind
     params: list[float]
     dx: float
     dy: float

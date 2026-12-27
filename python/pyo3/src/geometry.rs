@@ -62,7 +62,7 @@ impl Part {
         let kinds = py.import("pyrmathsections._kinds")?;
         match kinds.getattr("ShapeKind")?.call1((self.shape,)) {
             Ok(member) => Ok(member.unbind()),
-            Err(error) if error.is_instance_of::<pyo3::exceptions::PyValueError>(py) => {
+            Err(error) if error.is_instance_of::<PyValueError>(py) => {
                 Ok(self.shape.into_pyobject(py)?.into_any().unbind())
             }
             Err(error) => Err(error),
