@@ -230,8 +230,27 @@ jobs:
             esac
             grep -q "include/$LIB_HEADER" listing.txt
             grep -q "include/ricemath_sections_uncertain.h" listing.txt
-            grep -q "LICENSE" listing.txt
+            grep -q "LICENSE-MIT" listing.txt
+            grep -q "LICENSE-APACHE" listing.txt
+            grep -q "NOTICE" listing.txt
             grep -q "lib/" listing.txt
+            python - "$f" <<'PYARCHIVE'
+          import sys, tarfile, zipfile
+          path = sys.argv[1]
+          if path.endswith('.zip'):
+              archive = zipfile.ZipFile(path)
+              def read(name):
+                  member = next(item for item in archive.namelist() if item.endswith('/' + name))
+                  return archive.read(member)
+          else:
+              archive = tarfile.open(path, 'r:gz')
+              def read(name):
+                  member = next(item for item in archive.getmembers() if item.name.endswith('/' + name))
+                  return archive.extractfile(member).read()
+          for name in ('LICENSE-MIT', 'LICENSE-APACHE', 'NOTICE'):
+              if read(name) != open(name, 'rb').read():
+                  raise SystemExit(f'{name} in {path} differs from root')
+          PYARCHIVE
             rm -f listing.txt
           done
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

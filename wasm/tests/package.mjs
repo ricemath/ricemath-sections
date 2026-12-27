@@ -32,6 +32,16 @@ before(() => {
 });
 after(() => rmSync(tmp, { recursive: true, force: true }));
 
+test('npm package contains the root license texts', () => {
+  const archive = join(tmp, packed.filename);
+  const listing = run('tar', ['-xOzf', archive, 'package/NOTICE'], pkgDir);
+  assert.equal(listing, readFileSync(join(root, 'NOTICE'), 'utf8'));
+  for (const f of ['LICENSE-MIT', 'LICENSE-APACHE']) {
+    assert.equal(run('tar', ['-xOzf', archive, `package/${f}`], pkgDir),
+      readFileSync(join(root, f), 'utf8'));
+  }
+});
+
 test('package.json: public, versioned like the crate, files list', () => {
   const pkg = JSON.parse(readFileSync(join(pkgDir, 'package.json'), 'utf8'));
   assert.equal(Object.hasOwn(pkg, 'private'), false);

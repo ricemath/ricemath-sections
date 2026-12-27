@@ -65,6 +65,10 @@ done
 cargo fmt --version >/dev/null || fail "required Rust component rustfmt is missing"
 cargo clippy --version >/dev/null || fail "required Rust component clippy is missing"
 
+step "third-party notices are current and language copies match"
+python3 -I tools/third_party_notices.py --check
+cmp NOTICE go/NOTICE
+
 step "gate prerequisite regression tests"
 node --test .github/workflows/gate-prerequisites.mjs
 
@@ -727,8 +731,9 @@ cargo run --offline --locked $J --quiet -p ricemath-sections-wasm --example fixt
 PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_SECTIONS_LIB="$PWD/target/release/libricemath_sections_capi.so" RICEMATH_SECTIONS_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
 
 step "Python: wheel build (maturin, pyo3 module), install and replay"
+cp LICENSE-MIT LICENSE-APACHE NOTICE python/
 # Required, not skipped: gate-prerequisites.mjs allows a skip only for absent repository files.
-for licence in LICENSE-MIT LICENSE-APACHE; do
+for licence in LICENSE-MIT LICENSE-APACHE NOTICE; do
   cmp "$licence" "python/$licence" || fail "python/$licence differs from $licence"
 done
 rm -rf target/wheels target/wheel-venv target/wheel-run
@@ -737,6 +742,17 @@ mkdir -p target/wheels target/wheel-run
 set -- target/wheels/pyrmathsections-0.1.2-cp311-abi3-*.whl
 [ "$#" -eq 1 ] && [ -f "$1" ] || fail "expected exactly one pyrmathsections-0.1.2-cp311-abi3-*.whl in target/wheels"
 WHEEL="$PWD/$1"
+python3 -I - "$WHEEL" <<'PYWHEEL'
+import sys
+import zipfile
+
+with zipfile.ZipFile(sys.argv[1]) as wheel:
+    names = set(wheel.namelist())
+    for name in ("LICENSE-MIT", "LICENSE-APACHE", "NOTICE"):
+        matches = [path for path in names if path.endswith(".dist-info/licenses/" + name)]
+        if len(matches) != 1 or wheel.read(matches[0]) != open(name, "rb").read():
+            raise SystemExit(f"gate: ERROR: wheel {name} missing or differs from root")
+PYWHEEL
 python3 -I -m zipfile -l "$WHEEL" | grep -Eq '^pyrmathsections/_native_pyo3[^/ ]*\.(so|pyd) ' \
   || fail "wheel $1 has no pyrmathsections/_native_pyo3 extension module"
 python3 -m venv --system-site-packages target/wheel-venv
@@ -764,6 +780,8 @@ cargo build --offline --locked $J --release --manifest-path python/pyo3/Cargo.to
 unset CARGO_TARGET_DIR
 
 step "Python: source package (sdist) content, install with no C library, replay"
+# Wheel staging copies duplicate the canonical files included by Cargo in the sdist.
+python3 -I -c 'from pathlib import Path; [Path("python", name).unlink(missing_ok=True) for name in ("LICENSE-MIT", "LICENSE-APACHE", "NOTICE")]'
 python3 -I tools/gen_keep.py --check
 rm -rf target/sdist-gate
 (cd python && CARGO_TARGET_DIR="$OLDPWD/target/pyo3" maturin sdist --out "$OLDPWD/target/sdist-gate")
@@ -775,7 +793,7 @@ import tarfile
 names = tarfile.open(archive).getnames()
 base = names[0].split("/")[0]
 for need in ("src/lib.rs", "capi/src/lib.rs", "python/pyo3/src/lib.rs", "python/pyo3/src/keep.rs",
-             "python/pyo3/Cargo.lock", "Cargo.lock", "LICENSE-MIT", "LICENSE-APACHE"):
+             "python/pyo3/Cargo.lock", "Cargo.lock", "LICENSE-MIT", "LICENSE-APACHE", "NOTICE"):
     if f"{base}/{need}" not in names:
         raise SystemExit(f"gate: ERROR: the source package has no {need}")
 bad = [n for n in names if n.lower().endswith((".so", ".dylib", ".dll", ".a", ".lib", ".pyd"))]
