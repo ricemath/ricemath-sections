@@ -49,7 +49,7 @@ class Part:
 
     def __post_init__(self) -> None:
         with suppress(ValueError):
-            object.__setattr__(self, "shape", cast("type[ShapeKind]", ShapeKind)(self.shape))
+            object.__setattr__(self, "shape", cast("type[int]", ShapeKind)(self.shape))
 
 
 @dataclass(frozen=True)
