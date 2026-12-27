@@ -65,6 +65,10 @@ done
 cargo fmt --version >/dev/null || fail "required Rust component rustfmt is missing"
 cargo clippy --version >/dev/null || fail "required Rust component clippy is missing"
 
+step "third-party notices are current and language copies match"
+python3 -I tools/third_party_notices.py --check
+cmp NOTICE go/NOTICE
+
 step "gate prerequisite regression tests"
 node --test .github/workflows/gate-prerequisites.mjs
 
@@ -728,7 +732,7 @@ PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_SECTIONS_LIB="$PWD/target/r
 
 step "Python: wheel build (maturin, pyo3 module), install and replay"
 # Required, not skipped: gate-prerequisites.mjs allows a skip only for absent repository files.
-for licence in LICENSE-MIT LICENSE-APACHE; do
+for licence in LICENSE-MIT LICENSE-APACHE NOTICE; do
   cmp "$licence" "python/$licence" || fail "python/$licence differs from $licence"
 done
 rm -rf target/wheels target/wheel-venv target/wheel-run
