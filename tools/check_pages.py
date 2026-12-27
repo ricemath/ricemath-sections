@@ -271,6 +271,15 @@ def self_test() -> int:
     technical = good.replace(FOOTER, "") + "## Technical notes\n\nSee PLAN.md\n" + FOOTER
     assert not check_page("p.md", technical, funcs, plain)
     assert not check_page("functions.md", f"# F\n{LANGUAGES}\n{FOOTER}", funcs, plain)
+    for page in ("kotlin/README.md", "php/README.md", "swift/README.md", "vb/README.md"):
+        assert page in PAGES
+        assert not check_page(page, good.replace("# P", f"# P\n{IN_PREPARATION}"), funcs, {})
+        assert not check_page(page, f"# P\n{IN_PREPARATION}\n{LANGUAGES}\n\n## Release notes\n"
+                              f"\n{FOOTER}\n", funcs, plain)
+        assert check_page(page, good.replace("### polygon", "### other"), funcs, plain)
+        stub = f"# P\n{LANGUAGES}\n\n## Release notes\n\n{FOOTER}\n"
+        assert any("function" in e for e in check_page(page, stub, funcs, plain))
+        assert check_page(page, f"# P\n{IN_PREPARATION}\n", funcs, plain)
     print("check_pages: self-test ok")
     return 0
 
