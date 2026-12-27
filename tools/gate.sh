@@ -780,6 +780,8 @@ cargo build --offline --locked $J --release --manifest-path python/pyo3/Cargo.to
 unset CARGO_TARGET_DIR
 
 step "Python: source package (sdist) content, install with no C library, replay"
+# Wheel staging copies duplicate the canonical files included by Cargo in the sdist.
+python3 -I -c 'from pathlib import Path; [Path("python", name).unlink(missing_ok=True) for name in ("LICENSE-MIT", "LICENSE-APACHE", "NOTICE")]'
 python3 -I tools/gen_keep.py --check
 rm -rf target/sdist-gate
 (cd python && CARGO_TARGET_DIR="$OLDPWD/target/pyo3" maturin sdist --out "$OLDPWD/target/sdist-gate")
