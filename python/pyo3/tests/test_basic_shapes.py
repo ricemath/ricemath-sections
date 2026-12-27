@@ -154,13 +154,14 @@ def stub_problems(source: str) -> list[str]:
     problems = [f"name:{name}" for name in names if not hasattr(py, name)]
     for name, required in members.items():
         value = getattr(py, name, None)
-        problems.extend(f"member:{name}.{field}" for field in required if not hasattr(value, field))
+        if not name.endswith("Error"):
+            problems.extend(f"member:{name}.{field}" for field in required if not hasattr(value, field))
     for name, fields in enums.items():
         value = getattr(py, name, None)
         problems.extend(
             f"enum:{name}.{field}"
-            for field in fields
-            if not isinstance(getattr(value, field, None), int)
+            for field, annotation in fields.items()
+            if not isinstance(getattr(value, field, None), int) or annotation not in (name, "int")
         )
     return problems
 

@@ -66,6 +66,12 @@ class Part:
     angle: float = 0.0
     weight: float = 1.0
 
+    def __post_init__(self) -> None:
+        try:
+            object.__setattr__(self, "shape", ShapeKind(self.shape))
+        except ValueError:
+            pass
+
 
 @dataclass(frozen=True)
 class Moments:
