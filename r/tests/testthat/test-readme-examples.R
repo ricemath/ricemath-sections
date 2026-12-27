@@ -26,7 +26,6 @@ test_that("the R page is present", {
 })
 
 test_that("the examples of the R page run in order in one new environment", {
-  skip_if_not(file.exists(readme_path), "the R page is not in this checkout")
   blocks <- readme_blocks(readme_path)
   r_blocks <- Filter(function(b) b$lang == "r", blocks)
   expect_gt(length(r_blocks), 0L)
@@ -45,7 +44,6 @@ test_that("the examples of the R page run in order in one new environment", {
       FALSE
     })
     if (!ok) next
-    expect_true(TRUE)
 
     # A text block that directly follows the example shows its output.
     following <- if (k < length(blocks)) blocks[[k + 1L]] else NULL
