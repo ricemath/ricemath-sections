@@ -172,7 +172,7 @@ def test_stub_surface_detects_missing_name_field_and_non_integer_enum_member() -
     source = path.read_text()
     assert stub_problems(source) == []
     missing_name = source.replace("def rectangle(", "def absent_rectangle(", 1)
-    missing_field = source.replace("    zpx: float\n", "", 1)
+    missing_field = source.replace("class Plastic:\n    zpx: float\n", "class Plastic:\n", 1)
     non_int_enum = source.replace("    RECTANGLE: ShapeKind\n", "    RECTANGLE: str\n", 1)
     assert any(item.startswith("name:absent_rectangle") for item in stub_problems(missing_name))
     assert "member:Plastic.zpx" in stub_problems(missing_field)
