@@ -132,7 +132,11 @@ def stub_symbols(source: str) -> tuple[set[str], dict[str, set[str]], dict[str, 
             names.add(node.name)
         if isinstance(node, (ast.Assign, ast.AnnAssign)):
             targets = node.targets if isinstance(node, ast.Assign) else [node.target]
-            names.update(target.id for target in targets if isinstance(target, ast.Name) and not target.id.startswith("_"))
+            names.update(
+                target.id
+                for target in targets
+                if isinstance(target, ast.Name) and not target.id.startswith("_")
+            )
         if isinstance(node, ast.ClassDef):
             fields = {
                 item.target.id
@@ -140,9 +144,13 @@ def stub_symbols(source: str) -> tuple[set[str], dict[str, set[str]], dict[str, 
                 if isinstance(item, ast.AnnAssign) and isinstance(item.target, ast.Name)
             }
             members[node.name] = fields | {
-                item.name for item in node.body if isinstance(item, (ast.FunctionDef, ast.AsyncFunctionDef))
+                item.name
+                for item in node.body
+                if isinstance(item, (ast.FunctionDef, ast.AsyncFunctionDef))
             }
-            if any(isinstance(base, ast.Attribute) and base.attr == "IntEnum" for base in node.bases):
+            if any(
+                isinstance(base, ast.Attribute) and base.attr == "IntEnum" for base in node.bases
+            ):
                 enum_members[node.name] = {
                     item.target.id: ast.unparse(item.annotation)
                     for item in node.body
@@ -158,7 +166,9 @@ def stub_problems(source: str) -> list[str]:
     for name, required in members.items():
         value = getattr(py, name, None)
         if not name.endswith("Error"):
-            problems.extend(f"member:{name}.{field}" for field in required if not hasattr(value, field))
+            problems.extend(
+                f"member:{name}.{field}" for field in required if not hasattr(value, field)
+            )
     for name, fields in enums.items():
         value = getattr(py, name, None)
         problems.extend(
