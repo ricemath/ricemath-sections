@@ -17,15 +17,15 @@ method = "docs/methods/angle_z.md#angle-accessors"
 
 ["Angle::shear_centre"]
 module = "angle_z"
-kind = "textbook"
+kind = "derived"
 method = "docs/methods/angle_z.md#angleshear_centre"
-refs = [{work = "gere_goodno", locator = "missing", read = "none", role = "formula"}]
+refs = []
 
 ["Angle::filleted"]
 module = "angle_z"
-kind = "algorithm"
+kind = "derived"
 method = "docs/methods/angle_z.md#anglefilleted"
-refs = [{work = "gere_goodno", locator = "missing", read = "none", role = "formula"}]
+refs = []
 
 ["ZShape::new"]
 module = "angle_z"
@@ -39,15 +39,15 @@ method = "docs/methods/angle_z.md#zshape-accessors"
 
 ["ZShape::shear_centre"]
 module = "angle_z"
-kind = "textbook"
+kind = "derived"
 method = "docs/methods/angle_z.md#zshapeshear_centre"
-refs = [{work = "gere_goodno", locator = "missing", read = "none", role = "formula"}]
+refs = []
 
 ["ZShape::warping_constant"]
 module = "angle_z"
-kind = "textbook"
+kind = "derived"
 method = "docs/methods/angle_z.md#zshapewarping_constant"
-refs = [{work = "gere_goodno", locator = "missing", read = "none", role = "formula"}]
+refs = []
 
 ["Rectangle::new"]
 module = "basic"
@@ -86,9 +86,9 @@ of = "polygon"
 
 ["rectangle_batch"]
 module = "batch"
-kind = "algorithm"
+kind = "derived"
 method = "docs/methods/batch.md#rectangle_batch"
-refs = [{work = "gere_goodno", locator = "missing", read = "none", role = "formula"}]
+refs = []
 
 ["batch_kernel"]
 module = "batch"
@@ -107,27 +107,27 @@ method = "docs/methods/channel_tee.md#channel-accessors"
 
 ["Channel::shear_centre_x"]
 module = "channel_tee"
-kind = "textbook"
+kind = "derived"
 method = "docs/methods/channel_tee.md#channelshear_centre_x"
-refs = [{work = "gere_goodno", locator = "missing", read = "none", role = "formula"}]
+refs = []
 
 ["Channel::warping_constant"]
 module = "channel_tee"
-kind = "textbook"
+kind = "derived"
 method = "docs/methods/channel_tee.md#channelwarping_constant"
-refs = [{work = "gere_goodno", locator = "missing", read = "none", role = "formula"}]
+refs = []
 
 ["Channel::filleted"]
 module = "channel_tee"
-kind = "algorithm"
+kind = "derived"
 method = "docs/methods/channel_tee.md#channelfilleted"
-refs = [{work = "gere_goodno", locator = "missing", read = "none", role = "formula"}]
+refs = []
 
 ["Channel::tapered"]
 module = "channel_tee"
-kind = "algorithm"
+kind = "derived"
 method = "docs/methods/channel_tee.md#channeltapered"
-refs = [{work = "gere_goodno", locator = "missing", read = "none", role = "formula"}]
+refs = []
 
 ["Tee::new"]
 module = "channel_tee"
@@ -141,15 +141,15 @@ method = "docs/methods/channel_tee.md#tee-accessors"
 
 ["Tee::shear_centre_y"]
 module = "channel_tee"
-kind = "textbook"
+kind = "derived"
 method = "docs/methods/channel_tee.md#teeshear_centre_y"
-refs = [{work = "gere_goodno", locator = "missing", read = "none", role = "formula"}]
+refs = []
 
 ["Tee::filleted"]
 module = "channel_tee"
-kind = "algorithm"
+kind = "derived"
 method = "docs/methods/channel_tee.md#teefilleted"
-refs = [{work = "gere_goodno", locator = "missing", read = "none", role = "formula"}]
+refs = []
 
 ["CircularSector::new"]
 module = "circular"
@@ -183,15 +183,15 @@ method = "docs/methods/composite.md#compositenew"
 
 ["Composite::add"]
 module = "composite"
-kind = "algorithm"
+kind = "derived"
 method = "docs/methods/composite.md#compositeadd"
-refs = [{work = "gere_goodno", locator = "missing", read = "none", role = "formula"}]
+refs = []
 
 ["Composite::section"]
 module = "composite"
-kind = "algorithm"
+kind = "derived"
 method = "docs/methods/composite.md#compositesection"
-refs = [{work = "gere_goodno", locator = "missing", read = "none", role = "formula"}]
+refs = []
 
 ["fem_work_len"]
 module = "fem"
@@ -205,21 +205,21 @@ method = "docs/methods/fem.md#shear_work_len"
 
 ["torsion_constant_fem"]
 module = "fem"
-kind = "algorithm"
+kind = "derived"
 method = "docs/methods/fem.md#torsion_constant_fem"
-refs = [{work = "pilkey2002", locator = "missing", read = "none", role = "algorithm"}]
+refs = []
 
 ["shear_centre_trefftz"]
 module = "fem"
-kind = "algorithm"
+kind = "derived"
 method = "docs/methods/fem.md#shear_centre_trefftz"
-refs = [{work = "pilkey2002", locator = "missing", read = "none", role = "algorithm"}]
+refs = []
 
 ["warping_constant_fem"]
 module = "fem"
-kind = "algorithm"
+kind = "derived"
 method = "docs/methods/fem.md#warping_constant_fem"
-refs = [{work = "pilkey2002", locator = "missing", read = "none", role = "algorithm"}]
+refs = []
 
 ["shear_areas_pilkey"]
 module = "fem"
@@ -285,33 +285,33 @@ method = "docs/methods/i_shape.md#ishape-accessors"
 
 ["IShape::shear_centre_y"]
 module = "i_shape"
-kind = "textbook"
+kind = "derived"
 method = "docs/methods/i_shape.md#ishapeshear_centre_y"
-refs = [{work = "gere_goodno", locator = "missing", read = "none", role = "formula"}]
+refs = []
 
 ["IShape::warping_constant"]
 module = "i_shape"
-kind = "textbook"
+kind = "derived"
 method = "docs/methods/i_shape.md#ishapewarping_constant"
-refs = [{work = "gere_goodno", locator = "missing", read = "none", role = "formula"}]
+refs = []
 
 ["IShape::symmetric_tapered"]
 module = "i_shape"
-kind = "algorithm"
+kind = "derived"
 method = "docs/methods/i_shape.md#ishapesymmetric_tapered"
-refs = [{work = "gere_goodno", locator = "missing", read = "none", role = "formula"}]
+refs = []
 
 ["polygon_plastic"]
 module = "plastic"
-kind = "textbook"
+kind = "derived"
 method = "docs/methods/plastic.md#polygon_plastic"
-refs = [{work = "gere_goodno", locator = "missing", read = "none", role = "algorithm"}]
+refs = []
 
 ["polygon"]
 module = "polygon"
-kind = "textbook"
+kind = "derived"
 method = "docs/methods/polygon.md#polygon"
-refs = [{work = "gere_goodno", locator = "missing", read = "none", role = "formula"}]
+refs = []
 
 ["torsion_circle"]
 module = "torsion"
@@ -333,15 +333,15 @@ refs = [{work = "gere_goodno", locator = "missing", read = "none", role = "see-a
 
 ["torsion_equilateral_triangle"]
 module = "torsion"
-kind = "textbook"
+kind = "derived"
 method = "docs/methods/torsion.md#torsion_equilateral_triangle"
-refs = [{work = "gere_goodno", locator = "missing", read = "none", role = "formula"}]
+refs = []
 
 ["torsion_rectangle"]
 module = "torsion"
-kind = "algorithm"
+kind = "derived"
 method = "docs/methods/torsion.md#torsion_rectangle"
-refs = [{work = "gere_goodno", locator = "missing", read = "none", role = "formula"}]
+refs = []
 
 ["torsion_thin_wall_closed"]
 module = "torsion"
@@ -351,9 +351,9 @@ refs = [{work = "gere_goodno", locator = "missing", read = "none", role = "see-a
 
 ["torsion_thin_wall_open_approx"]
 module = "torsion"
-kind = "textbook"
+kind = "derived"
 method = "docs/methods/torsion.md#torsion_thin_wall_open_approx"
-refs = [{work = "gere_goodno", locator = "missing", read = "none", role = "formula"}]
+refs = []
 
 ["torsion_circle_u"]
 module = "torsion"

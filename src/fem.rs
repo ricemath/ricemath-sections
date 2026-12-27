@@ -451,7 +451,7 @@ fn pole<T: Float>(mesh: &Mesh<'_, T>, w: &[T]) -> Result<[T; 2], Error> {
 ///
 /// # References
 ///
-/// algorithm; `pilkey2002` (Pilkey, 2002), algorithm, locator missing, not read (no source text was read). Method: `docs/methods/fem.md#torsion_constant_fem`. Open gap: finite-element method written from the boundary-value problem; the books of the register were not read (read: none).
+/// derived. Method: `docs/methods/fem.md#torsion_constant_fem`.
 pub fn torsion_constant_fem<T: Float>(
     nodes: &[[T; 2]],
     triangles: &[[usize; 3]],
@@ -500,7 +500,7 @@ pub fn torsion_constant_fem<T: Float>(
 ///
 /// # References
 ///
-/// algorithm; `pilkey2002` (Pilkey, 2002), algorithm, locator missing, not read (no source text was read). Method: `docs/methods/fem.md#shear_centre_trefftz`. Open gap: finite-element method written from the boundary-value problem; the books of the register were not read (read: none).
+/// derived. Method: `docs/methods/fem.md#shear_centre_trefftz`.
 pub fn shear_centre_trefftz<T: Float>(
     nodes: &[[T; 2]],
     triangles: &[[usize; 3]],
@@ -549,7 +549,7 @@ pub fn shear_centre_trefftz<T: Float>(
 ///
 /// # References
 ///
-/// algorithm; `pilkey2002` (Pilkey, 2002), algorithm, locator missing, not read (no source text was read). Method: `docs/methods/fem.md#warping_constant_fem`. Open gap: finite-element method written from the boundary-value problem; the books of the register were not read (read: none).
+/// derived. Method: `docs/methods/fem.md#warping_constant_fem`.
 pub fn warping_constant_fem<T: Float>(
     nodes: &[[T; 2]],
     triangles: &[[usize; 3]],

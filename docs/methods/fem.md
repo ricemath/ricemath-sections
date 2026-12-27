@@ -14,13 +14,19 @@ Returns `nodes * 7` (saturating): the number of work values the shear-area funct
 
 The warping function w satisfies `laplacian(w) = 0` in the section and `dw/dn = y nx - x ny` on every boundary. Linear 3-node triangles are used; the system is solved by conjugate gradients with a diagonal preconditioner, element by element (no matrix, no allocation). `J` is the integral of `(dw/dx - y)^2 + (dw/dy + x)^2`. Errors: bad mesh, a work slice that is too short, no convergence. Units: length^4.
 
+Derivation: Saint-Venant torsion with the twist rate `t` per unit length: displacements `u = -t z y`, `v = t z x` and the axial `w = t W(x, y)`. Equilibrium gives `laplacian(W) = 0`. The edge has no traction, so `dW/dn = y nx - x ny`. The torque gives `J = int (x^2 + y^2 + x W_y - y W_x) dA`, which is equal to `int (W_x - y)^2 + (W_y + x)^2 dA` for the solution. Linear triangles: the weak form `int grad W . grad N_i dA = int N_i (y nx - x ny) ds`. By the divergence theorem the boundary integral is `int (y dN_i/dx - x dN_i/dy) dA`, an area integral over elements. The constant of `W` is free (the mean is set to 0), so the system is positive semi-definite, and conjugate gradients solve it.
+
 ## shear_centre_trefftz
 
 Same warping solve. The shear centre is the pole at which the warping function has no first moment about either centroidal axis (Trefftz's definition; it does not depend on Poisson's ratio). Units: length.
 
+Derivation: The pole is the point for which `int W x dA = int W y dA = 0` (axial bending stresses then do no work in torsion). A shift of the pole by `(a, b)` changes `W` by the linear function `a y - b x` (plus a constant), so these two conditions are a 2 by 2 linear system for `(a, b)` with `Ix`, `Iy` and `Ixy` as the matrix, solved by the code.
+
 ## warping_constant_fem
 
 Same warping solve about the shear centre. `Cw` is the integral of the square of the warping function about that pole, with its mean removed. Units: length^6.
+
+Derivation: `Cw = int W^2 dA` where `W` is the warping function about the shear centre (the pole of `shear_centre_trefftz`) with the mean 0. The code computes the integral over the linear elements.
 
 ## shear_areas_pilkey
 
