@@ -43,7 +43,7 @@ class BuildSdistScriptTest(unittest.TestCase):
         self.stub.write_text(STUB)
         self.stub.chmod(0o755)
         self.log = self.tmp / "stub.log"
-        self.env = dict(os.environ, MATURIN=str(self.stub), STUB_LOG=str(self.log))
+        self.env = os.environ | {"MATURIN": str(self.stub), "STUB_LOG": str(self.log)}
         self.env.pop("STUB_FAIL", None)
         for name in LICENCES:
             (self.tmp / name).write_text(f"text of {name}\n")
@@ -54,7 +54,7 @@ class BuildSdistScriptTest(unittest.TestCase):
             env["STUB_FAIL"] = "1"
         return subprocess.run(
             ["bash", str(self.tmp / "tools" / "python" / "build_sdist.sh"), *args],
-            cwd=self.tmp, env=env, capture_output=True, text=True,
+            cwd=self.tmp, env=env, capture_output=True, text=True, check=False,
         )
 
     def copies_in_python(self):
