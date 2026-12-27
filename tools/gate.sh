@@ -793,7 +793,7 @@ import tarfile
 names = tarfile.open(archive).getnames()
 base = names[0].split("/")[0]
 for need in ("src/lib.rs", "capi/src/lib.rs", "python/pyo3/src/lib.rs", "python/pyo3/src/keep.rs",
-             "python/pyo3/Cargo.lock", "Cargo.lock", "LICENSE-MIT", "LICENSE-APACHE"):
+             "python/pyo3/Cargo.lock", "Cargo.lock", "LICENSE-MIT", "LICENSE-APACHE", "NOTICE"):
     if f"{base}/{need}" not in names:
         raise SystemExit(f"gate: ERROR: the source package has no {need}")
 bad = [n for n in names if n.lower().endswith((".so", ".dylib", ".dll", ".a", ".lib", ".pyd"))]
