@@ -4,6 +4,7 @@ This file lists what is new in each release, for a user of the library. Dates us
 
 ## Unreleased
 
+- R: the uncertain example of the R page defines the `measured` number it uses, so it runs when copied into a new R session. A test runs the examples of the R page in order and checks the output that the page shows. Plain calls do not change.
 - C library: the shared library names itself (`libricemath_sections_capi.so` on Linux, `@rpath/libricemath_sections_capi.dylib` on macOS), not the build folder, so a program linked with it starts on another computer.
 - Package (contributors): the source package is built by `tools/python/build_sdist.sh`, in the gate and in the release workflow. It moves the licence copies out of `python/` for the build and puts them back, so `maturin sdist` no longer stops with "was already added".
 - Package (contributors): the gate and the platform run test the unpacked crate package as a user gets it; tests that read repository files stay out of the package and run in the gate.
