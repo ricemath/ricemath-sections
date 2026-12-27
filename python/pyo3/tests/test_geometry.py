@@ -7,8 +7,8 @@ import pickle
 import random
 from collections.abc import Callable
 
-import pytest
 import pyrmathsections
+import pytest
 from pyrmathsections import _ctypes as ct
 from pyrmathsections import _native_pyo3 as py
 
@@ -201,7 +201,8 @@ def test_shape_kind_is_shared_integer_enum_and_round_trips() -> None:
     member = py.ShapeKind.RECTANGLE
     assert isinstance(member, int)
     assert copy.copy(member) is member
-    assert pickle.loads(pickle.dumps(member)) is member
+    # This round-trip uses only the locally created enum member.
+    assert pickle.loads(pickle.dumps(member)) is member  # noqa: S301
     for suffix in SUFFIXES:
         from_member = getattr(py, "composite" + suffix)([py.Part(member, [2.0, 3.0])])
         from_int = getattr(py, "composite" + suffix)([py.Part(int(member), [2.0, 3.0])])
