@@ -2,11 +2,11 @@
 """Polygons, composites, torsion constants and moment transforms in both precisions."""
 
 import ctypes as ct
-from contextlib import suppress
-from typing import cast
 from collections.abc import Callable, Sequence
+from contextlib import suppress
 from dataclasses import dataclass
 from inspect import Parameter, Signature
+from typing import cast
 
 from ._errors import check
 from ._kinds import ShapeKind
@@ -49,7 +49,7 @@ class Part:
 
     def __post_init__(self) -> None:
         with suppress(ValueError):
-            object.__setattr__(self, "shape", cast(type[ShapeKind], ShapeKind)(self.shape))
+            object.__setattr__(self, "shape", cast("type[ShapeKind]", ShapeKind)(self.shape))
 
 
 @dataclass(frozen=True)

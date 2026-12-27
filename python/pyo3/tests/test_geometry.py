@@ -8,6 +8,7 @@ import random
 from collections.abc import Callable
 
 import pytest
+import pyrmathsections
 from pyrmathsections import _ctypes as ct
 from pyrmathsections import _native_pyo3 as py
 
@@ -194,9 +195,9 @@ def test_shape_kind_numbers_and_records() -> None:
 
 def test_shape_kind_is_shared_integer_enum_and_round_trips() -> None:
     """Given either binding, enum members act as ints and survive copy and pickle."""
-    import pyrmathsections
-
-    assert pyrmathsections.ShapeKind is getattr(ct, "ShapeKind") is py.ShapeKind
+    shape_kind_name = "ShapeKind"
+    part_name = "Part"
+    assert pyrmathsections.ShapeKind is getattr(ct, shape_kind_name) is py.ShapeKind
     member = py.ShapeKind.RECTANGLE
     assert isinstance(member, int)
     assert copy.copy(member) is member
@@ -206,7 +207,7 @@ def test_shape_kind_is_shared_integer_enum_and_round_trips() -> None:
         from_int = getattr(py, "composite" + suffix)([py.Part(int(member), [2.0, 3.0])])
         assert from_member == from_int
         assert py.Part(member, [2.0, 3.0]).shape is member
-        assert getattr(ct, "Part")(int(member), [2.0, 3.0]).shape is member
+        assert getattr(ct, part_name)(int(member), [2.0, 3.0]).shape is member
         errors = []
         for layer in (ct, py):
             with pytest.raises(layer.SectionsError) as caught:
