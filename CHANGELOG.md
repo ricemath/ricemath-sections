@@ -4,6 +4,8 @@ This file lists what is new in each release, for a user of the library. Dates us
 
 ## Unreleased
 
+- Pages: Kotlin, PHP, Swift and Visual Basic each have a page that says the package is in preparation and names the page to use now. The Languages line links to them.
+
 - C library: the shared library names itself (`libricemath_sections_capi.so` on Linux, `@rpath/libricemath_sections_capi.dylib` on macOS), not the build folder, so a program linked with it starts on another computer.
 - Package (contributors): the source package is built by `tools/python/build_sdist.sh`, in the gate and in the release workflow. It moves the licence copies out of `python/` for the build and puts them back, so `maturin sdist` no longer stops with "was already added".
 - Package (contributors): the gate and the platform run test the unpacked crate package as a user gets it; tests that read repository files stay out of the package and run in the gate.
