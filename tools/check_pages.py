@@ -10,19 +10,18 @@ from collections.abc import Mapping
 from pathlib import Path
 
 BASE = "https://github.com/ricemath/ricemath-sections/blob/main/"
-UNDER = BASE + "docs/pages/under-construction.md#"
-LANGUAGE_DATA = (  # a "*" stands for " (under construction)"; the value is a path or an anchor
+LANGUAGE_DATA = (  # name=path of the page
     "Rust=README.md;Go=go/README.md;Python=python/README.md;"
     "JavaScript and TypeScript=wasm/js/README.md;C=docs/c-api.md;R=r/README.md;Perl=docs/perl.md;"
-    "Java=java/README.md;Ada=docs/ada.md;Kotlin*=kotlin;Fortran=fortran/README.md;"
+    "Java=java/README.md;Ada=docs/ada.md;Kotlin=kotlin/README.md;Fortran=fortran/README.md;"
     "MATLAB and Octave=docs/matlab.md;"
-    "C# and .NET=csharp/README.md;Excel=docs/excel.md;PHP*=php;Swift*=swift;Visual Basic*=vb;"
-    "COBOL=cobol/README.md"
+    "C# and .NET=csharp/README.md;Excel=docs/excel.md;PHP=php/README.md;Swift=swift/README.md;"
+    "Visual Basic=vb/README.md;COBOL=cobol/README.md"
 )
 LANGUAGES = "**Languages:** " + " | ".join(
-    f"[{n.replace('*', ' (under construction)')}]({(UNDER if n.endswith('*') else BASE) + t})"
-    for n, t in (item.split("=") for item in LANGUAGE_DATA.split(";"))
+    f"[{n}]({BASE + t})" for n, t in (item.split("=") for item in LANGUAGE_DATA.split(";"))
 )
+IN_PREPARATION = "<!-- package: in preparation -->"
 FOOTER = (
     "---\n"
     "**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, "
@@ -51,6 +50,10 @@ PAGES = [
     "fortran/README.md",
     "java/README.md",
     "csharp/README.md",
+    "kotlin/README.md",
+    "php/README.md",
+    "swift/README.md",
+    "vb/README.md",
     "docs/guide/numbers-with-an-uncertainty.md",
 ]
 EXEMPT = ("functions.md", "under-construction.md", "numbers-with-an-uncertainty.md")
@@ -151,7 +154,7 @@ def check_page(
 ) -> list[str]:
     """Return the faults of one user page."""
     errs = check_frame(name, text)
-    if name.endswith(EXEMPT):
+    if name.endswith(EXEMPT) or IN_PREPARATION in text:
         return errs
     omitted: set[str] = set()
     for line in re.findall(r"^Not in this language: (.*)$", text, FLAGS):
@@ -186,7 +189,7 @@ def available_functions(name: str, funcs: list[str], secs: Mapping[str, str]) ->
         for entry in LANGUAGE_DATA.split(";"):
             label, target = entry.split("=")
             if name == target or name in (target + "/README.md", "docs/" + target + ".md"):
-                language = label.rstrip("*")
+                language = label
                 break
     selected = []
     for func in funcs:
