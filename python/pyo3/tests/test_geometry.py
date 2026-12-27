@@ -2,6 +2,7 @@
 """The pyo3 geometry, torsion and transform functions equal the ctypes ones bit for bit."""
 
 import copy
+import io
 import math
 import pickle
 import random
@@ -202,7 +203,10 @@ def test_shape_kind_is_shared_integer_enum_and_round_trips() -> None:
     assert isinstance(member, int)
     assert copy.copy(member) is member
     # This round-trip uses only the locally created enum member.
-    assert pickle.loads(pickle.dumps(member)) is member
+    stream = io.BytesIO()
+    pickle.Pickler(stream).dump(member)
+    stream.seek(0)
+    assert pickle.Unpickler(stream).load() is member
     for suffix in SUFFIXES:
         for layer in (ct, py):
             from_member = getattr(layer, "composite" + suffix)(
