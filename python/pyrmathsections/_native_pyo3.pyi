@@ -1,5 +1,6 @@
 # Copyright (c) 2026 Kevin J. Rice
 
+import enum
 from collections.abc import Buffer, Iterable, Sequence
 from typing import Final
 
@@ -14,6 +15,8 @@ class LengthMismatchError(ValueError):
 class VertexLayoutError(ValueError):
     len: int
     polygons: int
+
+class LibraryNotFoundError(OSError): ...
 
 class SectionsError(Exception):
     status: int
@@ -252,7 +255,7 @@ class Plastic:
     def __init__(self, zpx: float, zpy: float, x_pna: float, y_pna: float) -> None: ...
 
 class Part:
-    shape: int
+    shape: ShapeKind
     params: list[float]
     dx: float
     dy: float
@@ -287,7 +290,7 @@ class Principal:
     theta: float
     def __init__(self, i1: float, i2: float, theta: float) -> None: ...
 
-class ShapeKind:
+class ShapeKind(enum.IntEnum):
     RECTANGLE: ShapeKind
     CIRCLE: ShapeKind
     HOLLOW_CIRCLE: ShapeKind

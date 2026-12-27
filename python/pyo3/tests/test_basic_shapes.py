@@ -119,3 +119,74 @@ def test_version_matches_cargo_toml() -> None:
     cargo = tomllib.loads((ROOT / "Cargo.toml").read_text())
     if py.__version__ != cargo["package"]["version"]:
         pytest.fail("version differs from Cargo.toml")
+
+
+def stub_symbols(source: str) -> tuple[set[str], dict[str, set[str]], dict[str, dict[str, str]]]:
+    """Read public module names, class members and enum member annotations from a stub."""
+    tree = ast.parse(source)
+    names: set[str] = set()
+    members: dict[str, set[str]] = {}
+    enum_members: dict[str, dict[str, str]] = {}
+    for node in tree.body:
+        if isinstance(node, (ast.FunctionDef, ast.ClassDef)) and not node.name.startswith("_"):
+            names.add(node.name)
+        if isinstance(node, (ast.Assign, ast.AnnAssign)):
+            targets = node.targets if isinstance(node, ast.Assign) else [node.target]
+            names.update(
+                target.id
+                for target in targets
+                if isinstance(target, ast.Name) and not target.id.startswith("_")
+            )
+        if isinstance(node, ast.ClassDef):
+            fields = {
+                item.target.id
+                for item in node.body
+                if isinstance(item, ast.AnnAssign) and isinstance(item.target, ast.Name)
+            }
+            members[node.name] = fields | {
+                item.name
+                for item in node.body
+                if isinstance(item, (ast.FunctionDef, ast.AsyncFunctionDef))
+            }
+            if any(
+                isinstance(base, ast.Attribute) and base.attr == "IntEnum" for base in node.bases
+            ):
+                enum_members[node.name] = {
+                    item.target.id: ast.unparse(item.annotation)
+                    for item in node.body
+                    if isinstance(item, ast.AnnAssign) and isinstance(item.target, ast.Name)
+                }
+    return names, members, enum_members
+
+
+def stub_problems(source: str) -> list[str]:
+    """Compare a stub's public surface with the compiled module."""
+    names, members, enums = stub_symbols(source)
+    problems = [f"name:{name}" for name in names if not hasattr(py, name)]
+    for name, required in members.items():
+        value = getattr(py, name, None)
+        if not name.endswith("Error"):
+            problems.extend(
+                f"member:{name}.{field}" for field in required if not hasattr(value, field)
+            )
+    for name, fields in enums.items():
+        value = getattr(py, name, None)
+        problems.extend(
+            f"enum:{name}.{field}"
+            for field, annotation in fields.items()
+            if not isinstance(getattr(value, field, None), int) or annotation not in (name, "int")
+        )
+    return problems
+
+
+def test_stub_surface_detects_missing_name_field_and_non_integer_enum_member() -> None:
+    """Given edited stub copies, each public API drift is reported by the AST check."""
+    path = ROOT.parent / "pyrmathsections" / "_native_pyo3.pyi"
+    source = path.read_text()
+    assert not stub_problems(source)
+    missing_name = source.replace("def rectangle(", "def absent_rectangle(", 1)
+    missing_field = source.replace("    zpx: float\n", "    zpx_missing: float\n", 1)
+    non_int_enum = source.replace("    RECTANGLE: ShapeKind\n", "    RECTANGLE: str\n", 1)
+    assert any(item.startswith("name:absent_rectangle") for item in stub_problems(missing_name))
+    assert "member:Plastic.zpx_missing" in stub_problems(missing_field)
+    assert "enum:ShapeKind.RECTANGLE" in stub_problems(non_int_enum)

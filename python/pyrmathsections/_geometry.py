@@ -2,38 +2,17 @@
 """Polygons, composites, torsion constants and moment transforms in both precisions."""
 
 import ctypes as ct
-import enum
 from collections.abc import Callable, Sequence
+from contextlib import suppress
 from dataclasses import dataclass
 from inspect import Parameter, Signature
+from typing import cast
 
 from ._errors import check
+from ._kinds import ShapeKind
 from ._native import ERROR_DETAIL, LIB, STRUCTS
 from ._shapes import Section, to_section
 
-SHAPES = [
-    "RECTANGLE",
-    "CIRCLE",
-    "HOLLOW_CIRCLE",
-    "HOLLOW_RECTANGLE",
-    "ELLIPSE",
-    "HOLLOW_ELLIPSE",
-    "TRIANGLE",
-    "TRAPEZOID",
-    "REGULAR_POLYGON",
-    "CIRCULAR_SECTOR",
-    "CIRCULAR_SEGMENT",
-    "SEMICIRCLE",
-    "I_SHAPE",
-    "I_SHAPE_SYMMETRIC",
-    "CHANNEL",
-    "TEE",
-    "ANGLE",
-    "ANGLE_EQUAL",
-    "Z_SHAPE",
-]
-ShapeKind = enum.IntEnum("ShapeKind", {name: number for number, name in enumerate(SHAPES)})
-ShapeKind.__module__ = "pyrmathsections"
 MAX_PARAMS = 6
 # C values that ctypes.byref and the C calls accept.
 Out = ct.Structure | ct.Array[ct.c_double] | ct.Array[ct.c_float] | ct.c_double | ct.c_float
@@ -67,6 +46,10 @@ class Part:
     dy: float = 0.0
     angle: float = 0.0
     weight: float = 1.0
+
+    def __post_init__(self) -> None:
+        with suppress(ValueError):
+            object.__setattr__(self, "shape", cast("type[int]", ShapeKind)(self.shape))
 
 
 @dataclass(frozen=True)

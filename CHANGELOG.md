@@ -68,3 +68,7 @@ First release of the crate `ricemath-sections` on crates.io.
 - Batch functions `polygon_batch` and `rectangle_batch`. The SIMD kernels need the opt-in `simd` feature. The default build forbids unsafe code and uses scalar kernels.
 - Torsion constants: `torsion_circle`, `torsion_hollow_circle`, `torsion_ellipse`, `torsion_equilateral_triangle`, `torsion_rectangle`, `torsion_thin_wall_closed` and `torsion_thin_wall_open_approx`.
 - Every function is checked against high-precision reference values, and a validation report in `docs/validation-report.json` lists the results.
+
+## Python enum compatibility
+
+- I can pass either a `ShapeKind` member or its integer value to composite geometry in both Python bindings.
