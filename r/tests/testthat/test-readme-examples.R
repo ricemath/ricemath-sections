@@ -30,8 +30,14 @@ test_that("the examples of the R page run in order in one new environment", {
   r_blocks <- Filter(function(b) b$lang == "r", blocks)
   expect_gt(length(r_blocks), 0L)
 
-  env <- attach(NULL, name = "readme_examples")
-  on.exit(detach("readme_examples"), add = TRUE)
+  # A new R session has an empty global environment, and the S3 methods of the page must be
+  # found there. The objects of the page go into the global environment and are removed after.
+  before <- ls(globalenv(), all.names = TRUE)
+  on.exit({
+    added <- setdiff(ls(globalenv(), all.names = TRUE), before)
+    rm(list = added, envir = globalenv())
+  }, add = TRUE)
+  env <- globalenv()
   for (k in seq_along(blocks)) {
     b <- blocks[[k]]
     if (b$lang != "r") next
