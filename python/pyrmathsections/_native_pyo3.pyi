@@ -1,5 +1,6 @@
 # Copyright (c) 2026 Kevin J. Rice
 
+import enum
 from collections.abc import Buffer, Iterable, Sequence
 from typing import Final
 
@@ -287,7 +288,7 @@ class Principal:
     theta: float
     def __init__(self, i1: float, i2: float, theta: float) -> None: ...
 
-class ShapeKind:
+class ShapeKind(enum.IntEnum):
     RECTANGLE: ShapeKind
     CIRCLE: ShapeKind
     HOLLOW_CIRCLE: ShapeKind

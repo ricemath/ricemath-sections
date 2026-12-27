@@ -357,7 +357,7 @@ class Plastic:
 
 @dataclass(frozen=True)
 class Part:
-    shape: int
+    shape: ShapeKind
     params: Sequence[float]
     dx: float = 0.0
     dy: float = 0.0

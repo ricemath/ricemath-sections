@@ -34,7 +34,7 @@ record!("Second moments and product of inertia.", Moments(ixx, iyy, ixy));
 record!("Principal second moments and the angle of the first axis.", Principal(i1, i2, theta));
 
 /// One part of a composite; a negative weight is a hole.
-#[pyclass(frozen, eq, get_all, module = "pyrmathsections._native_pyo3")]
+#[pyclass(frozen, eq, module = "pyrmathsections._native_pyo3")]
 #[derive(Clone, Debug, PartialEq)]
 pub(crate) struct Part {
     shape: i64,
@@ -47,36 +47,27 @@ pub(crate) struct Part {
 
 #[pymethods]
 impl Part {
+    #[getter]
+    fn params(&self) -> Vec<f64> { self.params.clone() }
+    #[getter]
+    fn dx(&self) -> f64 { self.dx }
+    #[getter]
+    fn dy(&self) -> f64 { self.dy }
+    #[getter]
+    fn angle(&self) -> f64 { self.angle }
+    #[getter]
+    fn weight(&self) -> f64 { self.weight }
+    #[getter]
+    fn shape(&self, py: Python<'_>) -> PyResult<Py<PyAny>> {
+        let kinds = py.import("pyrmathsections._kinds")?;
+        Ok(kinds.getattr("ShapeKind")?.call1((self.shape,))?.unbind())
+    }
+
     #[new]
     #[pyo3(signature = (shape, params, dx=0.0, dy=0.0, angle=0.0, weight=1.0))]
     fn new(shape: &Bound<'_, PyAny>, params: Vec<f64>, dx: f64, dy: f64, angle: f64, weight: f64) -> PyResult<Self> {
         Ok(Self { shape: shape_number(shape)?, params, dx, dy, angle, weight })
     }
-}
-
-/// The shape numbers of the C interface.
-#[pyclass(eq, eq_int, module = "pyrmathsections._native_pyo3")]
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub(crate) enum ShapeKind {
-    #[pyo3(name = "RECTANGLE")] Rectangle = 0,
-    #[pyo3(name = "CIRCLE")] Circle = 1,
-    #[pyo3(name = "HOLLOW_CIRCLE")] HollowCircle = 2,
-    #[pyo3(name = "HOLLOW_RECTANGLE")] HollowRectangle = 3,
-    #[pyo3(name = "ELLIPSE")] Ellipse = 4,
-    #[pyo3(name = "HOLLOW_ELLIPSE")] HollowEllipse = 5,
-    #[pyo3(name = "TRIANGLE")] Triangle = 6,
-    #[pyo3(name = "TRAPEZOID")] Trapezoid = 7,
-    #[pyo3(name = "REGULAR_POLYGON")] RegularPolygon = 8,
-    #[pyo3(name = "CIRCULAR_SECTOR")] CircularSector = 9,
-    #[pyo3(name = "CIRCULAR_SEGMENT")] CircularSegment = 10,
-    #[pyo3(name = "SEMICIRCLE")] Semicircle = 11,
-    #[pyo3(name = "I_SHAPE")] IShape = 12,
-    #[pyo3(name = "I_SHAPE_SYMMETRIC")] IShapeSymmetric = 13,
-    #[pyo3(name = "CHANNEL")] Channel = 14,
-    #[pyo3(name = "TEE")] Tee = 15,
-    #[pyo3(name = "ANGLE")] Angle = 16,
-    #[pyo3(name = "ANGLE_EQUAL")] AngleEqual = 17,
-    #[pyo3(name = "Z_SHAPE")] ZShape = 18,
 }
 
 /// A shape number from an int or an int-like enum member.
@@ -336,7 +327,8 @@ pub(crate) fn register(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_class::<Part>()?;
     m.add_class::<Moments>()?;
     m.add_class::<Principal>()?;
-    m.add_class::<ShapeKind>()?;
+    let kinds = m.py().import("pyrmathsections._kinds")?;
+    m.add("ShapeKind", kinds.getattr("ShapeKind")?)?;
     macro_rules! add {
         ($($f:ident),*) => { $(m.add_function(wrap_pyfunction!($f, m)?)?;)* };
     }
