@@ -364,6 +364,16 @@ class Part:
     angle: float = 0.0
     weight: float = 1.0
 
+    def __init__(
+        self,
+        shape: int | ShapeKind,
+        params: Sequence[float],
+        dx: float = 0.0,
+        dy: float = 0.0,
+        angle: float = 0.0,
+        weight: float = 1.0,
+    ) -> None: ...
+
 @dataclass(frozen=True)
 class Moments:
     ixx: float

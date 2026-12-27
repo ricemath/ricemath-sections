@@ -207,6 +207,9 @@ def test_shape_kind_is_shared_integer_enum_and_round_trips() -> None:
         from_member = getattr(py, "composite" + suffix)([py.Part(member, [2.0, 3.0])])
         from_int = getattr(py, "composite" + suffix)([py.Part(int(member), [2.0, 3.0])])
         assert from_member == from_int
+        assert tuple(getattr(from_member, field).hex() for field in FIELDS["Section"]) == tuple(
+            getattr(from_int, field).hex() for field in FIELDS["Section"]
+        )
         assert py.Part(member, [2.0, 3.0]).shape is member
         assert getattr(ct, part_name)(int(member), [2.0, 3.0]).shape is member
         errors = []
