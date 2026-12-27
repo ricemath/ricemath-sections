@@ -5,15 +5,14 @@ use std::process::Command;
 
 const SHORT: &str = "libricemath_sections_capi.so";
 
-// The test executable is target/<profile>/deps/<test>; the cdylib is target/<profile>/<SHORT>.
+// The test executable is under target/<profile>/build/...; the cdylib is in the folder of the profile.
 fn shared_library() -> PathBuf {
     let exe = std::env::current_exe().expect("test executable path");
-    let profile = exe
-        .parent()
-        .and_then(Path::parent)
-        .expect("target profile folder");
-    let lib = profile.join(SHORT);
-    assert!(lib.exists(), "missing {}; build the capi package first", lib.display());
+    let lib = exe
+        .ancestors()
+        .map(|dir| dir.join(SHORT))
+        .find(|candidate| candidate.is_file())
+        .unwrap_or_else(|| panic!("no {SHORT} above {}; build the capi package first", exe.display()));
     lib
 }
 
