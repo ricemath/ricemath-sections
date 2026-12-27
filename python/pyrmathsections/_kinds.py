@@ -24,5 +24,8 @@ SHAPES = (
     "ANGLE_EQUAL",
     "Z_SHAPE",
 )
-ShapeKind = enum.IntEnum("ShapeKind", {name: number for number, name in enumerate(SHAPES)})
-ShapeKind.__module__ = "pyrmathsections"
+ShapeKind = enum.IntEnum(
+    "ShapeKind",
+    {name: number for number, name in enumerate(SHAPES)},
+    module="pyrmathsections",
+)

@@ -2,12 +2,14 @@
 """Polygons, composites, torsion constants and moment transforms in both precisions."""
 
 import ctypes as ct
+from contextlib import suppress
+from typing import cast
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from inspect import Parameter, Signature
 
 from ._errors import check
-from ._kinds import SHAPES, ShapeKind
+from ._kinds import ShapeKind
 from ._native import ERROR_DETAIL, LIB, STRUCTS
 from ._shapes import Section, to_section
 
@@ -46,10 +48,8 @@ class Part:
     weight: float = 1.0
 
     def __post_init__(self) -> None:
-        try:
-            object.__setattr__(self, "shape", ShapeKind(self.shape))
-        except ValueError:
-            pass
+        with suppress(ValueError):
+            object.__setattr__(self, "shape", cast(type[ShapeKind], ShapeKind)(self.shape))
 
 
 @dataclass(frozen=True)
