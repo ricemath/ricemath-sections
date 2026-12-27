@@ -32,10 +32,14 @@ test_that("the examples of the R page run in order in one new environment", {
 
   # A new R session has an empty global environment, and the S3 methods of the page must be
   # found there. The objects of the page go into the global environment and are removed after.
-  before <- ls(globalenv(), all.names = TRUE)
+  # The page redefines names that the test helpers set in the global env (nominal, std_dev), so
+  # the global env is restored exactly after the run: removed names are dropped and every
+  # saved name gets its earlier value back.
+  saved <- as.list(globalenv(), all.names = TRUE)
   on.exit({
-    added <- setdiff(ls(globalenv(), all.names = TRUE), before)
-    rm(list = added, envir = globalenv())
+    now <- ls(globalenv(), all.names = TRUE)
+    rm(list = setdiff(now, names(saved)), envir = globalenv())
+    for (nm in names(saved)) assign(nm, saved[[nm]], envir = globalenv())
   }, add = TRUE)
   env <- globalenv()
   for (k in seq_along(blocks)) {
