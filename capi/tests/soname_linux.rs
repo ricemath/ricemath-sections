@@ -7,18 +7,30 @@ const SHORT: &str = "libricemath_sections_capi.so";
 
 type TestResult = Result<(), String>;
 
-// The test executable is under target/<profile>/build/...; the cdylib is in the folder of the profile.
+// `cargo test` does not build the cdylib, and an old file may sit in target/. So build the
+// package here, then read the file in the debug folder of the target directory.
 fn shared_library() -> Result<PathBuf, String> {
-    let exe = std::env::current_exe().map_err(|e| format!("test executable path: {e}"))?;
-    exe.ancestors()
-        .map(|dir| dir.join(SHORT))
-        .find(|candidate| candidate.is_file())
-        .ok_or_else(|| {
-            format!(
-                "no {SHORT} above {}; build the capi package first",
-                exe.display()
-            )
-        })
+    let manifest = Path::new(env!("CARGO_MANIFEST_DIR"));
+    let workspace = manifest.parent().unwrap_or(manifest);
+    let status = Command::new(env!("CARGO"))
+        .args(["build", "--offline", "-p", "ricemath-sections-capi"])
+        .current_dir(workspace)
+        .status()
+        .map_err(|e| format!("run cargo build: {e}"))?;
+    if !status.success() {
+        return Err("cargo build -p ricemath-sections-capi failed".to_string());
+    }
+    let target = match std::env::var_os("CARGO_TARGET_DIR") {
+        Some(dir) if Path::new(&dir).is_absolute() => PathBuf::from(dir),
+        Some(dir) => workspace.join(dir),
+        None => workspace.join("target"),
+    };
+    let lib = target.join("debug").join(SHORT);
+    if lib.is_file() {
+        Ok(lib)
+    } else {
+        Err(format!("no {} after the build", lib.display()))
+    }
 }
 
 fn readelf_dynamic(file: &Path) -> Result<String, String> {
