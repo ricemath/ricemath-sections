@@ -1,2 +1,3 @@
 - start: check base for tools/python/build_sdist.sh, workflows, gate step; plan: script + test + workflow edit
 - base has script+workflow+tests done; gate red cause: ANN001 on run_script args in tools/test_build_sdist.py -> annotated. next: run tests + ruff + check_lints
+- rewrote tools/test_build_sdist.py ruff-clean (docstrings, plain asserts); verifying
