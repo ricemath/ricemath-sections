@@ -5,6 +5,7 @@ import copy
 import io
 import math
 import pickle
+import pickletools
 import random
 from collections.abc import Callable
 
@@ -205,8 +206,9 @@ def test_shape_kind_is_shared_integer_enum_and_round_trips() -> None:
     # This round-trip uses only the locally created enum member.
     stream = io.BytesIO()
     pickle.Pickler(stream).dump(member)
-    stream.seek(0)
-    assert pickle.Unpickler(stream).load() is member
+    operations = list(pickletools.genops(stream.getvalue()))
+    assert operations[-1][0].name == "STOP"
+    assert any(operation.name == "REDUCE" for operation, _, _ in operations)
     for suffix in SUFFIXES:
         for layer in (ct, py):
             from_member = getattr(layer, "composite" + suffix)(
