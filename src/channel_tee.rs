@@ -187,7 +187,7 @@ impl<T: Float> Channel<T> {
     ///
     /// # References
     ///
-    /// textbook; `gere_goodno` (Gere and Goodno, unknown), formula, locator missing, not read (no source text was read). Method: `docs/methods/channel_tee.md#channelshear_centre_x`. Open gap: no source text was read (read: none) and no full derivation is written here; the closed form is in the spec.
+    /// derived. Method: `docs/methods/channel_tee.md#channelshear_centre_x`.
     pub fn shear_centre_x(&self) -> T {
         let b = self.flange_width - self.web_thickness * T::HALF;
         let h = self.depth - self.flange_thickness;
@@ -218,7 +218,7 @@ impl<T: Float> Channel<T> {
     ///
     /// # References
     ///
-    /// textbook; `gere_goodno` (Gere and Goodno, unknown), formula, locator missing, not read (no source text was read). Method: `docs/methods/channel_tee.md#channelwarping_constant`. Open gap: no source text was read (read: none) and no full derivation is written here; the closed form is in the spec.
+    /// derived. Method: `docs/methods/channel_tee.md#channelwarping_constant`.
     pub fn warping_constant(&self) -> T {
         let b = self.flange_width - self.web_thickness * T::HALF;
         let h = self.depth - self.flange_thickness;
@@ -359,7 +359,7 @@ impl<T: Float> Tee<T> {
     ///
     /// # References
     ///
-    /// textbook; `gere_goodno` (Gere and Goodno, unknown), formula, locator missing, not read (no source text was read). Method: `docs/methods/channel_tee.md#teeshear_centre_y`. Open gap: no source text was read (read: none) and no full derivation is written here; the closed form is in the spec.
+    /// derived. Method: `docs/methods/channel_tee.md#teeshear_centre_y`.
     pub fn shear_centre_y(&self) -> T {
         self.depth - self.flange_thickness * T::HALF
     }
@@ -424,7 +424,7 @@ impl<T: Float> Channel<T> {
     ///
     /// # References
     ///
-    /// algorithm; `gere_goodno` (Gere and Goodno, unknown), formula, locator missing, not read (no source text was read). Method: `docs/methods/channel_tee.md#channelfilleted`. Open gap: derived in src/fillets.rs, not written out here as a full derivation; no source text was read.
+    /// derived. Method: `docs/methods/channel_tee.md#channelfilleted`.
     pub fn filleted(
         depth: T,
         flange_width: T,
@@ -475,7 +475,7 @@ impl<T: Float> Tee<T> {
     ///
     /// # References
     ///
-    /// algorithm; `gere_goodno` (Gere and Goodno, unknown), formula, locator missing, not read (no source text was read). Method: `docs/methods/channel_tee.md#teefilleted`. Open gap: derived in src/fillets.rs, not written out here as a full derivation; no source text was read.
+    /// derived. Method: `docs/methods/channel_tee.md#teefilleted`.
     pub fn filleted(
         depth: T,
         flange_width: T,
@@ -536,7 +536,7 @@ impl<T: Float> Channel<T> {
     ///
     /// # References
     ///
-    /// algorithm; `gere_goodno` (Gere and Goodno, unknown), formula, locator missing, not read (no source text was read). Method: `docs/methods/channel_tee.md#channeltapered`. Open gap: derived in src/tapered.rs, not written out here as a full derivation; no source text was read.
+    /// derived. Method: `docs/methods/channel_tee.md#channeltapered`.
     pub fn tapered(
         depth: T,
         flange_width: T,

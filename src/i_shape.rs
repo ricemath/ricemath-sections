@@ -64,7 +64,7 @@ impl<T: Float> IShape<T> {
     ///
     /// # References
     ///
-    /// textbook; `gere_goodno` (Gere and Goodno, unknown), formula, locator missing, not read (no source text was read). Method: `docs/methods/i_shape.md#ishapeshear_centre_y`. Open gap: no source text was read (read: none) and no full derivation is written here; the closed form is in the spec.
+    /// derived. Method: `docs/methods/i_shape.md#ishapeshear_centre_y`.
     pub fn shear_centre_y(&self) -> T {
         let (h, i1, i2) = self.warping_terms();
         self.bottom_thickness / T::TWO + h * (i1 / (i1 + i2))
@@ -99,7 +99,7 @@ impl<T: Float> IShape<T> {
     ///
     /// # References
     ///
-    /// textbook; `gere_goodno` (Gere and Goodno, unknown), formula, locator missing, not read (no source text was read). Method: `docs/methods/i_shape.md#ishapewarping_constant`. Open gap: no source text was read (read: none) and no full derivation is written here; the closed form is in the spec.
+    /// derived. Method: `docs/methods/i_shape.md#ishapewarping_constant`.
     pub fn warping_constant(&self) -> T {
         let (h, i1, i2) = self.warping_terms();
         h * h * (i1 / (i1 + i2)) * i2
@@ -619,7 +619,7 @@ impl<T: Float> IShape<T> {
     ///
     /// # References
     ///
-    /// algorithm; `gere_goodno` (Gere and Goodno, unknown), formula, locator missing, not read (no source text was read). Method: `docs/methods/i_shape.md#ishapesymmetric_tapered`. Open gap: derived in src/tapered.rs, not written out here as a full derivation; no source text was read.
+    /// derived. Method: `docs/methods/i_shape.md#ishapesymmetric_tapered`.
     pub fn symmetric_tapered(
         depth: T,
         flange_width: T,

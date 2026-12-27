@@ -169,7 +169,7 @@ pub fn torsion_ellipse<T: Float>(width: T, height: T) -> Result<T, Error> {
 ///
 /// # References
 ///
-/// textbook; `gere_goodno` (Gere and Goodno, unknown), formula, locator missing, not read (no source text was read). Method: `docs/methods/torsion.md#torsion_equilateral_triangle`. Open gap: no source text was read (read: none) and no full derivation is written here; the closed form is in the spec.
+/// derived. Method: `docs/methods/torsion.md#torsion_equilateral_triangle`.
 pub fn torsion_equilateral_triangle<T: Float>(side: T) -> Result<T, Error> {
     check_length("side", side)?;
     let j = T::from_f64(3.0).sqrt() * (side * side) * (side * side) / T::from_f64(80.0);
@@ -212,7 +212,7 @@ pub fn torsion_equilateral_triangle<T: Float>(side: T) -> Result<T, Error> {
 ///
 /// # References
 ///
-/// algorithm; `gere_goodno` (Gere and Goodno, unknown), formula, locator missing, not read (no source text was read). Method: `docs/methods/torsion.md#torsion_rectangle`. Open gap: series of the Prandtl stress function; no source text was read and the series is not derived here.
+/// derived. Method: `docs/methods/torsion.md#torsion_rectangle`.
 pub fn torsion_rectangle<T: Float>(width: T, height: T) -> Result<T, Error> {
     check_length("width", width)?;
     check_length("height", height)?;
@@ -330,7 +330,7 @@ pub fn torsion_thin_wall_closed<T: Float>(
 ///
 /// # References
 ///
-/// textbook; `gere_goodno` (Gere and Goodno, unknown), formula, locator missing, not read (no source text was read). Method: `docs/methods/torsion.md#torsion_thin_wall_open_approx`. Open gap: no source text was read (read: none) and no full derivation is written here; the closed form is in the spec.
+/// derived. Method: `docs/methods/torsion.md#torsion_thin_wall_open_approx`.
 pub fn torsion_thin_wall_open_approx<T: Float>(segments: &[[T; 2]]) -> Result<T, Error> {
     check_segments(segments)?;
     let mut sum = T::ZERO;

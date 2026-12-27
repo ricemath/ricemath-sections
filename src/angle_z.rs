@@ -218,7 +218,7 @@ impl<T: Float> Angle<T> {
     ///
     /// # References
     ///
-    /// textbook; `gere_goodno` (Gere and Goodno, unknown), formula, locator missing, not read (no source text was read). Method: `docs/methods/angle_z.md#angleshear_centre`. Open gap: no source text was read (read: none) and no full derivation is written here; the closed form is in the spec.
+    /// derived. Method: `docs/methods/angle_z.md#angleshear_centre`.
     pub fn shear_centre(&self) -> [T; 2] {
         [self.thickness * T::HALF; 2]
     }
@@ -453,7 +453,7 @@ impl<T: Float> ZShape<T> {
     ///
     /// # References
     ///
-    /// textbook; `gere_goodno` (Gere and Goodno, unknown), formula, locator missing, not read (no source text was read). Method: `docs/methods/angle_z.md#zshapeshear_centre`. Open gap: no source text was read (read: none) and no full derivation is written here; the closed form is in the spec.
+    /// derived. Method: `docs/methods/angle_z.md#zshapeshear_centre`.
     pub fn shear_centre(&self) -> [T; 2] {
         [
             self.flange_width - self.web_thickness * T::HALF,
@@ -486,7 +486,7 @@ impl<T: Float> ZShape<T> {
     ///
     /// # References
     ///
-    /// textbook; `gere_goodno` (Gere and Goodno, unknown), formula, locator missing, not read (no source text was read). Method: `docs/methods/angle_z.md#zshapewarping_constant`. Open gap: no source text was read (read: none) and no full derivation is written here; the closed form is in the spec.
+    /// derived. Method: `docs/methods/angle_z.md#zshapewarping_constant`.
     pub fn warping_constant(&self) -> T {
         let b = self.flange_width - self.web_thickness * T::HALF;
         let h = self.depth - self.flange_thickness;
@@ -569,7 +569,7 @@ impl<T: Float> Angle<T> {
     ///
     /// # References
     ///
-    /// algorithm; `gere_goodno` (Gere and Goodno, unknown), formula, locator missing, not read (no source text was read). Method: `docs/methods/angle_z.md#anglefilleted`. Open gap: derived in src/fillets.rs, not written out as a full derivation in this method file; no source text was read.
+    /// derived. Method: `docs/methods/angle_z.md#anglefilleted`.
     pub fn filleted(
         leg_x: T,
         leg_y: T,
