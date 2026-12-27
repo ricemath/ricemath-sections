@@ -4,6 +4,7 @@ This file lists what is new in each release, for a user of the library. Dates us
 
 ## Unreleased
 
+- Package (contributors): the source package is built by `tools/python/build_sdist.sh`, in the gate and in the release workflow. It moves the licence copies out of `python/` for the build and puts them back, so `maturin sdist` no longer stops with "was already added".
 - Package (contributors): the gate and the platform run test the unpacked crate package as a user gets it; tests that read repository files stay out of the package and run in the gate.
 - Rust API change (for release 0.2.0): `Measured`, `Warning`, `WarningKind`, `Uncertain`, `Unavailable`, `Field` and `Fraction` in `ricemath_sections::uncertain` are now the shared types of `ricemath-core` (`ricemath_core::measured`), so a measured value goes into any ricemath library. `Measured::new` gives the shared `UncertainError`; `From` turns it into the `UncertainError` of this library. `WarningKind` gains the variant `OutsideCalibration`. No result, warning or error text changes.
 - CI: the GitHub gate runs for pushes to `main`, `dev-*`, `release/**` and tags, and for pull requests, not for each task branch push.
