@@ -31,6 +31,8 @@ cc -std=c99 -I capi/include prog.c -L target/release -lricemath_sections_capi -l
 LD_LIBRARY_PATH=target/release ./a.out
 ```
 
+The shared library names itself `libricemath_sections_capi.so` (Linux) or `@rpath/libricemath_sections_capi.dylib` (macOS), not its build folder. A program finds it through the library path of the system, or through an rpath that the linker adds, so `LD_LIBRARY_PATH` is needed only when the library is not in a standard folder.
+
 ## Prebuilt archives
 
 Get the archives from [GitHub Releases](https://github.com/ricemath/ricemath-sections/releases).
