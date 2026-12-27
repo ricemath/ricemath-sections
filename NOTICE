@@ -13,8 +13,7 @@ Third-party material used to check this crate. No third-party code or text is in
    tolerance factor k of the fixtures) and the coarse polygon check (route X). No code of it
    is in this repository.
 
-3. libm (Rust crate), the only dependency, MIT OR Apache-2.0 (its own licence files ship with
-   the crate).
+3. libm (Rust crate), the only dependency, MIT (see the licence text below).
 
 The formulas are textbook mechanics of materials and Green's theorem. No source text was read
 for this repository, no table of commercial shapes is copied, and no code of another section
