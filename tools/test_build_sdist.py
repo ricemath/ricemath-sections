@@ -6,6 +6,7 @@ Each script test copies the script into a temporary tree with its own python/ fo
 maturin, so the repository's own licence files are never touched.
 """
 
+import asyncio
 import os
 import re
 import shutil
@@ -31,7 +32,9 @@ echo archive > "$out/pkg-0.1.0.tar.gz"
 """
 
 
-async def _run_command(command: list[str], cwd: Path, env: dict[str, str]) -> subprocess.CompletedProcess[str]:
+async def _run_command(
+    command: list[str], cwd: Path, env: dict[str, str]
+) -> subprocess.CompletedProcess[str]:
     """Run a command in cwd with env and return its exit code and text output."""
     process = await asyncio.create_subprocess_exec(
         *command,
@@ -41,9 +44,7 @@ async def _run_command(command: list[str], cwd: Path, env: dict[str, str]) -> su
         stderr=asyncio.subprocess.PIPE,
     )
     out, err = await process.communicate()
-    return subprocess.CompletedProcess(
-        command, process.returncode or 0, out.decode(), err.decode()
-    )
+    return subprocess.CompletedProcess(command, process.returncode or 0, out.decode(), err.decode())
 
 
 class BuildSdistScriptTest(unittest.TestCase):
