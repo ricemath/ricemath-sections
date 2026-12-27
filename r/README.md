@@ -585,10 +585,16 @@ another package. It knows the class name, the accessors `nominal()` and `std_dev
 library(ricemathsections)
 
 # A measured number: a value and its standard deviation. The package reads it with the
-# accessors nominal() and std_dev(), so this small example defines them.
+# accessors nominal() and std_dev() and uses the operators of the class, so this small
+# example defines them. The operators work on the values only (a sketch, not a full type).
 measured <- function(value, sd) structure(list(value = value, sd = sd), class = "uncertain")
 nominal <- function(x) x$value
 std_dev <- function(x) x$sd
+Ops.uncertain <- function(e1, e2) {
+  v1 <- if (inherits(e1, "uncertain")) e1$value else e1
+  v2 <- if (inherits(e2, "uncertain")) e2$value else e2
+  get(.Generic)(v1, v2)
+}
 
 torsion_rectangle(6, 4)                                # plain call
 torsion_rectangle(measured(6, 0.1), measured(4, 0.1))  # uncertain call
