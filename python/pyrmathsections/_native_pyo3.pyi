@@ -16,6 +16,8 @@ class VertexLayoutError(ValueError):
     len: int
     polygons: int
 
+class LibraryNotFoundError(OSError): ...
+
 class SectionsError(Exception):
     status: int
     status_name: str

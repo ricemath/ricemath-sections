@@ -130,6 +130,9 @@ def stub_symbols(source: str) -> tuple[set[str], dict[str, set[str]], dict[str, 
     for node in tree.body:
         if isinstance(node, (ast.FunctionDef, ast.ClassDef)) and not node.name.startswith("_"):
             names.add(node.name)
+        if isinstance(node, (ast.Assign, ast.AnnAssign)):
+            targets = node.targets if isinstance(node, ast.Assign) else [node.target]
+            names.update(target.id for target in targets if isinstance(target, ast.Name) and not target.id.startswith("_"))
         if isinstance(node, ast.ClassDef):
             fields = {
                 item.target.id
@@ -152,9 +155,18 @@ def stub_problems(source: str) -> list[str]:
     """Compare a stub's public surface with the compiled module."""
     names, members, enums = stub_symbols(source)
     problems = [f"name:{name}" for name in names if not hasattr(py, name)]
+    stub_names = names
+    runtime_names = {
+        name for name in dir(py) if not name.startswith("_")
+    }
+    problems.extend(f"stub-name:{name}" for name in runtime_names if name not in stub_names)
     for name, required in members.items():
         value = getattr(py, name, None)
         if not name.endswith("Error"):
+            runtime_members = {field for field in dir(value) if not field.startswith("_")}
+            if hasattr(value, "__init__"):
+                runtime_members.add("__init__")
+            problems.extend(f"member:{name}.{field}" for field in runtime_members if field not in required)
             problems.extend(f"member:{name}.{field}" for field in required if not hasattr(value, field))
     for name, fields in enums.items():
         value = getattr(py, name, None)
