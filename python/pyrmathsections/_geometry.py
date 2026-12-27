@@ -2,12 +2,12 @@
 """Polygons, composites, torsion constants and moment transforms in both precisions."""
 
 import ctypes as ct
-import enum
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from inspect import Parameter, Signature
 
 from ._errors import check
+from ._kinds import SHAPES, ShapeKind
 from ._native import ERROR_DETAIL, LIB, STRUCTS
 from ._shapes import Section, to_section
 
@@ -32,8 +32,6 @@ SHAPES = [
     "ANGLE_EQUAL",
     "Z_SHAPE",
 ]
-ShapeKind = enum.IntEnum("ShapeKind", {name: number for number, name in enumerate(SHAPES)})
-ShapeKind.__module__ = "pyrmathsections"
 MAX_PARAMS = 6
 # C values that ctypes.byref and the C calls accept.
 Out = ct.Structure | ct.Array[ct.c_double] | ct.Array[ct.c_float] | ct.c_double | ct.c_float
