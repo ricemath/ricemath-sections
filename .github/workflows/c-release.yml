@@ -239,7 +239,9 @@ jobs:
           path = sys.argv[1]
           if path.endswith('.zip'):
               archive = zipfile.ZipFile(path)
-              read = archive.read
+              def read(name):
+                  member = next(item for item in archive.namelist() if item.endswith('/' + name))
+                  return archive.read(member)
           else:
               archive = tarfile.open(path, 'r:gz')
               def read(name):
