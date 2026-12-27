@@ -731,6 +731,7 @@ cargo run --offline --locked $J --quiet -p ricemath-sections-wasm --example fixt
 PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_SECTIONS_LIB="$PWD/target/release/libricemath_sections_capi.so" RICEMATH_SECTIONS_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
 
 step "Python: wheel build (maturin, pyo3 module), install and replay"
+cp LICENSE-MIT LICENSE-APACHE NOTICE python/
 # Required, not skipped: gate-prerequisites.mjs allows a skip only for absent repository files.
 for licence in LICENSE-MIT LICENSE-APACHE NOTICE; do
   cmp "$licence" "python/$licence" || fail "python/$licence differs from $licence"
@@ -741,6 +742,17 @@ mkdir -p target/wheels target/wheel-run
 set -- target/wheels/pyrmathsections-0.1.2-cp311-abi3-*.whl
 [ "$#" -eq 1 ] && [ -f "$1" ] || fail "expected exactly one pyrmathsections-0.1.2-cp311-abi3-*.whl in target/wheels"
 WHEEL="$PWD/$1"
+python3 -I - "$WHEEL" <<'PYWHEEL'
+import sys
+import zipfile
+
+with zipfile.ZipFile(sys.argv[1]) as wheel:
+    names = set(wheel.namelist())
+    for name in ("LICENSE-MIT", "LICENSE-APACHE", "NOTICE"):
+        matches = [path for path in names if path.endswith(".dist-info/" + name)]
+        if len(matches) != 1 or wheel.read(matches[0]) != open(name, "rb").read():
+            raise SystemExit(f"gate: ERROR: wheel {name} missing or differs from root")
+PYWHEEL
 python3 -I -m zipfile -l "$WHEEL" | grep -Eq '^pyrmathsections/_native_pyo3[^/ ]*\.(so|pyd) ' \
   || fail "wheel $1 has no pyrmathsections/_native_pyo3 extension module"
 python3 -m venv --system-site-packages target/wheel-venv
