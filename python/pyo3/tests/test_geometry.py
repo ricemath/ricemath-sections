@@ -206,6 +206,7 @@ def test_shape_kind_is_shared_integer_enum_and_round_trips() -> None:
         from_int = getattr(py, "composite" + suffix)([py.Part(int(member), [2.0, 3.0])])
         assert from_member == from_int
         assert py.Part(member, [2.0, 3.0]).shape is member
+        assert ct.Part(int(member), [2.0, 3.0]).shape is member
         errors = []
         for layer in (ct, py):
             with pytest.raises(layer.SectionsError) as caught:

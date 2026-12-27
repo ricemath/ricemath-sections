@@ -11,27 +11,6 @@ from ._kinds import SHAPES, ShapeKind
 from ._native import ERROR_DETAIL, LIB, STRUCTS
 from ._shapes import Section, to_section
 
-SHAPES = [
-    "RECTANGLE",
-    "CIRCLE",
-    "HOLLOW_CIRCLE",
-    "HOLLOW_RECTANGLE",
-    "ELLIPSE",
-    "HOLLOW_ELLIPSE",
-    "TRIANGLE",
-    "TRAPEZOID",
-    "REGULAR_POLYGON",
-    "CIRCULAR_SECTOR",
-    "CIRCULAR_SEGMENT",
-    "SEMICIRCLE",
-    "I_SHAPE",
-    "I_SHAPE_SYMMETRIC",
-    "CHANNEL",
-    "TEE",
-    "ANGLE",
-    "ANGLE_EQUAL",
-    "Z_SHAPE",
-]
 MAX_PARAMS = 6
 # C values that ctypes.byref and the C calls accept.
 Out = ct.Structure | ct.Array[ct.c_double] | ct.Array[ct.c_float] | ct.c_double | ct.c_float
