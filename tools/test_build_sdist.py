@@ -48,7 +48,7 @@ class BuildSdistScriptTest(unittest.TestCase):
         for name in LICENCES:
             (self.tmp / name).write_text(f"text of {name}\n")
 
-    def run_script(self, *args, fail=False):
+    def run_script(self, *args: str, fail: bool = False) -> subprocess.CompletedProcess[str]:
         env = dict(self.env)
         if fail:
             env["STUB_FAIL"] = "1"
