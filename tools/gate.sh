@@ -498,6 +498,7 @@ python3 -I tools/check_c_exports.py target/release/libricemath_sections_capi.a c
 python3 -I tools/test_check_c_exports.py
 python3 -I tools/check_scope_forms.py docs/uncertainty-scope.md capi/include/ricemath_sections_uncertain.h
 python3 -I tools/test_check_scope_forms.py
+python3 -I tools/test_build_sdist.py
 
 step "C library: C99 smoke test"
 cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/smoke.c target/release/libricemath_sections_capi.a -ldl -lpthread -lm -o target/capi/smoke
@@ -780,11 +781,10 @@ cargo build --offline --locked $J --release --manifest-path python/pyo3/Cargo.to
 unset CARGO_TARGET_DIR
 
 step "Python: source package (sdist) content, install with no C library, replay"
-# Wheel staging copies duplicate the canonical files included by Cargo in the sdist.
-python3 -I -c 'from pathlib import Path; [Path("python", name).unlink(missing_ok=True) for name in ("LICENSE-MIT", "LICENSE-APACHE", "NOTICE")]'
+# The script moves the wheel staging copies out of python/ for the build and puts them back after it.
 python3 -I tools/gen_keep.py --check
 rm -rf target/sdist-gate
-(cd python && CARGO_TARGET_DIR="$OLDPWD/target/pyo3" maturin sdist --out "$OLDPWD/target/sdist-gate")
+CARGO_TARGET_DIR="$PWD/target/pyo3" bash tools/python/build_sdist.sh target/sdist-gate
 python3 -I - <<'PY'
 import glob
 import tarfile
@@ -794,8 +794,8 @@ names = tarfile.open(archive).getnames()
 base = names[0].split("/")[0]
 for need in ("src/lib.rs", "capi/src/lib.rs", "python/pyo3/src/lib.rs", "python/pyo3/src/keep.rs",
              "python/pyo3/Cargo.lock", "Cargo.lock", "LICENSE-MIT", "LICENSE-APACHE", "NOTICE"):
-    if f"{base}/{need}" not in names:
-        raise SystemExit(f"gate: ERROR: the source package has no {need}")
+    if names.count(f"{base}/{need}") != 1:
+        raise SystemExit(f"gate: ERROR: the source package has no {need}, or it has it more than once")
 bad = [n for n in names if n.lower().endswith((".so", ".dylib", ".dll", ".a", ".lib", ".pyd"))]
 if bad or any("/_lib/" in n for n in names):
     raise SystemExit(f"gate: ERROR: the source package holds built files: {bad}")
