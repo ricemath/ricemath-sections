@@ -58,7 +58,7 @@ fn equilateral_triangle_stress_function_and_j() {
 #[test]
 fn rectangle_torsion_series() {
     let (big, small) = (2.0_f64, 1.0_f64);
-    let pi = std::f64::consts::PI;
+    let pi = core::f64::consts::PI;
     let mut sum = 0.0;
     for n in (1..4001).step_by(2) {
         let n = f64::from(n);
