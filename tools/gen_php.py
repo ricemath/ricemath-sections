@@ -171,7 +171,14 @@ def parse_header(text: str) -> tuple[list[str], list[CFunc]]:
         match = FUNC_RE.match(statement)
         if match is not None:
             name = match.group(2)
-            funcs.append(CFunc(name, name.removeprefix("rm_sections_"), match.group(1), parse_args(match.group(3))))
+            funcs.append(
+                CFunc(
+                    name,
+                    name.removeprefix("rm_sections_"),
+                    match.group(1),
+                    parse_args(match.group(3)),
+                )
+            )
             continue
         key = type_key(statement)
         if key is None or key in seen:
@@ -305,7 +312,8 @@ def php_param(arg: Arg) -> str:
 
 def user_args(func: CFunc) -> list[Arg]:
     """Return arguments that the PHP method exposes."""
-    return [arg for arg in func.args if not is_detail(arg) and not is_out(arg) and not is_count(arg)]
+    hidden = (is_detail, is_out, is_count)
+    return [arg for arg in func.args if not any(test(arg) for test in hidden)]
 
 
 def quote_list(names: list[str] | tuple[str, ...]) -> str:
@@ -318,17 +326,17 @@ def emit_struct_class(php_name: str, fields: list[str]) -> str:
     props = "\n".join(f"        public float ${php_field(field)}," for field in fields)
     reads = "\n".join(f"            (float) $out->{field}," for field in fields)
     values = ", ".join(f"$this->{php_field(field)}" for field in fields)
-    return (
-        f"readonly class {php_name}\n{{\n    public function __construct(\n{props}\n    ) {{}}\n\n"
-        f"    public static function fromC(\\FFI\\CData $out): self\n    {{\n        return new self(\n{reads}\n"
-        f"        );\n    }}\n\n    /** @return list<float> */\n    public function values(): array\n"
-        f"    {{\n        return [{values}];\n    }}\n}}\n"
-    )
+    head = f"readonly class {php_name}\n{{\n    public function __construct(\n{props}\n    ) {{}}\n\n"
+    from_c = "    public static function fromC(\\FFI\\CData $out): self\n    {\n"
+    body = f"        return new self(\n{reads}\n        );\n    }}\n\n"
+    values_fn = "    /** @return list<float> */\n    public function values(): array\n"
+    tail = f"    {{\n        return [{values}];\n    }}\n}}\n"
+    return head + from_c + body + values_fn + tail
 
 
 def fixed_classes() -> str:
     """Return the PHP classes that are not one C numeric struct."""
-    return r'''readonly class Point
+    return r"""readonly class Point
 {
     public function __construct(public float $x, public float $y) {}
 
@@ -461,7 +469,7 @@ readonly class Part
         public float $weight,
     ) {}
 }
-'''
+"""
 
 
 def emit_shape(shapes: list[tuple[str, str]]) -> str:
