@@ -1,2 +1,0 @@
-- Plan: fix refurb FURB101 in tools/check_fortran_example.py (use Path.read_text), run its focused check, commit.
-- Fixed FURB101 (Path.read_text). Next: commit.
