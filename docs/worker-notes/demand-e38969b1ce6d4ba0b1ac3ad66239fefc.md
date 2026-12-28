@@ -1,4 +1,0 @@
-- Plan: replace every digest of ghcr.io/ricemath/ricemath-gate in .github/workflows/ with sha256:ad930e5e..., change nothing else, run node --test gate-prerequisites.mjs.
-- Started: grep workflows for the image.
-- Replaced digest in ci.yml and test pin in gate-prerequisites.mjs:366; running node --test.
-- Test run: 83/83 pass. Committing.
