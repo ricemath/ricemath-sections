@@ -3,6 +3,9 @@
 Will build a PHP 8.2+ FFI package over ricemath-sections-capi: composer.json, generated declarations and wrappers, plain tests (coverage, replay, errors, loader, page), php/gate.sh, and php/README.md. Generator tools/gen_php.py reads the C headers so the function count is not hard-coded. Replay uses the same Java fixture data and tolerances.
 
 Why: php/README.md still says the package is in preparation. The page, tests and loader must match the other language packages and pass check_pages plus php/gate.sh.
+
+Read headers (125 C functions), Java replay (exact bits, 128*eps formed rows, 1e-9 uncertain gradients) and check_pages section rules. Next: generate declarations, wrappers and the page table from the headers.
+C library release build finished. Generating fixture replay data and writing gen_php.py plus the PHP sources.
 - 2026-12-28T01:28:42Z launcher: no commit for 60 s; 91 s elapsed. Files changed so far: docs/worker-notes/demand-09b1f646ee6e41adb4e767f904d9bf8f.md.
 - 2026-12-28T01:29:43Z launcher: no commit for 60 s; 151 s elapsed. Files changed so far: docs/worker-notes/demand-09b1f646ee6e41adb4e767f904d9bf8f.md.
 - 2026-12-28T01:30:44Z launcher: no commit for 60 s; 213 s elapsed. Files changed so far: docs/worker-notes/demand-09b1f646ee6e41adb4e767f904d9bf8f.md.
