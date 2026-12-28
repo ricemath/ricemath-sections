@@ -29,6 +29,7 @@ class SectionsException extends \RuntimeException
 {
     public function __construct(
         public readonly Kind $kind,
+        int $code,
         public readonly int $set,
         public readonly int $expected,
         public readonly int $found,
