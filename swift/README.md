@@ -3,7 +3,76 @@
 **Languages:** [Rust](https://github.com/ricemath/ricemath-sections/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-sections/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-sections/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-sections/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-sections/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-sections/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-sections/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-sections/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-sections/blob/main/docs/ada.md) | [Kotlin](https://github.com/ricemath/ricemath-sections/blob/main/kotlin/README.md) | [Fortran](https://github.com/ricemath/ricemath-sections/blob/main/fortran/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-sections/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-sections/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-sections/blob/main/docs/excel.md) | [PHP](https://github.com/ricemath/ricemath-sections/blob/main/php/README.md) | [Swift](https://github.com/ricemath/ricemath-sections/blob/main/swift/README.md) | [Visual Basic](https://github.com/ricemath/ricemath-sections/blob/main/vb/README.md) | [COBOL](https://github.com/ricemath/ricemath-sections/blob/main/cobol/README.md)
 
 Measure the geometry of a beam, bar, tube or other flat cross section.
-(PLACEHOLDER)
+Get its area, centroid, bending moments, elastic moduli and available plastic moduli.
+Torsion functions and triangle-mesh functions also give torsion, warping and shear properties.
+These are geometric results. They do not check a design or select a material.
+
+This is a Swift 6 package for Linux. It is a thin layer over the C library of this project.
+The parts for iPhone and Mac are not in this release.
+
+## Install
+
+The package is not on a package index. Build it from the source folder of this repository:
+
+1. Run `cargo build --release -p ricemath-sections-capi` to build the C library. The file is `target/release/libricemath_sections_capi.so`.
+2. In the `Package.swift` of your program, add a path dependency on the `swift/` folder: `.package(path: "<path of the checkout>/swift")`. Add the product `RiceMathSections` to your target.
+3. Build your program with the folder of the C library: `swift build -Xlinker -L -Xlinker <path of the checkout>/target/release -Xlinker -rpath -Xlinker <path of the checkout>/target/release`.
+
+## Example
+
+```swift
+import RiceMathSections
+
+do {
+    let section = try Sections.rectangle(width: 0.2, height: 0.4)
+    print("area = \(section.area)")
+    print("ixx = \(section.ixx)")
+    let j = try Sections.torsionCircle(diameter: Measured(0.1, stdDev: 0.001))
+    print("j = \(j.value), std dev = \(j.stdDev), note = \(j.note)")
+    do {
+        _ = try Sections.rectangle(width: -1.0, height: 2.0)
+    } catch let error as SectionsError {
+        print("error: \(error.kind) on \(error.field): \(error.reason)")
+    }
+} catch {
+    print("unexpected error: \(error)")
+}
+```
+
+Output:
+
+```text
+area = 0.08000000000000002
+ixx = 0.001066666666666667
+j = 9.817477042468107e-06, std dev = 3.926990816987242e-07, note = 0
+error: invalidInput on width: must be finite and greater than 0
+```
+
+## Results and errors
+
+Call the functions of `Sections`, for example `Sections.rectangle(width:height:)`. A `Double` input selects the `Double` function. A `Float` input selects the `Float` function.
+A result is a struct with named fields: `section.area`, `section.cx`, `section.ixx`. The float results have the suffix `F32`, for example `SectionF32`.
+Each result struct is `Sendable`. You can use it on any thread.
+`zpx` or `zpy` is `NaN` when the shape has no closed form for that plastic modulus.
+
+A function that can fail is marked `throws`. An error is a `SectionsError`. It has `kind` (an `ErrorKind`), `field` (the input or result that failed), `reason` and `position` (the position of the C argument, or nil).
+Read `kind` first. A call never gives a status code.
+
+A call with a `Measured` input gives a `MeasuredOut`. `Measured(value, stdDev: s)` holds a value and its standard deviation. `stdDev` is 0 for an exact input.
+Read the result with `value` and `stdDev`. Always read `note` and `warning` too: a call that succeeds can still have a note.
+The note `near_limit` (kind 1) says that an input is within 2 standard deviations of its limit. The result is still valid.
+The note `unavailable` (kind 2) says that `value` and `stdDev` are `NaN`. `isUnavailable` is true then.
+`shift` and `rotate` give a `MomentsU` with the results `ixx`, `iyy` and `ixy`. `principal` gives a `PrincipalUout`.
+The functions with the ending `Propagate` take arrays of values and standard deviations, and an optional correlation matrix `corr` (n x n, row by row). They give a `Propagation` with `value`, `stdDev`, `note` and `gradient` for each output.
+
+## Functions
+
+The `Double`, `Float`, `Measured` and `Propagate` forms of a function share one line.
+An array is `[Double]` or `[Float]`. Coordinates are consecutive x, y pairs.
+Triangle indices are an `[Int]`, three node indices for each triangle.
+Lengths are in one unit, and angles are in radians. A moment of area is in length to the fourth power.
+A composite part is made with `Part(shape:params:dx:dy:angle:weight:)`. The shape numbers are in `Sections.Shape`.
+The library has no `bulk` or `batch` call in the C headers now. `swift/not-in-this-package.tsv` lists each C function that this package does not call.
 
 <!-- functions:begin (written by tools/gen_swift.py) -->
 
@@ -261,7 +330,7 @@ Not in this language: Rectangle::width, Rectangle::height, Circle::diameter, Hol
 
 ## Release notes
 
-No release yet.
+This is the first release of the Swift package. It has no tag and is not on a package index.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
