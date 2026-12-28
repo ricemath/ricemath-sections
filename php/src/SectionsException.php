@@ -27,6 +27,8 @@ enum Kind: int
  */
 class SectionsException extends \RuntimeException
 {
+    public int $code;
+
     public function __construct(
         public readonly Kind $kind,
         int $code,

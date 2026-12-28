@@ -205,6 +205,10 @@ The propagate form also returns the gradient, one partial derivative for each in
 | `Sections::rotate`, `Sections::rotateF32`, `Sections::rotateU`, `Sections::rotateF32U`, `Sections::rotatePropagate`, `Sections::rotateF32Propagate` | - `m`: a `Moments` record with `ixx`, `iyy` and `ixy`, in unit^4. Use finite numbers. - `angle`: the turn of the axes, in radians, counterclockwise. | A `Moments` record about the turned axes. The float form and the uncertain form share this row. |
 | `Sections::principal`, `Sections::principalF32`, `Sections::principalU`, `Sections::principalF32U`, `Sections::principalPropagate`, `Sections::principalF32Propagate` | - `m`: a `Moments` record with `ixx`, `iyy` and `ixy`, in unit^4. Use finite numbers. | A `Principal` record: `i1` (larger), `i2` (smaller) and `theta`, the angle in radians from the x axis to the axis of `i1`, in (-pi/2, pi/2]. The float form and the uncertain form share this row. |
 | `Sections::errorKind` | `code` (length). | A status code. |
+| `Sections::errorKindName` | `code` (length). | Text. |
+| `Sections::statusName` | `status` (length). | Text. |
+| `Sections::version` | No numeric input. | Text. |
+| `Sections::noteText` | `note` (length). | Text. |
 | `polygon_batch` | - `x`, `y`: the corner coordinates of all polygons. Corner i of polygon k is at place `i * polygons + k`. - `polygons`: the number of polygons. - `out`: a list of `polygons` result slots that the call fills. | The call fills `out`. Each slot holds the same `Section` that `polygon` gives, or its error. |
 | `rectangle_batch` | - `width`, `height`: the sizes of the rectangles, in your length unit. - `out`: a list of result slots, one for each rectangle. | The call fills `out`. Each slot holds the same `Section` that a `Rectangle` gives, or its error. |
 | `batch_kernel` | - None. | A text: `scalar`, `x86-64-v3 avx2` or `aarch64 neon`. Without the `simd` feature it is always `scalar`. |
@@ -634,6 +638,30 @@ The propagate form also returns the gradient, one partial derivative for each in
 `Sections::errorKind`. C: `rm_sections_error_kind`.
 
 **In plain words:** A status code.
+
+### errorKindName
+
+`Sections::errorKindName`. C: `rm_sections_error_kind_name`.
+
+**In plain words:** Text.
+
+### statusName
+
+`Sections::statusName`. C: `rm_sections_status_name`.
+
+**In plain words:** Text.
+
+### version
+
+`Sections::version`. C: `rm_sections_version`.
+
+**In plain words:** Text.
+
+### noteText
+
+`Sections::noteText`. C: `rm_sections_note_text`.
+
+**In plain words:** Text.
 
 ### polygon_batch
 

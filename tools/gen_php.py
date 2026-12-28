@@ -661,7 +661,11 @@ def emit_string(func: CFunc) -> str:
         f"    public static function {camel(func.short)}({params}): string\n"
         "    {\n"
         "        $ffi = Library::ffi();\n"
-        f"        return \\FFI::string($ffi->{func.name}({passed}));\n"
+        f"        $value = $ffi->{func.name}({passed});\n"
+        "        if (is_string($value)) {\n"
+        "            return $value;\n"
+        "        }\n"
+        "        return \\FFI::string($value);\n"
         "    }\n"
     )
 

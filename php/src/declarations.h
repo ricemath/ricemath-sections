@@ -109,6 +109,10 @@ int32_t rm_sections_shift_f32(float ixx, float iyy, float ixy, float area, float
 int32_t rm_sections_rotate_f32(float ixx, float iyy, float ixy, float angle, rm_sections_moments_f32 * out, rm_sections_error_detail * detail);
 int32_t rm_sections_principal_f32(float ixx, float iyy, float ixy, struct rm_sections_principal_f32 * out, rm_sections_error_detail * detail);
 int32_t rm_sections_error_kind(int32_t code);
+const char * rm_sections_error_kind_name(int32_t code);
+const char * rm_sections_status_name(int32_t status);
+const char * rm_sections_version();
+const char * rm_sections_note_text(int32_t note);
 int32_t rm_sections_torsion_circle_u(rm_measured diameter, rm_measured_out * out, rm_sections_error_detail * detail);
 int32_t rm_sections_torsion_circle_f32_u(rm_measured_f32 diameter, rm_measured_out_f32 * out, rm_sections_error_detail * detail);
 int32_t rm_sections_torsion_hollow_circle_u(rm_measured diameter, rm_measured thickness, rm_measured_out * out, rm_sections_error_detail * detail);
