@@ -35,7 +35,6 @@ HEADER = (
     "// Change the headers or the tool, then run the tool again.\n\n"
 )
 PLAIN = "**In plain words:**"
-FLAGS = re.MULTILINE
 UTILITY = {
     "error_kind",
     "error_kind_name",
