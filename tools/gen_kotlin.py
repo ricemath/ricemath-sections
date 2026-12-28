@@ -37,6 +37,9 @@ PLAIN_OWN = {
     "statusName": "Gives the name of a status code.",
     "version": "Gives the version of the native library.",
 }
+PART_INPUTS = (
+    "`shape`: shape number, `params`: lengths, `dx`, `dy`: lengths, `angle`: radians, `weight`: number"
+)
 FLAGS = re.MULTILINE
 
 
@@ -302,6 +305,9 @@ def build_page(methods: list[Method]) -> str:
         out = result or kotlin_type(base.ret)
         rows.append(f"| `{name}` | {ins} | {out} | {forms} |")
         details.append(f"### {name}\n\n{PLAIN} {plain}\n")
+    for name, kind in (("part", "Double"), ("partF32", "Float")):
+        rows.append(f"| `{name}` | {PART_INPUTS} | `{kind}` part of a composite | {kind} |")
+        details.append(f"### {name}\n\n{PLAIN} Makes one part of a composite section.\n")
     omitted = [
         t for t, b in md if t not in used and available(b) and not t.startswith("Shape::")
     ] + ["Shape::section"]

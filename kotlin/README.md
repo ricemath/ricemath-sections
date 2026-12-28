@@ -134,6 +134,8 @@ The library has no `bulk` or `batch` call in the C headers now; `kotlin/not-in-t
 | `errorKindName` | `code`: number | String | Double |
 | `statusName` | `status`: number | String | Double |
 | `version` | none | String | Double |
+| `part` | `shape`: shape number, `params`: lengths, `dx`, `dy`: lengths, `angle`: radians, `weight`: number | `Double` part of a composite | Double |
+| `partF32` | `shape`: shape number, `params`: lengths, `dx`, `dy`: lengths, `angle`: radians, `weight`: number | `Float` part of a composite | Float |
 
 ### rectangle
 
@@ -326,6 +328,14 @@ The library has no `bulk` or `batch` call in the C headers now; `kotlin/not-in-t
 ### version
 
 **In plain words:** Gives the version of the native library.
+
+### part
+
+**In plain words:** Makes one part of a composite section.
+
+### partF32
+
+**In plain words:** Makes one part of a composite section.
 
 Not in this language: Rectangle::width, Rectangle::height, Circle::diameter, HollowCircle::diameter, HollowCircle::thickness, CircularSector::annular, CircularSector::inner_radius, CircularSector::radius, CircularSector::half_angle, Semicircle::diameter, CircularSegment::radius, CircularSegment::half_angle, IShape::root_radius, IShape::depth, IShape::top_width, IShape::top_thickness, IShape::bottom_width, IShape::bottom_thickness, IShape::web_thickness, IShape::shear_centre_y, IShape::warping_constant, Channel::shear_centre_x, Channel::warping_constant, Tee::shear_centre_y, Angle::leg_x, Angle::leg_y, Angle::thickness, Angle::shear_centre, ZShape::depth, ZShape::flange_width, ZShape::flange_thickness, ZShape::web_thickness, ZShape::shear_centre, ZShape::warping_constant, Composite::add, Composite::section, polygon_batch, rectangle_batch, batch_kernel, Shape::section
 
