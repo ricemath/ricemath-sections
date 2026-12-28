@@ -1,0 +1,13 @@
+{
+    "name": "ricemath/sections",
+    "description": "Geometric properties of plane cross sections, through the C library.",
+    "type": "library",
+    "license": ["MIT", "Apache-2.0"],
+    "require": {
+        "php": ">=8.2",
+        "ext-ffi": "*"
+    },
+    "autoload": {
+        "classmap": ["src/"]
+    }
+}
