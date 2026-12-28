@@ -6,6 +6,7 @@ Why: php/README.md still says the package is in preparation. The page, tests and
 
 Read headers (125 C functions), Java replay (exact bits, 128*eps formed rows, 1e-9 uncertain gradients) and check_pages section rules. Next: generate declarations, wrappers and the page table from the headers.
 C library release build finished. Generating fixture replay data and writing gen_php.py plus the PHP sources.
+Ruff still reports 37 findings in tools/gen_php.py. Next: wrap long lines, split helpers, then generate PHP sources.
 - 2026-12-28T01:28:42Z launcher: no commit for 60 s; 91 s elapsed. Files changed so far: docs/worker-notes/demand-09b1f646ee6e41adb4e767f904d9bf8f.md.
 - 2026-12-28T01:29:43Z launcher: no commit for 60 s; 151 s elapsed. Files changed so far: docs/worker-notes/demand-09b1f646ee6e41adb4e767f904d9bf8f.md.
 - 2026-12-28T01:30:44Z launcher: no commit for 60 s; 213 s elapsed. Files changed so far: docs/worker-notes/demand-09b1f646ee6e41adb4e767f904d9bf8f.md.
