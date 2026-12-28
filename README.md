@@ -3039,7 +3039,7 @@ The types and functions are generic over `Float`.
 The type of the inputs sets the type of the results.
 
 The crate is `no_std` without the default feature `std`, and it allocates nothing.
-The only dependency is `libm`.
+The crate has two dependencies: `libm`, for elementary functions, and `ricemath-core`, for shared numeric and uncertainty types.
 All transcendental math goes through `libm`, so the results have the same bits on every platform.
 The default build forbids unsafe code.
 
