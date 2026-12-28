@@ -9,6 +9,10 @@ import re
 import sys
 from dataclasses import dataclass
 from pathlib import Path
+from typing import NoReturn
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from check_pages import alternatives, norm, plain_of  # noqa: E402
 
 START = "<!-- php-functions:start -->"
 END = "<!-- php-functions:end -->"
@@ -69,14 +73,9 @@ class CFunc:
     args: tuple[Arg, ...]
 
 
-def stop(text: str) -> None:
+def stop(text: str) -> NoReturn:
     """Stop the generator with text."""
     raise SystemExit(text)
-
-
-def norm(name: str) -> str:
-    """Return a name in lower case, with only letters and digits."""
-    return re.sub(r"[^a-z0-9]", "", name.lower())
 
 
 def camel(text: str) -> str:
@@ -85,22 +84,6 @@ def camel(text: str) -> str:
     head = parts[0]
     tail = "".join(part[:1].upper() + part[1:] for part in parts[1:])
     return head + tail
-
-
-def php_field(name: str) -> str:
-    """Return a C field name as a PHP property."""
-    return camel(name)
-
-
-def alternatives(name: str) -> set[str]:
-    """Return the normalized spellings that a page may use for a function."""
-    owner, _, method = name.rpartition("::")
-    if not owner:
-        return {norm(method)}
-    alts = {norm(owner + method), norm(method + owner), norm("new" + owner + method)}
-    if method == "new":
-        alts |= {norm(owner), norm("new" + owner)}
-    return alts
 
 
 def prepare(text: str) -> str:
@@ -325,9 +308,9 @@ def quote_list(names: list[str] | tuple[str, ...]) -> str:
 
 def emit_struct_class(php_name: str, fields: list[str]) -> str:
     """Return a readonly class for a numeric C struct."""
-    props = "\n".join(f"        public float ${php_field(field)}," for field in fields)
+    props = "\n".join(f"        public float ${camel(field)}," for field in fields)
     reads = "\n".join(f"            (float) $out->{field}," for field in fields)
-    values = ", ".join(f"$this->{php_field(field)}" for field in fields)
+    values = ", ".join(f"$this->{camel(field)}" for field in fields)
     head = (
         f"readonly class {php_name}\n{{\n"
         f"    public function __construct(\n{props}\n    ) {{}}\n\n"
@@ -596,19 +579,6 @@ def count_expr(func: CFunc, arg: Arg, last_array: str | None) -> str:
     return f"intdiv(${source}N, {width})"
 
 
-def array_cast(arg: Arg, *, single: bool) -> str:
-    """Return the PHP cast of one input buffer."""
-    element = pointee(arg)
-    if single and element == "double":
-        element = "float"
-    return f"$ffi->cast('{element}*', ${arg.name}Buf)"
-
-
-def scalar_expr(arg: Arg) -> str:
-    """Return the PHP expression of one scalar argument."""
-    return f"${arg.name}"
-
-
 def call_expr(
     func: CFunc,
     arg: Arg,
@@ -624,8 +594,9 @@ def call_expr(
     if is_count(arg):
         return count_expr(func, arg, last_array), last_array
     if is_array(arg):
-        return array_cast(arg, single=single), arg.name
-    return scalar_expr(arg), last_array
+        element = "float" if single and pointee(arg) == "double" else pointee(arg)
+        return f"$ffi->cast('{element}*', ${arg.name}Buf)", arg.name
+    return f"${arg.name}", last_array
 
 
 def emit_plain(func: CFunc) -> str:
@@ -651,32 +622,21 @@ def emit_plain(func: CFunc) -> str:
     )
 
 
-def emit_string(func: CFunc) -> str:
-    """Return a PHP method that copies a static C string."""
+def emit_simple(func: CFunc, *, text: bool) -> str:
+    """Return a PHP method that returns a static C string or a status kind."""
     params = ", ".join(php_param(arg) for arg in func.args)
     passed = ", ".join("$" + arg.name for arg in func.args)
-    return (
-        f"    public static function {camel(func.short)}({params}): string\n"
-        "    {\n"
-        "        $ffi = Library::ffi();\n"
+    head = (
+        f"    public static function {camel(func.short)}({params}): "
+        + ("string" if text else "Kind")
+        + "\n    {\n        $ffi = Library::ffi();\n"
         f"        $value = $ffi->{func.name}({passed});\n"
-        "        if (is_string($value)) {\n"
-        "            return $value;\n"
-        "        }\n"
-        "        return \\FFI::string($value);\n"
-        "    }\n"
     )
-
-
-def emit_integer(func: CFunc) -> str:
-    """Return a PHP method for a status integer."""
-    params = ", ".join(php_param(arg) for arg in func.args)
-    passed = ", ".join("$" + arg.name for arg in func.args)
-    return (
-        f"    public static function {camel(func.short)}({params}): Kind\n    {{\n"
-        f"        $ffi = Library::ffi();\n        $value = $ffi->{func.name}({passed});\n"
-        f"        return Kind::tryFrom($value) ?? Kind::UNKNOWN_ERROR;\n    }}\n"
-    )
+    if text:
+        tail = "        return is_string($value) ? $value : \\FFI::string($value);\n    }\n"
+    else:
+        tail = "        return Kind::tryFrom($value) ?? Kind::UNKNOWN_ERROR;\n    }\n"
+    return head + tail
 
 
 def measured_assign(name: str, field: str, source: str, *, single: bool) -> str:
@@ -847,9 +807,9 @@ def emit_method(func: CFunc, by_name: dict[str, CFunc]) -> str:
     """Return the PHP method for one C function."""
     kind = kind_of(func)
     if kind == "string":
-        return emit_string(func)
+        return emit_simple(func, text=True)
     if kind == "integer":
-        return emit_integer(func)
+        return emit_simple(func, text=False)
     if kind == "measured":
         return emit_measured(func)
     if kind == "propagate":
@@ -935,14 +895,6 @@ def md_sections(text: str) -> dict[str, str]:
     return out
 
 
-def plain_of(body: str) -> str:
-    """Return the In plain words paragraph."""
-    marker = "**In plain words:**"
-    if marker not in body:
-        return ""
-    return body.split(marker, 1)[1].split("\n\n", 1)[0].strip()
-
-
 def labeled(body: str, label: str) -> str:
     """Return one labeled paragraph as a single line."""
     marker = f"**{label}:**"
@@ -999,14 +951,9 @@ UNITS = {
 }
 
 
-def unit_of(name: str) -> str:
-    """Return the unit words of one C argument."""
-    return UNITS.get(name, "length")
-
-
 def synth_inputs(func: CFunc) -> str:
     """Return an input cell built from C argument names."""
-    parts = [f"`{arg.name}` ({unit_of(arg.name)})" for arg in user_args(func)]
+    parts = [f"`{arg.name}` ({UNITS.get(arg.name, 'length')})" for arg in user_args(func)]
     if not parts:
         return "No numeric input."
     return ", ".join(parts) + "."
@@ -1248,7 +1195,7 @@ The propagate form also returns the gradient, one partial derivative for each in
 
 def section_block(title: str, body: str, php_line: str) -> str:
     """Return one ### section with the plain words from functions.md."""
-    plain = plain_of(body)
+    plain = plain_of(body) or ""
     if plain == "":
         message = "no In plain words for " + title
         stop(message)
