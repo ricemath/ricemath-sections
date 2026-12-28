@@ -15,6 +15,9 @@ import sys
 from dataclasses import dataclass
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from check_pages import alternatives, norm  # noqa: E402
+
 ROOT = Path(__file__).resolve().parent.parent
 JAVA = ROOT / "java/src/main/java/com/ricemath/sections/Sections.java"
 FUNCS = ROOT / "docs/pages/functions.md"
@@ -55,22 +58,6 @@ class Method:
     body: str
 
 
-def norm(name: str) -> str:
-    """Return a name in lower case, with only letters and digits."""
-    return re.sub(r"[^a-z0-9]", "", name.lower())
-
-
-def alternatives(name: str) -> set[str]:
-    """Return the normalized spellings of a function name of functions.md."""
-    owner, _, method = name.rpartition("::")
-    if not owner:
-        return {norm(method)}
-    alts = {norm(owner + method), norm(method + owner), norm("new" + owner + method)}
-    if method == "new":
-        alts |= {norm(owner), norm("new" + owner)}
-    return alts
-
-
 def kotlin_type(java: str, *, nullable: bool = False) -> str:
     """Map a Java type name to a Kotlin type name."""
     java = java.strip()
@@ -100,10 +87,10 @@ def parse_methods(text: str) -> list[Method]:
         r"\{(?:([^\n]*\})(?=\n)|(.*?)\n    \})",
         re.DOTALL,
     )
-    out = []
-    for doc, ret, name, params, one, body in pattern.findall(text):
-        out.append(Method(name, ret, parse_params(params), doc, one or body))
-    return out
+    return [
+        Method(name, ret, parse_params(params), doc, one or body)
+        for doc, ret, name, params, one, body in pattern.findall(text)
+    ]
 
 
 def parse_constants(text: str) -> list[tuple[str, str, str]]:
@@ -204,14 +191,17 @@ def emit_types(records: list[tuple[str, str, str]]) -> str:
 def emit_sections(methods: list[Method], consts: list[tuple[str, str, str]]) -> str:
     """Write Sections.kt: the object with one function for each Java method."""
     out = [HEADER, "package com.ricemath.sections.kotlin\n\n"]
-    out.append("import com.ricemath.sections.Sections as J\n\n")
-    out.append("/** The calls of ricemath-sections. Each call goes to the Java class. */\n")
-    out.append("object Sections {\n")
+    out.extend(
+        (
+            "import com.ricemath.sections.Sections as J\n\n",
+            "/** The calls of ricemath-sections. Each call goes to the Java class. */\n",
+            "object Sections {\n",
+        )
+    )
     for doc, name, value in consts:
         out.append(kdoc(clean_doc(doc), "    ") + f"    const val {name}: Int = {value}\n\n")
     out.extend(emit_function(method) for method in methods)
-    out.append(PART_HELPERS)
-    out.append("}\n")
+    out.extend((PART_HELPERS, "}\n"))
     return "".join(out)
 
 
