@@ -470,8 +470,8 @@ final class Sections
     $detail = $ffi->new('rm_sections_error_detail');
     $out = $ffi->new('rm_sections_section_f32');
         $status = $ffi->rm_sections_rectangle_f32(
-        $ffi->cast('float', $width),
-        $ffi->cast('float', $height),
+        $width,
+        $height,
         \FFI::addr($out),
         \FFI::addr($detail)
         );
@@ -499,7 +499,7 @@ final class Sections
     $detail = $ffi->new('rm_sections_error_detail');
     $out = $ffi->new('rm_sections_section_f32');
         $status = $ffi->rm_sections_circle_f32(
-        $ffi->cast('float', $diameter),
+        $diameter,
         \FFI::addr($out),
         \FFI::addr($detail)
         );
@@ -528,8 +528,8 @@ final class Sections
     $detail = $ffi->new('rm_sections_error_detail');
     $out = $ffi->new('rm_sections_section_f32');
         $status = $ffi->rm_sections_hollow_circle_f32(
-        $ffi->cast('float', $diameter),
-        $ffi->cast('float', $thickness),
+        $diameter,
+        $thickness,
         \FFI::addr($out),
         \FFI::addr($detail)
         );
@@ -559,9 +559,9 @@ final class Sections
     $detail = $ffi->new('rm_sections_error_detail');
     $out = $ffi->new('rm_sections_section_f32');
         $status = $ffi->rm_sections_hollow_rectangle_f32(
-        $ffi->cast('float', $width),
-        $ffi->cast('float', $height),
-        $ffi->cast('float', $thickness),
+        $width,
+        $height,
+        $thickness,
         \FFI::addr($out),
         \FFI::addr($detail)
         );
@@ -592,10 +592,10 @@ final class Sections
     $detail = $ffi->new('rm_sections_error_detail');
     $out = $ffi->new('rm_sections_section_f32');
         $status = $ffi->rm_sections_hollow_rectangle_rounded_f32(
-        $ffi->cast('float', $width),
-        $ffi->cast('float', $height),
-        $ffi->cast('float', $thickness),
-        $ffi->cast('float', $outer_radius),
+        $width,
+        $height,
+        $thickness,
+        $outer_radius,
         \FFI::addr($out),
         \FFI::addr($detail)
         );
@@ -624,8 +624,8 @@ final class Sections
     $detail = $ffi->new('rm_sections_error_detail');
     $out = $ffi->new('rm_sections_section_f32');
         $status = $ffi->rm_sections_ellipse_f32(
-        $ffi->cast('float', $width),
-        $ffi->cast('float', $height),
+        $width,
+        $height,
         \FFI::addr($out),
         \FFI::addr($detail)
         );
@@ -656,10 +656,10 @@ final class Sections
     $detail = $ffi->new('rm_sections_error_detail');
     $out = $ffi->new('rm_sections_section_f32');
         $status = $ffi->rm_sections_hollow_ellipse_f32(
-        $ffi->cast('float', $width),
-        $ffi->cast('float', $height),
-        $ffi->cast('float', $inner_width),
-        $ffi->cast('float', $inner_height),
+        $width,
+        $height,
+        $inner_width,
+        $inner_height,
         \FFI::addr($out),
         \FFI::addr($detail)
         );
@@ -689,9 +689,9 @@ final class Sections
     $detail = $ffi->new('rm_sections_error_detail');
     $out = $ffi->new('rm_sections_section_f32');
         $status = $ffi->rm_sections_triangle_f32(
-        $ffi->cast('float', $base),
-        $ffi->cast('float', $height),
-        $ffi->cast('float', $apex_offset),
+        $base,
+        $height,
+        $apex_offset,
         \FFI::addr($out),
         \FFI::addr($detail)
         );
@@ -721,9 +721,9 @@ final class Sections
     $detail = $ffi->new('rm_sections_error_detail');
     $out = $ffi->new('rm_sections_section_f32');
         $status = $ffi->rm_sections_trapezoid_f32(
-        $ffi->cast('float', $bottom_width),
-        $ffi->cast('float', $top_width),
-        $ffi->cast('float', $height),
+        $bottom_width,
+        $top_width,
+        $height,
         \FFI::addr($out),
         \FFI::addr($detail)
         );
@@ -753,7 +753,7 @@ final class Sections
     $out = $ffi->new('rm_sections_section_f32');
         $status = $ffi->rm_sections_regular_polygon_f32(
         $sides,
-        $ffi->cast('float', $circumradius),
+        $circumradius,
         \FFI::addr($out),
         \FFI::addr($detail)
         );
@@ -782,8 +782,8 @@ final class Sections
     $detail = $ffi->new('rm_sections_error_detail');
     $out = $ffi->new('rm_sections_section_f32');
         $status = $ffi->rm_sections_circular_sector_f32(
-        $ffi->cast('float', $radius),
-        $ffi->cast('float', $half_angle),
+        $radius,
+        $half_angle,
         \FFI::addr($out),
         \FFI::addr($detail)
         );
@@ -812,8 +812,8 @@ final class Sections
     $detail = $ffi->new('rm_sections_error_detail');
     $out = $ffi->new('rm_sections_section_f32');
         $status = $ffi->rm_sections_circular_segment_f32(
-        $ffi->cast('float', $radius),
-        $ffi->cast('float', $half_angle),
+        $radius,
+        $half_angle,
         \FFI::addr($out),
         \FFI::addr($detail)
         );
@@ -841,7 +841,7 @@ final class Sections
     $detail = $ffi->new('rm_sections_error_detail');
     $out = $ffi->new('rm_sections_section_f32');
         $status = $ffi->rm_sections_semicircle_f32(
-        $ffi->cast('float', $diameter),
+        $diameter,
         \FFI::addr($out),
         \FFI::addr($detail)
         );
@@ -874,12 +874,12 @@ final class Sections
     $detail = $ffi->new('rm_sections_error_detail');
     $out = $ffi->new('rm_sections_section_f32');
         $status = $ffi->rm_sections_i_shape_f32(
-        $ffi->cast('float', $depth),
-        $ffi->cast('float', $top_width),
-        $ffi->cast('float', $top_thickness),
-        $ffi->cast('float', $bottom_width),
-        $ffi->cast('float', $bottom_thickness),
-        $ffi->cast('float', $web_thickness),
+        $depth,
+        $top_width,
+        $top_thickness,
+        $bottom_width,
+        $bottom_thickness,
+        $web_thickness,
         \FFI::addr($out),
         \FFI::addr($detail)
         );
@@ -910,10 +910,10 @@ final class Sections
     $detail = $ffi->new('rm_sections_error_detail');
     $out = $ffi->new('rm_sections_section_f32');
         $status = $ffi->rm_sections_i_shape_symmetric_f32(
-        $ffi->cast('float', $depth),
-        $ffi->cast('float', $flange_width),
-        $ffi->cast('float', $flange_thickness),
-        $ffi->cast('float', $web_thickness),
+        $depth,
+        $flange_width,
+        $flange_thickness,
+        $web_thickness,
         \FFI::addr($out),
         \FFI::addr($detail)
         );
@@ -945,11 +945,11 @@ final class Sections
     $detail = $ffi->new('rm_sections_error_detail');
     $out = $ffi->new('rm_sections_section_f32');
         $status = $ffi->rm_sections_i_shape_symmetric_filleted_f32(
-        $ffi->cast('float', $depth),
-        $ffi->cast('float', $flange_width),
-        $ffi->cast('float', $flange_thickness),
-        $ffi->cast('float', $web_thickness),
-        $ffi->cast('float', $root_radius),
+        $depth,
+        $flange_width,
+        $flange_thickness,
+        $web_thickness,
+        $root_radius,
         \FFI::addr($out),
         \FFI::addr($detail)
         );
@@ -980,10 +980,10 @@ final class Sections
     $detail = $ffi->new('rm_sections_error_detail');
     $out = $ffi->new('rm_sections_section_f32');
         $status = $ffi->rm_sections_channel_f32(
-        $ffi->cast('float', $depth),
-        $ffi->cast('float', $flange_width),
-        $ffi->cast('float', $flange_thickness),
-        $ffi->cast('float', $web_thickness),
+        $depth,
+        $flange_width,
+        $flange_thickness,
+        $web_thickness,
         \FFI::addr($out),
         \FFI::addr($detail)
         );
@@ -1014,10 +1014,10 @@ final class Sections
     $detail = $ffi->new('rm_sections_error_detail');
     $out = $ffi->new('rm_sections_section_f32');
         $status = $ffi->rm_sections_tee_f32(
-        $ffi->cast('float', $depth),
-        $ffi->cast('float', $flange_width),
-        $ffi->cast('float', $flange_thickness),
-        $ffi->cast('float', $web_thickness),
+        $depth,
+        $flange_width,
+        $flange_thickness,
+        $web_thickness,
         \FFI::addr($out),
         \FFI::addr($detail)
         );
@@ -1049,11 +1049,11 @@ final class Sections
     $detail = $ffi->new('rm_sections_error_detail');
     $out = $ffi->new('rm_sections_section_f32');
         $status = $ffi->rm_sections_channel_filleted_f32(
-        $ffi->cast('float', $depth),
-        $ffi->cast('float', $flange_width),
-        $ffi->cast('float', $flange_thickness),
-        $ffi->cast('float', $web_thickness),
-        $ffi->cast('float', $root_radius),
+        $depth,
+        $flange_width,
+        $flange_thickness,
+        $web_thickness,
+        $root_radius,
         \FFI::addr($out),
         \FFI::addr($detail)
         );
@@ -1085,11 +1085,11 @@ final class Sections
     $detail = $ffi->new('rm_sections_error_detail');
     $out = $ffi->new('rm_sections_section_f32');
         $status = $ffi->rm_sections_tee_filleted_f32(
-        $ffi->cast('float', $depth),
-        $ffi->cast('float', $flange_width),
-        $ffi->cast('float', $flange_thickness),
-        $ffi->cast('float', $web_thickness),
-        $ffi->cast('float', $root_radius),
+        $depth,
+        $flange_width,
+        $flange_thickness,
+        $web_thickness,
+        $root_radius,
         \FFI::addr($out),
         \FFI::addr($detail)
         );
@@ -1120,10 +1120,10 @@ final class Sections
     $detail = $ffi->new('rm_sections_error_detail');
     $out = $ffi->new('rm_sections_section_f32');
         $status = $ffi->rm_sections_angle_filleted_f32(
-        $ffi->cast('float', $leg_x),
-        $ffi->cast('float', $leg_y),
-        $ffi->cast('float', $thickness),
-        $ffi->cast('float', $root_radius),
+        $leg_x,
+        $leg_y,
+        $thickness,
+        $root_radius,
         \FFI::addr($out),
         \FFI::addr($detail)
         );
@@ -1155,11 +1155,11 @@ final class Sections
     $detail = $ffi->new('rm_sections_error_detail');
     $out = $ffi->new('rm_sections_section_f32');
         $status = $ffi->rm_sections_i_shape_symmetric_tapered_f32(
-        $ffi->cast('float', $depth),
-        $ffi->cast('float', $flange_width),
-        $ffi->cast('float', $flange_thickness),
-        $ffi->cast('float', $web_thickness),
-        $ffi->cast('float', $slope),
+        $depth,
+        $flange_width,
+        $flange_thickness,
+        $web_thickness,
+        $slope,
         \FFI::addr($out),
         \FFI::addr($detail)
         );
@@ -1191,11 +1191,11 @@ final class Sections
     $detail = $ffi->new('rm_sections_error_detail');
     $out = $ffi->new('rm_sections_section_f32');
         $status = $ffi->rm_sections_channel_tapered_f32(
-        $ffi->cast('float', $depth),
-        $ffi->cast('float', $flange_width),
-        $ffi->cast('float', $flange_thickness),
-        $ffi->cast('float', $web_thickness),
-        $ffi->cast('float', $slope),
+        $depth,
+        $flange_width,
+        $flange_thickness,
+        $web_thickness,
+        $slope,
         \FFI::addr($out),
         \FFI::addr($detail)
         );
@@ -1225,9 +1225,9 @@ final class Sections
     $detail = $ffi->new('rm_sections_error_detail');
     $out = $ffi->new('rm_sections_section_f32');
         $status = $ffi->rm_sections_angle_f32(
-        $ffi->cast('float', $leg_x),
-        $ffi->cast('float', $leg_y),
-        $ffi->cast('float', $thickness),
+        $leg_x,
+        $leg_y,
+        $thickness,
         \FFI::addr($out),
         \FFI::addr($detail)
         );
@@ -1256,8 +1256,8 @@ final class Sections
     $detail = $ffi->new('rm_sections_error_detail');
     $out = $ffi->new('rm_sections_section_f32');
         $status = $ffi->rm_sections_angle_equal_f32(
-        $ffi->cast('float', $leg),
-        $ffi->cast('float', $thickness),
+        $leg,
+        $thickness,
         \FFI::addr($out),
         \FFI::addr($detail)
         );
@@ -1288,10 +1288,10 @@ final class Sections
     $detail = $ffi->new('rm_sections_error_detail');
     $out = $ffi->new('rm_sections_section_f32');
         $status = $ffi->rm_sections_z_shape_f32(
-        $ffi->cast('float', $depth),
-        $ffi->cast('float', $flange_width),
-        $ffi->cast('float', $flange_thickness),
-        $ffi->cast('float', $web_thickness),
+        $depth,
+        $flange_width,
+        $flange_thickness,
+        $web_thickness,
         \FFI::addr($out),
         \FFI::addr($detail)
         );
@@ -1481,7 +1481,7 @@ final class Sections
     $detail = $ffi->new('rm_sections_error_detail');
     $out = $ffi->new('float[1]');
         $status = $ffi->rm_sections_torsion_circle_f32(
-        $ffi->cast('float', $diameter),
+        $diameter,
         $ffi->cast('float*', $out),
         \FFI::addr($detail)
         );
@@ -1510,8 +1510,8 @@ final class Sections
     $detail = $ffi->new('rm_sections_error_detail');
     $out = $ffi->new('float[1]');
         $status = $ffi->rm_sections_torsion_hollow_circle_f32(
-        $ffi->cast('float', $diameter),
-        $ffi->cast('float', $thickness),
+        $diameter,
+        $thickness,
         $ffi->cast('float*', $out),
         \FFI::addr($detail)
         );
@@ -1540,8 +1540,8 @@ final class Sections
     $detail = $ffi->new('rm_sections_error_detail');
     $out = $ffi->new('float[1]');
         $status = $ffi->rm_sections_torsion_ellipse_f32(
-        $ffi->cast('float', $width),
-        $ffi->cast('float', $height),
+        $width,
+        $height,
         $ffi->cast('float*', $out),
         \FFI::addr($detail)
         );
@@ -1569,7 +1569,7 @@ final class Sections
     $detail = $ffi->new('rm_sections_error_detail');
     $out = $ffi->new('float[1]');
         $status = $ffi->rm_sections_torsion_equilateral_triangle_f32(
-        $ffi->cast('float', $side),
+        $side,
         $ffi->cast('float*', $out),
         \FFI::addr($detail)
         );
@@ -1598,8 +1598,8 @@ final class Sections
     $detail = $ffi->new('rm_sections_error_detail');
     $out = $ffi->new('float[1]');
         $status = $ffi->rm_sections_torsion_rectangle_f32(
-        $ffi->cast('float', $width),
-        $ffi->cast('float', $height),
+        $width,
+        $height,
         $ffi->cast('float*', $out),
         \FFI::addr($detail)
         );
@@ -1671,7 +1671,7 @@ final class Sections
         $segmentsBuf[$index] = $ffi->cast('float', $item)->cdata;
     }
         $status = $ffi->rm_sections_torsion_thin_wall_closed_f32(
-        $ffi->cast('float', $enclosed_area),
+        $enclosed_area,
         $ffi->cast('float*', $segmentsBuf),
         intdiv($segmentsN, 2),
         $ffi->cast('float*', $out),
@@ -2015,7 +2015,7 @@ final class Sections
         intdiv($nodesN, 2),
         $ffi->cast('size_t*', $trianglesBuf),
         intdiv($trianglesN, 3),
-        $ffi->cast('float', $poisson_ratio),
+        $poisson_ratio,
         \FFI::addr($out),
         \FFI::addr($detail)
         );
@@ -2051,7 +2051,7 @@ final class Sections
         intdiv($nodesN, 2),
         $ffi->cast('size_t*', $trianglesBuf),
         intdiv($trianglesN, 3),
-        $ffi->cast('float', $poisson_ratio),
+        $poisson_ratio,
         \FFI::addr($out),
         \FFI::addr($detail)
         );
@@ -2117,12 +2117,12 @@ final class Sections
     $detail = $ffi->new('rm_sections_error_detail');
     $out = $ffi->new('rm_sections_moments_f32');
         $status = $ffi->rm_sections_shift_f32(
-        $ffi->cast('float', $ixx),
-        $ffi->cast('float', $iyy),
-        $ffi->cast('float', $ixy),
-        $ffi->cast('float', $area),
-        $ffi->cast('float', $dx),
-        $ffi->cast('float', $dy),
+        $ixx,
+        $iyy,
+        $ixy,
+        $area,
+        $dx,
+        $dy,
         \FFI::addr($out),
         \FFI::addr($detail)
         );
@@ -2136,10 +2136,10 @@ final class Sections
     $detail = $ffi->new('rm_sections_error_detail');
     $out = $ffi->new('rm_sections_moments_f32');
         $status = $ffi->rm_sections_rotate_f32(
-        $ffi->cast('float', $ixx),
-        $ffi->cast('float', $iyy),
-        $ffi->cast('float', $ixy),
-        $ffi->cast('float', $angle),
+        $ixx,
+        $iyy,
+        $ixy,
+        $angle,
         \FFI::addr($out),
         \FFI::addr($detail)
         );
@@ -2153,9 +2153,9 @@ final class Sections
     $detail = $ffi->new('rm_sections_error_detail');
     $out = $ffi->new('struct rm_sections_principal_f32');
         $status = $ffi->rm_sections_principal_f32(
-        $ffi->cast('float', $ixx),
-        $ffi->cast('float', $iyy),
-        $ffi->cast('float', $ixy),
+        $ixx,
+        $iyy,
+        $ixy,
         \FFI::addr($out),
         \FFI::addr($detail)
         );
