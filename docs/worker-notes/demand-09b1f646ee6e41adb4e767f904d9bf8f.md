@@ -4,3 +4,4 @@ Will build a PHP 8.2+ FFI package over ricemath-sections-capi: composer.json, ge
 
 Why: php/README.md still says the package is in preparation. The page, tests and loader must match the other language packages and pass check_pages plus php/gate.sh.
 - 2026-12-28T01:28:42Z launcher: no commit for 60 s; 91 s elapsed. Files changed so far: docs/worker-notes/demand-09b1f646ee6e41adb4e767f904d9bf8f.md.
+- 2026-12-28T01:29:43Z launcher: no commit for 60 s; 151 s elapsed. Files changed so far: docs/worker-notes/demand-09b1f646ee6e41adb4e767f904d9bf8f.md.
