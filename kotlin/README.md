@@ -48,7 +48,10 @@ fun main() {
 Output:
 
 ```text
-OUTPUT
+area = 0.08000000000000002
+ixx = 0.001066666666666667
+j = 9.817477042468107E-6, std dev = 3.926990816987242E-7
+error: INVALID_INPUT on width: must be finite and greater than 0
 ```
 
 ## Results and errors
