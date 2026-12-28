@@ -604,11 +604,9 @@ def array_cast(arg: Arg, *, single: bool) -> str:
     return f"$ffi->cast('{element}*', ${arg.name}Buf)"
 
 
-def scalar_expr(arg: Arg, *, single: bool) -> str:
+def scalar_expr(arg: Arg) -> str:
     """Return the PHP expression of one scalar argument."""
-    if is_int_scalar(arg) or not single:
-        return f"${arg.name}"
-    return f"$ffi->cast('float', ${arg.name})"
+    return f"${arg.name}"
 
 
 def call_expr(
@@ -627,7 +625,7 @@ def call_expr(
         return count_expr(func, arg, last_array), last_array
     if is_array(arg):
         return array_cast(arg, single=single), arg.name
-    return scalar_expr(arg, single=single), last_array
+    return scalar_expr(arg), last_array
 
 
 def emit_plain(func: CFunc) -> str:

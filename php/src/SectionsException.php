@@ -27,7 +27,7 @@ enum Kind: int
  */
 class SectionsException extends \RuntimeException
 {
-    public int $code;
+    public $code;
 
     public function __construct(
         public readonly Kind $kind,
@@ -41,6 +41,7 @@ class SectionsException extends \RuntimeException
         public readonly string $field,
         public readonly string $reason,
     ) {
+        $this->code = $code;
         parent::__construct($kind->name . ': ' . $field . ': ' . $reason, $code);
     }
 
