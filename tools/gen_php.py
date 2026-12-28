@@ -44,7 +44,7 @@ MEASURED_FIELDS = {
     "rm_sections_principal_uout_f32": ("PrincipalU", ("i1", "i2", "theta")),
 }
 FUNC_RE = re.compile(r"^(int32_t|const char \*)\s+(rm_sections_[A-Za-z0-9_]+)\((.*)\);$")
-SHAPE_RE = re.compile(r"^#define\s+RM_SECTIONS_SHAPE_([A-Z0-9_]+)\s+(\d+)\s*$", re.M)
+SHAPE_RE = re.compile(r"^#define\s+RM_SECTIONS_SHAPE_([A-Z0-9_]+)\s+(\d+)\s*$", re.MULTILINE)
 SUFFIXES = ("_f32_propagate", "_propagate", "_f32_u", "_u", "_f32")
 
 
@@ -103,7 +103,7 @@ def alternatives(name: str) -> set[str]:
 
 def prepare(text: str) -> str:
     """Drop comments and preprocessor lines from a header."""
-    text = re.sub(r"/\*.*?\*/", "", text, flags=re.S)
+    text = re.sub(r"/\*.*?\*/", "", text, flags=re.DOTALL)
     text = re.sub(r"//[^\n]*", "", text)
     kept: list[str] = []
     for line in text.splitlines():
@@ -827,20 +827,20 @@ def public_functions(root: Path) -> list[str]:
     """Return the crate functions check_pages requires a page to name."""
     lib = (root / "src/lib.rs").read_text(encoding="utf-8")
     names: list[str] = []
-    for block in re.findall(r"^pub use [a-z_]+::(\{[^}]*\}|\w+);", lib, re.M):
+    for block in re.findall(r"^pub use [a-z_]+::(\{[^}]*\}|\w+);", lib, re.MULTILINE):
         names += re.findall(r"\w+", block)
     found = ["Shape::section"] + [name for name in names if name[0].islower()]
     texts = [path.read_text(encoding="utf-8") for path in sorted((root / "src").glob("*.rs"))]
     for name in [item for item in names if item[0].isupper()]:
         pattern = rf"^impl<T: Float> {name}<T> \{{\n(.*?)^\}}"
         for text in texts:
-            for body in re.findall(pattern, text, re.M | re.S):
-                for method in re.findall(r"^    pub fn (\w+)", body, re.M):
+            for body in re.findall(pattern, text, re.MULTILINE | re.DOTALL):
+                for method in re.findall(r"^    pub fn (\w+)", body, re.MULTILINE):
                     qual = f"{name}::{method}"
                     if qual not in found:
                         found.append(qual)
     batch = (root / "src/batch.rs").read_text(encoding="utf-8")
-    found.extend(re.findall(r"^pub fn (\w+)", batch, re.M))
+    found.extend(re.findall(r"^pub fn (\w+)", batch, re.MULTILINE))
     unique: list[str] = []
     seen: set[str] = set()
     for name in found:
@@ -852,7 +852,7 @@ def public_functions(root: Path) -> list[str]:
 
 def md_sections(text: str) -> dict[str, str]:
     """Map each ### title in functions.md to the body under it."""
-    parts = re.split(r"^### +(.*)$", text, flags=re.M)
+    parts = re.split(r"^### +(.*)$", text, flags=re.MULTILINE)
     out: dict[str, str] = {}
     for index in range(1, len(parts) - 1, 2):
         out[parts[index].replace("`", "").strip()] = parts[index + 1]
