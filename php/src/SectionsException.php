@@ -29,7 +29,6 @@ class SectionsException extends \RuntimeException
 {
     public function __construct(
         public readonly Kind $kind,
-        public readonly int $code,
         public readonly int $set,
         public readonly int $expected,
         public readonly int $found,
@@ -39,7 +38,7 @@ class SectionsException extends \RuntimeException
         public readonly string $field,
         public readonly string $reason,
     ) {
-        parent::__construct($kind->name . ': ' . $field . ': ' . $reason);
+        parent::__construct($kind->name . ': ' . $field . ': ' . $reason, $code);
     }
 
     /**
