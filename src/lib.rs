@@ -38,7 +38,7 @@
 //! units. The results are not a design: the user is responsible for their use.
 //!
 //! The crate is `no_std` without the default feature `std`. It allocates nothing. It depends
-//! on `libm` for elementary functions and `ricemath-core` for shared numeric and uncertainty
+//! on `libm` for elementary functions and `ricemath-core` for shared numeric and measured-value
 //! types. All transcendental math goes through `libm`, so results are the same bits on every
 //! platform.
 //!
