@@ -5,3 +5,4 @@
 - Rewrote checker clean (ruff format + check): only 2 S603 left (subprocess). Checker run and self-test pass.
 - Replaced subprocess with asyncio (as check_c_exports does). Now verifying ruff, example run, self-test, lint script.
 - Lint script now passes; committing checker + notes. Remaining: final check of ruff format only on tools/.
+- Last: checker, self-test, ruff, lint script all pass on eb5f0a9d. Whole gate not run (time limit); focused steps only.
