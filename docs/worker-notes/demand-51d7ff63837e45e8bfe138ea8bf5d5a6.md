@@ -1,0 +1,2 @@
+- 02:21 Plan: fix post-check lint findings in tools/check_fortran_example.py (re.DOTALL, check=, Path.read_text, optional narrowing, executable bit), keep behaviour.
+- 02:22 Done: re.DOTALL, check=False x2, Path.read_text/write_text, None narrowing, shebang removed (chmod denied). Self-test ran via python3 without link args (fails at link, so only proves the failure path). Committing.

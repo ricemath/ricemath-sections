@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Check the complete Fortran program on fortran/README.md.
 
 The program in the "## Example" section must equal fortran/example/rectangle.f90,
@@ -16,6 +15,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+from pathlib import Path
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 README = os.path.join(ROOT, "fortran", "README.md")
@@ -30,7 +30,7 @@ def example_section(text):
         raise SystemExit("FAIL: fortran/README.md has no '## Example' section")
     end = text.find("\n## ", start + 1)
     section = text[start:end if end >= 0 else len(text)]
-    blocks = re.findall(r"```(fortran|text)\n(.*?)```", section, re.S)
+    blocks = re.findall(r"```(fortran|text)\n(.*?)```", section, re.DOTALL)
     programs = [body for kind, body in blocks if kind == "fortran"]
     outputs = [body for kind, body in blocks if kind == "text"]
     if len(programs) != 1 or len(outputs) != 1:
@@ -40,22 +40,20 @@ def example_section(text):
 
 def run_example(text, link_args, workdir):
     program, expected = example_section(text)
-    with open(EXAMPLE, encoding="utf-8") as f:
-        if f.read() != program:
-            raise SystemExit("FAIL: the Example program differs from fortran/example/rectangle.f90")
+    if Path(EXAMPLE).read_text(encoding="utf-8") != program:
+        raise SystemExit("FAIL: the Example program differs from fortran/example/rectangle.f90")
     src = os.path.join(workdir, "example.f90")
-    with open(src, "w", encoding="utf-8") as f:
-        f.write(program)
+    Path(src).write_text(program, encoding="utf-8")
     exe = os.path.join(workdir, "example")
     compile_cmd = [
         "gfortran", "-std=f2018", "-Wall",
         f"-J{workdir}", f"-I{workdir}",
         RUNTIME, src, *link_args, "-o", exe,
     ]
-    built = subprocess.run(compile_cmd, capture_output=True, text=True)
+    built = subprocess.run(compile_cmd, capture_output=True, text=True, check=False)
     if built.returncode != 0:
         raise SystemExit("FAIL: the example does not compile\n" + built.stderr)
-    ran = subprocess.run([exe], capture_output=True, text=True, timeout=60)
+    ran = subprocess.run([exe], capture_output=True, text=True, timeout=60, check=False)
     if ran.returncode != 0:
         raise SystemExit(f"FAIL: the example stopped with status {ran.returncode}\n{ran.stdout}{ran.stderr}")
     if ran.stdout.rstrip("\n") != expected.rstrip("\n"):
@@ -80,6 +78,8 @@ def main(argv):
         start = text.find("\n## Example\n")
         out_start = text.find("```text\n", start) + len("```text\n")
         digit = re.search(r"\d", text[out_start:])
+        if digit is None:
+            raise SystemExit("FAIL: the Example output block has no number to change")
         pos = out_start + digit.start()
         changed = text[:pos] + ("9" if text[pos] != "9" else "8") + text[pos + 1:]
         try:
