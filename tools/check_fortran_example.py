@@ -9,9 +9,9 @@ Usage:
   check_fortran_example.py --self-test <C library link args...>
 """
 
+import asyncio
 import re
 import shutil
-import subprocess
 import sys
 import tempfile
 from pathlib import Path
@@ -24,6 +24,23 @@ RUNTIME = ROOT / "fortran" / "src" / "ricemath_sections.f90"
 
 class ExampleError(Exception):
     """A failed check of the Fortran example."""
+
+
+async def _run_process(cmd: list[str], seconds: float) -> tuple[int, str, str]:
+    """Run one command and return (status, stdout, stderr)."""
+    proc = await asyncio.create_subprocess_exec(
+        *cmd,
+        stdout=asyncio.subprocess.PIPE,
+        stderr=asyncio.subprocess.PIPE,
+    )
+    try:
+        out, err = await asyncio.wait_for(proc.communicate(), seconds)
+    except TimeoutError:
+        proc.kill()
+        await proc.wait()
+        message = f"FAIL: {cmd[0]} did not finish within {seconds} seconds"
+        raise ExampleError(message) from None
+    return proc.returncode or 0, out.decode("utf-8"), err.decode("utf-8")
 
 
 def example_section(text: str) -> tuple[str, str]:
@@ -64,20 +81,18 @@ def run_example(text: str, link_args: list[str], workdir: Path) -> None:
         "-o",
         str(exe),
     ]
-    built = subprocess.run(compile_cmd, capture_output=True, text=True, check=False)
-    if built.returncode != 0:
-        message = "FAIL: the example does not compile\n" + built.stderr
+    built_status, _, built_err = asyncio.run(_run_process(compile_cmd, 300))
+    if built_status != 0:
+        message = "FAIL: the example does not compile\n" + built_err
         raise ExampleError(message)
-    ran = subprocess.run([str(exe)], capture_output=True, text=True, timeout=60, check=False)
-    if ran.returncode != 0:
-        message = (
-            f"FAIL: the example stopped with status {ran.returncode}\n{ran.stdout}{ran.stderr}"
-        )
+    ran_status, ran_out, ran_err = asyncio.run(_run_process([str(exe)], 60))
+    if ran_status != 0:
+        message = f"FAIL: the example stopped with status {ran_status}\n{ran_out}{ran_err}"
         raise ExampleError(message)
-    if ran.stdout.rstrip("\n") != expected.rstrip("\n"):
+    if ran_out.rstrip("\n") != expected.rstrip("\n"):
         message = (
             "FAIL: the example prints something else\n"
-            f"--- page ---\n{expected}--- program ---\n{ran.stdout}"
+            f"--- page ---\n{expected}--- program ---\n{ran_out}"
         )
         raise ExampleError(message)
 

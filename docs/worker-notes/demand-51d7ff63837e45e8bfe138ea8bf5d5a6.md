@@ -3,3 +3,5 @@
 - Example section and checker already exist; gate fails only on ruff ANN001 in tools/check_fortran_example.py. Fixing annotations in code.
 - Gate lint needs every (file,code) pair of tools/check_fortran_example.py fixed (baseline stays empty); rewriting the checker clean.
 - Rewrote checker clean (ruff format + check): only 2 S603 left (subprocess). Checker run and self-test pass.
+- Replaced subprocess with asyncio (as check_c_exports does). Now verifying ruff, example run, self-test, lint script.
+- Lint script now passes; committing checker + notes. Remaining: final check of ruff format only on tools/.
