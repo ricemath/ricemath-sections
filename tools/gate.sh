@@ -447,6 +447,8 @@ target/fortran/uncertain_principal tests/data/uncertain_principal_reference.tsv
 python3 tools/check_fortran_coverage.py
 python3 tools/check_fortran_coverage.py --self-test
 target/fortran/page
+python3 tools/check_fortran_example.py "${CAPI_LINK[@]}"
+python3 tools/check_fortran_example.py --self-test "${CAPI_LINK[@]}"
 awk '$0 == "<!-- expected output of cobol/examples/pipe.cob -->" { m = 1; next }
   m && !f && $0 == "```text" { f = 1; next }
   f && $0 == "```" { exit }

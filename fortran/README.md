@@ -4,6 +4,56 @@
 
 Use the module `ricemath_sections` and `iso_c_binding`. Each function below calls the C library: the name is `rm_sections_<name>`, and each function returns an integer status (zero means success). Each shape and calculation function has a double form and an `_f32` form (single precision). The torsion, transform and polygon functions are in the same module.
 
+## Example
+
+This complete program uses the module, calls three functions, prints the results and shows how an error is read. It is also in `fortran/example/rectangle.f90`.
+
+```fortran
+! A rectangle 3 wide and 1 high: print its area and moments, then a bad-input code.
+program rectangle
+  use, intrinsic :: iso_c_binding
+  use ricemath_sections
+  implicit none
+  type(rm_sections_section) :: s
+  type(rm_sections_error_detail) :: d
+  integer(c_int32_t) :: st
+
+  st = rm_sections_rectangle(3.0_c_double, 1.0_c_double, s)
+  if (st /= 0) error stop 'rectangle failed'
+  print '(a,f8.4)', 'area = ', s%area
+  print '(a,f8.4)', 'ixx  = ', s%ixx
+  print '(a,f8.4)', 'iyy  = ', s%iyy
+
+  st = rm_sections_rectangle(-1.0_c_double, 1.0_c_double, s, d)
+  print '(a,a)', 'error: ', rm_kind_name(st)
+  print '(a,i0)', 'argument position: ', rm_position(st)
+  print '(a,a)', 'reason: ', rm_detail_reason(d)
+end program rectangle
+```
+
+Output:
+
+```text
+area =   3.0000
+ixx  =   0.2500
+iyy  =   2.2500
+error: invalid_input
+argument position: 0
+reason: must be finite and greater than 0
+```
+
+To compile and run it, build the C library once from the repository root, then compile the module and the program together:
+
+```sh
+cargo build --release -p ricemath-sections-capi
+mkdir -p build
+gfortran -std=f2018 -Wall -Jbuild -Ibuild fortran/src/ricemath_sections.f90 fortran/example/rectangle.f90 \
+  target/release/libricemath_sections_capi.a -ldl -lpthread -lm -o build/rectangle
+./build/rectangle
+```
+
+The check `tools/check_fortran_example.py` compiles this program, runs it and compares its output with the block above.
+
 ## Functions
 
 ### polygon_plastic
