@@ -467,10 +467,10 @@ def array_prep(func: CFunc, arg: Arg, *, single: bool) -> list[str]:
                 f"${arg.name}Buf[$index]->params[$k] = $ffi->cast('float', $copy)->cdata; }}"
             )
             for field in ("dx", "dy", "angle", "weight"):
-                lines.append(f"    $copy = $part->{field};")
-                lines.append(
-                    f"    ${arg.name}Buf[$index]->{field} = $ffi->cast('float', $copy)->cdata;"
-                )
+                lines.extend((
+                    f"    $copy = $part->{field};",
+                    f"    ${arg.name}Buf[$index]->{field} = $ffi->cast('float', $copy)->cdata;",
+                ))
         else:
             lines.append(
                 f"    for ($k = 0; $k < 6; $k++) {{ "
@@ -656,7 +656,7 @@ def emit_measured(func: CFunc) -> str:
             exprs.append("\\FFI::addr($out)")
         elif is_detail(arg):
             exprs.append("\\FFI::addr($detail)")
-    listed = str(list(names))
+    listed = str(names.copy())
     if kind in {"rm_measured_out", "rm_measured_out_f32"}:
         ret_type = "MeasuredOut"
         ret = f"return MeasuredOut::fromC($out, {listed});"
@@ -697,7 +697,7 @@ def emit_propagate(func: CFunc, plain: CFunc) -> str:
         ret_type = "MeasuredOut"
         fields = ()
     n = len(names)
-    listed = str(list(names))
+    listed = str(names.copy())
     lines = [
         "        $ffi = Library::ffi();",
         f"        if (count($value) !== {n} || count($stdDev) !== {n}) {{",
