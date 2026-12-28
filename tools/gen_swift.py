@@ -17,7 +17,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from check_pages import alternatives, norm
-from gen_kotlin import first_sentence, md_info, md_sections  # noqa: F401
+from gen_kotlin import md_info, md_sections
 
 ROOT = Path(__file__).resolve().parent.parent
 HEADERS = [
