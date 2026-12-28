@@ -67,7 +67,7 @@ def alternatives(name: str) -> set[str]:
     return alts
 
 
-def kotlin_type(java: str, nullable: bool = False) -> str:
+def kotlin_type(java: str, *, nullable: bool = False) -> str:
     """Map a Java type name to a Kotlin type name."""
     java = java.strip()
     if java in SCALARS:
@@ -121,7 +121,7 @@ def parse_records(text: str) -> list[tuple[str, str, str]]:
     return out
 
 
-def clean_doc(raw: str, keep_params: bool = True) -> list[str]:
+def clean_doc(raw: str, *, keep_params: bool = True) -> list[str]:
     """Turn a Javadoc body into KDoc lines."""
     lines = []
     for line in raw.strip().splitlines():
@@ -143,7 +143,8 @@ def kdoc(lines: list[str], indent: str) -> str:
 def c_names(method: Method) -> list[str]:
     """Return the C function names that a method calls."""
     names = re.findall(r"\{@code (rm_sections_\w+)\}", method.doc)
-    names += ["rm_sections_" + n for n in re.findall(r'Native\.(?:string|integer)\("(\w+)"', method.body)]
+    literals = re.findall(r'Native\.(?:string|integer)\("(\w+)"', method.body)
+    names += [f"rm_sections_{n}" for n in literals]
     return list(dict.fromkeys(names))
 
 
@@ -164,10 +165,10 @@ def emit_function(method: Method) -> str:
     lines = clean_doc(method.doc)
     names = c_names(method)
     if names:
-        lines += ["", "C functions: " + ", ".join(f"`{n}`" for n in names)]
+        lines = [*lines, "", "C functions: " + ", ".join(f"`{n}`" for n in names)]
     args = []
     for kind, name in method.params:
-        text = f"{name}: {kotlin_type(kind, True)}"
+        text = f"{name}: {kotlin_type(kind, nullable=True)}"
         args.append(text + (" = null" if kind == "double[][]" else ""))
     call = ", ".join(n for _, n in method.params)
     head = f"    fun {method.name}({', '.join(args)}): {kotlin_type(method.ret)} ="
@@ -180,17 +181,18 @@ def emit_types(records: list[tuple[str, str, str]]) -> str:
     out = [HEADER, "package com.ricemath.sections.kotlin\n\n"]
     out.append("import com.ricemath.sections.Sections as J\n\n")
     for doc, name, comps in records:
-        lines = clean_doc(doc, keep_params=False) + ["", f"Fields: {comps}."]
+        lines = [*clean_doc(doc, keep_params=False), "", f"Fields: {comps}."]
         out.append(kdoc(lines, "") + f"typealias {name} = J.{name}\n\n")
+    pkg = "com.ricemath.sections."
     extra = [
-        ("Measured", "com.ricemath.sections.Measured", "A measured number: a value and its standard deviation."),
-        ("UncertainResult", "com.ricemath.sections.UncertainResult", "One output of an uncertain call."),
-        ("UncertainMoments", "com.ricemath.sections.UncertainMoments", "Uncertain moments."),
-        ("SectionsException", "com.ricemath.sections.SectionsException", "The error of a calculation."),
-        ("ErrorKind", "com.ricemath.sections.SectionsException.Kind", "The kind of an error."),
+        ("Measured", "Measured", "A measured number: a value and its standard deviation."),
+        ("UncertainResult", "UncertainResult", "One output of an uncertain call."),
+        ("UncertainMoments", "UncertainMoments", "Uncertain moments."),
+        ("SectionsException", "SectionsException", "The error of a calculation."),
+        ("ErrorKind", "SectionsException.Kind", "The kind of an error."),
     ]
     for name, target, doc in extra:
-        out.append(f"/** {doc} */\ntypealias {name} = {target}\n\n")
+        out.append(f"/** {doc} */\ntypealias {name} = {pkg}{target}\n\n")
     return "".join(out)
 
 
@@ -202,8 +204,7 @@ def emit_sections(methods: list[Method], consts: list[tuple[str, str, str]]) -> 
     out.append("object Sections {\n")
     for doc, name, value in consts:
         out.append(kdoc(clean_doc(doc), "    ") + f"    const val {name}: Int = {value}\n\n")
-    for method in methods:
-        out.append(emit_function(method))
+    out.extend(emit_function(method) for method in methods)
     out.append(PART_HELPERS)
     out.append("}\n")
     return "".join(out)
