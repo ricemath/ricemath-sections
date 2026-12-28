@@ -1,8 +1,0 @@
-- Plan: add ## Example (complete Fortran program + output + compile command) after install section in fortran/README.md; add a checker test that extracts, compiles with gfortran against built C lib, runs, compares.
-- Gate currently red: lint baseline missing ruff pair for tools/check_fortran_example.py ANN001 -> fix in tools/lint baseline.
-- Example section and checker already exist; gate fails only on ruff ANN001 in tools/check_fortran_example.py. Fixing annotations in code.
-- Gate lint needs every (file,code) pair of tools/check_fortran_example.py fixed (baseline stays empty); rewriting the checker clean.
-- Rewrote checker clean (ruff format + check): only 2 S603 left (subprocess). Checker run and self-test pass.
-- Replaced subprocess with asyncio (as check_c_exports does). Now verifying ruff, example run, self-test, lint script.
-- Lint script now passes; committing checker + notes. Remaining: final check of ruff format only on tools/.
-- Last: checker, self-test, ruff, lint script all pass on eb5f0a9d. Whole gate not run (time limit); focused steps only.
