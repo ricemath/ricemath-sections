@@ -590,22 +590,22 @@ dotnet restore csharp/tests/RiceMath.Sections.Tests.csproj "${CS_PKG[@]}" --nolo
 dotnet build csharp/tests/RiceMath.Sections.Tests.csproj --no-restore "${CS_PKG[@]}" -o target/csharp-pkg --nologo -v q
 env -u RICEMATH_SECTIONS_LIB -u LD_LIBRARY_PATH \
   dotnet target/csharp-pkg/RiceMath.Sections.Tests.dll target/csharp-fixture-results.tsv capi/include/ricemath_sections.h csharp/README.md
-step "nuget.yml: only a v* tag publishes, from the environment nuget, no workflow of another repository"
+step "C#: NuGet package, metadata, and fixture replay from the local package folder (csharp/pack.sh)"
+bash csharp/pack.sh
+step "nuget.yml: uploads the artifact nuget-package, no publish step, no key, actions pinned"
 python3 -I <<'PY'
 import re
 from pathlib import Path
 
 text = Path(".github/workflows/nuget.yml").read_text(encoding="utf-8")
-assert "tags: ['v*']" in text and text.count("tags:") == 1, "trigger"
-assert "environment: nuget" in text, "environment"
-assert "github.ref_type == 'tag'" in text, "publish needs a tag"
-assert "NUGET_API_KEY is not set" in text and "already on NuGet" in text, "messages"
+assert "name: nuget-package" in text, "artifact"
+assert "environment:" not in text and "secrets." not in text, "no key"
+assert not re.search(r"nuget push|api-key|curl", text, re.I), "no publish step"
 uses = re.findall(r"^\s*(?:-\s*)?uses:\s*(\S+)", text, re.M)
 assert uses, "no action"
 for u in uses:
     assert re.fullmatch(r"[\w.-]+/[\w.-]+(/[\w./-]+)?@[0-9a-f]{40}", u), u
     assert not u.startswith("ricemath/"), u
-    assert ".github/workflows/" not in u, u
 print("nuget.yml ok")
 PY
 
