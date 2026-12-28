@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>Example</RootNamespace>
+    <!-- The gate sets ExampleSource to the code that it takes from the page. -->
+    <ExampleSource Condition="'$(ExampleSource)' == ''">Program.vb</ExampleSource>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="$(ExampleSource)" />
+    <ProjectReference Include="../../csharp/src/RiceMath.Sections.csproj" />
+  </ItemGroup>
+
+</Project>
