@@ -66,8 +66,7 @@ def run_example(text, link_args, workdir):
 def main(argv):
     self_test = bool(argv) and argv[0] == "--self-test"
     link_args = argv[1:] if self_test else argv
-    with open(README, encoding="utf-8") as f:
-        text = f.read()
+    text = Path(README).read_text(encoding="utf-8")
     workdir = tempfile.mkdtemp(prefix="fortran_example_")
     try:
         if not self_test:
