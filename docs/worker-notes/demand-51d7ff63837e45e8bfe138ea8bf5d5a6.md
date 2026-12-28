@@ -1,3 +1,5 @@
 - Plan: add ## Example (complete Fortran program + output + compile command) after install section in fortran/README.md; add a checker test that extracts, compiles with gfortran against built C lib, runs, compares.
 - Gate currently red: lint baseline missing ruff pair for tools/check_fortran_example.py ANN001 -> fix in tools/lint baseline.
 - Example section and checker already exist; gate fails only on ruff ANN001 in tools/check_fortran_example.py. Fixing annotations in code.
+- Gate lint needs every (file,code) pair of tools/check_fortran_example.py fixed (baseline stays empty); rewriting the checker clean.
+- Rewrote checker clean (ruff format + check): only 2 S603 left (subprocess). Checker run and self-test pass.

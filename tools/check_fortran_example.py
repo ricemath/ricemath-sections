@@ -9,7 +9,6 @@ Usage:
   check_fortran_example.py --self-test <C library link args...>
 """
 
-import os
 import re
 import shutil
 import subprocess
@@ -17,81 +16,116 @@ import sys
 import tempfile
 from pathlib import Path
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-README = os.path.join(ROOT, "fortran", "README.md")
-EXAMPLE = os.path.join(ROOT, "fortran", "example", "rectangle.f90")
-RUNTIME = os.path.join(ROOT, "fortran", "src", "ricemath_sections.f90")
+ROOT = Path(__file__).resolve().parent.parent
+README = ROOT / "fortran" / "README.md"
+EXAMPLE = ROOT / "fortran" / "example" / "rectangle.f90"
+RUNTIME = ROOT / "fortran" / "src" / "ricemath_sections.f90"
 
 
-def example_section(text):
+class ExampleError(Exception):
+    """A failed check of the Fortran example."""
+
+
+def example_section(text: str) -> tuple[str, str]:
     """Return (program, output) from the ## Example section."""
     start = text.find("\n## Example\n")
     if start < 0:
-        raise SystemExit("FAIL: fortran/README.md has no '## Example' section")
+        message = "FAIL: fortran/README.md has no '## Example' section"
+        raise ExampleError(message)
     end = text.find("\n## ", start + 1)
-    section = text[start:end if end >= 0 else len(text)]
+    section = text[start : end if end >= 0 else len(text)]
     blocks = re.findall(r"```(fortran|text)\n(.*?)```", section, re.DOTALL)
     programs = [body for kind, body in blocks if kind == "fortran"]
     outputs = [body for kind, body in blocks if kind == "text"]
     if len(programs) != 1 or len(outputs) != 1:
-        raise SystemExit("FAIL: the Example section needs one fortran block and one text block")
+        message = "FAIL: the Example section needs one fortran block and one text block"
+        raise ExampleError(message)
     return programs[0], outputs[0]
 
 
-def run_example(text, link_args, workdir):
+def run_example(text: str, link_args: list[str], workdir: Path) -> None:
+    """Compile, run and compare the example; raise ExampleError on any difference."""
     program, expected = example_section(text)
-    if Path(EXAMPLE).read_text(encoding="utf-8") != program:
-        raise SystemExit("FAIL: the Example program differs from fortran/example/rectangle.f90")
-    src = os.path.join(workdir, "example.f90")
-    Path(src).write_text(program, encoding="utf-8")
-    exe = os.path.join(workdir, "example")
+    if EXAMPLE.read_text(encoding="utf-8") != program:
+        message = "FAIL: the Example program differs from fortran/example/rectangle.f90"
+        raise ExampleError(message)
+    src = workdir / "example.f90"
+    src.write_text(program, encoding="utf-8")
+    exe = workdir / "example"
     compile_cmd = [
-        "gfortran", "-std=f2018", "-Wall",
-        f"-J{workdir}", f"-I{workdir}",
-        RUNTIME, src, *link_args, "-o", exe,
+        "gfortran",
+        "-std=f2018",
+        "-Wall",
+        f"-J{workdir}",
+        f"-I{workdir}",
+        str(RUNTIME),
+        str(src),
+        *link_args,
+        "-o",
+        str(exe),
     ]
     built = subprocess.run(compile_cmd, capture_output=True, text=True, check=False)
     if built.returncode != 0:
-        raise SystemExit("FAIL: the example does not compile\n" + built.stderr)
-    ran = subprocess.run([exe], capture_output=True, text=True, timeout=60, check=False)
+        message = "FAIL: the example does not compile\n" + built.stderr
+        raise ExampleError(message)
+    ran = subprocess.run([str(exe)], capture_output=True, text=True, timeout=60, check=False)
     if ran.returncode != 0:
-        raise SystemExit(f"FAIL: the example stopped with status {ran.returncode}\n{ran.stdout}{ran.stderr}")
+        message = (
+            f"FAIL: the example stopped with status {ran.returncode}\n{ran.stdout}{ran.stderr}"
+        )
+        raise ExampleError(message)
     if ran.stdout.rstrip("\n") != expected.rstrip("\n"):
-        raise SystemExit(
+        message = (
             "FAIL: the example prints something else\n"
             f"--- page ---\n{expected}--- program ---\n{ran.stdout}"
         )
+        raise ExampleError(message)
 
 
-def main(argv):
+def self_test_text(text: str) -> str:
+    """Return the README text with one number of the output block changed."""
+    start = text.find("\n## Example\n")
+    out_start = text.find("```text\n", start) + len("```text\n")
+    digit = re.search(r"\d", text[out_start:])
+    if digit is None:
+        message = "FAIL: the Example output block has no number to change"
+        raise ExampleError(message)
+    pos = out_start + digit.start()
+    replacement = "9" if text[pos] != "9" else "8"
+    return text[:pos] + replacement + text[pos + 1 :]
+
+
+def main(argv: list[str]) -> int:
+    """Run the example check, or with --self-test, check that a changed number fails."""
     self_test = bool(argv) and argv[0] == "--self-test"
     link_args = argv[1:] if self_test else argv
-    text = Path(README).read_text(encoding="utf-8")
-    workdir = tempfile.mkdtemp(prefix="fortran_example_")
+    text = README.read_text(encoding="utf-8")
+    workdir = Path(tempfile.mkdtemp(prefix="fortran_example_"))
     try:
         if not self_test:
             run_example(text, link_args, workdir)
             print("fortran example: ok")
             return 0
-        # Changing one number of the output block must make the check fail.
-        start = text.find("\n## Example\n")
-        out_start = text.find("```text\n", start) + len("```text\n")
-        digit = re.search(r"\d", text[out_start:])
-        if digit is None:
-            raise SystemExit("FAIL: the Example output block has no number to change")
-        pos = out_start + digit.start()
-        changed = text[:pos] + ("9" if text[pos] != "9" else "8") + text[pos + 1:]
+        changed = self_test_text(text)
         try:
             run_example(changed, link_args, workdir)
-        except SystemExit as stop:
+        except ExampleError as stop:
             if str(stop).startswith("FAIL:"):
                 print("fortran example self-test: ok (a changed number fails)")
                 return 0
             raise
-        raise SystemExit("FAIL: a changed number in the output did not fail the check")
+        message = "FAIL: a changed number in the output did not fail the check"
+        raise ExampleError(message)
     finally:
         shutil.rmtree(workdir, ignore_errors=True)
 
 
 if __name__ == "__main__":
-    sys.exit(main(sys.argv[1:]))
+    if shutil.which("gfortran") is None:
+        print("FAIL: gfortran is not installed", file=sys.stderr)
+        sys.exit(1)
+    try:
+        sys.exit(main(sys.argv[1:]))
+    except ExampleError as failure:
+        print(failure, file=sys.stderr)
+        sys.exit(1)
