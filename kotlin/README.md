@@ -112,7 +112,7 @@ The library has no `bulk` or `batch` call in the C headers now; `kotlin/not-in-t
 | `polygon` | `xy`: number | A `Section`: a record of the area, the centroid, the second moments, the section moduli and more | Double, Float |
 | `polygonPlastic` | `xy`: number | A `Plastic` record: `zpx` and `zpy` (unit^3) and the equal-area lines `x_pna` and `y_pna` (unit) | Double, Float |
 | `composite` | `parts`: number | An empty `Composite` | Double, Float |
-| `torsionCircle` | `diameter`: a length | The the torsion constant, in unit^4 | Double, Float, Propagate |
+| `torsionCircle` | `diameter`: a length | The the torsion constant, in unit^4 | Double, Float, Measured, Propagate |
 | `torsionHollowCircle` | `diameter`: a length, `thickness`: a length | The the torsion constant, in unit^4 | Double, Float, Measured, Propagate |
 | `torsionEllipse` | `width`: a length, `height`: a length | The the torsion constant, in unit^4 | Double, Float, Measured, Propagate |
 | `torsionEquilateralTriangle` | `side`: a length | The the torsion constant, in unit^4 | Double, Float, Measured, Propagate |
@@ -129,6 +129,8 @@ The library has no `bulk` or `batch` call in the C headers now; `kotlin/not-in-t
 | `principal` | `ixx`: number, `iyy`: number, `ixy`: number | A `Principal` record: `i1` (larger), `i2` (smaller) and `theta`, the angle in radians from the x axis to the a | Double, Float |
 | `errorKind` | `code`: number | ErrorKind | Double |
 | `errorKindName` | `code`: number | String | Double |
+| `statusName` | `status`: number | String | Double |
+| `version` | none | String | Double |
 
 ### rectangle
 
@@ -313,6 +315,14 @@ The library has no `bulk` or `batch` call in the C headers now; `kotlin/not-in-t
 ### errorKindName
 
 **In plain words:** Gives the name of the kind of an error code.
+
+### statusName
+
+**In plain words:** Gives the name of a status code.
+
+### version
+
+**In plain words:** Gives the version of the native library.
 
 Not in this language: Rectangle::width, Rectangle::height, Circle::diameter, HollowCircle::diameter, HollowCircle::thickness, CircularSector::annular, CircularSector::inner_radius, CircularSector::radius, CircularSector::half_angle, Semicircle::diameter, CircularSegment::radius, CircularSegment::half_angle, IShape::root_radius, IShape::depth, IShape::top_width, IShape::top_thickness, IShape::bottom_width, IShape::bottom_thickness, IShape::web_thickness, IShape::shear_centre_y, IShape::warping_constant, Channel::shear_centre_x, Channel::warping_constant, Tee::shear_centre_y, Angle::leg_x, Angle::leg_y, Angle::thickness, Angle::shear_centre, ZShape::depth, ZShape::flange_width, ZShape::flange_thickness, ZShape::web_thickness, ZShape::shear_centre, ZShape::warping_constant, Composite::add, Composite::section, polygon_batch, rectangle_batch, batch_kernel, Shape::section
 

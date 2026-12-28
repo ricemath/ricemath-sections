@@ -92,12 +92,12 @@ def parse_params(text: str) -> list[tuple[str, str]]:
 def parse_methods(text: str) -> list[Method]:
     """Read the public static methods, with their doc comments."""
     pattern = re.compile(
-        r"/\*\*((?:(?!\*/).)*)\*/\s*public static ([\w.\[\]]+) (\w+)\(([^)]*)\)\s*\{(.*?)\n    \}",
+        r"/\*\*((?:(?!\*/).)*)\*/\s*public static ([\w.\[\]]+) (\w+)\(([^)]*)\)\s*\{(?:([^\n]*\})(?=\n)|(.*?)\n    \})",
         re.DOTALL,
     )
     out = []
-    for doc, ret, name, params, body in pattern.findall(text):
-        out.append(Method(name, ret, parse_params(params), doc, body))
+    for doc, ret, name, params, one, body in pattern.findall(text):
+        out.append(Method(name, ret, parse_params(params), doc, one or body))
     return out
 
 

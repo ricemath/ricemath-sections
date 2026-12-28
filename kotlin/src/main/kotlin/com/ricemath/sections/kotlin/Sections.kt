@@ -1247,10 +1247,40 @@ object Sections {
      * @param code encoded C code
      * @return static error name, copied to Java
      *
-     * C functions: `rm_sections_error_kind_name`, `rm_sections_status_name`, `rm_sections_version`
+     * C functions: `rm_sections_error_kind_name`
      */
     @JvmStatic
     fun errorKindName(code: Int): String = J.errorKindName(code)
+
+    /**
+     * Get a C status name.
+     * @param status encoded C status
+     * @return status name, copied to Java
+     *
+     * C functions: `rm_sections_status_name`
+     */
+    @JvmStatic
+    fun statusName(status: Int): String = J.statusName(status)
+
+    /**
+     * Get the native library version.
+     * @return version string
+     *
+     * C functions: `rm_sections_version`
+     */
+    @JvmStatic
+    fun version(): String = J.version()
+
+    /**
+     * Call `rm_sections_torsion_circle_propagate` with one measured number for each input, in the order of the plain method.
+     * @param diameter measured diameter (value and standard deviation)
+     * @return the uncertain result: value, standard deviation, gradient and warnings
+     * @throws SectionsException if the C library rejects the input, or no output is available
+     *
+     * C functions: `rm_sections_torsion_circle_propagate`
+     */
+    @JvmStatic
+    fun torsionCircle(diameter: Measured): UncertainResult = J.torsionCircle(diameter)
 
     /**
      * Call `rm_sections_torsion_circle_propagate` with arrays and a correlation matrix.
