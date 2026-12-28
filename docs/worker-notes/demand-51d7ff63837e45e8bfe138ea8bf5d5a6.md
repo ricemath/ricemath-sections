@@ -3,3 +3,4 @@ Found: no Install heading in fortran/README.md; fortran/example/rectangle.f90 ex
 Started capi release build in background (log /tmp). Next: write Example section + tools/check_fortran_example.sh, gate step.
 Wrote Example section in fortran/README.md and tools/check_fortran_example.py (+ --self-test). Next: gate.sh step, CHANGELOG, run readme tests.
 Added gate steps and CHANGELOG line. Committing. Remaining: none beyond final message (about 5 min left).
+Last line: done; checks passed (example check + self-test, coverage, check_pages, readme_for_users test). Whole gate not run.
