@@ -190,8 +190,7 @@ def emit_structs(structs: list[CStruct]) -> str:
         out.append(f"/// A result of the C type `{item.cname}`.\n")
         out.append(f"public struct {item.swift}: Sendable {{\n")
         out += [f"    public let {camel(n)}: {field_type(k)}\n" for k, n in item.fields]
-        ctype = f"struct {item.cname}" if item.cname == "rm_sections_principal" else item.cname
-        out.append(f"\n    init(_ c: {ctype}) {{\n")
+        out.append(f"\n    init(_ c: {item.cname}) {{\n")
         out += [
             f"        {camel(n)} = {field_type(k)}(c.{n})\n"
             if k in MEASURED_OUT

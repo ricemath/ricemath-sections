@@ -229,7 +229,7 @@ public struct Principal: Sendable {
     public let i2: Double
     public let theta: Double
 
-    init(_ c: struct rm_sections_principal) {
+    init(_ c: rm_sections_principal) {
         i1 = c.i1
         i2 = c.i2
         theta = c.theta
