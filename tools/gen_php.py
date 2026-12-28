@@ -12,7 +12,7 @@ from pathlib import Path
 from typing import NoReturn
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from check_pages import alternatives, norm, plain_of  # noqa: E402
+from check_pages import alternatives, norm, plain_of
 
 START = "<!-- php-functions:start -->"
 END = "<!-- php-functions:end -->"
@@ -28,7 +28,8 @@ BANNED = (
     "not yet published",
     "names no overlap",
 )
-PAIR_NAMES = {"xy", "segments", "nodes"}
+WIDTHS = {"triangles": 3, "xy": 2, "segments": 2, "nodes": 2}
+CELL = str.maketrans({"|": "/", "\n": " "})
 PHP_CLASS = {
     "rm_sections_section": "Section",
     "rm_sections_section_f32": "SectionF32",
@@ -243,12 +244,6 @@ def is_measured_value(arg: Arg) -> bool:
     return "rm_measured" in arg.ctype and not arg.pointer
 
 
-def is_int_scalar(arg: Arg) -> bool:
-    """Return whether the parameter is an integer scalar."""
-    base = arg.ctype.replace("const", "").strip()
-    return (not arg.pointer) and base in {"int32_t", "uint32_t", "int"}
-
-
 def pointee(arg: Arg) -> str:
     """Return the C type a pointer parameter addresses."""
     return arg.ctype.replace("const", "").replace("*", "").strip()
@@ -275,20 +270,11 @@ def kind_of(func: CFunc) -> str:
     return "plain"
 
 
-def width_of(name: str) -> int:
-    """Return how many PHP values form one C group."""
-    if name == "triangles":
-        return 3
-    if name in PAIR_NAMES:
-        return 2
-    return 1
-
-
 def php_param(arg: Arg) -> str:
     """Return the PHP parameter declaration of a user-facing argument."""
     if is_array(arg):
         return "array $" + arg.name
-    if is_int_scalar(arg):
+    if not arg.pointer and arg.ctype.replace("const", "").strip() in {"int32_t", "uint32_t", "int"}:
         return "int $" + arg.name
     if is_measured_value(arg):
         return "Measured $" + arg.name
@@ -299,11 +285,6 @@ def user_args(func: CFunc) -> list[Arg]:
     """Return arguments that the PHP method exposes."""
     hidden = (is_detail, is_out, is_count)
     return [arg for arg in func.args if not any(test(arg) for test in hidden)]
-
-
-def quote_list(names: list[str] | tuple[str, ...]) -> str:
-    """Return a PHP list of single-quoted names."""
-    return "[" + ", ".join("'" + name + "'" for name in names) + "]"
 
 
 def emit_struct_class(php_name: str, fields: list[str]) -> str:
@@ -460,15 +441,6 @@ readonly class Part
 """
 
 
-def emit_shape(shapes: list[tuple[str, str]]) -> str:
-    """Return the shape-code class."""
-    lines = ["final class Shape", "{"]
-    for name, value in shapes:
-        lines.append(f"    public const {name} = {value};")
-    lines.append("}")
-    return "\n".join(lines) + "\n"
-
-
 def array_prep(func: CFunc, arg: Arg, *, single: bool) -> list[str]:
     """Return PHP lines that fill one input array."""
     php = camel(func.short)
@@ -510,18 +482,26 @@ def array_prep(func: CFunc, arg: Arg, *, single: bool) -> list[str]:
             )
         lines.append("}")
         return lines
-    width = width_of(arg.name)
+    width = WIDTHS.get(arg.name, 1)
     element = pointee(arg)
     if single and element == "double":
         element = "float"
     lines = [f"${arg.name}N = count(${arg.name});"]
     if width > 1:
-        lines.append(f"if (${arg.name}N % {width} !== 0) {{")
-        lines.append(f"    $message = '{php} requires groups of {width}';")
-        lines.append("    throw new \\InvalidArgumentException($message);")
-        lines.append("}")
-    lines.append(f"${arg.name}Buf = $ffi->new('{element}[' . max(1, ${arg.name}N) . ']');")
-    lines.append(f"foreach (${arg.name} as $index => $item) {{")
+        lines.extend(
+            (
+                f"if (${arg.name}N % {width} !== 0) {{",
+                f"    $message = '{php} requires groups of {width}';",
+                "    throw new \\InvalidArgumentException($message);",
+                "}",
+            )
+        )
+    lines.extend(
+        (
+            f"${arg.name}Buf = $ffi->new('{element}[' . max(1, ${arg.name}N) . ']');",
+            f"foreach (${arg.name} as $index => $item) {{",
+        )
+    )
     if element == "float":
         lines.append(f"    ${arg.name}Buf[$index] = $ffi->cast('float', $item)->cdata;")
     else:
@@ -573,7 +553,7 @@ def count_expr(func: CFunc, arg: Arg, last_array: str | None) -> str:
     if source is None:
         message = "count without an array in " + func.name
         stop(message)
-    width = width_of(source)
+    width = WIDTHS.get(source, 1)
     if width == 1:
         return f"${source}N"
     return f"intdiv(${source}N, {width})"
@@ -664,15 +644,19 @@ def emit_measured(func: CFunc) -> str:
         if is_measured_value(arg):
             ctype = arg.ctype.strip()
             lines.append(f"        ${arg.name}C = $ffi->new('{ctype}');")
-            lines.append(measured_assign(arg.name, "value", arg.name, single=single))
-            lines.append(measured_assign(arg.name, "std_dev", arg.name, single=single))
+            lines.extend(
+                (
+                    measured_assign(arg.name, "value", arg.name, single=single),
+                    measured_assign(arg.name, "std_dev", arg.name, single=single),
+                )
+            )
             exprs.append(f"${arg.name}C")
         elif is_out(arg):
             lines.append(f"        $out = $ffi->new('{kind}');")
             exprs.append("\\FFI::addr($out)")
         elif is_detail(arg):
             exprs.append("\\FFI::addr($detail)")
-    listed = quote_list(names)
+    listed = str(list(names))
     if kind in {"rm_measured_out", "rm_measured_out_f32"}:
         ret_type = "MeasuredOut"
         ret = f"return MeasuredOut::fromC($out, {listed});"
@@ -713,7 +697,7 @@ def emit_propagate(func: CFunc, plain: CFunc) -> str:
         ret_type = "MeasuredOut"
         fields = ()
     n = len(names)
-    listed = quote_list(names)
+    listed = str(list(names))
     lines = [
         "        $ffi = Library::ffi();",
         f"        if (count($value) !== {n} || count($stdDev) !== {n}) {{",
@@ -838,7 +822,8 @@ def php_source(
 ) -> str:
     """Return Sections.php."""
     by_name = {func.name: func for func in funcs}
-    classes = [emit_shape(shapes), fixed_classes()]
+    consts = "".join(f"    public const {n} = {v};\n" for n, v in shapes)
+    classes = ["final class Shape\n{\n" + consts + "}\n", fixed_classes()]
     emitted: set[str] = set()
     for key, php_name in PHP_CLASS.items():
         if php_name in emitted or key.startswith("struct "):
@@ -990,19 +975,6 @@ def synth_result(func: CFunc) -> str:
     if text == "":
         return "No numeric result."
     return text
-
-
-def cell(text: str) -> str:
-    """Return text safe inside a markdown table cell."""
-    return text.replace("|", "/").replace("\n", " ")
-
-
-def representative(group: list[CFunc]) -> CFunc:
-    """Return the plain double function of a family, or the first member."""
-    for func in group:
-        if family(func.short) == func.short:
-            return func
-    return group[0]
 
 
 def group_funcs(funcs: list[CFunc]) -> list[list[CFunc]]:
@@ -1203,11 +1175,9 @@ def section_block(title: str, body: str, php_line: str) -> str:
     result = labeled(body, "Result")
     lines = [f"### {title}", "", php_line, "", f"**In plain words:** {plain}", ""]
     if inputs:
-        lines.append(f"**Inputs:** {inputs}")
-        lines.append("")
+        lines.extend((f"**Inputs:** {inputs}", ""))
     if result:
-        lines.append(f"**Result:** {result}")
-        lines.append("")
+        lines.extend((f"**Result:** {result}", ""))
     return "\n".join(lines)
 
 
@@ -1224,7 +1194,7 @@ def function_region(funcs: list[CFunc], root: Path) -> str:
     covered: set[str] = set()
     for group in group_funcs(funcs):
         base = family(group[0].short)
-        plain = representative(group)
+        plain = next((f for f in group if family(f.short) == f.short), group[0])
         rust = match_rust(base, catalog)
         body = pages.get(rust or "", "")
         inputs = labeled(body, "Inputs") if body else ""
@@ -1237,7 +1207,8 @@ def function_region(funcs: list[CFunc], root: Path) -> str:
             result = result + " The float form and the uncertain form share this row."
         php_names = ", ".join(f"`Sections::{camel(func.short)}`" for func in group)
         c_names = ", ".join(f"`{func.name}`" for func in group)
-        rows.append(f"| {cell(php_names)} | {cell(inputs)} | {cell(result)} |")
+        cells = " | ".join(t.translate(CELL) for t in (php_names, inputs, result))
+        rows.append(f"| {cells} |")
         if rust is not None and rust not in covered:
             blocks.append(section_block(rust, pages[rust], f"{php_names}. C: {c_names}."))
             covered.add(rust)
@@ -1259,7 +1230,7 @@ def function_region(funcs: list[CFunc], root: Path) -> str:
         blocks.append(section_block(name, pages[name], note))
         inputs = labeled(pages[name], "Inputs")
         result = labeled(pages[name], "Result")
-        rows.append(f"| `{name}` | {cell(inputs)} | {cell(result)} |")
+        rows.append(f"| `{name}` | {inputs.translate(CELL)} | {result.translate(CELL)} |")
         covered.add(name)
     omitted = [name for name in required if name not in covered]
     parts = ["\n".join(rows), ""]

@@ -2178,40 +2178,28 @@ final class Sections
     {
         $ffi = Library::ffi();
         $value = $ffi->rm_sections_error_kind_name($code);
-        if (is_string($value)) {
-            return $value;
-        }
-        return \FFI::string($value);
+        return is_string($value) ? $value : \FFI::string($value);
     }
 
     public static function statusName(int $status): string
     {
         $ffi = Library::ffi();
         $value = $ffi->rm_sections_status_name($status);
-        if (is_string($value)) {
-            return $value;
-        }
-        return \FFI::string($value);
+        return is_string($value) ? $value : \FFI::string($value);
     }
 
     public static function version(): string
     {
         $ffi = Library::ffi();
         $value = $ffi->rm_sections_version();
-        if (is_string($value)) {
-            return $value;
-        }
-        return \FFI::string($value);
+        return is_string($value) ? $value : \FFI::string($value);
     }
 
     public static function noteText(int $note): string
     {
         $ffi = Library::ffi();
         $value = $ffi->rm_sections_note_text($note);
-        if (is_string($value)) {
-            return $value;
-        }
-        return \FFI::string($value);
+        return is_string($value) ? $value : \FFI::string($value);
     }
 
     public static function torsionCircleU(Measured $diameter): MeasuredOut
