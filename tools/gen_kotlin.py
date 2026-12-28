@@ -38,7 +38,8 @@ PLAIN_OWN = {
     "version": "Gives the version of the native library.",
 }
 PART_INPUTS = (
-    "`shape`: shape number, `params`: lengths, `dx`, `dy`: lengths, `angle`: radians, `weight`: number"
+    "`shape`: shape number, `params`: lengths, `dx`, `dy`: lengths, "
+    "`angle`: radians, `weight`: number"
 )
 FLAGS = re.MULTILINE
 
@@ -95,7 +96,8 @@ def parse_params(text: str) -> list[tuple[str, str]]:
 def parse_methods(text: str) -> list[Method]:
     """Read the public static methods, with their doc comments."""
     pattern = re.compile(
-        r"/\*\*((?:(?!\*/).)*)\*/\s*public static ([\w.\[\]]+) (\w+)\(([^)]*)\)\s*\{(?:([^\n]*\})(?=\n)|(.*?)\n    \})",
+        r"/\*\*((?:(?!\*/).)*)\*/\s*public static ([\w.\[\]]+) (\w+)\(([^)]*)\)\s*"
+        r"\{(?:([^\n]*\})(?=\n)|(.*?)\n    \})",
         re.DOTALL,
     )
     out = []

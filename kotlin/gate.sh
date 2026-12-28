@@ -55,6 +55,6 @@ Path(sys.argv[1], "Example.kt").write_text(found.group(1), encoding="utf-8")
 Path(sys.argv[1], "expected.txt").write_text(found.group(2), encoding="utf-8")
 PY
 kotlinc -Werror -jvm-target 22 -cp "$OUT/java:$OUT/main" -d "$OUT/example" "$OUT/example/Example.kt"
-run ExampleKt > "$OUT/example/actual.txt"
+CP="$CP:$OUT/example" run ExampleKt > "$OUT/example/actual.txt"
 diff -u "$OUT/example/expected.txt" "$OUT/example/actual.txt" || fail "the example of the page prints a different output"
 echo "Kotlin: ok"
