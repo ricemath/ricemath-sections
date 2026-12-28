@@ -1,0 +1,6 @@
+module CRiceMathSections [system] {
+    header "../../../capi/include/ricemath_sections.h"
+    header "../../../capi/include/ricemath_sections_uncertain.h"
+    link "ricemath_sections_capi"
+    export *
+}
