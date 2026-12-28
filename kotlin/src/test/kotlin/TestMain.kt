@@ -1,3 +1,4 @@
+import com.ricemath.sections.kotlin.ErrorKind
 import com.ricemath.sections.kotlin.Measured
 import com.ricemath.sections.kotlin.Part
 import com.ricemath.sections.kotlin.Sections
@@ -289,23 +290,23 @@ inline fun <reified E : Throwable> fails(message: String, action: () -> Unit): E
 
 fun errors() {
     val e = fails<SectionsException>("invalid input accepted") { Sections.rectangle(-1.0, 2.0) }
-    ensure(e.kind == SectionsException.Kind.INVALID_INPUT && e.field == "width", "kind/field")
+    ensure(e.kind == ErrorKind.INVALID_INPUT && e.field == "width", "kind/field")
     ensure(e.reason == "must be finite and greater than 0" && e.argumentPosition() == 0, "reason/position")
     ensure(e.message!!.contains("INVALID_INPUT") && e.message!!.contains("width"), "message")
     val p = fails<SectionsException>("empty polygon accepted") { Sections.polygon(DoubleArray(0)) }
-    ensure(p.kind == SectionsException.Kind.TOO_FEW_VERTICES && (p.set and 2) != 0 && p.found == 0L, "count detail")
+    ensure(p.kind == ErrorKind.TOO_FEW_VERTICES && (p.set and 2) != 0 && p.found == 0L, "count detail")
     val q = fails<IllegalArgumentException>("odd slice accepted") { Sections.polygon(floatArrayOf(0f, 1f, 2f)) }
     ensure(q.message!!.contains("groups"), "slice message")
     ensure(Sections.rectangle(2.0, 3.0).area == 6.0, "process must continue")
-    ensure(Sections.errorKind(257) == SectionsException.Kind.INVALID_INPUT, "error decoder")
+    ensure(Sections.errorKind(257) == ErrorKind.INVALID_INPUT, "error decoder")
     ensure(Sections.errorKindName(257) == "invalid_input" && Sections.statusName(0) == "ok", "status names")
     ensure(Sections.version().isNotBlank(), "version")
     for (bad in doubleArrayOf(-1.0, Double.POSITIVE_INFINITY, Double.NaN)) {
         val s = fails<SectionsException>("bad std dev accepted") { Measured(1.0, bad) }
-        ensure(s.kind == SectionsException.Kind.BAD_STD_DEV && s.message!!.contains("std_dev"), "std_dev $bad")
+        ensure(s.kind == ErrorKind.BAD_STD_DEV && s.message!!.contains("std_dev"), "std_dev $bad")
     }
     val d = fails<SectionsException>("nominal outside range") { Sections.torsionCircle(Measured(-1.0, 0.1)) }
-    ensure(d.kind == SectionsException.Kind.INVALID_INPUT && d.field == "diameter", "nominal outside range")
+    ensure(d.kind == ErrorKind.INVALID_INPUT && d.field == "diameter", "nominal outside range")
     val l = fails<IllegalArgumentException>("array length check") {
         Sections.torsionCirclePropagate(doubleArrayOf(1.0, 2.0), doubleArrayOf(0.1, 0.1))
     }
