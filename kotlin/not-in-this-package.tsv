@@ -1,0 +1,26 @@
+rm_sections_note_text	the Java package reads the text of a note inside UncertainResult and has no public call for it
+rm_sections_principal_f32_propagate	the Java package has no float call with a standard deviation
+rm_sections_principal_f32_u	the Java package has no float call with a standard deviation
+rm_sections_principal_propagate	the Java package has no uncertain call for this function
+rm_sections_principal_u	the Java package calls the propagate form; it has no call for the struct form
+rm_sections_rotate_f32_propagate	the Java package has no float call with a standard deviation
+rm_sections_rotate_f32_u	the Java package has no float call with a standard deviation
+rm_sections_rotate_u	the Java package calls the propagate form; it has no call for the struct form
+rm_sections_shift_f32_propagate	the Java package has no float call with a standard deviation
+rm_sections_shift_f32_u	the Java package has no float call with a standard deviation
+rm_sections_shift_u	the Java package calls the propagate form; it has no call for the struct form
+rm_sections_torsion_circle_f32_propagate	the Java package has no float call with a standard deviation
+rm_sections_torsion_circle_f32_u	the Java package has no float call with a standard deviation
+rm_sections_torsion_circle_u	the Java package calls the propagate form; it has no call for the struct form
+rm_sections_torsion_ellipse_f32_propagate	the Java package has no float call with a standard deviation
+rm_sections_torsion_ellipse_f32_u	the Java package has no float call with a standard deviation
+rm_sections_torsion_ellipse_u	the Java package calls the propagate form; it has no call for the struct form
+rm_sections_torsion_equilateral_triangle_f32_propagate	the Java package has no float call with a standard deviation
+rm_sections_torsion_equilateral_triangle_f32_u	the Java package has no float call with a standard deviation
+rm_sections_torsion_equilateral_triangle_u	the Java package calls the propagate form; it has no call for the struct form
+rm_sections_torsion_hollow_circle_f32_propagate	the Java package has no float call with a standard deviation
+rm_sections_torsion_hollow_circle_f32_u	the Java package has no float call with a standard deviation
+rm_sections_torsion_hollow_circle_u	the Java package calls the propagate form; it has no call for the struct form
+rm_sections_torsion_rectangle_f32_propagate	the Java package has no float call with a standard deviation
+rm_sections_torsion_rectangle_f32_u	the Java package has no float call with a standard deviation
+rm_sections_torsion_rectangle_u	the Java package calls the propagate form; it has no call for the struct form
