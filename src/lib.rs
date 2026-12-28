@@ -37,8 +37,10 @@
 //! This crate gives geometry only. It has no shape database, no design code check and no
 //! units. The results are not a design: the user is responsible for their use.
 //!
-//! The crate is `no_std` without the default feature `std`. It allocates nothing. All
-//! transcendental math goes through `libm`, so results are the same bits on every platform.
+//! The crate is `no_std` without the default feature `std`. It allocates nothing. It depends
+//! on `libm` for elementary functions and `ricemath-core` for shared numeric and measured-value
+//! types. All transcendental math goes through `libm`, so results are the same bits on every
+//! platform.
 //!
 //! ```
 //! use ricemath_sections::{HollowCircle, Shape};
