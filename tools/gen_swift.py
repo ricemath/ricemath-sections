@@ -17,6 +17,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from check_pages import alternatives, norm
+from gen_kotlin import first_sentence, md_info, md_sections  # noqa: F401
 
 ROOT = Path(__file__).resolve().parent.parent
 HEADERS = [
@@ -107,8 +108,7 @@ class Func:
     @property
     def base(self) -> str:
         """Return the name of the calculation, with no form ending."""
-        text = re.sub(r"(_propagate|_u)$", "", self.short)
-        return text.replace("_f32", "")
+        return re.sub(r"(_propagate|_u)$", "", self.short).replace("_f32", "")
 
     @property
     def swift(self) -> str:
@@ -187,8 +187,10 @@ def emit_structs(structs: list[CStruct]) -> str:
     """Write Types.swift: the result structs."""
     out = [HEADER, "import CRiceMathSections\n\n"]
     for item in structs:
-        out.append(f"/// A result of the C type `{item.cname}`.\n")
-        out.append(f"public struct {item.swift}: Sendable {{\n")
+        out.extend((
+            f"/// A result of the C type `{item.cname}`.\n",
+            f"public struct {item.swift}: Sendable {{\n",
+        ))
         out += [f"    public let {camel(n)}: {field_type(k)}\n" for k, n in item.fields]
         out.append(f"\n    init(_ c: {item.cname}) {{\n")
         out += [
@@ -200,8 +202,10 @@ def emit_structs(structs: list[CStruct]) -> str:
         out.append("    }\n")
         if all(k in FROM_C for k, _ in item.fields):
             values = ", ".join(f"Double({camel(n)})" for _, n in item.fields)
-            out.append("\n    /// All the fields, as `Double`, in the order of the C struct.\n")
-            out.append(f"    public var fields: [Double] {{ [{values}] }}\n")
+            out.extend((
+                "\n    /// All the fields, as `Double`, in the order of the C struct.\n",
+                f"    public var fields: [Double] {{ [{values}] }}\n",
+            ))
         out.append("}\n\n")
     return "".join(out)
 
@@ -365,51 +369,24 @@ def replay_case(func: Func) -> str | None:
 def emit_replay(funcs: list[Func]) -> str:
     """Write GeneratedReplay.swift: one case for each plain function with replay data."""
     out = [HEADER, "@testable import RiceMathSections\n\n"]
-    out.append("/// Call a plain function by its C name. Return nil for an unknown name.\n")
-    out.append("func replayCall(_ item: String, f32: Bool, _ a: [Double]) throws -> [Double]? {\n")
-    out.append("    switch (item, f32) {\n")
+    out.extend((
+        "/// Call a plain function by its C name. Return nil for an unknown name.\n",
+        "func replayCall(_ item: String, f32: Bool, _ a: [Double]) throws -> [Double]? {\n",
+        "    switch (item, f32) {\n",
+    ))
     out += [c for c in map(replay_case, funcs) if c]
     out.append("    default: return nil\n    }\n}\n\n")
     names = [f.base for f in funcs if replay_case(f) and not f.f32]
-    out.append("/// The names that `replayCall` knows.\n")
-    out.append("let replayNames: Set<String> = [\n")
+    out.extend(("/// The names that `replayCall` knows.\n", "let replayNames: Set<String> = [\n"))
     out += [f'    "{n}",\n' for n in names]
     out.append("]\n")
     return "".join(out)
 
 
-def md_sections(text: str) -> list[tuple[str, str]]:
-    """Return (title, body) of each ### section of functions.md."""
-    parts = re.split(r"^### +(.*)$", text, flags=FLAGS)
-    return [(parts[i].strip(), parts[i + 1]) for i in range(1, len(parts) - 1, 2)]
-
-
-def first_sentence(text: str) -> str:
-    """Return the first sentence of a text, at most 110 characters."""
-    one = re.sub(r"\s+", " ", text).strip()
-    return (one.split(". ")[0].rstrip(".")[:110]).replace("|", "/")
-
-
-def md_info(body: str) -> tuple[str, dict[str, str], str]:
-    """Read plain words, input units and result text from a functions.md body."""
-    plain = ""
-    if PLAIN in body:
-        plain = body.split(PLAIN, 1)[1].split("\n\n", 1)[0].strip()
-    units: dict[str, str] = {}
-    block = body.split("**Inputs:**", 1)[1].split("\n\n", 1)[0] if "**Inputs:**" in body else ""
-    for name, text in re.findall(r"- `(\w+)`: ([^\n]*)", block):
-        unit = re.search(r";\s*([^.;]*)\.", text)
-        units[norm(name)] = unit.group(1).strip() if unit else "number"
-    result = ""
-    if "**Result:**" in body:
-        result = first_sentence(body.split("**Result:**", 1)[1].split("\n\n", 1)[0])
-    return plain, units, result
-
-
-def available(body: str) -> bool:
+def allows_swift(body: str) -> bool:
     """Tell whether a functions.md section allows Swift."""
-    match = re.search(r"\*\*Availability:\*\* ([^\n]+)", body)
-    return match is None or "Swift" in match[1]
+    found = re.search(r"\*\*Availability:\*\* ([^\n]+)", body)
+    return not found or "Swift" in found[1]
 
 
 def input_text(func: Func, units: dict[str, str]) -> str:
@@ -446,7 +423,7 @@ def build_page(funcs: list[Func]) -> str:
         rows.append(f"| `{name}` | {ins} | {res} | Double |")
         details.append(f"### {name}\n\n{PLAIN} {PLAIN_OWN[name]}\n")
     omitted = [
-        t for t, b in md if t not in used and available(b) and not t.startswith("Shape::")
+        t for t, b in md if t not in used and allows_swift(b) and not t.startswith("Shape::")
     ] + ["Shape::section"]
     tail = "Not in this language: " + ", ".join(omitted) + "\n"
     return "\n".join(rows) + "\n\n" + "\n".join(details) + "\n" + tail
@@ -481,20 +458,18 @@ def build_all() -> dict[Path, str]:
 
 def main(argv: list[str]) -> int:
     """Write the files, or check them with --check."""
-    files = build_all()
-    check = "--check" in argv
-    bad = 0
-    for path, text in files.items():
-        old = path.read_text(encoding="utf-8") if path.exists() else None
-        if old == text:
+    stale = []
+    for path, text in build_all().items():
+        if path.exists() and path.read_text(encoding="utf-8") == text:
             continue
-        if check:
-            print(f"gen_swift: {path.relative_to(ROOT)} differs from the generator output")
-            bad = 1
-        else:
+        stale.append(path)
+        if "--check" not in argv:
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(text, encoding="utf-8")
-    return bad
+    if "--check" in argv:
+        for path in stale:
+            print(f"gen_swift: {path.relative_to(ROOT)} differs from the generator output")
+    return int(bool(stale) and "--check" in argv)
 
 
 if __name__ == "__main__":
