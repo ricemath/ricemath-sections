@@ -19,7 +19,7 @@ final class ErrorTests: XCTestCase {
 
     // Given an empty polygon, when called, then the count detail is set.
     func testEmptyPolygon() {
-        XCTAssertThrowsError(try Sections.polygon(xy: [])) { error in
+        XCTAssertThrowsError(try Sections.polygon(xy: [Double]())) { error in
             guard let e = error as? SectionsError else { return XCTFail("wrong error type") }
             XCTAssertEqual(e.kind, .tooFewVertices)
             XCTAssertTrue(e.set & 2 != 0)
