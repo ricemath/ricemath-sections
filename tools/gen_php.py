@@ -43,7 +43,9 @@ MEASURED_FIELDS = {
     "rm_sections_principal_uout": ("PrincipalU", ("i1", "i2", "theta")),
     "rm_sections_principal_uout_f32": ("PrincipalU", ("i1", "i2", "theta")),
 }
-FUNC_RE = re.compile(r"^(int32_t|const char \*)\s+(rm_sections_[A-Za-z0-9_]+)\((.*)\);$")
+FUNC_RE = re.compile(
+    r"^(int32_t|const char \*)\s*(rm_sections_[A-Za-z0-9_]+)\((.*)\);$"
+)
 SHAPE_RE = re.compile(r"^#define\s+RM_SECTIONS_SHAPE_([A-Z0-9_]+)\s+(\d+)\s*$", re.MULTILINE)
 SUFFIXES = ("_f32_propagate", "_propagate", "_f32_u", "_u", "_f32")
 
