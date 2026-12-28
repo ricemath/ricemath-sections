@@ -16,7 +16,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from check_pages import alternatives, norm  # noqa: E402
+from check_pages import alternatives, norm
 
 ROOT = Path(__file__).resolve().parent.parent
 JAVA = ROOT / "java/src/main/java/com/ricemath/sections/Sections.java"
