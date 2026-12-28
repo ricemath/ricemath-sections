@@ -15,7 +15,7 @@
     <Version>0.1.2</Version>
     <Description>C# binding of the ricemath-sections C library: geometric section properties.</Description>
     <PackageId>RiceMath.Sections</PackageId>
-    <Authors>RiceMath</Authors>
+    <Authors>Kevin J. Rice</Authors>
     <PackageProjectUrl>https://ricemath.com</PackageProjectUrl>
     <PackageLicenseExpression>MIT OR Apache-2.0</PackageLicenseExpression>
     <RepositoryUrl>https://github.com/ricemath/ricemath-sections</RepositoryUrl>
@@ -26,8 +26,8 @@
 
   <ItemGroup>
     <None Include="../README.md" Pack="true" PackagePath="/" />
-    <!-- NativeStage: a folder with one sub-folder per runtime id (for example linux-x64) holding the C library. -->
-    <None Include="$(NativeStage)/*/*" Pack="true" PackagePath="runtimes/%(RecursiveDir)native/" Condition="'$(NativeStage)' != ''" />
+    <!-- NativeDir: a folder with <rid>/native/<library file> for each platform. -->
+    <None Include="$(NativeDir)/*/native/*" Pack="true" PackagePath="runtimes/%(RecursiveDir)" Condition="'$(NativeDir)' != ''" />
   </ItemGroup>
 
 </Project>
