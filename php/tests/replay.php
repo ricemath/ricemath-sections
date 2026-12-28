@@ -77,7 +77,10 @@ foreach (file($path, FILE_IGNORE_NEW_LINES) ?: [] as $line) {
             $actual = $values[$i];
             $expected = doubleFromHex($hex);
             $same = (is_nan($actual) && is_nan($expected)) || hexFromDouble($actual) === $hex;
-            check($same, $row[1] . ' ' . $row[2] . ' ' . $row[3] . ' field ' . $i . ': ' . $actual . ' != ' . $expected);
+            if (!$same) {
+                $where = $row[1] . ' ' . $row[2] . ' ' . $row[3] . ' field ' . $i;
+                check(false, $where . ': ' . hexFromDouble($actual) . ' != ' . $hex);
+            }
         }
     } catch (SectionsException $error) {
         check($status !== 0 && $error->kind->value === $status, 'wrong error ' . $line . ' ' . $error->getMessage());

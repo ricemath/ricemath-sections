@@ -1445,11 +1445,15 @@ final class Sections
             throw new \InvalidArgumentException($message);
         }
         $partsBuf[$index]->shape = $part->shape;
-        for ($k = 0; $k < 6; $k++) { $partsBuf[$index]->params[$k] = $ffi->cast('float', $part->params[$k])->cdata; }
-        $partsBuf[$index]->dx = $ffi->cast('float', $part->dx)->cdata;
-        $partsBuf[$index]->dy = $ffi->cast('float', $part->dy)->cdata;
-        $partsBuf[$index]->angle = $ffi->cast('float', $part->angle)->cdata;
-        $partsBuf[$index]->weight = $ffi->cast('float', $part->weight)->cdata;
+        for ($k = 0; $k < 6; $k++) { $copy = $part->params[$k]; $partsBuf[$index]->params[$k] = $ffi->cast('float', $copy)->cdata; }
+        $copy = $part->dx;
+        $partsBuf[$index]->dx = $ffi->cast('float', $copy)->cdata;
+        $copy = $part->dy;
+        $partsBuf[$index]->dy = $ffi->cast('float', $copy)->cdata;
+        $copy = $part->angle;
+        $partsBuf[$index]->angle = $ffi->cast('float', $copy)->cdata;
+        $copy = $part->weight;
+        $partsBuf[$index]->weight = $ffi->cast('float', $copy)->cdata;
     }
         $status = $ffi->rm_sections_composite_f32(
         $ffi->cast('rm_sections_part_f32*', $partsBuf),

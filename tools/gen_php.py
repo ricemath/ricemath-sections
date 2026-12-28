@@ -508,14 +508,14 @@ def array_prep(func: CFunc, arg: Arg, *, single: bool) -> list[str]:
         ]
         if single:
             lines.append(
-                f"    for ($k = 0; $k < 6; $k++) {{ ${arg.name}Buf[$index]->params[$k] = "
-                "$ffi->cast('float', $part->params[$k])->cdata; }"
+                f"    for ($k = 0; $k < 6; $k++) {{ $copy = $part->params[$k]; "
+                f"${arg.name}Buf[$index]->params[$k] = $ffi->cast('float', $copy)->cdata; }}"
             )
-            lines.extend(
-                f"    ${arg.name}Buf[$index]->{field} = "
-                f"$ffi->cast('float', $part->{field})->cdata;"
-                for field in ("dx", "dy", "angle", "weight")
-            )
+            for field in ("dx", "dy", "angle", "weight"):
+                lines.append(f"    $copy = $part->{field};")
+                lines.append(
+                    f"    ${arg.name}Buf[$index]->{field} = $ffi->cast('float', $copy)->cdata;"
+                )
         else:
             lines.append(
                 f"    for ($k = 0; $k < 6; $k++) {{ "
