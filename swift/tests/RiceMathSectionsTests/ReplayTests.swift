@@ -47,9 +47,18 @@ final class ReplayTests: XCTestCase {
         XCTAssertTrue(ended && rows > 0, "no END line or no rows")
         let known = Set(replayNames)
         XCTAssertTrue(seen.isSubset(of: known), "no call for \(seen.subtracting(known))")
+        // The other tests replay these calls: ExtraTests (C results, fillets, tapers, mesh, moments),
+        // UncertainTests (reference table, notes) and ErrorTests (decoders, version).
+        let other: Set<String> = [
+            "angle_filleted", "channel_filleted", "channel_tapered", "error_kind", "error_kind_name",
+            "fem_shear_areas_cowper", "fem_shear_areas_pilkey", "fem_shear_centre",
+            "fem_torsion_constant", "fem_warping_constant", "hollow_rectangle_rounded",
+            "i_shape_symmetric_filleted", "i_shape_symmetric_tapered", "note_text", "principal",
+            "rotate", "shift", "status_name", "tee_filleted", "version",
+        ]
         let bases = Set(try headerFunctions().map(baseName))
-        let without = bases.subtracting(seen).sorted()
-        // A function with no fixture rows is named here. It is covered by another replay test or by none.
-        print("replay: \(rows) rows. No fixture rows for: \(without.joined(separator: ", "))")
+        let without = bases.subtracting(seen).subtracting(other).sorted()
+        // A function with no replay data is named here, with the reason. It is not a failure.
+        print("replay: \(rows) rows. No replay data (no fixture row, no reference row): \(without.joined(separator: ", "))")
     }
 }

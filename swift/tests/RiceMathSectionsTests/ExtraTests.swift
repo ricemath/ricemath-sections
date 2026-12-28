@@ -112,6 +112,6 @@ final class ExtraTests: XCTestCase {
                 count += 1
             }
         }
-        XCTAssertEqual(count, 28 + 14, "missing formed references")
+        XCTAssertEqual(count, 70, "missing formed references")
     }
 }
