@@ -481,7 +481,7 @@ def emit_shape(shapes: list[tuple[str, str]]) -> str:
     return "\n".join(lines) + "\n"
 
 
-def array_prep(func: CFunc, arg: Arg, single: bool) -> list[str]:
+def array_prep(func: CFunc, arg: Arg, *, single: bool) -> list[str]:
     """Return PHP lines that fill one input array."""
     php = camel(func.short)
     if "part" in pointee(arg):
@@ -506,14 +506,20 @@ def array_prep(func: CFunc, arg: Arg, single: bool) -> list[str]:
                 f"    for ($k = 0; $k < 6; $k++) {{ ${arg.name}Buf[$index]->params[$k] = "
                 "$ffi->cast('float', $part->params[$k])->cdata; }"
             )
-            for field in ("dx", "dy", "angle", "weight"):
-                lines.append(
-                    f"    ${arg.name}Buf[$index]->{field} = $ffi->cast('float', $part->{field})->cdata;"
-                )
+            lines.extend(
+                f"    ${arg.name}Buf[$index]->{field} = "
+                f"$ffi->cast('float', $part->{field})->cdata;"
+                for field in ("dx", "dy", "angle", "weight")
+            )
         else:
-            lines.append(f"    for ($k = 0; $k < 6; $k++) {{ ${arg.name}Buf[$index]->params[$k] = $part->params[$k]; }}")
-            for field in ("dx", "dy", "angle", "weight"):
-                lines.append(f"    ${arg.name}Buf[$index]->{field} = $part->{field};")
+            lines.append(
+                f"    for ($k = 0; $k < 6; $k++) {{ "
+                f"${arg.name}Buf[$index]->params[$k] = $part->params[$k]; }}"
+            )
+            lines.extend(
+                f"    ${arg.name}Buf[$index]->{field} = $part->{field};"
+                for field in ("dx", "dy", "angle", "weight")
+            )
         lines.append("}")
         return lines
     width = width_of(arg.name)
@@ -572,28 +578,51 @@ def php_return_plain(func: CFunc) -> str:
     return PHP_CLASS[kind]
 
 
-def call_expr(func: CFunc, arg: Arg, single: bool, last_array: str | None) -> tuple[str, str | None]:
+def count_expr(func: CFunc, arg: Arg, last_array: str | None) -> str:
+    """Return the PHP expression for a C count argument."""
+    known = {"node_count": "nodes", "triangle_count": "triangles"}
+    source = known.get(arg.name, last_array)
+    if source is None:
+        message = "count without an array in " + func.name
+        stop(message)
+    width = width_of(source)
+    if width == 1:
+        return f"${source}N"
+    return f"intdiv(${source}N, {width})"
+
+
+def array_cast(arg: Arg, *, single: bool) -> str:
+    """Return the PHP cast of one input buffer."""
+    element = pointee(arg)
+    if single and element == "double":
+        element = "float"
+    return f"$ffi->cast('{element}*', ${arg.name}Buf)"
+
+
+def scalar_expr(arg: Arg, *, single: bool) -> str:
+    """Return the PHP expression of one scalar argument."""
+    if is_int_scalar(arg) or not single:
+        return f"${arg.name}"
+    return f"$ffi->cast('float', ${arg.name})"
+
+
+def call_expr(
+    func: CFunc,
+    arg: Arg,
+    last_array: str | None,
+    *,
+    single: bool,
+) -> tuple[str, str | None]:
     """Return one call expression and the array that this argument updates."""
     if is_detail(arg):
         return "\\FFI::addr($detail)", last_array
     if is_out(arg):
         return "OUT", last_array
     if is_count(arg):
-        source = {"node_count": "nodes", "triangle_count": "triangles"}.get(arg.name, last_array)
-        if source is None:
-            message = "count without an array in " + func.name
-            stop(message)
-        width = width_of(source)
-        if width == 1:
-            return f"${source}N", last_array
-        return f"intdiv(${source}N, {width})", last_array
+        return count_expr(func, arg, last_array), last_array
     if is_array(arg):
-        return f"$ffi->cast('{pointee(arg) if not (single and pointee(arg) == 'double') else 'float'}*', ${arg.name}Buf)", arg.name
-    if is_int_scalar(arg):
-        return f"${arg.name}", last_array
-    if single:
-        return f"$ffi->cast('float', ${arg.name})", last_array
-    return f"${arg.name}", last_array
+        return array_cast(arg, single=single), arg.name
+    return scalar_expr(arg, single=single), last_array
 
 
 def emit_plain(func: CFunc) -> str:
@@ -607,8 +636,8 @@ def emit_plain(func: CFunc) -> str:
     prep.append("    " + out_prep)
     for arg in func.args:
         if is_array(arg):
-            prep.extend("    " + line for line in array_prep(func, arg, single))
-        expr, last = call_expr(func, arg, single, last)
+            prep.extend("    " + line for line in array_prep(func, arg, single=single))
+        expr, last = call_expr(func, arg, last, single=single)
         exprs.append(out_expr if expr == "OUT" else expr)
     call = ",\n        ".join(exprs)
     body = "\n".join(prep)
@@ -624,8 +653,11 @@ def emit_string(func: CFunc) -> str:
     params = ", ".join(php_param(arg) for arg in func.args)
     passed = ", ".join("$" + arg.name for arg in func.args)
     return (
-        f"    public static function {camel(func.short)}({params}): string\n    {{\n"
-        f"        $ffi = Library::ffi();\n        return \\FFI::string($ffi->{func.name}({passed}));\n    }}\n"
+        f"    public static function {camel(func.short)}({params}): string\n"
+        "    {\n"
+        "        $ffi = Library::ffi();\n"
+        f"        return \\FFI::string($ffi->{func.name}({passed}));\n"
+        "    }\n"
     )
 
 
@@ -640,11 +672,12 @@ def emit_integer(func: CFunc) -> str:
     )
 
 
-def measured_assign(name: str, field: str, source: str, single: bool) -> str:
+def measured_assign(name: str, field: str, source: str, *, single: bool) -> str:
     """Return one assignment into a measured C struct."""
-    if single:
-        return f"        ${name}C->{field} = $ffi->cast('float', ${source}->{ 'stdDev' if field == 'std_dev' else 'value' })->cdata;"
     prop = "stdDev" if field == "std_dev" else "value"
+    if single:
+        cast = f"$ffi->cast('float', ${source}->{prop})->cdata"
+        return f"        ${name}C->{field} = {cast};"
     return f"        ${name}C->{field} = ${source}->{prop};"
 
 
@@ -659,10 +692,10 @@ def emit_measured(func: CFunc) -> str:
     exprs: list[str] = []
     for arg in func.args:
         if is_measured_value(arg):
-            ctype = pointee(Arg(arg.ctype + " *", arg.name, True)) if False else arg.ctype.strip()
+            ctype = arg.ctype.strip()
             lines.append(f"        ${arg.name}C = $ffi->new('{ctype}');")
-            lines.append(measured_assign(arg.name, "value", arg.name, single))
-            lines.append(measured_assign(arg.name, "std_dev", arg.name, single))
+            lines.append(measured_assign(arg.name, "value", arg.name, single=single))
+            lines.append(measured_assign(arg.name, "std_dev", arg.name, single=single))
             exprs.append(f"${arg.name}C")
         elif is_out(arg):
             lines.append(f"        $out = $ffi->new('{kind}');")
@@ -678,7 +711,8 @@ def emit_measured(func: CFunc) -> str:
             message = "no measured output for " + kind
             stop(message)
         ret_type, fields = MEASURED_FIELDS[kind]
-        built = ",\n            ".join(f"MeasuredOut::fromC($out->{field}, {listed})" for field in fields)
+        pieces = [f"MeasuredOut::fromC($out->{field}, {listed})" for field in fields]
+        built = ",\n            ".join(pieces)
         ret = f"return new {ret_type}(\n            {built}\n        );"
     call = ",\n            ".join(exprs)
     body = "\n".join(lines)
@@ -694,8 +728,11 @@ def emit_propagate(func: CFunc, plain: CFunc) -> str:
     single = "_f32" in func.short
     base = family(func.short)
     names = [arg.name for arg in plain.args if not arg.pointer and not is_detail(arg)]
-    outputs = 3 if any(token in pointee(next(arg for arg in plain.args if is_out(arg))) for token in ("moments", "principal")) else 1
+    out_arg = next(arg for arg in plain.args if is_out(arg))
+    out_kind = pointee(out_arg)
+    outputs = 3 if "moments" in out_kind or "principal" in out_kind else 1
     element = "float" if single else "double"
+    flag = "true" if single else "false"
     if "principal" in base:
         ret_type = "PrincipalU"
         fields = ("i1", "i2", "theta")
@@ -731,9 +768,12 @@ def emit_propagate(func: CFunc, plain: CFunc) -> str:
         "                foreach ($row as $cell) { $flat[] = $cell; }",
         "            }",
         "        }",
-        f"        $pv = Library::numberBuffer($ffi, $value, {'true' if single else 'false'});",
-        f"        $ps = Library::numberBuffer($ffi, $stdDev, {'true' if single else 'false'});",
-        f"        $pc = $flat === null ? null : Library::numberBuffer($ffi, $flat, {'true' if single else 'false'});",
+        f"        $pv = Library::numberBuffer($ffi, $value, {flag});",
+        f"        $ps = Library::numberBuffer($ffi, $stdDev, {flag});",
+        "        $pc = null;",
+        "        if ($flat !== null) {",
+        f"            $pc = Library::numberBuffer($ffi, $flat, {flag});",
+        "        }",
         "        $detail = $ffi->new('rm_sections_error_detail');",
         f"        $outValue = $ffi->new('{element}[{outputs}]');",
         f"        $outStd = $ffi->new('{element}[{outputs}]');",
@@ -758,18 +798,24 @@ def emit_propagate(func: CFunc, plain: CFunc) -> str:
         "            }",
         "            $note = (int) $outNote[$o];",
         "            $text = $note === 0 ? '' : Sections::noteText($note);",
-        "            $items[] = MeasuredOut::fromParts((float) $outValue[$o], (float) $outStd[$o], $note, $grad, "
-        + listed
-        + ", $text);",
+        (
+            "            $items[] = MeasuredOut::fromParts("
+            "(float) $outValue[$o], (float) $outStd[$o], "
+            f"$note, $grad, {listed}, $text);"
+        ),
         "        }",
         "        $alive = false;",
         "        foreach ($items as $item) {",
         "            if ($item->isAvailable()) { $alive = true; }",
         "        }",
         "        if (!$alive) {",
-        f"            $reason = $items[0]->noteText;",
-        "            throw new SectionsException(Kind::UNAVAILABLE, Kind::UNAVAILABLE->value, 0, 0, 0, 0, 0.0, 0.0, "
-        f"'{base}', $reason);",
+        "            $reason = $items[0]->noteText;",
+        (
+            "            throw new SectionsException("
+            "Kind::UNAVAILABLE, Kind::UNAVAILABLE->value, "
+            "0, 0, 0, 0, 0.0, 0.0, "
+            f"'{base}', $reason);"
+        ),
         "        }",
     ]
     if ret_type == "MeasuredOut":
