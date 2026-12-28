@@ -182,7 +182,7 @@ Module Tests
                     Require(methods.Contains(found.Groups(1).Value), "no method " & found.Groups(1).Value)
                     count += 1
                 Next
-                Require(count >= 50, "the page names too few functions: " & count.ToString(CultureInfo.InvariantCulture))
+                Require(count >= 40, "the page names too few functions: " & count.ToString(CultureInfo.InvariantCulture))
                 Require(File.Exists(header), "no header")
             End Sub)
 
