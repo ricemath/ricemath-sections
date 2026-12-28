@@ -326,7 +326,10 @@ def emit_struct_class(php_name: str, fields: list[str]) -> str:
     props = "\n".join(f"        public float ${php_field(field)}," for field in fields)
     reads = "\n".join(f"            (float) $out->{field}," for field in fields)
     values = ", ".join(f"$this->{php_field(field)}" for field in fields)
-    head = f"readonly class {php_name}\n{{\n    public function __construct(\n{props}\n    ) {{}}\n\n"
+    head = (
+        f"readonly class {php_name}\n{{\n"
+        f"    public function __construct(\n{props}\n    ) {{}}\n\n"
+    )
     from_c = "    public static function fromC(\\FFI\\CData $out): self\n    {\n"
     body = f"        return new self(\n{reads}\n        );\n    }}\n\n"
     values_fn = "    /** @return list<float> */\n    public function values(): array\n"
@@ -688,7 +691,10 @@ def emit_measured(func: CFunc) -> str:
     params = ", ".join(f"Measured ${name}" for name in names)
     out = next(arg for arg in func.args if is_out(arg))
     kind = pointee(out)
-    lines = ["        $ffi = Library::ffi();", "        $detail = $ffi->new('rm_sections_error_detail');"]
+    lines = [
+        "        $ffi = Library::ffi();",
+        "        $detail = $ffi->new('rm_sections_error_detail');",
+    ]
     exprs: list[str] = []
     for arg in func.args:
         if is_measured_value(arg):
@@ -824,8 +830,11 @@ def emit_propagate(func: CFunc, plain: CFunc) -> str:
         built = ", ".join(f"$items[{index}]" for index in range(len(fields)))
         lines.append(f"        return new {ret_type}({built});")
     body = "\n".join(lines)
+    title = camel(func.short)
     return (
-        f"    public static function {camel(func.short)}(array $value, array $stdDev, ?array $corr): {ret_type}\n"
+        f"    public static function {title}(\n"
+        f"        array $value, array $stdDev, ?array $corr\n"
+        f"    ): {ret_type}\n"
         f"    {{\n{body}\n    }}\n"
     )
 
@@ -858,7 +867,11 @@ def declarations(types: list[str], funcs: list[CFunc]) -> str:
     return "\n".join(lines) + "\n"
 
 
-def php_source(shapes: list[tuple[str, str]], structs: dict[str, list[str]], funcs: list[CFunc]) -> str:
+def php_source(
+    shapes: list[tuple[str, str]],
+    structs: dict[str, list[str]],
+    funcs: list[CFunc],
+) -> str:
     """Return Sections.php."""
     by_name = {func.name: func for func in funcs}
     classes = [emit_shape(shapes), fixed_classes()]
@@ -874,7 +887,12 @@ def php_source(shapes: list[tuple[str, str]], structs: dict[str, list[str]], fun
         emitted.add(php_name)
     methods = [emit_method(func, by_name) for func in funcs]
     body = "\n".join(classes) + "\nfinal class Sections\n{\n" + "\n".join(methods) + "}\n"
-    return "<?php\n\ndeclare(strict_types=1);\n\n// DO NOT EDIT. tools/gen_php.py writes this file.\n\nnamespace RiceMath\\Sections;\n\n" + body
+    header = (
+        "<?php\n\ndeclare(strict_types=1);\n\n"
+        "// DO NOT EDIT. tools/gen_php.py writes this file.\n\n"
+        "namespace RiceMath\\Sections;\n\n"
+    )
+    return header + body
 
 
 def public_functions(root: Path) -> list[str]:
@@ -956,26 +974,30 @@ def match_rust(base: str, funcs: list[str]) -> str | None:
     return hits[0]
 
 
+UNITS = {
+    "angle": "radians",
+    "half_angle": "radians",
+    "theta": "radians",
+    "area": "unit^2",
+    "enclosed_area": "unit^2",
+    "ixx": "unit^4",
+    "iyy": "unit^4",
+    "ixy": "unit^4",
+    "slope": "no unit",
+    "weight": "no unit",
+    "poisson_ratio": "no unit",
+    "sides": "no unit",
+    "xy": "length pairs",
+    "nodes": "length pairs",
+    "segments": "length and thickness pairs",
+    "triangles": "node index triples",
+    "parts": "parts",
+}
+
+
 def unit_of(name: str) -> str:
     """Return the unit words of one C argument."""
-    radians = {"angle", "half_angle", "theta"}
-    if name in radians:
-        return "radians"
-    if name in {"area", "enclosed_area"}:
-        return "unit^2"
-    if name in {"ixx", "iyy", "ixy"}:
-        return "unit^4"
-    if name in {"slope", "weight", "poisson_ratio", "sides"}:
-        return "no unit"
-    if name in {"xy", "nodes"}:
-        return "length pairs"
-    if name == "segments":
-        return "length and thickness pairs"
-    if name == "triangles":
-        return "node index triples"
-    if name == "parts":
-        return "parts"
-    return "length"
+    return UNITS.get(name, "length")
 
 
 def synth_inputs(func: CFunc) -> str:
@@ -986,31 +1008,37 @@ def synth_inputs(func: CFunc) -> str:
     return ", ".join(parts) + "."
 
 
+def result_sentence(func: CFunc) -> str:
+    """Return the sentence for a numeric output, or empty."""
+    out = next((arg for arg in func.args if is_out(arg)), None)
+    if out is None:
+        return ""
+    kind = pointee(out)
+    table = (
+        ("shear_centre" in func.name, "Shear centre coordinates, in length."),
+        ("warping" in func.name, "Warping constant, in unit^6."),
+        (kind in {"double", "float"}, "Torsion constant, in unit^4."),
+        ("plastic" in kind, "Plastic moduli in unit^3 and neutral axes in length."),
+        ("shear" in kind, "Shear areas in unit^2 and coefficients with no unit."),
+        ("moments" in kind, "Moments, in unit^4."),
+        ("principal" in kind, "Principal moments in unit^4 and an angle in radians."),
+    )
+    for flag, sentence in table:
+        if flag:
+            return sentence
+    return "Section: area unit^2, centroid length, moments unit^4, moduli unit^3."
+
+
 def synth_result(func: CFunc) -> str:
     """Return a result cell built from the C output type."""
     if func.result == "const char *":
         return "Text."
     if kind_of(func) == "integer":
         return "A status code."
-    out = next((arg for arg in func.args if is_out(arg)), None)
-    if out is None:
+    text = result_sentence(func)
+    if text == "":
         return "No numeric result."
-    kind = pointee(out)
-    if "shear_centre" in func.name:
-        return "Shear centre coordinates, in length."
-    if "warping" in func.name:
-        return "Warping constant, in unit^6."
-    if kind in {"double", "float"}:
-        return "Torsion constant, in unit^4."
-    if "plastic" in kind:
-        return "Plastic moduli in unit^3 and neutral axes in length."
-    if "shear" in kind:
-        return "Shear areas in unit^2 and coefficients with no unit."
-    if "moments" in kind:
-        return "Moments, in unit^4."
-    if "principal" in kind:
-        return "Principal moments in unit^4 and an angle in radians."
-    return "Section: area unit^2, centroid length, moments unit^4, moduli unit^3."
+    return text
 
 
 def cell(text: str) -> str:
@@ -1060,7 +1088,8 @@ def frame(text: str) -> tuple[str, str]:
 def prose() -> str:
     """Return the hand-written part of the PHP page."""
     return """This package calls the C library from PHP.
-It gives the area, the centroid, the second moments, the elastic moduli and the plastic moduli of a flat cross section.
+It gives the area, the centroid and the second moments of a flat cross section.
+It gives the elastic moduli and the plastic moduli.
 It also gives torsion constants.
 For a triangle mesh it gives torsion, warping and shear results.
 These numbers are geometry.
@@ -1110,7 +1139,9 @@ You can also set `ffi.enable=true` in `php.ini`.
 
 A web server must load the library before it serves a request.
 Set `ffi.enable=preload`.
-Set `opcache.preload` to a PHP file that requires `php/src/bootstrap.php` and calls one function, for example `RiceMath\\Sections\\Sections::version`.
+Set `opcache.preload` to a PHP file.
+That file requires `php/src/bootstrap.php`.
+It calls one function, for example `RiceMath\\Sections\\Sections::version`.
 The preload runs once.
 Each worker keeps the library.
 
@@ -1120,7 +1151,9 @@ Then it reads `php/lib/`.
 Then it uses the system library search.
 If every place fails, the exception names each place that it tried.
 
-The library file is `libricemath_sections_capi.so` on Linux, `libricemath_sections_capi.dylib` on macOS, or `ricemath_sections_capi.dll` on Windows.
+The library file is `libricemath_sections_capi.so` on Linux.
+It is `libricemath_sections_capi.dylib` on macOS.
+It is `ricemath_sections_capi.dll` on Windows.
 
 ## Example
 
@@ -1264,11 +1297,15 @@ def function_region(funcs: list[CFunc], root: Path) -> str:
             message = header + " collides with " + ", ".join(crash)
             stop(message)
         sentence = result.rstrip(".") + "."
-        blocks.append(f"### {header}\n\n{php_names}. C: {c_names}.\n\n**In plain words:** {sentence}\n")
+        blocks.append(
+            f"### {header}\n\n{php_names}. C: {c_names}.\n\n"
+            f"**In plain words:** {sentence}\n"
+        )
     for name in required:
         if name in covered or ("batch" not in name and "bulk" not in name):
             continue
-        blocks.append(section_block(name, pages[name], "This call has no C function in this package."))
+        note = "This call has no C function in this package."
+        blocks.append(section_block(name, pages[name], note))
         inputs = labeled(pages[name], "Inputs")
         result = labeled(pages[name], "Result")
         rows.append(f"| `{name}` | {cell(inputs)} | {cell(result)} |")
