@@ -99,14 +99,14 @@ test('Given Python cells, when run, then state, stdout and final expressions are
 import sys
 sys.path.insert(0, 'tools')
 import gen_notebook as g
-book = g.build('Intro\\n\\n```python\\n%ignored magic\\nx = 3\\nprint("value", x)\\nx + 2\\n```\\n\\nNext\\n\\n```python\\nx *= 2\\nx\\n```\\n')
+book = g.build('Intro\\n\\n' + chr(96) * 3 + 'python\\n%ignored magic\\nx = 3\\nprint("value", x)\\nx + 2\\n' + chr(96) * 3 + '\\n\\nNext\\n\\n' + chr(96) * 3 + 'python\\nx *= 2\\nx\\n' + chr(96) * 3 + '\\n')
 first, second = book['cells'][1], book['cells'][3]
 assert first['outputs'][0]['text'] == ['value 3\\n']
 assert first['outputs'][1]['data']['text/plain'] == ['5']
 assert second['outputs'][0]['data']['text/plain'] == ['6']
 assert second['outputs'][0]['execution_count'] == 2
 try:
-    g.cells('```python\\nx = 1')
+    g.cells('' + chr(96) * 3 + 'python\\nx = 1')
 except ValueError:
     pass
 else:

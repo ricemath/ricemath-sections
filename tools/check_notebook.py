@@ -70,6 +70,31 @@ def check_references(namespace: dict[str, Any]) -> int:
     return count
 
 
+def check_cell(cell: dict[str, Any], namespace: dict[str, Any], ids: set[str]) -> None:
+    """Validate one cell's id and compare every stored output with execution."""
+    cell_id = cell["id"]
+    if not re.fullmatch(r"[A-Za-z0-9_-]{1,64}", cell_id) or cell_id in ids:
+        message = "missing, duplicate or invalid cell id"
+        raise ValueError(message)
+    ids.add(cell_id)
+    if cell["cell_type"] == "markdown":
+        return
+    if cell["cell_type"] != "code":
+        message = "only code and Markdown cells are supported"
+        raise ValueError(message)
+    actual = execute("".join(cell["source"]), namespace, cell_id)
+    stored = cell["outputs"]
+    if len(actual) != len(stored):
+        message = "output count differs"
+        raise ValueError(message)
+    for expected, observed in zip(stored, actual, strict=True):
+        if expected["output_type"] != observed["output_type"] or not same_text(
+            output_text(expected), output_text(observed)
+        ):
+            message = f"stored text differs: {output_text(expected)!r} != {output_text(observed)!r}"
+            raise ValueError(message)
+
+
 def check(path: Path) -> int:
     """Run every code cell in order and name any cell whose output disagrees."""
     book = json.loads(path.read_text(encoding="utf-8"))
@@ -77,30 +102,13 @@ def check(path: Path) -> int:
         message = "expected nbformat 4.5"
         raise ValueError(message)
     namespace = {"__name__": "__main__"}
-    ids = set()
+    ids: set[str] = set()
     table_id = "table"
     for index, cell in enumerate(book["cells"], 1):
         cell_id = cell.get("id", f"missing-id-{index}")
         try:
-            if not re.fullmatch(r"[A-Za-z0-9_-]{1,64}", cell_id) or cell_id in ids:
-                message = "missing, duplicate or invalid cell id"
-                raise ValueError(message)
-            ids.add(cell_id)
-            if cell["cell_type"] == "markdown":
-                continue
-            source = "".join(cell["source"])
-            actual = execute(source, namespace, cell_id)
-            stored = cell["outputs"]
-            if len(actual) != len(stored):
-                message = "output count differs"
-                raise ValueError(message)
-            for expected, observed in zip(stored, actual, strict=True):
-                if expected["output_type"] != observed["output_type"] or not same_text(
-                    output_text(expected), output_text(observed)
-                ):
-                    message = f"stored text differs: {output_text(expected)!r} != {output_text(observed)!r}"
-                    raise ValueError(message)
-            if "table = []" in source:
+            check_cell(cell, namespace, ids)
+            if "table = []" in "".join(cell["source"]):
                 table_id = cell_id
         except Exception as error:
             message = f"cell {index} ({cell_id}): {error}"
