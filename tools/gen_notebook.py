@@ -1,0 +1,129 @@
+#!/usr/bin/env python3
+# Copyright (c) 2026 Kevin J. Rice
+"""Generate the executed first-steps notebook using only the Python standard library.
+
+Paragraphs between Python fences form Markdown cells. Each Python fence forms a
+code cell. Cell ids depend on source text, not output or the local environment.
+Only stdout and the repr of a non-None final expression are stored. A notebook
+picture is optional in Jupyter; the plain runner disables matplotlib imports so
+no backend, display hook, image or environment-dependent output is stored.
+"""
+
+import argparse
+import ast
+import builtins
+import contextlib
+import hashlib
+import io
+import json
+import sys
+from pathlib import Path
+from unittest.mock import patch
+
+ROOT = Path(__file__).resolve().parents[1]
+SOURCE = ROOT / "notebooks/first_steps.md"
+NOTEBOOK = ROOT / "notebooks/first_steps.ipynb"
+
+
+def cells(text):
+    """Split ordinary paragraphs and Python fences, rejecting incomplete fences."""
+    result = []
+    lines = []
+    code = False
+    for line in text.splitlines(keepends=True):
+        if line.rstrip() == ("```" if code else "```python"):
+            if lines and "".join(lines).strip():
+                result.append(("code" if code else "markdown", "".join(lines).strip() + "\n"))
+            lines = []
+            code = not code
+        else:
+            lines.append(line)
+    if code:
+        raise ValueError("unclosed Python fence")
+    if lines and "".join(lines).strip():
+        result.append(("markdown", "".join(lines).strip() + "\n"))
+    return result
+
+
+def execute(source, namespace, filename):
+    """Execute one trusted repository cell, returning stdout then its last value."""
+    source = "".join(line for line in source.splitlines(keepends=True) if not line.startswith("%"))
+    tree = ast.parse(source, filename=filename)
+    expression = tree.body.pop() if tree.body and isinstance(tree.body[-1], ast.Expr) else None
+    output = io.StringIO()
+    original_import = builtins.__import__
+
+    def plain_import(name, *args, **kwargs):
+        if name == "matplotlib" or name.startswith("matplotlib."):
+            raise ImportError("optional notebook picture is disabled in the plain runner")
+        return original_import(name, *args, **kwargs)
+
+    with patch("builtins.__import__", plain_import), contextlib.redirect_stdout(output):
+        exec(compile(tree, filename, "exec"), namespace)
+        printed = output.getvalue()
+        value = None
+        if expression is not None:
+            value = eval(compile(ast.Expression(expression.value), filename, "eval"), namespace)
+        # A final function call can print as well as return a value.
+        printed = output.getvalue()
+    outputs = []
+    if printed:
+        outputs.append({"output_type": "stream", "name": "stdout", "text": printed.splitlines(True)})
+    if value is not None:
+        outputs.append({
+            "output_type": "execute_result", "metadata": {},
+            "data": {"text/plain": [repr(value)]},
+        })
+    return outputs
+
+
+def build(text):
+    """Execute cells in one namespace and create an nbformat 4.5 document."""
+    namespace = {"__name__": "__main__"}
+    result = []
+    count = 0
+    for index, (kind, source) in enumerate(cells(text), 1):
+        digest = hashlib.sha256(source.encode()).hexdigest()[:10]
+        cell_id = f"cell-{index:02d}-{digest}"
+        cell = {"cell_type": kind, "id": cell_id, "metadata": {}, "source": source.splitlines(True)}
+        if kind == "code":
+            count += 1
+            outputs = execute(source, namespace, cell_id)
+            for output in outputs:
+                if output["output_type"] == "execute_result":
+                    output["execution_count"] = count
+            cell.update(execution_count=count, outputs=outputs)
+        result.append(cell)
+    return {
+        "cells": result,
+        "metadata": {
+            "kernelspec": {"display_name": "Python 3", "language": "python", "name": "python3"},
+            "language_info": {"name": "python"},
+        },
+        "nbformat": 4, "nbformat_minor": 5,
+    }
+
+
+def render():
+    """Return deterministic UTF-8 JSON bytes, including executed text outputs."""
+    return (json.dumps(build(SOURCE.read_text(encoding="utf-8")), ensure_ascii=False, indent=1) + "\n").encode()
+
+
+def main():
+    """Write the notebook or fail if its committed bytes are stale."""
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--check", action="store_true")
+    args = parser.parse_args()
+    content = render()
+    if args.check:
+        if not NOTEBOOK.is_file() or NOTEBOOK.read_bytes() != content:
+            print("gen_notebook: notebooks/first_steps.ipynb is stale", file=sys.stderr)
+            return 1
+        print("gen_notebook: bytes match")
+    else:
+        NOTEBOOK.write_bytes(content)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
