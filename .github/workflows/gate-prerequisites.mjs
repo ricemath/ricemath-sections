@@ -130,9 +130,26 @@ for (const action of ['actions/checkout@1234 # v4',
 }
 test('Given mandatory gate steps, when inspected, then only repository file guards may skip', () => {
   assert.doesNotMatch(gate, /\b(?:if|elif|do) have\b|\bhave(?:_go|_xll)\b|\bhave\(\)|CGO_ENABLED=0 go test/);
+  assert.equal((gate.match(/required tool gprbuild is not installed; install package gprbuild/g) ?? []).length, 3);
+  assert.doesNotMatch(gate, /SKIPPED: gprbuild|SKIPPED: aunit/);
   for (const line of gate.split('\n').filter((line) => line.includes('SKIPPED:'))) {
-    assert.match(line, /SKIPPED: (?:no C files|gprbuild|gnatformat|gnatcheck|gnatprove|aunit|excel\/(?:tools\/addin\.mjs|manifest\.xml) is not present)/);
+    assert.match(line, /SKIPPED: (?:no C files|gnatformat|gnatcheck|gnatprove|excel\/(?:tools\/addin\.mjs|manifest\.xml) is not present)/);
   }
+});
+
+test('Given PATH without gprbuild, when the Ada gate runs, then it fails naming the package', () => {
+  const start = gate.indexOf('step "Ada: build with warnings as errors (ada/)"');
+  const end = gate.indexOf('\nstep "Ada: gnatformat --check"', start);
+  assert.notEqual(start, -1);
+  assert.notEqual(end, -1);
+  const result = spawnSync('/bin/bash', ['-c', `set -euo pipefail\nstep() { :; }\nfail() { printf 'gate: ERROR: %s\\n' "$*" >&2; exit 1; }\n${gate.slice(start, end)}`], {
+    encoding: 'utf8', timeout: 2000, env: { PATH: '/usr/bin:/bin' },
+  });
+  assert.equal(result.error, undefined);
+  assert.notEqual(result.status, 0, result.stdout + result.stderr);
+  assert.match(result.stderr, /gprbuild/);
+  assert.match(result.stderr, /install package gprbuild/);
+  assert.doesNotMatch(result.stdout + result.stderr, /SKIPPED/);
 });
 
 function checkReleaseFiles(t, { citation, zenodo } = {}) {
