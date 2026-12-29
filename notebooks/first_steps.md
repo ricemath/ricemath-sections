@@ -98,13 +98,15 @@ except sections.InvalidInputError as error:
 
 ## Make a table
 
-Keep the width at 4 mm. Increase the height to see how fast Ixx grows. A loop makes the table.
+Compare three rectangles. All lengths are in mm. A loop makes the table.
 
 ```python
-print("height (mm) | area (mm²) | Ixx (mm⁴)")
-for height in (1.0, 2.0, 3.0):
-    result = sections.rectangle(4.0, height)
-    print(f"{height:.0f} | {result.area:.15g} | {result.ixx:.15g}")
+print("width (mm) | height (mm) | area (mm²) | Ixx (mm⁴) | Iyy (mm⁴)")
+table = []
+for width, height in ((1.0, 1.0), (2.0, 0.5), (0.3, 7.0)):
+    result = sections.rectangle(width, height)
+    table.append((width, height, result))
+    print(f"{width:.15g} | {height:.15g} | {result.area:.15g} | {result.ixx:.15g} | {result.iyy:.15g}")
 ```
 
 ## Exercise and answer

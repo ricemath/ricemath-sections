@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 # Copyright (c) 2026 Kevin J. Rice
 """Generate the executed first-steps notebook using only the Python standard library.
 
@@ -18,6 +17,8 @@ import io
 import json
 import sys
 from pathlib import Path
+from types import FunctionType, ModuleType
+from typing import Any
 from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -25,7 +26,7 @@ SOURCE = ROOT / "notebooks/first_steps.md"
 NOTEBOOK = ROOT / "notebooks/first_steps.ipynb"
 
 
-def cells(text):
+def cells(text: str) -> list[tuple[str, str]]:
     """Split ordinary paragraphs and Python fences, rejecting incomplete fences."""
     result = []
     lines = []
@@ -39,13 +40,14 @@ def cells(text):
         else:
             lines.append(line)
     if code:
-        raise ValueError("unclosed Python fence")
+        message = "unclosed Python fence"
+        raise ValueError(message)
     if lines and "".join(lines).strip():
         result.append(("markdown", "".join(lines).strip() + "\n"))
     return result
 
 
-def execute(source, namespace, filename):
+def execute(source: str, namespace: dict[str, Any], filename: str) -> list[dict[str, Any]]:
     """Execute one trusted repository cell, returning stdout then its last value."""
     source = "".join(line for line in source.splitlines(keepends=True) if not line.startswith("%"))
     tree = ast.parse(source, filename=filename)
@@ -53,22 +55,22 @@ def execute(source, namespace, filename):
     output = io.StringIO()
     original_import = builtins.__import__
 
-    def plain_import(name, *args, **kwargs):
+    def plain_import(name: str, *args: Any, **kwargs: Any) -> ModuleType:
         if name == "matplotlib" or name.startswith("matplotlib."):
-            raise ImportError("optional notebook picture is disabled in the plain runner")
+            message = "optional notebook picture is disabled in the plain runner"
+            raise ImportError(message)
         return original_import(name, *args, **kwargs)
 
     with patch("builtins.__import__", plain_import), contextlib.redirect_stdout(output):
-        exec(compile(tree, filename, "exec"), namespace)
-        printed = output.getvalue()
+        FunctionType(compile(tree, filename, "exec"), namespace)()
         value = None
         if expression is not None:
-            value = eval(compile(ast.Expression(expression.value), filename, "eval"), namespace)
+            value = FunctionType(compile(ast.Expression(expression.value), filename, "eval"), namespace)()
         # A final function call can print as well as return a value.
         printed = output.getvalue()
     outputs = []
     if printed:
-        outputs.append({"output_type": "stream", "name": "stdout", "text": printed.splitlines(True)})
+        outputs.append({"output_type": "stream", "name": "stdout", "text": printed.splitlines(keepends=True)})
     if value is not None:
         outputs.append({
             "output_type": "execute_result", "metadata": {},
@@ -77,7 +79,7 @@ def execute(source, namespace, filename):
     return outputs
 
 
-def build(text):
+def build(text: str) -> dict[str, Any]:
     """Execute cells in one namespace and create an nbformat 4.5 document."""
     namespace = {"__name__": "__main__"}
     result = []
@@ -85,7 +87,7 @@ def build(text):
     for index, (kind, source) in enumerate(cells(text), 1):
         digest = hashlib.sha256(source.encode()).hexdigest()[:10]
         cell_id = f"cell-{index:02d}-{digest}"
-        cell = {"cell_type": kind, "id": cell_id, "metadata": {}, "source": source.splitlines(True)}
+        cell = {"cell_type": kind, "id": cell_id, "metadata": {}, "source": source.splitlines(keepends=True)}
         if kind == "code":
             count += 1
             outputs = execute(source, namespace, cell_id)
@@ -104,12 +106,12 @@ def build(text):
     }
 
 
-def render():
+def render() -> bytes:
     """Return deterministic UTF-8 JSON bytes, including executed text outputs."""
     return (json.dumps(build(SOURCE.read_text(encoding="utf-8")), ensure_ascii=False, indent=1) + "\n").encode()
 
 
-def main():
+def main() -> int:
     """Write the notebook or fail if its committed bytes are stale."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true")
