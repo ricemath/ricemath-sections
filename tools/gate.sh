@@ -733,6 +733,11 @@ mkdir -p target/python
 cargo run --offline --locked $J --quiet -p ricemath-sections-wasm --example fixture_results > target/python/fixture_results.tsv
 PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_SECTIONS_LIB="$PWD/target/release/libricemath_sections_capi.so" RICEMATH_SECTIONS_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
 
+step "Notebook: deterministic bytes, stored outputs, fixture values and regression tests"
+PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_SECTIONS_LIB="$PWD/target/release/libricemath_sections_capi.so" python3 tools/gen_notebook.py --check
+PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_SECTIONS_LIB="$PWD/target/release/libricemath_sections_capi.so" python3 tools/check_notebook.py
+PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_SECTIONS_LIB="$PWD/target/release/libricemath_sections_capi.so" node --test tests/notebook.mjs
+
 step "Python: wheel build (maturin, pyo3 module), install and replay"
 cp LICENSE-MIT LICENSE-APACHE NOTICE python/
 # Required, not skipped: gate-prerequisites.mjs allows a skip only for absent repository files.
