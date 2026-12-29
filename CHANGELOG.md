@@ -4,6 +4,8 @@ This file lists what is new in each release, for a user of the library. Dates us
 
 ## Unreleased
 
+- CI: the GitHub check runs with corrected tool versions.
+
 - Fortran: the page has a section `## Example` with one complete program that prints three results and shows how an error is read, with its output and the command that compiles and runs it. `tools/check_fortran_example.py` compiles that program, runs it and compares its output with the page in the gate. Plain calls do not change.
 - Pages: Kotlin, PHP, Swift and Visual Basic each have a page that says the package is in preparation and names the page to use now. The Languages line links to them.
 

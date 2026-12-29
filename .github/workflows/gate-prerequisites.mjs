@@ -380,7 +380,7 @@ const toolInstall = /\b(?:apt-get|apt|npm|pip3?|go install|cargo install|rustup|
 test('Given the gate job, when inspected, then it uses the shared gate image by sha256 digest', () => {
   const workflow = readFileSync(new URL('./ci.yml', import.meta.url), 'utf8');
   assert.match(workflow, /^ {4}container:\n {6}image: ghcr\.io\/ricemath\/ricemath-gate@sha256:[0-9a-f]{64}$/m);
-  assert.match(workflow, /image: ghcr\.io\/ricemath\/ricemath-gate@sha256:ad930e5e98f76171649eafdd00cad7a1fdb547d96f7a3e5f65a85d20c2404bc9$/m);
+  assert.match(workflow, /image: ghcr\.io\/ricemath\/ricemath-gate@sha256:5557d1f9c22cd1d53578b69a0788a82005e1a154366be87cf82aa0eedaad706c$/m);
 });
 test('Given the gate job checkout, when inspected, then it fetches the full history', () => {
   const workflow = readFileSync(new URL('./ci.yml', import.meta.url), 'utf8');
