@@ -24,7 +24,7 @@ print(f"Ixx = {bar.ixx:.15g} mm⁴; Iyy = {bar.iyy:.15g} mm⁴")
 
 ## A polygon with a square hole
 
-Find the area and bending moment of a 6 mm by 4 mm outline with a central 2 mm square hole. List vertices around the boundary. The closing edge is implicit. A negative weight removes a part. Do not count overlapping solid parts twice.
+Find the area and second moment of area of a 6 mm by 4 mm outline with a central 2 mm square hole. List vertices around the boundary. The closing edge is implicit. A negative weight removes a part. Do not count overlapping solid parts twice.
 
 The Python composite takes shape parts. Here its outer rectangle matches the polygon. [Polygon and composite guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/guide/moment-of-inertia-of-polygons-and-composite-sections.md).
 
