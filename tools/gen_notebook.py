@@ -52,7 +52,10 @@ def execute(source: str, namespace: dict[str, Any], filename: str) -> list[dict[
     """Execute one trusted repository cell, returning stdout then its last value."""
     source = "".join(line for line in source.splitlines(keepends=True) if not line.startswith("%"))
     tree = ast.parse(source, filename=filename)
-    expression = tree.body.pop() if tree.body and isinstance(tree.body[-1], ast.Expr) else None
+    last_statement = tree.body[-1] if tree.body else None
+    expression = last_statement if isinstance(last_statement, ast.Expr) else None
+    if expression is not None:
+        tree.body.pop()
     output = io.StringIO()
     original_import = builtins.__import__
 
