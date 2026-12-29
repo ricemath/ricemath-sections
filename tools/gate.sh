@@ -696,7 +696,7 @@ fi
 step "Ada: build with warnings as errors (ada/)"
 if command -v gprbuild >/dev/null 2>&1; then
   gprbuild -P ada/ricemath_sections.gpr -XRICEMATH_ADA_OBJ="$ADA_OBJ" -q
-else echo "SKIPPED: gprbuild"; fi
+else fail "required tool gprbuild is not installed; install package gprbuild"; fi
 step "Ada: gnatformat --check"
 if command -v gnatformat >/dev/null 2>&1; then
   gnatformat --check -P ada/ricemath_sections.gpr -XRICEMATH_ADA_OBJ="$ADA_OBJ"
@@ -717,14 +717,14 @@ step "Ada: uncertain forms (plain literal calls, reference table, near_limit, er
 if command -v gprbuild >/dev/null 2>&1; then
   gprbuild -P ada/uncertain_check.gpr -XRICEMATH_ADA_OBJ="$ADA_OBJ" -q
   "$ADA_OBJ/bin/uncertain_check" tests/data/uncertain_reference.tsv
-else echo "SKIPPED: gprbuild"; fi
+else fail "required tool gprbuild is not installed; install package gprbuild"; fi
 step "Ada: AUnit tests, Float and Long_Float"
 if command -v gprbuild >/dev/null 2>&1; then
   gprls -P ada/tests.gpr -XRICEMATH_ADA_OBJ="$ADA_OBJ" >/dev/null 2>&1 \
     || fail "AUnit (aunit.gpr) is not found by gprbuild; install AUnit or set GPR_PROJECT_PATH"
   gprbuild -P ada/tests.gpr -XRICEMATH_ADA_OBJ="$ADA_OBJ" -q
   "$ADA_OBJ/bin/test_main"
-else echo "SKIPPED: aunit"; fi
+else fail "required tool gprbuild is not installed; install package gprbuild"; fi
 
 step "Python: ruff check and ruff format --check (python/)"
 ruff check --config tools/lint/ruff.toml python; ruff format --config tools/lint/ruff.toml --check python
