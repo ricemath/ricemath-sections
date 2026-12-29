@@ -142,8 +142,8 @@ test('Given PATH without gprbuild, when the Ada gate runs, then it fails naming 
   const end = gate.indexOf('\nstep "Ada: gnatformat --check"', start);
   assert.notEqual(start, -1);
   assert.notEqual(end, -1);
-  const result = spawnSync('/bin/bash', ['-c', `set -euo pipefail\nstep() { :; }\nfail() { printf 'gate: ERROR: %s\\n' "$*" >&2; exit 1; }\n${gate.slice(start, end)}`], {
-    encoding: 'utf8', timeout: 2000, env: { PATH: '/usr/bin:/bin' },
+  const result = spawnSync('/bin/bash', ['-c', `set -euo pipefail\nADA_OBJ=/tmp/ada-gate-test\nstep() { :; }\nfail() { printf 'gate: ERROR: %s\\n' "$*" >&2; exit 1; }\n${gate.slice(start, end)}`], {
+    encoding: 'utf8', timeout: 2000, env: { PATH: '/no-gprbuild-here' },
   });
   assert.equal(result.error, undefined);
   assert.notEqual(result.status, 0, result.stdout + result.stderr);
