@@ -24,6 +24,8 @@ pip install pyrmathsections
 
 Read the [install guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/python-install.md), the [wheel notes](https://github.com/ricemath/ricemath-sections/blob/main/docs/python-wheels.md) and the [notes for Python users](https://github.com/ricemath/ricemath-sections/blob/main/docs/python-notes.md).
 
+[Try it in a notebook](https://colab.research.google.com/github/ricemath/ricemath-sections/blob/main/notebooks/first_steps.ipynb).
+
 Import with `import pyrmathsections as sections`.
 
 ## Quick start

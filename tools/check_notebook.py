@@ -47,12 +47,18 @@ def check_references(namespace: dict[str, Any]) -> int:
     """Compare nine table entries with generated fixtures, not the library's formulas."""
     path = ROOT / "tests/fixtures/sections.tsv"
     with path.open(encoding="utf-8") as stream:
-        rows = list(csv.DictReader((line for line in stream if not line.startswith("#")), delimiter="\t"))
+        rows = list(
+            csv.DictReader((line for line in stream if not line.startswith("#")), delimiter="\t")
+        )
     count = 0
     for width, height, result in namespace["table"]:
-        row = next(row for row in rows if row["item"] == "rectangle"
-                   and row["error"] == "-"
-                   and tuple(map(float, row["params"].split(","))) == (width, height))
+        row = next(
+            row
+            for row in rows
+            if row["item"] == "rectangle"
+            and row["error"] == "-"
+            and tuple(map(float, row["params"].split(","))) == (width, height)
+        )
         for field in ("area", "ixx", "iyy"):
             if not math.isclose(getattr(result, field), float(row[field]), rel_tol=1e-12):
                 message = f"table: fixture {row['case']} {field} differs"

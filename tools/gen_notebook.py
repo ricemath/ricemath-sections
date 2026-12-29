@@ -65,17 +65,24 @@ def execute(source: str, namespace: dict[str, Any], filename: str) -> list[dict[
         FunctionType(compile(tree, filename, "exec"), namespace)()
         value = None
         if expression is not None:
-            value = FunctionType(compile(ast.Expression(expression.value), filename, "eval"), namespace)()
+            value = FunctionType(
+                compile(ast.Expression(expression.value), filename, "eval"), namespace
+            )()
         # A final function call can print as well as return a value.
         printed = output.getvalue()
     outputs = []
     if printed:
-        outputs.append({"output_type": "stream", "name": "stdout", "text": printed.splitlines(keepends=True)})
+        outputs.append(
+            {"output_type": "stream", "name": "stdout", "text": printed.splitlines(keepends=True)}
+        )
     if value is not None:
-        outputs.append({
-            "output_type": "execute_result", "metadata": {},
-            "data": {"text/plain": [repr(value)]},
-        })
+        outputs.append(
+            {
+                "output_type": "execute_result",
+                "metadata": {},
+                "data": {"text/plain": [repr(value)]},
+            }
+        )
     return outputs
 
 
@@ -87,7 +94,12 @@ def build(text: str) -> dict[str, Any]:
     for index, (kind, source) in enumerate(cells(text), 1):
         digest = hashlib.sha256(source.encode()).hexdigest()[:10]
         cell_id = f"cell-{index:02d}-{digest}"
-        cell = {"cell_type": kind, "id": cell_id, "metadata": {}, "source": source.splitlines(keepends=True)}
+        cell = {
+            "cell_type": kind,
+            "id": cell_id,
+            "metadata": {},
+            "source": source.splitlines(keepends=True),
+        }
         if kind == "code":
             count += 1
             outputs = execute(source, namespace, cell_id)
@@ -102,13 +114,16 @@ def build(text: str) -> dict[str, Any]:
             "kernelspec": {"display_name": "Python 3", "language": "python", "name": "python3"},
             "language_info": {"name": "python"},
         },
-        "nbformat": 4, "nbformat_minor": 5,
+        "nbformat": 4,
+        "nbformat_minor": 5,
     }
 
 
 def render() -> bytes:
     """Return deterministic UTF-8 JSON bytes, including executed text outputs."""
-    return (json.dumps(build(SOURCE.read_text(encoding="utf-8")), ensure_ascii=False, indent=1) + "\n").encode()
+    return (
+        json.dumps(build(SOURCE.read_text(encoding="utf-8")), ensure_ascii=False, indent=1) + "\n"
+    ).encode()
 
 
 def main() -> int:
