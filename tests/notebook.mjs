@@ -37,7 +37,7 @@ c.check(c.NOTEBOOK)
 
 test('Given a changed stored number, when checked, then failure names its cell', () => {
   succeeds(`
-import json, sys, tempfile
+import json, subprocess, sys, tempfile
 from pathlib import Path
 sys.path.insert(0, 'tools')
 import check_notebook as c
@@ -47,6 +47,10 @@ cell['outputs'][0]['text'] = ['999999.0\\n']
 with tempfile.TemporaryDirectory() as folder:
     path = Path(folder) / 'changed.ipynb'
     path.write_text(json.dumps(book))
+    result = subprocess.run([sys.executable, 'tools/check_notebook.py', str(path)],
+                            capture_output=True, text=True, timeout=5)
+    assert result.returncode == 1, result.stdout + result.stderr
+    assert cell['id'] in result.stderr, result.stderr
     try:
         c.check(path)
     except ValueError as error:

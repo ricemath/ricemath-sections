@@ -58,15 +58,15 @@ def execute(source: str, namespace: dict[str, Any], filename: str) -> list[dict[
 
     def plain_import(
         name: str,
-        globals: dict[str, Any] | None = None,
-        locals: Mapping[str, object] | None = None,
+        global_namespace: dict[str, Any] | None = None,
+        local_namespace: Mapping[str, object] | None = None,
         fromlist: Sequence[str] = (),
         level: int = 0,
     ) -> ModuleType:
         if name == "matplotlib" or name.startswith("matplotlib."):
             message = "optional notebook picture is disabled in the plain runner"
             raise ImportError(message)
-        return original_import(name, globals, locals, fromlist, level)
+        return original_import(name, global_namespace, local_namespace, fromlist, level)
 
     with patch("builtins.__import__", plain_import), contextlib.redirect_stdout(output):
         FunctionType(compile(tree, filename, "exec"), namespace)()
