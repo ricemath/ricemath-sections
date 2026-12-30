@@ -27,9 +27,13 @@ def load_probe() -> ModuleType:
 def test_import_keeps_the_gil_state() -> None:
     """Given a fresh process, when the package is imported, then the two values agree."""
     where = str(Path(pyrmathsections.__file__).resolve().parent.parent)
-    env = {**os.environ, "PYTHONPATH": where}
+    env = {**os.environ, "PYTHONPATH": where, "PROBE": str(PROBE)}
     done = subprocess.run(
-        [sys.executable, str(PROBE)],
+        [
+            sys.executable,
+            "-c",
+            "import os, runpy; runpy.run_path(os.environ['PROBE'], run_name='__main__')",
+        ],
         cwd=PROBE.parent,
         capture_output=True,
         text=True,
