@@ -56,3 +56,17 @@ fn every_scalar_result_has_three_points_per_type() -> Result<(), Box<dyn core::e
     }
     Ok(())
 }
+
+/// All ricemath libraries use one version of libm; another one makes two libraries unusable together.
+#[test]
+fn libm_version_is_exact() -> Result<(), Box<dyn core::error::Error>> {
+    let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("Cargo.toml");
+    let text = std::fs::read_to_string(path)?;
+    let line = text
+        .lines()
+        .find(|l| l.trim_start().starts_with("libm"))
+        .ok_or("no libm line in Cargo.toml")?;
+    assert!(line.contains("\"=0.2.16\""), "libm must be exactly =0.2.16: {line}");
+    assert!(!line.contains("force-soft-floats"));
+    Ok(())
+}

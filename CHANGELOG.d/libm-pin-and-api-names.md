@@ -1,0 +1,1 @@
+- libm is pinned to exactly `=0.2.16`; new test `tests/api_names.rs` checks that each plain function is in the pins, the edge test and the validation report or `docs/validation-gaps.tsv`.
