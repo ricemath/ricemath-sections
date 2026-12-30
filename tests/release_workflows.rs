@@ -22,7 +22,9 @@ fn read(name: &str) -> Option<String> {
 }
 
 fn all() -> Vec<(String, String)> {
-    let Some(dir) = workflows() else { return vec![] };
+    let Some(dir) = workflows() else {
+        return vec![];
+    };
     let mut out = vec![];
     for entry in fs::read_dir(dir).unwrap() {
         let path = entry.unwrap().path();
@@ -92,23 +94,38 @@ fn tools_are_installed_in_the_job() {
     for (name, text) in all() {
         for (job, body) in jobs(&text) {
             if body.contains("cpanm ") {
-                assert!(body.contains("apt-get install -y cpanminus"), "{name}/{job}: cpanm not installed");
-                assert!(body.contains("PERL5LIB=$HOME/perl5/lib/perl5\" >> \"$GITHUB_ENV\""), "{name}/{job}: no PERL5LIB");
+                assert!(
+                    body.contains("apt-get install -y cpanminus"),
+                    "{name}/{job}: cpanm not installed"
+                );
+                assert!(
+                    body.contains("PERL5LIB=$HOME/perl5/lib/perl5\" >> \"$GITHUB_ENV\""),
+                    "{name}/{job}: no PERL5LIB"
+                );
             }
             if body.contains("pytest") && !body.contains("pip install pytest") {
-                assert!(body.contains("install \"maturin") || body.contains("pip install"), "{name}/{job}: pytest not installed");
+                assert!(
+                    body.contains("install \"maturin") || body.contains("pip install"),
+                    "{name}/{job}: pytest not installed"
+                );
             }
             let java = body.lines().any(|l| {
                 let l = l.trim_start();
                 l.starts_with("javac ") || l.starts_with("java ") || l.starts_with("mvn ")
             });
             if java {
-                assert!(body.contains("actions/setup-java@"), "{name}/{job}: no setup-java step");
+                assert!(
+                    body.contains("actions/setup-java@"),
+                    "{name}/{job}: no setup-java step"
+                );
             }
         }
     }
     if let Some(m) = read("maven.yml") {
-        assert!(!m.contains("JAVA_HOME_25"), "maven.yml still searches for a runner JDK");
+        assert!(
+            !m.contains("JAVA_HOME_25"),
+            "maven.yml still searches for a runner JDK"
+        );
     }
 }
 
@@ -139,8 +156,7 @@ fn run_tag_step(script: &str, reference: &str) -> bool {
         .current_dir(&dir)
         .env("GITHUB_REF_NAME", reference)
         .output()
-        .map(|o| o.status.success())
-        .unwrap_or(false);
+        .is_ok_and(|o| o.status.success());
     let _ = fs::remove_dir_all(&dir);
     ok
 }
