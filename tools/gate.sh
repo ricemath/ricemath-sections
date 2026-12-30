@@ -505,6 +505,22 @@ step "C library: release build"
 cargo build --offline --locked $J --release -p ricemath-sections-capi
 mkdir -p target/capi
 
+step "repository basics: files, one version, workflows, links, words, package (with its self-test)"
+python3 -I tools/check_basics.py --self-test
+python3 -I tools/check_basics.py
+
+step "C library: parts list (SBOM) and the pkg-config file of the C archive"
+BASICS_TMP=$(mktemp -d)
+python3 -I tools/make_sbom.py ricemath-sections-capi "$BASICS_TMP/capi.cdx.json"
+python3 -I -c 'import json, sys; d = json.load(open(sys.argv[1])); assert d["bomFormat"] == "CycloneDX" and d["metadata"]["component"]["name"] == "ricemath-sections-capi"' "$BASICS_TMP/capi.cdx.json"
+mkdir -p "$BASICS_TMP/pkg/include" "$BASICS_TMP/pkg/lib"
+cp capi/include/*.h "$BASICS_TMP/pkg/include/"
+cp target/release/libricemath_sections_capi.so "$BASICS_TMP/pkg/lib/"
+python3 -I tools/c_pkg_config.py "$BASICS_TMP/pkg" ricemath_sections_capi
+# shellcheck disable=SC2046
+PKG_CONFIG_PATH="$BASICS_TMP/pkg/lib/pkgconfig" cc -std=c99 -Wall -Wextra -Werror -pedantic $(PKG_CONFIG_PATH="$BASICS_TMP/pkg/lib/pkgconfig" pkg-config --cflags ricemath_sections_capi) capi/examples/example.c $(PKG_CONFIG_PATH="$BASICS_TMP/pkg/lib/pkgconfig" pkg-config --libs ricemath_sections_capi) -o "$BASICS_TMP/example"
+LD_LIBRARY_PATH="$BASICS_TMP/pkg/lib" "$BASICS_TMP/example" > /dev/null
+
 step "C library: header equals exports"
 python3 -I tools/check_c_exports.py target/release/libricemath_sections_capi.a capi/include/ricemath_sections.h capi/include/ricemath_sections_uncertain.h
 python3 -I tools/test_check_c_exports.py
