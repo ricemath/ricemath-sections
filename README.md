@@ -3170,9 +3170,7 @@ See the [inputs, errors and example](docs/pages/functions.md#ishapesymmetric_tap
 See the [inputs, errors and example](docs/pages/functions.md#channeltapered). Available in Rust, C, Java, Python, Perl, MATLAB and Octave, R, Fortran, COBOL and Excel XLL.
 
 
-<!-- bibliography:begin -->
-Sources: 97 of 99 public functions in the registered modules have a complete source and method; 2 are open gaps. See [the bibliography](docs/pages/bibliography.md) and `docs/missing-citations.txt`.
-<!-- bibliography:end -->
+The [bibliography](https://github.com/ricemath/ricemath-sections/blob/main/docs/pages/bibliography.md) names the source of each function.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
