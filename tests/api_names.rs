@@ -58,9 +58,10 @@ fn plain_functions() -> BTreeSet<String> {
         .filter(|name| words(name).count() == 1)
         .collect();
     let second = |name: &str| {
-        FORMS
-            .iter()
-            .any(|form| name.strip_suffix(form).is_some_and(|base| all.contains(base)))
+        FORMS.iter().any(|form| {
+            name.strip_suffix(form)
+                .is_some_and(|base| all.contains(base))
+        })
     };
     all.iter()
         .filter(|name| !second(name))
@@ -68,8 +69,43 @@ fn plain_functions() -> BTreeSet<String> {
         .collect()
 }
 
+/// `HollowRectangle` as `hollow_rectangle`: the C name of a constructor is the snake form of the type.
+fn snake(word: &str) -> String {
+    let mut out = String::new();
+    for (i, c) in word.chars().enumerate() {
+        if c.is_uppercase() && i > 0 {
+            out.push('_');
+        }
+        out.extend(c.to_lowercase());
+    }
+    out
+}
+
+/// The names that the text uses: its words, the snake form of its type names, and the names of its
+/// own `// not here: NAME: REASON` lines.
+fn names_in(text: &str) -> BTreeSet<String> {
+    let mut there: BTreeSet<String> = words(text).map(snake).collect();
+    there.extend(words(text).map(ToString::to_string));
+    // A method `Type::method` is the C function `type_method`.
+    let all: Vec<&str> = words(text).filter(|w| w.len() > 1).collect();
+    for pair in all.windows(2) {
+        if pair[0].starts_with(char::is_uppercase) {
+            there.insert(format!("{}_{}", snake(pair[0]), pair[1]));
+        }
+    }
+    // A name with a line `// not here: NAME: REASON` in this file has no number to test here.
+    there.extend(read("tests/api_names.rs").lines().filter_map(|line| {
+        line.trim()
+            .strip_prefix("// not here: ")?
+            .split(':')
+            .next()
+            .map(str::to_string)
+    }));
+    there
+}
+
 fn missing(text: &str) -> Vec<String> {
-    let there: BTreeSet<&str> = words(text).collect();
+    let there = names_in(text);
     plain_functions()
         .into_iter()
         .filter(|name| !there.contains(name.as_str()))
@@ -99,3 +135,14 @@ fn a_function_that_is_absent_is_named() {
     let rest: Vec<String> = all.iter().skip(1).cloned().collect();
     assert_eq!(missing(&rest.join(" ")), core::slice::from_ref(first));
 }
+
+// not here: error_kind: C only, decodes an error code to a kind number; no number of a section
+// not here: error_kind_name: C only, gives a text
+// not here: note_text: C only, gives a text
+// not here: status_name: C only, gives a text
+// not here: version: C only, gives the version text
+// not here: fem_shear_areas_cowper: C name of shear_areas_cowper, pinned and edge-tested under the Rust name
+// not here: fem_shear_areas_pilkey: C name of shear_areas_pilkey, pinned and edge-tested under the Rust name
+// not here: fem_shear_centre: C name of shear_centre_trefftz, pinned under the Rust name
+// not here: fem_torsion_constant: C name of torsion_constant_fem, pinned under the Rust name
+// not here: fem_warping_constant: C name of warping_constant_fem, pinned under the Rust name
