@@ -24,7 +24,8 @@ def load_probe() -> ModuleType:
 def test_import_keeps_the_gil_state() -> None:
     """Given a fresh process, when the package is imported, then the two values agree."""
     done = subprocess.run(
-        ["/usr/bin/env", sys.executable, str(PROBE)],
+        ["/usr/bin/env", "python3", "-I", "gil_probe.py"],
+        cwd=PROBE.parent,
         capture_output=True,
         text=True,
         check=True,
