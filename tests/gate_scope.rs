@@ -1,11 +1,11 @@
-//! Runs the self-test of tools/gate_scope.py, which checks the shorter gate of a review.
-//! The crate package has no tools/ folder, so the test passes with a message when python3 or the
+//! Runs the self-test of `tools/gate_scope.py`, which checks the shorter gate of a review.
+//! The crate package has no `tools/` folder, so the test passes with a message when python3 or the
 //! file is not there.
 
 use std::path::Path;
 use std::process::Command;
 
-/// The self-test of tools/gate_scope.py exits 0 and prints its ok line.
+/// The self-test of `tools/gate_scope.py` exits 0 and prints its ok line.
 #[test]
 fn gate_scope_self_test_passes() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR"));
@@ -14,16 +14,13 @@ fn gate_scope_self_test_passes() {
         eprintln!("gate_scope self-test skipped: tools/gate_scope.py is not in this package");
         return;
     }
-    let out = match Command::new("python3")
+    let Ok(out) = Command::new("python3")
         .args(["-I", "tools/gate_scope.py", "--self-test"])
         .current_dir(root)
         .output()
-    {
-        Ok(out) => out,
-        Err(_) => {
-            eprintln!("gate_scope self-test skipped: python3 is not installed");
-            return;
-        }
+    else {
+        eprintln!("gate_scope self-test skipped: python3 is not installed");
+        return;
     };
     let text = String::from_utf8_lossy(&out.stdout);
     assert!(
