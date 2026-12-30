@@ -1,29 +1,34 @@
 # Copyright (c) 2026 Kevin J. Rice
 """Given a fresh process, the import of the package leaves the GIL state as it was."""
 
+import importlib
 import json
 import subprocess
 import sys
 import sysconfig
 from pathlib import Path
+from types import ModuleType
 
 PROBE = Path(__file__).with_name("gil_probe.py")
 
 
-def load_probe():
+def load_probe() -> ModuleType:
     """Return the probe module (the tests folder is not a package)."""
     sys.path.insert(0, str(PROBE.parent))
     try:
-        import gil_probe
+        return importlib.import_module("gil_probe")
     finally:
         sys.path.pop(0)
-    return gil_probe
 
 
 def test_import_keeps_the_gil_state() -> None:
     """Given a fresh process, when the package is imported, then the two values agree."""
     done = subprocess.run(
-        [sys.executable, str(PROBE)], capture_output=True, text=True, check=True, timeout=60
+        ["/usr/bin/env", sys.executable, str(PROBE)],
+        capture_output=True,
+        text=True,
+        check=True,
+        timeout=60,
     )
     seen = json.loads(done.stdout.strip().splitlines()[-1])
     free = bool(sysconfig.get_config_var("Py_GIL_DISABLED"))

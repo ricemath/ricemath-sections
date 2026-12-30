@@ -4,6 +4,7 @@
 Run it in a fresh process: python3 gil_probe.py. The import must not turn the lock on.
 """
 
+import importlib
 import json
 import sys
 
@@ -24,7 +25,7 @@ def same(pair: tuple[bool, bool], *, free_threaded: bool) -> bool:
 def main() -> None:
     """Read the lock state, import the package, read it again."""
     before = enabled()
-    import pyrmathsections  # noqa: F401
+    importlib.import_module("pyrmathsections")
 
     print(json.dumps({"before": before, "after": enabled()}))
 
