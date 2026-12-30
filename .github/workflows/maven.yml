@@ -126,6 +126,7 @@ jobs:
         run: |
           jdk="${JAVA_HOME_25_X64:-${JAVA_HOME_25_ARM64:-}}"
           test -n "$jdk" || { echo 'JDK 25 is required on this runner' >&2; exit 1; }
+          if [[ "$RUNNER_OS" == Windows ]]; then jdk="$(cygpath -u "$jdk")"; fi
           export JAVA_HOME="$jdk"
           export PATH="$JAVA_HOME/bin:$PATH"
           unset RICEMATH_SECTIONS_LIB JAVA_TOOL_OPTIONS JDK_JAVA_OPTIONS _JAVA_OPTIONS LD_LIBRARY_PATH DYLD_LIBRARY_PATH
