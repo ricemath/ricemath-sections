@@ -385,12 +385,10 @@ mod constructors_and_methods {
     use super::*;
     use ricemath_sections::batch::batch_kernel;
     use ricemath_sections::fem::{
-        fem_work_len, shear_areas_cowper, shear_areas_pilkey, shear_centre_trefftz,
-        shear_work_len, torsion_constant_fem, warping_constant_fem,
+        fem_work_len, shear_areas_cowper, shear_areas_pilkey, shear_centre_trefftz, shear_work_len,
+        torsion_constant_fem, warping_constant_fem,
     };
-    use ricemath_sections::{
-        Angle, Channel, CircularSector, HollowRectangle, IShape, Tee, ZShape,
-    };
+    use ricemath_sections::{Angle, Channel, CircularSector, HollowRectangle, IShape, Tee, ZShape};
 
     const E: [f64; 8] = [
         f64::NAN,
@@ -405,14 +403,14 @@ mod constructors_and_methods {
 
     /// Run `f` with each special value in each argument place of `base`.
     fn each<const N: usize>(name: &str, base: [f64; N], f: impl Fn([f64; N]) + Copy) {
-        call(name, std::panic::AssertUnwindSafe(|| f(base)));
+        call(name, core::panic::AssertUnwindSafe(|| f(base)));
         for i in 0..N {
             for value in E {
                 let mut a = base;
                 a[i] = value;
                 call(
                     &format!("{name} arg {i} = {value:?}"),
-                    std::panic::AssertUnwindSafe(|| f(a)),
+                    core::panic::AssertUnwindSafe(|| f(a)),
                 );
             }
         }
@@ -444,12 +442,20 @@ mod constructors_and_methods {
         each("Tee::filleted", [100.0, 50.0, 8.0, 5.0, 6.0], |a| {
             check(Tee::filleted(a[0], a[1], a[2], a[3], a[4]));
         });
-        each("IShape::symmetric_filleted", [100.0, 50.0, 8.0, 5.0, 6.0], |a| {
-            check(IShape::symmetric_filleted(a[0], a[1], a[2], a[3], a[4]).map(|s| s));
-        });
-        each("IShape::symmetric_tapered", [100.0, 50.0, 8.0, 5.0, 0.08], |a| {
-            check(IShape::symmetric_tapered(a[0], a[1], a[2], a[3], a[4]));
-        });
+        each(
+            "IShape::symmetric_filleted",
+            [100.0, 50.0, 8.0, 5.0, 6.0],
+            |a| {
+                check(IShape::symmetric_filleted(a[0], a[1], a[2], a[3], a[4]));
+            },
+        );
+        each(
+            "IShape::symmetric_tapered",
+            [100.0, 50.0, 8.0, 5.0, 0.08],
+            |a| {
+                check(IShape::symmetric_tapered(a[0], a[1], a[2], a[3], a[4]));
+            },
+        );
         each("HollowRectangle::rounded", [60.0, 40.0, 4.0, 8.0], |a| {
             check(HollowRectangle::rounded(a[0], a[1], a[2], a[3]));
         });

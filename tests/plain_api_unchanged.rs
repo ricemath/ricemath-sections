@@ -66,7 +66,10 @@ fn libm_version_is_exact() -> Result<(), Box<dyn core::error::Error>> {
         .lines()
         .find(|l| l.trim_start().starts_with("libm"))
         .ok_or("no libm line in Cargo.toml")?;
-    assert!(line.contains("\"=0.2.16\""), "libm must be exactly =0.2.16: {line}");
+    assert!(
+        line.contains("\"=0.2.16\""),
+        "libm must be exactly =0.2.16: {line}"
+    );
     assert!(!line.contains("force-soft-floats"));
     Ok(())
 }
