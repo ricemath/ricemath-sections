@@ -1,0 +1,1 @@
+- The repository has a new check for its small rules (files, one version, workflows, links, words and the crate file). The Fortran and R packages have the version of the crate. The release workflows write a parts list (SBOM) and a build proof, and the C archives have a pkg-config file.
