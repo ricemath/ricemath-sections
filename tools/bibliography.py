@@ -458,6 +458,12 @@ def self_test() -> None:
         root = sample(Path(d))
         write(root)
         (root / "docs/pages/bibliography.md").write_text("old\n", encoding="utf-8")
+        assert not check(root)
+        page = (root / "docs/pages/bibliography.md").read_text(encoding="utf-8")
+        assert page.startswith("# Bibliography"), page
+        (root / "src/m.rs").write_text(SAMPLE_SRC.replace("x\n", "x + 1.0\n"), encoding="utf-8")
+        write(root)
+        (root / "src/m.rs").write_text(SAMPLE_SRC, encoding="utf-8")
         has(check(root), "differs from what --write gives")
     print("bibliography self-test ok")
 

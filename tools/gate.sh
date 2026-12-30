@@ -362,10 +362,6 @@ python3 -I tools/check_npm_workflow.py .github/workflows/npm.yml
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
 
-step "user pages: plain words, footer, banned text (standard-library check, with its self-test)"
-python3 -I tools/check_pages.py --self-test
-python3 -I tools/check_pages.py
-
 step "each public item has a spec, each spec names an item of a module (standard-library check)"
 python3 -I tools/check_specs.py
 
@@ -959,4 +955,7 @@ for part in tools/gate.d/[0-9][0-9]-*.sh; do
     [ -f "$part" ] || continue
     (. "./$part")
 done
+step "user pages: plain words, footer, banned text (standard-library check, with its self-test)"
+python3 -I tools/check_pages.py --self-test
+python3 -I tools/check_pages.py
 printf '\nGATE GREEN\n'
