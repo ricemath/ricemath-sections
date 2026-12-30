@@ -10,11 +10,11 @@ from pathlib import Path
 PROBE = Path(__file__).with_name("gil_probe.py")
 
 
-def load_probe():  # noqa: ANN201
+def load_probe():
     """Return the probe module (the tests folder is not a package)."""
     sys.path.insert(0, str(PROBE.parent))
     try:
-        import gil_probe  # noqa: PLC0415
+        import gil_probe
     finally:
         sys.path.pop(0)
     return gil_probe
@@ -22,7 +22,7 @@ def load_probe():  # noqa: ANN201
 
 def test_import_keeps_the_gil_state() -> None:
     """Given a fresh process, when the package is imported, then the two values agree."""
-    done = subprocess.run(  # noqa: S603
+    done = subprocess.run(
         [sys.executable, str(PROBE)], capture_output=True, text=True, check=True, timeout=60
     )
     seen = json.loads(done.stdout.strip().splitlines()[-1])

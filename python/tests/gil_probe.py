@@ -24,7 +24,7 @@ def same(pair: tuple[bool, bool], *, free_threaded: bool) -> bool:
 def main() -> None:
     """Read the lock state, import the package, read it again."""
     before = enabled()
-    import pyrmathsections  # noqa: F401, PLC0415
+    import pyrmathsections  # noqa: F401
 
     print(json.dumps({"before": before, "after": enabled()}))
 
