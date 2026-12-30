@@ -31,3 +31,5 @@ vb/**/obj/
 /tools/lint/baseline.txt
 /docs/bibliography/works.bib
 /docs/pages/bibliography.md
+/docs/commit-msg-perl2.txt
+/docs/sources/sverif-mutants/mutants.out/
