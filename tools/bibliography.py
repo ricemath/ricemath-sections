@@ -3,8 +3,7 @@
 
   python3 -I tools/bibliography.py --check       fail when the register is wrong or a file is stale
   python3 -I tools/bibliography.py --write       write works.bib, the bibliography page, the rustdoc
-                                                  "# References" parts, the Sources lines and the
-                                                  README line
+                                                  "# References" parts, and the Sources lines
   python3 -I tools/bibliography.py --self-test   prove each failure of --check on a small sample
 
 Register: docs/bibliography/works.toml, docs/bibliography/functions.toml,
@@ -29,7 +28,6 @@ WORDS = {
     "via": "taken from another work that was read",
     "none": "not read (no source text was read)",
 }
-RB, RE = "<!-- bibliography:begin -->", "<!-- bibliography:end -->"
 
 
 def slug(heading: str) -> str:
@@ -253,6 +251,7 @@ def check(root: Path) -> list:
     errs.extend(gap_errors(root, funcs, pubs, gaps, first))
     errs.extend(spec_errors(root, works, funcs))
     if not errs:
+        write_made(root, works, funcs)
         for rel, text in render(root, works, funcs, gaps, pubs).items():
             p = root / rel
             if not p.exists() or p.read_text(encoding="utf-8") != text:
@@ -372,41 +371,24 @@ def functions_page(fp: Path, funcs: dict, sources: Callable[[str, dict], str]) -
     return "\n".join(out)
 
 
-def readme_text(root: Path, funcs: dict, pubs: list) -> str | None:
-    """Return the README text with the Sources line written, or None."""
-    rp = root / "README.md"
-    if not rp.exists():
-        return None
-    total = len(pubs)
-    done = sum(1 for (mod, typ, n, _i, mac) in pubs
-               if (key := resolve(funcs, mod, typ, n, macro=mac)) and complete(root, funcs, key))
-    line = (f"{RB}\nSources: {done} of {total} public functions in the registered modules have a "
-            f"complete source "
-            f"and method; {total - done} are open gaps. See "
-            f"[the bibliography](docs/pages/bibliography.md) and "
-            f"`docs/missing-citations.txt`.\n{RE}")
-    t = rp.read_text(encoding="utf-8")
-    if RB in t and RE in t:
-        a, b = t.index(RB), t.index(RE) + len(RE)
-        return t[:a] + line + t[b:]
-    k = t.rfind("\n---\n**[")
-    return t[:k] + "\n" + line + "\n" + t[k:] if k >= 0 else t.rstrip("\n") + "\n\n" + line + "\n"
-
-
 def render(root: Path, works: dict, funcs: dict, gaps: dict, pubs: list) -> dict:
     """Return {relative path: new text} for every written file."""
-    files = {"docs/bibliography/works.bib": render_bib(works),
-             "docs/pages/bibliography.md": render_page(works, funcs)}
+    files = {}
     sources = make_sources(works, gaps)
     for mod in sorted({e["module"] for e in funcs.values()}):
         files[f"src/{mod}.rs"] = rustdoc_text(root, mod, funcs, pubs, sources)
     fp = root / "docs/pages/functions.md"
     if fp.exists():
         files["docs/pages/functions.md"] = functions_page(fp, funcs, sources)
-    readme = readme_text(root, funcs, pubs)
-    if readme is not None:
-        files["README.md"] = readme
     return files
+
+
+def write_made(root: Path, works: dict, funcs: dict) -> None:
+    """Write works.bib and the bibliography page: only a release has them in git."""
+    for rel, text in (("docs/bibliography/works.bib", render_bib(works)),
+                      ("docs/pages/bibliography.md", render_page(works, funcs))):
+        (root / rel).parent.mkdir(parents=True, exist_ok=True)
+        (root / rel).write_text(text, encoding="utf-8")
 
 
 def write(root: Path) -> None:
@@ -414,6 +396,7 @@ def write(root: Path) -> None:
     works, funcs, gaps, _first = load(root)
     mods = {v.get("module") for v in funcs.values()}
     pubs = scan_src(root, mods)
+    write_made(root, works, funcs)
     for rel, text in render(root, works, funcs, gaps, pubs).items():
         (root / rel).parent.mkdir(parents=True, exist_ok=True)
         (root / rel).write_text(text, encoding="utf-8")
