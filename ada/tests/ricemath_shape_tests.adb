@@ -21,6 +21,7 @@ package body Ricemath_Shape_Tests is
       Tab   : constant Table := Read (Path);
       Eps   : constant Long_Float := Long_Float (Real'Model_Epsilon);
       Count : Natural := 0;
+      Composite_Count : Natural := 0;
 
       function Is_Shape (Item : String) return Boolean is
         (Item in "rectangle" | "circle" | "hollow_circle" | "hollow_rectangle"
@@ -206,20 +207,64 @@ package body Ricemath_Shape_Tests is
                              Path & Row'Image & " " & Item & " " & Error);
                   end if;
                   Count := Count + 1;
+                  if Item = "composite" then Composite_Count := Composite_Count + 1; end if;
                end;
             end if;
          end;
       end loop;
       Assert (Count > 100, "shape rows replayed: " & Path);
+      Assert (Composite_Count = 22, "all composite rows replayed: " & Path);
    end Replay;
+
+   --  Given weighted parts, when combined, then errors and hole bounds follow
+   --  the section contract, including arrays whose lower bound is not zero.
+   generic
+      type Real is digits <>;
+   procedure Composite_Edges;
+   procedure Composite_Edges is
+      package A is new Ricemath_Sections.Assembly (Real);
+      Solid : constant A.Section_Result := A.Shapes.Rectangle (2.0, 3.0);
+      P : A.Parts (7 .. 8) := [others => (Value => Solid.Value, others => <>)];
+      R : A.Section_Result;
+      V : Long_Float;
+      Present : Boolean;
+   begin
+      R := A.Composite ([]);
+      Assert (not R.Ok and then R.Fault.Kind = Zero_Area, "empty composite");
+      P (7).Weight := -1.0;
+      P (8).Weight := 2.0;
+      R := A.Composite (P);
+      Assert (R.Ok and then R.Value.Area = Solid.Value.Area,
+              "hole before positive part, nonzero array bound");
+      Assert (R.Value.C_Left = Solid.Value.C_Left and then
+              R.Value.C_Top = Solid.Value.C_Top,
+              "positive parts define bounds");
+      Assert (not R.Value.Zpx.Present and then not R.Value.Zpy.Present,
+              "composite plastic moduli absent");
+      P (8).Weight := -1.0;
+      R := A.Composite (P);
+      Assert (not R.Ok and then R.Fault.Kind = Zero_Area, "negative area");
+      P (7).Weight := 1.0;
+      P (8).Weight := 1.0;
+      Parse ("nan", V, Present);
+      Assert (Present, "NaN input parsed");
+      P (7).Dy := Real (V);
+      R := A.Composite (P);
+      Assert (not R.Ok and then R.Fault.Kind = Invalid_Input and then
+              Image (R.Fault.Name) = "dy", "nonfinite dy");
+   end Composite_Edges;
 
    procedure References (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
       procedure Single is new Replay (Float);
       procedure Double is new Replay (Long_Float);
+      procedure Single_Edges is new Composite_Edges (Float);
+      procedure Double_Edges is new Composite_Edges (Long_Float);
    begin
       Single ("tests/fixtures/sections_f32.tsv");
       Double ("tests/fixtures/sections.tsv");
+      Single_Edges;
+      Double_Edges;
    end References;
 
    overriding procedure Register_Tests (T : in out Test_Case) is
