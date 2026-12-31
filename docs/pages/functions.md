@@ -178,6 +178,8 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 
 **In plain words:** Makes a solid rectangle. Use it for a plank, a bar or a slab.
 
+![Drawing of a solid rectangle with its width and height, and its centroid marked with dashed x and y axes](../images/rectangle.svg)
+
 **More detail:** The result stores a checked [rectangle](https://en.wikipedia.org/wiki/Rectangle) for later measurement. Its section step multiplies width by height for area and uses width times height cubed divided by twelve for the horizontal second moment. The constructor checks the stated input limits before storing dimensions in the chosen number type.
 
 **How it fits:** Call [`Shape::section`](#shapesection) next to calculate the geometric properties. Use [`polygon`](#polygon) instead when your outline does not match this standard shape.
@@ -287,6 +289,8 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 ### HollowCircle::new
 
 **In plain words:** Makes a round pipe. Use it when you know the outer diameter and the wall.
+
+![Drawing of a round pipe with its diameter across the outside and its thickness across the wall](../images/hollow-circle.svg)
 
 **More detail:** The result stores a checked [circular tube](https://en.wikipedia.org/wiki/Annulus_(mathematics)) for later measurement. Its section step factors the difference between outer and inner circle properties to limit lost precision for thin walls. The constructor checks the stated input limits before storing dimensions in the chosen number type.
 
@@ -737,6 +741,8 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 ### IShape::new
 
 **In plain words:** Makes an I beam whose top and bottom flanges can differ. Use it for a built-up girder.
+
+![Drawing of an I-shaped section with its six dimensions: depth, top width, top thickness, bottom width, bottom thickness and web thickness](../images/i-shape.svg)
 
 **More detail:** The result stores a checked [I section](https://en.wikipedia.org/wiki/I-beam) for later measurement. Its sharp-corner section step sums two flanges and the intervening web as separate rectangles. The constructor checks the stated input limits before storing dimensions in the chosen number type.
 
@@ -1446,6 +1452,8 @@ The [Perl guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/pe
 ### Composite::new
 
 **In plain words:** Starts an empty composite section. Use it before you add the parts of a built-up shape.
+
+![Drawing of a built-up section: a concrete slab on a steel I-shape, with the centroid of the whole section marked](../images/built-up-section.svg)
 
 **More detail:** The result is an empty accumulator for a [composite section](https://en.wikipedia.org/wiki/Composite_construction). It initializes the weighted area and moment sums to zero without allocating storage. An empty accumulator cannot yet produce a valid section.
 
