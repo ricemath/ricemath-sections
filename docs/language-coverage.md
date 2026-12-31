@@ -6,3 +6,8 @@ Functions that a language does not have yet are in tools/language_gaps/LANGUAGE.
 
 | language | function | reason |
 | --- | --- | --- |
+| ada | fem_shear_areas_cowper | the name is Ricemath_Sections.Fem.Shear_Areas_Cowper |
+| ada | fem_shear_areas_pilkey | the name is Ricemath_Sections.Fem.Shear_Areas_Pilkey |
+| ada | fem_shear_centre | the name is Ricemath_Sections.Fem.Shear_Centre_Trefftz |
+| ada | fem_torsion_constant | the name is Ricemath_Sections.Fem.Torsion_Constant_Fem |
+| ada | fem_warping_constant | the name is Ricemath_Sections.Fem.Warping_Constant_Fem |

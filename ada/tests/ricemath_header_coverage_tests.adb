@@ -127,9 +127,7 @@ package body Ricemath_Header_Coverage_Tests is
                      then Full (Full'First .. Full'Last - 4) else Full);
                   Skip : constant Boolean :=
                     Name = "version" or else Name = "error_kind"
-                    or else Name = "error_kind_name" or else Name = "status_name"
-                    --  composite takes an array of parts; Ada does not offer it as a function.
-                    or else Name = "composite";
+                    or else Name = "error_kind_name" or else Name = "status_name";
                begin
                   if not Skip and then not Mentioned (Sources, Ada_Name (Name)) then
                      Missing := Missing + 1;
