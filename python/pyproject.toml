@@ -48,3 +48,4 @@ bindings = "pyo3"
 manifest-path = "pyo3/Cargo.toml"
 module-name = "pyrmathsections._native_pyo3"
 python-source = "."
+include = [{ path = "pyrmathsections/assistant.json", format = ["sdist", "wheel"] }]
