@@ -12,16 +12,18 @@ These are geometric results. They do not check a design or select a material.
 Use .NET 10 or later. The assembly `RiceMath.Sections` has no third-party package.
 It calls the native library `ricemath_sections_capi` through `LibraryImport`.
 
-```sh
-dotnet add package RiceMath.Sections --version 0.1.2
-```
-
-If the registry does not have this version, build it from the source:
+The package is not on NuGet yet. Build it from the source of this repository. In a checkout, run these steps:
 
 1. Run `cargo build --release -p ricemath-sections-capi` to build the C library.
 2. Run `dotnet build csharp/src/RiceMath.Sections.csproj` to build the assembly.
 3. In your project, run `dotnet add reference <path of the checkout>/csharp/src/RiceMath.Sections.csproj`.
 4. Set the environment variable `RICEMATH_SECTIONS_LIB` to the full path of the C library, for example `<path of the checkout>/target/release/libricemath_sections_capi.so`.
+
+When the package is on NuGet, this command installs it:
+
+```sh
+dotnet add package RiceMath.Sections --version 0.1.2
+```
 
 The package holds the C library in `runtimes/<platform>/native` for these platforms:
 `linux-x64`, `linux-arm64`, `osx-x64`, `osx-arm64` and `win-x64`.

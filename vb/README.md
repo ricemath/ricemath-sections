@@ -13,11 +13,8 @@ page [Excel](https://github.com/ricemath/ricemath-sections/blob/main/docs/excel.
 
 ## Install
 
-```sh
-dotnet add package RiceMath.Sections --version 0.1.2
-```
-
-If the registry does not have this version, build it from the source:
+The package is not on NuGet or any other package index. Build it from the source of this repository.
+In a checkout, run these steps:
 
 1. Run `cargo build --release -p ricemath-sections-capi` to build the C library.
 2. In your Visual Basic project file, add a project reference to the assembly project:

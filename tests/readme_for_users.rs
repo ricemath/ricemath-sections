@@ -66,6 +66,22 @@ fn has_no_text_about_work_on_the_repository() {
 }
 
 #[test]
+fn install_guides_put_registry_commands_before_source_fallbacks() {
+    let csharp = include_str!("../csharp/README.md");
+    let java = include_str!("../java/README.md");
+    let vb = include_str!("../vb/README.md");
+    for (name, text, install, source) in [
+        ("csharp/README.md", csharp, "dotnet add package RiceMath.Sections --version 0.1.2", "If the registry does not have this version, build it from the source:"),
+        ("java/README.md", java, "com.ricemath:ricemath-sections:0.1.2", "If the registry does not have this version, build it from the source:"),
+        ("vb/README.md", vb, "dotnet add package RiceMath.Sections --version 0.1.2", "If the registry does not have this version, build it from the source:"),
+    ] {
+        let install = text.find(install).unwrap_or_else(|| panic!("{name}: install command missing"));
+        let source = text.find(source).unwrap_or_else(|| panic!("{name}: source fallback missing"));
+        assert!(install < source, "{name}: source steps precede install command");
+    }
+}
+
+#[test]
 fn has_release_notes_with_dates_and_the_footer() {
     let notes = README
         .split_once("\n## Release notes\n")

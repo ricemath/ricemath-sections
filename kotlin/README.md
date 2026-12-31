@@ -14,9 +14,7 @@ It adds named and default arguments. It does no calculation: each call goes to t
 ## Install
 
 Use a desktop or server JVM with Java 22 or later. The package does not run on Android.
-implementation("com.ricemath:ricemath-sections:0.1.2")
-
-If the registry does not have this version, build it from the source:
+The package is not on a package index. Build it from the source folder of this repository:
 
 1. Run `cargo build --release -p ricemath-sections-capi` to build the C library.
 2. Compile the Java files: `javac --release 22 -d build/java $(find java/src/main/java -name '*.java')`.
