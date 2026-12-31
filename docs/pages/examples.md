@@ -25,7 +25,7 @@ print(f"area={s.area:.2f} mm^2 ixx={s.ixx:.2f} mm^4 zx_top={s.zx_top:.2f} mm^3")
 ```
 
 ```text output
-area=3080.00 mm^2 ixx=20876000.00 mm^4 zx_top=208760.00 mm^3
+area=3080.00 mm^2 ixx=20982666.67 mm^4 zx_top=209826.67 mm^3
 ```
 
 The engineer uses `ixx` to calculate bending deflection and `zx_top` to check the maximum bending stress at the top flange.
@@ -55,7 +55,7 @@ print(f"area={s.area:.2f} mm^2 ixx={s.ixx:.2f} mm^4 rx={s.rx:.2f} mm j={j:.2f} m
 ```
 
 ```text output
-area=1492.26 mm^2 ixx=1688131.69 mm^4 rx=33.63 mm j=3376263.38 mm^4
+area=706.86 mm^2 ixx=181132.45 mm^4 rx=16.01 mm j=362264.90 mm^4
 ```
 
 The fabricator uses `rx` to check buckling resistance and `j` to calculate the angle of twist under torque.
@@ -101,7 +101,7 @@ print(f"area={s.area:.2f} mm^2 cx={s.cx:.2f} mm cy={s.cy:.2f} mm zpx={p.zpx:.2f}
 ```
 
 ```text output
-area=1700.00 mm^2 cx=22.94 mm cy=31.76 mm zpx=38450.00 mm^3
+area=1700.00 mm^2 cx=21.47 mm cy=31.47 mm zpx=44250.00 mm^3
 ```
 
 The designer uses `(cx, cy)` to locate the bolt line and `zpx` to check the plastic bending capacity of the bracket.
@@ -111,14 +111,23 @@ The designer uses `(cx, cy)` to locate the bolt line and `zpx` to check the plas
 A builder welds a 100 mm wide and 20 mm thick cover plate onto a beam so that the plate's centroid sits 60 mm above the beam's centroid (`dx = 0 mm`, `dy = 60 mm`). The builder needs the shifted second moments of area about the beam's axes and the principal moments of the shifted plate.
 
 ```rust run
-use ricemath_sections::{Rectangle, Shape, principal, shift};
+use ricemath_sections::{Moments, Rectangle, Shape, principal, shift};
 fn main() -> Result<(), ricemath_sections::Error> {
     let plate = Rectangle::new(100.0_f64, 20.0)?.section()?;
-    let shifted = shift([plate.ixx, plate.iyy, plate.ixy], plate.area, 0.0, 60.0)?;
-    let p = principal(shifted)?;
+    let shifted = shift(
+        Moments {
+            ixx: plate.ixx,
+            iyy: plate.iyy,
+            ixy: plate.ixy,
+        },
+        plate.area,
+        0.0,
+        60.0,
+    );
+    let p = principal(shifted);
     println!(
         "ixx={:.2} mm^4 iyy={:.2} mm^4 i1={:.2} mm^4 i2={:.2} mm^4",
-        shifted[0], shifted[1], p.i1, p.i2
+        shifted.ixx, shifted.iyy, p.i1, p.i2
     );
     Ok(())
 }
@@ -127,9 +136,9 @@ fn main() -> Result<(), ricemath_sections::Error> {
 ```python run
 import pyrmathsections as sections
 plate = sections.rectangle(100.0, 20.0)
-shifted = sections.shift((plate.ixx, plate.iyy, plate.ixy), plate.area, 0.0, 60.0)
+shifted = sections.shift(sections.Moments(plate.ixx, plate.iyy, plate.ixy), plate.area, 0.0, 60.0)
 p = sections.principal(shifted)
-print(f"ixx={shifted[0]:.2f} mm^4 iyy={shifted[1]:.2f} mm^4 i1={p.i1:.2f} mm^4 i2={p.i2:.2f} mm^4")
+print(f"ixx={shifted.ixx:.2f} mm^4 iyy={shifted.iyy:.2f} mm^4 i1={p.i1:.2f} mm^4 i2={p.i2:.2f} mm^4")
 ```
 
 ```text output
