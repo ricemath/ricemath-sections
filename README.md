@@ -41,9 +41,9 @@ The same library is also in other languages. Use the Languages line at the top o
 - Python: `pip install pyrmathsections` ([guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/python.md)).
 - JavaScript: `npm install @ricemath/sections` ([guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/wasm.md)).
 - Go: `go get ricemath.com/sections@v0.1.2` ([guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/go.md)).
-- Ada: the crate is not in the Alire index yet. Build it from a copy of this repository; native Ada 2022 ([source steps](docs/ada.md)).
+- Ada: `alr with ricemath_sections`. If the registry does not have this version, build it from source; native Ada 2022 ([source steps](docs/ada.md)).
 - Perl: `cpanm Math::RiceMath::Sections` ([guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/perl.md)). Perl also provides `torsion_constant_fem`, `warping_constant_fem`, `shear_centre_trefftz`, `shear_areas_pilkey` and `shear_areas_cowper`, with `_f32` twins.
-- C, MATLAB and Octave, and Excel: in this repository, in no package registry. Build them from a checkout ([C](https://github.com/ricemath/ricemath-sections/blob/main/docs/c-api.md), [MATLAB and Octave](https://github.com/ricemath/ricemath-sections/blob/main/docs/matlab.md), [Excel add-in](https://github.com/ricemath/ricemath-sections/blob/main/docs/excel.md), [Excel XLL add-in](https://github.com/ricemath/ricemath-sections/blob/main/docs/excel-xll.md)).
+- C, MATLAB and Octave, and Excel: build them from a checkout ([C](https://github.com/ricemath/ricemath-sections/blob/main/docs/c-api.md), [MATLAB and Octave](https://github.com/ricemath/ricemath-sections/blob/main/docs/matlab.md), [Excel add-in](https://github.com/ricemath/ricemath-sections/blob/main/docs/excel.md), [Excel XLL add-in](https://github.com/ricemath/ricemath-sections/blob/main/docs/excel-xll.md)).
 
 ## Quick start
 

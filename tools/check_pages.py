@@ -35,9 +35,11 @@ FOOTER = (
 MARKER = "<!-- user-page -->"
 BANNED = (
     "factory-progress|dev-0|PLAN.md|mutants|lint standard|fixture|route O|route X|"
-    "not yet published|names no overlap"
+    "not yet published|names no overlap|not on (?:NuGet|Maven Central|npm|CPAN|PyPI|crates\\.io)|"
+    "not yet on (?:NuGet|Maven Central|npm|CPAN|PyPI|crates\\.io)|"
+    "not in (?:NuGet|Maven Central|npm|CPAN|PyPI|crates\\.io|the Alire index)"
 )
-BANNED = re.split(r"[|]", BANNED)
+BANNED = [re.compile(w, re.IGNORECASE) for w in BANNED.split("|")]
 TECH = "\n## Technical notes"
 PLAIN = "**In plain words:**"
 LABELS = [PLAIN, "**Inputs:**", "**Result:**", "**It fails when:**", "**Method:**"]
@@ -146,7 +148,7 @@ def check_frame(name: str, text: str) -> list[str]:
         main, tail = ("\n" + text).split(TECH, 1)
         if "\n## " in tail:
             errs.append(f"{name}: ## Technical notes is not the last section")
-    errs += [f"{name}: banned text: {w}" for w in BANNED if w in main]
+    errs += [f"{name}: banned text: {w.pattern}" for w in BANNED if w.search(main)]
     return errs
 
 
@@ -277,6 +279,7 @@ def self_test() -> int:
         (good.replace(LANGUAGES, ""), "p.md: the Languages line"),
         (good.replace("## Release notes", "## Notes"), "p.md: ## Release notes"),
         (good.replace("# P", "# P\nSee PLAN.md"), "p.md: banned text: PLAN.md"),
+        (good.replace("Says pol.", "The package is not on NuGet yet."), "p.md: banned text: not on"),
     ]
     for text, start in cases:
         errs = check_page("p.md", text, funcs, plain)

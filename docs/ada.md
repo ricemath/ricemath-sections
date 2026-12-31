@@ -5,7 +5,7 @@
 This Ada 2022 library measures a flat cross section. It finds its area, balance point, bending moments, plastic moduli and resistance to twisting. It gives geometry only. It has no shape database, material data or design code checks. You are responsible for the use of a result.
 ## Install
 
-The crate is not in the Alire index yet, so `alr with ricemath_sections` does not work alone. To use it from an Alire project, make a copy of this repository. Then run `alr with ricemath_sections --use=<path of the copy>/ada` in your project. The crate name is the name in `ada/alire.toml`.
+`alr with ricemath_sections`. If the registry does not have this version, build it from the source: to use it from an Alire project, make a copy of this repository and run `alr with ricemath_sections --use=<path of the copy>/ada` in your project. The crate name is the name in `ada/alire.toml`.
 
 From a clone, build with GNAT and GPRbuild. No Rust or C library is needed.
 Run `gprbuild -j2 -P ada/ricemath_sections.gpr` to build the library.
