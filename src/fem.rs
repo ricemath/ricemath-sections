@@ -833,8 +833,3 @@ pub fn shear_areas_cowper<T: Float>(
 ) -> Result<ShearAreas<T>, Error> {
     shear_areas(nodes, triangles, poisson_ratio, work, true)
 }
-
-#[rustfmt::skip]
-#[path = "generated/fem.rs"]
-mod forms;
-pub use forms::*;
