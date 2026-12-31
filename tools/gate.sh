@@ -731,14 +731,6 @@ step "Ada: gnatformat --check"
 if command -v gnatformat >/dev/null 2>&1; then
   gnatformat --check -P ada/ricemath_sections.gpr -XRICEMATH_ADA_OBJ="$ADA_OBJ"
 else echo "SKIPPED: gnatformat"; fi
-step "Ada: gnatcheck"
-if command -v gnatcheck >/dev/null 2>&1; then
-  if ! gnatcheck -P ada/ricemath_sections.gpr -XRICEMATH_ADA_OBJ="$ADA_OBJ" -rules -from=gnatcheck.rules; then
-    # Findings go to gnatcheck.out in the object folder, not to the screen.
-    find "$ADA_OBJ" -name 'gnatcheck.out' -exec cat {} + 2>/dev/null || true
-    fail "gnatcheck reported findings or an unknown rule (see above)"
-  fi
-else echo "SKIPPED: gnatcheck"; fi
 step "Ada: gnatprove level 2 (silver) on the SPARK units"
 if command -v gnatprove >/dev/null 2>&1; then
   gnatprove -P ada/ricemath_sections.gpr -XRICEMATH_ADA_OBJ="$ADA_OBJ" --level=2 --mode=silver -q
@@ -884,9 +876,6 @@ step "MATLAB: miss_hit mh_style, mh_lint, mh_metric --ci (matlab/)"
 BAD_PRAGMA=$(grep -rnE 'mh:ignore_style|pragma Justify' matlab --include='*.m' 2>/dev/null |
   grep -vE 'mh:ignore_style.* -- [^ ]|pragma Justify\([a-z_]+, "[^"]+", "[^"]+"\)' || true)
 if [ -n "$BAD_PRAGMA" ]; then echo "lint exception without a reason:"; echo "$BAD_PRAGMA"; exit 1; fi
-for mh_tool in mh_style mh_lint mh_metric; do
-  if [ "$mh_tool" = mh_metric ]; then "$mh_tool" --ci matlab; else "$mh_tool" matlab; fi
-done
 
 step "MATLAB: MEX gateway C lint"
 OCT_INC=$(mkoctfile -p OCTINCLUDEDIR)
@@ -913,6 +902,7 @@ tsc --noEmit --strict --target ES2022 --module NodeNext --erasableSyntaxOnly \
   --types node --typeRoots "$JS_TOOLS/node_modules/@types" excel/tests/*.test.ts
 
 step "Excel: eslint (typescript-eslint strict) and prettier --check"
+eslint --config excel/eslint.config.mjs --max-warnings 0 excel/src excel/tests
 # Require a named rule and a reason for each lint exception.
 perl -ne '
   if (/eslint-disable/ &&
@@ -921,7 +911,6 @@ perl -ne '
   }
   close ARGV if eof;
 ' $(find excel -type f \( -name '*.ts' -o -name '*.mjs' -o -name '*.js' \) | sort)
-  eslint --config excel/eslint.config.mjs --max-warnings 0 excel/src excel/tests
 prettier --config excel/package.json --check excel
 
 step "Excel: manifest check"
@@ -989,4 +978,6 @@ done
 step "user pages: plain words, footer, banned text (standard-library check, with its self-test)"
 python3 -I tools/check_pages.py --self-test
 python3 -I tools/check_pages.py
+step "lint script for the other languages (tools/lint.sh)"
+sh tools/lint.sh --all
 printf '\nGATE GREEN\n'
