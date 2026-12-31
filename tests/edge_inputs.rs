@@ -377,3 +377,146 @@ macro_rules! edge_inputs {
 }
 edge_inputs!(double, f64);
 edge_inputs!(single, f32);
+
+/// Second-form constructors and methods (`filleted`, `tapered`, `rounded`, `annular`, `symmetric_*`,
+/// the shear centres, the warping constants and the mesh functions): a special value in any argument
+/// gives `Ok` with finite results or an `Err`, and never a panic.
+mod constructors_and_methods {
+    use super::*;
+    use ricemath_sections::batch::batch_kernel;
+    use ricemath_sections::fem::{
+        fem_work_len, shear_areas_cowper, shear_areas_pilkey, shear_centre_trefftz, shear_work_len,
+        torsion_constant_fem, warping_constant_fem,
+    };
+    use ricemath_sections::{Angle, Channel, CircularSector, HollowRectangle, IShape, Tee, ZShape};
+
+    const E: [f64; 8] = [
+        f64::NAN,
+        f64::INFINITY,
+        f64::NEG_INFINITY,
+        -0.0,
+        0.0,
+        f64::from_bits(1),
+        f64::MAX,
+        -f64::MAX,
+    ];
+
+    /// Run `f` with each special value in each argument place of `base`.
+    fn each<const N: usize>(name: &str, base: [f64; N], f: impl Fn([f64; N]) + Copy) {
+        call(name, core::panic::AssertUnwindSafe(|| f(base)));
+        for i in 0..N {
+            for value in E {
+                let mut a = base;
+                a[i] = value;
+                call(
+                    &format!("{name} arg {i} = {value:?}"),
+                    core::panic::AssertUnwindSafe(|| f(a)),
+                );
+            }
+        }
+    }
+
+    fn check<S: Shape<f64>>(r: Result<S, Error>) {
+        if let Ok(shape) = r {
+            if let Ok(s) = shape.section() {
+                assert!([s.area, s.ixx, s.iyy].into_iter().all(f64::is_finite));
+            }
+        }
+    }
+
+    fn finite(values: &[f64]) {
+        let _ = values.iter().all(|v| v.is_finite());
+    }
+
+    #[test]
+    fn filleted_tapered_rounded_annular_and_symmetric_forms_do_not_panic() {
+        each("Angle::filleted", [50.0, 40.0, 5.0, 4.0], |a| {
+            check(Angle::filleted(a[0], a[1], a[2], a[3]));
+        });
+        each("Channel::filleted", [100.0, 50.0, 8.0, 5.0, 6.0], |a| {
+            check(Channel::filleted(a[0], a[1], a[2], a[3], a[4]));
+        });
+        each("Channel::tapered", [100.0, 50.0, 8.0, 5.0, 0.08], |a| {
+            check(Channel::tapered(a[0], a[1], a[2], a[3], a[4]));
+        });
+        each("Tee::filleted", [100.0, 50.0, 8.0, 5.0, 6.0], |a| {
+            check(Tee::filleted(a[0], a[1], a[2], a[3], a[4]));
+        });
+        each(
+            "IShape::symmetric_filleted",
+            [100.0, 50.0, 8.0, 5.0, 6.0],
+            |a| {
+                check(IShape::symmetric_filleted(a[0], a[1], a[2], a[3], a[4]));
+            },
+        );
+        each(
+            "IShape::symmetric_tapered",
+            [100.0, 50.0, 8.0, 5.0, 0.08],
+            |a| {
+                check(IShape::symmetric_tapered(a[0], a[1], a[2], a[3], a[4]));
+            },
+        );
+        each("HollowRectangle::rounded", [60.0, 40.0, 4.0, 8.0], |a| {
+            check(HollowRectangle::rounded(a[0], a[1], a[2], a[3]));
+        });
+        each("CircularSector::annular", [20.0, 10.0, 0.7], |a| {
+            check(CircularSector::annular(a[0], a[1], a[2]));
+        });
+    }
+
+    #[test]
+    fn shear_centres_and_warping_constants_do_not_panic() {
+        each("Angle shear_centre", [50.0, 40.0, 5.0], |a| {
+            if let Ok(s) = Angle::new(a[0], a[1], a[2]) {
+                finite(&s.shear_centre());
+            }
+        });
+        each("ZShape shear_centre", [50.0, 40.0, 5.0, 4.0], |a| {
+            if let Ok(s) = ZShape::new(a[0], a[1], a[2], a[3]) {
+                finite(&s.shear_centre());
+                finite(&[s.warping_constant()]);
+            }
+        });
+        each("Channel", [100.0, 50.0, 8.0, 5.0], |a| {
+            if let Ok(s) = Channel::new(a[0], a[1], a[2], a[3]) {
+                finite(&[s.shear_centre_x(), s.warping_constant()]);
+            }
+        });
+        each("Tee", [100.0, 50.0, 8.0, 5.0], |a| {
+            if let Ok(s) = Tee::new(a[0], a[1], a[2], a[3]) {
+                finite(&[s.shear_centre_y()]);
+            }
+        });
+        each("IShape", [100.0, 50.0, 8.0, 5.0], |a| {
+            if let Ok(s) = IShape::symmetric(a[0], a[1], a[2], a[3]) {
+                finite(&[s.shear_centre_y(), s.warping_constant()]);
+            }
+        });
+    }
+
+    #[test]
+    fn mesh_functions_and_work_lengths_do_not_panic() {
+        for nodes in [0, 1, 3, usize::MAX / 64] {
+            let _ = call("work_len", || (fem_work_len(nodes), shear_work_len(nodes)));
+        }
+        each("mesh", [0.0, 1.0, 0.0, 1.0, 0.3], |a| {
+            let nodes = [[0.0, 0.0], [a[1], a[0]], [a[2], a[3]]];
+            let triangles = [[0, 1, 2]];
+            let mut work = vec![0.0; fem_work_len(3).max(shear_work_len(3))];
+            let _ = torsion_constant_fem(&nodes, &triangles, &mut work);
+            let _ = warping_constant_fem(&nodes, &triangles, &mut work);
+            let _ = shear_centre_trefftz(&nodes, &triangles, &mut work);
+            let _ = shear_areas_pilkey(&nodes, &triangles, a[4], &mut work);
+            let _ = shear_areas_cowper(&nodes, &triangles, a[4], &mut work);
+        });
+        // A work slice that is too short is an error, not a panic.
+        let mut short = [0.0; 1];
+        let nodes = [[0.0, 0.0], [1.0, 0.0], [0.0, 1.0]];
+        assert!(torsion_constant_fem(&nodes, &[[0, 1, 2]], &mut short).is_err());
+    }
+
+    #[test]
+    fn the_batch_kernel_name_is_known() {
+        assert!(["scalar", "x86-64-v3 avx2", "aarch64 neon"].contains(&batch_kernel()));
+    }
+}

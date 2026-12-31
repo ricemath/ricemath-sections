@@ -85,11 +85,10 @@ jobs:
           pattern: java-native-*
           merge-multiple: true
           path: java/src/main/resources/native
-      - name: Select the runner JDK
-        run: |
-          test -n "$JAVA_HOME_25_X64" || { echo 'JDK 25 is required on this runner' >&2; exit 1; }
-          echo "JAVA_HOME=$JAVA_HOME_25_X64" >> "$GITHUB_ENV"
-          echo "$JAVA_HOME_25_X64/bin" >> "$GITHUB_PATH"
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: '25'
       - name: Check metadata and build the universal jar, sources and javadoc
         run: |
           python3 java/check-pom.py
@@ -120,14 +119,14 @@ jobs:
         with:
           toolchain: 1.100.1
           targets: ${{ matrix.target }}
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: '25'
       - name: Replay from the universal jar without a native override
         env:
           TARGET: ${{ matrix.target }}
         run: |
-          jdk="${JAVA_HOME_25_X64:-${JAVA_HOME_25_ARM64:-}}"
-          test -n "$jdk" || { echo 'JDK 25 is required on this runner' >&2; exit 1; }
-          export JAVA_HOME="$jdk"
-          export PATH="$JAVA_HOME/bin:$PATH"
           unset RICEMATH_SECTIONS_LIB JAVA_TOOL_OPTIONS JDK_JAVA_OPTIONS _JAVA_OPTIONS LD_LIBRARY_PATH DYLD_LIBRARY_PATH
           cargo fetch --locked --target "$TARGET"
           nice -n 10 cargo run --offline --locked -j 2 --release --target "$TARGET" -p ricemath-sections-wasm --example fixture_results > results.tsv
@@ -187,6 +186,10 @@ jobs:
           with open(os.environ['GITHUB_OUTPUT'], 'a') as output:
               output.write(f'publish={publish}\n')
           PY
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: '25'
       - name: Sign and publish to Maven Central
         if: steps.release.outputs.publish == 'true'
         env:
@@ -195,8 +198,6 @@ jobs:
           GPG_PRIVATE_KEY: ${{ secrets.MAVEN_GPG_PRIVATE_KEY }}
           MAVEN_GPG_PASSPHRASE: ${{ secrets.MAVEN_GPG_PASSPHRASE }}
         run: |
-          export JAVA_HOME="$JAVA_HOME_25_X64"
-          export PATH="$JAVA_HOME/bin:$PATH"
           python3 - <<'PY'
           import os
           import subprocess

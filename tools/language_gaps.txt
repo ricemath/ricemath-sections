@@ -1,0 +1,90 @@
+# Functions of the C header that a language does not have yet. Write them; add no line.
+angle_equal_f32: ada excel matlab r wasm
+angle_f32: ada matlab r wasm
+angle_filleted: go
+angle_filleted_f32: ada cobol excel go matlab r wasm
+channel_f32: ada matlab r wasm
+channel_filleted: go
+channel_filleted_f32: ada cobol excel go matlab r wasm
+channel_tapered: go
+channel_tapered_f32: ada cobol excel go matlab r wasm
+circle_f32: ada matlab r wasm
+circular_sector_f32: ada matlab r wasm
+circular_segment_f32: ada matlab r wasm
+composite: ada
+composite_f32: ada matlab r wasm
+ellipse_f32: ada matlab r wasm
+fem_shear_areas_cowper: ada go
+fem_shear_areas_cowper_f32: ada cobol excel excel-xll go matlab perl r wasm
+fem_shear_areas_pilkey: ada go
+fem_shear_areas_pilkey_f32: ada cobol excel excel-xll go matlab perl r wasm
+fem_shear_centre: ada go
+fem_shear_centre_f32: ada cobol excel excel-xll go matlab perl r wasm
+fem_torsion_constant: ada go
+fem_torsion_constant_f32: ada cobol excel excel-xll go matlab perl r wasm
+fem_warping_constant: ada go
+fem_warping_constant_f32: ada cobol excel excel-xll go matlab perl r wasm
+hollow_circle_f32: ada matlab r wasm
+hollow_ellipse_f32: ada matlab r wasm
+hollow_rectangle_f32: ada matlab r wasm
+hollow_rectangle_rounded: go
+hollow_rectangle_rounded_f32: ada cobol excel excel-xll go matlab r wasm
+i_shape_f32: ada matlab r wasm
+i_shape_symmetric_f32: ada matlab r wasm
+i_shape_symmetric_filleted: go
+i_shape_symmetric_filleted_f32: ada cobol excel excel-xll go matlab r wasm
+i_shape_symmetric_tapered: go
+i_shape_symmetric_tapered_f32: ada cobol excel go matlab r wasm
+polygon_f32: ada matlab r wasm
+polygon_plastic_f32: ada matlab r wasm
+principal_f32: ada go matlab r wasm
+principal_f32_propagate: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+principal_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+principal_propagate: ada cobol csharp excel excel-xll java matlab perl r
+principal_u: ada cobol csharp excel-xll java matlab perl r
+rectangle_f32: ada matlab r wasm
+regular_polygon_f32: ada matlab r wasm
+rotate_f32: ada matlab r wasm
+rotate_f32_propagate: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+rotate_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+rotate_propagate: ada cobol excel excel-xll matlab perl
+rotate_u: ada cobol csharp java matlab perl r wasm
+semicircle_f32: ada matlab r wasm
+shift_f32: ada matlab r wasm
+shift_f32_propagate: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+shift_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+shift_propagate: ada cobol excel excel-xll matlab perl
+shift_u: ada cobol csharp java matlab perl r wasm
+tee_f32: ada matlab r wasm
+tee_filleted: go
+tee_filleted_f32: ada cobol excel go matlab r wasm
+torsion_circle_f32: ada matlab r wasm
+torsion_circle_f32_propagate: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+torsion_circle_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+torsion_circle_propagate: ada cobol excel excel-xll matlab perl
+torsion_circle_u: ada cobol csharp java matlab perl r wasm
+torsion_ellipse_f32: ada matlab r wasm
+torsion_ellipse_f32_propagate: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+torsion_ellipse_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+torsion_ellipse_propagate: ada cobol excel excel-xll matlab perl
+torsion_ellipse_u: ada cobol csharp java matlab perl r wasm
+torsion_equilateral_triangle_f32: ada matlab r wasm
+torsion_equilateral_triangle_f32_propagate: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+torsion_equilateral_triangle_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+torsion_equilateral_triangle_propagate: ada cobol excel excel-xll matlab perl
+torsion_equilateral_triangle_u: ada cobol csharp java matlab perl r wasm
+torsion_hollow_circle_f32: ada matlab r wasm
+torsion_hollow_circle_f32_propagate: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+torsion_hollow_circle_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+torsion_hollow_circle_propagate: ada cobol excel excel-xll matlab perl
+torsion_hollow_circle_u: ada cobol csharp java matlab perl r wasm
+torsion_rectangle_f32: ada matlab r wasm
+torsion_rectangle_f32_propagate: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+torsion_rectangle_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+torsion_rectangle_propagate: ada excel excel-xll matlab perl
+torsion_rectangle_u: ada cobol csharp java matlab perl r wasm
+torsion_thin_wall_closed_f32: ada matlab r wasm
+torsion_thin_wall_open_approx_f32: ada matlab r wasm
+trapezoid_f32: ada matlab r wasm
+triangle_f32: ada matlab r wasm
+z_shape_f32: ada matlab r wasm

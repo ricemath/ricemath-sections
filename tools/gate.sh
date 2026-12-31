@@ -524,6 +524,10 @@ LD_LIBRARY_PATH="$BASICS_TMP/pkg/lib" "$BASICS_TMP/example" > /dev/null
 step "C library: header equals exports"
 python3 -I tools/check_c_exports.py target/release/libricemath_sections_capi.a capi/include/ricemath_sections.h capi/include/ricemath_sections_uncertain.h
 python3 -I tools/test_check_c_exports.py
+step "languages: each function of the C header, and the exports of the library"
+python3 -I tools/check_language_functions.py --self-test
+python3 -I tools/check_language_functions.py
+python3 -I tools/check_language_functions.py --exports target/release/libricemath_sections_capi.so
 python3 -I tools/check_scope_forms.py docs/uncertainty-scope.md capi/include/ricemath_sections_uncertain.h
 python3 -I tools/test_check_scope_forms.py
 python3 -I tools/test_build_sdist.py
