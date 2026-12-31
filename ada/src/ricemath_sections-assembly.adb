@@ -75,15 +75,15 @@ package body Ricemath_Sections.Assembly is
       return (if Failed then (False, E) else (True, E, S));
    end Finish;
    function Composite (Items : Parts) return Section_Result is
-      L : Local;
-      Sx, Sy, Sxx, Syy, Sxy : Real := 0.0;
-      First : Boolean := True;
+      L                       : Local;
+      Sx, Sy, Sxx, Syy, Sxy   : Real := 0.0;
+      First                   : Boolean := True;
       C, S, Gx, Gy, Px, Py, A : Real;
-      M : Transforms.Values.Moments;
+      M                       : Transforms.Values.Moments;
       type Pair is array (1 .. 2) of Real;
       procedure Cover (X, Y : Real) is
-         U : constant Real := C * X - S * Y;
-         V : constant Real := S * X + C * Y;
+         U  : constant Real := C * X - S * Y;
+         V  : constant Real := S * X + C * Y;
          Xp : constant Real := (Gx + U) - L.Ox;
          Yp : constant Real := (Gy + V) - L.Oy;
       begin
@@ -94,8 +94,9 @@ package body Ricemath_Sections.Assembly is
       end Cover;
       function Bad (Name : String) return Section_Result is
       begin
-         return (False, (Invalid_Input, To_Text (Name),
-                         To_Text ("must be finite")));
+         return
+           (False,
+            (Invalid_Input, To_Text (Name), To_Text ("must be finite")));
       end Bad;
    begin
       L.X_Min := Real'Last;
@@ -103,12 +104,21 @@ package body Ricemath_Sections.Assembly is
       L.Y_Min := Real'Last;
       L.Y_Max := -Real'Last;
       for P of Items loop
-         if not Is_Finite (P.Dx) then return Bad ("dx"); end if;
-         if not Is_Finite (P.Dy) then return Bad ("dy"); end if;
-         if not Is_Finite (P.Angle) then return Bad ("angle"); end if;
+         if not Is_Finite (P.Dx) then
+            return Bad ("dx");
+         end if;
+         if not Is_Finite (P.Dy) then
+            return Bad ("dy");
+         end if;
+         if not Is_Finite (P.Angle) then
+            return Bad ("angle");
+         end if;
          if not Is_Finite (P.Weight) or else P.Weight = 0.0 then
-            return (False, (Invalid_Input, To_Text ("weight"),
-                            To_Text ("must be finite and not 0")));
+            return
+              (False,
+               (Invalid_Input,
+                To_Text ("weight"),
+                To_Text ("must be finite and not 0")));
          end if;
          C := Cos (P.Angle);
          S := Sin (P.Angle);
@@ -121,9 +131,11 @@ package body Ricemath_Sections.Assembly is
          end if;
          Px := Gx - L.Ox;
          Py := Gy - L.Oy;
-         M := Transforms.Rotate
-           (Transforms.Values.Moments'(P.Value.Ixx, P.Value.Iyy, P.Value.Ixy),
-            -P.Angle);
+         M :=
+           Transforms.Rotate
+             (Transforms.Values.Moments'
+                (P.Value.Ixx, P.Value.Iyy, P.Value.Ixy),
+              -P.Angle);
          A := P.Weight * P.Value.Area;
          L.Area := L.Area + A;
          Sx := Sx + A * Px;
@@ -135,11 +147,12 @@ package body Ricemath_Sections.Assembly is
             --  Cover the four corners in the caller's frame.
             Gx := P.Dx;
             Gy := P.Dy;
-            for X of Pair'(P.Value.Cx - P.Value.C_Left,
-                           P.Value.Cx + P.Value.C_Right)
+            for X of
+              Pair'(P.Value.Cx - P.Value.C_Left, P.Value.Cx + P.Value.C_Right)
             loop
-               for Y of Pair'(P.Value.Cy - P.Value.C_Bottom,
-                              P.Value.Cy + P.Value.C_Top)
+               for Y of
+                 Pair'
+                   (P.Value.Cy - P.Value.C_Bottom, P.Value.Cy + P.Value.C_Top)
                loop
                   Cover (X, Y);
                end loop;

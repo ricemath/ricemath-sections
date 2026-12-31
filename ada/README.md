@@ -24,3 +24,7 @@ The C mesh operations have these names in `Ricemath_Sections.Fem`:
 
 The FEM functions take caller-owned workspace; use `Fem_Work_Len` for torsion,
 warping and shear centre, and `Shear_Work_Len` for shear areas.
+
+The composite calculation uses the same weighted moment sums and finalization
+as [the core composite method](../docs/methods/composite.md). The existing
+bibliography entries `Composite::add` and `Composite::section` describe it.
