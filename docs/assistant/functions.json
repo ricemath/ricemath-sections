@@ -1,0 +1,6451 @@
+{
+ "library": "ricemath-sections",
+ "groups": [
+  {
+   "id": "basic",
+   "title": "Basic solid shapes"
+  },
+  {
+   "id": "hollow",
+   "title": "Hollow boxes, tubes and ellipses"
+  },
+  {
+   "id": "straight",
+   "title": "Triangles, trapezoids and regular polygons"
+  },
+  {
+   "id": "circ",
+   "title": "Round parts: sectors, segments, half discs"
+  },
+  {
+   "id": "steel",
+   "title": "I, channel, tee, angle and Z shapes"
+  },
+  {
+   "id": "poly",
+   "title": "Polygons and built-up sections"
+  },
+  {
+   "id": "axes",
+   "title": "Moments and axes"
+  },
+  {
+   "id": "torsion",
+   "title": "Twisting (torsion constants)"
+  },
+  {
+   "id": "fem",
+   "title": "Finite-element mesh functions"
+  }
+ ],
+ "functions": [
+  {
+   "function": "angle",
+   "summary": "Area and bending numbers of an L shaped angle with unequal legs",
+   "other_names": [
+    "L section",
+    "unequal angle",
+    "L bracket",
+    "angle iron",
+    "unequal leg angle",
+    "L shape"
+   ],
+   "group": "steel",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "leg_x",
+     "unit": "L",
+     "meaning": "length of the leg along x"
+    },
+    {
+     "name": "leg_y",
+     "unit": "L",
+     "meaning": "length of the leg along y"
+    },
+    {
+     "name": "thickness",
+     "unit": "L",
+     "meaning": "thickness of both legs"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "area",
+     "unit": "L^2",
+     "meaning": "area of the cross section"
+    },
+    {
+     "name": "cx",
+     "unit": "L",
+     "meaning": "x of the centroid (balance point)"
+    },
+    {
+     "name": "cy",
+     "unit": "L",
+     "meaning": "y of the centroid"
+    },
+    {
+     "name": "ixx",
+     "unit": "L^4",
+     "meaning": "second moment of area about the horizontal centroid axis"
+    },
+    {
+     "name": "iyy",
+     "unit": "L^4",
+     "meaning": "second moment of area about the vertical centroid axis"
+    },
+    {
+     "name": "ixy",
+     "unit": "L^4",
+     "meaning": "product of inertia about the centroid axes"
+    },
+    {
+     "name": "polar",
+     "unit": "L^4",
+     "meaning": "polar second moment of area (ixx + iyy)"
+    },
+    {
+     "name": "i1",
+     "unit": "L^4",
+     "meaning": "larger principal second moment"
+    },
+    {
+     "name": "i2",
+     "unit": "L^4",
+     "meaning": "smaller principal second moment"
+    },
+    {
+     "name": "theta",
+     "unit": "rad",
+     "meaning": "angle from the x axis to the axis of i1"
+    },
+    {
+     "name": "rx",
+     "unit": "L",
+     "meaning": "radius of gyration about the horizontal axis"
+    },
+    {
+     "name": "ry",
+     "unit": "L",
+     "meaning": "radius of gyration about the vertical axis"
+    },
+    {
+     "name": "r1",
+     "unit": "L",
+     "meaning": "radius of gyration of the larger principal moment"
+    },
+    {
+     "name": "r2",
+     "unit": "L",
+     "meaning": "radius of gyration of the smaller principal moment"
+    },
+    {
+     "name": "c_left",
+     "unit": "L",
+     "meaning": "distance from the centroid to the left edge"
+    },
+    {
+     "name": "c_right",
+     "unit": "L",
+     "meaning": "distance from the centroid to the right edge"
+    },
+    {
+     "name": "c_bottom",
+     "unit": "L",
+     "meaning": "distance from the centroid to the bottom edge"
+    },
+    {
+     "name": "c_top",
+     "unit": "L",
+     "meaning": "distance from the centroid to the top edge"
+    },
+    {
+     "name": "zx_bottom",
+     "unit": "L^3",
+     "meaning": "elastic section modulus about the horizontal axis, bottom edge"
+    },
+    {
+     "name": "zx_top",
+     "unit": "L^3",
+     "meaning": "elastic section modulus about the horizontal axis, top edge"
+    },
+    {
+     "name": "zy_left",
+     "unit": "L^3",
+     "meaning": "elastic section modulus about the vertical axis, left edge"
+    },
+    {
+     "name": "zy_right",
+     "unit": "L^3",
+     "meaning": "elastic section modulus about the vertical axis, right edge"
+    },
+    {
+     "name": "zpx",
+     "unit": "L^3",
+     "meaning": "plastic section modulus about the horizontal axis; null when the shape has no closed form"
+    },
+    {
+     "name": "zpy",
+     "unit": "L^3",
+     "meaning": "plastic section modulus about the vertical axis; null when the shape has no closed form"
+    }
+   ],
+   "forms": [
+    "angle_f32"
+   ],
+   "example": {
+    "arguments": {
+     "leg_x": 100.0,
+     "leg_y": 75.0,
+     "thickness": 8.0
+    },
+    "result": {
+     "area": 1336.0,
+     "cx": 31.54491017964072,
+     "cy": 19.04491017964072,
+     "ixx": 656122.6387225548,
+     "iyy": 1348672.6387225548,
+     "ixy": -553652.6946107785,
+     "polar": 2004795.2774451096,
+     "i1": 1655419.599972539,
+     "i2": 349375.67747257056,
+     "theta": 1.0648549914718393,
+     "rx": 22.16099635672707,
+     "ry": 31.772401672298308,
+     "r1": 35.20066088762473,
+     "r2": 16.171231883291437,
+     "c_left": 31.54491017964072,
+     "c_right": 68.45508982035928,
+     "c_bottom": 19.04491017964072,
+     "c_top": 55.95508982035928,
+     "zx_bottom": 34451.33804957291,
+     "zx_top": 11725.879465639324,
+     "zy_left": 42754.049101493285,
+     "zy_right": 19701.568462794494,
+     "zpx": 20981.760000000002,
+     "zpy": 35678.0
+    }
+   },
+   "source": "definition",
+   "notice": "A result is not a design. You are responsible for the use of a result."
+  },
+  {
+   "function": "angle_equal",
+   "summary": "Area and bending numbers of an L shaped angle with two equal legs",
+   "other_names": [
+    "equal angle",
+    "equal leg angle",
+    "L section equal",
+    "square corner angle"
+   ],
+   "group": "steel",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "leg",
+     "unit": "L",
+     "meaning": "length of each leg"
+    },
+    {
+     "name": "thickness",
+     "unit": "L",
+     "meaning": "thickness of both legs"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "area",
+     "unit": "L^2",
+     "meaning": "area of the cross section"
+    },
+    {
+     "name": "cx",
+     "unit": "L",
+     "meaning": "x of the centroid (balance point)"
+    },
+    {
+     "name": "cy",
+     "unit": "L",
+     "meaning": "y of the centroid"
+    },
+    {
+     "name": "ixx",
+     "unit": "L^4",
+     "meaning": "second moment of area about the horizontal centroid axis"
+    },
+    {
+     "name": "iyy",
+     "unit": "L^4",
+     "meaning": "second moment of area about the vertical centroid axis"
+    },
+    {
+     "name": "ixy",
+     "unit": "L^4",
+     "meaning": "product of inertia about the centroid axes"
+    },
+    {
+     "name": "polar",
+     "unit": "L^4",
+     "meaning": "polar second moment of area (ixx + iyy)"
+    },
+    {
+     "name": "i1",
+     "unit": "L^4",
+     "meaning": "larger principal second moment"
+    },
+    {
+     "name": "i2",
+     "unit": "L^4",
+     "meaning": "smaller principal second moment"
+    },
+    {
+     "name": "theta",
+     "unit": "rad",
+     "meaning": "angle from the x axis to the axis of i1"
+    },
+    {
+     "name": "rx",
+     "unit": "L",
+     "meaning": "radius of gyration about the horizontal axis"
+    },
+    {
+     "name": "ry",
+     "unit": "L",
+     "meaning": "radius of gyration about the vertical axis"
+    },
+    {
+     "name": "r1",
+     "unit": "L",
+     "meaning": "radius of gyration of the larger principal moment"
+    },
+    {
+     "name": "r2",
+     "unit": "L",
+     "meaning": "radius of gyration of the smaller principal moment"
+    },
+    {
+     "name": "c_left",
+     "unit": "L",
+     "meaning": "distance from the centroid to the left edge"
+    },
+    {
+     "name": "c_right",
+     "unit": "L",
+     "meaning": "distance from the centroid to the right edge"
+    },
+    {
+     "name": "c_bottom",
+     "unit": "L",
+     "meaning": "distance from the centroid to the bottom edge"
+    },
+    {
+     "name": "c_top",
+     "unit": "L",
+     "meaning": "distance from the centroid to the top edge"
+    },
+    {
+     "name": "zx_bottom",
+     "unit": "L^3",
+     "meaning": "elastic section modulus about the horizontal axis, bottom edge"
+    },
+    {
+     "name": "zx_top",
+     "unit": "L^3",
+     "meaning": "elastic section modulus about the horizontal axis, top edge"
+    },
+    {
+     "name": "zy_left",
+     "unit": "L^3",
+     "meaning": "elastic section modulus about the vertical axis, left edge"
+    },
+    {
+     "name": "zy_right",
+     "unit": "L^3",
+     "meaning": "elastic section modulus about the vertical axis, right edge"
+    },
+    {
+     "name": "zpx",
+     "unit": "L^3",
+     "meaning": "plastic section modulus about the horizontal axis; null when the shape has no closed form"
+    },
+    {
+     "name": "zpy",
+     "unit": "L^3",
+     "meaning": "plastic section modulus about the vertical axis; null when the shape has no closed form"
+    }
+   ],
+   "forms": [
+    "angle_equal_f32"
+   ],
+   "example": {
+    "arguments": {
+     "leg": 75.0,
+     "thickness": 8.0
+    },
+    "result": {
+     "area": 1136.0,
+     "cx": 21.693661971830984,
+     "cy": 21.693661971830984,
+     "ixx": 601816.0610328638,
+     "iyy": 601816.0610328638,
+     "ixy": -355642.6056338028,
+     "polar": 1203632.1220657276,
+     "i1": 957458.6666666666,
+     "i2": 246173.45539906097,
+     "theta": 0.7853981633974483,
+     "rx": 23.016682197048194,
+     "ry": 23.016682197048194,
+     "r1": 29.031591987580242,
+     "r2": 14.720801112252598,
+     "c_left": 21.693661971830984,
+     "c_right": 53.306338028169016,
+     "c_bottom": 21.693661971830984,
+     "c_top": 53.306338028169016,
+     "zx_bottom": 27741.56165124709,
+     "zx_top": 11289.765594380957,
+     "zy_left": 27741.56165124709,
+     "zy_right": 11289.765594380957,
+     "zpx": 20342.346666666668,
+     "zpy": 20342.346666666665
+    }
+   },
+   "source": "definition",
+   "notice": "A result is not a design. You are responsible for the use of a result."
+  },
+  {
+   "function": "angle_filleted",
+   "summary": "Area and bending numbers of an L angle with a rounded inside corner",
+   "other_names": [
+    "rolled angle",
+    "angle with fillet",
+    "rounded L section",
+    "angle with root radius"
+   ],
+   "group": "steel",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "leg_x",
+     "unit": "L",
+     "meaning": "length of the leg along x"
+    },
+    {
+     "name": "leg_y",
+     "unit": "L",
+     "meaning": "length of the leg along y"
+    },
+    {
+     "name": "thickness",
+     "unit": "L",
+     "meaning": "thickness of both legs"
+    },
+    {
+     "name": "root_radius",
+     "unit": "L",
+     "meaning": "radius of the rounded inside corner"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "area",
+     "unit": "L^2",
+     "meaning": "area of the cross section"
+    },
+    {
+     "name": "cx",
+     "unit": "L",
+     "meaning": "x of the centroid (balance point)"
+    },
+    {
+     "name": "cy",
+     "unit": "L",
+     "meaning": "y of the centroid"
+    },
+    {
+     "name": "ixx",
+     "unit": "L^4",
+     "meaning": "second moment of area about the horizontal centroid axis"
+    },
+    {
+     "name": "iyy",
+     "unit": "L^4",
+     "meaning": "second moment of area about the vertical centroid axis"
+    },
+    {
+     "name": "ixy",
+     "unit": "L^4",
+     "meaning": "product of inertia about the centroid axes"
+    },
+    {
+     "name": "polar",
+     "unit": "L^4",
+     "meaning": "polar second moment of area (ixx + iyy)"
+    },
+    {
+     "name": "i1",
+     "unit": "L^4",
+     "meaning": "larger principal second moment"
+    },
+    {
+     "name": "i2",
+     "unit": "L^4",
+     "meaning": "smaller principal second moment"
+    },
+    {
+     "name": "theta",
+     "unit": "rad",
+     "meaning": "angle from the x axis to the axis of i1"
+    },
+    {
+     "name": "rx",
+     "unit": "L",
+     "meaning": "radius of gyration about the horizontal axis"
+    },
+    {
+     "name": "ry",
+     "unit": "L",
+     "meaning": "radius of gyration about the vertical axis"
+    },
+    {
+     "name": "r1",
+     "unit": "L",
+     "meaning": "radius of gyration of the larger principal moment"
+    },
+    {
+     "name": "r2",
+     "unit": "L",
+     "meaning": "radius of gyration of the smaller principal moment"
+    },
+    {
+     "name": "c_left",
+     "unit": "L",
+     "meaning": "distance from the centroid to the left edge"
+    },
+    {
+     "name": "c_right",
+     "unit": "L",
+     "meaning": "distance from the centroid to the right edge"
+    },
+    {
+     "name": "c_bottom",
+     "unit": "L",
+     "meaning": "distance from the centroid to the bottom edge"
+    },
+    {
+     "name": "c_top",
+     "unit": "L",
+     "meaning": "distance from the centroid to the top edge"
+    },
+    {
+     "name": "zx_bottom",
+     "unit": "L^3",
+     "meaning": "elastic section modulus about the horizontal axis, bottom edge"
+    },
+    {
+     "name": "zx_top",
+     "unit": "L^3",
+     "meaning": "elastic section modulus about the horizontal axis, top edge"
+    },
+    {
+     "name": "zy_left",
+     "unit": "L^3",
+     "meaning": "elastic section modulus about the vertical axis, left edge"
+    },
+    {
+     "name": "zy_right",
+     "unit": "L^3",
+     "meaning": "elastic section modulus about the vertical axis, right edge"
+    },
+    {
+     "name": "zpx",
+     "unit": "L^3",
+     "meaning": "plastic section modulus about the horizontal axis; null when the shape has no closed form"
+    },
+    {
+     "name": "zpy",
+     "unit": "L^3",
+     "meaning": "plastic section modulus about the vertical axis; null when the shape has no closed form"
+    }
+   ],
+   "forms": [
+    "angle_filleted_f32"
+   ],
+   "example": {
+    "arguments": {
+     "leg_x": 100.0,
+     "leg_y": 75.0,
+     "thickness": 8.0,
+     "root_radius": 6.0
+    },
+    "result": {
+     "area": 1343.7256661176918,
+     "cx": 31.41724564033901,
+     "cy": 18.989113603351253,
+     "ixx": 656855.8467315256,
+     "iyy": 1352469.6473618983,
+     "ixy": -552003.2147728327,
+     "polar": 2009325.494093424,
+     "i1": 1657102.1611124165,
+     "i2": 352223.3329810073,
+     "theta": 1.066520632580937,
+     "rx": 22.10954110629494,
+     "ry": 31.725498682803575,
+     "r1": 35.11715589492798,
+     "r2": 16.19025745486594,
+     "c_left": 31.41724564033901,
+     "c_right": 68.58275435966098,
+     "c_bottom": 18.989113603351253,
+     "c_top": 56.01088639664874,
+     "zx_bottom": 34591.18000197765,
+     "zx_top": 11727.288907372598,
+     "zy_left": 43048.63840849749,
+     "zy_right": 19720.258540059367,
+     "zpx": null,
+     "zpy": null
+    }
+   },
+   "source": "derivation",
+   "notice": "A result is not a design. You are responsible for the use of a result."
+  },
+  {
+   "function": "channel",
+   "summary": "Area and bending numbers of a C shaped channel with plain corners",
+   "other_names": [
+    "C section",
+    "C channel",
+    "U channel",
+    "U section",
+    "channel beam",
+    "purlin"
+   ],
+   "group": "steel",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "depth",
+     "unit": "L",
+     "meaning": "total height"
+    },
+    {
+     "name": "flange_width",
+     "unit": "L",
+     "meaning": "width of each flange"
+    },
+    {
+     "name": "flange_thickness",
+     "unit": "L",
+     "meaning": "thickness of each flange"
+    },
+    {
+     "name": "web_thickness",
+     "unit": "L",
+     "meaning": "thickness of the web"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "area",
+     "unit": "L^2",
+     "meaning": "area of the cross section"
+    },
+    {
+     "name": "cx",
+     "unit": "L",
+     "meaning": "x of the centroid (balance point)"
+    },
+    {
+     "name": "cy",
+     "unit": "L",
+     "meaning": "y of the centroid"
+    },
+    {
+     "name": "ixx",
+     "unit": "L^4",
+     "meaning": "second moment of area about the horizontal centroid axis"
+    },
+    {
+     "name": "iyy",
+     "unit": "L^4",
+     "meaning": "second moment of area about the vertical centroid axis"
+    },
+    {
+     "name": "ixy",
+     "unit": "L^4",
+     "meaning": "product of inertia about the centroid axes"
+    },
+    {
+     "name": "polar",
+     "unit": "L^4",
+     "meaning": "polar second moment of area (ixx + iyy)"
+    },
+    {
+     "name": "i1",
+     "unit": "L^4",
+     "meaning": "larger principal second moment"
+    },
+    {
+     "name": "i2",
+     "unit": "L^4",
+     "meaning": "smaller principal second moment"
+    },
+    {
+     "name": "theta",
+     "unit": "rad",
+     "meaning": "angle from the x axis to the axis of i1"
+    },
+    {
+     "name": "rx",
+     "unit": "L",
+     "meaning": "radius of gyration about the horizontal axis"
+    },
+    {
+     "name": "ry",
+     "unit": "L",
+     "meaning": "radius of gyration about the vertical axis"
+    },
+    {
+     "name": "r1",
+     "unit": "L",
+     "meaning": "radius of gyration of the larger principal moment"
+    },
+    {
+     "name": "r2",
+     "unit": "L",
+     "meaning": "radius of gyration of the smaller principal moment"
+    },
+    {
+     "name": "c_left",
+     "unit": "L",
+     "meaning": "distance from the centroid to the left edge"
+    },
+    {
+     "name": "c_right",
+     "unit": "L",
+     "meaning": "distance from the centroid to the right edge"
+    },
+    {
+     "name": "c_bottom",
+     "unit": "L",
+     "meaning": "distance from the centroid to the bottom edge"
+    },
+    {
+     "name": "c_top",
+     "unit": "L",
+     "meaning": "distance from the centroid to the top edge"
+    },
+    {
+     "name": "zx_bottom",
+     "unit": "L^3",
+     "meaning": "elastic section modulus about the horizontal axis, bottom edge"
+    },
+    {
+     "name": "zx_top",
+     "unit": "L^3",
+     "meaning": "elastic section modulus about the horizontal axis, top edge"
+    },
+    {
+     "name": "zy_left",
+     "unit": "L^3",
+     "meaning": "elastic section modulus about the vertical axis, left edge"
+    },
+    {
+     "name": "zy_right",
+     "unit": "L^3",
+     "meaning": "elastic section modulus about the vertical axis, right edge"
+    },
+    {
+     "name": "zpx",
+     "unit": "L^3",
+     "meaning": "plastic section modulus about the horizontal axis; null when the shape has no closed form"
+    },
+    {
+     "name": "zpy",
+     "unit": "L^3",
+     "meaning": "plastic section modulus about the vertical axis; null when the shape has no closed form"
+    }
+   ],
+   "forms": [
+    "channel_f32"
+   ],
+   "example": {
+    "arguments": {
+     "depth": 200.0,
+     "flange_width": 100.0,
+     "flange_thickness": 10.0,
+     "web_thickness": 6.0
+    },
+    "result": {
+     "area": 3080.0,
+     "cx": 33.51948051948052,
+     "cy": 100.0,
+     "ixx": 20982666.666666668,
+     "iyy": 3219075.497835498,
+     "ixy": 0.0,
+     "polar": 24201742.164502166,
+     "i1": 20982666.666666668,
+     "i2": 3219075.497835498,
+     "theta": 0.0,
+     "rx": 82.53819789984583,
+     "ry": 32.32884752684702,
+     "r1": 82.53819789984583,
+     "r2": 32.32884752684702,
+     "c_left": 33.51948051948052,
+     "c_right": 66.48051948051949,
+     "c_bottom": 100.0,
+     "c_top": 100.0,
+     "zx_bottom": 209826.6666666667,
+     "zx_top": 209826.6666666667,
+     "zy_left": 96035.96022213613,
+     "zy_right": 48421.33489613856,
+     "zpx": 238600.0,
+     "zpy": 86180.0
+    }
+   },
+   "source": "definition",
+   "notice": "A result is not a design. You are responsible for the use of a result."
+  },
+  {
+   "function": "channel_filleted",
+   "summary": "Area and bending numbers of a C channel with rounded inside corners",
+   "other_names": [
+    "rolled channel",
+    "channel with fillets",
+    "rounded C section",
+    "PFC",
+    "parallel flange channel"
+   ],
+   "group": "steel",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "depth",
+     "unit": "L",
+     "meaning": "total height"
+    },
+    {
+     "name": "flange_width",
+     "unit": "L",
+     "meaning": "width of each flange"
+    },
+    {
+     "name": "flange_thickness",
+     "unit": "L",
+     "meaning": "thickness of each flange"
+    },
+    {
+     "name": "web_thickness",
+     "unit": "L",
+     "meaning": "thickness of the web"
+    },
+    {
+     "name": "root_radius",
+     "unit": "L",
+     "meaning": "radius of the rounded inside corners"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "area",
+     "unit": "L^2",
+     "meaning": "area of the cross section"
+    },
+    {
+     "name": "cx",
+     "unit": "L",
+     "meaning": "x of the centroid (balance point)"
+    },
+    {
+     "name": "cy",
+     "unit": "L",
+     "meaning": "y of the centroid"
+    },
+    {
+     "name": "ixx",
+     "unit": "L^4",
+     "meaning": "second moment of area about the horizontal centroid axis"
+    },
+    {
+     "name": "iyy",
+     "unit": "L^4",
+     "meaning": "second moment of area about the vertical centroid axis"
+    },
+    {
+     "name": "ixy",
+     "unit": "L^4",
+     "meaning": "product of inertia about the centroid axes"
+    },
+    {
+     "name": "polar",
+     "unit": "L^4",
+     "meaning": "polar second moment of area (ixx + iyy)"
+    },
+    {
+     "name": "i1",
+     "unit": "L^4",
+     "meaning": "larger principal second moment"
+    },
+    {
+     "name": "i2",
+     "unit": "L^4",
+     "meaning": "smaller principal second moment"
+    },
+    {
+     "name": "theta",
+     "unit": "rad",
+     "meaning": "angle from the x axis to the axis of i1"
+    },
+    {
+     "name": "rx",
+     "unit": "L",
+     "meaning": "radius of gyration about the horizontal axis"
+    },
+    {
+     "name": "ry",
+     "unit": "L",
+     "meaning": "radius of gyration about the vertical axis"
+    },
+    {
+     "name": "r1",
+     "unit": "L",
+     "meaning": "radius of gyration of the larger principal moment"
+    },
+    {
+     "name": "r2",
+     "unit": "L",
+     "meaning": "radius of gyration of the smaller principal moment"
+    },
+    {
+     "name": "c_left",
+     "unit": "L",
+     "meaning": "distance from the centroid to the left edge"
+    },
+    {
+     "name": "c_right",
+     "unit": "L",
+     "meaning": "distance from the centroid to the right edge"
+    },
+    {
+     "name": "c_bottom",
+     "unit": "L",
+     "meaning": "distance from the centroid to the bottom edge"
+    },
+    {
+     "name": "c_top",
+     "unit": "L",
+     "meaning": "distance from the centroid to the top edge"
+    },
+    {
+     "name": "zx_bottom",
+     "unit": "L^3",
+     "meaning": "elastic section modulus about the horizontal axis, bottom edge"
+    },
+    {
+     "name": "zx_top",
+     "unit": "L^3",
+     "meaning": "elastic section modulus about the horizontal axis, top edge"
+    },
+    {
+     "name": "zy_left",
+     "unit": "L^3",
+     "meaning": "elastic section modulus about the vertical axis, left edge"
+    },
+    {
+     "name": "zy_right",
+     "unit": "L^3",
+     "meaning": "elastic section modulus about the vertical axis, right edge"
+    },
+    {
+     "name": "zpx",
+     "unit": "L^3",
+     "meaning": "plastic section modulus about the horizontal axis; null when the shape has no closed form"
+    },
+    {
+     "name": "zpy",
+     "unit": "L^3",
+     "meaning": "plastic section modulus about the vertical axis; null when the shape has no closed form"
+    }
+   ],
+   "forms": [
+    "channel_filleted_f32"
+   ],
+   "example": {
+    "arguments": {
+     "depth": 200.0,
+     "flange_width": 100.0,
+     "flange_thickness": 10.0,
+     "web_thickness": 6.0,
+     "root_radius": 8.0
+    },
+    "result": {
+     "area": 3107.469035085127,
+     "cx": 33.29201310020168,
+     "cy": 100.0,
+     "ixx": 21196479.963140424,
+     "iyy": 3237165.513879671,
+     "ixy": 0.0,
+     "polar": 24433645.477020096,
+     "i1": 21196479.963140424,
+     "i2": 3237165.513879671,
+     "theta": 0.0,
+     "rx": 82.59019045175026,
+     "ry": 32.2759510170584,
+     "r1": 82.59019045175026,
+     "r2": 32.2759510170584,
+     "c_left": 33.29201310020168,
+     "c_right": 66.70798689979833,
+     "c_bottom": 100.0,
+     "c_top": 100.0,
+     "zx_bottom": 211964.79963140425,
+     "zx_top": 211964.79963140425,
+     "zy_left": 97235.49922128502,
+     "zy_right": 48527.40525272032,
+     "zpx": null,
+     "zpy": null
+    }
+   },
+   "source": "derivation",
+   "notice": "A result is not a design. You are responsible for the use of a result."
+  },
+  {
+   "function": "channel_tapered",
+   "summary": "Area and bending numbers of a C channel with flanges that thicken toward the web",
+   "other_names": [
+    "tapered channel",
+    "sloped flange channel",
+    "American standard channel",
+    "sloped C section"
+   ],
+   "group": "steel",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "depth",
+     "unit": "L",
+     "meaning": "total height"
+    },
+    {
+     "name": "flange_width",
+     "unit": "L",
+     "meaning": "width of each flange"
+    },
+    {
+     "name": "flange_thickness",
+     "unit": "L",
+     "meaning": "thickness of each flange"
+    },
+    {
+     "name": "web_thickness",
+     "unit": "L",
+     "meaning": "thickness of the web"
+    },
+    {
+     "name": "slope",
+     "unit": "1",
+     "meaning": "rise of the flange thickness per unit of inward distance"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "area",
+     "unit": "L^2",
+     "meaning": "area of the cross section"
+    },
+    {
+     "name": "cx",
+     "unit": "L",
+     "meaning": "x of the centroid (balance point)"
+    },
+    {
+     "name": "cy",
+     "unit": "L",
+     "meaning": "y of the centroid"
+    },
+    {
+     "name": "ixx",
+     "unit": "L^4",
+     "meaning": "second moment of area about the horizontal centroid axis"
+    },
+    {
+     "name": "iyy",
+     "unit": "L^4",
+     "meaning": "second moment of area about the vertical centroid axis"
+    },
+    {
+     "name": "ixy",
+     "unit": "L^4",
+     "meaning": "product of inertia about the centroid axes"
+    },
+    {
+     "name": "polar",
+     "unit": "L^4",
+     "meaning": "polar second moment of area (ixx + iyy)"
+    },
+    {
+     "name": "i1",
+     "unit": "L^4",
+     "meaning": "larger principal second moment"
+    },
+    {
+     "name": "i2",
+     "unit": "L^4",
+     "meaning": "smaller principal second moment"
+    },
+    {
+     "name": "theta",
+     "unit": "rad",
+     "meaning": "angle from the x axis to the axis of i1"
+    },
+    {
+     "name": "rx",
+     "unit": "L",
+     "meaning": "radius of gyration about the horizontal axis"
+    },
+    {
+     "name": "ry",
+     "unit": "L",
+     "meaning": "radius of gyration about the vertical axis"
+    },
+    {
+     "name": "r1",
+     "unit": "L",
+     "meaning": "radius of gyration of the larger principal moment"
+    },
+    {
+     "name": "r2",
+     "unit": "L",
+     "meaning": "radius of gyration of the smaller principal moment"
+    },
+    {
+     "name": "c_left",
+     "unit": "L",
+     "meaning": "distance from the centroid to the left edge"
+    },
+    {
+     "name": "c_right",
+     "unit": "L",
+     "meaning": "distance from the centroid to the right edge"
+    },
+    {
+     "name": "c_bottom",
+     "unit": "L",
+     "meaning": "distance from the centroid to the bottom edge"
+    },
+    {
+     "name": "c_top",
+     "unit": "L",
+     "meaning": "distance from the centroid to the top edge"
+    },
+    {
+     "name": "zx_bottom",
+     "unit": "L^3",
+     "meaning": "elastic section modulus about the horizontal axis, bottom edge"
+    },
+    {
+     "name": "zx_top",
+     "unit": "L^3",
+     "meaning": "elastic section modulus about the horizontal axis, top edge"
+    },
+    {
+     "name": "zy_left",
+     "unit": "L^3",
+     "meaning": "elastic section modulus about the vertical axis, left edge"
+    },
+    {
+     "name": "zy_right",
+     "unit": "L^3",
+     "meaning": "elastic section modulus about the vertical axis, right edge"
+    },
+    {
+     "name": "zpx",
+     "unit": "L^3",
+     "meaning": "plastic section modulus about the horizontal axis; null when the shape has no closed form"
+    },
+    {
+     "name": "zpy",
+     "unit": "L^3",
+     "meaning": "plastic section modulus about the vertical axis; null when the shape has no closed form"
+    }
+   ],
+   "forms": [
+    "channel_tapered_f32"
+   ],
+   "example": {
+    "arguments": {
+     "depth": 200.0,
+     "flange_width": 100.0,
+     "flange_thickness": 10.0,
+     "web_thickness": 6.0,
+     "slope": 0.1
+    },
+    "result": {
+     "area": 3963.6000000000004,
+     "cx": 34.369697581323365,
+     "cy": 99.99999999999999,
+     "ixx": 27654488.74933333,
+     "iyy": 3662812.136477503,
+     "ixy": 5.587935447692871e-09,
+     "polar": 31317300.885810833,
+     "i1": 27654488.74933333,
+     "i2": 3662812.136477504,
+     "theta": -2.329114191501982e-16,
+     "rx": 83.52912021589906,
+     "ry": 30.39921804064154,
+     "r1": 83.52912021589906,
+     "r2": 30.399218040641543,
+     "c_left": 34.369697581323365,
+     "c_right": 65.63030241867664,
+     "c_bottom": 99.99999999999999,
+     "c_top": 100.00000000000001,
+     "zx_bottom": 276544.8874933333,
+     "zx_top": 276544.88749333326,
+     "zy_left": 106570.97368432739,
+     "zy_right": 55809.77081457367,
+     "zpx": null,
+     "zpy": null
+    }
+   },
+   "source": "derivation",
+   "notice": "A result is not a design. You are responsible for the use of a result."
+  },
+  {
+   "function": "circle",
+   "summary": "Area, balance point and bending numbers of a solid round bar from its diameter",
+   "other_names": [
+    "round bar",
+    "solid circle",
+    "solid shaft",
+    "rod",
+    "disc section",
+    "CIRCLE"
+   ],
+   "group": "basic",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "diameter",
+     "unit": "L",
+     "meaning": "width of the bar"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "area",
+     "unit": "L^2",
+     "meaning": "area of the cross section"
+    },
+    {
+     "name": "cx",
+     "unit": "L",
+     "meaning": "x of the centroid (balance point)"
+    },
+    {
+     "name": "cy",
+     "unit": "L",
+     "meaning": "y of the centroid"
+    },
+    {
+     "name": "ixx",
+     "unit": "L^4",
+     "meaning": "second moment of area about the horizontal centroid axis"
+    },
+    {
+     "name": "iyy",
+     "unit": "L^4",
+     "meaning": "second moment of area about the vertical centroid axis"
+    },
+    {
+     "name": "ixy",
+     "unit": "L^4",
+     "meaning": "product of inertia about the centroid axes"
+    },
+    {
+     "name": "polar",
+     "unit": "L^4",
+     "meaning": "polar second moment of area (ixx + iyy)"
+    },
+    {
+     "name": "i1",
+     "unit": "L^4",
+     "meaning": "larger principal second moment"
+    },
+    {
+     "name": "i2",
+     "unit": "L^4",
+     "meaning": "smaller principal second moment"
+    },
+    {
+     "name": "theta",
+     "unit": "rad",
+     "meaning": "angle from the x axis to the axis of i1"
+    },
+    {
+     "name": "rx",
+     "unit": "L",
+     "meaning": "radius of gyration about the horizontal axis"
+    },
+    {
+     "name": "ry",
+     "unit": "L",
+     "meaning": "radius of gyration about the vertical axis"
+    },
+    {
+     "name": "r1",
+     "unit": "L",
+     "meaning": "radius of gyration of the larger principal moment"
+    },
+    {
+     "name": "r2",
+     "unit": "L",
+     "meaning": "radius of gyration of the smaller principal moment"
+    },
+    {
+     "name": "c_left",
+     "unit": "L",
+     "meaning": "distance from the centroid to the left edge"
+    },
+    {
+     "name": "c_right",
+     "unit": "L",
+     "meaning": "distance from the centroid to the right edge"
+    },
+    {
+     "name": "c_bottom",
+     "unit": "L",
+     "meaning": "distance from the centroid to the bottom edge"
+    },
+    {
+     "name": "c_top",
+     "unit": "L",
+     "meaning": "distance from the centroid to the top edge"
+    },
+    {
+     "name": "zx_bottom",
+     "unit": "L^3",
+     "meaning": "elastic section modulus about the horizontal axis, bottom edge"
+    },
+    {
+     "name": "zx_top",
+     "unit": "L^3",
+     "meaning": "elastic section modulus about the horizontal axis, top edge"
+    },
+    {
+     "name": "zy_left",
+     "unit": "L^3",
+     "meaning": "elastic section modulus about the vertical axis, left edge"
+    },
+    {
+     "name": "zy_right",
+     "unit": "L^3",
+     "meaning": "elastic section modulus about the vertical axis, right edge"
+    },
+    {
+     "name": "zpx",
+     "unit": "L^3",
+     "meaning": "plastic section modulus about the horizontal axis; null when the shape has no closed form"
+    },
+    {
+     "name": "zpy",
+     "unit": "L^3",
+     "meaning": "plastic section modulus about the vertical axis; null when the shape has no closed form"
+    }
+   ],
+   "forms": [
+    "circle_f32"
+   ],
+   "example": {
+    "arguments": {
+     "diameter": 10.0
+    },
+    "result": {
+     "area": 78.53981633974483,
+     "cx": 5.0,
+     "cy": 5.0,
+     "ixx": 490.8738521234052,
+     "iyy": 490.8738521234052,
+     "ixy": 0.0,
+     "polar": 981.7477042468104,
+     "i1": 490.8738521234052,
+     "i2": 490.8738521234052,
+     "theta": 0.0,
+     "rx": 2.5,
+     "ry": 2.5,
+     "r1": 2.5,
+     "r2": 2.5,
+     "c_left": 5.0,
+     "c_right": 5.0,
+     "c_bottom": 5.0,
+     "c_top": 5.0,
+     "zx_bottom": 98.17477042468104,
+     "zx_top": 98.17477042468104,
+     "zy_left": 98.17477042468104,
+     "zy_right": 98.17477042468104,
+     "zpx": 166.66666666666666,
+     "zpy": 166.66666666666666
+    }
+   },
+   "source": "definition",
+   "notice": "A result is not a design. You are responsible for the use of a result."
+  },
+  {
+   "function": "circular_sector",
+   "summary": "Area and bending numbers of a pie slice of a disc from its radius and half angle",
+   "other_names": [
+    "pie slice",
+    "wedge of a disc",
+    "sector",
+    "circle sector"
+   ],
+   "group": "circ",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "radius",
+     "unit": "L",
+     "meaning": "radius"
+    },
+    {
+     "name": "half_angle",
+     "unit": "rad",
+     "meaning": "half of the opening angle, above 0 and at most pi"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "area",
+     "unit": "L^2",
+     "meaning": "area of the cross section"
+    },
+    {
+     "name": "cx",
+     "unit": "L",
+     "meaning": "x of the centroid (balance point)"
+    },
+    {
+     "name": "cy",
+     "unit": "L",
+     "meaning": "y of the centroid"
+    },
+    {
+     "name": "ixx",
+     "unit": "L^4",
+     "meaning": "second moment of area about the horizontal centroid axis"
+    },
+    {
+     "name": "iyy",
+     "unit": "L^4",
+     "meaning": "second moment of area about the vertical centroid axis"
+    },
+    {
+     "name": "ixy",
+     "unit": "L^4",
+     "meaning": "product of inertia about the centroid axes"
+    },
+    {
+     "name": "polar",
+     "unit": "L^4",
+     "meaning": "polar second moment of area (ixx + iyy)"
+    },
+    {
+     "name": "i1",
+     "unit": "L^4",
+     "meaning": "larger principal second moment"
+    },
+    {
+     "name": "i2",
+     "unit": "L^4",
+     "meaning": "smaller principal second moment"
+    },
+    {
+     "name": "theta",
+     "unit": "rad",
+     "meaning": "angle from the x axis to the axis of i1"
+    },
+    {
+     "name": "rx",
+     "unit": "L",
+     "meaning": "radius of gyration about the horizontal axis"
+    },
+    {
+     "name": "ry",
+     "unit": "L",
+     "meaning": "radius of gyration about the vertical axis"
+    },
+    {
+     "name": "r1",
+     "unit": "L",
+     "meaning": "radius of gyration of the larger principal moment"
+    },
+    {
+     "name": "r2",
+     "unit": "L",
+     "meaning": "radius of gyration of the smaller principal moment"
+    },
+    {
+     "name": "c_left",
+     "unit": "L",
+     "meaning": "distance from the centroid to the left edge"
+    },
+    {
+     "name": "c_right",
+     "unit": "L",
+     "meaning": "distance from the centroid to the right edge"
+    },
+    {
+     "name": "c_bottom",
+     "unit": "L",
+     "meaning": "distance from the centroid to the bottom edge"
+    },
+    {
+     "name": "c_top",
+     "unit": "L",
+     "meaning": "distance from the centroid to the top edge"
+    },
+    {
+     "name": "zx_bottom",
+     "unit": "L^3",
+     "meaning": "elastic section modulus about the horizontal axis, bottom edge"
+    },
+    {
+     "name": "zx_top",
+     "unit": "L^3",
+     "meaning": "elastic section modulus about the horizontal axis, top edge"
+    },
+    {
+     "name": "zy_left",
+     "unit": "L^3",
+     "meaning": "elastic section modulus about the vertical axis, left edge"
+    },
+    {
+     "name": "zy_right",
+     "unit": "L^3",
+     "meaning": "elastic section modulus about the vertical axis, right edge"
+    },
+    {
+     "name": "zpx",
+     "unit": "L^3",
+     "meaning": "plastic section modulus about the horizontal axis; null when the shape has no closed form"
+    },
+    {
+     "name": "zpy",
+     "unit": "L^3",
+     "meaning": "plastic section modulus about the vertical axis; null when the shape has no closed form"
+    }
+   ],
+   "forms": [
+    "circular_sector_f32"
+   ],
+   "example": {
+    "arguments": {
+     "radius": 10.0,
+     "half_angle": 0.5
+    },
+    "result": {
+     "area": 50.0,
+     "cx": 4.79425538604203,
+     "cy": 6.392340514722706,
+     "ixx": 258.7378682016031,
+     "iyy": 198.16126899012937,
+     "ixy": 0.0,
+     "polar": 456.89913719173245,
+     "i1": 258.7378682016031,
+     "i2": 198.16126899012937,
+     "theta": 0.0,
+     "rx": 2.2748093027838756,
+     "ry": 1.9907851164308485,
+     "r1": 2.2748093027838756,
+     "r2": 1.9907851164308485,
+     "c_left": 4.79425538604203,
+     "c_right": 4.79425538604203,
+     "c_bottom": 6.392340514722706,
+     "c_top": 3.607659485277294,
+     "zx_bottom": 40.47623364332413,
+     "zx_top": 71.71903813469686,
+     "zy_left": 41.33306489409284,
+     "zy_right": 41.33306489409284,
+     "zpx": null,
+     "zpy": 81.61162540641818
+    }
+   },
+   "source": "definition",
+   "notice": "A result is not a design. You are responsible for the use of a result."
+  },
+  {
+   "function": "circular_segment",
+   "summary": "Area and bending numbers of the cap of a disc cut off by a straight line",
+   "other_names": [
+    "circle segment",
+    "part full pipe",
+    "cap of a circle",
+    "filled part of a pipe",
+    "chord cut"
+   ],
+   "group": "circ",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "radius",
+     "unit": "L",
+     "meaning": "radius"
+    },
+    {
+     "name": "half_angle",
+     "unit": "rad",
+     "meaning": "half of the angle spanned by the cut, above 0 and at most pi"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "area",
+     "unit": "L^2",
+     "meaning": "area of the cross section"
+    },
+    {
+     "name": "cx",
+     "unit": "L",
+     "meaning": "x of the centroid (balance point)"
+    },
+    {
+     "name": "cy",
+     "unit": "L",
+     "meaning": "y of the centroid"
+    },
+    {
+     "name": "ixx",
+     "unit": "L^4",
+     "meaning": "second moment of area about the horizontal centroid axis"
+    },
+    {
+     "name": "iyy",
+     "unit": "L^4",
+     "meaning": "second moment of area about the vertical centroid axis"
+    },
+    {
+     "name": "ixy",
+     "unit": "L^4",
+     "meaning": "product of inertia about the centroid axes"
+    },
+    {
+     "name": "polar",
+     "unit": "L^4",
+     "meaning": "polar second moment of area (ixx + iyy)"
+    },
+    {
+     "name": "i1",
+     "unit": "L^4",
+     "meaning": "larger principal second moment"
+    },
+    {
+     "name": "i2",
+     "unit": "L^4",
+     "meaning": "smaller principal second moment"
+    },
+    {
+     "name": "theta",
+     "unit": "rad",
+     "meaning": "angle from the x axis to the axis of i1"
+    },
+    {
+     "name": "rx",
+     "unit": "L",
+     "meaning": "radius of gyration about the horizontal axis"
+    },
+    {
+     "name": "ry",
+     "unit": "L",
+     "meaning": "radius of gyration about the vertical axis"
+    },
+    {
+     "name": "r1",
+     "unit": "L",
+     "meaning": "radius of gyration of the larger principal moment"
+    },
+    {
+     "name": "r2",
+     "unit": "L",
+     "meaning": "radius of gyration of the smaller principal moment"
+    },
+    {
+     "name": "c_left",
+     "unit": "L",
+     "meaning": "distance from the centroid to the left edge"
+    },
+    {
+     "name": "c_right",
+     "unit": "L",
+     "meaning": "distance from the centroid to the right edge"
+    },
+    {
+     "name": "c_bottom",
+     "unit": "L",
+     "meaning": "distance from the centroid to the bottom edge"
+    },
+    {
+     "name": "c_top",
+     "unit": "L",
+     "meaning": "distance from the centroid to the top edge"
+    },
+    {
+     "name": "zx_bottom",
+     "unit": "L^3",
+     "meaning": "elastic section modulus about the horizontal axis, bottom edge"
+    },
+    {
+     "name": "zx_top",
+     "unit": "L^3",
+     "meaning": "elastic section modulus about the horizontal axis, top edge"
+    },
+    {
+     "name": "zy_left",
+     "unit": "L^3",
+     "meaning": "elastic section modulus about the vertical axis, left edge"
+    },
+    {
+     "name": "zy_right",
+     "unit": "L^3",
+     "meaning": "elastic section modulus about the vertical axis, right edge"
+    },
+    {
+     "name": "zpx",
+     "unit": "L^3",
+     "meaning": "plastic section modulus about the horizontal axis; null when the shape has no closed form"
+    },
+    {
+     "name": "zpy",
+     "unit": "L^3",
+     "meaning": "plastic section modulus about the vertical axis; null when the shape has no closed form"
+    }
+   ],
+   "forms": [
+    "circular_segment_f32"
+   ],
+   "example": {
+    "arguments": {
+     "radius": 10.0,
+     "half_angle": 1.0
+    },
+    "result": {
+     "area": 54.53512865871591,
+     "cx": 8.414709848078965,
+     "cy": 1.8806397991883488,
+     "ixx": 79.81784075860094,
+     "iyy": 826.8371021013787,
+     "ixy": 0.0,
+     "polar": 906.6549428599797,
+     "i1": 826.8371021013787,
+     "i2": 79.81784075860094,
+     "theta": 1.5707963267948966,
+     "rx": 1.209795086961976,
+     "ry": 3.893783559318254,
+     "r1": 3.893783559318254,
+     "r2": 1.209795086961976,
+     "c_left": 8.414709848078965,
+     "c_right": 8.414709848078965,
+     "c_bottom": 1.8806397991883488,
+     "c_top": 2.7163371421302545,
+     "zx_bottom": 42.44185451836599,
+     "zx_top": 29.384364525533368,
+     "zy_left": 98.26091654130431,
+     "zy_right": 98.26091654130431,
+     "zpx": null,
+     "zpy": 178.9405625488581
+    }
+   },
+   "source": "definition",
+   "notice": "A result is not a design. You are responsible for the use of a result."
+  },
+  {
+   "function": "composite",
+   "summary": "Area and bending numbers of a built up section made of weighted parts, with holes",
+   "other_names": [
+    "built up section",
+    "composite beam",
+    "steel and concrete section",
+    "transformed section",
+    "combined shapes",
+    "hole in a section"
+   ],
+   "group": "poly",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "parts",
+     "unit": "1",
+     "meaning": "list of parts: shape kind, size list, dx, dy (L), angle (rad), weight (1 solid, -1 hole)"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "area",
+     "unit": "L^2",
+     "meaning": "area of the cross section"
+    },
+    {
+     "name": "cx",
+     "unit": "L",
+     "meaning": "x of the centroid (balance point)"
+    },
+    {
+     "name": "cy",
+     "unit": "L",
+     "meaning": "y of the centroid"
+    },
+    {
+     "name": "ixx",
+     "unit": "L^4",
+     "meaning": "second moment of area about the horizontal centroid axis"
+    },
+    {
+     "name": "iyy",
+     "unit": "L^4",
+     "meaning": "second moment of area about the vertical centroid axis"
+    },
+    {
+     "name": "ixy",
+     "unit": "L^4",
+     "meaning": "product of inertia about the centroid axes"
+    },
+    {
+     "name": "polar",
+     "unit": "L^4",
+     "meaning": "polar second moment of area (ixx + iyy)"
+    },
+    {
+     "name": "i1",
+     "unit": "L^4",
+     "meaning": "larger principal second moment"
+    },
+    {
+     "name": "i2",
+     "unit": "L^4",
+     "meaning": "smaller principal second moment"
+    },
+    {
+     "name": "theta",
+     "unit": "rad",
+     "meaning": "angle from the x axis to the axis of i1"
+    },
+    {
+     "name": "rx",
+     "unit": "L",
+     "meaning": "radius of gyration about the horizontal axis"
+    },
+    {
+     "name": "ry",
+     "unit": "L",
+     "meaning": "radius of gyration about the vertical axis"
+    },
+    {
+     "name": "r1",
+     "unit": "L",
+     "meaning": "radius of gyration of the larger principal moment"
+    },
+    {
+     "name": "r2",
+     "unit": "L",
+     "meaning": "radius of gyration of the smaller principal moment"
+    },
+    {
+     "name": "c_left",
+     "unit": "L",
+     "meaning": "distance from the centroid to the left edge"
+    },
+    {
+     "name": "c_right",
+     "unit": "L",
+     "meaning": "distance from the centroid to the right edge"
+    },
+    {
+     "name": "c_bottom",
+     "unit": "L",
+     "meaning": "distance from the centroid to the bottom edge"
+    },
+    {
+     "name": "c_top",
+     "unit": "L",
+     "meaning": "distance from the centroid to the top edge"
+    },
+    {
+     "name": "zx_bottom",
+     "unit": "L^3",
+     "meaning": "elastic section modulus about the horizontal axis, bottom edge"
+    },
+    {
+     "name": "zx_top",
+     "unit": "L^3",
+     "meaning": "elastic section modulus about the horizontal axis, top edge"
+    },
+    {
+     "name": "zy_left",
+     "unit": "L^3",
+     "meaning": "elastic section modulus about the vertical axis, left edge"
+    },
+    {
+     "name": "zy_right",
+     "unit": "L^3",
+     "meaning": "elastic section modulus about the vertical axis, right edge"
+    },
+    {
+     "name": "zpx",
+     "unit": "L^3",
+     "meaning": "plastic section modulus about the horizontal axis; null when the shape has no closed form"
+    },
+    {
+     "name": "zpy",
+     "unit": "L^3",
+     "meaning": "plastic section modulus about the vertical axis; null when the shape has no closed form"
+    }
+   ],
+   "forms": [
+    "composite_f32"
+   ],
+   "example": {
+    "arguments": {
+     "parts": [
+      {
+       "shape": 0,
+       "params": [
+        4.0,
+        2.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "dx": 0.0,
+       "dy": 0.0,
+       "angle": 0.0,
+       "weight": 1.0
+      },
+      {
+       "shape": 0,
+       "params": [
+        2.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "dx": 1.0,
+       "dy": 0.5,
+       "angle": 0.0,
+       "weight": -1.0
+      }
+     ]
+    },
+    "result": {
+     "area": 6.0,
+     "cx": 2.0,
+     "cy": 1.0,
+     "ixx": 2.5,
+     "iyy": 10.0,
+     "ixy": 0.0,
+     "polar": 12.5,
+     "i1": 10.0,
+     "i2": 2.5,
+     "theta": 1.5707963267948966,
+     "rx": 0.6454972243679028,
+     "ry": 1.2909944487358056,
+     "r1": 1.2909944487358056,
+     "r2": 0.6454972243679028,
+     "c_left": 2.0,
+     "c_right": 2.0,
+     "c_bottom": 1.0,
+     "c_top": 1.0,
+     "zx_bottom": 2.5,
+     "zx_top": 2.5,
+     "zy_left": 5.0,
+     "zy_right": 5.0,
+     "zpx": null,
+     "zpy": null
+    }
+   },
+   "source": "derivation",
+   "notice": "A result is not a design. You are responsible for the use of a result."
+  },
+  {
+   "function": "ellipse",
+   "summary": "Area and bending numbers of a solid oval section from its width and height",
+   "other_names": [
+    "oval bar",
+    "solid ellipse",
+    "elliptical section",
+    "ELLIPSE"
+   ],
+   "group": "basic",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "width",
+     "unit": "L",
+     "meaning": "full size along x"
+    },
+    {
+     "name": "height",
+     "unit": "L",
+     "meaning": "full size along y"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "area",
+     "unit": "L^2",
+     "meaning": "area of the cross section"
+    },
+    {
+     "name": "cx",
+     "unit": "L",
+     "meaning": "x of the centroid (balance point)"
+    },
+    {
+     "name": "cy",
+     "unit": "L",
+     "meaning": "y of the centroid"
+    },
+    {
+     "name": "ixx",
+     "unit": "L^4",
+     "meaning": "second moment of area about the horizontal centroid axis"
+    },
+    {
+     "name": "iyy",
+     "unit": "L^4",
+     "meaning": "second moment of area about the vertical centroid axis"
+    },
+    {
+     "name": "ixy",
+     "unit": "L^4",
+     "meaning": "product of inertia about the centroid axes"
+    },
+    {
+     "name": "polar",
+     "unit": "L^4",
+     "meaning": "polar second moment of area (ixx + iyy)"
+    },
+    {
+     "name": "i1",
+     "unit": "L^4",
+     "meaning": "larger principal second moment"
+    },
+    {
+     "name": "i2",
+     "unit": "L^4",
+     "meaning": "smaller principal second moment"
+    },
+    {
+     "name": "theta",
+     "unit": "rad",
+     "meaning": "angle from the x axis to the axis of i1"
+    },
+    {
+     "name": "rx",
+     "unit": "L",
+     "meaning": "radius of gyration about the horizontal axis"
+    },
+    {
+     "name": "ry",
+     "unit": "L",
+     "meaning": "radius of gyration about the vertical axis"
+    },
+    {
+     "name": "r1",
+     "unit": "L",
+     "meaning": "radius of gyration of the larger principal moment"
+    },
+    {
+     "name": "r2",
+     "unit": "L",
+     "meaning": "radius of gyration of the smaller principal moment"
+    },
+    {
+     "name": "c_left",
+     "unit": "L",
+     "meaning": "distance from the centroid to the left edge"
+    },
+    {
+     "name": "c_right",
+     "unit": "L",
+     "meaning": "distance from the centroid to the right edge"
+    },
+    {
+     "name": "c_bottom",
+     "unit": "L",
+     "meaning": "distance from the centroid to the bottom edge"
+    },
+    {
+     "name": "c_top",
+     "unit": "L",
+     "meaning": "distance from the centroid to the top edge"
+    },
+    {
+     "name": "zx_bottom",
+     "unit": "L^3",
+     "meaning": "elastic section modulus about the horizontal axis, bottom edge"
+    },
+    {
+     "name": "zx_top",
+     "unit": "L^3",
+     "meaning": "elastic section modulus about the horizontal axis, top edge"
+    },
+    {
+     "name": "zy_left",
+     "unit": "L^3",
+     "meaning": "elastic section modulus about the vertical axis, left edge"
+    },
+    {
+     "name": "zy_right",
+     "unit": "L^3",
+     "meaning": "elastic section modulus about the vertical axis, right edge"
+    },
+    {
+     "name": "zpx",
+     "unit": "L^3",
+     "meaning": "plastic section modulus about the horizontal axis; null when the shape has no closed form"
+    },
+    {
+     "name": "zpy",
+     "unit": "L^3",
+     "meaning": "plastic section modulus about the vertical axis; null when the shape has no closed form"
+    }
+   ],
+   "forms": [
+    "ellipse_f32"
+   ],
+   "example": {
+    "arguments": {
+     "width": 6.0,
+     "height": 4.0
+    },
+    "result": {
+     "area": 18.84955592153876,
+     "cx": 3.0,
+     "cy": 2.0,
+     "ixx": 18.84955592153876,
+     "iyy": 42.411500823462205,
+     "ixy": 0.0,
+     "polar": 61.261056745000964,
+     "i1": 42.411500823462205,
+     "i2": 18.84955592153876,
+     "theta": 1.5707963267948966,
+     "rx": 1.0,
+     "ry": 1.5,
+     "r1": 1.5,
+     "r2": 1.0,
+     "c_left": 3.0,
+     "c_right": 3.0,
+     "c_bottom": 2.0,
+     "c_top": 2.0,
+     "zx_bottom": 9.42477796076938,
+     "zx_top": 9.42477796076938,
+     "zy_left": 14.137166941154069,
+     "zy_right": 14.137166941154069,
+     "zpx": 16.0,
+     "zpy": 24.0
+    }
+   },
+   "source": "definition",
+   "notice": "A result is not a design. You are responsible for the use of a result."
+  },
+  {
+   "function": "hollow_circle",
+   "summary": "Area and bending numbers of a round pipe from its outside diameter and wall",
+   "other_names": [
+    "pipe",
+    "round tube",
+    "CHS",
+    "circular hollow section",
+    "hollow shaft",
+    "tube"
+   ],
+   "group": "hollow",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "diameter",
+     "unit": "L",
+     "meaning": "outside diameter"
+    },
+    {
+     "name": "thickness",
+     "unit": "L",
+     "meaning": "wall thickness"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "area",
+     "unit": "L^2",
+     "meaning": "area of the cross section"
+    },
+    {
+     "name": "cx",
+     "unit": "L",
+     "meaning": "x of the centroid (balance point)"
+    },
+    {
+     "name": "cy",
+     "unit": "L",
+     "meaning": "y of the centroid"
+    },
+    {
+     "name": "ixx",
+     "unit": "L^4",
+     "meaning": "second moment of area about the horizontal centroid axis"
+    },
+    {
+     "name": "iyy",
+     "unit": "L^4",
+     "meaning": "second moment of area about the vertical centroid axis"
+    },
+    {
+     "name": "ixy",
+     "unit": "L^4",
+     "meaning": "product of inertia about the centroid axes"
+    },
+    {
+     "name": "polar",
+     "unit": "L^4",
+     "meaning": "polar second moment of area (ixx + iyy)"
+    },
+    {
+     "name": "i1",
+     "unit": "L^4",
+     "meaning": "larger principal second moment"
+    },
+    {
+     "name": "i2",
+     "unit": "L^4",
+     "meaning": "smaller principal second moment"
+    },
+    {
+     "name": "theta",
+     "unit": "rad",
+     "meaning": "angle from the x axis to the axis of i1"
+    },
+    {
+     "name": "rx",
+     "unit": "L",
+     "meaning": "radius of gyration about the horizontal axis"
+    },
+    {
+     "name": "ry",
+     "unit": "L",
+     "meaning": "radius of gyration about the vertical axis"
+    },
+    {
+     "name": "r1",
+     "unit": "L",
+     "meaning": "radius of gyration of the larger principal moment"
+    },
+    {
+     "name": "r2",
+     "unit": "L",
+     "meaning": "radius of gyration of the smaller principal moment"
+    },
+    {
+     "name": "c_left",
+     "unit": "L",
+     "meaning": "distance from the centroid to the left edge"
+    },
+    {
+     "name": "c_right",
+     "unit": "L",
+     "meaning": "distance from the centroid to the right edge"
+    },
+    {
+     "name": "c_bottom",
+     "unit": "L",
+     "meaning": "distance from the centroid to the bottom edge"
+    },
+    {
+     "name": "c_top",
+     "unit": "L",
+     "meaning": "distance from the centroid to the top edge"
+    },
+    {
+     "name": "zx_bottom",
+     "unit": "L^3",
+     "meaning": "elastic section modulus about the horizontal axis, bottom edge"
+    },
+    {
+     "name": "zx_top",
+     "unit": "L^3",
+     "meaning": "elastic section modulus about the horizontal axis, top edge"
+    },
+    {
+     "name": "zy_left",
+     "unit": "L^3",
+     "meaning": "elastic section modulus about the vertical axis, left edge"
+    },
+    {
+     "name": "zy_right",
+     "unit": "L^3",
+     "meaning": "elastic section modulus about the vertical axis, right edge"
+    },
+    {
+     "name": "zpx",
+     "unit": "L^3",
+     "meaning": "plastic section modulus about the horizontal axis; null when the shape has no closed form"
+    },
+    {
+     "name": "zpy",
+     "unit": "L^3",
+     "meaning": "plastic section modulus about the vertical axis; null when the shape has no closed form"
+    }
+   ],
+   "forms": [
+    "hollow_circle_f32"
+   ],
+   "example": {
+    "arguments": {
+     "diameter": 100.0,
+     "thickness": 5.0
+    },
+    "result": {
+     "area": 1492.2565104551518,
+     "cx": 50.0,
+     "cy": 50.0,
+     "ixx": 1688115.1774523905,
+     "iyy": 1688115.1774523905,
+     "ixy": 0.0,
+     "polar": 3376230.354904781,
+     "i1": 1688115.1774523905,
+     "i2": 1688115.1774523905,
+     "theta": 0.0,
+     "rx": 33.63406011768428,
+     "ry": 33.63406011768428,
+     "r1": 33.63406011768428,
+     "r2": 33.63406011768428,
+     "c_left": 50.0,
+     "c_right": 50.0,
+     "c_bottom": 50.0,
+     "c_top": 50.0,
+     "zx_bottom": 33762.303549047814,
+     "zx_top": 33762.303549047814,
+     "zy_left": 33762.303549047814,
+     "zy_right": 33762.303549047814,
+     "zpx": 45166.666666666664,
+     "zpy": 45166.666666666664
+    }
+   },
+   "source": "definition",
+   "notice": "A result is not a design. You are responsible for the use of a result."
+  },
+  {
+   "function": "hollow_ellipse",
+   "summary": "Area and bending numbers of an oval tube from its outside and inside sizes",
+   "other_names": [
+    "elliptical tube",
+    "hollow oval",
+    "hollow ellipse section",
+    "oval pipe"
+   ],
+   "group": "hollow",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "width",
+     "unit": "L",
+     "meaning": "outside width"
+    },
+    {
+     "name": "height",
+     "unit": "L",
+     "meaning": "outside height"
+    },
+    {
+     "name": "inner_width",
+     "unit": "L",
+     "meaning": "inside width"
+    },
+    {
+     "name": "inner_height",
+     "unit": "L",
+     "meaning": "inside height"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "area",
+     "unit": "L^2",
+     "meaning": "area of the cross section"
+    },
+    {
+     "name": "cx",
+     "unit": "L",
+     "meaning": "x of the centroid (balance point)"
+    },
+    {
+     "name": "cy",
+     "unit": "L",
+     "meaning": "y of the centroid"
+    },
+    {
+     "name": "ixx",
+     "unit": "L^4",
+     "meaning": "second moment of area about the horizontal centroid axis"
+    },
+    {
+     "name": "iyy",
+     "unit": "L^4",
+     "meaning": "second moment of area about the vertical centroid axis"
+    },
+    {
+     "name": "ixy",
+     "unit": "L^4",
+     "meaning": "product of inertia about the centroid axes"
+    },
+    {
+     "name": "polar",
+     "unit": "L^4",
+     "meaning": "polar second moment of area (ixx + iyy)"
+    },
+    {
+     "name": "i1",
+     "unit": "L^4",
+     "meaning": "larger principal second moment"
+    },
+    {
+     "name": "i2",
+     "unit": "L^4",
+     "meaning": "smaller principal second moment"
+    },
+    {
+     "name": "theta",
+     "unit": "rad",
+     "meaning": "angle from the x axis to the axis of i1"
+    },
+    {
+     "name": "rx",
+     "unit": "L",
+     "meaning": "radius of gyration about the horizontal axis"
+    },
+    {
+     "name": "ry",
+     "unit": "L",
+     "meaning": "radius of gyration about the vertical axis"
+    },
+    {
+     "name": "r1",
+     "unit": "L",
+     "meaning": "radius of gyration of the larger principal moment"
+    },
+    {
+     "name": "r2",
+     "unit": "L",
+     "meaning": "radius of gyration of the smaller principal moment"
+    },
+    {
+     "name": "c_left",
+     "unit": "L",
+     "meaning": "distance from the centroid to the left edge"
+    },
+    {
+     "name": "c_right",
+     "unit": "L",
+     "meaning": "distance from the centroid to the right edge"
+    },
+    {
+     "name": "c_bottom",
+     "unit": "L",
+     "meaning": "distance from the centroid to the bottom edge"
+    },
+    {
+     "name": "c_top",
+     "unit": "L",
+     "meaning": "distance from the centroid to the top edge"
+    },
+    {
+     "name": "zx_bottom",
+     "unit": "L^3",
+     "meaning": "elastic section modulus about the horizontal axis, bottom edge"
+    },
+    {
+     "name": "zx_top",
+     "unit": "L^3",
+     "meaning": "elastic section modulus about the horizontal axis, top edge"
+    },
+    {
+     "name": "zy_left",
+     "unit": "L^3",
+     "meaning": "elastic section modulus about the vertical axis, left edge"
+    },
+    {
+     "name": "zy_right",
+     "unit": "L^3",
+     "meaning": "elastic section modulus about the vertical axis, right edge"
+    },
+    {
+     "name": "zpx",
+     "unit": "L^3",
+     "meaning": "plastic section modulus about the horizontal axis; null when the shape has no closed form"
+    },
+    {
+     "name": "zpy",
+     "unit": "L^3",
+     "meaning": "plastic section modulus about the vertical axis; null when the shape has no closed form"
+    }
+   ],
+   "forms": [
+    "hollow_ellipse_f32"
+   ],
+   "example": {
+    "arguments": {
+     "width": 10.0,
+     "height": 6.0,
+     "inner_width": 8.0,
+     "inner_height": 4.0
+    },
+    "result": {
+     "area": 21.991148575128552,
+     "cx": 5.0,
+     "cy": 3.0,
+     "ixx": 80.89601082993717,
+     "iyy": 193.99334635916972,
+     "ixy": 0.0,
+     "polar": 274.8893571891069,
+     "i1": 193.99334635916972,
+     "i2": 80.89601082993717,
+     "theta": 1.5707963267948966,
+     "rx": 1.917960226013936,
+     "ry": 2.97008898375597,
+     "r1": 2.97008898375597,
+     "r2": 1.917960226013936,
+     "c_left": 5.0,
+     "c_right": 5.0,
+     "c_bottom": 3.0,
+     "c_top": 3.0,
+     "zx_bottom": 26.96533694331239,
+     "zx_top": 26.96533694331239,
+     "zy_left": 38.798669271833944,
+     "zy_right": 38.798669271833944,
+     "zpx": 38.666666666666664,
+     "zpy": 57.33333333333333
+    }
+   },
+   "source": "definition",
+   "notice": "A result is not a design. You are responsible for the use of a result."
+  },
+  {
+   "function": "hollow_rectangle",
+   "summary": "Area and bending numbers of a square or rectangular tube from its outside size and wall",
+   "other_names": [
+    "box section",
+    "rectangular tube",
+    "RHS",
+    "SHS",
+    "hollow rectangular section",
+    "square tube"
+   ],
+   "group": "hollow",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "width",
+     "unit": "L",
+     "meaning": "outside width"
+    },
+    {
+     "name": "height",
+     "unit": "L",
+     "meaning": "outside height"
+    },
+    {
+     "name": "thickness",
+     "unit": "L",
+     "meaning": "wall thickness"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "area",
+     "unit": "L^2",
+     "meaning": "area of the cross section"
+    },
+    {
+     "name": "cx",
+     "unit": "L",
+     "meaning": "x of the centroid (balance point)"
+    },
+    {
+     "name": "cy",
+     "unit": "L",
+     "meaning": "y of the centroid"
+    },
+    {
+     "name": "ixx",
+     "unit": "L^4",
+     "meaning": "second moment of area about the horizontal centroid axis"
+    },
+    {
+     "name": "iyy",
+     "unit": "L^4",
+     "meaning": "second moment of area about the vertical centroid axis"
+    },
+    {
+     "name": "ixy",
+     "unit": "L^4",
+     "meaning": "product of inertia about the centroid axes"
+    },
+    {
+     "name": "polar",
+     "unit": "L^4",
+     "meaning": "polar second moment of area (ixx + iyy)"
+    },
+    {
+     "name": "i1",
+     "unit": "L^4",
+     "meaning": "larger principal second moment"
+    },
+    {
+     "name": "i2",
+     "unit": "L^4",
+     "meaning": "smaller principal second moment"
+    },
+    {
+     "name": "theta",
+     "unit": "rad",
+     "meaning": "angle from the x axis to the axis of i1"
+    },
+    {
+     "name": "rx",
+     "unit": "L",
+     "meaning": "radius of gyration about the horizontal axis"
+    },
+    {
+     "name": "ry",
+     "unit": "L",
+     "meaning": "radius of gyration about the vertical axis"
+    },
+    {
+     "name": "r1",
+     "unit": "L",
+     "meaning": "radius of gyration of the larger principal moment"
+    },
+    {
+     "name": "r2",
+     "unit": "L",
+     "meaning": "radius of gyration of the smaller principal moment"
+    },
+    {
+     "name": "c_left",
+     "unit": "L",
+     "meaning": "distance from the centroid to the left edge"
+    },
+    {
+     "name": "c_right",
+     "unit": "L",
+     "meaning": "distance from the centroid to the right edge"
+    },
+    {
+     "name": "c_bottom",
+     "unit": "L",
+     "meaning": "distance from the centroid to the bottom edge"
+    },
+    {
+     "name": "c_top",
+     "unit": "L",
+     "meaning": "distance from the centroid to the top edge"
+    },
+    {
+     "name": "zx_bottom",
+     "unit": "L^3",
+     "meaning": "elastic section modulus about the horizontal axis, bottom edge"
+    },
+    {
+     "name": "zx_top",
+     "unit": "L^3",
+     "meaning": "elastic section modulus about the horizontal axis, top edge"
+    },
+    {
+     "name": "zy_left",
+     "unit": "L^3",
+     "meaning": "elastic section modulus about the vertical axis, left edge"
+    },
+    {
+     "name": "zy_right",
+     "unit": "L^3",
+     "meaning": "elastic section modulus about the vertical axis, right edge"
+    },
+    {
+     "name": "zpx",
+     "unit": "L^3",
+     "meaning": "plastic section modulus about the horizontal axis; null when the shape has no closed form"
+    },
+    {
+     "name": "zpy",
+     "unit": "L^3",
+     "meaning": "plastic section modulus about the vertical axis; null when the shape has no closed form"
+    }
+   ],
+   "forms": [
+    "hollow_rectangle_f32"
+   ],
+   "example": {
+    "arguments": {
+     "width": 100.0,
+     "height": 60.0,
+     "thickness": 5.0
+    },
+    "result": {
+     "area": 1500.0,
+     "cx": 50.0,
+     "cy": 30.0,
+     "ixx": 862500.0000000001,
+     "iyy": 1962500.0,
+     "ixy": 0.0,
+     "polar": 2825000.0,
+     "i1": 1962500.0,
+     "i2": 862500.0000000001,
+     "theta": 1.5707963267948966,
+     "rx": 23.9791576165636,
+     "ry": 36.17089069035117,
+     "r1": 36.17089069035117,
+     "r2": 23.9791576165636,
+     "c_left": 50.0,
+     "c_right": 50.0,
+     "c_bottom": 30.0,
+     "c_top": 30.0,
+     "zx_bottom": 28750.000000000004,
+     "zx_top": 28750.000000000004,
+     "zy_left": 39250.0,
+     "zy_right": 39250.0,
+     "zpx": 33750.0,
+     "zpy": 48750.0
+    }
+   },
+   "source": "definition",
+   "notice": "A result is not a design. You are responsible for the use of a result."
+  },
+  {
+   "function": "hollow_rectangle_rounded",
+   "summary": "Area and bending numbers of a rectangular tube with rounded outside corners",
+   "other_names": [
+    "rounded box section",
+    "rounded rectangular tube",
+    "cold formed tube",
+    "rounded RHS",
+    "rounded corner tube"
+   ],
+   "group": "hollow",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "width",
+     "unit": "L",
+     "meaning": "outside width"
+    },
+    {
+     "name": "height",
+     "unit": "L",
+     "meaning": "outside height"
+    },
+    {
+     "name": "thickness",
+     "unit": "L",
+     "meaning": "wall thickness"
+    },
+    {
+     "name": "outer_radius",
+     "unit": "L",
+     "meaning": "radius of the outside corners"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "area",
+     "unit": "L^2",
+     "meaning": "area of the cross section"
+    },
+    {
+     "name": "cx",
+     "unit": "L",
+     "meaning": "x of the centroid (balance point)"
+    },
+    {
+     "name": "cy",
+     "unit": "L",
+     "meaning": "y of the centroid"
+    },
+    {
+     "name": "ixx",
+     "unit": "L^4",
+     "meaning": "second moment of area about the horizontal centroid axis"
+    },
+    {
+     "name": "iyy",
+     "unit": "L^4",
+     "meaning": "second moment of area about the vertical centroid axis"
+    },
+    {
+     "name": "ixy",
+     "unit": "L^4",
+     "meaning": "product of inertia about the centroid axes"
+    },
+    {
+     "name": "polar",
+     "unit": "L^4",
+     "meaning": "polar second moment of area (ixx + iyy)"
+    },
+    {
+     "name": "i1",
+     "unit": "L^4",
+     "meaning": "larger principal second moment"
+    },
+    {
+     "name": "i2",
+     "unit": "L^4",
+     "meaning": "smaller principal second moment"
+    },
+    {
+     "name": "theta",
+     "unit": "rad",
+     "meaning": "angle from the x axis to the axis of i1"
+    },
+    {
+     "name": "rx",
+     "unit": "L",
+     "meaning": "radius of gyration about the horizontal axis"
+    },
+    {
+     "name": "ry",
+     "unit": "L",
+     "meaning": "radius of gyration about the vertical axis"
+    },
+    {
+     "name": "r1",
+     "unit": "L",
+     "meaning": "radius of gyration of the larger principal moment"
+    },
+    {
+     "name": "r2",
+     "unit": "L",
+     "meaning": "radius of gyration of the smaller principal moment"
+    },
+    {
+     "name": "c_left",
+     "unit": "L",
+     "meaning": "distance from the centroid to the left edge"
+    },
+    {
+     "name": "c_right",
+     "unit": "L",
+     "meaning": "distance from the centroid to the right edge"
+    },
+    {
+     "name": "c_bottom",
+     "unit": "L",
+     "meaning": "distance from the centroid to the bottom edge"
+    },
+    {
+     "name": "c_top",
+     "unit": "L",
+     "meaning": "distance from the centroid to the top edge"
+    },
+    {
+     "name": "zx_bottom",
+     "unit": "L^3",
+     "meaning": "elastic section modulus about the horizontal axis, bottom edge"
+    },
+    {
+     "name": "zx_top",
+     "unit": "L^3",
+     "meaning": "elastic section modulus about the horizontal axis, top edge"
+    },
+    {
+     "name": "zy_left",
+     "unit": "L^3",
+     "meaning": "elastic section modulus about the vertical axis, left edge"
+    },
+    {
+     "name": "zy_right",
+     "unit": "L^3",
+     "meaning": "elastic section modulus about the vertical axis, right edge"
+    },
+    {
+     "name": "zpx",
+     "unit": "L^3",
+     "meaning": "plastic section modulus about the horizontal axis; null when the shape has no closed form"
+    },
+    {
+     "name": "zpy",
+     "unit": "L^3",
+     "meaning": "plastic section modulus about the vertical axis; null when the shape has no closed form"
+    }
+   ],
+   "forms": [
+    "hollow_rectangle_rounded_f32"
+   ],
+   "example": {
+    "arguments": {
+     "width": 100.0,
+     "height": 60.0,
+     "thickness": 5.0,
+     "outer_radius": 10.0
+    },
+    "result": {
+     "area": 1435.6194490192345,
+     "cx": 50.0,
+     "cy": 30.0,
+     "ixx": 808277.5540562116,
+     "iyy": 1807687.5595459596,
+     "ixy": 0.0,
+     "polar": 2615965.113602171,
+     "i1": 1807687.5595459596,
+     "i2": 808277.5540562116,
+     "theta": 1.5707963267948966,
+     "rx": 23.72797043945693,
+     "ry": 35.484771907068726,
+     "r1": 35.484771907068726,
+     "r2": 23.72797043945693,
+     "c_left": 50.0,
+     "c_right": 50.0,
+     "c_bottom": 30.0,
+     "c_top": 30.0,
+     "zx_bottom": 26942.585135207053,
+     "zx_top": 26942.585135207053,
+     "zy_left": 36153.75119091919,
+     "zy_right": 36153.75119091919,
+     "zpx": 31879.055647051355,
+     "zpy": 45591.444627436045
+    }
+   },
+   "source": "definition",
+   "notice": "A result is not a design. You are responsible for the use of a result."
+  },
+  {
+   "function": "i_shape",
+   "summary": "Area and bending numbers of an I beam whose top and bottom flanges differ",
+   "other_names": [
+    "unequal flange I beam",
+    "asymmetric I beam",
+    "plate girder",
+    "monosymmetric I section",
+    "girder"
+   ],
+   "group": "steel",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "depth",
+     "unit": "L",
+     "meaning": "total height"
+    },
+    {
+     "name": "top_width",
+     "unit": "L",
+     "meaning": "width of the top flange"
+    },
+    {
+     "name": "top_thickness",
+     "unit": "L",
+     "meaning": "thickness of the top flange"
+    },
+    {
+     "name": "bottom_width",
+     "unit": "L",
+     "meaning": "width of the bottom flange"
+    },
+    {
+     "name": "bottom_thickness",
+     "unit": "L",
+     "meaning": "thickness of the bottom flange"
+    },
+    {
+     "name": "web_thickness",
+     "unit": "L",
+     "meaning": "thickness of the web"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "area",
+     "unit": "L^2",
+     "meaning": "area of the cross section"
+    },
+    {
+     "name": "cx",
+     "unit": "L",
+     "meaning": "x of the centroid (balance point)"
+    },
+    {
+     "name": "cy",
+     "unit": "L",
+     "meaning": "y of the centroid"
+    },
+    {
+     "name": "ixx",
+     "unit": "L^4",
+     "meaning": "second moment of area about the horizontal centroid axis"
+    },
+    {
+     "name": "iyy",
+     "unit": "L^4",
+     "meaning": "second moment of area about the vertical centroid axis"
+    },
+    {
+     "name": "ixy",
+     "unit": "L^4",
+     "meaning": "product of inertia about the centroid axes"
+    },
+    {
+     "name": "polar",
+     "unit": "L^4",
+     "meaning": "polar second moment of area (ixx + iyy)"
+    },
+    {
+     "name": "i1",
+     "unit": "L^4",
+     "meaning": "larger principal second moment"
+    },
+    {
+     "name": "i2",
+     "unit": "L^4",
+     "meaning": "smaller principal second moment"
+    },
+    {
+     "name": "theta",
+     "unit": "rad",
+     "meaning": "angle from the x axis to the axis of i1"
+    },
+    {
+     "name": "rx",
+     "unit": "L",
+     "meaning": "radius of gyration about the horizontal axis"
+    },
+    {
+     "name": "ry",
+     "unit": "L",
+     "meaning": "radius of gyration about the vertical axis"
+    },
+    {
+     "name": "r1",
+     "unit": "L",
+     "meaning": "radius of gyration of the larger principal moment"
+    },
+    {
+     "name": "r2",
+     "unit": "L",
+     "meaning": "radius of gyration of the smaller principal moment"
+    },
+    {
+     "name": "c_left",
+     "unit": "L",
+     "meaning": "distance from the centroid to the left edge"
+    },
+    {
+     "name": "c_right",
+     "unit": "L",
+     "meaning": "distance from the centroid to the right edge"
+    },
+    {
+     "name": "c_bottom",
+     "unit": "L",
+     "meaning": "distance from the centroid to the bottom edge"
+    },
+    {
+     "name": "c_top",
+     "unit": "L",
+     "meaning": "distance from the centroid to the top edge"
+    },
+    {
+     "name": "zx_bottom",
+     "unit": "L^3",
+     "meaning": "elastic section modulus about the horizontal axis, bottom edge"
+    },
+    {
+     "name": "zx_top",
+     "unit": "L^3",
+     "meaning": "elastic section modulus about the horizontal axis, top edge"
+    },
+    {
+     "name": "zy_left",
+     "unit": "L^3",
+     "meaning": "elastic section modulus about the vertical axis, left edge"
+    },
+    {
+     "name": "zy_right",
+     "unit": "L^3",
+     "meaning": "elastic section modulus about the vertical axis, right edge"
+    },
+    {
+     "name": "zpx",
+     "unit": "L^3",
+     "meaning": "plastic section modulus about the horizontal axis; null when the shape has no closed form"
+    },
+    {
+     "name": "zpy",
+     "unit": "L^3",
+     "meaning": "plastic section modulus about the vertical axis; null when the shape has no closed form"
+    }
+   ],
+   "forms": [
+    "i_shape_f32"
+   ],
+   "example": {
+    "arguments": {
+     "depth": 200.0,
+     "top_width": 120.0,
+     "top_thickness": 10.0,
+     "bottom_width": 100.0,
+     "bottom_thickness": 8.0,
+     "web_thickness": 6.0
+    },
+    "result": {
+     "area": 3092.0,
+     "cx": 60.0,
+     "cy": 111.67787839586029,
+     "ixx": 20810777.833548944,
+     "iyy": 2109942.6666666665,
+     "ixy": 0.0,
+     "polar": 22920720.500215612,
+     "i1": 20810777.833548944,
+     "i2": 2109942.6666666665,
+     "theta": 0.0,
+     "rx": 82.0397661629181,
+     "ry": 26.122550930142463,
+     "r1": 82.0397661629181,
+     "r2": 26.122550930142463,
+     "c_left": 60.0,
+     "c_right": 60.0,
+     "c_bottom": 111.67787839586029,
+     "c_top": 88.32212160413971,
+     "zx_bottom": 186346.4647831308,
+     "zx_top": 235623.6179065419,
+     "zy_left": 35165.71111111111,
+     "zy_right": 35165.71111111111,
+     "zpx": 234219.33333333334,
+     "zpy": 57638.0
+    }
+   },
+   "source": "definition",
+   "notice": "A result is not a design. You are responsible for the use of a result."
+  },
+  {
+   "function": "i_shape_symmetric",
+   "summary": "Area and bending numbers of an I beam with two equal flanges, plain corners",
+   "other_names": [
+    "I beam",
+    "H beam",
+    "wide flange",
+    "universal beam",
+    "W shape",
+    "I section",
+    "steel joist"
+   ],
+   "group": "steel",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "depth",
+     "unit": "L",
+     "meaning": "total height"
+    },
+    {
+     "name": "flange_width",
+     "unit": "L",
+     "meaning": "width of each flange"
+    },
+    {
+     "name": "flange_thickness",
+     "unit": "L",
+     "meaning": "thickness of each flange"
+    },
+    {
+     "name": "web_thickness",
+     "unit": "L",
+     "meaning": "thickness of the web"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "area",
+     "unit": "L^2",
+     "meaning": "area of the cross section"
+    },
+    {
+     "name": "cx",
+     "unit": "L",
+     "meaning": "x of the centroid (balance point)"
+    },
+    {
+     "name": "cy",
+     "unit": "L",
+     "meaning": "y of the centroid"
+    },
+    {
+     "name": "ixx",
+     "unit": "L^4",
+     "meaning": "second moment of area about the horizontal centroid axis"
+    },
+    {
+     "name": "iyy",
+     "unit": "L^4",
+     "meaning": "second moment of area about the vertical centroid axis"
+    },
+    {
+     "name": "ixy",
+     "unit": "L^4",
+     "meaning": "product of inertia about the centroid axes"
+    },
+    {
+     "name": "polar",
+     "unit": "L^4",
+     "meaning": "polar second moment of area (ixx + iyy)"
+    },
+    {
+     "name": "i1",
+     "unit": "L^4",
+     "meaning": "larger principal second moment"
+    },
+    {
+     "name": "i2",
+     "unit": "L^4",
+     "meaning": "smaller principal second moment"
+    },
+    {
+     "name": "theta",
+     "unit": "rad",
+     "meaning": "angle from the x axis to the axis of i1"
+    },
+    {
+     "name": "rx",
+     "unit": "L",
+     "meaning": "radius of gyration about the horizontal axis"
+    },
+    {
+     "name": "ry",
+     "unit": "L",
+     "meaning": "radius of gyration about the vertical axis"
+    },
+    {
+     "name": "r1",
+     "unit": "L",
+     "meaning": "radius of gyration of the larger principal moment"
+    },
+    {
+     "name": "r2",
+     "unit": "L",
+     "meaning": "radius of gyration of the smaller principal moment"
+    },
+    {
+     "name": "c_left",
+     "unit": "L",
+     "meaning": "distance from the centroid to the left edge"
+    },
+    {
+     "name": "c_right",
+     "unit": "L",
+     "meaning": "distance from the centroid to the right edge"
+    },
+    {
+     "name": "c_bottom",
+     "unit": "L",
+     "meaning": "distance from the centroid to the bottom edge"
+    },
+    {
+     "name": "c_top",
+     "unit": "L",
+     "meaning": "distance from the centroid to the top edge"
+    },
+    {
+     "name": "zx_bottom",
+     "unit": "L^3",
+     "meaning": "elastic section modulus about the horizontal axis, bottom edge"
+    },
+    {
+     "name": "zx_top",
+     "unit": "L^3",
+     "meaning": "elastic section modulus about the horizontal axis, top edge"
+    },
+    {
+     "name": "zy_left",
+     "unit": "L^3",
+     "meaning": "elastic section modulus about the vertical axis, left edge"
+    },
+    {
+     "name": "zy_right",
+     "unit": "L^3",
+     "meaning": "elastic section modulus about the vertical axis, right edge"
+    },
+    {
+     "name": "zpx",
+     "unit": "L^3",
+     "meaning": "plastic section modulus about the horizontal axis; null when the shape has no closed form"
+    },
+    {
+     "name": "zpy",
+     "unit": "L^3",
+     "meaning": "plastic section modulus about the vertical axis; null when the shape has no closed form"
+    }
+   ],
+   "forms": [
+    "i_shape_symmetric_f32"
+   ],
+   "example": {
+    "arguments": {
+     "depth": 200.0,
+     "flange_width": 100.0,
+     "flange_thickness": 10.0,
+     "web_thickness": 6.0
+    },
+    "result": {
+     "area": 3080.0,
+     "cx": 50.0,
+     "cy": 100.0,
+     "ixx": 20982666.666666668,
+     "iyy": 1669906.6666666667,
+     "ixy": 0.0,
+     "polar": 22652573.333333336,
+     "i1": 20982666.666666668,
+     "i2": 1669906.6666666667,
+     "theta": 0.0,
+     "rx": 82.53819789984583,
+     "ry": 23.28470504811021,
+     "r1": 82.53819789984583,
+     "r2": 23.28470504811021,
+     "c_left": 50.0,
+     "c_right": 50.0,
+     "c_bottom": 100.0,
+     "c_top": 100.0,
+     "zx_bottom": 209826.6666666667,
+     "zx_top": 209826.6666666667,
+     "zy_left": 33398.13333333333,
+     "zy_right": 33398.13333333333,
+     "zpx": 238600.0,
+     "zpy": 51620.0
+    }
+   },
+   "source": "definition",
+   "notice": "A result is not a design. You are responsible for the use of a result."
+  },
+  {
+   "function": "i_shape_symmetric_filleted",
+   "summary": "Area and bending numbers of an I beam with rounded corners between flange and web",
+   "other_names": [
+    "rolled I beam",
+    "I beam with fillets",
+    "rolled wide flange",
+    "IPE",
+    "HEA",
+    "rounded root I beam"
+   ],
+   "group": "steel",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "depth",
+     "unit": "L",
+     "meaning": "total height"
+    },
+    {
+     "name": "flange_width",
+     "unit": "L",
+     "meaning": "width of each flange"
+    },
+    {
+     "name": "flange_thickness",
+     "unit": "L",
+     "meaning": "thickness of each flange"
+    },
+    {
+     "name": "web_thickness",
+     "unit": "L",
+     "meaning": "thickness of the web"
+    },
+    {
+     "name": "root_radius",
+     "unit": "L",
+     "meaning": "radius of the rounded inside corners"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "area",
+     "unit": "L^2",
+     "meaning": "area of the cross section"
+    },
+    {
+     "name": "cx",
+     "unit": "L",
+     "meaning": "x of the centroid (balance point)"
+    },
+    {
+     "name": "cy",
+     "unit": "L",
+     "meaning": "y of the centroid"
+    },
+    {
+     "name": "ixx",
+     "unit": "L^4",
+     "meaning": "second moment of area about the horizontal centroid axis"
+    },
+    {
+     "name": "iyy",
+     "unit": "L^4",
+     "meaning": "second moment of area about the vertical centroid axis"
+    },
+    {
+     "name": "ixy",
+     "unit": "L^4",
+     "meaning": "product of inertia about the centroid axes"
+    },
+    {
+     "name": "polar",
+     "unit": "L^4",
+     "meaning": "polar second moment of area (ixx + iyy)"
+    },
+    {
+     "name": "i1",
+     "unit": "L^4",
+     "meaning": "larger principal second moment"
+    },
+    {
+     "name": "i2",
+     "unit": "L^4",
+     "meaning": "smaller principal second moment"
+    },
+    {
+     "name": "theta",
+     "unit": "rad",
+     "meaning": "angle from the x axis to the axis of i1"
+    },
+    {
+     "name": "rx",
+     "unit": "L",
+     "meaning": "radius of gyration about the horizontal axis"
+    },
+    {
+     "name": "ry",
+     "unit": "L",
+     "meaning": "radius of gyration about the vertical axis"
+    },
+    {
+     "name": "r1",
+     "unit": "L",
+     "meaning": "radius of gyration of the larger principal moment"
+    },
+    {
+     "name": "r2",
+     "unit": "L",
+     "meaning": "radius of gyration of the smaller principal moment"
+    },
+    {
+     "name": "c_left",
+     "unit": "L",
+     "meaning": "distance from the centroid to the left edge"
+    },
+    {
+     "name": "c_right",
+     "unit": "L",
+     "meaning": "distance from the centroid to the right edge"
+    },
+    {
+     "name": "c_bottom",
+     "unit": "L",
+     "meaning": "distance from the centroid to the bottom edge"
+    },
+    {
+     "name": "c_top",
+     "unit": "L",
+     "meaning": "distance from the centroid to the top edge"
+    },
+    {
+     "name": "zx_bottom",
+     "unit": "L^3",
+     "meaning": "elastic section modulus about the horizontal axis, bottom edge"
+    },
+    {
+     "name": "zx_top",
+     "unit": "L^3",
+     "meaning": "elastic section modulus about the horizontal axis, top edge"
+    },
+    {
+     "name": "zy_left",
+     "unit": "L^3",
+     "meaning": "elastic section modulus about the vertical axis, left edge"
+    },
+    {
+     "name": "zy_right",
+     "unit": "L^3",
+     "meaning": "elastic section modulus about the vertical axis, right edge"
+    },
+    {
+     "name": "zpx",
+     "unit": "L^3",
+     "meaning": "plastic section modulus about the horizontal axis; null when the shape has no closed form"
+    },
+    {
+     "name": "zpy",
+     "unit": "L^3",
+     "meaning": "plastic section modulus about the vertical axis; null when the shape has no closed form"
+    }
+   ],
+   "forms": [
+    "i_shape_symmetric_filleted_f32"
+   ],
+   "example": {
+    "arguments": {
+     "depth": 200.0,
+     "flange_width": 100.0,
+     "flange_thickness": 10.0,
+     "web_thickness": 6.0,
+     "root_radius": 8.0
+    },
+    "result": {
+     "area": 3134.938070170253,
+     "cx": 50.0,
+     "cy": 100.0,
+     "ixx": 21410293.259614173,
+     "iyy": 1671289.1822799915,
+     "ixy": 0.0,
+     "polar": 23081582.441894166,
+     "i1": 21410293.259614173,
+     "i2": 1671289.1822799915,
+     "theta": 0.0,
+     "rx": 82.64124000716171,
+     "ry": 23.089329323110896,
+     "r1": 82.64124000716171,
+     "r2": 23.089329323110896,
+     "c_left": 50.0,
+     "c_right": 50.0,
+     "c_bottom": 100.0,
+     "c_top": 100.0,
+     "zx_bottom": 214102.93259614173,
+     "zx_top": 214102.93259614173,
+     "zy_left": 33425.783645599826,
+     "zy_right": 33425.783645599826,
+     "zpx": 243446.2550872941,
+     "zpy": 51882.98543853945
+    }
+   },
+   "source": "definition",
+   "notice": "A result is not a design. You are responsible for the use of a result."
+  },
+  {
+   "function": "i_shape_symmetric_tapered",
+   "summary": "Area and bending numbers of an I beam with flanges that thicken toward the web",
+   "other_names": [
+    "tapered flange I beam",
+    "sloped flange I beam",
+    "standard I beam",
+    "S shape",
+    "American standard beam"
+   ],
+   "group": "steel",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "depth",
+     "unit": "L",
+     "meaning": "total height"
+    },
+    {
+     "name": "flange_width",
+     "unit": "L",
+     "meaning": "width of each flange"
+    },
+    {
+     "name": "flange_thickness",
+     "unit": "L",
+     "meaning": "thickness of each flange"
+    },
+    {
+     "name": "web_thickness",
+     "unit": "L",
+     "meaning": "thickness of the web"
+    },
+    {
+     "name": "slope",
+     "unit": "1",
+     "meaning": "rise of the flange thickness per unit of inward distance"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "area",
+     "unit": "L^2",
+     "meaning": "area of the cross section"
+    },
+    {
+     "name": "cx",
+     "unit": "L",
+     "meaning": "x of the centroid (balance point)"
+    },
+    {
+     "name": "cy",
+     "unit": "L",
+     "meaning": "y of the centroid"
+    },
+    {
+     "name": "ixx",
+     "unit": "L^4",
+     "meaning": "second moment of area about the horizontal centroid axis"
+    },
+    {
+     "name": "iyy",
+     "unit": "L^4",
+     "meaning": "second moment of area about the vertical centroid axis"
+    },
+    {
+     "name": "ixy",
+     "unit": "L^4",
+     "meaning": "product of inertia about the centroid axes"
+    },
+    {
+     "name": "polar",
+     "unit": "L^4",
+     "meaning": "polar second moment of area (ixx + iyy)"
+    },
+    {
+     "name": "i1",
+     "unit": "L^4",
+     "meaning": "larger principal second moment"
+    },
+    {
+     "name": "i2",
+     "unit": "L^4",
+     "meaning": "smaller principal second moment"
+    },
+    {
+     "name": "theta",
+     "unit": "rad",
+     "meaning": "angle from the x axis to the axis of i1"
+    },
+    {
+     "name": "rx",
+     "unit": "L",
+     "meaning": "radius of gyration about the horizontal axis"
+    },
+    {
+     "name": "ry",
+     "unit": "L",
+     "meaning": "radius of gyration about the vertical axis"
+    },
+    {
+     "name": "r1",
+     "unit": "L",
+     "meaning": "radius of gyration of the larger principal moment"
+    },
+    {
+     "name": "r2",
+     "unit": "L",
+     "meaning": "radius of gyration of the smaller principal moment"
+    },
+    {
+     "name": "c_left",
+     "unit": "L",
+     "meaning": "distance from the centroid to the left edge"
+    },
+    {
+     "name": "c_right",
+     "unit": "L",
+     "meaning": "distance from the centroid to the right edge"
+    },
+    {
+     "name": "c_bottom",
+     "unit": "L",
+     "meaning": "distance from the centroid to the bottom edge"
+    },
+    {
+     "name": "c_top",
+     "unit": "L",
+     "meaning": "distance from the centroid to the top edge"
+    },
+    {
+     "name": "zx_bottom",
+     "unit": "L^3",
+     "meaning": "elastic section modulus about the horizontal axis, bottom edge"
+    },
+    {
+     "name": "zx_top",
+     "unit": "L^3",
+     "meaning": "elastic section modulus about the horizontal axis, top edge"
+    },
+    {
+     "name": "zy_left",
+     "unit": "L^3",
+     "meaning": "elastic section modulus about the vertical axis, left edge"
+    },
+    {
+     "name": "zy_right",
+     "unit": "L^3",
+     "meaning": "elastic section modulus about the vertical axis, right edge"
+    },
+    {
+     "name": "zpx",
+     "unit": "L^3",
+     "meaning": "plastic section modulus about the horizontal axis; null when the shape has no closed form"
+    },
+    {
+     "name": "zpy",
+     "unit": "L^3",
+     "meaning": "plastic section modulus about the vertical axis; null when the shape has no closed form"
+    }
+   ],
+   "forms": [
+    "i_shape_symmetric_tapered_f32"
+   ],
+   "example": {
+    "arguments": {
+     "depth": 200.0,
+     "flange_width": 100.0,
+     "flange_thickness": 10.0,
+     "web_thickness": 6.0,
+     "slope": 0.1
+    },
+    "result": {
+     "area": 3521.800000000001,
+     "cx": 49.99999999999999,
+     "cy": 99.99999999999997,
+     "ixx": 24438285.62700002,
+     "iyy": 1878068.1000000015,
+     "ixy": 3.725290298461914e-09,
+     "polar": 26316353.72700002,
+     "i1": 24438285.62700002,
+     "i2": 1878068.1000000015,
+     "theta": -1.6512652389115908e-16,
+     "rx": 83.30153872099396,
+     "ry": 23.092626080519278,
+     "r1": 83.30153872099396,
+     "r2": 23.092626080519278,
+     "c_left": 49.99999999999999,
+     "c_right": 50.00000000000001,
+     "c_bottom": 99.99999999999997,
+     "c_top": 100.00000000000003,
+     "zx_bottom": 244382.85627000025,
+     "zx_top": 244382.8562700001,
+     "zy_left": 37561.36200000004,
+     "zy_right": 37561.36200000002,
+     "zpx": null,
+     "zpy": null
+    }
+   },
+   "source": "derivation",
+   "notice": "A result is not a design. You are responsible for the use of a result."
+  },
+  {
+   "function": "polygon",
+   "summary": "Area and bending numbers of any flat outline given by its corner points",
+   "other_names": [
+    "arbitrary shape",
+    "custom outline",
+    "polygon section",
+    "irregular shape",
+    "corner points",
+    "vertices"
+   ],
+   "group": "poly",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "vertices",
+     "unit": "L",
+     "meaning": "list of [x, y] corner points in order along the edge"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "area",
+     "unit": "L^2",
+     "meaning": "area of the cross section"
+    },
+    {
+     "name": "cx",
+     "unit": "L",
+     "meaning": "x of the centroid (balance point)"
+    },
+    {
+     "name": "cy",
+     "unit": "L",
+     "meaning": "y of the centroid"
+    },
+    {
+     "name": "ixx",
+     "unit": "L^4",
+     "meaning": "second moment of area about the horizontal centroid axis"
+    },
+    {
+     "name": "iyy",
+     "unit": "L^4",
+     "meaning": "second moment of area about the vertical centroid axis"
+    },
+    {
+     "name": "ixy",
+     "unit": "L^4",
+     "meaning": "product of inertia about the centroid axes"
+    },
+    {
+     "name": "polar",
+     "unit": "L^4",
+     "meaning": "polar second moment of area (ixx + iyy)"
+    },
+    {
+     "name": "i1",
+     "unit": "L^4",
+     "meaning": "larger principal second moment"
+    },
+    {
+     "name": "i2",
+     "unit": "L^4",
+     "meaning": "smaller principal second moment"
+    },
+    {
+     "name": "theta",
+     "unit": "rad",
+     "meaning": "angle from the x axis to the axis of i1"
+    },
+    {
+     "name": "rx",
+     "unit": "L",
+     "meaning": "radius of gyration about the horizontal axis"
+    },
+    {
+     "name": "ry",
+     "unit": "L",
+     "meaning": "radius of gyration about the vertical axis"
+    },
+    {
+     "name": "r1",
+     "unit": "L",
+     "meaning": "radius of gyration of the larger principal moment"
+    },
+    {
+     "name": "r2",
+     "unit": "L",
+     "meaning": "radius of gyration of the smaller principal moment"
+    },
+    {
+     "name": "c_left",
+     "unit": "L",
+     "meaning": "distance from the centroid to the left edge"
+    },
+    {
+     "name": "c_right",
+     "unit": "L",
+     "meaning": "distance from the centroid to the right edge"
+    },
+    {
+     "name": "c_bottom",
+     "unit": "L",
+     "meaning": "distance from the centroid to the bottom edge"
+    },
+    {
+     "name": "c_top",
+     "unit": "L",
+     "meaning": "distance from the centroid to the top edge"
+    },
+    {
+     "name": "zx_bottom",
+     "unit": "L^3",
+     "meaning": "elastic section modulus about the horizontal axis, bottom edge"
+    },
+    {
+     "name": "zx_top",
+     "unit": "L^3",
+     "meaning": "elastic section modulus about the horizontal axis, top edge"
+    },
+    {
+     "name": "zy_left",
+     "unit": "L^3",
+     "meaning": "elastic section modulus about the vertical axis, left edge"
+    },
+    {
+     "name": "zy_right",
+     "unit": "L^3",
+     "meaning": "elastic section modulus about the vertical axis, right edge"
+    },
+    {
+     "name": "zpx",
+     "unit": "L^3",
+     "meaning": "plastic section modulus about the horizontal axis; null when the shape has no closed form"
+    },
+    {
+     "name": "zpy",
+     "unit": "L^3",
+     "meaning": "plastic section modulus about the vertical axis; null when the shape has no closed form"
+    }
+   ],
+   "forms": [
+    "polygon_f32"
+   ],
+   "example": {
+    "arguments": {
+     "vertices": [
+      [
+       0.0,
+       0.0
+      ],
+      [
+       4.0,
+       0.0
+      ],
+      [
+       4.0,
+       2.0
+      ],
+      [
+       0.0,
+       2.0
+      ]
+     ]
+    },
+    "result": {
+     "area": 8.0,
+     "cx": 2.0,
+     "cy": 1.0,
+     "ixx": 2.666666666666666,
+     "iyy": 10.666666666666664,
+     "ixy": 0.0,
+     "polar": 13.33333333333333,
+     "i1": 10.666666666666664,
+     "i2": 2.666666666666666,
+     "theta": 1.5707963267948966,
+     "rx": 0.5773502691896257,
+     "ry": 1.1547005383792515,
+     "r1": 1.1547005383792515,
+     "r2": 0.5773502691896257,
+     "c_left": 2.0,
+     "c_right": 2.0,
+     "c_bottom": 1.0,
+     "c_top": 1.0,
+     "zx_bottom": 2.666666666666666,
+     "zx_top": 2.666666666666666,
+     "zy_left": 5.333333333333332,
+     "zy_right": 5.333333333333332,
+     "zpx": null,
+     "zpy": null
+    }
+   },
+   "source": "derivation",
+   "notice": "A result is not a design. You are responsible for the use of a result."
+  },
+  {
+   "function": "polygon_plastic",
+   "summary": "Plastic section moduli and equal area axes of a flat outline given by its corner points",
+   "other_names": [
+    "plastic modulus",
+    "full yield moment",
+    "plastic neutral axis",
+    "fully plastic section",
+    "plastic bending"
+   ],
+   "group": "poly",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "vertices",
+     "unit": "L",
+     "meaning": "list of [x, y] corner points in order along the edge"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "zpx",
+     "unit": "L^3",
+     "meaning": "plastic section modulus about the x axis"
+    },
+    {
+     "name": "zpy",
+     "unit": "L^3",
+     "meaning": "plastic section modulus about the y axis"
+    },
+    {
+     "name": "x_pna",
+     "unit": "L",
+     "meaning": "x of the vertical line that halves the area"
+    },
+    {
+     "name": "y_pna",
+     "unit": "L",
+     "meaning": "y of the horizontal line that halves the area"
+    }
+   ],
+   "forms": [
+    "polygon_plastic_f32"
+   ],
+   "example": {
+    "arguments": {
+     "vertices": [
+      [
+       0.0,
+       0.0
+      ],
+      [
+       4.0,
+       0.0
+      ],
+      [
+       4.0,
+       2.0
+      ],
+      [
+       0.0,
+       2.0
+      ]
+     ]
+    },
+    "result": {
+     "zpx": 4.0,
+     "zpy": 8.0,
+     "x_pna": 2.0,
+     "y_pna": 1.0
+    }
+   },
+   "source": "derivation",
+   "notice": "A result is not a design. You are responsible for the use of a result."
+  },
+  {
+   "function": "principal",
+   "summary": "Largest and smallest second moments of area and the angle of the largest",
+   "other_names": [
+    "principal axes",
+    "principal moments",
+    "strong axis",
+    "weak axis",
+    "major axis",
+    "minor axis"
+   ],
+   "group": "axes",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "moments",
+     "unit": "L^4",
+     "meaning": "record of ixx, iyy, ixy"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "i1",
+     "unit": "L^4",
+     "meaning": "larger principal moment"
+    },
+    {
+     "name": "i2",
+     "unit": "L^4",
+     "meaning": "smaller principal moment"
+    },
+    {
+     "name": "theta",
+     "unit": "rad",
+     "meaning": "angle from the x axis to the axis of i1"
+    }
+   ],
+   "forms": [
+    "principal_u",
+    "principal_propagate"
+   ],
+   "example": {
+    "arguments": {
+     "moments": {
+      "ixx": 2.6666666666666665,
+      "iyy": 10.666666666666666,
+      "ixy": 1.0
+     }
+    },
+    "result": {
+     "i1": 10.789772292284326,
+     "i2": 2.5435610410490055,
+     "theta": -1.4483069952314644
+    }
+   },
+   "source": "derivation",
+   "notice": "A result is not a design. You are responsible for the use of a result."
+  },
+  {
+   "function": "rectangle",
+   "summary": "Area, balance point and bending numbers of a solid rectangle, such as a plank or a bar",
+   "other_names": [
+    "rectangular bar",
+    "plank",
+    "flat bar",
+    "solid rectangle section",
+    "RECTANGLE"
+   ],
+   "group": "basic",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "width",
+     "unit": "L",
+     "meaning": "size along x"
+    },
+    {
+     "name": "height",
+     "unit": "L",
+     "meaning": "size along y"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "area",
+     "unit": "L^2",
+     "meaning": "area of the cross section"
+    },
+    {
+     "name": "cx",
+     "unit": "L",
+     "meaning": "x of the centroid (balance point)"
+    },
+    {
+     "name": "cy",
+     "unit": "L",
+     "meaning": "y of the centroid"
+    },
+    {
+     "name": "ixx",
+     "unit": "L^4",
+     "meaning": "second moment of area about the horizontal centroid axis"
+    },
+    {
+     "name": "iyy",
+     "unit": "L^4",
+     "meaning": "second moment of area about the vertical centroid axis"
+    },
+    {
+     "name": "ixy",
+     "unit": "L^4",
+     "meaning": "product of inertia about the centroid axes"
+    },
+    {
+     "name": "polar",
+     "unit": "L^4",
+     "meaning": "polar second moment of area (ixx + iyy)"
+    },
+    {
+     "name": "i1",
+     "unit": "L^4",
+     "meaning": "larger principal second moment"
+    },
+    {
+     "name": "i2",
+     "unit": "L^4",
+     "meaning": "smaller principal second moment"
+    },
+    {
+     "name": "theta",
+     "unit": "rad",
+     "meaning": "angle from the x axis to the axis of i1"
+    },
+    {
+     "name": "rx",
+     "unit": "L",
+     "meaning": "radius of gyration about the horizontal axis"
+    },
+    {
+     "name": "ry",
+     "unit": "L",
+     "meaning": "radius of gyration about the vertical axis"
+    },
+    {
+     "name": "r1",
+     "unit": "L",
+     "meaning": "radius of gyration of the larger principal moment"
+    },
+    {
+     "name": "r2",
+     "unit": "L",
+     "meaning": "radius of gyration of the smaller principal moment"
+    },
+    {
+     "name": "c_left",
+     "unit": "L",
+     "meaning": "distance from the centroid to the left edge"
+    },
+    {
+     "name": "c_right",
+     "unit": "L",
+     "meaning": "distance from the centroid to the right edge"
+    },
+    {
+     "name": "c_bottom",
+     "unit": "L",
+     "meaning": "distance from the centroid to the bottom edge"
+    },
+    {
+     "name": "c_top",
+     "unit": "L",
+     "meaning": "distance from the centroid to the top edge"
+    },
+    {
+     "name": "zx_bottom",
+     "unit": "L^3",
+     "meaning": "elastic section modulus about the horizontal axis, bottom edge"
+    },
+    {
+     "name": "zx_top",
+     "unit": "L^3",
+     "meaning": "elastic section modulus about the horizontal axis, top edge"
+    },
+    {
+     "name": "zy_left",
+     "unit": "L^3",
+     "meaning": "elastic section modulus about the vertical axis, left edge"
+    },
+    {
+     "name": "zy_right",
+     "unit": "L^3",
+     "meaning": "elastic section modulus about the vertical axis, right edge"
+    },
+    {
+     "name": "zpx",
+     "unit": "L^3",
+     "meaning": "plastic section modulus about the horizontal axis; null when the shape has no closed form"
+    },
+    {
+     "name": "zpy",
+     "unit": "L^3",
+     "meaning": "plastic section modulus about the vertical axis; null when the shape has no closed form"
+    }
+   ],
+   "forms": [
+    "rectangle_f32"
+   ],
+   "example": {
+    "arguments": {
+     "width": 4.0,
+     "height": 2.0
+    },
+    "result": {
+     "area": 8.0,
+     "cx": 2.0,
+     "cy": 1.0,
+     "ixx": 2.6666666666666665,
+     "iyy": 10.666666666666666,
+     "ixy": 0.0,
+     "polar": 13.333333333333332,
+     "i1": 10.666666666666666,
+     "i2": 2.6666666666666665,
+     "theta": 1.5707963267948966,
+     "rx": 0.5773502691896257,
+     "ry": 1.1547005383792515,
+     "r1": 1.1547005383792515,
+     "r2": 0.5773502691896257,
+     "c_left": 2.0,
+     "c_right": 2.0,
+     "c_bottom": 1.0,
+     "c_top": 1.0,
+     "zx_bottom": 2.6666666666666665,
+     "zx_top": 2.6666666666666665,
+     "zy_left": 5.333333333333333,
+     "zy_right": 5.333333333333333,
+     "zpx": 4.0,
+     "zpy": 8.0
+    }
+   },
+   "source": "definition",
+   "notice": "A result is not a design. You are responsible for the use of a result."
+  },
+  {
+   "function": "regular_polygon",
+   "summary": "Area and bending numbers of a regular polygon such as a hexagon bar or nut",
+   "other_names": [
+    "hexagon",
+    "hex bar",
+    "octagon",
+    "equal sided polygon",
+    "pentagon",
+    "hex nut"
+   ],
+   "group": "straight",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "sides",
+     "unit": "1",
+     "meaning": "number of sides, 3 or more"
+    },
+    {
+     "name": "circumradius",
+     "unit": "L",
+     "meaning": "distance from the middle to a corner"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "area",
+     "unit": "L^2",
+     "meaning": "area of the cross section"
+    },
+    {
+     "name": "cx",
+     "unit": "L",
+     "meaning": "x of the centroid (balance point)"
+    },
+    {
+     "name": "cy",
+     "unit": "L",
+     "meaning": "y of the centroid"
+    },
+    {
+     "name": "ixx",
+     "unit": "L^4",
+     "meaning": "second moment of area about the horizontal centroid axis"
+    },
+    {
+     "name": "iyy",
+     "unit": "L^4",
+     "meaning": "second moment of area about the vertical centroid axis"
+    },
+    {
+     "name": "ixy",
+     "unit": "L^4",
+     "meaning": "product of inertia about the centroid axes"
+    },
+    {
+     "name": "polar",
+     "unit": "L^4",
+     "meaning": "polar second moment of area (ixx + iyy)"
+    },
+    {
+     "name": "i1",
+     "unit": "L^4",
+     "meaning": "larger principal second moment"
+    },
+    {
+     "name": "i2",
+     "unit": "L^4",
+     "meaning": "smaller principal second moment"
+    },
+    {
+     "name": "theta",
+     "unit": "rad",
+     "meaning": "angle from the x axis to the axis of i1"
+    },
+    {
+     "name": "rx",
+     "unit": "L",
+     "meaning": "radius of gyration about the horizontal axis"
+    },
+    {
+     "name": "ry",
+     "unit": "L",
+     "meaning": "radius of gyration about the vertical axis"
+    },
+    {
+     "name": "r1",
+     "unit": "L",
+     "meaning": "radius of gyration of the larger principal moment"
+    },
+    {
+     "name": "r2",
+     "unit": "L",
+     "meaning": "radius of gyration of the smaller principal moment"
+    },
+    {
+     "name": "c_left",
+     "unit": "L",
+     "meaning": "distance from the centroid to the left edge"
+    },
+    {
+     "name": "c_right",
+     "unit": "L",
+     "meaning": "distance from the centroid to the right edge"
+    },
+    {
+     "name": "c_bottom",
+     "unit": "L",
+     "meaning": "distance from the centroid to the bottom edge"
+    },
+    {
+     "name": "c_top",
+     "unit": "L",
+     "meaning": "distance from the centroid to the top edge"
+    },
+    {
+     "name": "zx_bottom",
+     "unit": "L^3",
+     "meaning": "elastic section modulus about the horizontal axis, bottom edge"
+    },
+    {
+     "name": "zx_top",
+     "unit": "L^3",
+     "meaning": "elastic section modulus about the horizontal axis, top edge"
+    },
+    {
+     "name": "zy_left",
+     "unit": "L^3",
+     "meaning": "elastic section modulus about the vertical axis, left edge"
+    },
+    {
+     "name": "zy_right",
+     "unit": "L^3",
+     "meaning": "elastic section modulus about the vertical axis, right edge"
+    },
+    {
+     "name": "zpx",
+     "unit": "L^3",
+     "meaning": "plastic section modulus about the horizontal axis; null when the shape has no closed form"
+    },
+    {
+     "name": "zpy",
+     "unit": "L^3",
+     "meaning": "plastic section modulus about the vertical axis; null when the shape has no closed form"
+    }
+   ],
+   "forms": [
+    "regular_polygon_f32"
+   ],
+   "example": {
+    "arguments": {
+     "sides": 6,
+     "circumradius": 10.0
+    },
+    "result": {
+     "area": 259.8076211353316,
+     "cx": 10.0,
+     "cy": 8.660254037844387,
+     "ixx": 5412.658773652741,
+     "iyy": 5412.658773652741,
+     "ixy": 0.0,
+     "polar": 10825.317547305482,
+     "i1": 5412.658773652741,
+     "i2": 5412.658773652741,
+     "theta": 0.0,
+     "rx": 4.564354645876384,
+     "ry": 4.564354645876384,
+     "r1": 4.564354645876384,
+     "r2": 4.564354645876384,
+     "c_left": 10.0,
+     "c_right": 10.0,
+     "c_bottom": 8.660254037844387,
+     "c_top": 8.660254037844387,
+     "zx_bottom": 624.9999999999999,
+     "zx_top": 624.9999999999999,
+     "zy_left": 541.265877365274,
+     "zy_right": 541.265877365274,
+     "zpx": null,
+     "zpy": null
+    }
+   },
+   "source": "definition",
+   "notice": "A result is not a design. You are responsible for the use of a result."
+  },
+  {
+   "function": "rotate",
+   "summary": "Second moments of area about axes turned by an angle",
+   "other_names": [
+    "rotated axes",
+    "Mohr circle",
+    "moment of inertia at an angle",
+    "axis rotation",
+    "tilted axes"
+   ],
+   "group": "axes",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "moments",
+     "unit": "L^4",
+     "meaning": "record of ixx, iyy, ixy"
+    },
+    {
+     "name": "angle",
+     "unit": "rad",
+     "meaning": "turn of the axes, counterclockwise"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "ixx",
+     "unit": "L^4",
+     "meaning": "second moment of area about the x axis"
+    },
+    {
+     "name": "iyy",
+     "unit": "L^4",
+     "meaning": "second moment of area about the y axis"
+    },
+    {
+     "name": "ixy",
+     "unit": "L^4",
+     "meaning": "product of inertia"
+    }
+   ],
+   "forms": [
+    "rotate_u",
+    "rotate_propagate"
+   ],
+   "example": {
+    "arguments": {
+     "moments": {
+      "ixx": 2.6666666666666665,
+      "iyy": 10.666666666666666,
+      "ixy": 0.0
+     },
+     "angle": 0.5
+    },
+    "result": {
+     "ixx": 4.505457443194107,
+     "iyy": 8.827875890139225,
+     "ixy": -3.365883939231586
+    }
+   },
+   "source": "derivation",
+   "notice": "A result is not a design. You are responsible for the use of a result."
+  },
+  {
+   "function": "semicircle",
+   "summary": "Area and bending numbers of a half disc from its diameter",
+   "other_names": [
+    "half circle",
+    "half round bar",
+    "half disc",
+    "semi circular section"
+   ],
+   "group": "circ",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "diameter",
+     "unit": "L",
+     "meaning": "diameter of the full circle"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "area",
+     "unit": "L^2",
+     "meaning": "area of the cross section"
+    },
+    {
+     "name": "cx",
+     "unit": "L",
+     "meaning": "x of the centroid (balance point)"
+    },
+    {
+     "name": "cy",
+     "unit": "L",
+     "meaning": "y of the centroid"
+    },
+    {
+     "name": "ixx",
+     "unit": "L^4",
+     "meaning": "second moment of area about the horizontal centroid axis"
+    },
+    {
+     "name": "iyy",
+     "unit": "L^4",
+     "meaning": "second moment of area about the vertical centroid axis"
+    },
+    {
+     "name": "ixy",
+     "unit": "L^4",
+     "meaning": "product of inertia about the centroid axes"
+    },
+    {
+     "name": "polar",
+     "unit": "L^4",
+     "meaning": "polar second moment of area (ixx + iyy)"
+    },
+    {
+     "name": "i1",
+     "unit": "L^4",
+     "meaning": "larger principal second moment"
+    },
+    {
+     "name": "i2",
+     "unit": "L^4",
+     "meaning": "smaller principal second moment"
+    },
+    {
+     "name": "theta",
+     "unit": "rad",
+     "meaning": "angle from the x axis to the axis of i1"
+    },
+    {
+     "name": "rx",
+     "unit": "L",
+     "meaning": "radius of gyration about the horizontal axis"
+    },
+    {
+     "name": "ry",
+     "unit": "L",
+     "meaning": "radius of gyration about the vertical axis"
+    },
+    {
+     "name": "r1",
+     "unit": "L",
+     "meaning": "radius of gyration of the larger principal moment"
+    },
+    {
+     "name": "r2",
+     "unit": "L",
+     "meaning": "radius of gyration of the smaller principal moment"
+    },
+    {
+     "name": "c_left",
+     "unit": "L",
+     "meaning": "distance from the centroid to the left edge"
+    },
+    {
+     "name": "c_right",
+     "unit": "L",
+     "meaning": "distance from the centroid to the right edge"
+    },
+    {
+     "name": "c_bottom",
+     "unit": "L",
+     "meaning": "distance from the centroid to the bottom edge"
+    },
+    {
+     "name": "c_top",
+     "unit": "L",
+     "meaning": "distance from the centroid to the top edge"
+    },
+    {
+     "name": "zx_bottom",
+     "unit": "L^3",
+     "meaning": "elastic section modulus about the horizontal axis, bottom edge"
+    },
+    {
+     "name": "zx_top",
+     "unit": "L^3",
+     "meaning": "elastic section modulus about the horizontal axis, top edge"
+    },
+    {
+     "name": "zy_left",
+     "unit": "L^3",
+     "meaning": "elastic section modulus about the vertical axis, left edge"
+    },
+    {
+     "name": "zy_right",
+     "unit": "L^3",
+     "meaning": "elastic section modulus about the vertical axis, right edge"
+    },
+    {
+     "name": "zpx",
+     "unit": "L^3",
+     "meaning": "plastic section modulus about the horizontal axis; null when the shape has no closed form"
+    },
+    {
+     "name": "zpy",
+     "unit": "L^3",
+     "meaning": "plastic section modulus about the vertical axis; null when the shape has no closed form"
+    }
+   ],
+   "forms": [
+    "semicircle_f32"
+   ],
+   "example": {
+    "arguments": {
+     "diameter": 10.0
+    },
+    "result": {
+     "area": 39.269908169872416,
+     "cx": 5.0,
+     "cy": 2.1220659078919377,
+     "ixx": 68.59810040404108,
+     "iyy": 245.4369260617026,
+     "ixy": 0.0,
+     "polar": 314.03502646574367,
+     "i1": 245.4369260617026,
+     "i2": 68.59810040404108,
+     "theta": 1.5707963267948966,
+     "rx": 1.3216793418082786,
+     "ry": 2.5,
+     "r1": 2.5,
+     "r2": 1.3216793418082786,
+     "c_left": 5.0,
+     "c_right": 5.0,
+     "c_bottom": 2.1220659078919377,
+     "c_top": 2.8779340921080623,
+     "zx_bottom": 32.326093241932575,
+     "zx_top": 23.83588303573469,
+     "zy_left": 49.08738521234052,
+     "zy_right": 49.08738521234052,
+     "zpx": null,
+     "zpy": 83.33333333333333
+    }
+   },
+   "source": "definition",
+   "notice": "A result is not a design. You are responsible for the use of a result."
+  },
+  {
+   "function": "shear_areas_cowper",
+   "summary": "Shear areas of any section from a triangle mesh, by the Cowper shear coefficient",
+   "other_names": [
+    "shear coefficient Cowper",
+    "Cowper shear factor",
+    "shear area Cowper",
+    "Timoshenko shear coefficient",
+    "shear correction factor"
+   ],
+   "group": "fem",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "nodes",
+     "unit": "L",
+     "meaning": "list of [x, y] mesh points"
+    },
+    {
+     "name": "triangles",
+     "unit": "1",
+     "meaning": "list of [a, b, c] point numbers of each triangle"
+    },
+    {
+     "name": "poisson_ratio",
+     "unit": "1",
+     "meaning": "Poisson ratio of the material"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "asy",
+     "unit": "L^2",
+     "meaning": "shear area for a load along y"
+    },
+    {
+     "name": "asz",
+     "unit": "L^2",
+     "meaning": "shear area for a load along z"
+    },
+    {
+     "name": "ky",
+     "unit": "1",
+     "meaning": "shear coefficient asy / area"
+    },
+    {
+     "name": "kz",
+     "unit": "1",
+     "meaning": "shear coefficient asz / area"
+    }
+   ],
+   "forms": [
+    "shear_areas_cowper_f32"
+   ],
+   "example": {
+    "arguments": {
+     "nodes": [
+      [
+       0.0,
+       0.0
+      ],
+      [
+       1.0,
+       0.0
+      ],
+      [
+       1.0,
+       1.0
+      ],
+      [
+       0.0,
+       1.0
+      ]
+     ],
+     "triangles": [
+      [
+       0,
+       1,
+       2
+      ],
+      [
+       0,
+       2,
+       3
+      ]
+     ],
+     "poisson_ratio": 0.3
+    },
+    "result": {
+     "asy": 1.0,
+     "asz": 1.0,
+     "ky": 1.0,
+     "kz": 1.0
+    }
+   },
+   "source": "cowper1966",
+   "notice": "A result is not a design. You are responsible for the use of a result."
+  },
+  {
+   "function": "shear_areas_pilkey",
+   "summary": "Shear areas of any section from a triangle mesh, by the Pilkey energy method",
+   "other_names": [
+    "shear area Pilkey",
+    "effective shear area",
+    "shear deformation area",
+    "Timoshenko beam shear area",
+    "shear correction"
+   ],
+   "group": "fem",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "nodes",
+     "unit": "L",
+     "meaning": "list of [x, y] mesh points"
+    },
+    {
+     "name": "triangles",
+     "unit": "1",
+     "meaning": "list of [a, b, c] point numbers of each triangle"
+    },
+    {
+     "name": "poisson_ratio",
+     "unit": "1",
+     "meaning": "Poisson ratio of the material"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "asy",
+     "unit": "L^2",
+     "meaning": "shear area for a load along y"
+    },
+    {
+     "name": "asz",
+     "unit": "L^2",
+     "meaning": "shear area for a load along z"
+    },
+    {
+     "name": "ky",
+     "unit": "1",
+     "meaning": "shear coefficient asy / area"
+    },
+    {
+     "name": "kz",
+     "unit": "1",
+     "meaning": "shear coefficient asz / area"
+    }
+   ],
+   "forms": [
+    "shear_areas_pilkey_f32"
+   ],
+   "example": {
+    "arguments": {
+     "nodes": [
+      [
+       0.0,
+       0.0
+      ],
+      [
+       1.0,
+       0.0
+      ],
+      [
+       1.0,
+       1.0
+      ],
+      [
+       0.0,
+       1.0
+      ]
+     ],
+     "triangles": [
+      [
+       0,
+       1,
+       2
+      ],
+      [
+       0,
+       2,
+       3
+      ]
+     ],
+     "poisson_ratio": 0.3
+    },
+    "result": {
+     "asy": 0.9894613583138172,
+     "asz": 0.9894613583138174,
+     "ky": 0.9894613583138172,
+     "kz": 0.9894613583138174
+    }
+   },
+   "source": "pilkey2002",
+   "notice": "A result is not a design. You are responsible for the use of a result."
+  },
+  {
+   "function": "shear_centre_trefftz",
+   "summary": "Shear centre position of any section from a triangle mesh by finite elements",
+   "other_names": [
+    "shear center",
+    "centre of twist",
+    "Trefftz shear centre",
+    "FEM shear centre",
+    "load point without twist"
+   ],
+   "group": "fem",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "nodes",
+     "unit": "L",
+     "meaning": "list of [x, y] mesh points"
+    },
+    {
+     "name": "triangles",
+     "unit": "1",
+     "meaning": "list of [a, b, c] point numbers of each triangle"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "x",
+     "unit": "L",
+     "meaning": "x of the shear centre"
+    },
+    {
+     "name": "y",
+     "unit": "L",
+     "meaning": "y of the shear centre"
+    }
+   ],
+   "forms": [
+    "shear_centre_trefftz_f32"
+   ],
+   "example": {
+    "arguments": {
+     "nodes": [
+      [
+       0.0,
+       0.0
+      ],
+      [
+       1.0,
+       0.0
+      ],
+      [
+       1.0,
+       1.0
+      ],
+      [
+       0.0,
+       1.0
+      ]
+     ],
+     "triangles": [
+      [
+       0,
+       1,
+       2
+      ],
+      [
+       0,
+       2,
+       3
+      ]
+     ]
+    },
+    "result": [
+     0.5,
+     0.5
+    ]
+   },
+   "source": "derivation",
+   "notice": "A result is not a design. You are responsible for the use of a result."
+  },
+  {
+   "function": "shift",
+   "summary": "Second moments of area about an axis moved parallel to the centroid axes",
+   "other_names": [
+    "parallel axis theorem",
+    "Steiner theorem",
+    "moment of inertia about another axis",
+    "transfer of axes",
+    "offset axis"
+   ],
+   "group": "axes",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "moments",
+     "unit": "L^4",
+     "meaning": "record of ixx, iyy, ixy"
+    },
+    {
+     "name": "area",
+     "unit": "L^2",
+     "meaning": "area of the shape"
+    },
+    {
+     "name": "dx",
+     "unit": "L",
+     "meaning": "distance to the new axis along x"
+    },
+    {
+     "name": "dy",
+     "unit": "L",
+     "meaning": "distance to the new axis along y"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "ixx",
+     "unit": "L^4",
+     "meaning": "second moment of area about the x axis"
+    },
+    {
+     "name": "iyy",
+     "unit": "L^4",
+     "meaning": "second moment of area about the y axis"
+    },
+    {
+     "name": "ixy",
+     "unit": "L^4",
+     "meaning": "product of inertia"
+    }
+   ],
+   "forms": [
+    "shift_u",
+    "shift_propagate"
+   ],
+   "example": {
+    "arguments": {
+     "moments": {
+      "ixx": 2.6666666666666665,
+      "iyy": 10.666666666666666,
+      "ixy": 0.0
+     },
+     "area": 8.0,
+     "dx": 1.0,
+     "dy": 2.0
+    },
+    "result": {
+     "ixx": 34.666666666666664,
+     "iyy": 18.666666666666664,
+     "ixy": 16.0
+    }
+   },
+   "source": "derivation",
+   "notice": "A result is not a design. You are responsible for the use of a result."
+  },
+  {
+   "function": "tee",
+   "summary": "Area and bending numbers of a T shaped section with plain corners",
+   "other_names": [
+    "T section",
+    "T beam",
+    "structural tee",
+    "T bar",
+    "T shape"
+   ],
+   "group": "steel",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "depth",
+     "unit": "L",
+     "meaning": "total height"
+    },
+    {
+     "name": "flange_width",
+     "unit": "L",
+     "meaning": "width of each flange"
+    },
+    {
+     "name": "flange_thickness",
+     "unit": "L",
+     "meaning": "thickness of each flange"
+    },
+    {
+     "name": "web_thickness",
+     "unit": "L",
+     "meaning": "thickness of the web"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "area",
+     "unit": "L^2",
+     "meaning": "area of the cross section"
+    },
+    {
+     "name": "cx",
+     "unit": "L",
+     "meaning": "x of the centroid (balance point)"
+    },
+    {
+     "name": "cy",
+     "unit": "L",
+     "meaning": "y of the centroid"
+    },
+    {
+     "name": "ixx",
+     "unit": "L^4",
+     "meaning": "second moment of area about the horizontal centroid axis"
+    },
+    {
+     "name": "iyy",
+     "unit": "L^4",
+     "meaning": "second moment of area about the vertical centroid axis"
+    },
+    {
+     "name": "ixy",
+     "unit": "L^4",
+     "meaning": "product of inertia about the centroid axes"
+    },
+    {
+     "name": "polar",
+     "unit": "L^4",
+     "meaning": "polar second moment of area (ixx + iyy)"
+    },
+    {
+     "name": "i1",
+     "unit": "L^4",
+     "meaning": "larger principal second moment"
+    },
+    {
+     "name": "i2",
+     "unit": "L^4",
+     "meaning": "smaller principal second moment"
+    },
+    {
+     "name": "theta",
+     "unit": "rad",
+     "meaning": "angle from the x axis to the axis of i1"
+    },
+    {
+     "name": "rx",
+     "unit": "L",
+     "meaning": "radius of gyration about the horizontal axis"
+    },
+    {
+     "name": "ry",
+     "unit": "L",
+     "meaning": "radius of gyration about the vertical axis"
+    },
+    {
+     "name": "r1",
+     "unit": "L",
+     "meaning": "radius of gyration of the larger principal moment"
+    },
+    {
+     "name": "r2",
+     "unit": "L",
+     "meaning": "radius of gyration of the smaller principal moment"
+    },
+    {
+     "name": "c_left",
+     "unit": "L",
+     "meaning": "distance from the centroid to the left edge"
+    },
+    {
+     "name": "c_right",
+     "unit": "L",
+     "meaning": "distance from the centroid to the right edge"
+    },
+    {
+     "name": "c_bottom",
+     "unit": "L",
+     "meaning": "distance from the centroid to the bottom edge"
+    },
+    {
+     "name": "c_top",
+     "unit": "L",
+     "meaning": "distance from the centroid to the top edge"
+    },
+    {
+     "name": "zx_bottom",
+     "unit": "L^3",
+     "meaning": "elastic section modulus about the horizontal axis, bottom edge"
+    },
+    {
+     "name": "zx_top",
+     "unit": "L^3",
+     "meaning": "elastic section modulus about the horizontal axis, top edge"
+    },
+    {
+     "name": "zy_left",
+     "unit": "L^3",
+     "meaning": "elastic section modulus about the vertical axis, left edge"
+    },
+    {
+     "name": "zy_right",
+     "unit": "L^3",
+     "meaning": "elastic section modulus about the vertical axis, right edge"
+    },
+    {
+     "name": "zpx",
+     "unit": "L^3",
+     "meaning": "plastic section modulus about the horizontal axis; null when the shape has no closed form"
+    },
+    {
+     "name": "zpy",
+     "unit": "L^3",
+     "meaning": "plastic section modulus about the vertical axis; null when the shape has no closed form"
+    }
+   ],
+   "forms": [
+    "tee_f32"
+   ],
+   "example": {
+    "arguments": {
+     "depth": 200.0,
+     "flange_width": 100.0,
+     "flange_thickness": 10.0,
+     "web_thickness": 6.0
+    },
+    "result": {
+     "area": 2140.0,
+     "cx": 50.0,
+     "cy": 141.7289719626168,
+     "ixx": 8764936.13707165,
+     "iyy": 836753.3333333334,
+     "ixy": 0.0,
+     "polar": 9601689.470404984,
+     "i1": 8764936.13707165,
+     "i2": 836753.3333333334,
+     "theta": 0.0,
+     "rx": 63.99816052070154,
+     "ry": 19.77387747837017,
+     "r1": 63.99816052070154,
+     "r2": 19.77387747837017,
+     "c_left": 50.0,
+     "c_right": 50.0,
+     "c_bottom": 141.7289719626168,
+     "c_top": 58.27102803738319,
+     "zx_bottom": 61842.93878448181,
+     "zx_top": 150416.70676289758,
+     "zy_left": 16735.066666666666,
+     "zy_right": 16735.066666666666,
+     "zpx": 112483.33333333333,
+     "zpy": 26710.0
+    }
+   },
+   "source": "definition",
+   "notice": "A result is not a design. You are responsible for the use of a result."
+  },
+  {
+   "function": "tee_filleted",
+   "summary": "Area and bending numbers of a T section with a rounded corner under the flange",
+   "other_names": [
+    "rolled tee",
+    "tee with fillet",
+    "rounded T section",
+    "split tee"
+   ],
+   "group": "steel",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "depth",
+     "unit": "L",
+     "meaning": "total height"
+    },
+    {
+     "name": "flange_width",
+     "unit": "L",
+     "meaning": "width of each flange"
+    },
+    {
+     "name": "flange_thickness",
+     "unit": "L",
+     "meaning": "thickness of each flange"
+    },
+    {
+     "name": "web_thickness",
+     "unit": "L",
+     "meaning": "thickness of the web"
+    },
+    {
+     "name": "root_radius",
+     "unit": "L",
+     "meaning": "radius of the rounded inside corners"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "area",
+     "unit": "L^2",
+     "meaning": "area of the cross section"
+    },
+    {
+     "name": "cx",
+     "unit": "L",
+     "meaning": "x of the centroid (balance point)"
+    },
+    {
+     "name": "cy",
+     "unit": "L",
+     "meaning": "y of the centroid"
+    },
+    {
+     "name": "ixx",
+     "unit": "L^4",
+     "meaning": "second moment of area about the horizontal centroid axis"
+    },
+    {
+     "name": "iyy",
+     "unit": "L^4",
+     "meaning": "second moment of area about the vertical centroid axis"
+    },
+    {
+     "name": "ixy",
+     "unit": "L^4",
+     "meaning": "product of inertia about the centroid axes"
+    },
+    {
+     "name": "polar",
+     "unit": "L^4",
+     "meaning": "polar second moment of area (ixx + iyy)"
+    },
+    {
+     "name": "i1",
+     "unit": "L^4",
+     "meaning": "larger principal second moment"
+    },
+    {
+     "name": "i2",
+     "unit": "L^4",
+     "meaning": "smaller principal second moment"
+    },
+    {
+     "name": "theta",
+     "unit": "rad",
+     "meaning": "angle from the x axis to the axis of i1"
+    },
+    {
+     "name": "rx",
+     "unit": "L",
+     "meaning": "radius of gyration about the horizontal axis"
+    },
+    {
+     "name": "ry",
+     "unit": "L",
+     "meaning": "radius of gyration about the vertical axis"
+    },
+    {
+     "name": "r1",
+     "unit": "L",
+     "meaning": "radius of gyration of the larger principal moment"
+    },
+    {
+     "name": "r2",
+     "unit": "L",
+     "meaning": "radius of gyration of the smaller principal moment"
+    },
+    {
+     "name": "c_left",
+     "unit": "L",
+     "meaning": "distance from the centroid to the left edge"
+    },
+    {
+     "name": "c_right",
+     "unit": "L",
+     "meaning": "distance from the centroid to the right edge"
+    },
+    {
+     "name": "c_bottom",
+     "unit": "L",
+     "meaning": "distance from the centroid to the bottom edge"
+    },
+    {
+     "name": "c_top",
+     "unit": "L",
+     "meaning": "distance from the centroid to the top edge"
+    },
+    {
+     "name": "zx_bottom",
+     "unit": "L^3",
+     "meaning": "elastic section modulus about the horizontal axis, bottom edge"
+    },
+    {
+     "name": "zx_top",
+     "unit": "L^3",
+     "meaning": "elastic section modulus about the horizontal axis, top edge"
+    },
+    {
+     "name": "zy_left",
+     "unit": "L^3",
+     "meaning": "elastic section modulus about the vertical axis, left edge"
+    },
+    {
+     "name": "zy_right",
+     "unit": "L^3",
+     "meaning": "elastic section modulus about the vertical axis, right edge"
+    },
+    {
+     "name": "zpx",
+     "unit": "L^3",
+     "meaning": "plastic section modulus about the horizontal axis; null when the shape has no closed form"
+    },
+    {
+     "name": "zpy",
+     "unit": "L^3",
+     "meaning": "plastic section modulus about the vertical axis; null when the shape has no closed form"
+    }
+   ],
+   "forms": [
+    "tee_filleted_f32"
+   ],
+   "example": {
+    "arguments": {
+     "depth": 200.0,
+     "flange_width": 100.0,
+     "flange_thickness": 10.0,
+     "web_thickness": 6.0,
+     "root_radius": 8.0
+    },
+    "result": {
+     "area": 2167.469035085127,
+     "cx": 50.0,
+     "cy": 142.31807977826296,
+     "ixx": 8823600.000903241,
+     "iyy": 837444.5911399956,
+     "ixy": 0.0,
+     "polar": 9661044.592043238,
+     "i1": 8823600.000903241,
+     "i2": 837444.5911399956,
+     "theta": 0.0,
+     "rx": 63.8037867962972,
+     "ry": 19.65629177262565,
+     "r1": 63.8037867962972,
+     "r2": 19.65629177262565,
+     "c_left": 50.0,
+     "c_right": 50.0,
+     "c_bottom": 142.31807977826296,
+     "c_top": 57.681920221737045,
+     "zx_bottom": 61999.150175794595,
+     "zx_top": 152969.9421757136,
+     "zy_left": 16748.891822799913,
+     "zy_right": 16748.891822799913,
+     "zpx": null,
+     "zpy": null
+    }
+   },
+   "source": "derivation",
+   "notice": "A result is not a design. You are responsible for the use of a result."
+  },
+  {
+   "function": "torsion_circle",
+   "summary": "Torsion constant of a solid round bar from its diameter",
+   "other_names": [
+    "polar moment of a shaft",
+    "twist resistance of a rod",
+    "solid shaft torsion",
+    "J of a circle",
+    "twisting a round bar"
+   ],
+   "group": "torsion",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "diameter",
+     "unit": "L",
+     "meaning": "diameter of the bar"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "torsion_constant",
+     "unit": "L^4",
+     "meaning": "torsion constant J, the shape's part of the twist resistance"
+    }
+   ],
+   "forms": [
+    "torsion_circle_u",
+    "torsion_circle_propagate"
+   ],
+   "example": {
+    "arguments": {
+     "diameter": 2.0
+    },
+    "result": 1.5707963267948966
+   },
+   "source": "gere_goodno",
+   "notice": "A result is not a design. You are responsible for the use of a result."
+  },
+  {
+   "function": "torsion_constant_fem",
+   "summary": "Torsion constant of any section from a triangle mesh by finite elements",
+   "other_names": [
+    "mesh torsion",
+    "FEM torsion constant",
+    "numerical torsion",
+    "J from a mesh",
+    "meshed section twist"
+   ],
+   "group": "fem",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "nodes",
+     "unit": "L",
+     "meaning": "list of [x, y] mesh points"
+    },
+    {
+     "name": "triangles",
+     "unit": "1",
+     "meaning": "list of [a, b, c] point numbers of each triangle"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "torsion_constant",
+     "unit": "L^4",
+     "meaning": "torsion constant J"
+    }
+   ],
+   "forms": [
+    "torsion_constant_fem_f32"
+   ],
+   "example": {
+    "arguments": {
+     "nodes": [
+      [
+       0.0,
+       0.0
+      ],
+      [
+       1.0,
+       0.0
+      ],
+      [
+       1.0,
+       1.0
+      ],
+      [
+       0.0,
+       1.0
+      ]
+     ],
+     "triangles": [
+      [
+       0,
+       1,
+       2
+      ],
+      [
+       0,
+       2,
+       3
+      ]
+     ]
+    },
+    "result": 0.16666666666666666
+   },
+   "source": "derivation",
+   "notice": "A result is not a design. You are responsible for the use of a result."
+  },
+  {
+   "function": "torsion_ellipse",
+   "summary": "Torsion constant of a solid oval bar from its width and height",
+   "other_names": [
+    "oval bar twist",
+    "elliptical shaft torsion",
+    "J of an ellipse",
+    "twisting an oval bar"
+   ],
+   "group": "torsion",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "width",
+     "unit": "L",
+     "meaning": "full size along x"
+    },
+    {
+     "name": "height",
+     "unit": "L",
+     "meaning": "full size along y"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "torsion_constant",
+     "unit": "L^4",
+     "meaning": "torsion constant J, the shape's part of the twist resistance"
+    }
+   ],
+   "forms": [
+    "torsion_ellipse_u",
+    "torsion_ellipse_propagate"
+   ],
+   "example": {
+    "arguments": {
+     "width": 6.0,
+     "height": 4.0
+    },
+    "result": 52.198770244261176
+   },
+   "source": "gere_goodno",
+   "notice": "A result is not a design. You are responsible for the use of a result."
+  },
+  {
+   "function": "torsion_equilateral_triangle",
+   "summary": "Torsion constant of a bar with an equal sided triangle section",
+   "other_names": [
+    "triangular bar twist",
+    "equilateral triangle torsion",
+    "J of a triangle",
+    "twisting a triangle bar"
+   ],
+   "group": "torsion",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "side",
+     "unit": "L",
+     "meaning": "length of one side"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "torsion_constant",
+     "unit": "L^4",
+     "meaning": "torsion constant J, the shape's part of the twist resistance"
+    }
+   ],
+   "forms": [
+    "torsion_equilateral_triangle_u",
+    "torsion_equilateral_triangle_propagate"
+   ],
+   "example": {
+    "arguments": {
+     "side": 4.0
+    },
+    "result": 5.542562584220407
+   },
+   "source": "derivation",
+   "notice": "A result is not a design. You are responsible for the use of a result."
+  },
+  {
+   "function": "torsion_hollow_circle",
+   "summary": "Torsion constant of a round pipe from its outside diameter and wall",
+   "other_names": [
+    "pipe twist resistance",
+    "hollow shaft torsion",
+    "tube torsion constant",
+    "J of a pipe",
+    "twisting a tube"
+   ],
+   "group": "torsion",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "diameter",
+     "unit": "L",
+     "meaning": "outside diameter"
+    },
+    {
+     "name": "thickness",
+     "unit": "L",
+     "meaning": "wall thickness"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "torsion_constant",
+     "unit": "L^4",
+     "meaning": "torsion constant J, the shape's part of the twist resistance"
+    }
+   ],
+   "forms": [
+    "torsion_hollow_circle_u",
+    "torsion_hollow_circle_propagate"
+   ],
+   "example": {
+    "arguments": {
+     "diameter": 10.0,
+     "thickness": 1.0
+    },
+    "result": 579.6238445873169
+   },
+   "source": "gere_goodno",
+   "notice": "A result is not a design. You are responsible for the use of a result."
+  },
+  {
+   "function": "torsion_rectangle",
+   "summary": "Torsion constant of a solid rectangular bar from its two sides",
+   "other_names": [
+    "rectangular bar twist",
+    "J of a rectangle",
+    "flat bar torsion",
+    "twisting a plank",
+    "Saint Venant torsion"
+   ],
+   "group": "torsion",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "width",
+     "unit": "L",
+     "meaning": "one side"
+    },
+    {
+     "name": "height",
+     "unit": "L",
+     "meaning": "the other side"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "torsion_constant",
+     "unit": "L^4",
+     "meaning": "torsion constant J, the shape's part of the twist resistance"
+    }
+   ],
+   "forms": [
+    "torsion_rectangle_u",
+    "torsion_rectangle_propagate"
+   ],
+   "example": {
+    "arguments": {
+     "width": 4.0,
+     "height": 2.0
+    },
+    "result": 7.317813667826264
+   },
+   "source": "derivation",
+   "notice": "A result is not a design. You are responsible for the use of a result."
+  },
+  {
+   "function": "torsion_thin_wall_closed",
+   "summary": "Torsion constant of a thin closed tube from its enclosed area and wall pieces",
+   "other_names": [
+    "Bredt formula",
+    "closed thin wall twist",
+    "thin walled box torsion",
+    "closed hull torsion",
+    "thin tube twist"
+   ],
+   "group": "torsion",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "enclosed_area",
+     "unit": "L^2",
+     "meaning": "area inside the wall midline"
+    },
+    {
+     "name": "segments",
+     "unit": "L",
+     "meaning": "list of [length, thickness] pairs of the wall pieces"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "torsion_constant",
+     "unit": "L^4",
+     "meaning": "torsion constant J, the shape's part of the twist resistance"
+    }
+   ],
+   "forms": [
+    "torsion_thin_wall_closed_u",
+    "torsion_thin_wall_closed_propagate"
+   ],
+   "example": {
+    "arguments": {
+     "enclosed_area": 100.0,
+     "segments": [
+      [
+       40.0,
+       2.0
+      ],
+      [
+       40.0,
+       2.0
+      ],
+      [
+       40.0,
+       2.0
+      ]
+     ]
+    },
+    "result": 666.6666666666666
+   },
+   "source": "gere_goodno",
+   "notice": "A result is not a design. You are responsible for the use of a result."
+  },
+  {
+   "function": "torsion_thin_wall_open_approx",
+   "summary": "Approximate torsion constant of a thin open section made of strips",
+   "other_names": [
+    "open section twist",
+    "thin strip torsion",
+    "thin walled open torsion",
+    "channel torsion constant",
+    "angle torsion constant"
+   ],
+   "group": "torsion",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "segments",
+     "unit": "L",
+     "meaning": "list of [length, thickness] strips"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "torsion_constant",
+     "unit": "L^4",
+     "meaning": "torsion constant J, the shape's part of the twist resistance"
+    }
+   ],
+   "forms": [
+    "torsion_thin_wall_open_approx_u",
+    "torsion_thin_wall_open_approx_propagate"
+   ],
+   "example": {
+    "arguments": {
+     "segments": [
+      [
+       100.0,
+       2.0
+      ],
+      [
+       50.0,
+       2.0
+      ]
+     ]
+    },
+    "result": 400.0
+   },
+   "source": "derivation",
+   "notice": "A result is not a design. You are responsible for the use of a result."
+  },
+  {
+   "function": "trapezoid",
+   "summary": "Area and bending numbers of a trapezoid with two parallel edges",
+   "other_names": [
+    "trapezium",
+    "tapered bar section",
+    "sloped bank",
+    "dam section",
+    "trapezoidal section"
+   ],
+   "group": "straight",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "bottom_width",
+     "unit": "L",
+     "meaning": "bottom edge"
+    },
+    {
+     "name": "top_width",
+     "unit": "L",
+     "meaning": "top edge"
+    },
+    {
+     "name": "height",
+     "unit": "L",
+     "meaning": "height"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "area",
+     "unit": "L^2",
+     "meaning": "area of the cross section"
+    },
+    {
+     "name": "cx",
+     "unit": "L",
+     "meaning": "x of the centroid (balance point)"
+    },
+    {
+     "name": "cy",
+     "unit": "L",
+     "meaning": "y of the centroid"
+    },
+    {
+     "name": "ixx",
+     "unit": "L^4",
+     "meaning": "second moment of area about the horizontal centroid axis"
+    },
+    {
+     "name": "iyy",
+     "unit": "L^4",
+     "meaning": "second moment of area about the vertical centroid axis"
+    },
+    {
+     "name": "ixy",
+     "unit": "L^4",
+     "meaning": "product of inertia about the centroid axes"
+    },
+    {
+     "name": "polar",
+     "unit": "L^4",
+     "meaning": "polar second moment of area (ixx + iyy)"
+    },
+    {
+     "name": "i1",
+     "unit": "L^4",
+     "meaning": "larger principal second moment"
+    },
+    {
+     "name": "i2",
+     "unit": "L^4",
+     "meaning": "smaller principal second moment"
+    },
+    {
+     "name": "theta",
+     "unit": "rad",
+     "meaning": "angle from the x axis to the axis of i1"
+    },
+    {
+     "name": "rx",
+     "unit": "L",
+     "meaning": "radius of gyration about the horizontal axis"
+    },
+    {
+     "name": "ry",
+     "unit": "L",
+     "meaning": "radius of gyration about the vertical axis"
+    },
+    {
+     "name": "r1",
+     "unit": "L",
+     "meaning": "radius of gyration of the larger principal moment"
+    },
+    {
+     "name": "r2",
+     "unit": "L",
+     "meaning": "radius of gyration of the smaller principal moment"
+    },
+    {
+     "name": "c_left",
+     "unit": "L",
+     "meaning": "distance from the centroid to the left edge"
+    },
+    {
+     "name": "c_right",
+     "unit": "L",
+     "meaning": "distance from the centroid to the right edge"
+    },
+    {
+     "name": "c_bottom",
+     "unit": "L",
+     "meaning": "distance from the centroid to the bottom edge"
+    },
+    {
+     "name": "c_top",
+     "unit": "L",
+     "meaning": "distance from the centroid to the top edge"
+    },
+    {
+     "name": "zx_bottom",
+     "unit": "L^3",
+     "meaning": "elastic section modulus about the horizontal axis, bottom edge"
+    },
+    {
+     "name": "zx_top",
+     "unit": "L^3",
+     "meaning": "elastic section modulus about the horizontal axis, top edge"
+    },
+    {
+     "name": "zy_left",
+     "unit": "L^3",
+     "meaning": "elastic section modulus about the vertical axis, left edge"
+    },
+    {
+     "name": "zy_right",
+     "unit": "L^3",
+     "meaning": "elastic section modulus about the vertical axis, right edge"
+    },
+    {
+     "name": "zpx",
+     "unit": "L^3",
+     "meaning": "plastic section modulus about the horizontal axis; null when the shape has no closed form"
+    },
+    {
+     "name": "zpy",
+     "unit": "L^3",
+     "meaning": "plastic section modulus about the vertical axis; null when the shape has no closed form"
+    }
+   ],
+   "forms": [
+    "trapezoid_f32"
+   ],
+   "example": {
+    "arguments": {
+     "bottom_width": 8.0,
+     "top_width": 4.0,
+     "height": 3.0
+    },
+    "result": {
+     "area": 18.0,
+     "cx": 4.0,
+     "cy": 1.3333333333333333,
+     "ixx": 13.0,
+     "iyy": 60.0,
+     "ixy": 0.0,
+     "polar": 73.0,
+     "i1": 60.0,
+     "i2": 13.0,
+     "theta": 1.5707963267948966,
+     "rx": 0.8498365855987975,
+     "ry": 1.8257418583505538,
+     "r1": 1.8257418583505538,
+     "r2": 0.8498365855987975,
+     "c_left": 4.0,
+     "c_right": 4.0,
+     "c_bottom": 1.3333333333333333,
+     "c_top": 1.6666666666666667,
+     "zx_bottom": 9.75,
+     "zx_top": 7.8,
+     "zy_left": 15.0,
+     "zy_right": 15.0,
+     "zpx": 13.13167019494862,
+     "zpy": 28.0
+    }
+   },
+   "source": "definition",
+   "notice": "A result is not a design. You are responsible for the use of a result."
+  },
+  {
+   "function": "triangle",
+   "summary": "Area and bending numbers of a triangle from its base, height and top point position",
+   "other_names": [
+    "triangular section",
+    "wedge",
+    "gusset",
+    "triangle bar"
+   ],
+   "group": "straight",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "base",
+     "unit": "L",
+     "meaning": "bottom edge"
+    },
+    {
+     "name": "height",
+     "unit": "L",
+     "meaning": "height"
+    },
+    {
+     "name": "apex_offset",
+     "unit": "L",
+     "meaning": "sideways position of the top point"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "area",
+     "unit": "L^2",
+     "meaning": "area of the cross section"
+    },
+    {
+     "name": "cx",
+     "unit": "L",
+     "meaning": "x of the centroid (balance point)"
+    },
+    {
+     "name": "cy",
+     "unit": "L",
+     "meaning": "y of the centroid"
+    },
+    {
+     "name": "ixx",
+     "unit": "L^4",
+     "meaning": "second moment of area about the horizontal centroid axis"
+    },
+    {
+     "name": "iyy",
+     "unit": "L^4",
+     "meaning": "second moment of area about the vertical centroid axis"
+    },
+    {
+     "name": "ixy",
+     "unit": "L^4",
+     "meaning": "product of inertia about the centroid axes"
+    },
+    {
+     "name": "polar",
+     "unit": "L^4",
+     "meaning": "polar second moment of area (ixx + iyy)"
+    },
+    {
+     "name": "i1",
+     "unit": "L^4",
+     "meaning": "larger principal second moment"
+    },
+    {
+     "name": "i2",
+     "unit": "L^4",
+     "meaning": "smaller principal second moment"
+    },
+    {
+     "name": "theta",
+     "unit": "rad",
+     "meaning": "angle from the x axis to the axis of i1"
+    },
+    {
+     "name": "rx",
+     "unit": "L",
+     "meaning": "radius of gyration about the horizontal axis"
+    },
+    {
+     "name": "ry",
+     "unit": "L",
+     "meaning": "radius of gyration about the vertical axis"
+    },
+    {
+     "name": "r1",
+     "unit": "L",
+     "meaning": "radius of gyration of the larger principal moment"
+    },
+    {
+     "name": "r2",
+     "unit": "L",
+     "meaning": "radius of gyration of the smaller principal moment"
+    },
+    {
+     "name": "c_left",
+     "unit": "L",
+     "meaning": "distance from the centroid to the left edge"
+    },
+    {
+     "name": "c_right",
+     "unit": "L",
+     "meaning": "distance from the centroid to the right edge"
+    },
+    {
+     "name": "c_bottom",
+     "unit": "L",
+     "meaning": "distance from the centroid to the bottom edge"
+    },
+    {
+     "name": "c_top",
+     "unit": "L",
+     "meaning": "distance from the centroid to the top edge"
+    },
+    {
+     "name": "zx_bottom",
+     "unit": "L^3",
+     "meaning": "elastic section modulus about the horizontal axis, bottom edge"
+    },
+    {
+     "name": "zx_top",
+     "unit": "L^3",
+     "meaning": "elastic section modulus about the horizontal axis, top edge"
+    },
+    {
+     "name": "zy_left",
+     "unit": "L^3",
+     "meaning": "elastic section modulus about the vertical axis, left edge"
+    },
+    {
+     "name": "zy_right",
+     "unit": "L^3",
+     "meaning": "elastic section modulus about the vertical axis, right edge"
+    },
+    {
+     "name": "zpx",
+     "unit": "L^3",
+     "meaning": "plastic section modulus about the horizontal axis; null when the shape has no closed form"
+    },
+    {
+     "name": "zpy",
+     "unit": "L^3",
+     "meaning": "plastic section modulus about the vertical axis; null when the shape has no closed form"
+    }
+   ],
+   "forms": [
+    "triangle_f32"
+   ],
+   "example": {
+    "arguments": {
+     "base": 6.0,
+     "height": 3.0,
+     "apex_offset": 2.0
+    },
+    "result": {
+     "area": 9.0,
+     "cx": 2.6666666666666665,
+     "cy": 1.0,
+     "ixx": 4.5,
+     "iyy": 14.0,
+     "ixy": -1.5,
+     "polar": 18.5,
+     "i1": 14.231214711292818,
+     "i2": 4.268785288707181,
+     "theta": 1.4178568910924705,
+     "rx": 0.7071067811865476,
+     "ry": 1.247219128924647,
+     "r1": 1.257476074934444,
+     "r2": 0.6887012970243487,
+     "c_left": 2.6666666666666665,
+     "c_right": 3.3333333333333335,
+     "c_bottom": 1.0,
+     "c_top": 2.0,
+     "zx_bottom": 4.5,
+     "zx_top": 2.25,
+     "zy_left": 5.25,
+     "zy_right": 4.2,
+     "zpx": 5.272077938642144,
+     "zpy": null
+    }
+   },
+   "source": "definition",
+   "notice": "A result is not a design. You are responsible for the use of a result."
+  },
+  {
+   "function": "warping_constant_fem",
+   "summary": "Warping constant of any section from a triangle mesh by finite elements",
+   "other_names": [
+    "Iw",
+    "warping stiffness",
+    "FEM warping constant",
+    "mesh warping",
+    "lateral torsional buckling constant"
+   ],
+   "group": "fem",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "nodes",
+     "unit": "L",
+     "meaning": "list of [x, y] mesh points"
+    },
+    {
+     "name": "triangles",
+     "unit": "1",
+     "meaning": "list of [a, b, c] point numbers of each triangle"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "warping_constant",
+     "unit": "L^6",
+     "meaning": "warping constant Iw"
+    }
+   ],
+   "forms": [
+    "warping_constant_fem_f32"
+   ],
+   "example": {
+    "arguments": {
+     "nodes": [
+      [
+       0.0,
+       0.0
+      ],
+      [
+       1.0,
+       0.0
+      ],
+      [
+       1.0,
+       1.0
+      ],
+      [
+       0.0,
+       1.0
+      ]
+     ],
+     "triangles": [
+      [
+       0,
+       1,
+       2
+      ],
+      [
+       0,
+       2,
+       3
+      ]
+     ]
+    },
+    "result": 0.0
+   },
+   "source": "derivation",
+   "notice": "A result is not a design. You are responsible for the use of a result."
+  },
+  {
+   "function": "z_shape",
+   "summary": "Area and bending numbers of a Z shaped section with flanges pointing opposite ways",
+   "other_names": [
+    "Z section",
+    "Z purlin",
+    "zed section",
+    "Z beam",
+    "Z profile"
+   ],
+   "group": "steel",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "depth",
+     "unit": "L",
+     "meaning": "total height"
+    },
+    {
+     "name": "flange_width",
+     "unit": "L",
+     "meaning": "width of each flange"
+    },
+    {
+     "name": "flange_thickness",
+     "unit": "L",
+     "meaning": "thickness of each flange"
+    },
+    {
+     "name": "web_thickness",
+     "unit": "L",
+     "meaning": "thickness of the web"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "area",
+     "unit": "L^2",
+     "meaning": "area of the cross section"
+    },
+    {
+     "name": "cx",
+     "unit": "L",
+     "meaning": "x of the centroid (balance point)"
+    },
+    {
+     "name": "cy",
+     "unit": "L",
+     "meaning": "y of the centroid"
+    },
+    {
+     "name": "ixx",
+     "unit": "L^4",
+     "meaning": "second moment of area about the horizontal centroid axis"
+    },
+    {
+     "name": "iyy",
+     "unit": "L^4",
+     "meaning": "second moment of area about the vertical centroid axis"
+    },
+    {
+     "name": "ixy",
+     "unit": "L^4",
+     "meaning": "product of inertia about the centroid axes"
+    },
+    {
+     "name": "polar",
+     "unit": "L^4",
+     "meaning": "polar second moment of area (ixx + iyy)"
+    },
+    {
+     "name": "i1",
+     "unit": "L^4",
+     "meaning": "larger principal second moment"
+    },
+    {
+     "name": "i2",
+     "unit": "L^4",
+     "meaning": "smaller principal second moment"
+    },
+    {
+     "name": "theta",
+     "unit": "rad",
+     "meaning": "angle from the x axis to the axis of i1"
+    },
+    {
+     "name": "rx",
+     "unit": "L",
+     "meaning": "radius of gyration about the horizontal axis"
+    },
+    {
+     "name": "ry",
+     "unit": "L",
+     "meaning": "radius of gyration about the vertical axis"
+    },
+    {
+     "name": "r1",
+     "unit": "L",
+     "meaning": "radius of gyration of the larger principal moment"
+    },
+    {
+     "name": "r2",
+     "unit": "L",
+     "meaning": "radius of gyration of the smaller principal moment"
+    },
+    {
+     "name": "c_left",
+     "unit": "L",
+     "meaning": "distance from the centroid to the left edge"
+    },
+    {
+     "name": "c_right",
+     "unit": "L",
+     "meaning": "distance from the centroid to the right edge"
+    },
+    {
+     "name": "c_bottom",
+     "unit": "L",
+     "meaning": "distance from the centroid to the bottom edge"
+    },
+    {
+     "name": "c_top",
+     "unit": "L",
+     "meaning": "distance from the centroid to the top edge"
+    },
+    {
+     "name": "zx_bottom",
+     "unit": "L^3",
+     "meaning": "elastic section modulus about the horizontal axis, bottom edge"
+    },
+    {
+     "name": "zx_top",
+     "unit": "L^3",
+     "meaning": "elastic section modulus about the horizontal axis, top edge"
+    },
+    {
+     "name": "zy_left",
+     "unit": "L^3",
+     "meaning": "elastic section modulus about the vertical axis, left edge"
+    },
+    {
+     "name": "zy_right",
+     "unit": "L^3",
+     "meaning": "elastic section modulus about the vertical axis, right edge"
+    },
+    {
+     "name": "zpx",
+     "unit": "L^3",
+     "meaning": "plastic section modulus about the horizontal axis; null when the shape has no closed form"
+    },
+    {
+     "name": "zpy",
+     "unit": "L^3",
+     "meaning": "plastic section modulus about the vertical axis; null when the shape has no closed form"
+    }
+   ],
+   "forms": [
+    "z_shape_f32"
+   ],
+   "example": {
+    "arguments": {
+     "depth": 200.0,
+     "flange_width": 100.0,
+     "flange_thickness": 10.0,
+     "web_thickness": 6.0
+    },
+    "result": {
+     "area": 3080.0,
+     "cx": 97.0,
+     "cy": 100.0,
+     "ixx": 20982666.666666668,
+     "iyy": 6087906.666666667,
+     "ixy": 8930000.0,
+     "polar": 27070573.333333336,
+     "i1": 25163200.016206212,
+     "i2": 1907373.3171271216,
+     "theta": -0.43784029391555496,
+     "rx": 82.53819789984583,
+     "ry": 44.45889195192649,
+     "r1": 90.3873339308771,
+     "r2": 24.88527779662705,
+     "c_left": 97.0,
+     "c_right": 97.0,
+     "c_bottom": 100.0,
+     "c_top": 100.0,
+     "zx_bottom": 209826.6666666667,
+     "zx_top": 209826.6666666667,
+     "zy_left": 62761.92439862543,
+     "zy_right": 62761.92439862543,
+     "zpx": 238600.0,
+     "zpy": 95800.0
+    }
+   },
+   "source": "definition",
+   "notice": "A result is not a design. You are responsible for the use of a result."
+  }
+ ]
+}

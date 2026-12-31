@@ -3172,6 +3172,8 @@ See the [inputs, errors and example](docs/pages/functions.md#channeltapered). Av
 
 The [bibliography](https://github.com/ricemath/ricemath-sections/blob/main/docs/pages/bibliography.md) names the source of each function.
 
+See [Worked examples](https://github.com/ricemath/ricemath-sections/blob/main/docs/pages/examples.md) for daily work examples in Rust and Python.
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 

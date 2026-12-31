@@ -1,0 +1,35 @@
+what is the area and balance point of a wooden plank	rectangle
+how stiff in bending is a solid round rod	circle
+cross section numbers for a steel pipe with a given wall	hollow_circle
+moment of inertia of a square tube	hollow_rectangle
+section properties of a rounded corner box tube	hollow_rectangle_rounded
+properties of an oval tube	hollow_ellipse
+numbers for a hexagon bar	regular_polygon
+properties of a pie slice of a disc	circular_sector
+filled part of a half full pipe	circular_segment
+inertia of a half round bar	semicircle
+section numbers of a plate girder with unequal flanges	i_shape
+second moment of area of a wide flange beam	i_shape_symmetric
+rolled I beam with rounded corners	i_shape_symmetric_filleted
+section modulus of a C shaped beam	channel
+properties of a T bar	tee
+properties of an equal leg angle iron	angle_equal
+properties of an L bracket with unequal legs	angle
+properties of a Z purlin	z_shape
+area of a shape given by its corner points	polygon
+plastic modulus of an odd outline	polygon_plastic
+section of a steel beam with a concrete slab	composite
+move the moment of inertia to a parallel axis	shift
+moment of inertia when the axes are turned	rotate
+strong axis and weak axis of a section	principal
+how well does a solid shaft resist twisting	torsion_circle
+twist resistance of a pipe	torsion_hollow_circle
+twist resistance of a flat bar	torsion_rectangle
+twist resistance of a thin closed box	torsion_thin_wall_closed
+twist resistance of thin open strips	torsion_thin_wall_open_approx
+where is the shear center of a meshed section	shear_centre_trefftz
+shear area for a Timoshenko beam from a mesh	shear_areas_pilkey
+warping constant from a finite element mesh	warping_constant_fem
+section properties of a sloped bank	trapezoid
+area and centroid of a gusset with three corners	triangle
+oval solid bar section properties	ellipse
