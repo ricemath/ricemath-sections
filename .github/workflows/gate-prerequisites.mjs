@@ -37,7 +37,7 @@ function runGate(t, { missingTool, missingTools = [], missingTarget, brokenRustu
     const body = tool === 'python3'
       ? `case "$*" in *sysconfig*) printf '%s\\n' '${include}';; *'import ${missingModule}'*) exit 1;; esac`
       : tool === 'perl' ? `case "$*" in *'-M${missingModule}'*) exit 1;; esac`
-      : tool === 'Rscript' ? missingModule === 'testthat' ? 'exit 1' : 'exit 0'
+      : tool === 'Rscript' ? `case "$*" in *'library(${missingModule})'*) exit 1;; esac`
       : tool === 'cargo' ? preflightOnly ? 'exit 0' : 'echo "unexpected cargo invocation" >&2; exit 73' 
       : tool === 'rustup' ? brokenRustup ? 'exit 9'
         : `printf '%s\\n' ${targets.filter((name) => name !== missingTarget).join(' ')}`
@@ -432,6 +432,7 @@ for (const [name, label] of [
   ['pytest', 'Python module pytest'], ['pip', 'Python module pip'],
   ['venv', 'Python module venv'], ['FFI::Platypus', 'Perl module FFI::Platypus'],
   ['Test2::V0', 'Perl module Test2::V0'], ['testthat', 'R package testthat'],
+  ['codetools', 'R package codetools'],
 ]) {
   test(`Given missing ${name}, when preflight runs, then it fails naming the module`, (t) => {
     failedBeforeBuild(runGate(t, { missingModule: name, preflightOnly: true }), `MISSING TOOL: ${label}`);
@@ -460,3 +461,9 @@ for (const [folder, tool] of [['kotlin', 'kotlinc'], ['php', 'php'], ['swift', '
     failedBeforeBuild(result, `MISSING TOOL: ${tool}`);
   });
 }
+
+test('Given a source package check, when inspected, then maturin remains an executable prerequisite', () => {
+  const script = readFileSync(new URL('../../tools/python/sdist_install_check.sh', import.meta.url), 'utf8');
+  assert.match(script, /else[\s\S]*maturin build --release --offline/);
+  assert.doesNotMatch(gate, /import maturin|import build|Python module (?:maturin|build)/);
+});

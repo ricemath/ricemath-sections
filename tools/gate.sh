@@ -67,7 +67,9 @@ for target in aarch64-unknown-linux-gnu thumbv7em-none-eabihf \
   require_target "$target" || missing=1
 done
 [ "$missing" -eq 0 ] || exit 1
-Rscript -e 'library(testthat); library(codetools)' >/dev/null 2>&1 || fail "MISSING TOOL: R package testthat or codetools"
+for package in testthat codetools; do
+  Rscript -e "library($package)" >/dev/null 2>&1 || fail "MISSING TOOL: R package $package"
+done
 perl -MFFI::Platypus -e1 2>/dev/null || fail "MISSING TOOL: Perl module FFI::Platypus"
 perl -MTest2::V0 -e1 2>/dev/null || fail "MISSING TOOL: Perl module Test2::V0"
 PY_INC=$(python3 -c 'import sysconfig; print(sysconfig.get_paths()["include"])')
@@ -739,32 +741,28 @@ if [ -d /usr/share/gpr ]; then
 fi
 step "Ada: build with warnings as errors (ada/)"
 require_tool gprbuild
-
-  gprbuild -P ada/ricemath_sections.gpr -XRICEMATH_ADA_OBJ="$ADA_OBJ" -q
+gprbuild -P ada/ricemath_sections.gpr -XRICEMATH_ADA_OBJ="$ADA_OBJ" -q
 
 step "Ada: gnatformat --check"
 require_tool gnatformat
-
-  gnatformat --check -P ada/ricemath_sections.gpr -XRICEMATH_ADA_OBJ="$ADA_OBJ"
+gnatformat --check -P ada/ricemath_sections.gpr -XRICEMATH_ADA_OBJ="$ADA_OBJ"
 
 step "Ada: gnatprove level 2 (silver) on the SPARK units"
 require_tool gnatprove
-
-  gnatprove -P ada/ricemath_sections.gpr -XRICEMATH_ADA_OBJ="$ADA_OBJ" --level=2 --mode=silver -q
+gnatprove -P ada/ricemath_sections.gpr -XRICEMATH_ADA_OBJ="$ADA_OBJ" --level=2 --mode=silver -q
 
 step "Ada: uncertain forms (plain literal calls, reference table, near_limit, errors)"
 require_tool gprbuild
-
-  gprbuild -P ada/uncertain_check.gpr -XRICEMATH_ADA_OBJ="$ADA_OBJ" -q
-  "$ADA_OBJ/bin/uncertain_check" tests/data/uncertain_reference.tsv
+gprbuild -P ada/uncertain_check.gpr -XRICEMATH_ADA_OBJ="$ADA_OBJ" -q
+"$ADA_OBJ/bin/uncertain_check" tests/data/uncertain_reference.tsv
 
 step "Ada: AUnit tests, Float and Long_Float"
 require_tool gprbuild
+gprls -P ada/tests.gpr -XRICEMATH_ADA_OBJ="$ADA_OBJ" >/dev/null 2>&1 \
+  || fail "MISSING TOOL: AUnit (aunit.gpr); install AUnit or set GPR_PROJECT_PATH"
+gprbuild -P ada/tests.gpr -XRICEMATH_ADA_OBJ="$ADA_OBJ" -q
+"$ADA_OBJ/bin/test_main"
 
-  gprls -P ada/tests.gpr -XRICEMATH_ADA_OBJ="$ADA_OBJ" >/dev/null 2>&1 \
-    || fail "MISSING TOOL: AUnit (aunit.gpr); install AUnit or set GPR_PROJECT_PATH"
-  gprbuild -P ada/tests.gpr -XRICEMATH_ADA_OBJ="$ADA_OBJ" -q
-  "$ADA_OBJ/bin/test_main"
 
 
 step "Python: ruff check and ruff format --check (python/)"
