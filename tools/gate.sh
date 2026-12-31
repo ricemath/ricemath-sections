@@ -902,6 +902,7 @@ tsc --noEmit --strict --target ES2022 --module NodeNext --erasableSyntaxOnly \
   --types node --typeRoots "$JS_TOOLS/node_modules/@types" excel/tests/*.test.ts
 
 step "Excel: eslint (typescript-eslint strict) and prettier --check"
+eslint --config excel/eslint.config.mjs --max-warnings 0 excel/src excel/tests
 # Require a named rule and a reason for each lint exception.
 perl -ne '
   if (/eslint-disable/ &&

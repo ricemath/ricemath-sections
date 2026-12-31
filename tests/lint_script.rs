@@ -136,8 +136,8 @@ fn excel_gate_retains_strict_eslint_check() {
     }
     let gate = fs::read_to_string(root.join("tools/gate.sh")).expect("read gate");
     assert!(
-        gate.lines().any(|line| line.trim() ==
-            "eslint --config excel/eslint.config.mjs --max-warnings 0 excel/src excel/tests"),
+        gate.lines().any(|line| line.trim()
+            == "eslint --config excel/eslint.config.mjs --max-warnings 0 excel/src excel/tests"),
         "the Excel gate must retain the strict ESLint invocation"
     );
 }
