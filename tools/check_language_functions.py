@@ -12,8 +12,11 @@ whose list changes, removes an empty file, and makes the folder when there is no
 
 import os
 import re
+import shutil
 import struct
+import subprocess
 import sys
+import tempfile
 from collections import Counter
 from fnmatch import fnmatch
 from pathlib import Path
@@ -146,12 +149,13 @@ def gap_errors(folder: Path) -> list[str]:
             " then run `python3 -I tools/check_language_functions.py --write`"
         )
     if folder.is_dir():
-        for path in sorted(folder.iterdir()):
-            if path.suffix != ".txt" or path.stem not in LANGUAGES:
-                out.append(
-                    f"{GAPS}/{path.name}: the file name is not a language; take the base version"
-                    " of the folder, then run `python3 -I tools/check_language_functions.py --write`"
-                )
+        fix = "python3 -I tools/check_language_functions.py --write"
+        out.extend(
+            f"{GAPS}/{path.name}: the file name is not a language; take the base version"
+            f" of the folder, then run `{fix}`"
+            for path in sorted(folder.iterdir())
+            if path.suffix != ".txt" or path.stem not in LANGUAGES
+        )
     return out
 
 
@@ -161,7 +165,8 @@ def read_gaps(folder: Path) -> set[tuple[str, str]]:
     for path in sorted(folder.glob("*.txt")) if folder.is_dir() else []:
         if path.stem in LANGUAGES:
             text = path.read_text(encoding="utf-8")
-            out |= {(path.stem, x.strip()) for x in text.splitlines() if x.strip()[:1] not in ("", "#")}
+            lines = (x.strip() for x in text.splitlines())
+            out |= {(path.stem, x) for x in lines if x[:1] not in ("", "#")}
     return out
 
 
@@ -191,9 +196,6 @@ def write_gaps(folder: Path, lost: set[tuple[str, str]], rows: list[Row]) -> Non
 
 def gap_self_test() -> list[str]:
     """Test the gap folder in a temporary tree, also a git merge of two branches."""
-    import shutil
-    import tempfile
-
     out: list[str] = []
     with tempfile.TemporaryDirectory() as tmp:
         folder = Path(tmp) / "tools" / "language_gaps"
@@ -227,12 +229,21 @@ def gap_self_test() -> list[str]:
 
 def merge_test(repo: Path) -> list[str]:
     """Two branches take one function out of two languages; the merge must not conflict."""
-    import subprocess
-
     def git(*args: str) -> "subprocess.CompletedProcess[str]":
-        env = {"GIT_CONFIG_GLOBAL": "/dev/null", "GIT_CONFIG_SYSTEM": "/dev/null", "PATH": os.environ["PATH"]}
-        cmd = ["git", "-c", "user.name=t", "-c", "user.email=t@t", "-c", "commit.gpgsign=false", *args]
-        return subprocess.run(cmd, cwd=repo, env=env, capture_output=True, text=True, check=False)
+        env = {
+            "GIT_CONFIG_GLOBAL": "/dev/null",
+            "GIT_CONFIG_SYSTEM": "/dev/null",
+            "PATH": os.environ["PATH"],
+        }
+        ident = ["-c", "user.name=t", "-c", "user.email=t@t", "-c", "commit.gpgsign=false"]
+        return subprocess.run(
+            ["/usr/bin/env", "git", *ident, *args],
+            cwd=repo,
+            env=env,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
 
     folder = repo / "tools" / "language_gaps"
     folder.mkdir(parents=True)
