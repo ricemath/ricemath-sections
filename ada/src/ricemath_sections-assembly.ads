@@ -15,7 +15,8 @@ is
    type Parts is array (Natural range <>) of Part;
    --  Turn each section about its frame origin, then translate and weight it.
    --  Negative weights remove material; positive weights extend the bounds.
-   --  Units: lengths L, angle radians, weight dimensionless; result as Section.
+   --  Units: lengths L, angle radians, weight dimensionless;
+   --  result fields as Section.
    --  Empty or nonpositive weighted area: Zero_Area. Invalid_Input for a
    --  nonfinite offset, angle or weight, or a zero weight. Out_Of_Range for
    --  invalid result fields. Plastic moduli are absent. No allocation.
