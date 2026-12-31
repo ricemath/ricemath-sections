@@ -73,6 +73,7 @@ package body Ricemath_Shape_Tests is
       function Composite_Row (Text : String) return Section_Result is
          Count : Positive := 1;
       begin
+         if Text = "-" then return A.Composite ([]); end if;
          for Ch of Text loop
             if Ch = ',' then Count := Count + 1; end if;
          end loop;
@@ -81,6 +82,8 @@ package body Ricemath_Shape_Tests is
             Start : Positive := Text'First;
             Slot : Natural := 0;
             P : Reals;
+            Failed : Boolean := False;
+            Fault : Ricemath_Sections.Errors.Error;
             procedure Take (Last : Natural) is
                V : Long_Float;
                Present : Boolean;
@@ -93,8 +96,12 @@ package body Ricemath_Shape_Tests is
                   declare
                      R : constant Section_Result := F.Rectangle (P (1), P (2));
                   begin
-                     Assert (R.Ok, "composite rectangle");
-                     Parts (Slot / 6) := (R.Value, P (3), P (4), P (5), P (6));
+                     if not R.Ok then
+                        Failed := True;
+                        Fault := R.Fault;
+                     else
+                        Parts (Slot / 6) := (R.Value, P (3), P (4), P (5), P (6));
+                     end if;
                   end;
                end if;
             end Take;
@@ -103,6 +110,7 @@ package body Ricemath_Shape_Tests is
                if Text (I) = ',' then Take (I - 1); Start := I + 1; end if;
             end loop;
             Take (Text'Last);
+            if Failed then return (False, Fault); end if;
             return A.Composite (Parts);
          end;
       end Composite_Row;
@@ -185,6 +193,9 @@ package body Ricemath_Shape_Tests is
                            end if;
                         end;
                      end loop;
+                  elsif Error = "ZeroArea" then
+                     Assert (not R.Ok and then R.Fault.Kind = Zero_Area,
+                             Path & Row'Image & " " & Item & " zero area");
                   elsif Error = "OutOfRange" then
                      Assert (not R.Ok and then R.Fault.Kind = Out_Of_Range,
                              Path & Row'Image & " " & Item & " out of range");
