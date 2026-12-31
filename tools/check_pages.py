@@ -33,13 +33,16 @@ FOOTER = (
     "<!-- user-page -->"
 )
 MARKER = "<!-- user-page -->"
-BANNED = (
-    "factory-progress|dev-0|PLAN.md|mutants|lint standard|fixture|route O|route X|"
-    "not yet published|names no overlap|not on (?:NuGet|Maven Central|npm|CPAN|PyPI|crates\\.io)|"
-    "not yet on (?:NuGet|Maven Central|npm|CPAN|PyPI|crates\\.io)|"
-    "not in (?:NuGet|Maven Central|npm|CPAN|PyPI|crates\\.io|the Alire index)"
-)
-BANNED = [re.compile(w, re.IGNORECASE) for w in BANNED.split("|")]
+BANNED = [
+    re.compile(w, re.IGNORECASE)
+    for w in (
+        "factory-progress", "dev-0", "PLAN.md", "mutants", "lint standard",
+        "fixture", "route O", "route X", "not yet published", "names no overlap",
+        r"not on (?:NuGet|Maven Central|npm|CPAN|PyPI|crates\.io)",
+        r"not yet on (?:NuGet|Maven Central|npm|CPAN|PyPI|crates\.io)",
+        r"not in (?:NuGet|Maven Central|npm|CPAN|PyPI|crates\.io|the Alire index)",
+    )
+]
 TECH = "\n## Technical notes"
 PLAIN = "**In plain words:**"
 LABELS = [PLAIN, "**Inputs:**", "**Result:**", "**It fails when:**", "**Method:**"]
