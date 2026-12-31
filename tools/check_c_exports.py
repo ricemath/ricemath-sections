@@ -37,7 +37,7 @@ def export_names(library: str, *, darwin: bool) -> set[str]:
     """Return the rm_ names of the T symbols in a static library."""
     nm = shutil.which("nm")
     if nm is None:
-        msg = "check_c_exports: nm is not installed"
+        msg = "MISSING TOOL: nm"
         raise SystemExit(msg)
     code, stdout, stderr = asyncio.run(_run_nm(nm, library))
     if code != 0:
