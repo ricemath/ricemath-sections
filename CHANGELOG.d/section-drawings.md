@@ -1,0 +1,1 @@
+- Pages: the functions page shows four drawings of the shapes (rectangle, round pipe, I-shape and a built-up section) in the sections for Rectangle::new, HollowCircle::new, IShape::new and Composite::new. Each has a text description for screen readers.

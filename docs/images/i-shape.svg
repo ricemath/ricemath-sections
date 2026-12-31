@@ -34,5 +34,4 @@
   <text x="206" y="104" font-size="14" fill="#7b241c">y</text>
   <circle cx="200" cy="170" r="4.5" fill="#c0392b"/>
   <text x="212" y="190" font-size="14" fill="#1a1a1a">centroid</text>
-  <text x="220" y="334" font-size="12" text-anchor="middle" fill="#1a1a1a" display="none">.</text>
 </svg>
