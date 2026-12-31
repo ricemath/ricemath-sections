@@ -47,7 +47,11 @@ fn each_public_function_is_in_the_scope_table() -> Result<(), Box<dyn core::erro
     for line in plain_api::rust_signatures() {
         let key = line.split('\t').nth(1).unwrap_or("");
         let (head, name) = key.rsplit_once("::").ok_or("key")?;
-        let (_file, owner) = head.split_once("::").ok_or("owner")?;
+        let (file, owner) = head.split_once("::").ok_or("owner")?;
+        // Generated number forms follow the scope row of their plain function.
+        if std::path::Path::new(file).starts_with("generated") {
+            continue;
+        }
         let ty = type_name(owner);
         let full = if ty.is_empty() {
             name.to_string()

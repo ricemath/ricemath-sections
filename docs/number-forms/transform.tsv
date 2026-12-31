@@ -1,4 +1,4 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
 shift	yes	native	yes	rounded	yes		Moments { ixx: 2.0 / 12.0, iyy: 8.0 / 12.0, ixy: 0.0 }, 2.0, 0.0, 3.0_f64	
 rotate	yes	native	yes	rounded	yes		Moments { ixx: 2.0 / 12.0, iyy: 8.0 / 12.0, ixy: 0.0 }, 0.5_f64	
-principal	yes	native	yes	-	-		Moments { ixx: 2.0 / 12.0, iyy: 8.0 / 12.0, ixy: 0.0 }	ratio: the tool writes no ratio form for this signature
+principal	yes	native	yes	-	-		Moments { ixx: 2.0 / 12.0, iyy: 8.0 / 12.0, ixy: 0.0 }	ratio, integer: the only argument is a Moments record, so the tool writes no ratio form

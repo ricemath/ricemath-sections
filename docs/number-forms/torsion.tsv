@@ -5,4 +5,4 @@ torsion_ellipse	yes	native	yes	rounded	yes		4.0_f64, 2.0
 torsion_equilateral_triangle	yes	native	yes	rounded	yes		2.0_f64	
 torsion_rectangle	yes	native	yes	rounded	yes		4.0_f64, 2.0	
 torsion_thin_wall_closed	yes	native	-	rounded	yes		4.0_f64, &[[8.0, 0.01]]	uncertain: to do
-torsion_thin_wall_open_approx	yes	native	-	-	-			uncertain: to do
+torsion_thin_wall_open_approx	yes	native	-	-	-			uncertain: to do; ratio, integer: the argument is a slice of segments, so the tool writes no form
