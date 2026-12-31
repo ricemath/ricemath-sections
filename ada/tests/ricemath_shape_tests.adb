@@ -1,7 +1,7 @@
 with AUnit.Assertions;
 with Ricemath_Fixture;
 with Ricemath_Sections.Errors;
-with Ricemath_Sections.Formed;
+with Ricemath_Sections.Assembly;
 
 --  Replays the plain shape rows of tests/fixtures/sections*.tsv (Ada reads the
 --  generated file; no value is typed here) at the row tolerance k of the file.
@@ -14,7 +14,8 @@ package body Ricemath_Shape_Tests is
       type Real is digits <>;
    procedure Replay (Path : String);
    procedure Replay (Path : String) is
-      package F is new Ricemath_Sections.Formed (Real);
+      package A is new Ricemath_Sections.Assembly (Real);
+      package F renames A.Shapes;
       use F;
       type Reals is array (1 .. 6) of Real;
       Tab   : constant Table := Read (Path);
@@ -26,7 +27,7 @@ package body Ricemath_Shape_Tests is
          | "ellipse" | "hollow_ellipse" | "triangle" | "trapezoid"
          | "regular_polygon" | "i_shape" | "i_shape_symmetric" | "channel"
          | "tee" | "angle" | "z_shape" | "circular_sector" | "circular_segment"
-         | "semicircle");
+         | "semicircle" | "composite");
 
       function Run (Item : String; P : Reals) return Section_Result is
       begin
@@ -69,6 +70,43 @@ package body Ricemath_Shape_Tests is
          end if;
       end Run;
 
+      function Composite_Row (Text : String) return Section_Result is
+         Count : Positive := 1;
+      begin
+         for Ch of Text loop
+            if Ch = ',' then Count := Count + 1; end if;
+         end loop;
+         declare
+            Parts : A.Parts (1 .. Count / 6);
+            Start : Positive := Text'First;
+            Slot : Natural := 0;
+            P : Reals;
+            procedure Take (Last : Natural) is
+               V : Long_Float;
+               Present : Boolean;
+            begin
+               Parse (Text (Start .. Last), V, Present);
+               Assert (Present, "composite parameter");
+               Slot := Slot + 1;
+               P ((Slot - 1) mod 6 + 1) := Real (V);
+               if Slot mod 6 = 0 then
+                  declare
+                     R : constant Section_Result := F.Rectangle (P (1), P (2));
+                  begin
+                     Assert (R.Ok, "composite rectangle");
+                     Parts (Slot / 6) := (R.Value, P (3), P (4), P (5), P (6));
+                  end;
+               end if;
+            end Take;
+         begin
+            for I in Text'Range loop
+               if Text (I) = ',' then Take (I - 1); Start := I + 1; end if;
+            end loop;
+            Take (Text'Last);
+            return A.Composite (Parts);
+         end;
+      end Composite_Row;
+
       --  A number of the file; nan, inf and -inf are words of the file.
       function Num (Text : String) return Real is
          V : Long_Float;
@@ -103,7 +141,8 @@ package body Ricemath_Shape_Tests is
             if Is_Shape (Item) then
                declare
                   R : constant Section_Result :=
-                    Run (Item, Params (Field (Tab, Row, 3)));
+                    (if Item = "composite" then Composite_Row (Field (Tab, Row, 3))
+                     else Run (Item, Params (Field (Tab, Row, 3))));
                   V : Long_Float;
                   P : Boolean;
                begin
