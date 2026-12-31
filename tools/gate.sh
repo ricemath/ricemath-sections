@@ -5,7 +5,7 @@
 set -euo pipefail
 JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"
 export PATH="$JS_TOOLS/node_modules/.bin:$HOME/.local/bin:$HOME/.cargo/bin:$HOME/.local/opt/gnatcheck/gate-bin:$PATH:$HOME/.local/rlang/bin:$HOME/.local/go/bin:$HOME/go/bin:$HOME/perl5/bin"
-cd "$(dirname "$0")/.."
+cd "${BASH_SOURCE[0]%/*}/.."
 export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
 export CARGO_NET_OFFLINE=true
 # A missing program is an error in the gate: tests that start a program must not skip it.
@@ -60,19 +60,21 @@ require_tool aarch64-linux-gnu-gcc c++ cargo cc clang-tidy cppcheck g++ gcc go \
   prove python3 qemu-aarch64 R Rscript ruff rustup staticcheck eslint prettier tsc \
   wine x86_64-w64-mingw32-gcc \
   awk bash basename cat chmod cmp cp cut diff dirname env find git grep head \
-  ln mkdir mktemp readelf readlink rm sed sh sort tail tar tee touch uname
+  mkdir mktemp readelf readlink rm sed sh sort tail tar tee touch uname
 missing=0
 for target in aarch64-unknown-linux-gnu thumbv7em-none-eabihf \
   wasm32-unknown-unknown x86_64-pc-windows-gnu; do
   require_target "$target" || missing=1
 done
 [ "$missing" -eq 0 ] || exit 1
-Rscript -e 'library(testthat)' >/dev/null 2>&1 || fail "MISSING TOOL: R package testthat"
+Rscript -e 'library(testthat); library(codetools)' >/dev/null 2>&1 || fail "MISSING TOOL: R package testthat or codetools"
 perl -MFFI::Platypus -e1 2>/dev/null || fail "MISSING TOOL: Perl module FFI::Platypus"
 perl -MTest2::V0 -e1 2>/dev/null || fail "MISSING TOOL: Perl module Test2::V0"
 PY_INC=$(python3 -c 'import sysconfig; print(sysconfig.get_paths()["include"])')
 [ -f "$PY_INC/Python.h" ] || fail "MISSING TOOL: Python.h"
-python3 -c 'import pytest, pip, venv' 2>/dev/null || fail "MISSING TOOL: Python module pytest"
+for module in pytest pip venv; do
+  python3 -c "import $module" 2>/dev/null || fail "MISSING TOOL: Python module $module"
+done
 [ -d /usr/aarch64-linux-gnu ] || fail "MISSING TOOL: aarch64 sysroot"
 for package in @types/node typescript-eslint; do
   [ -d "$JS_TOOLS/node_modules/$package" ] || fail "MISSING TOOL: JavaScript package $package"

@@ -137,7 +137,7 @@ def main(argv: list[str]) -> int:
 
 if __name__ == "__main__":
     if shutil.which("gfortran") is None:
-        print("FAIL: gfortran is not installed", file=sys.stderr)
+        print("MISSING TOOL: gfortran", file=sys.stderr)
         sys.exit(1)
     try:
         sys.exit(main(sys.argv[1:]))

@@ -10,7 +10,9 @@ const tools = `aarch64-linux-gnu-gcc c++ cargo cc clang-tidy cppcheck g++ gcc go
   gofmt gofumpt goimports golangci-lint gnatcheck gnatformat gnatprove gprbuild gprls
   cobc dotnet gfortran jar java javac javadoc kotlinc php podchecker pkg-config nm swift maturin mh_lint mh_metric mh_style mkoctfile
   node octave perl perlcritic perltidy prove python3 qemu-aarch64 R Rscript ruff rustup
-  staticcheck eslint prettier tsc wine x86_64-w64-mingw32-gcc`.split(/\s+/);
+  staticcheck eslint prettier tsc wine x86_64-w64-mingw32-gcc
+  awk bash basename cat chmod cmp cp cut diff dirname env find git grep head
+  mkdir mktemp readelf readlink rm sed sh sort tail tar tee touch uname`.split(/\s+/);
 const targets = ['aarch64-unknown-linux-gnu', 'thumbv7em-none-eabihf',
   'wasm32-unknown-unknown', 'x86_64-pc-windows-gnu'];
 
@@ -21,8 +23,6 @@ function runGate(t, { missingTool, missingTools = [], missingTarget, brokenRustu
   mkdirSync(bin);
   mkdirSync(join(root, 'tools'));
   writeFileSync(join(root, 'tools/gate.sh'), gate);
-  // dirname is needed before the prerequisite block, without exposing the host PATH.
-  writeFileSync(join(bin, 'dirname'), '#!/bin/bash\nprintf "%s\\n" "${1%/*}"\n', { mode: 0o755 });
   for (const tool of tools.filter((name) => name !== missingTool && !missingTools.includes(name))) {
     const body = tool === 'cargo' ? 'echo "unexpected cargo invocation" >&2; exit 73'
       : tool === 'rustup' ? brokenRustup ? 'exit 9'
