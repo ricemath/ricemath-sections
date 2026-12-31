@@ -8,6 +8,7 @@ for place in "$HOME/.local/bin" "$HOME/.local/opt/gnatcheck/gate-bin" "$HOME/.lo
     PATH="$PATH:$place"
 done
 export PATH LC_ALL=C.UTF-8
+export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
 JS=${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}/node_modules
 OUT=$(mktemp -d) || exit 1
 trap 'rm -rf "$OUT"' EXIT
@@ -46,14 +47,13 @@ lint_wasm() {
 }
 
 lint_go() {
-    test -z "$(gofmt -l go | tee /dev/stderr)" || return 1
+    formatted=$(gofmt -l go) || return 1
+    [ -z "$formatted" ] || { printf '%s\n' "$formatted" >&2; return 1; }
     (cd go && go vet ./... && golangci-lint run --config .golangci.yml ./...)
 }
 
 lint_ada() {
-    for p in $(files ada '*.gpr'); do
-        gnatcheck -P "$p" -XRICEMATH_ADA_OBJ="$OUT/ada" -rules -from="$PWD/ada/gnatcheck.rules" || return 1
-    done
+    gnatcheck -P ada/ricemath_sections.gpr -XRICEMATH_ADA_OBJ="$OUT/ada" -rules -from=gnatcheck.rules
 }
 
 lint_r() {
@@ -100,14 +100,18 @@ lint_perl() {
 }
 
 lint_matlab() {
-    mh_lint --brief matlab || return 1
-    [ ! -e matlab/miss_hit.cfg ] || mh_style --brief matlab
+    for mh_tool in mh_style mh_lint mh_metric; do
+        if [ "$mh_tool" = mh_metric ]; then "$mh_tool" --ci matlab || return 1
+        else "$mh_tool" matlab || return 1; fi
+    done
 }
 
 lint_excel() {
     type_check excel || return 1
     if [ -f excel/.eslintrc.json ]; then
         ESLINT_USE_FLAT_CONFIG=false node "$JS/eslint/bin/eslint.js" --no-eslintrc -c excel/.eslintrc.json 'excel/tests/*.mjs'
+    elif [ -f excel/eslint.config.mjs ]; then
+        "$JS/.bin/eslint" --config excel/eslint.config.mjs --max-warnings 0 excel/src excel/tests || return 1
     elif [ -f excel/eslint.config.js ]; then
         (cd excel && node "$JS/eslint/bin/eslint.js" .)
     fi
