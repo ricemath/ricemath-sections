@@ -1,0 +1,17 @@
+# Functions of the C header that this language does not have yet. Write them; add no line.
+principal_f32_propagate
+principal_f32_u
+rotate_f32_propagate
+rotate_f32_u
+shift_f32_propagate
+shift_f32_u
+torsion_circle_f32_propagate
+torsion_circle_f32_u
+torsion_ellipse_f32_propagate
+torsion_ellipse_f32_u
+torsion_equilateral_triangle_f32_propagate
+torsion_equilateral_triangle_f32_u
+torsion_hollow_circle_f32_propagate
+torsion_hollow_circle_f32_u
+torsion_rectangle_f32_propagate
+torsion_rectangle_f32_u
