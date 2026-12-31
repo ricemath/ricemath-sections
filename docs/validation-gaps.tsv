@@ -1,0 +1,34 @@
+# function	reason (a plain function that has no row in docs/validation-report.json)
+add	builds a composite; no oracle value, covered by tests/composite.rs
+angle_filleted	fillet form: checked against its own area formula in tests/fillets.rs, no oracle row
+annular	form of the circular sector: no separate oracle row; compared in tests/annular_sector.rs
+batch_kernel	gives a text: the name of the lane kernel
+channel_filleted	fillet form: no oracle row; checked in tests/fillets.rs
+channel_tapered	taper form: no oracle row; checked in tests/tapered.rs
+equal	builds an equal-leg angle; same oracle rows as angle
+fem_work_len	gives a whole number (length of the work slice); no oracle value
+filleted	fillet form: no oracle row; checked in tests/fillets.rs
+hollow_rectangle_rounded	rounded form: no oracle row; checked in tests/rounded_tube.rs
+i_shape_symmetric_filleted	fillet form: no oracle row; checked in tests/i_fillet.rs
+i_shape_symmetric_tapered	taper form: no oracle row; checked in tests/tapered.rs
+new	constructor: gives no number; the oracle rows use it for each item
+principal	transform: checked by laws in tests/properties.rs, no oracle row
+rotate	transform: checked by laws in tests/properties.rs, no oracle row
+rounded	rounded form: no oracle row; checked in tests/rounded_tube.rs
+section	gives the section of a composite; checked in tests/composite.rs
+shear_areas_cowper	mesh result: checked by laws in tests/fem.rs, no oracle row
+shear_areas_pilkey	mesh result: checked by laws in tests/fem.rs, no oracle row
+shear_centre	shear centre: checked in tests/angle_z.rs forms, no oracle row
+shear_centre_trefftz	mesh result: checked by laws in tests/fem.rs, no oracle row
+shear_centre_x	shear centre: checked in tests/channel_warping.rs, no oracle row
+shear_centre_y	shear centre: checked in tests/channel_warping.rs, no oracle row
+shear_work_len	gives a whole number (length of the work slice); no oracle value
+shift	transform: checked by laws in tests/properties.rs, no oracle row
+symmetric	form of the I shape: same oracle rows as i_shape
+symmetric_filleted	fillet form: no oracle row; checked in tests/i_fillet.rs
+symmetric_tapered	taper form: no oracle row; checked in tests/tapered.rs
+tapered	taper form: no oracle row; checked in tests/tapered.rs
+tee_filleted	fillet form: no oracle row; checked in tests/fillets.rs
+torsion_constant_fem	mesh result: checked by laws in tests/fem.rs, no oracle row
+warping_constant	warping constant: checked in tests/i_warping.rs and tests/z_warping.rs, no oracle row
+warping_constant_fem	mesh result: checked by laws in tests/fem.rs, no oracle row
