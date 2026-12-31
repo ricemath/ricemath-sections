@@ -52,7 +52,7 @@ fn setup(name: &str, script: &Path) -> (PathBuf, String) {
     git(&root, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
     // Only these shell helpers and the false linters are visible to the script.
     for tool in [
-        "dirname", "mktemp", "rm", "git", "sort", "cut", "grep", "touch", "basename", "cat",
+        "sh", "dirname", "mktemp", "rm", "git", "sort", "cut", "grep", "touch", "basename", "cat",
     ] {
         std::os::unix::fs::symlink(
             Path::new("/usr/bin").join(tool),
