@@ -93,7 +93,7 @@ await test("Given Excel gate steps, when tools are absent, then required-tool fa
   );
   for (const name of ["tsc", "eslint", "prettier", "node"]) {
     const prelude = `set -euo pipefail; command() { if [ "$1" = -v ] && [ "$2" = "${name}" ]; then return 1; fi; builtin command "$@"; };\n`;
-    const result = spawnSync("bash", ["-c", prelude + 'source tools/gate.sh'], {
+    const result = spawnSync("bash", ["-c", prelude + "source tools/gate.sh"], {
       encoding: "utf8",
       timeout: 2000,
       cwd: new URL("../../", import.meta.url),
