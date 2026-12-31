@@ -222,14 +222,15 @@ def gap_self_test() -> list[str]:
         if "klingon.txt" not in found or OLD_GAPS not in found or "--write" not in found:
             out.append("self-test: gaps: a wrong file name and an old file must be errors")
         if shutil.which("git"):
-            out += merge_test(Path(tmp) / "repo", subprocess)
+            out += merge_test(Path(tmp) / "repo")
     return out
 
 
-def merge_test(repo: Path, subprocess) -> list[str]:  # noqa: ANN001
+def merge_test(repo: Path) -> list[str]:
     """Two branches take one function out of two languages; the merge must not conflict."""
+    import subprocess
 
-    def git(*args: str) -> subprocess.CompletedProcess:
+    def git(*args: str) -> "subprocess.CompletedProcess[str]":
         env = {"GIT_CONFIG_GLOBAL": "/dev/null", "GIT_CONFIG_SYSTEM": "/dev/null", "PATH": os.environ["PATH"]}
         cmd = ["git", "-c", "user.name=t", "-c", "user.email=t@t", "-c", "commit.gpgsign=false", *args]
         return subprocess.run(cmd, cwd=repo, env=env, capture_output=True, text=True, check=False)
