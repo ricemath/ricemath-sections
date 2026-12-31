@@ -1,0 +1,8 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+fem_work_len	-	-	-	-	-			no real number
+torsion_constant_fem	yes	native	-	-	-			ratio, integer: the arguments are slices of nodes and a work buffer, so the tool writes no form; uncertain: to do
+shear_centre_trefftz	yes	native	-	-	-			ratio, integer: the arguments are slices of nodes and a work buffer, so the tool writes no form; uncertain: to do
+warping_constant_fem	yes	native	-	-	-			ratio, integer: the arguments are slices of nodes and a work buffer, so the tool writes no form; uncertain: to do
+shear_work_len	-	-	-	-	-			no real number
+shear_areas_pilkey	yes	native	-	rounded	yes		?	?
+shear_areas_cowper	yes	native	-	rounded	yes		?	?

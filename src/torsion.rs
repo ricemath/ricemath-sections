@@ -837,3 +837,8 @@ pub fn torsion_rectangle_propagate<T: Float>(
     }
     single(value, g, sd, warning)
 }
+
+#[rustfmt::skip]
+#[path = "generated/torsion.rs"]
+mod forms;
+pub use forms::*;
