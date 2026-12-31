@@ -8,7 +8,7 @@ fn run(dir: &Path, program: &str, args: &[&str], path: Option<&str>) -> Output {
     let mut command = Command::new(program);
     command.args(args).current_dir(dir);
     if let Some(path) = path {
-        command.env("PATH", path).env("HOME", root);
+        command.env("PATH", path);
     }
     command.output().expect("run command")
 }
