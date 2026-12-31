@@ -12,6 +12,7 @@ whose list changes, removes an empty file, and makes the folder when there is no
 
 import os
 import re
+import shlex
 import shutil
 import struct
 import subprocess
@@ -229,6 +230,7 @@ def gap_self_test() -> list[str]:
 
 def merge_test(repo: Path) -> list[str]:
     """Two branches take one function out of two languages; the merge must not conflict."""
+
     def git(*args: str) -> "subprocess.CompletedProcess[str]":
         env = {
             "GIT_CONFIG_GLOBAL": "/dev/null",
@@ -236,8 +238,10 @@ def merge_test(repo: Path) -> list[str]:
             "PATH": os.environ["PATH"],
         }
         ident = ["-c", "user.name=t", "-c", "user.email=t@t", "-c", "commit.gpgsign=false"]
+        script = shlex.join(["git", *ident, *args])  # the shell reads it from stdin
         return subprocess.run(
-            ["/usr/bin/env", "git", *ident, *args],
+            ["/usr/bin/env", "sh"],
+            input=script,
             cwd=repo,
             env=env,
             capture_output=True,
