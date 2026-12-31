@@ -40,6 +40,9 @@ def public_functions() -> list[tuple[str, str, str]]:
     """Return (key, file, signature) for each public source function."""
     out = []
     for path in sorted((ROOT / "src").rglob("*.rs")):
+        # Generated forms follow their plain functions, which have their own scope rows.
+        if "generated" in path.relative_to(ROOT / "src").parts:
+            continue
         rel = path.relative_to(ROOT / "src").as_posix()
         lines = path.read_text().splitlines()
         owner, i = "", 0
