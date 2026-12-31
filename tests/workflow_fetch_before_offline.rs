@@ -32,9 +32,8 @@ fn jobs(text: &str) -> Vec<String> {
         if !in_jobs {
             continue;
         }
-        let is_job_header = line.starts_with("  ")
-            && !line.starts_with("   ")
-            && line.trim_end().ends_with(':');
+        let is_job_header =
+            line.starts_with("  ") && !line.starts_with("   ") && line.trim_end().ends_with(':');
         if is_job_header {
             out.push(String::new());
         }
@@ -48,9 +47,8 @@ fn jobs(text: &str) -> Vec<String> {
 
 /// True when the job runs offline cargo or the pack script.
 fn runs_offline(job: &str) -> bool {
-    job.lines().any(|l| {
-        (l.contains("cargo") && l.contains("--offline")) || l.contains("csharp/pack.sh")
-    })
+    job.lines()
+        .any(|l| (l.contains("cargo") && l.contains("--offline")) || l.contains("csharp/pack.sh"))
 }
 
 /// True when a `cargo fetch` line comes before the first offline cargo call or pack script line.
@@ -59,7 +57,8 @@ fn fetch_comes_first(job: &str) -> bool {
         if line.contains("cargo fetch") {
             return true;
         }
-        if (line.contains("cargo") && line.contains("--offline")) || line.contains("csharp/pack.sh") {
+        if (line.contains("cargo") && line.contains("--offline")) || line.contains("csharp/pack.sh")
+        {
             return false;
         }
     }
@@ -116,7 +115,10 @@ fn nuget_package_job_fetches_before_pack() {
         .find(|j| j.lines().next().unwrap_or("").trim() == "package:")
         .expect("nuget.yml has a package job");
     assert!(package.contains("csharp/pack.sh"));
-    assert!(fetch_comes_first(&package), "package job has no earlier cargo fetch");
+    assert!(
+        fetch_comes_first(&package),
+        "package job has no earlier cargo fetch"
+    );
 }
 
 #[test]
@@ -128,7 +130,7 @@ fn a_job_without_fetch_is_reported() {
 #[test]
 fn a_job_with_fetch_first_passes() {
     let good = "jobs:\n  pack:\n    steps:\n      - run: cargo fetch --locked\n      - run: bash csharp/pack.sh x\n";
-    assert!(violations(good).is_empty());
+    assert_eq!(violations(good), Vec::<String>::new());
 }
 
 #[test]
@@ -140,5 +142,5 @@ fn a_fetch_after_the_offline_call_does_not_count() {
 #[test]
 fn a_job_without_offline_work_needs_no_fetch() {
     let plain = "jobs:\n  lint:\n    steps:\n      - run: echo hi\n";
-    assert!(violations(plain).is_empty());
+    assert_eq!(violations(plain), Vec::<String>::new());
 }
