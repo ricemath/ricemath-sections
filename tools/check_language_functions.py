@@ -9,6 +9,7 @@ This list only becomes shorter: --write takes lines away, and makes the file whe
 """
 
 import re
+import shutil
 import subprocess
 import sys
 from collections import Counter
@@ -170,8 +171,8 @@ def self_test(all_names: list[str], have: dict[str, set[str]]) -> list[str]:
 
 def exports(root: Path, library: str) -> list[str]:
     """Compare the names in the header with the names in the compiled library."""
-    done = subprocess.run(  # noqa: S603, RUF100
-        ["nm", "--dynamic", "--defined-only", "--format=posix", library],  # noqa: S607, RUF100
+    done = subprocess.run(
+        [shutil.which("nm") or "nm", "--dynamic", "--defined-only", "--format=posix", library],
         capture_output=True,
         text=True,
         check=True,
