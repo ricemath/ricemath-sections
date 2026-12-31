@@ -244,7 +244,8 @@ def merge_test(repo: Path, subprocess) -> list[str]:  # noqa: ANN001
     base = git("rev-parse", "HEAD").stdout.strip()
     for language in ("ada", "go"):
         git("checkout", "-q", "-b", language, base)
-        write_gaps(folder, {(language, "g")}, [])
+        other = "go" if language == "ada" else "ada"
+        write_gaps(folder, {(language, "g"), (other, "f"), (other, "g")}, [])
         git("commit", "-q", "-am", language)
     git("checkout", "-q", "ada")
     done = git("merge", "-q", "--no-edit", "go")
