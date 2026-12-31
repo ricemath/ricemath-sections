@@ -1,0 +1,9 @@
+SECTIONS-NUMBER-TYPES: exact input numbers for the _ratio forms
+
+Add src/number.rs: the ExactNumber trait for i32, u32, i64, u64, Fraction
+and (i64, i64) pairs, the f64 conversion that refuses an integer f64 cannot
+hold, and the crate-internal helpers of the generated forms. Re-export
+ExactNumber and Fraction at the crate root. Skip them in the Go root-export
+test. Lint baseline part: src/number.rs 1.
+
+Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>
