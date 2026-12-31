@@ -192,7 +192,6 @@ def write_gaps(folder: Path, lost: set[tuple[str, str]], rows: list[Row]) -> Non
 def gap_self_test() -> list[str]:
     """Test the gap folder in a temporary tree, also a git merge of two branches."""
     import shutil
-    import subprocess
     import tempfile
 
     out: list[str] = []
