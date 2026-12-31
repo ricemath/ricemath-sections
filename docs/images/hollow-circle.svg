@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 320" width="400" height="320" font-family="sans-serif">
+  <title>Round pipe with its diameter and thickness</title>
+  <desc>A round pipe, a circular tube. Its outer width is named diameter and its wall is named thickness. A red dot marks the centroid, at the centre of the ring. Illustration, not to scale.</desc>
+  <rect x="0" y="0" width="400" height="320" fill="#ffffff"/>
+  <text x="200" y="30" font-size="16" text-anchor="middle" fill="#1a1a1a">Round pipe: diameter and thickness</text>
+  <circle cx="200" cy="150" r="90" fill="#cfe3f5" stroke="#1b4f72" stroke-width="2"/>
+  <circle cx="200" cy="150" r="70" fill="#ffffff" stroke="#1b4f72" stroke-width="2"/>
+  <line x1="110" y1="255" x2="290" y2="255" stroke="#1a1a1a" stroke-width="1.5"/>
+  <line x1="110" y1="249" x2="110" y2="261" stroke="#1a1a1a" stroke-width="1.5"/>
+  <line x1="290" y1="249" x2="290" y2="261" stroke="#1a1a1a" stroke-width="1.5"/>
+  <text x="200" y="276" font-size="14" text-anchor="middle" fill="#1a1a1a">diameter</text>
+  <line x1="200" y1="60" x2="200" y2="80" stroke="#1a1a1a" stroke-width="1.5"/>
+  <line x1="194" y1="60" x2="206" y2="60" stroke="#1a1a1a" stroke-width="1.5"/>
+  <line x1="194" y1="80" x2="206" y2="80" stroke="#1a1a1a" stroke-width="1.5"/>
+  <text x="216" y="74" font-size="14" fill="#1a1a1a">thickness</text>
+  <circle cx="200" cy="150" r="4.5" fill="#c0392b"/>
+  <text x="212" y="170" font-size="14" fill="#1a1a1a">centroid</text>
+  <text x="200" y="306" font-size="12" text-anchor="middle" fill="#1a1a1a">Illustration, not to scale.</text>
+</svg>

@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 340" width="440" height="340" font-family="sans-serif">
+  <title>I-shaped section with its six dimensions</title>
+  <desc>An I-shaped section with a top flange, a web and a bottom flange. The names are depth, top_width, top_thickness, bottom_width, bottom_thickness and web_thickness. Dashed x and y axes cross at the red centroid dot. Illustration, not to scale.</desc>
+  <rect x="0" y="0" width="440" height="340" fill="#ffffff"/>
+  <text x="220" y="24" font-size="16" text-anchor="middle" fill="#1a1a1a">I-shape: six dimensions</text>
+  <path d="M120,70 H280 V90 H210 V250 H260 V270 H140 V250 H190 V90 H120 Z" fill="#cfe3f5" stroke="#1b4f72" stroke-width="2"/>
+  <line x1="120" y1="52" x2="280" y2="52" stroke="#1a1a1a" stroke-width="1.5"/>
+  <line x1="120" y1="46" x2="120" y2="58" stroke="#1a1a1a" stroke-width="1.5"/>
+  <line x1="280" y1="46" x2="280" y2="58" stroke="#1a1a1a" stroke-width="1.5"/>
+  <text x="200" y="45" font-size="14" text-anchor="middle" fill="#1a1a1a">top_width</text>
+  <line x1="90" y1="70" x2="90" y2="270" stroke="#1a1a1a" stroke-width="1.5"/>
+  <line x1="84" y1="70" x2="96" y2="70" stroke="#1a1a1a" stroke-width="1.5"/>
+  <line x1="84" y1="270" x2="96" y2="270" stroke="#1a1a1a" stroke-width="1.5"/>
+  <text transform="translate(70 170) rotate(-90)" font-size="14" text-anchor="middle" fill="#1a1a1a">depth</text>
+  <line x1="300" y1="70" x2="300" y2="90" stroke="#1a1a1a" stroke-width="1.5"/>
+  <line x1="294" y1="70" x2="306" y2="70" stroke="#1a1a1a" stroke-width="1.5"/>
+  <line x1="294" y1="90" x2="306" y2="90" stroke="#1a1a1a" stroke-width="1.5"/>
+  <text x="312" y="84" font-size="14" fill="#1a1a1a">top_thickness</text>
+  <line x1="300" y1="250" x2="300" y2="270" stroke="#1a1a1a" stroke-width="1.5"/>
+  <line x1="294" y1="250" x2="306" y2="250" stroke="#1a1a1a" stroke-width="1.5"/>
+  <line x1="294" y1="270" x2="306" y2="270" stroke="#1a1a1a" stroke-width="1.5"/>
+  <text x="312" y="264" font-size="14" fill="#1a1a1a">bottom_thickness</text>
+  <line x1="140" y1="296" x2="260" y2="296" stroke="#1a1a1a" stroke-width="1.5"/>
+  <line x1="140" y1="290" x2="140" y2="302" stroke="#1a1a1a" stroke-width="1.5"/>
+  <line x1="260" y1="290" x2="260" y2="302" stroke="#1a1a1a" stroke-width="1.5"/>
+  <text x="200" y="318" font-size="14" text-anchor="middle" fill="#1a1a1a">bottom_width</text>
+  <line x1="190" y1="130" x2="210" y2="130" stroke="#1a1a1a" stroke-width="1.5"/>
+  <line x1="190" y1="124" x2="190" y2="136" stroke="#1a1a1a" stroke-width="1.5"/>
+  <line x1="210" y1="124" x2="210" y2="136" stroke="#1a1a1a" stroke-width="1.5"/>
+  <text x="222" y="134" font-size="14" fill="#1a1a1a">web_thickness</text>
+  <line x1="100" y1="170" x2="310" y2="170" stroke="#7b241c" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <line x1="200" y1="100" x2="200" y2="240" stroke="#7b241c" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <text x="316" y="174" font-size="14" fill="#7b241c">x</text>
+  <text x="206" y="104" font-size="14" fill="#7b241c">y</text>
+  <circle cx="200" cy="170" r="4.5" fill="#c0392b"/>
+  <text x="212" y="190" font-size="14" fill="#1a1a1a">centroid</text>
+</svg>
