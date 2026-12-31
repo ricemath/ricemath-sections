@@ -72,7 +72,7 @@ func TestEveryRustItemHasAGoForm(t *testing.T) {
 		"torsion_circle": TorsionCircle[float64], "torsion_hollow_circle": TorsionHollowCircle[float64], "torsion_ellipse": TorsionEllipse[float64], "torsion_equilateral_triangle": TorsionEquilateralTriangle[float64], "torsion_rectangle": TorsionRectangle[float64], "torsion_thin_wall_closed": TorsionThinWallClosed[float64], "torsion_thin_wall_open_approx": TorsionThinWallOpenApprox[float64],
 	}
 	source := repoFile(t, "src/lib.rs")
-	skip := map[string]bool{"Float": true, "Error": true, "Section": true, "Plastic": true, "Shape": true, "Moments": true, "Principal": true}
+	skip := map[string]bool{"Float": true, "Error": true, "Section": true, "Plastic": true, "Shape": true, "Moments": true, "Principal": true, "ExactNumber": true, "Fraction": true}
 	for _, m := range regexp.MustCompile(`(?s)pub use [^;]+;`).FindAllString(string(source), -1) {
 		body := strings.TrimSuffix(strings.SplitN(m, "::", 2)[1], ";")
 		for _, name := range strings.FieldsFunc(body, func(r rune) bool { return r == '{' || r == '}' || r == ',' || r == ' ' || r == 10 }) {

@@ -15,11 +15,11 @@ crate-type = ["cdylib"]
 ricemath-sections = { path = "../.." }
 ricemath-sections-capi = { path = "../../capi" }
 # Listed so that the source package holds the checked copy that the patch below names.
-ricemath-core = { path = "../../vendor/generated/num-core" }
+ricemath-core = { version = "0.1.3", path = "../../vendor/generated/num-core" }
 pyo3 = { version = "=0.30.1", features = ["extension-module"] }
 
 [patch.crates-io]
-ricemath-core = { path = "../../vendor/generated/num-core" }
+ricemath-core = { version = "0.1.3", path = "../../vendor/generated/num-core" }
 
 [features]
 default = ["abi3"]

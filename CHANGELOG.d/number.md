@@ -1,0 +1,1 @@
+- Inputs may now be integers (`i32`, `u32`, `i64`, `u64`), `f32` numbers or exact ratios (`Fraction`, or a pair of `i64`): an integer that `f64` cannot hold, or a zero denominator, is refused with an error and never rounded.
