@@ -989,4 +989,6 @@ done
 step "user pages: plain words, footer, banned text (standard-library check, with its self-test)"
 python3 -I tools/check_pages.py --self-test
 python3 -I tools/check_pages.py
+step "lint script for the other languages (tools/lint.sh)"
+sh tools/lint.sh --all
 printf '\nGATE GREEN\n'
