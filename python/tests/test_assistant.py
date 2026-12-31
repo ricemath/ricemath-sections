@@ -9,7 +9,7 @@ import pyrmathsections as sections
 
 
 def test_package_has_assistant_json() -> None:
-    """Given the package, when assistant.json is opened, then it equals docs/assistant/functions.json."""
+    """Given the package, when assistant.json is opened, then it equals the docs copy."""
     packaged = files("pyrmathsections").joinpath("assistant.json").read_bytes()
     assert packaged == Path("docs/assistant/functions.json").read_bytes()
     data = json.loads(packaged)
