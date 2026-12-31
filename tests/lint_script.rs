@@ -114,9 +114,7 @@ fn lint_script_selects_changed_languages_and_reports_findings() {
     fs::remove_file(root.join("bin/gofmt")).expect("remove");
     let bare = format!("{}:/usr/bin:/bin", root.join("bin").display());
     let (code, text) = lint(&root, &bare, &["go"], None);
-    if !Path::new("/usr/bin/gofmt").exists() && !Path::new("/bin/gofmt").exists() {
-        assert_eq!(code, 1, "{text}");
-        assert!(text.contains("lint: go has findings"), "{text}");
-    }
+    assert_eq!(code, 1, "{text}");
+    assert!(text.contains("lint: go has findings"), "{text}");
     let _ = fs::remove_dir_all(&root);
 }
