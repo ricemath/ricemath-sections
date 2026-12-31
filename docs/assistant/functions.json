@@ -202,7 +202,8 @@
     },
     "result": null
    },
-   "source": "definition"
+   "source": "definition",
+   "notice": "A result is not a design. You are responsible for the use of a result."
   },
   {
    "function": "angle_equal",
@@ -359,7 +360,8 @@
     },
     "result": null
    },
-   "source": "definition"
+   "source": "definition",
+   "notice": "A result is not a design. You are responsible for the use of a result."
   },
   {
    "function": "angle_filleted",
@@ -528,7 +530,8 @@
     },
     "result": null
    },
-   "source": "derivation"
+   "source": "derivation",
+   "notice": "A result is not a design. You are responsible for the use of a result."
   },
   {
    "function": "channel",
@@ -699,7 +702,8 @@
     },
     "result": null
    },
-   "source": "definition"
+   "source": "definition",
+   "notice": "A result is not a design. You are responsible for the use of a result."
   },
   {
    "function": "channel_filleted",
@@ -875,7 +879,8 @@
     },
     "result": null
    },
-   "source": "derivation"
+   "source": "derivation",
+   "notice": "A result is not a design. You are responsible for the use of a result."
   },
   {
    "function": "channel_tapered",
@@ -1050,7 +1055,8 @@
     },
     "result": null
    },
-   "source": "derivation"
+   "source": "derivation",
+   "notice": "A result is not a design. You are responsible for the use of a result."
   },
   {
    "function": "circle",
@@ -1203,7 +1209,8 @@
     },
     "result": null
    },
-   "source": "definition"
+   "source": "definition",
+   "notice": "A result is not a design. You are responsible for the use of a result."
   },
   {
    "function": "circular_sector",
@@ -1360,7 +1367,8 @@
     },
     "result": null
    },
-   "source": "definition"
+   "source": "definition",
+   "notice": "A result is not a design. You are responsible for the use of a result."
   },
   {
    "function": "circular_segment",
@@ -1518,7 +1526,8 @@
     },
     "result": null
    },
-   "source": "definition"
+   "source": "definition",
+   "notice": "A result is not a design. You are responsible for the use of a result."
   },
   {
    "function": "composite",
@@ -1702,7 +1711,8 @@
     },
     "result": null
    },
-   "source": "derivation"
+   "source": "derivation",
+   "notice": "A result is not a design. You are responsible for the use of a result."
   },
   {
    "function": "ellipse",
@@ -1859,7 +1869,8 @@
     },
     "result": null
    },
-   "source": "definition"
+   "source": "definition",
+   "notice": "A result is not a design. You are responsible for the use of a result."
   },
   {
    "function": "hollow_circle",
@@ -2018,7 +2029,8 @@
     },
     "result": null
    },
-   "source": "definition"
+   "source": "definition",
+   "notice": "A result is not a design. You are responsible for the use of a result."
   },
   {
    "function": "hollow_ellipse",
@@ -2187,7 +2199,8 @@
     },
     "result": null
    },
-   "source": "definition"
+   "source": "definition",
+   "notice": "A result is not a design. You are responsible for the use of a result."
   },
   {
    "function": "hollow_rectangle",
@@ -2352,7 +2365,8 @@
     },
     "result": null
    },
-   "source": "definition"
+   "source": "definition",
+   "notice": "A result is not a design. You are responsible for the use of a result."
   },
   {
    "function": "hollow_rectangle_rounded",
@@ -2522,7 +2536,8 @@
     },
     "result": null
    },
-   "source": "definition"
+   "source": "definition",
+   "notice": "A result is not a design. You are responsible for the use of a result."
   },
   {
    "function": "i_shape",
@@ -2704,7 +2719,8 @@
     },
     "result": null
    },
-   "source": "definition"
+   "source": "definition",
+   "notice": "A result is not a design. You are responsible for the use of a result."
   },
   {
    "function": "i_shape_symmetric",
@@ -2876,7 +2892,8 @@
     },
     "result": null
    },
-   "source": "definition"
+   "source": "definition",
+   "notice": "A result is not a design. You are responsible for the use of a result."
   },
   {
    "function": "i_shape_symmetric_filleted",
@@ -3053,7 +3070,8 @@
     },
     "result": null
    },
-   "source": "definition"
+   "source": "definition",
+   "notice": "A result is not a design. You are responsible for the use of a result."
   },
   {
    "function": "i_shape_symmetric_tapered",
@@ -3229,7 +3247,8 @@
     },
     "result": null
    },
-   "source": "derivation"
+   "source": "derivation",
+   "notice": "A result is not a design. You are responsible for the use of a result."
   },
   {
    "function": "polygon",
@@ -3399,7 +3418,8 @@
     },
     "result": null
    },
-   "source": "derivation"
+   "source": "derivation",
+   "notice": "A result is not a design. You are responsible for the use of a result."
   },
   {
    "function": "polygon_plastic",
@@ -3468,7 +3488,8 @@
     },
     "result": null
    },
-   "source": "derivation"
+   "source": "derivation",
+   "notice": "A result is not a design. You are responsible for the use of a result."
   },
   {
    "function": "principal",
@@ -3521,7 +3542,8 @@
     },
     "result": null
    },
-   "source": "derivation"
+   "source": "derivation",
+   "notice": "A result is not a design. You are responsible for the use of a result."
   },
   {
    "function": "rectangle",
@@ -3679,7 +3701,8 @@
     },
     "result": null
    },
-   "source": "definition"
+   "source": "definition",
+   "notice": "A result is not a design. You are responsible for the use of a result."
   },
   {
    "function": "regular_polygon",
@@ -3838,7 +3861,8 @@
     },
     "result": null
    },
-   "source": "definition"
+   "source": "definition",
+   "notice": "A result is not a design. You are responsible for the use of a result."
   },
   {
    "function": "rotate",
@@ -3896,7 +3920,8 @@
     },
     "result": null
    },
-   "source": "derivation"
+   "source": "derivation",
+   "notice": "A result is not a design. You are responsible for the use of a result."
   },
   {
    "function": "semicircle",
@@ -4047,7 +4072,8 @@
     },
     "result": null
    },
-   "source": "definition"
+   "source": "definition",
+   "notice": "A result is not a design. You are responsible for the use of a result."
   },
   {
    "function": "shear_areas_cowper",
@@ -4139,7 +4165,8 @@
     },
     "result": null
    },
-   "source": "cowper1966"
+   "source": "cowper1966",
+   "notice": "A result is not a design. You are responsible for the use of a result."
   },
   {
    "function": "shear_areas_pilkey",
@@ -4231,7 +4258,8 @@
     },
     "result": null
    },
-   "source": "pilkey2002"
+   "source": "pilkey2002",
+   "notice": "A result is not a design. You are responsible for the use of a result."
   },
   {
    "function": "shear_centre_trefftz",
@@ -4307,7 +4335,8 @@
     },
     "result": null
    },
-   "source": "derivation"
+   "source": "derivation",
+   "notice": "A result is not a design. You are responsible for the use of a result."
   },
   {
    "function": "shift",
@@ -4377,7 +4406,8 @@
     },
     "result": null
    },
-   "source": "derivation"
+   "source": "derivation",
+   "notice": "A result is not a design. You are responsible for the use of a result."
   },
   {
    "function": "tee",
@@ -4547,7 +4577,8 @@
     },
     "result": null
    },
-   "source": "definition"
+   "source": "definition",
+   "notice": "A result is not a design. You are responsible for the use of a result."
   },
   {
    "function": "tee_filleted",
@@ -4722,7 +4753,8 @@
     },
     "result": null
    },
-   "source": "derivation"
+   "source": "derivation",
+   "notice": "A result is not a design. You are responsible for the use of a result."
   },
   {
    "function": "torsion_circle",
@@ -4760,7 +4792,8 @@
     },
     "result": null
    },
-   "source": "gere_goodno"
+   "source": "gere_goodno",
+   "notice": "A result is not a design. You are responsible for the use of a result."
   },
   {
    "function": "torsion_constant_fem",
@@ -4831,7 +4864,8 @@
     },
     "result": null
    },
-   "source": "derivation"
+   "source": "derivation",
+   "notice": "A result is not a design. You are responsible for the use of a result."
   },
   {
    "function": "torsion_ellipse",
@@ -4874,7 +4908,8 @@
     },
     "result": null
    },
-   "source": "gere_goodno"
+   "source": "gere_goodno",
+   "notice": "A result is not a design. You are responsible for the use of a result."
   },
   {
    "function": "torsion_equilateral_triangle",
@@ -4911,7 +4946,8 @@
     },
     "result": null
    },
-   "source": "derivation"
+   "source": "derivation",
+   "notice": "A result is not a design. You are responsible for the use of a result."
   },
   {
    "function": "torsion_hollow_circle",
@@ -4955,7 +4991,8 @@
     },
     "result": null
    },
-   "source": "gere_goodno"
+   "source": "gere_goodno",
+   "notice": "A result is not a design. You are responsible for the use of a result."
   },
   {
    "function": "torsion_rectangle",
@@ -4999,7 +5036,8 @@
     },
     "result": null
    },
-   "source": "derivation"
+   "source": "derivation",
+   "notice": "A result is not a design. You are responsible for the use of a result."
   },
   {
    "function": "torsion_thin_wall_closed",
@@ -5056,7 +5094,8 @@
     },
     "result": null
    },
-   "source": "gere_goodno"
+   "source": "gere_goodno",
+   "notice": "A result is not a design. You are responsible for the use of a result."
   },
   {
    "function": "torsion_thin_wall_open_approx",
@@ -5103,7 +5142,8 @@
     },
     "result": null
    },
-   "source": "derivation"
+   "source": "derivation",
+   "notice": "A result is not a design. You are responsible for the use of a result."
   },
   {
    "function": "trapezoid",
@@ -5267,7 +5307,8 @@
     },
     "result": null
    },
-   "source": "definition"
+   "source": "definition",
+   "notice": "A result is not a design. You are responsible for the use of a result."
   },
   {
    "function": "triangle",
@@ -5430,7 +5471,8 @@
     },
     "result": null
    },
-   "source": "definition"
+   "source": "definition",
+   "notice": "A result is not a design. You are responsible for the use of a result."
   },
   {
    "function": "warping_constant_fem",
@@ -5501,7 +5543,8 @@
     },
     "result": null
    },
-   "source": "derivation"
+   "source": "derivation",
+   "notice": "A result is not a design. You are responsible for the use of a result."
   },
   {
    "function": "z_shape",
@@ -5671,7 +5714,8 @@
     },
     "result": null
    },
-   "source": "definition"
+   "source": "definition",
+   "notice": "A result is not a design. You are responsible for the use of a result."
   }
  ]
 }
