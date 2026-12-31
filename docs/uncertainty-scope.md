@@ -64,6 +64,16 @@ Not in scope: exact and integer functions, functions that take arrays or callbac
 | `Mesh::shear_work_len` | fem.rs | not in scope | helper: returns no number or record of numbers |
 | `shear_areas_pilkey` | fem.rs | not in scope | takes an array, a slice or a callback |
 | `shear_areas_cowper` | fem.rs | not in scope | takes an array, a slice or a callback |
+| `shear_areas_pilkey_ratio` | generated/fem.rs | not in scope | takes an array, a slice or a callback |
+| `shear_areas_cowper_ratio` | generated/fem.rs | not in scope | takes an array, a slice or a callback |
+| `torsion_circle_ratio` | generated/torsion.rs | in scope | takes real numbers, returns a number or a record of numbers |
+| `torsion_hollow_circle_ratio` | generated/torsion.rs | in scope | takes real numbers, returns a number or a record of numbers |
+| `torsion_ellipse_ratio` | generated/torsion.rs | in scope | takes real numbers, returns a number or a record of numbers |
+| `torsion_equilateral_triangle_ratio` | generated/torsion.rs | in scope | takes real numbers, returns a number or a record of numbers |
+| `torsion_rectangle_ratio` | generated/torsion.rs | in scope | takes real numbers, returns a number or a record of numbers |
+| `torsion_thin_wall_closed_ratio` | generated/torsion.rs | not in scope | takes an array, a slice or a callback |
+| `shift_ratio` | generated/transform.rs | in scope | takes real numbers, returns a number or a record of numbers |
+| `rotate_ratio` | generated/transform.rs | in scope | takes real numbers, returns a number or a record of numbers |
 | `$name` | hollow_box_ellipse.rs | not in scope | helper: reads back a stored input or result |
 | `HollowRectangle::new` | hollow_box_ellipse.rs | in scope | takes real numbers, returns a number or a record of numbers |
 | `HollowRectangle::rounded` | hollow_box_ellipse.rs | in scope | takes real numbers, returns a number or a record of numbers |
@@ -117,10 +127,6 @@ Not in scope: exact and integer functions, functions that take arrays or callbac
 | `rotate_propagate` | transform.rs | not in scope | takes an array, a slice or a callback |
 | `principal_u` | transform.rs | in scope | takes real numbers, returns a number or a record of numbers |
 | `principal_propagate` | transform.rs | not in scope | takes an array, a slice or a callback |
-| `Measured::new` | uncertain.rs | in scope | takes real numbers, returns a number or a record of numbers |
-| `Measured::exact` | uncertain.rs | not in scope | helper: returns no number or record of numbers |
-| `Measured::value` | uncertain.rs | not in scope | helper: reads back a stored input or result |
-| `Measured::std_dev` | uncertain.rs | not in scope | helper: reads back a stored input or result |
 
 ## 2. Input limits of the functions in scope
 

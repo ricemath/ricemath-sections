@@ -186,7 +186,8 @@ def failures(source: str) -> list[tuple[int, list[str]]]:
 
 if __name__ == "__main__":
     root = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).resolve().parents[2]
-    paths = sorted((root / "src").rglob("*.rs"))
+    # Generated number forms get their documentation from the tool.
+    paths = [p for p in sorted((root / "src").rglob("*.rs")) if p.parent.name != "generated"]
     if not paths:
         print(f"{root / 'src'}: no Rust sources found")
         sys.exit(1)

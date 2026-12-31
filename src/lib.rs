@@ -112,7 +112,11 @@ pub use torsion::{
     torsion_circle, torsion_ellipse, torsion_equilateral_triangle, torsion_hollow_circle,
     torsion_rectangle, torsion_thin_wall_closed, torsion_thin_wall_open_approx,
 };
-pub use transform::{Moments, Principal, principal, rotate, shift};
+pub use torsion::{
+    torsion_circle_ratio, torsion_ellipse_ratio, torsion_equilateral_triangle_ratio,
+    torsion_hollow_circle_ratio, torsion_rectangle_ratio, torsion_thin_wall_closed_ratio,
+};
+pub use transform::{Moments, Principal, principal, rotate, rotate_ratio, shift, shift_ratio};
 
 /// The crate version, from `Cargo.toml`.
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
