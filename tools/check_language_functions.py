@@ -9,8 +9,7 @@ This list only becomes shorter: --write takes lines away, and makes the file whe
 """
 
 import re
-import shutil
-import subprocess
+import struct
 import sys
 from collections import Counter
 from fnmatch import fnmatch
@@ -169,15 +168,32 @@ def self_test(all_names: list[str], have: dict[str, set[str]]) -> list[str]:
     return out
 
 
+def dynamic_symbols(path: Path) -> set[str]:
+    """Return the defined names in the dynamic symbol table of a 64-bit little-endian ELF file."""
+    data = path.read_bytes()
+    if data[:4] != b"\x7fELF" or data[4] != 2 or data[5] != 1:
+        sys.exit(f"{path}: not a 64-bit little-endian ELF library")
+    (shoff,) = struct.unpack_from("<Q", data, 0x28)
+    shentsize, shnum = struct.unpack_from("<HH", data, 0x3A)
+    sections = [
+        struct.unpack_from("<IIQQQQIIQQ", data, shoff + i * shentsize) for i in range(shnum)
+    ]
+    out: set[str] = set()
+    for _, kind, _, _, offset, size, link, _, _, _ in sections:
+        if kind != 11:  # SHT_DYNSYM
+            continue
+        strings = sections[link][4]
+        for pos in range(offset, offset + size, 24):
+            name, _, _, shndx = struct.unpack_from("<IBBH", data, pos)
+            if shndx:
+                end = data.index(b"\0", strings + name)
+                out.add(data[strings + name : end].decode("ascii", "replace"))
+    return out
+
+
 def exports(root: Path, library: str) -> list[str]:
     """Compare the names in the header with the names in the compiled library."""
-    done = subprocess.run(
-        [shutil.which("nm") or "nm", "--dynamic", "--defined-only", "--format=posix", library],
-        capture_output=True,
-        text=True,
-        check=True,
-    )
-    there = {x.split()[0] for x in done.stdout.splitlines() if x.startswith("rm_")}
+    there = {x for x in dynamic_symbols(Path(library)) if x.startswith("rm_")}
     want = c_names(root)
     out = [f"{n} is in the header and not in the library" for n in sorted(want - there)]
     return out + [f"{n} is in the library and not in the header" for n in sorted(there - want)]
