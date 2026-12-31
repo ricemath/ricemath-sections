@@ -1,3 +1,5 @@
+#![cfg(unix)]
+
 //! Tests of `tools/lint.sh` in a temporary git repository with two language folders and a false linter.
 
 use std::fs;
@@ -123,4 +125,19 @@ fn lint_script_selects_changed_languages_and_reports_findings() {
     assert_eq!(code, 1, "{text}");
     assert!(text.contains("lint: go has findings"), "{text}");
     let _ = fs::remove_dir_all(&root);
+}
+
+#[test]
+fn excel_gate_retains_strict_eslint_check() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    if !root.join("tools").is_dir() {
+        println!("no tools/ folder (unpacked crate): test skipped");
+        return;
+    }
+    let gate = fs::read_to_string(root.join("tools/gate.sh")).expect("read gate");
+    assert!(
+        gate.lines().any(|line| line.trim() ==
+            "eslint --config excel/eslint.config.mjs --max-warnings 0 excel/src excel/tests"),
+        "the Excel gate must retain the strict ESLint invocation"
+    );
 }
