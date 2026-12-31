@@ -2,6 +2,8 @@
 //! moments of area, principal axes, radii of gyration, elastic and plastic section moduli,
 //! and St. Venant torsion constants.
 //!
+//! The `_f32` forms take `f32`. The `_ratio` forms take integers and exact ratios ([`ExactNumber`]).
+//!
 //! The crate is unit-neutral. Give all lengths in one length unit; the results are in that
 //! unit: the area in unit^2, the moduli in unit^3, the second moments and torsion constants
 //! in unit^4. Angles are in radians.
@@ -57,6 +59,7 @@
 
 mod float;
 mod input;
+mod number;
 mod rects;
 mod section;
 #[cfg(feature = "simd")]
@@ -90,6 +93,7 @@ pub mod uncertain;
 
 pub use float::Float;
 pub use input::Error;
+pub use number::{ExactNumber, Fraction};
 pub use section::{Plastic, Section, Shape};
 
 // Root-level re-exports of the geometry API.

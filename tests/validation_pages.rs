@@ -145,6 +145,8 @@ fn every_item_has_a_page() {
         "Shape",
         "Moments",
         "Principal",
+        "ExactNumber",
+        "Fraction",
     ];
     for part in lib.split("\npub use ").skip(1) {
         let statement = part.split_once(';').expect("pub use terminator").0;
