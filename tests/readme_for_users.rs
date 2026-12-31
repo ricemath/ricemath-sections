@@ -12,17 +12,13 @@ fn starts_with_the_name_the_languages_line_and_a_plain_description() {
     let mut lines = README.lines();
     assert_eq!(lines.next(), Some("# ricemath-sections"));
     assert_eq!(lines.next(), Some(""));
-    assert!(
-        lines
-            .next()
-            .is_some_and(|l| l.starts_with("**Languages:**"))
-    );
+    assert!(lines
+        .next()
+        .is_some_and(|l| l.starts_with("**Languages:**")));
     assert_eq!(lines.next(), Some(""));
-    assert!(
-        lines
-            .next()
-            .is_some_and(|l| l.contains("is a library that"))
-    );
+    assert!(lines
+        .next()
+        .is_some_and(|l| l.contains("is a library that")));
     assert!(README.find("is a library that") < heading("## Install"));
 }
 
@@ -71,13 +67,35 @@ fn install_guides_put_registry_commands_before_source_fallbacks() {
     let java = include_str!("../java/README.md");
     let vb = include_str!("../vb/README.md");
     for (name, text, install, source) in [
-        ("csharp/README.md", csharp, "dotnet add package RiceMath.Sections --version 0.1.2", "If the registry does not have this version, build it from the source:"),
-        ("java/README.md", java, "com.ricemath:ricemath-sections:0.1.2", "If the registry does not have this version, build it from the source:"),
-        ("vb/README.md", vb, "dotnet add package RiceMath.Sections --version 0.1.2", "If the registry does not have this version, build it from the source:"),
+        (
+            "csharp/README.md",
+            csharp,
+            "dotnet add package RiceMath.Sections --version 0.1.2",
+            "If the registry does not have this version, build it from the source:",
+        ),
+        (
+            "java/README.md",
+            java,
+            "com.ricemath:ricemath-sections:0.1.2",
+            "If the registry does not have this version, build it from the source:",
+        ),
+        (
+            "vb/README.md",
+            vb,
+            "dotnet add package RiceMath.Sections --version 0.1.2",
+            "If the registry does not have this version, build it from the source:",
+        ),
     ] {
-        let install = text.find(install).unwrap_or_else(|| panic!("{name}: install command missing"));
-        let source = text.find(source).unwrap_or_else(|| panic!("{name}: source fallback missing"));
-        assert!(install < source, "{name}: source steps precede install command");
+        let install = text
+            .find(install)
+            .unwrap_or_else(|| panic!("{name}: install command missing"));
+        let source = text
+            .find(source)
+            .unwrap_or_else(|| panic!("{name}: source fallback missing"));
+        assert!(
+            install < source,
+            "{name}: source steps precede install command"
+        );
     }
 }
 
