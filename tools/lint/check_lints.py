@@ -555,7 +555,8 @@ def ruff_finding_pairs(root: Path, faults: list[str]) -> set[tuple[str, str]] | 
     """Run Ruff and return the distinct file and diagnostic code pairs."""
     ruff = shutil.which("ruff")
     if ruff is None:
-        return None
+        print("MISSING TOOL: ruff", file=sys.stderr)
+        raise SystemExit(1)
     files = [
         str(path)
         for base in ("tools", "tests")

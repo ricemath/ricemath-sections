@@ -7,27 +7,47 @@ import { test } from 'node:test';
 
 const gate = readFileSync(new URL('../../tools/gate.sh', import.meta.url), 'utf8');
 const tools = `aarch64-linux-gnu-gcc c++ cargo cc clang-tidy cppcheck g++ gcc go
-  gofumpt goimports golangci-lint maturin mh_lint mh_metric mh_style mkoctfile
+  gofmt gofumpt goimports golangci-lint gnatcheck gnatformat gnatprove gprbuild gprls
+  cobc dotnet gfortran jar java javac javadoc kotlinc php podchecker pkg-config nm swift maturin mh_lint mh_metric mh_style mkoctfile
   node octave perl perlcritic perltidy prove python3 qemu-aarch64 R Rscript ruff rustup
-  staticcheck tsc wine x86_64-w64-mingw32-gcc`.split(/\s+/);
+  staticcheck eslint prettier tsc wine x86_64-w64-mingw32-gcc
+  awk bash basename cat chmod cmp cp cut diff dirname env find git grep head
+  mkdir mktemp readelf readlink rm sed sh sort tail tar tee touch uname`.split(/\s+/);
 const targets = ['aarch64-unknown-linux-gnu', 'thumbv7em-none-eabihf',
   'wasm32-unknown-unknown', 'x86_64-pc-windows-gnu'];
 
-function runGate(t, { missingTool, missingTarget, brokenRustup = false } = {}) {
+function runGate(t, { missingTool, missingTools = [], missingTarget, brokenRustup = false, missingModule, preflightOnly = false, extraGnatcheck = false } = {}) {
   const root = mkdtempSync(join(tmpdir(), 'sections-gate-'));
   t.after(() => rmSync(root, { recursive: true, force: true }));
   const bin = join(root, 'bin');
   mkdirSync(bin);
   mkdirSync(join(root, 'tools'));
-  writeFileSync(join(root, 'tools/gate.sh'), gate);
-  // dirname is needed before the prerequisite block, without exposing the host PATH.
-  writeFileSync(join(bin, 'dirname'), '#!/bin/bash\nprintf "%s\\n" "${1%/*}"\n', { mode: 0o755 });
-  for (const tool of tools.filter((name) => name !== missingTool)) {
-    const body = tool === 'cargo' ? 'echo "unexpected cargo invocation" >&2; exit 73'
+  // A preflight-only copy cannot enter any of the build steps.
+  const script = preflightOnly
+    ? gate.slice(0, gate.indexOf('# A review names')) + '\nprintf "PREFLIGHT OK\\n"\n'
+    : gate;
+  writeFileSync(join(root, 'tools/gate.sh'), script.replace('[ -d /usr/aarch64-linux-gnu ]', `[ -d '${root}' ]`));
+  const include = join(root, 'include');
+  mkdirSync(include);
+  writeFileSync(join(include, 'Python.h'), '');
+  for (const name of ['@types/node', 'typescript-eslint']) {
+    mkdirSync(join(root, 'js-tools/node_modules', name), { recursive: true });
+  }
+  for (const tool of tools.filter((name) => name !== missingTool && !missingTools.includes(name))) {
+    const body = tool === 'python3'
+      ? `case "$*" in *sysconfig*) printf '%s\\n' '${include}';; *'import ${missingModule}'*) exit 1;; esac`
+      : tool === 'perl' ? `case "$*" in *'-M${missingModule}'*) exit 1;; esac`
+      : tool === 'Rscript' ? `case "$*" in *'library(${missingModule})'*) exit 1;; esac`
+      : tool === 'cargo' ? preflightOnly ? 'exit 0' : 'echo "unexpected cargo invocation" >&2; exit 73'
       : tool === 'rustup' ? brokenRustup ? 'exit 9'
         : `printf '%s\\n' ${targets.filter((name) => name !== missingTarget).join(' ')}`
         : 'exit 0';
     writeFileSync(join(bin, tool), `#!/bin/bash\n${body}\n`, { mode: 0o755 });
+  }
+  if (extraGnatcheck) {
+    const location = join(root, '.local/opt/gnatcheck/gate-bin');
+    mkdirSync(location, { recursive: true });
+    writeFileSync(join(location, 'gnatcheck'), '#!/bin/bash\nexit 0\n', { mode: 0o755 });
   }
   return spawnSync('/bin/bash', [join(root, 'tools/gate.sh')], {
     encoding: 'utf8', timeout: 2000,
@@ -38,19 +58,19 @@ function runGate(t, { missingTool, missingTarget, brokenRustup = false } = {}) {
 function failedBeforeBuild(result, message) {
   assert.equal(result.error, undefined);
   assert.equal(result.status, 1, result.stdout + result.stderr);
-  assert.ok(result.stderr.includes(`gate: ERROR: ${message}`), result.stderr);
+  assert.ok(result.stderr.includes(message), result.stderr);
   assert.doesNotMatch(result.stdout + result.stderr, /SKIPPED|GATE GREEN|unexpected cargo invocation/);
 }
 
 for (const tool of tools) {
   test(`Given missing ${tool}, when the gate starts, then it fails before cargo`, (t) => {
-    failedBeforeBuild(runGate(t, { missingTool: tool }), `required tool ${tool} is not installed`);
+    failedBeforeBuild(runGate(t, { missingTool: tool }), `MISSING TOOL: ${tool}`);
   });
 }
 for (const target of targets) {
   test(`Given missing ${target}, when the gate starts, then it fails before cargo`, (t) => {
     failedBeforeBuild(runGate(t, { missingTarget: target }),
-      `required Rust target ${target} is not installed (rustup target add ${target})`);
+      `MISSING TOOL: Rust target ${target}`);
   });
 }
 test('Given failing rustup, when the gate starts, then it reports the listing failure', (t) => {
@@ -130,11 +150,8 @@ for (const action of ['actions/checkout@1234 # v4',
 }
 test('Given mandatory gate steps, when inspected, then only repository file guards may skip', () => {
   assert.doesNotMatch(gate, /\b(?:if|elif|do) have\b|\bhave(?:_go|_xll)\b|\bhave\(\)|CGO_ENABLED=0 go test/);
-  assert.equal((gate.match(/required tool gprbuild is not installed; install package gprbuild/g) ?? []).length, 3);
-  assert.doesNotMatch(gate, /SKIPPED: gprbuild|SKIPPED: aunit/);
-  for (const line of gate.split('\n').filter((line) => line.includes('SKIPPED:'))) {
-    assert.match(line, /SKIPPED: (?:no C files|gnatformat|gnatcheck|gnatprove|excel\/(?:tools\/addin\.mjs|manifest\.xml) is not present)/);
-  }
+  assert.doesNotMatch(gate, /SKIPPED/);
+
 });
 
 test('Given PATH without gprbuild, when the Ada gate runs, then it fails naming the package', () => {
@@ -142,13 +159,13 @@ test('Given PATH without gprbuild, when the Ada gate runs, then it fails naming 
   const end = gate.indexOf('\nstep "Ada: gnatformat --check"', start);
   assert.notEqual(start, -1);
   assert.notEqual(end, -1);
-  const result = spawnSync('/bin/bash', ['-c', `set -euo pipefail\nADA_OBJ=/tmp/ada-gate-test\nstep() { :; }\nfail() { printf 'gate: ERROR: %s\\n' "$*" >&2; exit 1; }\n${gate.slice(start, end)}`], {
+  const result = spawnSync('/bin/bash', ['-c', `set -euo pipefail\nADA_OBJ=/tmp/ada-gate-test\nstep() { :; }\nfail() { printf 'gate: ERROR: %s\\n' "$*" >&2; exit 1; }\nrequire_tool() { command -v "$1" >/dev/null 2>&1 || fail "MISSING TOOL: $1"; }\n${gate.slice(start, end)}`], {
     encoding: 'utf8', timeout: 2000, env: { PATH: '/no-gprbuild-here' },
   });
   assert.equal(result.error, undefined);
   assert.notEqual(result.status, 0, result.stdout + result.stderr);
   assert.match(result.stderr, /gprbuild/);
-  assert.match(result.stderr, /install package gprbuild/);
+  assert.match(result.stderr, /MISSING TOOL: gprbuild/);
   assert.doesNotMatch(result.stdout + result.stderr, /SKIPPED/);
 });
 
@@ -401,4 +418,52 @@ test('Given a tool install in the setup script, when checked, then the check fai
   assert.match('npm install --prefix x eslint@9.39.1\n', toolInstall);
   assert.match('go install mvdan.cc/gofumpt@v0.8.0\n', toolInstall);
   assert.doesNotMatch('cargo fetch --locked\n', toolInstall);
+});
+
+// The startup check must name every missing program before any build starts.
+test('Given multiple missing tools, when the gate starts, then it names all of them', (t) => {
+  const result = runGate(t, { missingTools: ['cargo', 'gnatcheck', 'swift', 'prettier'] });
+  for (const name of ['cargo', 'gnatcheck', 'swift', 'prettier']) {
+    failedBeforeBuild(result, `MISSING TOOL: ${name}`);
+  }
+});
+
+for (const [name, label] of [
+  ['pytest', 'Python module pytest'], ['pip', 'Python module pip'],
+  ['venv', 'Python module venv'], ['FFI::Platypus', 'Perl module FFI::Platypus'],
+  ['Test2::V0', 'Perl module Test2::V0'], ['testthat', 'R package testthat'],
+  ['codetools', 'R package codetools'],
+]) {
+  test(`Given missing ${name}, when preflight runs, then it fails naming the module`, (t) => {
+    failedBeforeBuild(runGate(t, { missingModule: name, preflightOnly: true }), `MISSING TOOL: ${label}`);
+  });
+}
+test('Given all prerequisites, when preflight runs, then it succeeds without a build', (t) => {
+  const result = runGate(t, { preflightOnly: true });
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+  assert.match(result.stdout, /PREFLIGHT OK/);
+});
+test('Given gnatcheck in its gate folder, when preflight runs, then it finds the tool', (t) => {
+  const result = runGate(t, { missingTool: 'gnatcheck', extraGnatcheck: true, preflightOnly: true });
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+});
+for (const [folder, tool] of [['kotlin', 'kotlinc'], ['php', 'php'], ['swift', 'swift'], ['vb', 'dotnet']]) {
+  test(`Given missing ${tool}, when the ${folder} gate starts, then it fails naming the tool`, (t) => {
+    const root = mkdtempSync(join(tmpdir(), 'sections-package-gate-'));
+    t.after(() => rmSync(root, { recursive: true, force: true }));
+    mkdirSync(join(root, folder));
+    mkdirSync(join(root, 'bin'));
+    writeFileSync(join(root, folder, 'gate.sh'), readFileSync(new URL(`../../${folder}/gate.sh`, import.meta.url)));
+    writeFileSync(join(root, 'bin/dirname'), '#!/bin/bash\nprintf "%s\\n" "${1%/*}"\n', { mode: 0o755 });
+    const result = spawnSync('/bin/bash', [join(root, folder, 'gate.sh')], {
+      encoding: 'utf8', timeout: 2000, env: { HOME: root, PATH: join(root, 'bin') },
+    });
+    failedBeforeBuild(result, `MISSING TOOL: ${tool}`);
+  });
+}
+
+test('Given a source package check, when inspected, then maturin remains an executable prerequisite', () => {
+  const script = readFileSync(new URL('../../tools/python/sdist_install_check.sh', import.meta.url), 'utf8');
+  assert.match(script, /else[\s\S]*maturin build --release --offline/);
+  assert.doesNotMatch(gate, /import maturin|import build|Python module (?:maturin|build)/);
 });

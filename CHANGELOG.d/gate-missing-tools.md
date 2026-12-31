@@ -1,0 +1,1 @@
+- Fail the gate before builds and report all missing programs together; require Ada checks and language package tools instead of skipping them.
