@@ -66,6 +66,45 @@ fn has_no_text_about_work_on_the_repository() {
 }
 
 #[test]
+fn install_guides_put_registry_commands_before_source_fallbacks() {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    for (page, install) in [
+        (
+            "csharp/README.md",
+            "dotnet add package RiceMath.Sections --version 0.1.2",
+        ),
+        ("java/README.md", "com.ricemath:ricemath-sections:0.1.2"),
+        (
+            "vb/README.md",
+            "dotnet add package RiceMath.Sections --version 0.1.2",
+        ),
+    ] {
+        let path = root.join(page);
+        let Ok(text) = std::fs::read_to_string(&path) else {
+            eprintln!("skipping {page}: language folder is absent from this package");
+            return;
+        };
+        let name = page;
+        for banned in ["not on NuGet", "not on Maven Central", "not in NuGet"] {
+            assert!(
+                !text.to_lowercase().contains(&banned.to_lowercase()),
+                "{name}: contains registry absence text {banned:?}"
+            );
+        }
+        let install = text
+            .find(install)
+            .unwrap_or_else(|| panic!("{name}: install command missing"));
+        let source = text
+            .find("If the registry does not have this version, build it from the source:")
+            .unwrap_or_else(|| panic!("{name}: source fallback missing"));
+        assert!(
+            install < source,
+            "{name}: source steps precede install command"
+        );
+    }
+}
+
+#[test]
 fn has_release_notes_with_dates_and_the_footer() {
     let notes = README
         .split_once("\n## Release notes\n")
