@@ -1,0 +1,1 @@
+- NuGet workflow: the package job fetches the locked Rust dependencies before csharp/pack.sh runs cargo offline.
