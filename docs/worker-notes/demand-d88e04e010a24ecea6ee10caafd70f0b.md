@@ -6,3 +6,4 @@
 - Verified `python3 -I tools/check_pages.py --self-test && python3 -I tools/check_pages.py` (ok), `check_examples` on `docs/pages/examples.md` (all 8 Rust+Python blocks PASS), `cargo fmt --check` (ok).
 - Note: `cargo test --test doc_examples --offline --locked` passed 89/90; `readme_and_guide_links_resolve` failed on pre-existing missing `docs/pages/bibliography.md`.
 - 2026-12-31T10:56:09Z launcher: no commit for 60 s; 184 s elapsed. Files changed so far: CHANGELOG.d/examples-page.md, README.md, docs/pages/examples.md, docs/worker-notes/demand-d88e04e010a24ecea6ee10caafd70f0b.md, tools/check_examples.py.
+- 2026-12-31T10:57:11Z launcher: no commit for 61 s; 245 s elapsed. Files changed so far: CHANGELOG.d/examples-page.md, README.md, docs/pages/examples.md, docs/worker-notes/demand-d88e04e010a24ecea6ee10caafd70f0b.md, tools/check_examples.py.
