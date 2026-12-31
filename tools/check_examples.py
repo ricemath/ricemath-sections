@@ -166,8 +166,37 @@ def heading_tree(
     return tree
 
 
+def parse_worked_examples(path: Path) -> tuple[list[Block], list[str]]:
+    """Return (blocks, format errors) of docs/pages/examples.md."""
+    lines = path.read_text(encoding="utf-8").split("\n")
+    name, errors, blocks = path.name, [], []
+    fences, headings = scan(lines, name, errors)
+    if not headings or headings[0][1] != "# Worked examples":
+        errors.append(f"{name}:1: first heading must be '# Worked examples'")
+    rel = path.relative_to(ROOT) if path.is_relative_to(ROOT) else path
+    by_head: dict[int, list[Fence]] = {}
+    for f in fences:
+        by_head.setdefault(f[3], []).append(f)
+    for nhead, group in by_head.items():
+        outputs = [f for f in group if f[1] == "text output"]
+        runs = [f for f in group if f[1].endswith(" run")]
+        if not outputs:
+            if runs:
+                errors.append(f"{name}:{runs[0][0]}: FAIL: run block has no text output block")
+            continue
+        expected = outputs[-1][2]
+        for start, info, body, _, _, _ in runs:
+            tag = info.split()[0]
+            lang = next((lname for lname, t in LANGUAGES if t == tag), tag)
+            label = f"{rel}:{start} {tag} (section {nhead})"
+            blocks.append(Block(path, start, tag, lang, "Get a result", body, expected, label))
+    return blocks, errors
+
+
 def parse(path: Path) -> tuple[list[Block], list[str]]:
     """Return (blocks, format errors) of one examples file."""
+    if path == ROOT / "docs" / "pages" / "examples.md":
+        return parse_worked_examples(path)
     lines = path.read_text(encoding="utf-8").split("\n")
     name, errors, blocks = path.name, [], []
     fences, headings = scan(lines, name, errors)
@@ -695,6 +724,9 @@ def main(argv: list[str]) -> int:
         return 0
     files = sorted((ROOT / "docs" / "examples").glob("*.md"))
     files = [f for f in files if f.name != "README.md"]
+    worked = ROOT / "docs" / "pages" / "examples.md"
+    if worked.exists():
+        files.append(worked)
     if not files:
         print("docs/examples has no examples file: FAIL")
         return 1
