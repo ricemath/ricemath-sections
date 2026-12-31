@@ -7,13 +7,14 @@ import { test } from 'node:test';
 
 const gate = readFileSync(new URL('../../tools/gate.sh', import.meta.url), 'utf8');
 const tools = `aarch64-linux-gnu-gcc c++ cargo cc clang-tidy cppcheck g++ gcc go
-  gofumpt goimports golangci-lint maturin mh_lint mh_metric mh_style mkoctfile
+  gofmt gofumpt goimports golangci-lint gnatcheck gnatformat gnatprove gprbuild gprls
+  cobc dotnet gfortran jar java javac javadoc kotlinc php podchecker pkg-config nm swift maturin mh_lint mh_metric mh_style mkoctfile
   node octave perl perlcritic perltidy prove python3 qemu-aarch64 R Rscript ruff rustup
-  staticcheck tsc wine x86_64-w64-mingw32-gcc`.split(/\s+/);
+  staticcheck eslint prettier tsc wine x86_64-w64-mingw32-gcc`.split(/\s+/);
 const targets = ['aarch64-unknown-linux-gnu', 'thumbv7em-none-eabihf',
   'wasm32-unknown-unknown', 'x86_64-pc-windows-gnu'];
 
-function runGate(t, { missingTool, missingTarget, brokenRustup = false } = {}) {
+function runGate(t, { missingTool, missingTools = [], missingTarget, brokenRustup = false } = {}) {
   const root = mkdtempSync(join(tmpdir(), 'sections-gate-'));
   t.after(() => rmSync(root, { recursive: true, force: true }));
   const bin = join(root, 'bin');
@@ -22,7 +23,7 @@ function runGate(t, { missingTool, missingTarget, brokenRustup = false } = {}) {
   writeFileSync(join(root, 'tools/gate.sh'), gate);
   // dirname is needed before the prerequisite block, without exposing the host PATH.
   writeFileSync(join(bin, 'dirname'), '#!/bin/bash\nprintf "%s\\n" "${1%/*}"\n', { mode: 0o755 });
-  for (const tool of tools.filter((name) => name !== missingTool)) {
+  for (const tool of tools.filter((name) => name !== missingTool && !missingTools.includes(name))) {
     const body = tool === 'cargo' ? 'echo "unexpected cargo invocation" >&2; exit 73'
       : tool === 'rustup' ? brokenRustup ? 'exit 9'
         : `printf '%s\\n' ${targets.filter((name) => name !== missingTarget).join(' ')}`
@@ -38,19 +39,19 @@ function runGate(t, { missingTool, missingTarget, brokenRustup = false } = {}) {
 function failedBeforeBuild(result, message) {
   assert.equal(result.error, undefined);
   assert.equal(result.status, 1, result.stdout + result.stderr);
-  assert.ok(result.stderr.includes(`gate: ERROR: ${message}`), result.stderr);
+  assert.ok(result.stderr.includes(message), result.stderr);
   assert.doesNotMatch(result.stdout + result.stderr, /SKIPPED|GATE GREEN|unexpected cargo invocation/);
 }
 
 for (const tool of tools) {
   test(`Given missing ${tool}, when the gate starts, then it fails before cargo`, (t) => {
-    failedBeforeBuild(runGate(t, { missingTool: tool }), `required tool ${tool} is not installed`);
+    failedBeforeBuild(runGate(t, { missingTool: tool }), `MISSING TOOL: ${tool}`);
   });
 }
 for (const target of targets) {
   test(`Given missing ${target}, when the gate starts, then it fails before cargo`, (t) => {
     failedBeforeBuild(runGate(t, { missingTarget: target }),
-      `required Rust target ${target} is not installed (rustup target add ${target})`);
+      `MISSING TOOL: Rust target ${target}`);
   });
 }
 test('Given failing rustup, when the gate starts, then it reports the listing failure', (t) => {
@@ -130,11 +131,8 @@ for (const action of ['actions/checkout@1234 # v4',
 }
 test('Given mandatory gate steps, when inspected, then only repository file guards may skip', () => {
   assert.doesNotMatch(gate, /\b(?:if|elif|do) have\b|\bhave(?:_go|_xll)\b|\bhave\(\)|CGO_ENABLED=0 go test/);
-  assert.equal((gate.match(/required tool gprbuild is not installed; install package gprbuild/g) ?? []).length, 3);
-  assert.doesNotMatch(gate, /SKIPPED: gprbuild|SKIPPED: aunit/);
-  for (const line of gate.split('\n').filter((line) => line.includes('SKIPPED:'))) {
-    assert.match(line, /SKIPPED: (?:no C files|gnatformat|gnatcheck|gnatprove|excel\/(?:tools\/addin\.mjs|manifest\.xml) is not present)/);
-  }
+  assert.doesNotMatch(gate, /SKIPPED/);
+
 });
 
 test('Given PATH without gprbuild, when the Ada gate runs, then it fails naming the package', () => {
@@ -142,13 +140,13 @@ test('Given PATH without gprbuild, when the Ada gate runs, then it fails naming 
   const end = gate.indexOf('\nstep "Ada: gnatformat --check"', start);
   assert.notEqual(start, -1);
   assert.notEqual(end, -1);
-  const result = spawnSync('/bin/bash', ['-c', `set -euo pipefail\nADA_OBJ=/tmp/ada-gate-test\nstep() { :; }\nfail() { printf 'gate: ERROR: %s\\n' "$*" >&2; exit 1; }\n${gate.slice(start, end)}`], {
+  const result = spawnSync('/bin/bash', ['-c', `set -euo pipefail\nADA_OBJ=/tmp/ada-gate-test\nstep() { :; }\nfail() { printf 'gate: ERROR: %s\\n' "$*" >&2; exit 1; }\nrequire_tool() { command -v "$1" >/dev/null 2>&1 || fail "MISSING TOOL: $1"; }\n${gate.slice(start, end)}`], {
     encoding: 'utf8', timeout: 2000, env: { PATH: '/no-gprbuild-here' },
   });
   assert.equal(result.error, undefined);
   assert.notEqual(result.status, 0, result.stdout + result.stderr);
   assert.match(result.stderr, /gprbuild/);
-  assert.match(result.stderr, /install package gprbuild/);
+  assert.match(result.stderr, /MISSING TOOL: gprbuild/);
   assert.doesNotMatch(result.stdout + result.stderr, /SKIPPED/);
 });
 
@@ -401,4 +399,12 @@ test('Given a tool install in the setup script, when checked, then the check fai
   assert.match('npm install --prefix x eslint@9.39.1\n', toolInstall);
   assert.match('go install mvdan.cc/gofumpt@v0.8.0\n', toolInstall);
   assert.doesNotMatch('cargo fetch --locked\n', toolInstall);
+});
+
+// The startup check must name every missing program before any build starts.
+test('Given multiple missing tools, when the gate starts, then it names all of them', (t) => {
+  const result = runGate(t, { missingTools: ['cargo', 'gnatcheck', 'swift', 'prettier'] });
+  for (const name of ['cargo', 'gnatcheck', 'swift', 'prettier']) {
+    failedBeforeBuild(result, `MISSING TOOL: ${name}`);
+  }
 });
