@@ -86,6 +86,12 @@ fn install_guides_put_registry_commands_before_source_fallbacks() {
             "If the registry does not have this version, build it from the source:",
         ),
     ] {
+        for banned in ["not on NuGet", "not on Maven Central", "not in NuGet"] {
+            assert!(
+                !text.to_lowercase().contains(&banned.to_lowercase()),
+                "{name}: contains registry absence text {banned:?}"
+            );
+        }
         let install = text
             .find(install)
             .unwrap_or_else(|| panic!("{name}: install command missing"));
