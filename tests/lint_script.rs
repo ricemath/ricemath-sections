@@ -15,7 +15,11 @@ fn run(dir: &Path, program: &str, args: &[&str], path: Option<&str>) -> Output {
 
 fn git(dir: &Path, args: &[&str]) {
     let out = run(dir, "git", args, None);
-    assert!(out.status.success(), "git {args:?}: {}", String::from_utf8_lossy(&out.stderr));
+    assert!(
+        out.status.success(),
+        "git {args:?}: {}",
+        String::from_utf8_lossy(&out.stderr)
+    );
 }
 
 /// A temporary repository with the script, `go/` and `perl/`, and a folder of false linters.
@@ -33,7 +37,11 @@ fn setup(name: &str, script: &Path) -> (PathBuf, String) {
         let file = root.join("bin").join(tool);
         fs::write(&file, "#!/bin/sh\n[ -e \"$FALSE_LINT_FAIL\" ] && [ \"$(basename \"$0\")\" = \"$(cat \"$FALSE_LINT_FAIL\")\" ] && exit 1\nexit 0\n")
             .expect("write linter");
-        let chmod = Command::new("chmod").arg("+x").arg(&file).status().expect("chmod");
+        let chmod = Command::new("chmod")
+            .arg("+x")
+            .arg(&file)
+            .status()
+            .expect("chmod");
         assert!(chmod.success());
     }
     git(&root, &["init", "-q"]);
@@ -42,18 +50,30 @@ fn setup(name: &str, script: &Path) -> (PathBuf, String) {
     git(&root, &["add", "-A"]);
     git(&root, &["commit", "-q", "-m", "start"]);
     git(&root, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
-    let path = format!("{}:{}", root.join("bin").display(), std::env::var("PATH").unwrap_or_default());
+    let path = format!(
+        "{}:{}",
+        root.join("bin").display(),
+        std::env::var("PATH").unwrap_or_default()
+    );
     (root, path)
 }
 
 fn lint(root: &Path, path: &str, args: &[&str], fail_tool: Option<&Path>) -> (i32, String) {
     let mut command = Command::new("sh");
-    command.arg("tools/lint.sh").args(args).current_dir(root).env("PATH", path);
+    command
+        .arg("tools/lint.sh")
+        .args(args)
+        .current_dir(root)
+        .env("PATH", path);
     if let Some(file) = fail_tool {
         command.env("FALSE_LINT_FAIL", file);
     }
     let out = command.output().expect("run script");
-    let text = format!("{}{}", String::from_utf8_lossy(&out.stdout), String::from_utf8_lossy(&out.stderr));
+    let text = format!(
+        "{}{}",
+        String::from_utf8_lossy(&out.stdout),
+        String::from_utf8_lossy(&out.stderr)
+    );
     (out.status.code().unwrap_or(-1), text)
 }
 
@@ -70,7 +90,10 @@ fn lint_script_selects_changed_languages_and_reports_findings() {
     // A clean branch: no language.
     let (code, text) = lint(&root, &path, &[], None);
     assert_eq!(code, 0, "{text}");
-    assert!(!text.contains("lint: go") && !text.contains("lint: perl"), "{text}");
+    assert!(
+        !text.contains("lint: go") && !text.contains("lint: perl"),
+        "{text}"
+    );
 
     // A new file that is not in git: only its language.
     fs::write(root.join("perl/lib/B.pm"), "1;\n").expect("write");
