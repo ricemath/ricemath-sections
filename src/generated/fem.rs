@@ -34,4 +34,19 @@ pub fn shear_areas_cowper_ratio(
 mod tests {
     use super::*;
 
+    #[test]
+    fn shear_areas_pilkey_forms() {
+        let (mut work_f64, mut work_f32) = ([0.0; 28], [0.0; 28]);
+        assert_eq!(shear_areas_pilkey_ratio(&[[0.0, 0.0], [1.0, 0.0], [1.0, 1.0], [0.0, 1.0]], &[[0, 1, 2], [0, 2, 3]], (3, 10), &mut work_f64), super::super::shear_areas_pilkey(&[[0.0, 0.0], [1.0, 0.0], [1.0, 1.0], [0.0, 1.0]], &[[0, 1, 2], [0, 2, 3]], 0.3, &mut work_f64));
+        let big = shear_areas_pilkey_ratio(&[[0.0, 0.0], [1.0, 0.0], [1.0, 1.0], [0.0, 1.0]], &[[0, 1, 2], [0, 2, 3]], 9_007_199_254_740_993_i64, &mut work_f64);
+        assert_eq!(big.err(), Some(number::refused("poisson_ratio")));
+    }
+
+    #[test]
+    fn shear_areas_cowper_forms() {
+        let (mut work_f64, mut work_f32) = ([0.0; 28], [0.0; 28]);
+        assert_eq!(shear_areas_cowper_ratio(&[[0.0, 0.0], [1.0, 0.0], [1.0, 1.0], [0.0, 1.0]], &[[0, 1, 2], [0, 2, 3]], (3, 10), &mut work_f64), super::super::shear_areas_cowper(&[[0.0, 0.0], [1.0, 0.0], [1.0, 1.0], [0.0, 1.0]], &[[0, 1, 2], [0, 2, 3]], 0.3, &mut work_f64));
+        let big = shear_areas_cowper_ratio(&[[0.0, 0.0], [1.0, 0.0], [1.0, 1.0], [0.0, 1.0]], &[[0, 1, 2], [0, 2, 3]], 9_007_199_254_740_993_i64, &mut work_f64);
+        assert_eq!(big.err(), Some(number::refused("poisson_ratio")));
+    }
 }

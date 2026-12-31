@@ -35,4 +35,11 @@ mod tests {
         let big = shift_ratio(Moments { ixx: 2.0 / 12.0, iyy: 8.0 / 12.0, ixy: 0.0 }, 9_007_199_254_740_993_i64, 0_i64, 3_i64);
         assert_eq!(big.err(), Some(number::refused("area")));
     }
+
+    #[test]
+    fn rotate_forms() {
+        assert_eq!(rotate_ratio(Moments { ixx: 2.0 / 12.0, iyy: 8.0 / 12.0, ixy: 0.0 }, (1, 2)), Ok(super::super::rotate(Moments { ixx: 2.0 / 12.0, iyy: 8.0 / 12.0, ixy: 0.0 }, 0.5)));
+        let big = rotate_ratio(Moments { ixx: 2.0 / 12.0, iyy: 8.0 / 12.0, ixy: 0.0 }, 9_007_199_254_740_993_i64);
+        assert_eq!(big.err(), Some(number::refused("angle")));
+    }
 }
