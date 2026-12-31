@@ -282,7 +282,10 @@ def self_test() -> int:
         (good.replace(LANGUAGES, ""), "p.md: the Languages line"),
         (good.replace("## Release notes", "## Notes"), "p.md: ## Release notes"),
         (good.replace("# P", "# P\nSee PLAN.md"), "p.md: banned text: PLAN.md"),
-        (good.replace("Says pol.", "The package is not on NuGet yet."), "p.md: banned text: not on"),
+        (
+            good.replace("Says pol.", "The package is not on NuGet yet."),
+            "p.md: banned text: not on",
+        ),
     ]
     for text, start in cases:
         errs = check_page("p.md", text, funcs, plain)
