@@ -98,7 +98,9 @@ def run(function: Function, entry: Entry) -> object:
     """Call the function with the arguments of the example."""
     kinds = typing.get_type_hints(function)
     arguments = entry["example"]["arguments"]
-    return simple(function(**{k: build(kinds.get(k), v) for k, v in arguments.items()}))
+    # Some functions of the package take their arguments by position only.
+    names = list(inspect.signature(function).parameters)
+    return simple(function(*[build(kinds.get(k), arguments[k]) for k in names]))
 
 
 def search(entries: list[Entry], question: str) -> list[str]:
