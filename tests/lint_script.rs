@@ -8,7 +8,7 @@ fn run(dir: &Path, program: &str, args: &[&str], path: Option<&str>) -> Output {
     let mut command = Command::new(program);
     command.args(args).current_dir(dir);
     if let Some(path) = path {
-        command.env("PATH", path);
+        command.env("PATH", path).env("HOME", root);
     }
     command.output().expect("run command")
 }
@@ -50,11 +50,17 @@ fn setup(name: &str, script: &Path) -> (PathBuf, String) {
     git(&root, &["add", "-A"]);
     git(&root, &["commit", "-q", "-m", "start"]);
     git(&root, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
-    let path = format!(
-        "{}:{}",
-        root.join("bin").display(),
-        std::env::var("PATH").unwrap_or_default()
-    );
+    // Only these shell helpers and the false linters are visible to the script.
+    for tool in [
+        "dirname", "mktemp", "rm", "git", "sort", "cut", "grep", "touch", "basename", "cat",
+    ] {
+        std::os::unix::fs::symlink(
+            Path::new("/usr/bin").join(tool),
+            root.join("bin").join(tool),
+        )
+        .expect("link shell helper");
+    }
+    let path = root.join("bin").display().to_string();
     (root, path)
 }
 
@@ -64,7 +70,8 @@ fn lint(root: &Path, path: &str, args: &[&str], fail_tool: Option<&Path>) -> (i3
         .arg("tools/lint.sh")
         .args(args)
         .current_dir(root)
-        .env("PATH", path);
+        .env("PATH", path)
+        .env("HOME", root);
     if let Some(file) = fail_tool {
         command.env("FALSE_LINT_FAIL", file);
     }
@@ -112,8 +119,7 @@ fn lint_script_selects_changed_languages_and_reports_findings() {
 
     // A tool that is not installed is an error, not a skip.
     fs::remove_file(root.join("bin/gofmt")).expect("remove");
-    let bare = format!("{}:/usr/bin:/bin", root.join("bin").display());
-    let (code, text) = lint(&root, &bare, &["go"], None);
+    let (code, text) = lint(&root, &path, &["go"], None);
     assert_eq!(code, 1, "{text}");
     assert!(text.contains("lint: go has findings"), "{text}");
     let _ = fs::remove_dir_all(&root);
