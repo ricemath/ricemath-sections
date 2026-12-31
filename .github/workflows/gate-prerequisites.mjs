@@ -16,19 +16,38 @@ const tools = `aarch64-linux-gnu-gcc c++ cargo cc clang-tidy cppcheck g++ gcc go
 const targets = ['aarch64-unknown-linux-gnu', 'thumbv7em-none-eabihf',
   'wasm32-unknown-unknown', 'x86_64-pc-windows-gnu'];
 
-function runGate(t, { missingTool, missingTools = [], missingTarget, brokenRustup = false } = {}) {
+function runGate(t, { missingTool, missingTools = [], missingTarget, brokenRustup = false, missingModule, preflightOnly = false, extraGnatcheck = false } = {}) {
   const root = mkdtempSync(join(tmpdir(), 'sections-gate-'));
   t.after(() => rmSync(root, { recursive: true, force: true }));
   const bin = join(root, 'bin');
   mkdirSync(bin);
   mkdirSync(join(root, 'tools'));
-  writeFileSync(join(root, 'tools/gate.sh'), gate);
+  // A preflight-only copy cannot enter any of the build steps.
+  const script = preflightOnly
+    ? gate.slice(0, gate.indexOf('# A review names')) + '\nprintf "PREFLIGHT OK\\n"\n'
+    : gate;
+  writeFileSync(join(root, 'tools/gate.sh'), script.replace('[ -d /usr/aarch64-linux-gnu ]', `[ -d '${root}' ]`));
+  const include = join(root, 'include');
+  mkdirSync(include);
+  writeFileSync(join(include, 'Python.h'), '');
+  for (const name of ['@types/node', 'typescript-eslint']) {
+    mkdirSync(join(root, 'js-tools/node_modules', name), { recursive: true });
+  }
   for (const tool of tools.filter((name) => name !== missingTool && !missingTools.includes(name))) {
-    const body = tool === 'cargo' ? 'echo "unexpected cargo invocation" >&2; exit 73'
+    const body = tool === 'python3'
+      ? `case "$*" in *sysconfig*) printf '%s\\n' '${include}';; *'import ${missingModule}'*) exit 1;; esac`
+      : tool === 'perl' ? `case "$*" in *'-M${missingModule}'*) exit 1;; esac`
+      : tool === 'Rscript' ? missingModule === 'testthat' ? 'exit 1' : 'exit 0'
+      : tool === 'cargo' ? preflightOnly ? 'exit 0' : 'echo "unexpected cargo invocation" >&2; exit 73' 
       : tool === 'rustup' ? brokenRustup ? 'exit 9'
         : `printf '%s\\n' ${targets.filter((name) => name !== missingTarget).join(' ')}`
         : 'exit 0';
     writeFileSync(join(bin, tool), `#!/bin/bash\n${body}\n`, { mode: 0o755 });
+  }
+  if (extraGnatcheck) {
+    const location = join(root, '.local/opt/gnatcheck/gate-bin');
+    mkdirSync(location, { recursive: true });
+    writeFileSync(join(location, 'gnatcheck'), '#!/bin/bash\nexit 0\n', { mode: 0o755 });
   }
   return spawnSync('/bin/bash', [join(root, 'tools/gate.sh')], {
     encoding: 'utf8', timeout: 2000,
@@ -408,3 +427,36 @@ test('Given multiple missing tools, when the gate starts, then it names all of t
     failedBeforeBuild(result, `MISSING TOOL: ${name}`);
   }
 });
+
+for (const [name, label] of [
+  ['pytest', 'Python module pytest'], ['pip', 'Python module pip'],
+  ['venv', 'Python module venv'], ['FFI::Platypus', 'Perl module FFI::Platypus'],
+  ['Test2::V0', 'Perl module Test2::V0'], ['testthat', 'R package testthat'],
+]) {
+  test(`Given missing ${name}, when preflight runs, then it fails naming the module`, (t) => {
+    failedBeforeBuild(runGate(t, { missingModule: name, preflightOnly: true }), `MISSING TOOL: ${label}`);
+  });
+}
+test('Given all prerequisites, when preflight runs, then it succeeds without a build', (t) => {
+  const result = runGate(t, { preflightOnly: true });
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+  assert.match(result.stdout, /PREFLIGHT OK/);
+});
+test('Given gnatcheck in its gate folder, when preflight runs, then it finds the tool', (t) => {
+  const result = runGate(t, { missingTool: 'gnatcheck', extraGnatcheck: true, preflightOnly: true });
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+});
+for (const [folder, tool] of [['kotlin', 'kotlinc'], ['php', 'php'], ['swift', 'swift'], ['vb', 'dotnet']]) {
+  test(`Given missing ${tool}, when the ${folder} gate starts, then it fails naming the tool`, (t) => {
+    const root = mkdtempSync(join(tmpdir(), 'sections-package-gate-'));
+    t.after(() => rmSync(root, { recursive: true, force: true }));
+    mkdirSync(join(root, folder));
+    mkdirSync(join(root, 'bin'));
+    writeFileSync(join(root, folder, 'gate.sh'), readFileSync(new URL(`../../${folder}/gate.sh`, import.meta.url)));
+    writeFileSync(join(root, 'bin/dirname'), '#!/bin/bash\nprintf "%s\\n" "${1%/*}"\n', { mode: 0o755 });
+    const result = spawnSync('/bin/bash', [join(root, folder, 'gate.sh')], {
+      encoding: 'utf8', timeout: 2000, env: { HOME: root, PATH: join(root, 'bin') },
+    });
+    failedBeforeBuild(result, `MISSING TOOL: ${tool}`);
+  });
+}
