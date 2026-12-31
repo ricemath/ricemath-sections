@@ -19,8 +19,8 @@ pip install pyrmathsections
 | Platform | Package | State |
 | --- | --- | --- |
 | Linux, macOS and Windows (Python 3.11 or later) | wheel | on PyPI |
-| Other systems that have Rust (for example FreeBSD, riscv64 or ppc64le) | source package | not on PyPI yet |
-| Free-threaded Python 3.14t | wheel for 3.14t | built by the release workflow; not on PyPI yet |
+| Other systems that have Rust (for example FreeBSD, riscv64 or ppc64le) | source package | source install required |
+| Free-threaded Python 3.14t | wheel for 3.14t | built by the release workflow; source install required |
 
 Read the [install guide](https://github.com/ricemath/ricemath-sections/blob/main/docs/python-install.md), the [wheel notes](https://github.com/ricemath/ricemath-sections/blob/main/docs/python-wheels.md) and the [notes for Python users](https://github.com/ricemath/ricemath-sections/blob/main/docs/python-notes.md).
 

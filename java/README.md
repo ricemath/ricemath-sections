@@ -10,14 +10,7 @@ These are geometric results. They do not check a design or select a material.
 ## Install
 
 Use Java 22 or later. There is no third-party Java dependency and no JNI.
-The package is not on Maven Central yet. Until then, build it from the source. In a checkout of this repository, run these steps:
-
-1. Run `cargo build --release -p ricemath-sections-capi` to build the C library.
-2. Compile the Java files: `javac --release 22 -d build/classes $(find java/src/main/java -name '*.java')`.
-3. Make the jar: `jar --create --file ricemath-sections.jar -C build/classes .`.
-4. Put the jar on the class path of your program. Start Java with `-Dricemath.sections.lib=<path of the checkout>/target/release/libricemath_sections_capi.so` (the file name is different on macOS and Windows; see below) and with `--enable-native-access=ALL-UNNAMED`.
-
-When the package is on Maven Central, this command installs it:
+Maven:
 
 ```xml
 <dependency>
@@ -32,6 +25,13 @@ Gradle (Kotlin DSL):
 ```kotlin
 implementation("com.ricemath:ricemath-sections:0.1.2")
 ```
+
+If the registry does not have this version, build it from the source:
+
+1. Run `cargo build --release -p ricemath-sections-capi` to build the C library.
+2. Compile the Java files: `javac --release 22 -d build/classes $(find java/src/main/java -name '*.java')`.
+3. Make the jar: `jar --create --file ricemath-sections.jar -C build/classes .`.
+4. Put the jar on the class path of your program. Start Java with `-Dricemath.sections.lib=<path of the checkout>/target/release/libricemath_sections_capi.so` (the file name is different on macOS and Windows; see below) and with `--enable-native-access=ALL-UNNAMED`.
 
 Included platforms: Linux x86_64 and aarch64 (glibc), macOS x86_64 and aarch64,
 and Windows x86_64. Windows aarch64 is not bundled.
