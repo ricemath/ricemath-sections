@@ -89,7 +89,9 @@ pub(crate) fn nearest(x: Fraction) -> f64 {
 
 /// The end of an exact formula.
 pub(crate) fn exact(x: Option<Fraction>) -> Result<Fraction, Error> {
-    x.ok_or(Error::OutOfRange { name: "exact ratio" })
+    x.ok_or(Error::OutOfRange {
+        name: "exact ratio",
+    })
 }
 
 #[expect(
