@@ -6,3 +6,15 @@ Functions that a language does not have yet are in tools/language_gaps/LANGUAGE.
 
 | language | function | reason |
 | --- | --- | --- |
+| go | angle_filleted | the name is NewAngleFilleted |
+| go | channel_filleted | the name is NewChannelFilleted |
+| go | channel_tapered | the name is NewChannelTapered |
+| go | fem_shear_areas_cowper | the name is ShearAreasCowper |
+| go | fem_shear_areas_pilkey | the name is ShearAreasPilkey |
+| go | fem_shear_centre | the name is ShearCentreTrefftz |
+| go | fem_torsion_constant | the name is TorsionConstantFem |
+| go | fem_warping_constant | the name is WarpingConstantFem |
+| go | hollow_rectangle_rounded | the name is NewHollowRectangleRounded |
+| go | i_shape_symmetric_filleted | the name is NewIShapeSymmetricFilleted |
+| go | i_shape_symmetric_tapered | the name is NewIShapeSymmetricTapered |
+| go | tee_filleted | the name is NewTeeFilleted |
