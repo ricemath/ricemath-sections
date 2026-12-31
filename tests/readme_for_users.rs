@@ -68,39 +68,23 @@ fn has_no_text_about_work_on_the_repository() {
 #[test]
 fn install_guides_put_registry_commands_before_source_fallbacks() {
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
-    let pages = ["csharp/README.md", "java/README.md", "vb/README.md"];
-    let mut texts = Vec::with_capacity(pages.len());
-    for page in pages {
+    for (page, install) in [
+        (
+            "csharp/README.md",
+            "dotnet add package RiceMath.Sections --version 0.1.2",
+        ),
+        ("java/README.md", "com.ricemath:ricemath-sections:0.1.2"),
+        (
+            "vb/README.md",
+            "dotnet add package RiceMath.Sections --version 0.1.2",
+        ),
+    ] {
         let path = root.join(page);
         let Ok(text) = std::fs::read_to_string(&path) else {
             eprintln!("skipping {page}: language folder is absent from this package");
             return;
         };
-        texts.push(text);
-    }
-    let [csharp, java, vb] = texts.as_slice() else {
-        unreachable!("the three language pages were loaded");
-    };
-    for (name, text, install, source) in [
-        (
-            "csharp/README.md",
-            csharp.as_str(),
-            "dotnet add package RiceMath.Sections --version 0.1.2",
-            "If the registry does not have this version, build it from the source:",
-        ),
-        (
-            "java/README.md",
-            java.as_str(),
-            "com.ricemath:ricemath-sections:0.1.2",
-            "If the registry does not have this version, build it from the source:",
-        ),
-        (
-            "vb/README.md",
-            vb.as_str(),
-            "dotnet add package RiceMath.Sections --version 0.1.2",
-            "If the registry does not have this version, build it from the source:",
-        ),
-    ] {
+        let name = page;
         for banned in ["not on NuGet", "not on Maven Central", "not in NuGet"] {
             assert!(
                 !text.to_lowercase().contains(&banned.to_lowercase()),
@@ -111,7 +95,7 @@ fn install_guides_put_registry_commands_before_source_fallbacks() {
             .find(install)
             .unwrap_or_else(|| panic!("{name}: install command missing"));
         let source = text
-            .find(source)
+            .find("If the registry does not have this version, build it from the source:")
             .unwrap_or_else(|| panic!("{name}: source fallback missing"));
         assert!(
             install < source,
