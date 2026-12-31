@@ -1,0 +1,1 @@
+- Added `docs/pages/examples.md` with worked examples in Rust and Python, linked from `README.md`, and checked by `tools/check_examples.py`.
