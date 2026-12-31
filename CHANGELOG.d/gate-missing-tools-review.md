@@ -1,0 +1,1 @@
+- Run the Excel missing-tool regression against the gate file so its source path is defined, and check the required `MISSING TOOL: name` diagnostic before any build starts.

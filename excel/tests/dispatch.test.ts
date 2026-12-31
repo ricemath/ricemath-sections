@@ -79,8 +79,6 @@ await test("Given Excel gate steps, when tools are absent, then required-tool fa
   const { spawnSync } = await import("node:child_process");
   const { readdir } = await import("node:fs/promises");
   const gate = await readFile(new URL("../../tools/gate.sh", import.meta.url), "utf8");
-  const steps = gate.slice(gate.indexOf('JS_TOOLS="${RICEMATH_JS_TOOLS:'));
-  assert.ok(steps.startsWith("JS_TOOLS="));
   const files = ["package.json", "tsconfig.json", "eslint.config.mjs"];
   for (const dir of ["src", "tests"]) {
     for (const entry of await readdir(new URL(`../${dir}/`, import.meta.url), {
@@ -95,12 +93,14 @@ await test("Given Excel gate steps, when tools are absent, then required-tool fa
   );
   for (const name of ["tsc", "eslint", "prettier", "node"]) {
     const prelude = `set -euo pipefail; command() { if [ "$1" = -v ] && [ "$2" = "${name}" ]; then return 1; fi; builtin command "$@"; };\n`;
-    const result = spawnSync("bash", ["-c", prelude + steps], {
+    const result = spawnSync("bash", ["-c", prelude + 'source tools/gate.sh'], {
       encoding: "utf8",
+      timeout: 2000,
       cwd: new URL("../../", import.meta.url),
     });
+    assert.equal(result.error, undefined);
     assert.equal(result.status, 1, result.stderr);
-    assert.match(result.stderr, new RegExp(`gate: ERROR: required tool ${name} is not installed`));
+    assert.match(result.stderr, new RegExp(`^MISSING TOOL: ${name}$`, "m"));
     assert.doesNotMatch(result.stdout + result.stderr, /SKIPPED|GATE GREEN/);
   }
   const after = await Promise.all(
@@ -110,7 +110,7 @@ await test("Given Excel gate steps, when tools are absent, then required-tool fa
   );
   assert.deepEqual(after, before);
 
-  const checker = /perl -ne '([^']*)' \$\(find excel/.exec(steps)?.[1];
+  const checker = /perl -ne '([^']*)' \$\(find excel/.exec(gate)?.[1];
   assert.ok(checker);
   for (const comment of [
     "// eslint" + "-disable-next-line",
