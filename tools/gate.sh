@@ -763,8 +763,6 @@ gprls -P ada/tests.gpr -XRICEMATH_ADA_OBJ="$ADA_OBJ" >/dev/null 2>&1 \
 gprbuild -P ada/tests.gpr -XRICEMATH_ADA_OBJ="$ADA_OBJ" -q
 "$ADA_OBJ/bin/test_main"
 
-
-
 step "Python: ruff check and ruff format --check (python/)"
 ruff check --config tools/lint/ruff.toml python; ruff format --config tools/lint/ruff.toml --check python
 step "Python: package tests under pytest (ctypes over the C library)"

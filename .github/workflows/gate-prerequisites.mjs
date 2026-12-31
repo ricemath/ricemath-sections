@@ -38,7 +38,7 @@ function runGate(t, { missingTool, missingTools = [], missingTarget, brokenRustu
       ? `case "$*" in *sysconfig*) printf '%s\\n' '${include}';; *'import ${missingModule}'*) exit 1;; esac`
       : tool === 'perl' ? `case "$*" in *'-M${missingModule}'*) exit 1;; esac`
       : tool === 'Rscript' ? `case "$*" in *'library(${missingModule})'*) exit 1;; esac`
-      : tool === 'cargo' ? preflightOnly ? 'exit 0' : 'echo "unexpected cargo invocation" >&2; exit 73' 
+      : tool === 'cargo' ? preflightOnly ? 'exit 0' : 'echo "unexpected cargo invocation" >&2; exit 73'
       : tool === 'rustup' ? brokenRustup ? 'exit 9'
         : `printf '%s\\n' ${targets.filter((name) => name !== missingTarget).join(' ')}`
         : 'exit 0';
