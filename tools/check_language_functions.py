@@ -170,7 +170,7 @@ def self_test(all_names: list[str], have: dict[str, set[str]]) -> list[str]:
 
 def exports(root: Path, library: str) -> list[str]:
     """Compare the names in the header with the names in the compiled library."""
-    done = subprocess.run(  # noqa: S603, RUF100
+    done = subprocess.run(  # noqa: S603, S607, RUF100
         ["nm", "--dynamic", "--defined-only", "--format=posix", library],
         capture_output=True,
         text=True,
