@@ -20,6 +20,9 @@ Use one length unit L. Areas use L², moduli L³, moments and torsion constants 
 
 `Section` holds Area, Cx, Cy, Ixx, Iyy, Ixy, Polar, I1, I2, Theta, Rx, Ry, R1, R2, C_Left, C_Right, C_Bottom, C_Top, Zx_Bottom, Zx_Top, Zy_Left and Zy_Right. Zpx and Zpy have a `Present` flag; read their `Value` only when present. Positive computed properties must be normal and finite. Extremely large or small geometry can return `Out_Of_Range`.
 ## Geometry functions
+### Composite
+**Call:** `A.Composite (Items)`, with `package A is new Ricemath_Sections.Assembly (Long_Float);`. **Inputs:** `Items: A.Parts`, an array of `(Value, Dx, Dy, Angle, Weight)` records; obtain sections through `A.Shapes`. Each part turns about its frame origin, then moves by `(Dx, Dy)`. A negative weight removes material; a positive weight can represent a modular ratio. **Units:** offsets L, angle radians, weight dimensionless, area L², moments L⁴, moduli L³. **Result:** Section_Result; plastic moduli are absent. Bounds cover the turned boxes of positive parts. **Errors:** Zero_Area for empty or nonpositive weighted area; Invalid_Input for nonfinite offsets, angle or weight, or zero weight; Out_Of_Range for result fields. **Example:** `A.Composite ([(Value => A.Shapes.Rectangle (2.0, 1.0).Value, others => <>)])` has area 2.0.
+
 ### Polygon
 **Call:** `G.Polygon (Vertices)`. **Inputs:** Vertices: G.Points; at least three finite (X, Y) points in boundary order. Either winding works. The closing edge is implicit; crossed edges are not checked. **Units:** coordinates and radii L; area L²; moments L⁴; moduli L³; Theta radians. **Result:** Section_Result: area, centroid, moments, radii and elastic moduli. Plastic fields are absent. **Errors:** Too_Few_Vertices, Invalid_Input, Zero_Area, Out_Of_Range. **Example:** `G.Polygon (Vertices)`. **In plain words:** Gives the section numbers of any flat shape that you describe by its corner points. Use it when no standard shape fits.
 ### Polygon_Plastic
