@@ -584,6 +584,12 @@ def ratio_test(f: Function, args: list[str], formula: str) -> list[str]:
 
 def tests_of(f: Function, row: dict[str, str]) -> str:
     """Return the test of the forms of one function."""
+    # Batch output buffers hold per-lane Results and the batch call itself also
+    # returns a Result. The generic example parser cannot construct or compare
+    # these nested outputs, so test the form's scalar conversion in the module
+    # test instead of emitting an invalid comparison here.
+    if any("&mut [Result<Section<" in p.type for p in f.params):
+        return ""
     args = example_of(f, row["example"])
     if args is None:
         message = (
@@ -614,8 +620,12 @@ def render(
             forms.append(f32_form(f))
         if row["ratio"] != "-":
             forms.append(ratio_form(f, row["formula"]))
-        if (row["f32"] == "rounded" or row["ratio"] != "-") and row["example"] != "?":
-            tests.append(tests_of(f, row))
+        if (
+            (row["f32"] == "rounded" or row["ratio"] != "-")
+            and row["example"] != "?"
+            and (test := tests_of(f, row))
+        ):
+            tests.append(test)
     if not forms:
         return ""
     text = "\n".join(forms)
@@ -646,6 +656,8 @@ def render(
     head += f"use crate::{{{', '.join(sorted(names, key=lambda n: (n == 'number', n)))}}};\n\n"
     test = (
         "\n#[cfg(test)]\nmod tests {\n    use super::*;\n\n" + "\n".join(tests) + "}\n"
+        if tests
+        else ""
     )
     return head + text + test
 

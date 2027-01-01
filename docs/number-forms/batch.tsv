@@ -1,0 +1,4 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+polygon_batch	yes	native	-	rounded	yes		&[0.0_f64, 2.0, 0.0], &[0.0, 0.0, 2.0], 1, &mut out	ratio: inputs and results use slices and output buffers
+rectangle_batch	yes	native	-	rounded	yes		&[2.0_f64], &[3.0], &mut out	ratio: inputs and results use slices and output buffers
+batch_kernel	-	-	-	-	-			no real number

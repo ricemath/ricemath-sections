@@ -3032,12 +3032,6 @@ The crate does not check for self-intersection.
 `shift`, `rotate` and `principal` return no `Result`.
 They do not check inputs, and they do not panic.
 
-## Number types
-
-The types and functions are generic over `Float`.
-`f32` and `f64` implement `Float`.
-The type of the inputs sets the type of the results.
-
 The crate is `no_std` without the default feature `std`, and it allocates nothing.
 The crate has two dependencies: `libm`, for elementary functions, and `ricemath-core`, for shared numeric and measured-value types.
 All transcendental math goes through `libm`, so the results have the same bits on every platform.
@@ -3075,6 +3069,12 @@ uncertain call:  torsion_rectangle_u(Measured::new(6.0, 0.1)?, Measured::new(4.0
 ```
 
 See the [guide to numbers with an uncertainty](https://github.com/ricemath/ricemath-sections/blob/main/docs/guide/numbers-with-an-uncertainty.md) for a full example, warnings, linked inputs and the limits of the method.
+
+## Number types
+
+For a function named `name`, `name` takes `f64`, `name_f32` takes `f32` and rounds its result once, and `name_u` takes measured numbers. `name_ratio` takes integers and exact ratios. Its result is exact when the calculation has a listed exact formula; otherwise it rounds each ratio once and returns the plain function's `f64` result. An integer that `f64` cannot represent exactly, such as `9_007_199_254_740_993_i64`, is an error.
+
+For example, `torsion_circle(2.0)` returns `Ok(1.5707963267948966)`, `torsion_circle_f32(2.0_f32)` returns `Ok(1.5707964_f32)`, `torsion_circle_u(Measured::new(2.0, 0.1)?)` returns a measured result, and `torsion_circle_ratio(2)` returns the rounded `f64` result `Ok(1.5707963267948966)`. The complete list of functions and their supported forms is in `docs/number-forms.tsv`.
 
 ## Accuracy
 
