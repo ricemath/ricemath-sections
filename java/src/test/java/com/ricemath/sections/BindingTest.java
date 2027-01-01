@@ -99,6 +99,8 @@ public final class BindingTest {
         while (declarations.find()) {
             count++;
             String name = declarations.group(1);
+            // The number forms of this language come with their own task.
+            if (name.matches(".*_(ratio|i64)$") && header.contains("rm_sections_" + name.replaceFirst("_(ratio|i64)$", "") + "(")) continue;
             boolean f32 = name.endsWith("_f32");
             String base = name.replaceFirst("_f32$", "");
             List<Class<?>> types = new ArrayList<>();

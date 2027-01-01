@@ -140,11 +140,11 @@ fn torsion_hollow_circle_i64_example_and_errors() {
     // SAFETY: local outputs are valid and disjoint; the optional detail is null.
     unsafe {
         assert_eq!(
-            rm_sections_torsion_hollow_circle(2.0 / 1.0, 1.0 / 1.0, &mut expected, null_mut()),
+            rm_sections_torsion_hollow_circle(20.0 / 1.0, 1.0 / 1.0, &mut expected, null_mut()),
             0
         );
         assert_eq!(
-            rm_sections_torsion_hollow_circle_i64(2, 1, &mut out, null_mut()),
+            rm_sections_torsion_hollow_circle_i64(20, 1, &mut out, null_mut()),
             0
         );
         assert_eq!(out, expected);
@@ -160,7 +160,7 @@ fn torsion_hollow_circle_i64_example_and_errors() {
         assert_eq!(out, expected);
         assert_eq!(
             rm_sections_error_kind(rm_sections_torsion_hollow_circle_i64(
-                2,
+                20,
                 1,
                 null_mut(),
                 null_mut()
@@ -545,29 +545,29 @@ fn shift_i64_example_and_errors() {
         assert_eq!(
             rm_sections_shift(
                 1.0 / 1.0,
-                2.0 / 1.0,
+                4.0 / 1.0,
                 0.0 / 1.0,
-                2.0 / 1.0,
+                12.0 / 1.0,
                 0.0 / 1.0,
-                3.0 / 1.0,
+                18.0 / 1.0,
                 &mut expected,
                 null_mut()
             ),
             0
         );
         assert_eq!(
-            rm_sections_shift_i64(1, 2, 0, 2, 0, 3, &mut out, null_mut()),
+            rm_sections_shift_i64(1, 4, 0, 12, 0, 18, &mut out, null_mut()),
             0
         );
         assert_eq!(out, expected);
         assert_eq!(
             rm_sections_error_kind(rm_sections_shift_i64(
                 9_007_199_254_740_993,
-                2,
+                4,
                 0,
-                2,
+                12,
                 0,
-                3,
+                18,
                 &mut out,
                 null_mut()
             )),
@@ -577,11 +577,11 @@ fn shift_i64_example_and_errors() {
         assert_eq!(
             rm_sections_error_kind(rm_sections_shift_i64(
                 1,
-                2,
+                4,
                 0,
-                2,
+                12,
                 0,
-                3,
+                18,
                 null_mut(),
                 null_mut()
             )),
@@ -685,22 +685,22 @@ fn rotate_i64_example_and_errors() {
         assert_eq!(
             rm_sections_rotate(
                 1.0 / 1.0,
-                2.0 / 1.0,
+                4.0 / 1.0,
                 0.0 / 1.0,
-                1.0 / 1.0,
+                3.0 / 1.0,
                 &mut expected,
                 null_mut()
             ),
             0
         );
-        assert_eq!(rm_sections_rotate_i64(1, 2, 0, 1, &mut out, null_mut()), 0);
+        assert_eq!(rm_sections_rotate_i64(1, 4, 0, 3, &mut out, null_mut()), 0);
         assert_eq!(out, expected);
         assert_eq!(
             rm_sections_error_kind(rm_sections_rotate_i64(
                 9_007_199_254_740_993,
-                2,
+                4,
                 0,
-                1,
+                3,
                 &mut out,
                 null_mut()
             )),
@@ -708,7 +708,7 @@ fn rotate_i64_example_and_errors() {
         );
         assert_eq!(out, expected);
         assert_eq!(
-            rm_sections_error_kind(rm_sections_rotate_i64(1, 2, 0, 1, null_mut(), null_mut())),
+            rm_sections_error_kind(rm_sections_rotate_i64(1, 4, 0, 3, null_mut(), null_mut())),
             RM_SECTIONS_NULL_POINTER
         );
     }

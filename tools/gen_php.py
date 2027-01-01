@@ -1280,10 +1280,15 @@ def build(root: Path) -> dict[str, str]:
     if not funcs:
         message = "the headers have no functions"
         stop(message)
-    structs = index_structs(types)
+    # The number forms of this language come with their own task.
+    names = {f.name for f in funcs}
+    declarations_funcs = funcs
+    funcs = [f for f in funcs if not (f.name.endswith(("_ratio", "_i64"))
+             and f.name.rsplit("_", 1)[0] in names)]
+    structs = index_structs([t for t in types if type_key(t) != "rm_ratio"])
     page = (root / "php/README.md").read_text(encoding="utf-8")
     return {
-        "php/src/declarations.h": declarations(types, funcs),
+        "php/src/declarations.h": declarations(types, declarations_funcs),
         "php/src/Sections.php": php_source(shapes, structs, funcs),
         "php/README.md": render_readme(page, function_region(funcs, root)),
     }

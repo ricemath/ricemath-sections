@@ -12,15 +12,24 @@ pub struct RmRatio {
     pub den: i64,
 }
 fn real(value: RmRatio, name: &'static str) -> Result<f64, Fault> {
-    (value.num, value.den).to_f64().ok_or_else(|| {
-        fault_of(
-            &Error::InvalidInput {
-                name,
-                reason: "invalid ratio or integer not representable as f64",
-            },
-            &[],
-        )
-    })
+    let integer = if value.den != 0 && i128::from(value.num) % i128::from(value.den) == 0 {
+        let size = (i128::from(value.num) / i128::from(value.den)).unsigned_abs();
+        128 - size.leading_zeros() <= 53 + size.trailing_zeros()
+    } else {
+        true
+    };
+    (value.num, value.den)
+        .to_f64()
+        .filter(|_| integer)
+        .ok_or_else(|| {
+            fault_of(
+                &Error::InvalidInput {
+                    name,
+                    reason: "invalid ratio or integer not representable as f64",
+                },
+                &[],
+            )
+        })
 }
 
 /// The `ratio` form of `rm_sections_torsion_circle`; rounded result as in the shared index.

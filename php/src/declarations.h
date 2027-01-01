@@ -12,6 +12,7 @@ typedef struct rm_sections_moments { double ixx, iyy, ixy; } rm_sections_moments
 typedef struct rm_sections_moments_f32 { float ixx, iyy, ixy; } rm_sections_moments_f32;
 struct rm_sections_principal { double i1, i2, theta; };
 struct rm_sections_principal_f32 { float i1, i2, theta; };
+typedef struct rm_ratio { int64_t num; int64_t den; } rm_ratio;
 typedef struct { double value, std_dev; } rm_measured;
 typedef struct { double value, std_dev; int32_t note; } rm_measured_out;
 typedef struct { float value, std_dev; } rm_measured_f32;
@@ -20,6 +21,20 @@ typedef struct rm_sections_moments_u { rm_measured_out ixx, iyy, ixy; } rm_secti
 typedef struct rm_sections_moments_u_f32 { rm_measured_out_f32 ixx, iyy, ixy; } rm_sections_moments_u_f32;
 typedef struct rm_sections_principal_uout { rm_measured_out i1, i2, theta; } rm_sections_principal_uout;
 typedef struct rm_sections_principal_uout_f32 { rm_measured_out_f32 i1, i2, theta; } rm_sections_principal_uout_f32;
+int32_t rm_sections_torsion_circle_ratio(rm_ratio diameter, double * out, rm_sections_error_detail * detail);
+int32_t rm_sections_torsion_circle_i64(int64_t diameter, double * out, rm_sections_error_detail * detail);
+int32_t rm_sections_torsion_hollow_circle_ratio(rm_ratio diameter, rm_ratio thickness, double * out, rm_sections_error_detail * detail);
+int32_t rm_sections_torsion_hollow_circle_i64(int64_t diameter, int64_t thickness, double * out, rm_sections_error_detail * detail);
+int32_t rm_sections_torsion_ellipse_ratio(rm_ratio width, rm_ratio height, double * out, rm_sections_error_detail * detail);
+int32_t rm_sections_torsion_ellipse_i64(int64_t width, int64_t height, double * out, rm_sections_error_detail * detail);
+int32_t rm_sections_torsion_equilateral_triangle_ratio(rm_ratio side, double * out, rm_sections_error_detail * detail);
+int32_t rm_sections_torsion_equilateral_triangle_i64(int64_t side, double * out, rm_sections_error_detail * detail);
+int32_t rm_sections_torsion_rectangle_ratio(rm_ratio width, rm_ratio height, double * out, rm_sections_error_detail * detail);
+int32_t rm_sections_torsion_rectangle_i64(int64_t width, int64_t height, double * out, rm_sections_error_detail * detail);
+int32_t rm_sections_shift_ratio(rm_ratio ixx, rm_ratio iyy, rm_ratio ixy, rm_ratio area, rm_ratio dx, rm_ratio dy, rm_sections_moments * out, rm_sections_error_detail * detail);
+int32_t rm_sections_shift_i64(int64_t ixx, int64_t iyy, int64_t ixy, int64_t area, int64_t dx, int64_t dy, rm_sections_moments * out, rm_sections_error_detail * detail);
+int32_t rm_sections_rotate_ratio(rm_ratio ixx, rm_ratio iyy, rm_ratio ixy, rm_ratio angle, rm_sections_moments * out, rm_sections_error_detail * detail);
+int32_t rm_sections_rotate_i64(int64_t ixx, int64_t iyy, int64_t ixy, int64_t angle, rm_sections_moments * out, rm_sections_error_detail * detail);
 int32_t rm_sections_rectangle(double width, double height, rm_sections_section * out, rm_sections_error_detail * detail);
 int32_t rm_sections_rectangle_f32(float width, float height, rm_sections_section_f32 * out, rm_sections_error_detail * detail);
 int32_t rm_sections_circle(double diameter, rm_sections_section * out, rm_sections_error_detail * detail);

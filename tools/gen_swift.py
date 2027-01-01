@@ -43,6 +43,7 @@ UTILITY = {
     "note_text",
 }
 HAND_STRUCTS = {
+    "rm_ratio",
     "rm_sections_error_detail",
     "rm_sections_part",
     "rm_sections_part_f32",
@@ -146,7 +147,10 @@ def parse_params(text: str) -> list[Param]:
 def parse_funcs(text: str) -> list[Func]:
     """Read the function declarations of the headers."""
     found = re.findall(r"(?:int32_t|const char \*)\s*(rm_sections_\w+)\(([^)]*)\);", text)
-    return [Func(name, parse_params(args)) for name, args in found]
+    # The number forms of this language come with their own task.
+    names = {name for name, _ in found}
+    return [Func(name, parse_params(args)) for name, args in found
+            if not (name.endswith(("_ratio", "_i64")) and name.rsplit("_", 1)[0] in names)]
 
 
 @dataclass

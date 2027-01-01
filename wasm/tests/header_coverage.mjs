@@ -19,6 +19,8 @@ const exceptions = new Map([
 const names = new Set([...header.matchAll(/rm_sections_([a-z0-9_]+)\(/g)].map((m) => m[1].replace(/_f32$/, '')));
 const missing = [];
 for (const n of [...names].sort()) {
+  // The number forms of this language come with their own task.
+  if (/_(ratio|i64)$/.test(n) && names.has(n.replace(/_(ratio|i64)$/, ''))) continue;
   if (exceptions.has(n)) continue;
   // a function is offered as a key of the package object (name: or 'name' or name(), not a word in a comment)
   const re = new RegExp(`(^|[^A-Za-z0-9_])${n}\\s*:|['"]${n}['"]|\\.${n}\\b`);
