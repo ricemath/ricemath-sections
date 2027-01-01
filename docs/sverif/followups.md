@@ -1,38 +1,40 @@
 # Independent verification follow-ups
 
-This is the repair record for the findings in `report.md`, including its historical
-SKIPPED statements. No grade is assigned here; the next independent check assigns it.
-Commands below run from the repository root. Historical evidence remains in the
-report; a passing ordinary test does not establish a mutation result.
+Recheck 5, 2027-01-01, base `e9bffee8e6590c68bfc78800c10968821ae370eb`.
+The current independent grade is C in `report.md`, determined by open F6.
+No grade is assigned here independently of that report.
+No implementation repair belongs to this verification task.
 
-| Finding | Status | Proof or reason |
+## Open work and limits
+
+| Statement | Status | Grade | Required outcome and evidence |
+|---|---|---|---|
+| D6.5 | open | C | F6: reconcile the closed-form precision policy with the frozen criterion. `dod.md:108` requires f64 evaluation and one rounding; `src/basic.rs:124-146` and `src/section.rs:133-135` explicitly use caller type T. Changing wording to describe T did not satisfy that criterion. A repair needs owner-authorized scope and tests that distinguish the two evaluation policies. D6.6 examples pass separately. |
+| D7.7 | open | B | F3: supply and independently check the historical mutation artifact, or run scoped mutation checks to confirm the nine claimed catches and review all surviving mutants. The named outcomes.json is absent from this checkout. Passing ordinary regressions proves their assertions, not mutation kills or equivalence of other mutants. |
+| D2.4 | open | B | Limit: optional upstream-module comparison has no authorized module and AGENTS.md 1.2 prohibits reading or running another section-property library. This cannot be closed using that prohibited source. The required numpy polygon route X is checked separately and is not blocked by this limit. |
+| D7.8 | open | pending | Factory must run tools/gate.sh, verify exit 0 and final line GATE GREEN. This session explicitly forbids a whole-gate run; focused checks are not GATE GREEN evidence. |
+| API inventory | open | observation | cargo public-api is not installed; root exports are available for inspection. No tool-generated inventory is claimed. |
+| Coverage | open | observation | No coverage run in this recheck. Factory owns coverage; it is not numerical correctness evidence. |
+
+## Repair history with independent disposition
+
+The word repaired in this table records the preceding repair task's claim.
+The final column is the independent disposition; a repair claim does not close
+F3 or F6. Tests read these records at runtime and retain the history.
+
+| Finding | Repair history | Independent disposition and proof |
 |---|---|---|
-| F1 | repaired | `cargo test --offline --locked --test sverif regular_polygon_max_sides_answers_in_5_s`: the maximum side count answers; the test is no longer ignored. |
-| F2 | repaired | `spec/batch.md` describes the batch API; `go/cgo/sectionscgo_test.go` (`TestZeroAreaAndOutOfRange`) and `python/pyo3/tests/test_open_shapes.py` supply the binding tests recorded in D5.9/D5.11. No binding code changed in this repair. |
-| F3 | repaired | Historical missing-test findings have evidence in report rows D1.8, D2.4, D2.7, D2.11, D2.12, D2.14, D5.3-D5.6, D5.8, D5.12-D5.13, D6.2-D6.9 and D7.3-D7.7. `cargo test --offline --locked --test sverif --test doc_examples` replays the Rust checks. The upstream and mutation confirmation limits remain open below. |
-| F4 | repaired | `cargo test --offline --locked --test sverif symmetric_shapes_have_exact_zero_ixy`: exact zero for symmetric shapes, f32 and f64; no ignore remains. |
-| F5 | repaired | The Rust 0.1.0 entry of `CHANGELOG.md` names thin-wall shear centres, warping constants and batch functions. |
-| F6 | repaired | `cargo test --offline --locked --doc` runs the public examples. The function docs state computation in the caller type; this is the implemented policy, not a claim of f64-only evaluation (report D6.5). |
-| F7 | repaired | The reasons for tolerances are in `tests/doc_examples.rs` and `tests/sverif.rs`; `cargo test --offline --locked --test doc_examples --test sverif` checks them without widening any tolerance. |
-| F8 | repaired | `docs/c-api.md`, `docs/wasm.md`, `docs/go.md` and `docs/python.md` list binding gaps; D5.13 records the original repair. This task changes no binding surface. |
-| F9 | repaired | `CHANGELOG.d/sverif-fix-open-findings.md` corrects the Rust 0.1.0 release description for `CircularSector::annular`, `HollowRectangle::rounded`, `IShape::symmetric_filleted`. `tests/sverif_followups.rs::release_notes_name_the_beyond_01_constructors` fails before this correction and passes after `python3 -I tools/parts.py --write`. |
+| F1 | repaired | Closed: regular_polygon_max_sides_answers_in_5_s passes. |
+| F2 | repaired | Closed: spec/batch.md names the batch API; Go cgo error checks and pyo3 open-shape fixture checks are verified as recorded in report.md. |
+| F3 | repaired | Reopened, B: missing-test repairs are retained, but D7.7 still lacks independent mutation evidence. |
+| F4 | repaired | Closed: symmetric_shapes_have_exact_zero_ixy passes for f32 and f64. |
+| F5 | repaired | Closed: joined release notes name warping and batch additions. |
+| F6 | repaired | Reopened, C: D6.5 still contradicts the frozen f64 evaluation requirement; passing doctests address D6.6 only. |
+| F7 | repaired | Closed: focused doc_examples and sverif tests pass with documented tolerances. |
+| F8 | repaired | Closed: C, wasm, Go and Python documentation names the beyond-0.1 binding gaps. |
+| F9 | repaired | Closed: release_notes_name_the_beyond_01_constructors passes against the joined release notes. |
 
-## Checks that remain open
-
-| Statement | Status | Reason and what is necessary |
-|---|---|---|
-| D2.4 | open | The optional route X comparison with an upstream library module remains SKIPPED: no authorized upstream module is supplied in this checkout. Closing it requires an independent implementation with compatible licence and recorded provenance, provided in a later task. No source is fetched here. The separate numpy polygon-sum route X and mpmath route O already have evidence in the report and are replayed by `tools/sverif/fresh_points.py`. |
-| D7.7 | open | Confirmation of the nine reported mutant catches remains SKIPPED. The existing outcomes and equivalence analysis are historical evidence; ordinary regression runs cannot prove a fresh mutation result. This task explicitly prohibits a mutation run. Closing it needs an authorized mutation rerun against the repaired code and recorded outcomes; no new claim is made here. |
-| API inventory | open | `cargo public-api` was unavailable in the independent check. Root exports were read instead (D1.1/D1.2). A tool-generated public API inventory needs the tool in a later authorized check; it is not a numerical correctness claim. |
-| Coverage | open | Coverage was deliberately not run in the independent check and is not correctness evidence. The factory owns coverage runs; this repair makes no coverage claim. |
-
-The historical SKIPPED entries for D1.8, D2.7, D2.11, D2.12, D2.14 and
-binding/documentation checks were superseded by the report's later rechecks; they
-are not new requests to fetch sources or rerun mutations. There is no ignored test
-in `tests/sverif.rs` to enable. The full gate remains a factory check and its result
-must be recorded separately; this task does not claim `GATE GREEN` from focused tests.
-
-`tests/sverif_followups.rs::followups_record_repairs_and_deferred_checks` checks
-that the repair record retains F1-F9 and both deferred verification statements.
-Both documentation tests read files at runtime from `CARGO_MANIFEST_DIR` and print
-one skip line when `docs/sverif/` is absent from a packaged crate.
+The prior followups_record_repairs_and_deferred_checks regression preserves
+this repair history and the D2.4/D7.7 deferrals. The current recheck tests under
+tests/sverif/recheck.rs also require D6.5 to be no, D7.7 and D7.8 to be SKIPPED,
+and the report's last-line grade to equal the lowest grade of its open findings.
