@@ -6,13 +6,17 @@ import os
 import re
 import subprocess
 import sys
+from collections.abc import Callable
 from fractions import Fraction
 from pathlib import Path
+from types import ModuleType
+from typing import cast
 
 import pyrmathsections as sections
 import pytest
-from pyrmathsections import _impl as impl
 from pyrmathsections._number_forms_generated import ROWS
+
+impl: ModuleType = getattr(sections, "_impl")
 
 
 def test_large_integer_refused() -> None:
@@ -76,7 +80,8 @@ def _examples() -> list[tuple[str, tuple[object, ...]]]:
             for value in re.findall(r"-?\d+(?:\.\d+)?(?:\s*/\s*\d+(?:\.\d+)?)?", text)
         ]
         args = (
-            (sections.Moments(*values[:3]), *values[3:])
+            # Keep exact fields at runtime to exercise record conversion at the boundary.
+            (sections.Moments(*(cast("float", value) for value in values[:3])), *values[3:])
             if name in {"shift", "rotate"}
             else tuple(values)
         )
@@ -84,7 +89,7 @@ def _examples() -> list[tuple[str, tuple[object, ...]]]:
     return result
 
 
-def _numbers(args: tuple[object, ...], convert: object) -> tuple[object, ...]:
+def _numbers(args: tuple[object, ...], convert: Callable[..., float]) -> tuple[object, ...]:
     """Convert real arguments and fields with the supplied number constructor."""
     return tuple(
         sections.Moments(*(convert(getattr(arg, field)) for field in ("ixx", "iyy", "ixy")))

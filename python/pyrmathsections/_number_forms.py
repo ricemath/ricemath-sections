@@ -4,7 +4,7 @@ import functools
 import inspect
 import math
 import sys
-from collections.abc import Callable
+from collections.abc import Callable, Iterable
 from fractions import Fraction
 from typing import cast
 
@@ -26,7 +26,9 @@ def _leaves(value: object, parameter: str) -> list[object]:
             raise TypeError(msg)
         return []
     if isinstance(value, (list, tuple)) or (parameter in _SEQUENCES and hasattr(value, "__iter__")):
-        return [leaf for item in value for leaf in _leaves(item, parameter)]
+        return [
+            leaf for item in cast("Iterable[object]", value) for leaf in _leaves(item, parameter)
+        ]
     if parameter in _RECORDS:
         return [
             leaf for field in _RECORDS[parameter] for leaf in _leaves(getattr(value, field), field)
@@ -70,7 +72,10 @@ def _convert(value: object, parameter: str, *, ratio: bool, single: bool) -> obj
     if parameter in {"sides", "triangles"}:
         return value
     if isinstance(value, (list, tuple)) or (parameter in _SEQUENCES and hasattr(value, "__iter__")):
-        return [_convert(item, parameter, ratio=ratio, single=single) for item in value]
+        return [
+            _convert(item, parameter, ratio=ratio, single=single)
+            for item in cast("Iterable[object]", value)
+        ]
     if parameter in _RECORDS:
         fields = {
             field: _convert(getattr(value, field), field, ratio=ratio, single=single)
