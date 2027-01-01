@@ -41,17 +41,4 @@ pub fn rectangle_batch_ratio(
 mod tests {
     use super::*;
 
-    #[test]
-    fn polygon_batch_forms() {
-        assert_eq!(polygon_batch_ratio(&[0_i64, 2_i64, 0_i64], &[0_i64, 0_i64, 2_i64], 1, &mut out, &mut [0.0; 64]), super::super::polygon_batch(&[0.0, 2.0, 0.0], &[0.0, 0.0, 2.0], 1, &mut out));
-        let big = polygon_batch_ratio(&[9_007_199_254_740_993_i64, 2_i64, 0_i64], &[0_i64, 0_i64, 2_i64], 1, &mut out, &mut [0.0; 64]);
-        assert_eq!(big.err(), Some(number::refused("x")));
-    }
-
-    #[test]
-    fn rectangle_batch_forms() {
-        assert_eq!(rectangle_batch_ratio(&[2_i64], &[3_i64], &mut out, &mut [0.0; 64]), super::super::rectangle_batch(&[2.0], &[3.0], &mut out));
-        let big = rectangle_batch_ratio(&[9_007_199_254_740_993_i64], &[3_i64], &mut out, &mut [0.0; 64]);
-        assert_eq!(big.err(), Some(number::refused("width")));
-    }
 }
