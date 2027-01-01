@@ -54,7 +54,7 @@ def fraction(text: str) -> Fraction:
 def literal(value: Fraction, form: str) -> str:
     """Write a C ABI input as Rust source."""
     if form == "ratio":
-        return f"RmRatio {{ num: {value.numerator}, den: {value.denominator} }}"
+        return f"RmRatio {{ num: {value.numerator:_}, den: {value.denominator:_} }}"
     return str(value.numerator)
 
 
@@ -158,26 +158,52 @@ def emit_tests(name: str, values: list[Fraction], form: str) -> list[str]:
     )
     tests += checked_call(f"{export}({actual}, &raw mut out, null_mut())", "0")
     tests += ["    assert_eq!(out, expected);"]
-    for index in range(len(vals)):
-        for bad in (
-            [Fraction(9_007_199_254_740_993), None]
-            if form == "ratio"
-            else [Fraction(9_007_199_254_740_993)]
-        ):
-            args = [literal(v, form) for v in vals]
-            args[index] = (
-                literal(bad, form) if bad is not None else "RmRatio { num: 1, den: 0 }"
-            )
-            args_bad = ", ".join(args)
-            tests += checked_call(
-                f"{export}({args_bad}, &raw mut out, null_mut())",
-                str(1 + 256 * (index + 1)),
-            )
-            tests += ["    assert_eq!(out, expected);"]
     tests += checked_call(
         f"{export}({actual}, null_mut(), null_mut())", str(5 + 256 * (len(vals) + 1))
     )
     tests += ["}", ""]
+    for index in range(len(vals)):
+        tests += emit_error_test(name, vals, form, index)
+    return tests
+
+
+def emit_error_test(
+    name: str, vals: list[Fraction], form: str, index: int
+) -> list[str]:
+    """Check each input position independently, including null-output precedence."""
+    export = f"rm_sections_{name}_{form}"
+    init = (
+        "RmSectionsMoments { ixx: 17.0, iyy: 19.0, ixy: 23.0 }"
+        if name in ("shift", "rotate")
+        else "17.0"
+    )
+    tests = []
+    for bad in (
+        [Fraction(9_007_199_254_740_993), None]
+        if form == "ratio"
+        else [Fraction(9_007_199_254_740_993)]
+    ):
+        label = "integer" if bad is not None else "denominator"
+        args = [literal(v, form) for v in vals]
+        args[index] = (
+            literal(bad, form) if bad is not None else "RmRatio { num: 1, den: 0 }"
+        )
+        args_bad = ", ".join(args)
+        tests += [
+            "#[test]",
+            f"fn {name}_{form}_bad_{label}_{index}() {{",
+            f"    let mut out = {init};",
+        ]
+        tests += checked_call(
+            f"{export}({args_bad}, &raw mut out, null_mut())",
+            str(1 + 256 * (index + 1)),
+        )
+        tests += [f"    assert_eq!(out, {init});"]
+        tests += checked_call(
+            f"{export}({args_bad}, null_mut(), null_mut())",
+            str(5 + 256 * (len(vals) + 1)),
+        )
+        tests += ["}", ""]
     return tests
 
 
@@ -196,17 +222,20 @@ def emit_float_test(name: str, values: list[Fraction]) -> list[str]:
         expected = f"ricemath_sections::{name}({moments}, " + ", ".join(args[3:]) + ")"
         expected = (
             f"RmSectionsMoments {{ ixx: ({expected}).ixx, "
-             f"iyy: ({expected}).iyy, ixy: ({expected}).ixy }}"
+            f"iyy: ({expected}).iyy, ixy: ({expected}).ixy }}"
         )
     else:
         expected = f"ricemath_sections::torsion::{name}({actual}).unwrap()"
-    return (
-        ["#[test]", f"fn {name}_f32_index_example() {{", f"    let mut out = {init};"]
-        + checked_call(
-            f"rm_sections_{name}_f32({actual}, &raw mut out, null_mut())", "0"
-        )
-        + [f"    assert_eq!(out, {expected});", "}", ""]
+    tests = [
+        "#[test]",
+        f"fn {name}_f32_index_example() {{",
+        f"    let mut out = {init};",
+    ]
+    tests += checked_call(
+        f"rm_sections_{name}_f32({actual}, &raw mut out, null_mut())", "0"
     )
+    tests += [f"    assert_eq!(out, {expected});", "}", ""]
+    return tests
 
 
 def inputs_and_values(
