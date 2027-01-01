@@ -47,7 +47,11 @@ fn each_public_function_is_in_the_scope_table() -> Result<(), Box<dyn core::erro
     for line in plain_api::rust_signatures() {
         let key = line.split('\t').nth(1).unwrap_or("");
         let (head, name) = key.rsplit_once("::").ok_or("key")?;
-        let (_file, owner) = head.split_once("::").ok_or("owner")?;
+        let (file, owner) = head.split_once("::").ok_or("owner")?;
+        // Generated number forms follow the scope row of their plain function.
+        if std::path::Path::new(file).starts_with("generated") {
+            continue;
+        }
         let ty = type_name(owner);
         let full = if ty.is_empty() {
             name.to_string()
@@ -87,6 +91,21 @@ fn every_seam_row_has_a_result() -> Result<(), Box<dyn core::error::Error>> {
     assert!(rows.len() >= 5, "seam rows: {}", rows.len());
     for r in rows {
         assert!(r.contains("corner (") || r.contains("jump ("), "{r}");
+    }
+    Ok(())
+}
+
+#[test]
+fn generated_forms_are_not_separate_scope_entries() -> Result<(), Box<dyn core::error::Error>> {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let doc = std::fs::read_to_string(root.join("docs/uncertainty-scope.md"))?;
+    // Generated forms follow their plain functions; handwritten functions keep their own rows.
+    for line in doc.lines().filter(|line| line.starts_with("| `")) {
+        let file = line.split('|').nth(2).unwrap_or("").trim();
+        assert!(!file.starts_with("generated/"), "{line}");
+    }
+    for name in ["torsion_circle", "torsion_circle_u", "principal"] {
+        assert!(doc.contains(&format!("| `{name}` |")), "missing {name}");
     }
     Ok(())
 }

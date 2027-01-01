@@ -1,0 +1,8 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+fem_work_len	-	-	-	-	-			no real number
+torsion_constant_fem	yes	native	-	-	-			ratio, integer: the arguments are slices of nodes and a work buffer, so the tool writes no form; uncertain: to do
+shear_centre_trefftz	yes	native	-	-	-			ratio, integer: the arguments are slices of nodes and a work buffer, so the tool writes no form; uncertain: to do
+warping_constant_fem	yes	native	-	-	-			ratio, integer: the arguments are slices of nodes and a work buffer, so the tool writes no form; uncertain: to do
+shear_work_len	-	-	-	-	-			no real number
+shear_areas_pilkey	yes	native	-	-	-		&[[0.0, 0.0], [1.0, 0.0], [1.0, 1.0], [0.0, 1.0]], &[[0, 1, 2], [0, 2, 3]], 0.3_f64, &mut [0.0; 28]	uncertain: to do; ratio, integer: the generated test has a work buffer that it does not use, and clippy refuses it
+shear_areas_cowper	yes	native	-	-	-		&[[0.0, 0.0], [1.0, 0.0], [1.0, 1.0], [0.0, 1.0]], &[[0, 1, 2], [0, 2, 3]], 0.3_f64, &mut [0.0; 28]	uncertain: to do; ratio, integer: the generated test has a work buffer that it does not use, and clippy refuses it

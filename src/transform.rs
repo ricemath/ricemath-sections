@@ -589,6 +589,11 @@ pub fn principal_propagate<T: Float>(
     })
 }
 
+#[rustfmt::skip]
+#[path = "generated/transform.rs"]
+mod forms;
+pub use forms::*;
+
 #[cfg(test)]
 mod tests {
     use super::{Moments, principal, rotate, shift};

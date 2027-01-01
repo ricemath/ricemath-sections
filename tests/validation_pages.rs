@@ -148,11 +148,23 @@ fn every_item_has_a_page() {
         "ExactNumber",
         "Fraction",
     ];
+    // The number forms that src/generated/ declares follow their plain function and have no spec.
+    let mut forms = BTreeSet::new();
+    if let Ok(dir) = fs::read_dir(format!("{ROOT}/src/generated")) {
+        for file in dir.flatten() {
+            let text = fs::read_to_string(file.path()).unwrap_or_default();
+            for line in text.lines() {
+                if let Some(rest) = line.strip_prefix("pub fn ") {
+                    forms.insert(rest.split('(').next().unwrap_or("").to_owned());
+                }
+            }
+        }
+    }
     for part in lib.split("\npub use ").skip(1) {
         let statement = part.split_once(';').expect("pub use terminator").0;
         let (_, items) = statement.split_once("::").expect("pub use path");
         for name in items.trim_matches(['{', '}']).split(',').map(str::trim) {
-            if !name.is_empty() && !excluded.contains(&name) {
+            if !name.is_empty() && !excluded.contains(&name) && !forms.contains(name) {
                 exports.insert(name.to_owned());
             }
         }

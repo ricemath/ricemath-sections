@@ -117,10 +117,6 @@ Not in scope: exact and integer functions, functions that take arrays or callbac
 | `rotate_propagate` | transform.rs | not in scope | takes an array, a slice or a callback |
 | `principal_u` | transform.rs | in scope | takes real numbers, returns a number or a record of numbers |
 | `principal_propagate` | transform.rs | not in scope | takes an array, a slice or a callback |
-| `Measured::new` | uncertain.rs | in scope | takes real numbers, returns a number or a record of numbers |
-| `Measured::exact` | uncertain.rs | not in scope | helper: returns no number or record of numbers |
-| `Measured::value` | uncertain.rs | not in scope | helper: reads back a stored input or result |
-| `Measured::std_dev` | uncertain.rs | not in scope | helper: reads back a stored input or result |
 
 ## 2. Input limits of the functions in scope
 

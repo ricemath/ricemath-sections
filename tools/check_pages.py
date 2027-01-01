@@ -36,8 +36,16 @@ MARKER = "<!-- user-page -->"
 BANNED = [
     re.compile(w, re.IGNORECASE)
     for w in (
-        "factory-progress", "dev-0", "PLAN.md", "mutants", "lint standard",
-        "fixture", "route O", "route X", "not yet published", "names no overlap",
+        "factory-progress",
+        "dev-0",
+        "PLAN.md",
+        "mutants",
+        "lint standard",
+        "fixture",
+        "route O",
+        "route X",
+        "not yet published",
+        "names no overlap",
         r"not on (?:NuGet|Maven Central|npm|CPAN|PyPI|crates\.io)",
         r"not yet on (?:NuGet|Maven Central|npm|CPAN|PyPI|crates\.io)",
         r"not in (?:NuGet|Maven Central|npm|CPAN|PyPI|crates\.io|the Alire index)",
@@ -77,7 +85,22 @@ def public_functions(root: Path) -> list[str]:
     names: list[str] = []
     for block in re.findall(r"^pub use [a-z_]+::(\{[^}]*\}|\w+);", lib, FLAGS):
         names += re.findall(r"\w+", block)
-    found = ["Shape::section"] + [n for n in names if n[0].islower()]
+    # The number forms are written by tools/gen_number_forms.py and follow their plain function.
+    forms = (
+        set(
+            re.findall(
+                r"^pub fn (\w+)",
+                "\n".join(
+                    p.read_text(encoding="utf-8")
+                    for p in (root / "src/generated").glob("*.rs")
+                ),
+                FLAGS,
+            )
+        )
+        if (root / "src/generated").is_dir()
+        else set()
+    )
+    found = ["Shape::section"] + [n for n in names if n[0].islower() and n not in forms]
     texts = [p.read_text(encoding="utf-8") for p in sorted((root / "src").glob("*.rs"))]
     for name in [n for n in names if n[0].isupper()]:
         pattern = rf"^impl<T: Float> {name}<T> \{{\n(.*?)^\}}"
