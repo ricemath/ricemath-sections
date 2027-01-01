@@ -1,9 +1,18 @@
 """Check number selection at the public Python boundary."""
 
+import csv
+import math
+import os
+import re
+import subprocess
+import sys
 from fractions import Fraction
+from pathlib import Path
 
 import pyrmathsections as sections
 import pytest
+from pyrmathsections import _impl as impl
+from pyrmathsections._number_forms_generated import ROWS
 
 
 def test_large_integer_refused() -> None:
@@ -21,11 +30,6 @@ def test_fraction_and_boolean() -> None:
 
 def test_index_coverage() -> None:
     """Given each index row, when checked, then a form is tested or its reason is on the page."""
-    import csv
-    from pathlib import Path
-
-    from pyrmathsections._number_forms_generated import ROWS
-
     root = Path(__file__).resolve().parents[2]
     with (root / "docs/number-forms.tsv").open() as source:
         assert list(csv.DictReader(source, delimiter="\t")) == ROWS
@@ -40,6 +44,8 @@ def test_index_coverage() -> None:
         "shift",
         "rotate",
         "torsion_thin_wall_closed",
+        "polygon_batch",
+        "rectangle_batch",
     }
     for row in ROWS:
         name = row["function"]
@@ -53,14 +59,14 @@ def test_index_coverage() -> None:
 
 def _examples() -> list[tuple[str, tuple[object, ...]]]:
     """Read scalar examples directly from the shared list, including Moments fields."""
-    import re
-
-    from pyrmathsections._number_forms_generated import ROWS
-
     result = []
     for row in ROWS:
         name = row["function"]
-        if row["ratio"] != "rounded" or name == "torsion_thin_wall_closed":
+        if row["ratio"] != "rounded" or name in {
+            "torsion_thin_wall_closed",
+            "polygon_batch",
+            "rectangle_batch",
+        }:
             continue
         text = row["example"].replace("_f64", "")
         values = [
@@ -91,11 +97,9 @@ def _numbers(args: tuple[object, ...], convert: object) -> tuple[object, ...]:
 @pytest.mark.parametrize(("name", "args"), _examples())
 def test_index_examples(name: str, args: tuple[object, ...]) -> None:
     """Given each scalar list example, when each form runs, then it agrees with its backend."""
-    import math
-
     numpy = pytest.importorskip("numpy")
     plain = getattr(sections, name)
-    backend = getattr(sections._impl, name)
+    backend = getattr(impl, name)
     floats = _numbers(args, float)
     assert plain(*floats) == backend(*floats)
     assert plain(*args) == backend(*floats)
@@ -132,10 +136,6 @@ def test_mixed_types_and_kwargs() -> None:
 
 def test_numpy_is_not_imported() -> None:
     """Given a fresh interpreter, when the package loads, then numpy stays unloaded."""
-    import os
-    import subprocess
-    import sys
-
     result = subprocess.run(
         [sys.executable, "-c", "import sys, pyrmathsections; assert 'numpy' not in sys.modules"],
         env=os.environ.copy(),

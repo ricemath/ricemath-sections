@@ -4,6 +4,8 @@
 from importlib import import_module
 from types import ModuleType
 
+from ._number_forms import _install
+
 
 def _load() -> ModuleType:
     """Return the compiled module of the wheel, or the ctypes layer over a self-built C library."""
@@ -29,5 +31,4 @@ for _name in _uncertain.install(globals()):
 # The export list depends on the loaded layer, so it is set through globals().
 globals()["__all__"] = list(_exports)
 
-_number_forms = import_module("._number_forms", __name__)
-_number_forms._install(globals())
+_install(globals())

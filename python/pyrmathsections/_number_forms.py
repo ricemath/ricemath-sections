@@ -85,6 +85,8 @@ def _wrap(
     name: str,
     plain: Callable[..., object],
     single_call: Callable[..., object],
+    *,
+    forced_single: bool = False,
 ) -> Callable[..., object]:
     """Add type selection while preserving the binding's public signature."""
     signature = inspect.signature(plain)
@@ -97,7 +99,9 @@ def _wrap(
         values = [v for key, value in bound.arguments.items() for v in _leaves(value, key)]
         numpy = sys.modules.get("numpy")
         float32 = getattr(numpy, "float32", None)
-        single = bool(values) and float32 is not None and all(type(v) is float32 for v in values)
+        single = forced_single or (
+            bool(values) and float32 is not None and all(type(v) is float32 for v in values)
+        )
         needs_conversion = single or any(isinstance(v, (int, Fraction)) for v in values)
         if needs_conversion:
             bound.arguments.update(
@@ -116,6 +120,12 @@ def _install(namespace: dict[str, object]) -> None:
     """Install generated signatures using each backend's existing computing functions."""
     for name in PARAMETERS:
         if name in namespace and name + "_f32" in namespace:
+            namespace[name + "_f32"] = _wrap(
+                name,
+                cast("Callable[..., object]", namespace[name + "_f32"]),
+                cast("Callable[..., object]", namespace[name + "_f32"]),
+                forced_single=True,
+            )
             namespace[name] = _wrap(
                 name,
                 cast("Callable[..., object]", namespace[name]),
