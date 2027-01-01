@@ -2,3 +2,4 @@ This attempt addresses the reported pyright argument-type finding in the C numbe
 Read PLAN.md and AGENTS.md before editing; preserve the existing generated API and task scope.
 Inspect the optional declaration lookup, add an explicit type-safe check, and verify generated output.
 Run focused generator, lint, and relevant tests; leave the whole gate to factory merge checks.
+Reproduced pyright's line 343 failure; added an explicit None guard before parsing a declaration, preserving availability and generated output.

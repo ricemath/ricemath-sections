@@ -338,7 +338,7 @@ def render() -> dict[Path, str]:
                 ]
             )
         )
-        if not forms:
+        if not forms or decl is None:
             continue
         inputs, values = inputs_and_values(decl, row)
         tests += emit_float_test(name, values)
