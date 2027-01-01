@@ -810,7 +810,7 @@ target/wheel-venv/bin/python -m pip install --quiet --no-deps --no-index "$WHEEL
   cd target/wheel-run
   unset RICEMATH_SECTIONS_LIB PYTHONPATH
   VENV_PY="$OLDPWD/target/wheel-venv/bin/python"
-  "$VENV_PY" -I -c 'import pathlib, sys, pyrmathsections; from pyrmathsections import _native_pyo3 as n; p = pathlib.Path(n.__file__); sys.exit(0 if pyrmathsections._impl is n and "wheel-venv" in p.parts else f"pyrmathsections uses {pyrmathsections._impl!r} from {p}")'
+  "$VENV_PY" -I -c 'import pathlib, sys, pyrmathsections; from pyrmathsections import _native_pyo3 as n; p = pathlib.Path(n.__file__); import struct; sys.exit(0 if pyrmathsections._impl is n and "wheel-venv" in p.parts and p.resolve().is_relative_to(pathlib.Path(sys.prefix).resolve()) and struct.pack("d", pyrmathsections.torsion_circle(2.0)) == struct.pack("d", n.torsion_circle(2.0)) else f"pyrmathsections uses {pyrmathsections._impl!r} from {p}")'
   # The replay through the compiled module needs no C library.
   PYTHONDONTWRITEBYTECODE=1 RICEMATH_SECTIONS_RESULTS="$OLDPWD/target/python/fixture_results.tsv" \
     "$VENV_PY" -m pytest -q -p no:cacheprovider "$OLDPWD/python/tests/test_replay.py" "$OLDPWD/python/tests/test_formed.py"

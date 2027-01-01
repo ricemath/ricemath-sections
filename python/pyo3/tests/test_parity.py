@@ -38,7 +38,7 @@ def test_package_uses_the_pyo3_module() -> None:
         if name in ("NearLimitWarning", "UncertainMoments"):
             continue  # Python classes of the package; no native module has them.
         found = getattr(pyrmathsections, name)
-        if getattr(found, "__wrapped__", found) is not getattr(py, name):
+        if inspect.unwrap(found) is not getattr(py, name):
             pytest.fail(f"pyrmathsections.{name} is not the pyo3 object")
 
 

@@ -1188,7 +1188,7 @@ area: 5600.000
 **Call:**
 
 ```text
-torsion_circle(diameter: float) -> float
+torsion_circle(diameter: _Ratio) -> float
 torsion_circle_f32(diameter: float) -> float
 ```
 
@@ -1226,7 +1226,7 @@ torsion: 613592.315
 **Call:**
 
 ```text
-torsion_hollow_circle(diameter: float, thickness: float) -> float
+torsion_hollow_circle(diameter: _Ratio, thickness: _Ratio) -> float
 torsion_hollow_circle_f32(diameter: float, thickness: float) -> float
 ```
 
@@ -1265,7 +1265,7 @@ torsion: 3376230.355
 **Call:**
 
 ```text
-torsion_ellipse(width: float, height: float) -> float
+torsion_ellipse(width: _Ratio, height: _Ratio) -> float
 torsion_ellipse_f32(width: float, height: float) -> float
 ```
 
@@ -1304,7 +1304,7 @@ torsion: 3118492.708
 **Call:**
 
 ```text
-torsion_equilateral_triangle(side: float) -> float
+torsion_equilateral_triangle(side: _Ratio) -> float
 torsion_equilateral_triangle_f32(side: float) -> float
 ```
 
@@ -1342,7 +1342,7 @@ torsion: 135316.469
 **Call:**
 
 ```text
-torsion_rectangle(width: float, height: float) -> float
+torsion_rectangle(width: _Ratio, height: _Ratio) -> float
 torsion_rectangle_f32(width: float, height: float) -> float
 ```
 
@@ -1665,7 +1665,7 @@ ky: 0.9765 kz: 1.0000
 **Call:**
 
 ```text
-shift(moments: Moments, area: float, dx: float, dy: float) -> Moments
+shift(moments: Moments, area: _Ratio, dx: _Ratio, dy: _Ratio) -> Moments
 shift_f32(moments: Moments, area: float, dx: float, dy: float) -> Moments
 ```
 
@@ -1714,7 +1714,7 @@ ixx: 4200000.000, iyy: 5600000.000, ixy: 1200000.000
 **Call:**
 
 ```text
-rotate(moments: Moments, angle: float) -> Moments
+rotate(moments: Moments, angle: _Ratio) -> Moments
 rotate_f32(moments: Moments, angle: float) -> Moments
 ```
 
@@ -2045,13 +2045,54 @@ count: 0
 
 ## Number types
 
-Arguments and results are Python `float`, except the integer side count and the objects shown above.
-Functions without a suffix compute with 64-bit floating point numbers (f64).
-The `_f32` form rounds inputs to 32-bit floating point numbers and computes in f32.
-It returns each f32 result as an exact Python `float`.
-The f32 type has less precision and a smaller range than f64.
-A small positive dimension can round to zero in f32 and cause `InvalidInputError`.
-Use one length unit throughout each calculation.
+The hints use `_Ratio` for a float, integer, Fraction, or float-convertible number
+(such as NumPy float32). Keep the same function name. Python `float` arguments use the existing double precision
+calculation. Python `int` and `fractions.Fraction` arguments select the rounded ratio form
+where the shared number-form list provides one. A float beside an integer or fraction uses
+the double precision calculation. Every integer must fit in a double exactly; for example,
+`2**53 + 1` raises `ValueError`. Fractions are rounded once before the calculation.
+An integral fraction has the same integer check. A zero denominator raises
+`ZeroDivisionError` when the Fraction is constructed. `bool` is refused with `TypeError`.
+
+```python
+from fractions import Fraction
+import pyrmathsections as sections
+
+print(round(sections.torsion_circle(2.0), 6))
+print(round(sections.torsion_circle(2), 6))
+print(round(sections.torsion_circle(Fraction(2, 1)), 6))
+```
+
+```text
+1.570796
+1.570796
+1.570796
+```
+
+When all real arguments are `numpy.float32`, the same name uses the existing single
+precision calculation. The package does not import NumPy; NumPy is optional and must
+already be loaded by the caller. For example, after `import numpy as np`,
+`round(sections.torsion_circle(np.float32(2)), 6)` prints `1.570796`.
+The existing explicit names ending in `_f32` remain available. A value above the finite
+single precision range is an error in an explicit single precision call.
+Mixed single and double arguments use double precision. Results retain the existing
+Python result types. Every ratio result in the current shared list is rounded, so no
+current function returns an exact Fraction result.
+
+The following index entries have restrictions. The scalar arguments select precision for `shift` and `rotate`; their Moments
+fields are converted to that precision. The compiled Moments constructor stores doubles,
+so it cannot retain a field's original NumPy or Fraction type. For record-only `principal`,
+use the explicit `_f32` name when the record has already converted its fields. Python converts caller
+records and sequences; the geometry library allocates no conversion buffer.
+
+| Functions | Unavailable forms and reason |
+| --- | --- |
+| `polygon_batch`, `rectangle_batch` | No present Python batch binding; their Rust APIs require caller output buffers. |
+| `torsion_constant_fem`, `shear_centre_trefftz`, `warping_constant_fem`, `shear_areas_pilkey`, `shear_areas_cowper` | No ratio or integer form in the shared index: mesh and work arrays. Existing float forms remain. |
+| `polygon`, `polygon_plastic`, `torsion_thin_wall_open_approx` | No ratio or integer form in the shared index: vertex or segment slices. Existing float forms remain. |
+| `torsion_thin_wall_closed` | No ratio form in the C binding: segment pairs require caller conversion buffers. Existing float forms and checked integer conversion remain. |
+| `principal` | No ratio or integer form in the shared index: its argument is a Moments record. Existing float forms remain. |
+| Shape constructors and `composite` | No constructor row in the shared index. Existing float forms and checked integer conversion remain; Fraction inputs have no ratio form. |
 
 ## Numbers with an uncertainty
 
