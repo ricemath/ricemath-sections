@@ -53,7 +53,7 @@ statements form finding F3.
 | D1.13 | yes | `grep -L 'status: implemented' spec/*.yaml` prints nothing; 30 files |
 | D1.14 | yes | `grep -rnE 'todo!\|unimplemented!\|panic!\|not implemented' src/ capi/src wasm/src python/pyo3/src`: only test code (`capi/src/lib.rs:1094`, `wasm/src/lib.rs:1024`); none in `src/` |
 | D1.15 | yes | (recheck 1) `spec/batch.md` (added by SVERIF-FIX-2) names `polygon_batch`, `rectangle_batch` and `batch_kernel` (`grep -c batch_kernel spec/batch.md` gives 4) with `status: implemented`: F2 part closed |
-| D1.16 | no | (recheck 3) warping and batch are named (`CHANGELOG.md:30-31`, in the Rust 0.1.0 entry), but `CircularSector::annular` (`src/circular.rs:117`), `HollowRectangle::rounded` (`src/hollow_box_ellipse.rs:115`) and `IShape::symmetric_filleted` (`src/i_shape.rs:255`) are public and `grep -rniE 'annular\|fillet\|rounded (corner\|hollow\|rect)' CHANGELOG.md PLAN.md` finds only PLAN.md:43-44 and :55, which call fillets and rounded corners later work. Finding F9. The earlier claim below that `src/` has no such item is wrong. Earlier text: (fix R2-4) CHANGELOG.md:6 names `ZShape::warping_constant` (`src/angle_z.rs:410`), `Channel::warping_constant` (`src/channel_tee.rs:196`) and `IShape::warping_constant` (`src/i_shape.rs:90`) under Unreleased as added after 0.1 (thin-wall midline model); PLAN.md:45-46 and :54 keep 0.1 without a warping constant. Batch is named (CHANGELOG.md:5); no fillet, rounded corner or annular sector in `src/`. Finding F5 closed |
+| D1.16 | yes | Repair: `CHANGELOG.d/sverif-fix-open-findings.md`, joined into `CHANGELOG.md`, corrects the Rust 0.1.0 release description for `CircularSector::annular`, `HollowRectangle::rounded` and `IShape::symmetric_filleted`. `tests/sverif_followups.rs::release_notes_name_the_beyond_01_constructors` proves the correction. F9 repaired; prior recheck 3 reported the omission. |
 | D1.17 | yes | (recheck 1) PLAN.md:41-46 "Adjustments": no tapered flange and no HSS rounded corner (sharp corners only, later work); no FEM, no warping constant, no shear area (no FEM in 0.1); sectionproperties source not read |
 | D1.18 | yes | the `pub use` lines of `src/lib.rs` name geometry items only |
 | D1.19 | yes | (recheck 3) `cargo tree --offline -p ricemath-sections -e normal` prints only `libm v0.2.16` under the crate. `src/lib.rs:52-54`: `forbid(unsafe_code)` without `simd`, `deny` with it, `no_std` without `std`; `cargo tree` not run |
@@ -239,3 +239,17 @@ Still not checkable: D2.4 route X against an upstream module is SKIPPED (the ups
 oracle tools; there is no module to call). The numpy route X check of D2.4 passes.
 
 SVERIF: B 2026-12-15 5925ccea
+
+## Open-findings repair
+
+F9 is repaired by the release-note correction in
+`CHANGELOG.d/sverif-fix-open-findings.md` and its runtime regression test
+`tests/sverif_followups.rs::release_notes_name_the_beyond_01_constructors`.
+Both new documentation tests failed before the repair. The numerical code and
+PLAN.md are unchanged. No ignored test remains in `tests/sverif.rs`.
+
+`followups.md` now records proof for F1-F9 and explicitly retains the upstream
+comparison and mutation-confirmation limits (D2.4 and D7.7). Their older SKIPPED
+statements must not be read as proof of completion. No source was fetched and no
+mutation test was run. The grade above is the historical recheck 3 result; this
+repair assigns no grade. The next independent check owns the new assessment.

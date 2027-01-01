@@ -17,7 +17,9 @@ fn release_notes_name_the_beyond_01_constructors() {
         "IShape::symmetric_filleted",
     ] {
         assert!(
-            notes.lines().any(|line| line.contains("Rust 0.1.0") && line.contains(name)),
+            notes
+                .lines()
+                .any(|line| line.contains("Rust 0.1.0") && line.contains(name)),
             "missing release correction for {name}"
         );
     }
@@ -34,13 +36,17 @@ fn followups_record_repairs_and_deferred_checks() {
     let followups = fs::read_to_string(root.join("docs/sverif/followups.md")).expect("follow-ups");
     for id in ["F1", "F2", "F3", "F4", "F5", "F6", "F7", "F8", "F9"] {
         assert!(
-            followups.lines().any(|line| line.starts_with(&format!("| {id} | repaired |"))),
+            followups
+                .lines()
+                .any(|line| line.starts_with(&format!("| {id} | repaired |"))),
             "missing repair record for {id}"
         );
     }
     for id in ["D2.4", "D7.7"] {
         assert!(
-            followups.lines().any(|line| line.starts_with(&format!("| {id} | open |"))),
+            followups
+                .lines()
+                .any(|line| line.starts_with(&format!("| {id} | open |"))),
             "missing deferred-check reason for {id}"
         );
     }
