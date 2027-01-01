@@ -187,14 +187,18 @@ def folders(body: str) -> set[str]:
     return named | set(re.findall(r"--target[ =]([\w.-]+)", body))
 
 
-def shorten(text: str, langs: set[str], rust: bool = False) -> tuple[str, list[str]]:
+def shorten(text: str, langs: set[str], *, rust: bool = False) -> tuple[str, list[str]]:
     """Return the gate without the steps that are not needed, and the titles of these steps."""
     parts = sections(text)
     out = {
         i
         for i, (title, _) in enumerate(parts[:-1])
         if title
-        and (language(title) not in {None, *langs} or (CORE.match(title) and not rust) or TOGETHER.search(title))
+        and (
+            language(title) not in {None, *langs}
+            or (CORE.match(title) and not rust)
+            or TOGETHER.search(title)
+        )
     }
     # The setup lines before a step belong to it.
     out |= {i for i, (title, _) in enumerate(parts) if i and not title and i + 1 in out}
@@ -272,7 +276,7 @@ def self_test() -> int:
             errors.append(f"{lang}: its own step is left out")
         if "GATE GREEN (SCOPED)" not in short:
             errors.append(f"{lang}: it does not print GATE GREEN (SCOPED)")
-    core = [t for t in shorten(text, set(), True)[1] if CORE.match(t)]
+    core = [t for t in shorten(text, set(), rust=True)[1] if CORE.match(t)]
     if core:
         errors.append(f"rust: a core step is left out: {core}")
     if not any(CORE.match(t) for t in shorten(text, {"perl"})[1]):
@@ -291,7 +295,7 @@ def main() -> int:
     langs = kept(changed)
     if langs is None or len(sys.argv) != 2:
         return WHOLE
-    short, left_out = shorten(GATE.read_text(), langs, rust_kept(changed))
+    short, left_out = shorten(GATE.read_text(), langs, rust=rust_kept(changed))
     if not left_out or not valid(short):
         return WHOLE
     Path(sys.argv[1]).write_text(short)
