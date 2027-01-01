@@ -31,7 +31,7 @@ def add_ratios(
 ) -> None:
     """Emit supported ratio and integer forms, recording unavailable array forms."""
     name = camel(row["function"])
-    if row["ratio"] == "-" and row["integer"] == "-":
+    if row["ratio"] == row["integer"] == "-":
         return
     if "[]" in signature or "Part" in signature:
         omitted.append(
