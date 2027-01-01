@@ -1,0 +1,1 @@
+- Recheck independent verification after the finding repairs: confirm the release-note correction, retain the upstream comparison and mutation-evidence limits, and reopen the closed-form precision mismatch against the frozen criterion; grade C. The full gate remains a factory check.
