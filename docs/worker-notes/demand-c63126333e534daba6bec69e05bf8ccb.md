@@ -1,0 +1,4 @@
+This attempt addresses the reported pyright argument-type finding in the C number-form generator.
+Read PLAN.md and AGENTS.md before editing; preserve the existing generated API and task scope.
+Inspect the optional declaration lookup, add an explicit type-safe check, and verify generated output.
+Run focused generator, lint, and relevant tests; leave the whole gate to factory merge checks.
