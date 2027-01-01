@@ -31,7 +31,7 @@ F3 or F6. Tests read these records at runtime and retain the history.
 | F5 | repaired | Closed: joined release notes name warping and batch additions. |
 | F6 | repaired | Reopened, C: D6.5 still contradicts the frozen f64 evaluation requirement; passing doctests address D6.6 only. |
 | F7 | repaired | Closed: focused doc_examples and sverif tests pass with documented tolerances. |
-| F8 | repaired | Closed: C, wasm, Go and Python documentation names the beyond-0.1 binding gaps. |
+| F8 | repaired | Closed: C, wasm, Go and Python documentation names analytical warping and the remaining language gaps; some rounded and filleted forms now exist. |
 | F9 | repaired | Closed: release_notes_name_the_beyond_01_constructors passes against the joined release notes. |
 
 The prior followups_record_repairs_and_deferred_checks regression preserves
