@@ -1,0 +1,1 @@
+- Release-note correction for Rust 0.1.0: `CircularSector::annular` (annular circular sector), `HollowRectangle::rounded` (rounded hollow rectangle) and `IShape::symmetric_filleted` (symmetric I section with root fillets) were already available, beyond the original sharp-corner scope. This corrects the release description; it changes no numerical result.
