@@ -1014,6 +1014,7 @@ module ricemath_sections
 
 
 
+
   ! BEGIN GENERATED UNCERTAIN DECLARATIONS (tools/gen_uncertain_fortran.py; do not edit by hand)
   ! Optional uncertain numbers. A caller who does not want uncertainty never uses these names: each generic
   ! name below is the name of the plain procedure, and the plain procedure stays a specific procedure of it.
@@ -1190,6 +1191,7 @@ contains
     allocate (character(len=n) :: s)
     s = transfer(d%reason(1:n), s)
   end function rm_detail_reason
+
 
 
 
