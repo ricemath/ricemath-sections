@@ -12,3 +12,4 @@ Workspace tests and clippy are running. Header readers now account for the new e
 Clippy required one unsafe operation per generated test block and explicit raw output pointers. Updated the generator accordingly and added native f32 index-example calls and every-parameter conversion checks.
 The workspace run passed core fixtures and existing C replay tests, then found the documentation checker treating every new form as a separate plain-function example. Adapting that check to retain its plain-function requirement.
 Generator and Rust clippy issues are resolved. Recovering generator files from the saved task snapshot after the git-show wrapper returned shortened text; validating syntax before retaining them.
+All 75 generated number-form tests, C fixture replay and C documentation example tests pass. Export checking confirms 139 declarations and 139 symbols. Restored complete generator text using shell redirection, then verified Python syntax.
