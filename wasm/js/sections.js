@@ -103,7 +103,12 @@ const ratioNumber = (value) => {
   const numerator = int64(value.num);
   const denominator = int64(value.den);
   if (denominator === 0n) throw new RangeError("denominator must not be zero");
-  if (numerator === 0n) return 0;
+  if (numerator % denominator === 0n) {
+    const integral = numerator / denominator;
+    const rounded = Number(integral);
+    if (BigInt(rounded) !== integral) throw new RangeError("integer is not exactly representable as a number");
+    return rounded;
+  }
   const sign = (numerator < 0n) !== (denominator < 0n) ? -1 : 1;
   const n = numerator < 0n ? -numerator : numerator;
   const d = denominator < 0n ? -denominator : denominator;

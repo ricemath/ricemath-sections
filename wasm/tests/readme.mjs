@@ -114,7 +114,12 @@ test('every public function has an example', () => {
     .split('\n').map((l) => /^ {2}(\w+)\(/.exec(l)).filter(Boolean).map((m) => m[1]);
   assert.ok(declared.length >= 30, 'the type declarations list the functions');
   for (const fn of declared) {
-    const heading = fn === 'composite' ? 'Parts: `composite`' : `\`${fn}\``;
+    // Generated forms share the Number types examples; each plain function keeps its own example.
+    if (/(F32|Ratio|I64)$/.test(fn)) {
+      assert.ok(readme.includes('## Number types') && readme.includes('name' + fn.match(/(F32|Ratio|I64)$/)[1]));
+      continue;
+    }
+    const heading = fn === 'composite'  ? 'Parts: `composite`' : `\`${fn}\``;
     assert.ok(names.includes(heading), `no example for ${fn}`);
   }
   assert.ok(names.includes('`load`'), 'no example for load');

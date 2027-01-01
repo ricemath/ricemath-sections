@@ -8,7 +8,7 @@ import { bits, fixtureRows, numbers, results, type ResultRow } from "./lib/fixtu
 
 type CustomFunction = (...args: never[]) => number | (number | string | Error)[][];
 const bindings: Record<string, CustomFunction> = functions;
-// Every wrapper member has a custom function; no member is deferred.
+// Plain wrapper members have custom functions. Generated forms have the reasons below.
 const later: string[] = [];
 const snake = (member: string): string =>
   member.replace(/[A-Z]/g, (c: string): string => `_${c.toLowerCase()}`);
@@ -80,6 +80,13 @@ await test("Given native results, when replayed through Excel, then every bound 
 function checkCoverage(members: string[], bound: Record<string, CustomFunction>): void {
   const unbound: string[] = [];
   for (const member of members.filter((key: string): boolean => key !== "call")) {
+    // Excel exposes F32 as custom functions; JavaScript suffixes are aliases of that namespace.
+    if (member.endsWith("F32")) {
+      assert.equal(typeof bound[snake(member.slice(0, -3)) + "_f32"], "function");
+      continue;
+    }
+    // Office custom functions cannot carry bigint; ratio and integer forms use bigint inputs.
+    if (/(Ratio|I64)$/.test(member)) continue;
     if (later.includes(member) && !bound[snake(member)]) unbound.push(member);
     else
       assert.equal(

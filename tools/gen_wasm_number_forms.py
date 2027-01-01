@@ -24,13 +24,13 @@ def camel(name: str) -> str:
 
 def add_ratios(
     row: dict[str, str],
-    name: str,
     signature: str,
     bindings: list[str],
     signatures: list[str],
     omitted: list[str],
 ) -> None:
     """Emit supported ratio and integer forms, recording unavailable array forms."""
+    name = camel(row["function"])
     if row["ratio"] == "-" and row["integer"] == "-":
         return
     if "[]" in signature or "Part" in signature:
@@ -83,7 +83,7 @@ def build() -> dict[Path, str]:
                 f"    api.{name}F32 = (...args) => single.{name}(...mapNumbers(args, toSingle));"
             )
             signatures.append(f"  {name}F32({signature}")
-        add_ratios(row, name, signature, bindings, signatures, omitted)
+        add_ratios(row, signature, bindings, signatures, omitted)
     block = "\n".join(bindings)
     start = js.index("  return { version, exports: instance.exports, functionNames,")
     js = (
