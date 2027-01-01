@@ -127,7 +127,7 @@ package body Ricemath_Header_Coverage_Tests is
                     (if Full'Length > 6 and then Full (Full'Last - 5 .. Full'Last) = "_ratio"
                      then Full (Full'First .. Full'Last - 6)
                      elsif Full'Length > 4 and then Full (Full'Last - 3 .. Full'Last) = "_i64"
-                     then Full (Full'First .. Full'Last - 4) else Full));
+                     then Full (Full'First .. Full'Last - 4) else Full);
                   Name : constant String :=
                     (if Plain /= Full and then
                        Ada.Strings.Fixed.Index (Header, Marker & Plain & "(") > 0
