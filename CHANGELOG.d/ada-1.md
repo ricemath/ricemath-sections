@@ -1,0 +1,1 @@
+- Add Ada weighted composite sections with Float and Long_Float fixture replay; record the existing Ada names of the five FEM operations in language coverage.
