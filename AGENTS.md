@@ -159,3 +159,5 @@ before it that adds the empty module to src/lib.rs.
 After a merge of the base that stops in a joined file or in a `_frame` file: take the side of the base (a joined file is not in
 git), and put the lines that your branch added into your own part. In src/MODULE.rs of your module take the side of your branch.
 After a merge conflict in tools/language_gaps.txt or in tools/language_gaps/: take the version of the base (when the base does not have the file, `git rm` it), then run `python3 -I tools/check_language_functions.py --write`. Never join both sides: this brings back lines of finished functions.
+In the files of tools/exact_scope.txt an exact number is a fraction of two integers, never rounded decimal text; `tools/check_exact_numbers.py` stops the gate on each other decimal literal.
+A task that adds a source file with new functions adds its path to tools/exact_scope.txt.

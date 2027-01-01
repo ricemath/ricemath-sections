@@ -1,0 +1,1 @@
+- Add a standard-library exact-number checker and in-memory self-tests to the gate for 23 passing hand-written Rust source files; keep existing source values unchanged and document the five excluded files and mark rules.
