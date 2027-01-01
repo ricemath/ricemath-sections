@@ -3034,9 +3034,9 @@ They do not check inputs, and they do not panic.
 
 ## Number types
 
-The types and functions are generic over `Float`.
-`f32` and `f64` implement `Float`.
-The type of the inputs sets the type of the results.
+For a function named `name`, `name` takes `f64`, `name_f32` takes `f32` and rounds its result once, and `name_u` takes measured numbers. `name_ratio` takes integers and exact ratios. Its result is exact when the calculation has a listed exact formula; otherwise it rounds each ratio once and returns the plain function's `f64` result. An integer that `f64` cannot represent exactly, such as `9_007_199_254_740_993_i64`, is an error.
+
+For example, `torsion_circle(2.0)` returns `1.5707963267948966`, `torsion_circle_f32(2.0_f32)` returns `1.5707964_f32`, `torsion_circle_u(Measured::new(2.0, 0.1)?)` returns a measured result, and `rectangle_ratio(4, 2)` returns `Fraction::new(8, 3)` for an exact-formula function. The complete list of functions and their supported forms is in `docs/number-forms.tsv`.
 
 The crate is `no_std` without the default feature `std`, and it allocates nothing.
 The crate has two dependencies: `libm`, for elementary functions, and `ricemath-core`, for shared numeric and measured-value types.

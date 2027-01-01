@@ -1,0 +1,23 @@
+module	function	f64	f32	uncertain	ratio	integer	formula	example	reason
+batch	polygon_batch	yes	native	-	rounded	yes		&[0.0_f64, 2.0, 0.0], &[0.0, 0.0, 2.0], 1, &mut out	ratio: inputs and results use slices and output buffers
+batch	rectangle_batch	yes	native	-	rounded	yes		&[2.0_f64], &[3.0], &mut out	ratio: inputs and results use slices and output buffers
+batch	batch_kernel	-	-	-	-	-			no real number
+fem	fem_work_len	-	-	-	-	-			no real number
+fem	torsion_constant_fem	yes	native	-	-	-			ratio, integer: the arguments are slices of nodes and a work buffer, so the tool writes no form; uncertain: to do
+fem	shear_centre_trefftz	yes	native	-	-	-			ratio, integer: the arguments are slices of nodes and a work buffer, so the tool writes no form; uncertain: to do
+fem	warping_constant_fem	yes	native	-	-	-			ratio, integer: the arguments are slices of nodes and a work buffer, so the tool writes no form; uncertain: to do
+fem	shear_work_len	-	-	-	-	-			no real number
+fem	shear_areas_pilkey	yes	native	-	-	-		&[[0.0, 0.0], [1.0, 0.0], [1.0, 1.0], [0.0, 1.0]], &[[0, 1, 2], [0, 2, 3]], 0.3_f64, &mut [0.0; 28]	uncertain: to do; ratio, integer: the generated test has a work buffer that it does not use, and clippy refuses it
+fem	shear_areas_cowper	yes	native	-	-	-		&[[0.0, 0.0], [1.0, 0.0], [1.0, 1.0], [0.0, 1.0]], &[[0, 1, 2], [0, 2, 3]], 0.3_f64, &mut [0.0; 28]	uncertain: to do; ratio, integer: the generated test has a work buffer that it does not use, and clippy refuses it
+plastic	polygon_plastic	yes	native	-	-	-			ratio, integer: the argument is a slice of vertices, so the tool writes no form; uncertain: to do
+polygon	polygon	yes	native	-	-	-			ratio, integer: the argument is a slice of vertices, so the tool writes no form; uncertain: to do
+torsion	torsion_circle	yes	native	yes	rounded	yes		2.0_f64	
+torsion	torsion_hollow_circle	yes	native	yes	rounded	yes		2.0_f64, 0.1	
+torsion	torsion_ellipse	yes	native	yes	rounded	yes		4.0_f64, 2.0	
+torsion	torsion_equilateral_triangle	yes	native	yes	rounded	yes		2.0_f64	
+torsion	torsion_rectangle	yes	native	yes	rounded	yes		4.0_f64, 2.0	
+torsion	torsion_thin_wall_closed	yes	native	-	rounded	yes		4.0_f64, &[[8.0, 0.01]]	uncertain: to do
+torsion	torsion_thin_wall_open_approx	yes	native	-	-	-			uncertain: to do; ratio, integer: the argument is a slice of segments, so the tool writes no form
+transform	shift	yes	native	yes	rounded	yes		Moments { ixx: 2.0 / 12.0, iyy: 8.0 / 12.0, ixy: 0.0 }, 2.0, 0.0, 3.0_f64	
+transform	rotate	yes	native	yes	rounded	yes		Moments { ixx: 2.0 / 12.0, iyy: 8.0 / 12.0, ixy: 0.0 }, 0.5_f64	
+transform	principal	yes	native	yes	-	-		Moments { ixx: 2.0 / 12.0, iyy: 8.0 / 12.0, ixy: 0.0 }	ratio, integer: the only argument is a Moments record, so the tool writes no ratio form
