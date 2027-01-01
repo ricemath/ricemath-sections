@@ -1,6 +1,7 @@
 package sections
 
 import (
+	"io/fs"
 	"math"
 	"regexp"
 	"strings"
@@ -73,6 +74,25 @@ func TestEveryRustItemHasAGoForm(t *testing.T) {
 	}
 	source := repoFile(t, "src/lib.rs")
 	skip := map[string]bool{"Float": true, "Error": true, "Section": true, "Plastic": true, "Shape": true, "Moments": true, "Principal": true, "ExactNumber": true, "Fraction": true}
+	// Generated number forms follow their plain function in separate binding tasks.
+	dir := repoDir(t, "src/generated")
+	entries, err := fs.ReadDir(dir, ".")
+	if err != nil {
+		t.Fatal(err)
+	}
+	declaration := regexp.MustCompile(`(?m)^pub fn ([A-Za-z_][A-Za-z0-9_]*)`)
+	for _, entry := range entries {
+		if entry.IsDir() || !strings.HasSuffix(entry.Name(), ".rs") {
+			continue
+		}
+		generated, err := fs.ReadFile(dir, entry.Name())
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, match := range declaration.FindAllSubmatch(generated, -1) {
+			skip[string(match[1])] = true
+		}
+	}
 	for _, m := range regexp.MustCompile(`(?s)pub use [^;]+;`).FindAllString(string(source), -1) {
 		body := strings.TrimSuffix(strings.SplitN(m, "::", 2)[1], ";")
 		for _, name := range strings.FieldsFunc(body, func(r rune) bool { return r == '{' || r == '}' || r == ',' || r == ' ' || r == 10 }) {
