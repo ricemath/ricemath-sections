@@ -18,6 +18,9 @@ fn final_grade_is_the_lowest_open_finding() {
     let mut findings = 0;
     for line in assessment.lines().filter(|line| line.starts_with("| F")) {
         let cells: Vec<_> = line.split('|').map(str::trim).collect();
+        if cells[1] == "Finding" {
+            continue;
+        }
         assert_eq!(cells.len(), 7, "finding row: {line}");
         assert!(["closed", "open", "limit"].contains(&cells[2]));
         assert!(["A", "B", "C", "D", "E", "F"].contains(&cells[3]));
@@ -47,9 +50,21 @@ fn deferred_checks_and_precision_mismatch_stay_visible() {
     let report = fs::read_to_string(root.join("docs/sverif/report.md")).expect("report");
     let followups = fs::read_to_string(root.join("docs/sverif/followups.md")).expect("follow-ups");
     assert!(report.lines().any(|line| line.starts_with("| D6.5 | no |")));
-    assert!(report.lines().any(|line| line.starts_with("| D7.7 | SKIPPED |")));
-    assert!(report.lines().any(|line| line.starts_with("| D7.8 | SKIPPED |")));
+    assert!(
+        report
+            .lines()
+            .any(|line| line.starts_with("| D7.7 | SKIPPED |"))
+    );
+    assert!(
+        report
+            .lines()
+            .any(|line| line.starts_with("| D7.8 | SKIPPED |"))
+    );
     for id in ["D2.4", "D6.5", "D7.7"] {
-        assert!(followups.lines().any(|line| line.starts_with(&format!("| {id} | open |"))));
+        assert!(
+            followups
+                .lines()
+                .any(|line| line.starts_with(&format!("| {id} | open |")))
+        );
     }
 }
