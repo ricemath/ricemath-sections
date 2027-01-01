@@ -114,7 +114,12 @@ test('every public function has an example', () => {
     .split('\n').map((l) => /^ {2}(\w+)\(/.exec(l)).filter(Boolean).map((m) => m[1]);
   assert.ok(declared.length >= 30, 'the type declarations list the functions');
   for (const fn of declared) {
-    const heading = fn === 'composite' ? 'Parts: `composite`' : `\`${fn}\``;
+    // Generated forms share the Number types examples; each plain function keeps its own example.
+    if (/(F32|Ratio|I64)$/.test(fn)) {
+      assert.ok(readme.includes('## Number types') && readme.includes('name' + fn.match(/(F32|Ratio|I64)$/)[1]));
+      continue;
+    }
+    const heading = fn === 'composite'  ? 'Parts: `composite`' : `\`${fn}\``;
     assert.ok(names.includes(heading), `no example for ${fn}`);
   }
   assert.ok(names.includes('`load`'), 'no example for load');
@@ -135,3 +140,42 @@ for (const { name: title, code, expected } of examples) {
     assert.equal(out.join('\n'), expected);
   });
 }
+
+// Generated forms share one Number types section instead of duplicating each function section.
+test('Given Number types, when its examples run, then every printed output matches', async () => {
+  const { load } = await import('../js/sections.js');
+  const m = await load(readFileSync(wasmFile()));
+  const body = readme.split('## Number types')[1].split('## Accuracy')[0];
+  const code = body.split('```js\n')[1].split('```')[0];
+  const expected = code.trim().split('\n').map((line) => line.split('// ')[1]);
+  const out = [];
+  new Function('m', 'console', code)(m, { log: (...args) => out.push(format(...args)) });
+  assert.deepEqual(out, expected);
+});
+
+test('Given existing examples, when every generated F32 wrapper runs, then it matches the f32 namespace', async () => {
+  const { load } = await import('../js/sections.js');
+  const m = await load(readFileSync(wasmFile()));
+  const seen = new Set();
+  for (const { code } of examples) {
+    let calls = 0;
+    const aliasCode = code.replace(/m\.f64\.(\w+)\(/g, (match, name) => {
+      if (typeof m.f64[name + 'F32'] !== 'function') return match;
+      seen.add(name + 'F32');
+      calls++;
+      return `m.f64.${name}F32(`;
+    });
+    if (!calls) continue;
+    const expectedCode = code.replace(/m\.f64\.(\w+)\(/g, (match, name) =>
+      typeof m.f64[name + 'F32'] === 'function' ? `m.f32.${name}(` : match);
+    const run = async (source) => {
+      const out = [];
+      // Examples may contain asynchronous code; retain the existing example execution convention.
+      await new Function('m', 'console', `return (async () => {\n${source}\n})();`)(m,
+        { log: (...args) => out.push(format(...args)) });
+      return out;
+    };
+    assert.deepEqual(await run(aliasCode), await run(expectedCode));
+  }
+  assert.deepEqual([...seen].sort(), Object.keys(m.f64).filter((name) => name.endsWith('F32')).sort());
+});

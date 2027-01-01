@@ -1,0 +1,1 @@
+- Generate JavaScript F32, Ratio and I64 forms and TypeScript declarations from the shared number-form inventory; reject invalid ratios and integers that lose precision, document unavailable array forms, and check examples and coverage.
