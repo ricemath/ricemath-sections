@@ -21,3 +21,4 @@ src/simd/x86_64.rs
 src/straight.rs
 src/tapered.rs
 src/transform.rs
+capi/src/number_forms.rs
