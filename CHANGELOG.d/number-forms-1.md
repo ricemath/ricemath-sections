@@ -1,2 +1,3 @@
 - Add ratio and integer forms for torsion and transform functions, with per-module number-form coverage and examples.
 - Keep generated number forms under their plain functions in uncertainty-scope checks and test that handwritten functions retain scope rows.
+- Exclude declarations from generated number forms when checking coverage of plain Rust exports in Go.
