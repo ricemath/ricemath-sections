@@ -1,23 +1,51 @@
-module	function	f32	ratio	i64	reason
-batch	polygon_batch	-	-	-	no plain C binding; this Rust function uses a type or API not carried by the present C binding
-batch	rectangle_batch	-	-	-	no plain C binding; this Rust function uses a type or API not carried by the present C binding
-batch	batch_kernel	-	-	-	no plain C binding; this Rust function uses a type or API not carried by the present C binding
-fem	fem_work_len	-	-	-	no plain C binding; this Rust function uses a type or API not carried by the present C binding
-fem	torsion_constant_fem	-	-	-	no plain C binding; this Rust function uses a type or API not carried by the present C binding
-fem	shear_centre_trefftz	-	-	-	no plain C binding; this Rust function uses a type or API not carried by the present C binding
-fem	warping_constant_fem	-	-	-	no plain C binding; this Rust function uses a type or API not carried by the present C binding
-fem	shear_work_len	-	-	-	no plain C binding; this Rust function uses a type or API not carried by the present C binding
-fem	shear_areas_pilkey	-	-	-	no plain C binding; this Rust function uses a type or API not carried by the present C binding
-fem	shear_areas_cowper	-	-	-	no plain C binding; this Rust function uses a type or API not carried by the present C binding
-plastic	polygon_plastic	yes	-	-	ratio and i64: input arrays or structures need caller conversion buffers; the library allocates nothing
-polygon	polygon	yes	-	-	ratio and i64: input arrays or structures need caller conversion buffers; the library allocates nothing
-torsion	torsion_circle	yes	yes	yes	
-torsion	torsion_hollow_circle	yes	yes	yes	
-torsion	torsion_ellipse	yes	yes	yes	
-torsion	torsion_equilateral_triangle	yes	yes	yes	
-torsion	torsion_rectangle	yes	yes	yes	
-torsion	torsion_thin_wall_closed	yes	-	-	ratio and i64: input arrays or structures need caller conversion buffers; the library allocates nothing
-torsion	torsion_thin_wall_open_approx	yes	-	-	ratio and i64: input arrays or structures need caller conversion buffers; the library allocates nothing
-transform	shift	yes	yes	yes	
-transform	rotate	yes	yes	yes	
-transform	principal	yes	-	-	ratio, integer: the only argument is a Moments record, so the tool writes no ratio form
+module	function	c_function	f32	ratio	i64	reason
+batch	polygon_batch	-	-	-	-	no plain C binding; this Rust function uses a type or API not carried by the present C binding
+batch	rectangle_batch	-	-	-	-	no plain C binding; this Rust function uses a type or API not carried by the present C binding
+batch	batch_kernel	-	-	-	-	no plain C binding; this Rust function uses a type or API not carried by the present C binding
+fem	fem_work_len	-	-	-	-	no plain C binding; this Rust function uses a type or API not carried by the present C binding
+fem	torsion_constant_fem	rm_sections_fem_torsion_constant	rm_sections_fem_torsion_constant_f32	-	-	ratio and i64: input arrays or structures need caller conversion buffers; the library allocates nothing
+fem	shear_centre_trefftz	rm_sections_fem_shear_centre	rm_sections_fem_shear_centre_f32	-	-	ratio and i64: input arrays or structures need caller conversion buffers; the library allocates nothing
+fem	warping_constant_fem	rm_sections_fem_warping_constant	rm_sections_fem_warping_constant_f32	-	-	ratio and i64: input arrays or structures need caller conversion buffers; the library allocates nothing
+fem	shear_work_len	-	-	-	-	no plain C binding; this Rust function uses a type or API not carried by the present C binding
+fem	shear_areas_pilkey	rm_sections_fem_shear_areas_pilkey	rm_sections_fem_shear_areas_pilkey_f32	-	-	ratio and i64: input arrays or structures need caller conversion buffers; the library allocates nothing
+fem	shear_areas_cowper	rm_sections_fem_shear_areas_cowper	rm_sections_fem_shear_areas_cowper_f32	-	-	ratio and i64: input arrays or structures need caller conversion buffers; the library allocates nothing
+plastic	polygon_plastic	rm_sections_polygon_plastic	rm_sections_polygon_plastic_f32	-	-	ratio and i64: input arrays or structures need caller conversion buffers; the library allocates nothing
+polygon	polygon	rm_sections_polygon	rm_sections_polygon_f32	-	-	ratio and i64: input arrays or structures need caller conversion buffers; the library allocates nothing
+torsion	torsion_circle	rm_sections_torsion_circle	rm_sections_torsion_circle_f32	rm_sections_torsion_circle_ratio	rm_sections_torsion_circle_i64	
+torsion	torsion_hollow_circle	rm_sections_torsion_hollow_circle	rm_sections_torsion_hollow_circle_f32	rm_sections_torsion_hollow_circle_ratio	rm_sections_torsion_hollow_circle_i64	
+torsion	torsion_ellipse	rm_sections_torsion_ellipse	rm_sections_torsion_ellipse_f32	rm_sections_torsion_ellipse_ratio	rm_sections_torsion_ellipse_i64	
+torsion	torsion_equilateral_triangle	rm_sections_torsion_equilateral_triangle	rm_sections_torsion_equilateral_triangle_f32	rm_sections_torsion_equilateral_triangle_ratio	rm_sections_torsion_equilateral_triangle_i64	
+torsion	torsion_rectangle	rm_sections_torsion_rectangle	rm_sections_torsion_rectangle_f32	rm_sections_torsion_rectangle_ratio	rm_sections_torsion_rectangle_i64	
+torsion	torsion_thin_wall_closed	rm_sections_torsion_thin_wall_closed	rm_sections_torsion_thin_wall_closed_f32	-	-	ratio and i64: input arrays or structures need caller conversion buffers; the library allocates nothing
+torsion	torsion_thin_wall_open_approx	rm_sections_torsion_thin_wall_open_approx	rm_sections_torsion_thin_wall_open_approx_f32	-	-	ratio and i64: input arrays or structures need caller conversion buffers; the library allocates nothing
+transform	shift	rm_sections_shift	rm_sections_shift_f32	rm_sections_shift_ratio	rm_sections_shift_i64	
+transform	rotate	rm_sections_rotate	rm_sections_rotate_f32	rm_sections_rotate_ratio	rm_sections_rotate_i64	
+transform	principal	rm_sections_principal	rm_sections_principal_f32	-	-	ratio, integer: the only argument is a Moments record, so the tool writes no ratio form
+capi	angle	rm_sections_angle	rm_sections_angle_f32	-	-	the shared index has no constructor row; existing float forms are retained
+capi	angle_equal	rm_sections_angle_equal	rm_sections_angle_equal_f32	-	-	the shared index has no constructor row; existing float forms are retained
+capi	angle_filleted	rm_sections_angle_filleted	rm_sections_angle_filleted_f32	-	-	the shared index has no constructor row; existing float forms are retained
+capi	channel	rm_sections_channel	rm_sections_channel_f32	-	-	the shared index has no constructor row; existing float forms are retained
+capi	channel_filleted	rm_sections_channel_filleted	rm_sections_channel_filleted_f32	-	-	the shared index has no constructor row; existing float forms are retained
+capi	channel_tapered	rm_sections_channel_tapered	rm_sections_channel_tapered_f32	-	-	the shared index has no constructor row; existing float forms are retained
+capi	circle	rm_sections_circle	rm_sections_circle_f32	-	-	the shared index has no constructor row; existing float forms are retained
+capi	circular_sector	rm_sections_circular_sector	rm_sections_circular_sector_f32	-	-	the shared index has no constructor row; existing float forms are retained
+capi	circular_segment	rm_sections_circular_segment	rm_sections_circular_segment_f32	-	-	the shared index has no constructor row; existing float forms are retained
+capi	composite	rm_sections_composite	rm_sections_composite_f32	-	-	the shared index has no constructor row; existing float forms are retained
+capi	ellipse	rm_sections_ellipse	rm_sections_ellipse_f32	-	-	the shared index has no constructor row; existing float forms are retained
+capi	error_kind	rm_sections_error_kind	-	-	-	the shared index has no constructor row; existing float forms are retained
+capi	hollow_circle	rm_sections_hollow_circle	rm_sections_hollow_circle_f32	-	-	the shared index has no constructor row; existing float forms are retained
+capi	hollow_ellipse	rm_sections_hollow_ellipse	rm_sections_hollow_ellipse_f32	-	-	the shared index has no constructor row; existing float forms are retained
+capi	hollow_rectangle	rm_sections_hollow_rectangle	rm_sections_hollow_rectangle_f32	-	-	the shared index has no constructor row; existing float forms are retained
+capi	hollow_rectangle_rounded	rm_sections_hollow_rectangle_rounded	rm_sections_hollow_rectangle_rounded_f32	-	-	the shared index has no constructor row; existing float forms are retained
+capi	i_shape	rm_sections_i_shape	rm_sections_i_shape_f32	-	-	the shared index has no constructor row; existing float forms are retained
+capi	i_shape_symmetric	rm_sections_i_shape_symmetric	rm_sections_i_shape_symmetric_f32	-	-	the shared index has no constructor row; existing float forms are retained
+capi	i_shape_symmetric_filleted	rm_sections_i_shape_symmetric_filleted	rm_sections_i_shape_symmetric_filleted_f32	-	-	the shared index has no constructor row; existing float forms are retained
+capi	i_shape_symmetric_tapered	rm_sections_i_shape_symmetric_tapered	rm_sections_i_shape_symmetric_tapered_f32	-	-	the shared index has no constructor row; existing float forms are retained
+capi	rectangle	rm_sections_rectangle	rm_sections_rectangle_f32	-	-	the shared index has no constructor row; existing float forms are retained
+capi	regular_polygon	rm_sections_regular_polygon	rm_sections_regular_polygon_f32	-	-	the shared index has no constructor row; existing float forms are retained
+capi	semicircle	rm_sections_semicircle	rm_sections_semicircle_f32	-	-	the shared index has no constructor row; existing float forms are retained
+capi	tee	rm_sections_tee	rm_sections_tee_f32	-	-	the shared index has no constructor row; existing float forms are retained
+capi	tee_filleted	rm_sections_tee_filleted	rm_sections_tee_filleted_f32	-	-	the shared index has no constructor row; existing float forms are retained
+capi	trapezoid	rm_sections_trapezoid	rm_sections_trapezoid_f32	-	-	the shared index has no constructor row; existing float forms are retained
+capi	triangle	rm_sections_triangle	rm_sections_triangle_f32	-	-	the shared index has no constructor row; existing float forms are retained
+capi	z_shape	rm_sections_z_shape	rm_sections_z_shape_f32	-	-	the shared index has no constructor row; existing float forms are retained

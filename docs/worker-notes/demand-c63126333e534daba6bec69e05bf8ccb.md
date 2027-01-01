@@ -20,3 +20,4 @@ Final focused validation is running after the bibliography and name-check adjust
 Ada header coverage passed; its full test runner initially needed target/ada for a generated temporary fixture. Created that build-output directory and reran the runner.
 The C forms, generated coverage, existing replay, language header checks, bibliography checks and lint checks are complete. Waiting for the final workspace test result before handing the change to factory validation.
 Kotlin coverage and Swift CoverageTests pass. Registered C adapters as same-as core formulas; extended the bibliography scanner for unsafe extern C functions and normalized C-prefixed register names in API-name checks.
+Final review corrected the C coverage table to resolve the existing FEM C aliases and record full exported names. The table also accounts for existing C constructors absent from the shared Rust function index.
