@@ -51,7 +51,6 @@ test('Given rounded ratio forms, when integer precision or range is lost, then c
 function example(row) {
   if (!row.example) return null; // Mesh and vertex forms use the existing fixture replay.
   let source = row.example.replace(/_f64/g, '').replace(/&/g, '').replace(/Moments /g, '');
-  if (row.module === 'fem') source = source.replace(/, \[mut \[0\.0; 28\]\]$/, '');
   if (row.module === 'fem') source = source.slice(0, source.lastIndexOf(', mut'));
   return new Function(`return [${source}];`)();
 }
@@ -72,8 +71,7 @@ for (const row of inventory) {
   const name = renamed[row.function] ?? camel(row.function);
   if (typeof module.f64[name] !== 'function' || !row.example) continue;
   test(`Given ${row.function} index example, when forms run, then they match plain calls`, () => {
-    let args = example(row);
-    if (row.module === 'fem') args = [args[0], args[1], ...args.slice(2)];
+    const args = example(row);
     if (module.f64[name + 'F32']) {
       const expected = module.f32[name](...map(args, Math.fround));
       assert.deepEqual(module.f64[name + 'F32'](...args), expected);

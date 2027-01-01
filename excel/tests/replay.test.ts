@@ -10,6 +10,15 @@ type CustomFunction = (...args: never[]) => number | (number | string | Error)[]
 const bindings: Record<string, CustomFunction> = functions;
 // Plain wrapper members have custom functions. Generated forms have the reasons below.
 const later: string[] = [];
+// These range-input custom functions expose f64 only, with no cell argument to select precision.
+const f32RangeForms = new Set([
+  "femTorsionConstantF32",
+  "femWarpingConstantF32",
+  "femShearCentreF32",
+  "femShearAreasPilkeyF32",
+  "femShearAreasCowperF32",
+  "polygonF32",
+]);
 const snake = (member: string): string =>
   member.replace(/[A-Z]/g, (c: string): string => `_${c.toLowerCase()}`);
 
@@ -82,11 +91,22 @@ function checkCoverage(members: string[], bound: Record<string, CustomFunction>)
   for (const member of members.filter((key: string): boolean => key !== "call")) {
     // Excel exposes F32 as custom functions; JavaScript suffixes are aliases of that namespace.
     if (member.endsWith("F32")) {
-      assert.equal(typeof bound[snake(member.slice(0, -3)) + "_f32"], "function");
+      const base = snake(member.slice(0, -3));
+      assert.equal(typeof bound[base], "function", `missing custom function for ${member}`);
+      if (!f32RangeForms.has(member))
+        assert.equal(
+          typeof bound[base + "_f32"],
+          "function",
+          `missing custom function for ${member}`,
+        );
       continue;
     }
     // Office custom functions cannot carry bigint; ratio and integer forms use bigint inputs.
-    if (/(Ratio|I64)$/.test(member)) continue;
+    if (/(Ratio|I64)$/.test(member)) {
+      const base = member.replace(/(Ratio|I64)$/, "");
+      assert.equal(typeof bound[snake(base)], "function", `missing custom function for ${base}`);
+      continue;
+    }
     if (later.includes(member) && !bound[snake(member)]) unbound.push(member);
     else
       assert.equal(
