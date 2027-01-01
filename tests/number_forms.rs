@@ -1,5 +1,6 @@
 //! Exact integer and ratio inputs, and the tool that writes the `_f32` and `_ratio` forms.
 
+#[path = "tool_present/mod.rs"]
 mod tool_present;
 
 use ricemath_sections::{ExactNumber, Fraction};
