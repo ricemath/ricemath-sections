@@ -28,6 +28,54 @@ Read the [install guide](https://github.com/ricemath/ricemath-sections/blob/main
 
 Import with `import pyrmathsections as sections`.
 
+## Number types
+
+Keep the same function name. Python `float` arguments use the existing double precision
+calculation. Python `int` and `fractions.Fraction` arguments select the rounded ratio form
+where the shared number-form list provides one. A float beside an integer or fraction uses
+the double precision calculation. Every integer must fit in a double exactly; for example,
+`2**53 + 1` raises `ValueError`. Fractions are rounded once before the calculation.
+An integral fraction has the same integer check. A zero denominator raises
+`ZeroDivisionError` when the Fraction is constructed. `bool` is refused with `TypeError`.
+
+```python
+from fractions import Fraction
+import pyrmathsections as sections
+
+print(round(sections.torsion_circle(2.0), 6))
+print(round(sections.torsion_circle(2), 6))
+print(round(sections.torsion_circle(Fraction(2, 1)), 6))
+```
+
+```text
+1.570796
+1.570796
+1.570796
+```
+
+When all real arguments are `numpy.float32`, the same name uses the existing single
+precision calculation. The package does not import NumPy; NumPy is optional and must
+already be loaded by the caller. For example, after `import numpy as np`,
+`round(sections.torsion_circle(np.float32(2)), 6)` prints `1.570796`.
+The existing explicit names ending in `_f32` remain available. A value above the finite
+single precision range is an error in an explicit single precision call.
+Mixed single and double arguments use double precision. Results retain the existing
+Python result types. Every ratio result in the current shared list is rounded, so no
+current function returns an exact Fraction result.
+
+The following index entries have restrictions. Real fields in a `Moments` record count
+as arguments for `shift`, `rotate`, and single precision selection. Python converts caller
+records and sequences; the geometry library allocates no conversion buffer.
+
+| Functions | Unavailable forms and reason |
+| --- | --- |
+| `polygon_batch`, `rectangle_batch` | No present Python batch binding; their Rust APIs require caller output buffers. |
+| `torsion_constant_fem`, `shear_centre_trefftz`, `warping_constant_fem`, `shear_areas_pilkey`, `shear_areas_cowper` | No ratio or integer form in the shared index: mesh and work arrays. Existing float forms remain. |
+| `polygon`, `polygon_plastic`, `torsion_thin_wall_open_approx` | No ratio or integer form in the shared index: vertex or segment slices. Existing float forms remain. |
+| `torsion_thin_wall_closed` | No ratio form in the C binding: segment pairs require caller conversion buffers. Existing float forms and checked integer conversion remain. |
+| `principal` | No ratio or integer form in the shared index: its argument is a Moments record. Existing float forms remain. |
+| Shape constructors and `composite` | No constructor row in the shared index. Existing float forms and checked integer conversion remain; Fraction inputs have no ratio form. |
+
 ## Quick start
 
 This example calculates a rectangle that is 100 wide and 200 high.

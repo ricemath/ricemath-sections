@@ -1,0 +1,1 @@
+- Python plain names select existing float32 forms for NumPy float32 inputs and accept checked integers and fractions for indexed rounded ratio forms.
