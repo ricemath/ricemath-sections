@@ -85,6 +85,19 @@ for (const row of inventory) {
       const integerArgs = map(args, (x) => Math.round(x * 120));
       const integers = map(integerArgs, BigInt);
       assert.deepEqual(module.f64[name + 'I64'](...integers), module.f64[name](...integerArgs));
+      assert.deepEqual(module.f32[name + 'I64'](...integers), module.f64[name](...integerArgs));
+      let leaves = 0;
+      map(args, () => { leaves++; return 0; });
+      for (let at = 0; at < leaves; at++) {
+        for (const bad of [2n ** 53n + 1n, { num: 1n, den: 0n }, 2n ** 63n]) {
+          let index = 0;
+          const invalid = map(args, (x) => index++ === at ? bad : decimalRatio(x));
+          assert.throws(() => module.f64[name + 'Ratio'](...invalid), RangeError);
+        }
+        let index = 0;
+        const invalid = map(integerArgs, (x) => index++ === at ? 2n ** 53n + 1n : BigInt(x));
+        assert.throws(() => module.f64[name + 'I64'](...invalid), RangeError);
+      }
     }
   });
 }
