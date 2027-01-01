@@ -103,6 +103,8 @@ def _wrap(
             bool(values) and float32 is not None and all(type(v) is float32 for v in values)
         )
         needs_conversion = single or any(isinstance(v, (int, Fraction)) for v in values)
+        if any(hasattr(v, "nominal") and hasattr(v, "std_dev") for v in values):
+            return plain(*args, **kwargs)
         if needs_conversion:
             bound.arguments.update(
                 {

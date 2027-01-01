@@ -1188,7 +1188,7 @@ area: 5600.000
 **Call:**
 
 ```text
-torsion_circle(diameter: float) -> float
+torsion_circle(diameter: _Ratio) -> float
 torsion_circle_f32(diameter: float) -> float
 ```
 
@@ -1226,7 +1226,7 @@ torsion: 613592.315
 **Call:**
 
 ```text
-torsion_hollow_circle(diameter: float, thickness: float) -> float
+torsion_hollow_circle(diameter: _Ratio, thickness: _Ratio) -> float
 torsion_hollow_circle_f32(diameter: float, thickness: float) -> float
 ```
 
@@ -1265,7 +1265,7 @@ torsion: 3376230.355
 **Call:**
 
 ```text
-torsion_ellipse(width: float, height: float) -> float
+torsion_ellipse(width: _Ratio, height: _Ratio) -> float
 torsion_ellipse_f32(width: float, height: float) -> float
 ```
 
@@ -1304,7 +1304,7 @@ torsion: 3118492.708
 **Call:**
 
 ```text
-torsion_equilateral_triangle(side: float) -> float
+torsion_equilateral_triangle(side: _Ratio) -> float
 torsion_equilateral_triangle_f32(side: float) -> float
 ```
 
@@ -1342,7 +1342,7 @@ torsion: 135316.469
 **Call:**
 
 ```text
-torsion_rectangle(width: float, height: float) -> float
+torsion_rectangle(width: _Ratio, height: _Ratio) -> float
 torsion_rectangle_f32(width: float, height: float) -> float
 ```
 
@@ -1665,7 +1665,7 @@ ky: 0.9765 kz: 1.0000
 **Call:**
 
 ```text
-shift(moments: Moments, area: float, dx: float, dy: float) -> Moments
+shift(moments: Moments, area: _Ratio, dx: _Ratio, dy: _Ratio) -> Moments
 shift_f32(moments: Moments, area: float, dx: float, dy: float) -> Moments
 ```
 
@@ -1714,7 +1714,7 @@ ixx: 4200000.000, iyy: 5600000.000, ixy: 1200000.000
 **Call:**
 
 ```text
-rotate(moments: Moments, angle: float) -> Moments
+rotate(moments: Moments, angle: _Ratio) -> Moments
 rotate_f32(moments: Moments, angle: float) -> Moments
 ```
 
@@ -2045,7 +2045,8 @@ count: 0
 
 ## Number types
 
-Keep the same function name. Python `float` arguments use the existing double precision
+The hints use `_Ratio` for a float, integer, Fraction, or float-convertible number
+(such as NumPy float32). Keep the same function name. Python `float` arguments use the existing double precision
 calculation. Python `int` and `fractions.Fraction` arguments select the rounded ratio form
 where the shared number-form list provides one. A float beside an integer or fraction uses
 the double precision calculation. Every integer must fit in a double exactly; for example,
