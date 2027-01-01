@@ -4,440 +4,617 @@ use core::ptr::null_mut;
 use ricemath_sections_capi::*;
 
 #[test]
+fn torsion_circle_f32_index_example() {
+    let mut out = 0.0_f32;
+    // SAFETY: outputs are aligned local values, and detail is null.
+    let code =
+        unsafe { rm_sections_torsion_circle_f32(2.0_f32 / 1.0_f32, &raw mut out, null_mut()) };
+    assert_eq!(code, 0);
+    assert_eq!(
+        out,
+        ricemath_sections::torsion::torsion_circle(2.0_f32 / 1.0_f32).unwrap()
+    );
+}
+
+#[test]
 fn torsion_circle_ratio_example_and_errors() {
     let mut out = 0.0;
     let mut expected = 0.0;
-    // SAFETY: local outputs are valid and disjoint; the optional detail is null.
-    unsafe {
-        assert_eq!(
-            rm_sections_torsion_circle(2.0 / 1.0, &mut expected, null_mut()),
-            0
-        );
-        assert_eq!(
-            rm_sections_torsion_circle_ratio(RmRatio { num: 2, den: 1 }, &mut out, null_mut()),
-            0
-        );
-        assert_eq!(out, expected);
-        assert_eq!(
-            rm_sections_error_kind(rm_sections_torsion_circle_ratio(
-                RmRatio {
-                    num: 9_007_199_254_740_993,
-                    den: 1
-                },
-                &mut out,
-                null_mut()
-            )),
-            RM_SECTIONS_INVALID_INPUT
-        );
-        assert_eq!(out, expected);
-        assert_eq!(
-            rm_sections_error_kind(rm_sections_torsion_circle_ratio(
-                RmRatio { num: 1, den: 0 },
-                &mut out,
-                null_mut()
-            )),
-            RM_SECTIONS_INVALID_INPUT
-        );
-        assert_eq!(out, expected);
-        assert_eq!(
-            rm_sections_error_kind(rm_sections_torsion_circle_ratio(
-                RmRatio { num: 2, den: 1 },
-                null_mut(),
-                null_mut()
-            )),
-            RM_SECTIONS_NULL_POINTER
-        );
-    }
+    // SAFETY: outputs are aligned local values, and detail is null.
+    let code = unsafe { rm_sections_torsion_circle(2.0 / 1.0, &raw mut expected, null_mut()) };
+    assert_eq!(code, 0);
+    // SAFETY: outputs are aligned local values, and detail is null.
+    let code = unsafe {
+        rm_sections_torsion_circle_ratio(RmRatio { num: 2, den: 1 }, &raw mut out, null_mut())
+    };
+    assert_eq!(code, 0);
+    assert_eq!(out, expected);
+    // SAFETY: outputs are aligned local values, and detail is null.
+    let code = unsafe {
+        rm_sections_torsion_circle_ratio(
+            RmRatio {
+                num: 9007199254740993,
+                den: 1,
+            },
+            &raw mut out,
+            null_mut(),
+        )
+    };
+    assert_eq!(code, 257);
+    assert_eq!(out, expected);
+    // SAFETY: outputs are aligned local values, and detail is null.
+    let code = unsafe {
+        rm_sections_torsion_circle_ratio(RmRatio { num: 1, den: 0 }, &raw mut out, null_mut())
+    };
+    assert_eq!(code, 257);
+    assert_eq!(out, expected);
+    // SAFETY: outputs are aligned local values, and detail is null.
+    let code = unsafe {
+        rm_sections_torsion_circle_ratio(RmRatio { num: 2, den: 1 }, null_mut(), null_mut())
+    };
+    assert_eq!(code, 517);
 }
 
 #[test]
 fn torsion_circle_i64_example_and_errors() {
     let mut out = 0.0;
     let mut expected = 0.0;
-    // SAFETY: local outputs are valid and disjoint; the optional detail is null.
-    unsafe {
-        assert_eq!(
-            rm_sections_torsion_circle(2.0 / 1.0, &mut expected, null_mut()),
-            0
-        );
-        assert_eq!(rm_sections_torsion_circle_i64(2, &mut out, null_mut()), 0);
-        assert_eq!(out, expected);
-        assert_eq!(
-            rm_sections_error_kind(rm_sections_torsion_circle_i64(
-                9_007_199_254_740_993,
-                &mut out,
-                null_mut()
-            )),
-            RM_SECTIONS_INVALID_INPUT
-        );
-        assert_eq!(out, expected);
-        assert_eq!(
-            rm_sections_error_kind(rm_sections_torsion_circle_i64(2, null_mut(), null_mut())),
-            RM_SECTIONS_NULL_POINTER
-        );
-    }
+    // SAFETY: outputs are aligned local values, and detail is null.
+    let code = unsafe { rm_sections_torsion_circle(2.0 / 1.0, &raw mut expected, null_mut()) };
+    assert_eq!(code, 0);
+    // SAFETY: outputs are aligned local values, and detail is null.
+    let code = unsafe { rm_sections_torsion_circle_i64(2, &raw mut out, null_mut()) };
+    assert_eq!(code, 0);
+    assert_eq!(out, expected);
+    // SAFETY: outputs are aligned local values, and detail is null.
+    let code =
+        unsafe { rm_sections_torsion_circle_i64(9007199254740993, &raw mut out, null_mut()) };
+    assert_eq!(code, 257);
+    assert_eq!(out, expected);
+    // SAFETY: outputs are aligned local values, and detail is null.
+    let code = unsafe { rm_sections_torsion_circle_i64(2, null_mut(), null_mut()) };
+    assert_eq!(code, 517);
+}
+
+#[test]
+fn torsion_hollow_circle_f32_index_example() {
+    let mut out = 0.0_f32;
+    // SAFETY: outputs are aligned local values, and detail is null.
+    let code = unsafe {
+        rm_sections_torsion_hollow_circle_f32(
+            2.0_f32 / 1.0_f32,
+            1.0_f32 / 10.0_f32,
+            &raw mut out,
+            null_mut(),
+        )
+    };
+    assert_eq!(code, 0);
+    assert_eq!(
+        out,
+        ricemath_sections::torsion::torsion_hollow_circle(2.0_f32 / 1.0_f32, 1.0_f32 / 10.0_f32)
+            .unwrap()
+    );
 }
 
 #[test]
 fn torsion_hollow_circle_ratio_example_and_errors() {
     let mut out = 0.0;
     let mut expected = 0.0;
-    // SAFETY: local outputs are valid and disjoint; the optional detail is null.
-    unsafe {
-        assert_eq!(
-            rm_sections_torsion_hollow_circle(2.0 / 1.0, 1.0 / 10.0, &mut expected, null_mut()),
-            0
-        );
-        assert_eq!(
-            rm_sections_torsion_hollow_circle_ratio(
-                RmRatio { num: 2, den: 1 },
-                RmRatio { num: 1, den: 10 },
-                &mut out,
-                null_mut()
-            ),
-            0
-        );
-        assert_eq!(out, expected);
-        assert_eq!(
-            rm_sections_error_kind(rm_sections_torsion_hollow_circle_ratio(
-                RmRatio {
-                    num: 9_007_199_254_740_993,
-                    den: 1
-                },
-                RmRatio { num: 1, den: 10 },
-                &mut out,
-                null_mut()
-            )),
-            RM_SECTIONS_INVALID_INPUT
-        );
-        assert_eq!(out, expected);
-        assert_eq!(
-            rm_sections_error_kind(rm_sections_torsion_hollow_circle_ratio(
-                RmRatio { num: 1, den: 0 },
-                RmRatio { num: 1, den: 10 },
-                &mut out,
-                null_mut()
-            )),
-            RM_SECTIONS_INVALID_INPUT
-        );
-        assert_eq!(out, expected);
-        assert_eq!(
-            rm_sections_error_kind(rm_sections_torsion_hollow_circle_ratio(
-                RmRatio { num: 2, den: 1 },
-                RmRatio { num: 1, den: 10 },
-                null_mut(),
-                null_mut()
-            )),
-            RM_SECTIONS_NULL_POINTER
-        );
-    }
+    // SAFETY: outputs are aligned local values, and detail is null.
+    let code = unsafe {
+        rm_sections_torsion_hollow_circle(2.0 / 1.0, 1.0 / 10.0, &raw mut expected, null_mut())
+    };
+    assert_eq!(code, 0);
+    // SAFETY: outputs are aligned local values, and detail is null.
+    let code = unsafe {
+        rm_sections_torsion_hollow_circle_ratio(
+            RmRatio { num: 2, den: 1 },
+            RmRatio { num: 1, den: 10 },
+            &raw mut out,
+            null_mut(),
+        )
+    };
+    assert_eq!(code, 0);
+    assert_eq!(out, expected);
+    // SAFETY: outputs are aligned local values, and detail is null.
+    let code = unsafe {
+        rm_sections_torsion_hollow_circle_ratio(
+            RmRatio {
+                num: 9007199254740993,
+                den: 1,
+            },
+            RmRatio { num: 1, den: 10 },
+            &raw mut out,
+            null_mut(),
+        )
+    };
+    assert_eq!(code, 257);
+    assert_eq!(out, expected);
+    // SAFETY: outputs are aligned local values, and detail is null.
+    let code = unsafe {
+        rm_sections_torsion_hollow_circle_ratio(
+            RmRatio { num: 1, den: 0 },
+            RmRatio { num: 1, den: 10 },
+            &raw mut out,
+            null_mut(),
+        )
+    };
+    assert_eq!(code, 257);
+    assert_eq!(out, expected);
+    // SAFETY: outputs are aligned local values, and detail is null.
+    let code = unsafe {
+        rm_sections_torsion_hollow_circle_ratio(
+            RmRatio { num: 2, den: 1 },
+            RmRatio {
+                num: 9007199254740993,
+                den: 1,
+            },
+            &raw mut out,
+            null_mut(),
+        )
+    };
+    assert_eq!(code, 513);
+    assert_eq!(out, expected);
+    // SAFETY: outputs are aligned local values, and detail is null.
+    let code = unsafe {
+        rm_sections_torsion_hollow_circle_ratio(
+            RmRatio { num: 2, den: 1 },
+            RmRatio { num: 1, den: 0 },
+            &raw mut out,
+            null_mut(),
+        )
+    };
+    assert_eq!(code, 513);
+    assert_eq!(out, expected);
+    // SAFETY: outputs are aligned local values, and detail is null.
+    let code = unsafe {
+        rm_sections_torsion_hollow_circle_ratio(
+            RmRatio { num: 2, den: 1 },
+            RmRatio { num: 1, den: 10 },
+            null_mut(),
+            null_mut(),
+        )
+    };
+    assert_eq!(code, 773);
 }
 
 #[test]
 fn torsion_hollow_circle_i64_example_and_errors() {
     let mut out = 0.0;
     let mut expected = 0.0;
-    // SAFETY: local outputs are valid and disjoint; the optional detail is null.
-    unsafe {
-        assert_eq!(
-            rm_sections_torsion_hollow_circle(20.0 / 1.0, 1.0 / 1.0, &mut expected, null_mut()),
-            0
-        );
-        assert_eq!(
-            rm_sections_torsion_hollow_circle_i64(20, 1, &mut out, null_mut()),
-            0
-        );
-        assert_eq!(out, expected);
-        assert_eq!(
-            rm_sections_error_kind(rm_sections_torsion_hollow_circle_i64(
-                9_007_199_254_740_993,
-                1,
-                &mut out,
-                null_mut()
-            )),
-            RM_SECTIONS_INVALID_INPUT
-        );
-        assert_eq!(out, expected);
-        assert_eq!(
-            rm_sections_error_kind(rm_sections_torsion_hollow_circle_i64(
-                20,
-                1,
-                null_mut(),
-                null_mut()
-            )),
-            RM_SECTIONS_NULL_POINTER
-        );
-    }
+    // SAFETY: outputs are aligned local values, and detail is null.
+    let code = unsafe {
+        rm_sections_torsion_hollow_circle(20.0 / 1.0, 1.0 / 1.0, &raw mut expected, null_mut())
+    };
+    assert_eq!(code, 0);
+    // SAFETY: outputs are aligned local values, and detail is null.
+    let code = unsafe { rm_sections_torsion_hollow_circle_i64(20, 1, &raw mut out, null_mut()) };
+    assert_eq!(code, 0);
+    assert_eq!(out, expected);
+    // SAFETY: outputs are aligned local values, and detail is null.
+    let code = unsafe {
+        rm_sections_torsion_hollow_circle_i64(9007199254740993, 1, &raw mut out, null_mut())
+    };
+    assert_eq!(code, 257);
+    assert_eq!(out, expected);
+    // SAFETY: outputs are aligned local values, and detail is null.
+    let code = unsafe {
+        rm_sections_torsion_hollow_circle_i64(20, 9007199254740993, &raw mut out, null_mut())
+    };
+    assert_eq!(code, 513);
+    assert_eq!(out, expected);
+    // SAFETY: outputs are aligned local values, and detail is null.
+    let code = unsafe { rm_sections_torsion_hollow_circle_i64(20, 1, null_mut(), null_mut()) };
+    assert_eq!(code, 773);
+}
+
+#[test]
+fn torsion_ellipse_f32_index_example() {
+    let mut out = 0.0_f32;
+    // SAFETY: outputs are aligned local values, and detail is null.
+    let code = unsafe {
+        rm_sections_torsion_ellipse_f32(
+            4.0_f32 / 1.0_f32,
+            2.0_f32 / 1.0_f32,
+            &raw mut out,
+            null_mut(),
+        )
+    };
+    assert_eq!(code, 0);
+    assert_eq!(
+        out,
+        ricemath_sections::torsion::torsion_ellipse(4.0_f32 / 1.0_f32, 2.0_f32 / 1.0_f32).unwrap()
+    );
 }
 
 #[test]
 fn torsion_ellipse_ratio_example_and_errors() {
     let mut out = 0.0;
     let mut expected = 0.0;
-    // SAFETY: local outputs are valid and disjoint; the optional detail is null.
-    unsafe {
-        assert_eq!(
-            rm_sections_torsion_ellipse(4.0 / 1.0, 2.0 / 1.0, &mut expected, null_mut()),
-            0
-        );
-        assert_eq!(
-            rm_sections_torsion_ellipse_ratio(
-                RmRatio { num: 4, den: 1 },
-                RmRatio { num: 2, den: 1 },
-                &mut out,
-                null_mut()
-            ),
-            0
-        );
-        assert_eq!(out, expected);
-        assert_eq!(
-            rm_sections_error_kind(rm_sections_torsion_ellipse_ratio(
-                RmRatio {
-                    num: 9_007_199_254_740_993,
-                    den: 1
-                },
-                RmRatio { num: 2, den: 1 },
-                &mut out,
-                null_mut()
-            )),
-            RM_SECTIONS_INVALID_INPUT
-        );
-        assert_eq!(out, expected);
-        assert_eq!(
-            rm_sections_error_kind(rm_sections_torsion_ellipse_ratio(
-                RmRatio { num: 1, den: 0 },
-                RmRatio { num: 2, den: 1 },
-                &mut out,
-                null_mut()
-            )),
-            RM_SECTIONS_INVALID_INPUT
-        );
-        assert_eq!(out, expected);
-        assert_eq!(
-            rm_sections_error_kind(rm_sections_torsion_ellipse_ratio(
-                RmRatio { num: 4, den: 1 },
-                RmRatio { num: 2, den: 1 },
-                null_mut(),
-                null_mut()
-            )),
-            RM_SECTIONS_NULL_POINTER
-        );
-    }
+    // SAFETY: outputs are aligned local values, and detail is null.
+    let code =
+        unsafe { rm_sections_torsion_ellipse(4.0 / 1.0, 2.0 / 1.0, &raw mut expected, null_mut()) };
+    assert_eq!(code, 0);
+    // SAFETY: outputs are aligned local values, and detail is null.
+    let code = unsafe {
+        rm_sections_torsion_ellipse_ratio(
+            RmRatio { num: 4, den: 1 },
+            RmRatio { num: 2, den: 1 },
+            &raw mut out,
+            null_mut(),
+        )
+    };
+    assert_eq!(code, 0);
+    assert_eq!(out, expected);
+    // SAFETY: outputs are aligned local values, and detail is null.
+    let code = unsafe {
+        rm_sections_torsion_ellipse_ratio(
+            RmRatio {
+                num: 9007199254740993,
+                den: 1,
+            },
+            RmRatio { num: 2, den: 1 },
+            &raw mut out,
+            null_mut(),
+        )
+    };
+    assert_eq!(code, 257);
+    assert_eq!(out, expected);
+    // SAFETY: outputs are aligned local values, and detail is null.
+    let code = unsafe {
+        rm_sections_torsion_ellipse_ratio(
+            RmRatio { num: 1, den: 0 },
+            RmRatio { num: 2, den: 1 },
+            &raw mut out,
+            null_mut(),
+        )
+    };
+    assert_eq!(code, 257);
+    assert_eq!(out, expected);
+    // SAFETY: outputs are aligned local values, and detail is null.
+    let code = unsafe {
+        rm_sections_torsion_ellipse_ratio(
+            RmRatio { num: 4, den: 1 },
+            RmRatio {
+                num: 9007199254740993,
+                den: 1,
+            },
+            &raw mut out,
+            null_mut(),
+        )
+    };
+    assert_eq!(code, 513);
+    assert_eq!(out, expected);
+    // SAFETY: outputs are aligned local values, and detail is null.
+    let code = unsafe {
+        rm_sections_torsion_ellipse_ratio(
+            RmRatio { num: 4, den: 1 },
+            RmRatio { num: 1, den: 0 },
+            &raw mut out,
+            null_mut(),
+        )
+    };
+    assert_eq!(code, 513);
+    assert_eq!(out, expected);
+    // SAFETY: outputs are aligned local values, and detail is null.
+    let code = unsafe {
+        rm_sections_torsion_ellipse_ratio(
+            RmRatio { num: 4, den: 1 },
+            RmRatio { num: 2, den: 1 },
+            null_mut(),
+            null_mut(),
+        )
+    };
+    assert_eq!(code, 773);
 }
 
 #[test]
 fn torsion_ellipse_i64_example_and_errors() {
     let mut out = 0.0;
     let mut expected = 0.0;
-    // SAFETY: local outputs are valid and disjoint; the optional detail is null.
-    unsafe {
-        assert_eq!(
-            rm_sections_torsion_ellipse(4.0 / 1.0, 2.0 / 1.0, &mut expected, null_mut()),
-            0
-        );
-        assert_eq!(
-            rm_sections_torsion_ellipse_i64(4, 2, &mut out, null_mut()),
-            0
-        );
-        assert_eq!(out, expected);
-        assert_eq!(
-            rm_sections_error_kind(rm_sections_torsion_ellipse_i64(
-                9_007_199_254_740_993,
-                2,
-                &mut out,
-                null_mut()
-            )),
-            RM_SECTIONS_INVALID_INPUT
-        );
-        assert_eq!(out, expected);
-        assert_eq!(
-            rm_sections_error_kind(rm_sections_torsion_ellipse_i64(
-                4,
-                2,
-                null_mut(),
-                null_mut()
-            )),
-            RM_SECTIONS_NULL_POINTER
-        );
-    }
+    // SAFETY: outputs are aligned local values, and detail is null.
+    let code =
+        unsafe { rm_sections_torsion_ellipse(4.0 / 1.0, 2.0 / 1.0, &raw mut expected, null_mut()) };
+    assert_eq!(code, 0);
+    // SAFETY: outputs are aligned local values, and detail is null.
+    let code = unsafe { rm_sections_torsion_ellipse_i64(4, 2, &raw mut out, null_mut()) };
+    assert_eq!(code, 0);
+    assert_eq!(out, expected);
+    // SAFETY: outputs are aligned local values, and detail is null.
+    let code =
+        unsafe { rm_sections_torsion_ellipse_i64(9007199254740993, 2, &raw mut out, null_mut()) };
+    assert_eq!(code, 257);
+    assert_eq!(out, expected);
+    // SAFETY: outputs are aligned local values, and detail is null.
+    let code =
+        unsafe { rm_sections_torsion_ellipse_i64(4, 9007199254740993, &raw mut out, null_mut()) };
+    assert_eq!(code, 513);
+    assert_eq!(out, expected);
+    // SAFETY: outputs are aligned local values, and detail is null.
+    let code = unsafe { rm_sections_torsion_ellipse_i64(4, 2, null_mut(), null_mut()) };
+    assert_eq!(code, 773);
+}
+
+#[test]
+fn torsion_equilateral_triangle_f32_index_example() {
+    let mut out = 0.0_f32;
+    // SAFETY: outputs are aligned local values, and detail is null.
+    let code = unsafe {
+        rm_sections_torsion_equilateral_triangle_f32(2.0_f32 / 1.0_f32, &raw mut out, null_mut())
+    };
+    assert_eq!(code, 0);
+    assert_eq!(
+        out,
+        ricemath_sections::torsion::torsion_equilateral_triangle(2.0_f32 / 1.0_f32).unwrap()
+    );
 }
 
 #[test]
 fn torsion_equilateral_triangle_ratio_example_and_errors() {
     let mut out = 0.0;
     let mut expected = 0.0;
-    // SAFETY: local outputs are valid and disjoint; the optional detail is null.
-    unsafe {
-        assert_eq!(
-            rm_sections_torsion_equilateral_triangle(2.0 / 1.0, &mut expected, null_mut()),
-            0
-        );
-        assert_eq!(
-            rm_sections_torsion_equilateral_triangle_ratio(
-                RmRatio { num: 2, den: 1 },
-                &mut out,
-                null_mut()
-            ),
-            0
-        );
-        assert_eq!(out, expected);
-        assert_eq!(
-            rm_sections_error_kind(rm_sections_torsion_equilateral_triangle_ratio(
-                RmRatio {
-                    num: 9_007_199_254_740_993,
-                    den: 1
-                },
-                &mut out,
-                null_mut()
-            )),
-            RM_SECTIONS_INVALID_INPUT
-        );
-        assert_eq!(out, expected);
-        assert_eq!(
-            rm_sections_error_kind(rm_sections_torsion_equilateral_triangle_ratio(
-                RmRatio { num: 1, den: 0 },
-                &mut out,
-                null_mut()
-            )),
-            RM_SECTIONS_INVALID_INPUT
-        );
-        assert_eq!(out, expected);
-        assert_eq!(
-            rm_sections_error_kind(rm_sections_torsion_equilateral_triangle_ratio(
-                RmRatio { num: 2, den: 1 },
-                null_mut(),
-                null_mut()
-            )),
-            RM_SECTIONS_NULL_POINTER
-        );
-    }
+    // SAFETY: outputs are aligned local values, and detail is null.
+    let code = unsafe {
+        rm_sections_torsion_equilateral_triangle(2.0 / 1.0, &raw mut expected, null_mut())
+    };
+    assert_eq!(code, 0);
+    // SAFETY: outputs are aligned local values, and detail is null.
+    let code = unsafe {
+        rm_sections_torsion_equilateral_triangle_ratio(
+            RmRatio { num: 2, den: 1 },
+            &raw mut out,
+            null_mut(),
+        )
+    };
+    assert_eq!(code, 0);
+    assert_eq!(out, expected);
+    // SAFETY: outputs are aligned local values, and detail is null.
+    let code = unsafe {
+        rm_sections_torsion_equilateral_triangle_ratio(
+            RmRatio {
+                num: 9007199254740993,
+                den: 1,
+            },
+            &raw mut out,
+            null_mut(),
+        )
+    };
+    assert_eq!(code, 257);
+    assert_eq!(out, expected);
+    // SAFETY: outputs are aligned local values, and detail is null.
+    let code = unsafe {
+        rm_sections_torsion_equilateral_triangle_ratio(
+            RmRatio { num: 1, den: 0 },
+            &raw mut out,
+            null_mut(),
+        )
+    };
+    assert_eq!(code, 257);
+    assert_eq!(out, expected);
+    // SAFETY: outputs are aligned local values, and detail is null.
+    let code = unsafe {
+        rm_sections_torsion_equilateral_triangle_ratio(
+            RmRatio { num: 2, den: 1 },
+            null_mut(),
+            null_mut(),
+        )
+    };
+    assert_eq!(code, 517);
 }
 
 #[test]
 fn torsion_equilateral_triangle_i64_example_and_errors() {
     let mut out = 0.0;
     let mut expected = 0.0;
-    // SAFETY: local outputs are valid and disjoint; the optional detail is null.
-    unsafe {
-        assert_eq!(
-            rm_sections_torsion_equilateral_triangle(2.0 / 1.0, &mut expected, null_mut()),
-            0
-        );
-        assert_eq!(
-            rm_sections_torsion_equilateral_triangle_i64(2, &mut out, null_mut()),
-            0
-        );
-        assert_eq!(out, expected);
-        assert_eq!(
-            rm_sections_error_kind(rm_sections_torsion_equilateral_triangle_i64(
-                9_007_199_254_740_993,
-                &mut out,
-                null_mut()
-            )),
-            RM_SECTIONS_INVALID_INPUT
-        );
-        assert_eq!(out, expected);
-        assert_eq!(
-            rm_sections_error_kind(rm_sections_torsion_equilateral_triangle_i64(
-                2,
-                null_mut(),
-                null_mut()
-            )),
-            RM_SECTIONS_NULL_POINTER
-        );
-    }
+    // SAFETY: outputs are aligned local values, and detail is null.
+    let code = unsafe {
+        rm_sections_torsion_equilateral_triangle(2.0 / 1.0, &raw mut expected, null_mut())
+    };
+    assert_eq!(code, 0);
+    // SAFETY: outputs are aligned local values, and detail is null.
+    let code = unsafe { rm_sections_torsion_equilateral_triangle_i64(2, &raw mut out, null_mut()) };
+    assert_eq!(code, 0);
+    assert_eq!(out, expected);
+    // SAFETY: outputs are aligned local values, and detail is null.
+    let code = unsafe {
+        rm_sections_torsion_equilateral_triangle_i64(9007199254740993, &raw mut out, null_mut())
+    };
+    assert_eq!(code, 257);
+    assert_eq!(out, expected);
+    // SAFETY: outputs are aligned local values, and detail is null.
+    let code = unsafe { rm_sections_torsion_equilateral_triangle_i64(2, null_mut(), null_mut()) };
+    assert_eq!(code, 517);
+}
+
+#[test]
+fn torsion_rectangle_f32_index_example() {
+    let mut out = 0.0_f32;
+    // SAFETY: outputs are aligned local values, and detail is null.
+    let code = unsafe {
+        rm_sections_torsion_rectangle_f32(
+            4.0_f32 / 1.0_f32,
+            2.0_f32 / 1.0_f32,
+            &raw mut out,
+            null_mut(),
+        )
+    };
+    assert_eq!(code, 0);
+    assert_eq!(
+        out,
+        ricemath_sections::torsion::torsion_rectangle(4.0_f32 / 1.0_f32, 2.0_f32 / 1.0_f32)
+            .unwrap()
+    );
 }
 
 #[test]
 fn torsion_rectangle_ratio_example_and_errors() {
     let mut out = 0.0;
     let mut expected = 0.0;
-    // SAFETY: local outputs are valid and disjoint; the optional detail is null.
-    unsafe {
-        assert_eq!(
-            rm_sections_torsion_rectangle(4.0 / 1.0, 2.0 / 1.0, &mut expected, null_mut()),
-            0
-        );
-        assert_eq!(
-            rm_sections_torsion_rectangle_ratio(
-                RmRatio { num: 4, den: 1 },
-                RmRatio { num: 2, den: 1 },
-                &mut out,
-                null_mut()
-            ),
-            0
-        );
-        assert_eq!(out, expected);
-        assert_eq!(
-            rm_sections_error_kind(rm_sections_torsion_rectangle_ratio(
-                RmRatio {
-                    num: 9_007_199_254_740_993,
-                    den: 1
-                },
-                RmRatio { num: 2, den: 1 },
-                &mut out,
-                null_mut()
-            )),
-            RM_SECTIONS_INVALID_INPUT
-        );
-        assert_eq!(out, expected);
-        assert_eq!(
-            rm_sections_error_kind(rm_sections_torsion_rectangle_ratio(
-                RmRatio { num: 1, den: 0 },
-                RmRatio { num: 2, den: 1 },
-                &mut out,
-                null_mut()
-            )),
-            RM_SECTIONS_INVALID_INPUT
-        );
-        assert_eq!(out, expected);
-        assert_eq!(
-            rm_sections_error_kind(rm_sections_torsion_rectangle_ratio(
-                RmRatio { num: 4, den: 1 },
-                RmRatio { num: 2, den: 1 },
-                null_mut(),
-                null_mut()
-            )),
-            RM_SECTIONS_NULL_POINTER
-        );
-    }
+    // SAFETY: outputs are aligned local values, and detail is null.
+    let code = unsafe {
+        rm_sections_torsion_rectangle(4.0 / 1.0, 2.0 / 1.0, &raw mut expected, null_mut())
+    };
+    assert_eq!(code, 0);
+    // SAFETY: outputs are aligned local values, and detail is null.
+    let code = unsafe {
+        rm_sections_torsion_rectangle_ratio(
+            RmRatio { num: 4, den: 1 },
+            RmRatio { num: 2, den: 1 },
+            &raw mut out,
+            null_mut(),
+        )
+    };
+    assert_eq!(code, 0);
+    assert_eq!(out, expected);
+    // SAFETY: outputs are aligned local values, and detail is null.
+    let code = unsafe {
+        rm_sections_torsion_rectangle_ratio(
+            RmRatio {
+                num: 9007199254740993,
+                den: 1,
+            },
+            RmRatio { num: 2, den: 1 },
+            &raw mut out,
+            null_mut(),
+        )
+    };
+    assert_eq!(code, 257);
+    assert_eq!(out, expected);
+    // SAFETY: outputs are aligned local values, and detail is null.
+    let code = unsafe {
+        rm_sections_torsion_rectangle_ratio(
+            RmRatio { num: 1, den: 0 },
+            RmRatio { num: 2, den: 1 },
+            &raw mut out,
+            null_mut(),
+        )
+    };
+    assert_eq!(code, 257);
+    assert_eq!(out, expected);
+    // SAFETY: outputs are aligned local values, and detail is null.
+    let code = unsafe {
+        rm_sections_torsion_rectangle_ratio(
+            RmRatio { num: 4, den: 1 },
+            RmRatio {
+                num: 9007199254740993,
+                den: 1,
+            },
+            &raw mut out,
+            null_mut(),
+        )
+    };
+    assert_eq!(code, 513);
+    assert_eq!(out, expected);
+    // SAFETY: outputs are aligned local values, and detail is null.
+    let code = unsafe {
+        rm_sections_torsion_rectangle_ratio(
+            RmRatio { num: 4, den: 1 },
+            RmRatio { num: 1, den: 0 },
+            &raw mut out,
+            null_mut(),
+        )
+    };
+    assert_eq!(code, 513);
+    assert_eq!(out, expected);
+    // SAFETY: outputs are aligned local values, and detail is null.
+    let code = unsafe {
+        rm_sections_torsion_rectangle_ratio(
+            RmRatio { num: 4, den: 1 },
+            RmRatio { num: 2, den: 1 },
+            null_mut(),
+            null_mut(),
+        )
+    };
+    assert_eq!(code, 773);
 }
 
 #[test]
 fn torsion_rectangle_i64_example_and_errors() {
     let mut out = 0.0;
     let mut expected = 0.0;
-    // SAFETY: local outputs are valid and disjoint; the optional detail is null.
-    unsafe {
-        assert_eq!(
-            rm_sections_torsion_rectangle(4.0 / 1.0, 2.0 / 1.0, &mut expected, null_mut()),
-            0
-        );
-        assert_eq!(
-            rm_sections_torsion_rectangle_i64(4, 2, &mut out, null_mut()),
-            0
-        );
-        assert_eq!(out, expected);
-        assert_eq!(
-            rm_sections_error_kind(rm_sections_torsion_rectangle_i64(
-                9_007_199_254_740_993,
-                2,
-                &mut out,
-                null_mut()
-            )),
-            RM_SECTIONS_INVALID_INPUT
-        );
-        assert_eq!(out, expected);
-        assert_eq!(
-            rm_sections_error_kind(rm_sections_torsion_rectangle_i64(
-                4,
-                2,
-                null_mut(),
-                null_mut()
-            )),
-            RM_SECTIONS_NULL_POINTER
-        );
-    }
+    // SAFETY: outputs are aligned local values, and detail is null.
+    let code = unsafe {
+        rm_sections_torsion_rectangle(4.0 / 1.0, 2.0 / 1.0, &raw mut expected, null_mut())
+    };
+    assert_eq!(code, 0);
+    // SAFETY: outputs are aligned local values, and detail is null.
+    let code = unsafe { rm_sections_torsion_rectangle_i64(4, 2, &raw mut out, null_mut()) };
+    assert_eq!(code, 0);
+    assert_eq!(out, expected);
+    // SAFETY: outputs are aligned local values, and detail is null.
+    let code =
+        unsafe { rm_sections_torsion_rectangle_i64(9007199254740993, 2, &raw mut out, null_mut()) };
+    assert_eq!(code, 257);
+    assert_eq!(out, expected);
+    // SAFETY: outputs are aligned local values, and detail is null.
+    let code =
+        unsafe { rm_sections_torsion_rectangle_i64(4, 9007199254740993, &raw mut out, null_mut()) };
+    assert_eq!(code, 513);
+    assert_eq!(out, expected);
+    // SAFETY: outputs are aligned local values, and detail is null.
+    let code = unsafe { rm_sections_torsion_rectangle_i64(4, 2, null_mut(), null_mut()) };
+    assert_eq!(code, 773);
+}
+
+#[test]
+fn shift_f32_index_example() {
+    let mut out = RmSectionsMoments {
+        ixx: 0.0_f32,
+        iyy: 0.0,
+        ixy: 0.0,
+    };
+    // SAFETY: outputs are aligned local values, and detail is null.
+    let code = unsafe {
+        rm_sections_shift_f32(
+            1.0_f32 / 6.0_f32,
+            2.0_f32 / 3.0_f32,
+            0.0_f32 / 1.0_f32,
+            2.0_f32 / 1.0_f32,
+            0.0_f32 / 1.0_f32,
+            3.0_f32 / 1.0_f32,
+            &raw mut out,
+            null_mut(),
+        )
+    };
+    assert_eq!(code, 0);
+    assert_eq!(
+        out,
+        RmSectionsMoments {
+            ixx: (ricemath_sections::shift(
+                ricemath_sections::Moments {
+                    ixx: 1.0_f32 / 6.0_f32,
+                    iyy: 2.0_f32 / 3.0_f32,
+                    ixy: 0.0_f32 / 1.0_f32
+                },
+                2.0_f32 / 1.0_f32,
+                0.0_f32 / 1.0_f32,
+                3.0_f32 / 1.0_f32
+            ))
+            .ixx,
+            iyy: (ricemath_sections::shift(
+                ricemath_sections::Moments {
+                    ixx: 1.0_f32 / 6.0_f32,
+                    iyy: 2.0_f32 / 3.0_f32,
+                    ixy: 0.0_f32 / 1.0_f32
+                },
+                2.0_f32 / 1.0_f32,
+                0.0_f32 / 1.0_f32,
+                3.0_f32 / 1.0_f32
+            ))
+            .iyy,
+            ixy: (ricemath_sections::shift(
+                ricemath_sections::Moments {
+                    ixx: 1.0_f32 / 6.0_f32,
+                    iyy: 2.0_f32 / 3.0_f32,
+                    ixy: 0.0_f32 / 1.0_f32
+                },
+                2.0_f32 / 1.0_f32,
+                0.0_f32 / 1.0_f32,
+                3.0_f32 / 1.0_f32
+            ))
+            .ixy
+        }
+    );
 }
 
 #[test]
@@ -452,80 +629,247 @@ fn shift_ratio_example_and_errors() {
         iyy: 0.0,
         ixy: 0.0,
     };
-    // SAFETY: local outputs are valid and disjoint; the optional detail is null.
-    unsafe {
-        assert_eq!(
-            rm_sections_shift(
-                1.0 / 6.0,
-                2.0 / 3.0,
-                0.0 / 1.0,
-                2.0 / 1.0,
-                0.0 / 1.0,
-                3.0 / 1.0,
-                &mut expected,
-                null_mut()
-            ),
-            0
-        );
-        assert_eq!(
-            rm_sections_shift_ratio(
-                RmRatio { num: 1, den: 6 },
-                RmRatio { num: 2, den: 3 },
-                RmRatio { num: 0, den: 1 },
-                RmRatio { num: 2, den: 1 },
-                RmRatio { num: 0, den: 1 },
-                RmRatio { num: 3, den: 1 },
-                &mut out,
-                null_mut()
-            ),
-            0
-        );
-        assert_eq!(out, expected);
-        assert_eq!(
-            rm_sections_error_kind(rm_sections_shift_ratio(
-                RmRatio {
-                    num: 9_007_199_254_740_993,
-                    den: 1
-                },
-                RmRatio { num: 2, den: 3 },
-                RmRatio { num: 0, den: 1 },
-                RmRatio { num: 2, den: 1 },
-                RmRatio { num: 0, den: 1 },
-                RmRatio { num: 3, den: 1 },
-                &mut out,
-                null_mut()
-            )),
-            RM_SECTIONS_INVALID_INPUT
-        );
-        assert_eq!(out, expected);
-        assert_eq!(
-            rm_sections_error_kind(rm_sections_shift_ratio(
-                RmRatio { num: 1, den: 0 },
-                RmRatio { num: 2, den: 3 },
-                RmRatio { num: 0, den: 1 },
-                RmRatio { num: 2, den: 1 },
-                RmRatio { num: 0, den: 1 },
-                RmRatio { num: 3, den: 1 },
-                &mut out,
-                null_mut()
-            )),
-            RM_SECTIONS_INVALID_INPUT
-        );
-        assert_eq!(out, expected);
-        assert_eq!(
-            rm_sections_error_kind(rm_sections_shift_ratio(
-                RmRatio { num: 1, den: 6 },
-                RmRatio { num: 2, den: 3 },
-                RmRatio { num: 0, den: 1 },
-                RmRatio { num: 2, den: 1 },
-                RmRatio { num: 0, den: 1 },
-                RmRatio { num: 3, den: 1 },
-                null_mut(),
-                null_mut()
-            )),
-            RM_SECTIONS_NULL_POINTER
-        );
-    }
+    // SAFETY: outputs are aligned local values, and detail is null.
+    let code = unsafe {
+        rm_sections_shift(
+            1.0 / 6.0,
+            2.0 / 3.0,
+            0.0 / 1.0,
+            2.0 / 1.0,
+            0.0 / 1.0,
+            3.0 / 1.0,
+            &raw mut expected,
+            null_mut(),
+        )
+    };
+    assert_eq!(code, 0);
+    // SAFETY: outputs are aligned local values, and detail is null.
+    let code = unsafe {
+        rm_sections_shift_ratio(
+            RmRatio { num: 1, den: 6 },
+            RmRatio { num: 2, den: 3 },
+            RmRatio { num: 0, den: 1 },
+            RmRatio { num: 2, den: 1 },
+            RmRatio { num: 0, den: 1 },
+            RmRatio { num: 3, den: 1 },
+            &raw mut out,
+            null_mut(),
+        )
+    };
+    assert_eq!(code, 0);
+    assert_eq!(out, expected);
+    // SAFETY: outputs are aligned local values, and detail is null.
+    let code = unsafe {
+        rm_sections_shift_ratio(
+            RmRatio {
+                num: 9007199254740993,
+                den: 1,
+            },
+            RmRatio { num: 2, den: 3 },
+            RmRatio { num: 0, den: 1 },
+            RmRatio { num: 2, den: 1 },
+            RmRatio { num: 0, den: 1 },
+            RmRatio { num: 3, den: 1 },
+            &raw mut out,
+            null_mut(),
+        )
+    };
+    assert_eq!(code, 257);
+    assert_eq!(out, expected);
+    // SAFETY: outputs are aligned local values, and detail is null.
+    let code = unsafe {
+        rm_sections_shift_ratio(
+            RmRatio { num: 1, den: 0 },
+            RmRatio { num: 2, den: 3 },
+            RmRatio { num: 0, den: 1 },
+            RmRatio { num: 2, den: 1 },
+            RmRatio { num: 0, den: 1 },
+            RmRatio { num: 3, den: 1 },
+            &raw mut out,
+            null_mut(),
+        )
+    };
+    assert_eq!(code, 257);
+    assert_eq!(out, expected);
+    // SAFETY: outputs are aligned local values, and detail is null.
+    let code = unsafe {
+        rm_sections_shift_ratio(
+            RmRatio { num: 1, den: 6 },
+            RmRatio {
+                num: 9007199254740993,
+                den: 1,
+            },
+            RmRatio { num: 0, den: 1 },
+            RmRatio { num: 2, den: 1 },
+            RmRatio { num: 0, den: 1 },
+            RmRatio { num: 3, den: 1 },
+            &raw mut out,
+            null_mut(),
+        )
+    };
+    assert_eq!(code, 513);
+    assert_eq!(out, expected);
+    // SAFETY: outputs are aligned local values, and detail is null.
+    let code = unsafe {
+        rm_sections_shift_ratio(
+            RmRatio { num: 1, den: 6 },
+            RmRatio { num: 1, den: 0 },
+            RmRatio { num: 0, den: 1 },
+            RmRatio { num: 2, den: 1 },
+            RmRatio { num: 0, den: 1 },
+            RmRatio { num: 3, den: 1 },
+            &raw mut out,
+            null_mut(),
+        )
+    };
+    assert_eq!(code, 513);
+    assert_eq!(out, expected);
+    // SAFETY: outputs are aligned local values, and detail is null.
+    let code = unsafe {
+        rm_sections_shift_ratio(
+            RmRatio { num: 1, den: 6 },
+            RmRatio { num: 2, den: 3 },
+            RmRatio {
+                num: 9007199254740993,
+                den: 1,
+            },
+            RmRatio { num: 2, den: 1 },
+            RmRatio { num: 0, den: 1 },
+            RmRatio { num: 3, den: 1 },
+            &raw mut out,
+            null_mut(),
+        )
+    };
+    assert_eq!(code, 769);
+    assert_eq!(out, expected);
+    // SAFETY: outputs are aligned local values, and detail is null.
+    let code = unsafe {
+        rm_sections_shift_ratio(
+            RmRatio { num: 1, den: 6 },
+            RmRatio { num: 2, den: 3 },
+            RmRatio { num: 1, den: 0 },
+            RmRatio { num: 2, den: 1 },
+            RmRatio { num: 0, den: 1 },
+            RmRatio { num: 3, den: 1 },
+            &raw mut out,
+            null_mut(),
+        )
+    };
+    assert_eq!(code, 769);
+    assert_eq!(out, expected);
+    // SAFETY: outputs are aligned local values, and detail is null.
+    let code = unsafe {
+        rm_sections_shift_ratio(
+            RmRatio { num: 1, den: 6 },
+            RmRatio { num: 2, den: 3 },
+            RmRatio { num: 0, den: 1 },
+            RmRatio {
+                num: 9007199254740993,
+                den: 1,
+            },
+            RmRatio { num: 0, den: 1 },
+            RmRatio { num: 3, den: 1 },
+            &raw mut out,
+            null_mut(),
+        )
+    };
+    assert_eq!(code, 1025);
+    assert_eq!(out, expected);
+    // SAFETY: outputs are aligned local values, and detail is null.
+    let code = unsafe {
+        rm_sections_shift_ratio(
+            RmRatio { num: 1, den: 6 },
+            RmRatio { num: 2, den: 3 },
+            RmRatio { num: 0, den: 1 },
+            RmRatio { num: 1, den: 0 },
+            RmRatio { num: 0, den: 1 },
+            RmRatio { num: 3, den: 1 },
+            &raw mut out,
+            null_mut(),
+        )
+    };
+    assert_eq!(code, 1025);
+    assert_eq!(out, expected);
+    // SAFETY: outputs are aligned local values, and detail is null.
+    let code = unsafe {
+        rm_sections_shift_ratio(
+            RmRatio { num: 1, den: 6 },
+            RmRatio { num: 2, den: 3 },
+            RmRatio { num: 0, den: 1 },
+            RmRatio { num: 2, den: 1 },
+            RmRatio {
+                num: 9007199254740993,
+                den: 1,
+            },
+            RmRatio { num: 3, den: 1 },
+            &raw mut out,
+            null_mut(),
+        )
+    };
+    assert_eq!(code, 1281);
+    assert_eq!(out, expected);
+    // SAFETY: outputs are aligned local values, and detail is null.
+    let code = unsafe {
+        rm_sections_shift_ratio(
+            RmRatio { num: 1, den: 6 },
+            RmRatio { num: 2, den: 3 },
+            RmRatio { num: 0, den: 1 },
+            RmRatio { num: 2, den: 1 },
+            RmRatio { num: 1, den: 0 },
+            RmRatio { num: 3, den: 1 },
+            &raw mut out,
+            null_mut(),
+        )
+    };
+    assert_eq!(code, 1281);
+    assert_eq!(out, expected);
+    // SAFETY: outputs are aligned local values, and detail is null.
+    let code = unsafe {
+        rm_sections_shift_ratio(
+            RmRatio { num: 1, den: 6 },
+            RmRatio { num: 2, den: 3 },
+            RmRatio { num: 0, den: 1 },
+            RmRatio { num: 2, den: 1 },
+            RmRatio { num: 0, den: 1 },
+            RmRatio {
+                num: 9007199254740993,
+                den: 1,
+            },
+            &raw mut out,
+            null_mut(),
+        )
+    };
+    assert_eq!(code, 1537);
+    assert_eq!(out, expected);
+    // SAFETY: outputs are aligned local values, and detail is null.
+    let code = unsafe {
+        rm_sections_shift_ratio(
+            RmRatio { num: 1, den: 6 },
+            RmRatio { num: 2, den: 3 },
+            RmRatio { num: 0, den: 1 },
+            RmRatio { num: 2, den: 1 },
+            RmRatio { num: 0, den: 1 },
+            RmRatio { num: 1, den: 0 },
+            &raw mut out,
+            null_mut(),
+        )
+    };
+    assert_eq!(code, 1537);
+    assert_eq!(out, expected);
+    // SAFETY: outputs are aligned local values, and detail is null.
+    let code = unsafe {
+        rm_sections_shift_ratio(
+            RmRatio { num: 1, den: 6 },
+            RmRatio { num: 2, den: 3 },
+            RmRatio { num: 0, den: 1 },
+            RmRatio { num: 2, den: 1 },
+            RmRatio { num: 0, den: 1 },
+            RmRatio { num: 3, den: 1 },
+            null_mut(),
+            null_mut(),
+        )
+    };
+    assert_eq!(code, 1797);
 }
 
 #[test]
@@ -540,54 +884,116 @@ fn shift_i64_example_and_errors() {
         iyy: 0.0,
         ixy: 0.0,
     };
-    // SAFETY: local outputs are valid and disjoint; the optional detail is null.
-    unsafe {
-        assert_eq!(
-            rm_sections_shift(
-                1.0 / 1.0,
-                4.0 / 1.0,
-                0.0 / 1.0,
-                12.0 / 1.0,
-                0.0 / 1.0,
-                18.0 / 1.0,
-                &mut expected,
-                null_mut()
-            ),
-            0
-        );
-        assert_eq!(
-            rm_sections_shift_i64(1, 4, 0, 12, 0, 18, &mut out, null_mut()),
-            0
-        );
-        assert_eq!(out, expected);
-        assert_eq!(
-            rm_sections_error_kind(rm_sections_shift_i64(
-                9_007_199_254_740_993,
-                4,
-                0,
-                12,
-                0,
-                18,
-                &mut out,
-                null_mut()
-            )),
-            RM_SECTIONS_INVALID_INPUT
-        );
-        assert_eq!(out, expected);
-        assert_eq!(
-            rm_sections_error_kind(rm_sections_shift_i64(
-                1,
-                4,
-                0,
-                12,
-                0,
-                18,
-                null_mut(),
-                null_mut()
-            )),
-            RM_SECTIONS_NULL_POINTER
-        );
-    }
+    // SAFETY: outputs are aligned local values, and detail is null.
+    let code = unsafe {
+        rm_sections_shift(
+            1.0 / 1.0,
+            4.0 / 1.0,
+            0.0 / 1.0,
+            12.0 / 1.0,
+            0.0 / 1.0,
+            18.0 / 1.0,
+            &raw mut expected,
+            null_mut(),
+        )
+    };
+    assert_eq!(code, 0);
+    // SAFETY: outputs are aligned local values, and detail is null.
+    let code = unsafe { rm_sections_shift_i64(1, 4, 0, 12, 0, 18, &raw mut out, null_mut()) };
+    assert_eq!(code, 0);
+    assert_eq!(out, expected);
+    // SAFETY: outputs are aligned local values, and detail is null.
+    let code = unsafe {
+        rm_sections_shift_i64(9007199254740993, 4, 0, 12, 0, 18, &raw mut out, null_mut())
+    };
+    assert_eq!(code, 257);
+    assert_eq!(out, expected);
+    // SAFETY: outputs are aligned local values, and detail is null.
+    let code = unsafe {
+        rm_sections_shift_i64(1, 9007199254740993, 0, 12, 0, 18, &raw mut out, null_mut())
+    };
+    assert_eq!(code, 513);
+    assert_eq!(out, expected);
+    // SAFETY: outputs are aligned local values, and detail is null.
+    let code = unsafe {
+        rm_sections_shift_i64(1, 4, 9007199254740993, 12, 0, 18, &raw mut out, null_mut())
+    };
+    assert_eq!(code, 769);
+    assert_eq!(out, expected);
+    // SAFETY: outputs are aligned local values, and detail is null.
+    let code = unsafe {
+        rm_sections_shift_i64(1, 4, 0, 9007199254740993, 0, 18, &raw mut out, null_mut())
+    };
+    assert_eq!(code, 1025);
+    assert_eq!(out, expected);
+    // SAFETY: outputs are aligned local values, and detail is null.
+    let code = unsafe {
+        rm_sections_shift_i64(1, 4, 0, 12, 9007199254740993, 18, &raw mut out, null_mut())
+    };
+    assert_eq!(code, 1281);
+    assert_eq!(out, expected);
+    // SAFETY: outputs are aligned local values, and detail is null.
+    let code = unsafe {
+        rm_sections_shift_i64(1, 4, 0, 12, 0, 9007199254740993, &raw mut out, null_mut())
+    };
+    assert_eq!(code, 1537);
+    assert_eq!(out, expected);
+    // SAFETY: outputs are aligned local values, and detail is null.
+    let code = unsafe { rm_sections_shift_i64(1, 4, 0, 12, 0, 18, null_mut(), null_mut()) };
+    assert_eq!(code, 1797);
+}
+
+#[test]
+fn rotate_f32_index_example() {
+    let mut out = RmSectionsMoments {
+        ixx: 0.0_f32,
+        iyy: 0.0,
+        ixy: 0.0,
+    };
+    // SAFETY: outputs are aligned local values, and detail is null.
+    let code = unsafe {
+        rm_sections_rotate_f32(
+            1.0_f32 / 6.0_f32,
+            2.0_f32 / 3.0_f32,
+            0.0_f32 / 1.0_f32,
+            1.0_f32 / 2.0_f32,
+            &raw mut out,
+            null_mut(),
+        )
+    };
+    assert_eq!(code, 0);
+    assert_eq!(
+        out,
+        RmSectionsMoments {
+            ixx: (ricemath_sections::rotate(
+                ricemath_sections::Moments {
+                    ixx: 1.0_f32 / 6.0_f32,
+                    iyy: 2.0_f32 / 3.0_f32,
+                    ixy: 0.0_f32 / 1.0_f32
+                },
+                1.0_f32 / 2.0_f32
+            ))
+            .ixx,
+            iyy: (ricemath_sections::rotate(
+                ricemath_sections::Moments {
+                    ixx: 1.0_f32 / 6.0_f32,
+                    iyy: 2.0_f32 / 3.0_f32,
+                    ixy: 0.0_f32 / 1.0_f32
+                },
+                1.0_f32 / 2.0_f32
+            ))
+            .iyy,
+            ixy: (ricemath_sections::rotate(
+                ricemath_sections::Moments {
+                    ixx: 1.0_f32 / 6.0_f32,
+                    iyy: 2.0_f32 / 3.0_f32,
+                    ixy: 0.0_f32 / 1.0_f32
+                },
+                1.0_f32 / 2.0_f32
+            ))
+            .ixy
+        }
+    );
 }
 
 #[test]
@@ -602,70 +1008,159 @@ fn rotate_ratio_example_and_errors() {
         iyy: 0.0,
         ixy: 0.0,
     };
-    // SAFETY: local outputs are valid and disjoint; the optional detail is null.
-    unsafe {
-        assert_eq!(
-            rm_sections_rotate(
-                1.0 / 6.0,
-                2.0 / 3.0,
-                0.0 / 1.0,
-                1.0 / 2.0,
-                &mut expected,
-                null_mut()
-            ),
-            0
-        );
-        assert_eq!(
-            rm_sections_rotate_ratio(
-                RmRatio { num: 1, den: 6 },
-                RmRatio { num: 2, den: 3 },
-                RmRatio { num: 0, den: 1 },
-                RmRatio { num: 1, den: 2 },
-                &mut out,
-                null_mut()
-            ),
-            0
-        );
-        assert_eq!(out, expected);
-        assert_eq!(
-            rm_sections_error_kind(rm_sections_rotate_ratio(
-                RmRatio {
-                    num: 9_007_199_254_740_993,
-                    den: 1
-                },
-                RmRatio { num: 2, den: 3 },
-                RmRatio { num: 0, den: 1 },
-                RmRatio { num: 1, den: 2 },
-                &mut out,
-                null_mut()
-            )),
-            RM_SECTIONS_INVALID_INPUT
-        );
-        assert_eq!(out, expected);
-        assert_eq!(
-            rm_sections_error_kind(rm_sections_rotate_ratio(
-                RmRatio { num: 1, den: 0 },
-                RmRatio { num: 2, den: 3 },
-                RmRatio { num: 0, den: 1 },
-                RmRatio { num: 1, den: 2 },
-                &mut out,
-                null_mut()
-            )),
-            RM_SECTIONS_INVALID_INPUT
-        );
-        assert_eq!(out, expected);
-        assert_eq!(
-            rm_sections_error_kind(rm_sections_rotate_ratio(
-                RmRatio { num: 1, den: 6 },
-                RmRatio { num: 2, den: 3 },
-                RmRatio { num: 0, den: 1 },
-                RmRatio { num: 1, den: 2 },
-                null_mut(),
-                null_mut()
-            )),
-            RM_SECTIONS_NULL_POINTER
-        );
-    }
+    // SAFETY: outputs are aligned local values, and detail is null.
+    let code = unsafe {
+        rm_sections_rotate(
+            1.0 / 6.0,
+            2.0 / 3.0,
+            0.0 / 1.0,
+            1.0 / 2.0,
+            &raw mut expected,
+            null_mut(),
+        )
+    };
+    assert_eq!(code, 0);
+    // SAFETY: outputs are aligned local values, and detail is null.
+    let code = unsafe {
+        rm_sections_rotate_ratio(
+            RmRatio { num: 1, den: 6 },
+            RmRatio { num: 2, den: 3 },
+            RmRatio { num: 0, den: 1 },
+            RmRatio { num: 1, den: 2 },
+            &raw mut out,
+            null_mut(),
+        )
+    };
+    assert_eq!(code, 0);
+    assert_eq!(out, expected);
+    // SAFETY: outputs are aligned local values, and detail is null.
+    let code = unsafe {
+        rm_sections_rotate_ratio(
+            RmRatio {
+                num: 9007199254740993,
+                den: 1,
+            },
+            RmRatio { num: 2, den: 3 },
+            RmRatio { num: 0, den: 1 },
+            RmRatio { num: 1, den: 2 },
+            &raw mut out,
+            null_mut(),
+        )
+    };
+    assert_eq!(code, 257);
+    assert_eq!(out, expected);
+    // SAFETY: outputs are aligned local values, and detail is null.
+    let code = unsafe {
+        rm_sections_rotate_ratio(
+            RmRatio { num: 1, den: 0 },
+            RmRatio { num: 2, den: 3 },
+            RmRatio { num: 0, den: 1 },
+            RmRatio { num: 1, den: 2 },
+            &raw mut out,
+            null_mut(),
+        )
+    };
+    assert_eq!(code, 257);
+    assert_eq!(out, expected);
+    // SAFETY: outputs are aligned local values, and detail is null.
+    let code = unsafe {
+        rm_sections_rotate_ratio(
+            RmRatio { num: 1, den: 6 },
+            RmRatio {
+                num: 9007199254740993,
+                den: 1,
+            },
+            RmRatio { num: 0, den: 1 },
+            RmRatio { num: 1, den: 2 },
+            &raw mut out,
+            null_mut(),
+        )
+    };
+    assert_eq!(code, 513);
+    assert_eq!(out, expected);
+    // SAFETY: outputs are aligned local values, and detail is null.
+    let code = unsafe {
+        rm_sections_rotate_ratio(
+            RmRatio { num: 1, den: 6 },
+            RmRatio { num: 1, den: 0 },
+            RmRatio { num: 0, den: 1 },
+            RmRatio { num: 1, den: 2 },
+            &raw mut out,
+            null_mut(),
+        )
+    };
+    assert_eq!(code, 513);
+    assert_eq!(out, expected);
+    // SAFETY: outputs are aligned local values, and detail is null.
+    let code = unsafe {
+        rm_sections_rotate_ratio(
+            RmRatio { num: 1, den: 6 },
+            RmRatio { num: 2, den: 3 },
+            RmRatio {
+                num: 9007199254740993,
+                den: 1,
+            },
+            RmRatio { num: 1, den: 2 },
+            &raw mut out,
+            null_mut(),
+        )
+    };
+    assert_eq!(code, 769);
+    assert_eq!(out, expected);
+    // SAFETY: outputs are aligned local values, and detail is null.
+    let code = unsafe {
+        rm_sections_rotate_ratio(
+            RmRatio { num: 1, den: 6 },
+            RmRatio { num: 2, den: 3 },
+            RmRatio { num: 1, den: 0 },
+            RmRatio { num: 1, den: 2 },
+            &raw mut out,
+            null_mut(),
+        )
+    };
+    assert_eq!(code, 769);
+    assert_eq!(out, expected);
+    // SAFETY: outputs are aligned local values, and detail is null.
+    let code = unsafe {
+        rm_sections_rotate_ratio(
+            RmRatio { num: 1, den: 6 },
+            RmRatio { num: 2, den: 3 },
+            RmRatio { num: 0, den: 1 },
+            RmRatio {
+                num: 9007199254740993,
+                den: 1,
+            },
+            &raw mut out,
+            null_mut(),
+        )
+    };
+    assert_eq!(code, 1025);
+    assert_eq!(out, expected);
+    // SAFETY: outputs are aligned local values, and detail is null.
+    let code = unsafe {
+        rm_sections_rotate_ratio(
+            RmRatio { num: 1, den: 6 },
+            RmRatio { num: 2, den: 3 },
+            RmRatio { num: 0, den: 1 },
+            RmRatio { num: 1, den: 0 },
+            &raw mut out,
+            null_mut(),
+        )
+    };
+    assert_eq!(code, 1025);
+    assert_eq!(out, expected);
+    // SAFETY: outputs are aligned local values, and detail is null.
+    let code = unsafe {
+        rm_sections_rotate_ratio(
+            RmRatio { num: 1, den: 6 },
+            RmRatio { num: 2, den: 3 },
+            RmRatio { num: 0, den: 1 },
+            RmRatio { num: 1, den: 2 },
+            null_mut(),
+            null_mut(),
+        )
+    };
+    assert_eq!(code, 1285);
 }
 
 #[test]
@@ -680,36 +1175,43 @@ fn rotate_i64_example_and_errors() {
         iyy: 0.0,
         ixy: 0.0,
     };
-    // SAFETY: local outputs are valid and disjoint; the optional detail is null.
-    unsafe {
-        assert_eq!(
-            rm_sections_rotate(
-                1.0 / 1.0,
-                4.0 / 1.0,
-                0.0 / 1.0,
-                3.0 / 1.0,
-                &mut expected,
-                null_mut()
-            ),
-            0
-        );
-        assert_eq!(rm_sections_rotate_i64(1, 4, 0, 3, &mut out, null_mut()), 0);
-        assert_eq!(out, expected);
-        assert_eq!(
-            rm_sections_error_kind(rm_sections_rotate_i64(
-                9_007_199_254_740_993,
-                4,
-                0,
-                3,
-                &mut out,
-                null_mut()
-            )),
-            RM_SECTIONS_INVALID_INPUT
-        );
-        assert_eq!(out, expected);
-        assert_eq!(
-            rm_sections_error_kind(rm_sections_rotate_i64(1, 4, 0, 3, null_mut(), null_mut())),
-            RM_SECTIONS_NULL_POINTER
-        );
-    }
+    // SAFETY: outputs are aligned local values, and detail is null.
+    let code = unsafe {
+        rm_sections_rotate(
+            1.0 / 1.0,
+            4.0 / 1.0,
+            0.0 / 1.0,
+            3.0 / 1.0,
+            &raw mut expected,
+            null_mut(),
+        )
+    };
+    assert_eq!(code, 0);
+    // SAFETY: outputs are aligned local values, and detail is null.
+    let code = unsafe { rm_sections_rotate_i64(1, 4, 0, 3, &raw mut out, null_mut()) };
+    assert_eq!(code, 0);
+    assert_eq!(out, expected);
+    // SAFETY: outputs are aligned local values, and detail is null.
+    let code =
+        unsafe { rm_sections_rotate_i64(9007199254740993, 4, 0, 3, &raw mut out, null_mut()) };
+    assert_eq!(code, 257);
+    assert_eq!(out, expected);
+    // SAFETY: outputs are aligned local values, and detail is null.
+    let code =
+        unsafe { rm_sections_rotate_i64(1, 9007199254740993, 0, 3, &raw mut out, null_mut()) };
+    assert_eq!(code, 513);
+    assert_eq!(out, expected);
+    // SAFETY: outputs are aligned local values, and detail is null.
+    let code =
+        unsafe { rm_sections_rotate_i64(1, 4, 9007199254740993, 3, &raw mut out, null_mut()) };
+    assert_eq!(code, 769);
+    assert_eq!(out, expected);
+    // SAFETY: outputs are aligned local values, and detail is null.
+    let code =
+        unsafe { rm_sections_rotate_i64(1, 4, 0, 9007199254740993, &raw mut out, null_mut()) };
+    assert_eq!(code, 1025);
+    assert_eq!(out, expected);
+    // SAFETY: outputs are aligned local values, and detail is null.
+    let code = unsafe { rm_sections_rotate_i64(1, 4, 0, 3, null_mut(), null_mut()) };
+    assert_eq!(code, 1285);
 }

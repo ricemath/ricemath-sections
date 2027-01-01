@@ -5,7 +5,6 @@ Use --check to compare generated exports, declarations, examples and coverage.
 
 import csv
 import re
-import shutil
 import subprocess
 import sys
 from fractions import Fraction
@@ -61,13 +60,8 @@ def literal(value: Fraction, form: str) -> str:
 
 def formatted(lines: list[str]) -> str:
     """Format generated Rust just as cargo fmt does."""
-    rustfmt = shutil.which("rustfmt")
-    if rustfmt is None:
-        message = "rustfmt is required for C number-form generation"
-        raise RuntimeError(message)
-    command = [rustfmt, "--edition", "2024", "--emit", "stdout"]
     return subprocess.run(
-        command,
+        ["/usr/bin/env", "rustfmt", "--edition", "2024", "--emit", "stdout"],
         input="\n".join(lines),
         text=True,
         capture_output=True,
@@ -132,18 +126,25 @@ def emit_form(
     return c, rust
 
 
+def checked_call(call: str, expected: str) -> list[str]:
+    """Assert a single C call, keeping one unsafe operation in each block."""
+    return [
+        "    // SAFETY: outputs are aligned local values, and detail is null.",
+        f"    let code = unsafe {{ {call} }};",
+        f"    assert_eq!(code, {expected});",
+    ]
+
+
 def emit_tests(name: str, values: list[Fraction], form: str) -> list[str]:
-    """Compare each generated call with its plain form and exercise invalid inputs."""
+    """Compare a generated call with the plain form and exercise invalid inputs."""
     export = f"rm_sections_{name}_{form}"
-    result = "RmSectionsMoments<f64>" if name in ("shift", "rotate") else "f64"
-    # Integer examples use a common denominator to preserve their geometry.
     scale = lcm(*(v.denominator for v in values))
     vals = values if form == "ratio" else [v * scale for v in values]
     actual = ", ".join(literal(v, form) for v in vals)
     plain = ", ".join(f"{v.numerator}.0 / {v.denominator}.0" for v in vals)
     init = (
         "RmSectionsMoments { ixx: 0.0, iyy: 0.0, ixy: 0.0 }"
-        if result != "f64"
+        if name in ("shift", "rotate")
         else "0.0"
     )
     tests = [
@@ -151,38 +152,61 @@ def emit_tests(name: str, values: list[Fraction], form: str) -> list[str]:
         f"fn {name}_{form}_example_and_errors() {{",
         f"    let mut out = {init};",
         f"    let mut expected = {init};",
-        "    // SAFETY: local outputs are valid and disjoint; the optional detail is null.",
-        "    unsafe {",
-        f"        assert_eq!(rm_sections_{name}({plain}, &mut expected, null_mut()), 0);",
-        f"        assert_eq!({export}({actual}, &mut out, null_mut()), 0);",
-        "        assert_eq!(out, expected);",
     ]
-    for bad in (
-        [("9_007_199_254_740_993", "1"), ("1", "0")]
-        if form == "ratio"
-        else [("9_007_199_254_740_993", "1")]
-    ):
-        badval = (
-            f"RmRatio {{ num: {bad[0]}, den: {bad[1]} }}" if form == "ratio" else bad[0]
-        )
-        args_bad = ", ".join([badval] + [literal(v, form) for v in vals[1:]])
-        tests += [
-            (
-                f"        assert_eq!(rm_sections_error_kind({export}("
-                f"{args_bad}, &mut out, null_mut())), RM_SECTIONS_INVALID_INPUT);"
-            ),
-            "        assert_eq!(out, expected);",
-        ]
-    tests += [
-        (
-            f"        assert_eq!(rm_sections_error_kind({export}("
-            f"{actual}, null_mut(), null_mut())), RM_SECTIONS_NULL_POINTER);"
-        ),
-        "    }",
-        "}",
-        "",
-    ]
+    tests += checked_call(
+        f"rm_sections_{name}({plain}, &raw mut expected, null_mut())", "0"
+    )
+    tests += checked_call(f"{export}({actual}, &raw mut out, null_mut())", "0")
+    tests += ["    assert_eq!(out, expected);"]
+    for index in range(len(vals)):
+        for bad in (
+            [Fraction(9_007_199_254_740_993), None]
+            if form == "ratio"
+            else [Fraction(9_007_199_254_740_993)]
+        ):
+            args = [literal(v, form) for v in vals]
+            args[index] = (
+                literal(bad, form) if bad is not None else "RmRatio { num: 1, den: 0 }"
+            )
+            args_bad = ", ".join(args)
+            tests += checked_call(
+                f"{export}({args_bad}, &raw mut out, null_mut())",
+                str(1 + 256 * (index + 1)),
+            )
+            tests += ["    assert_eq!(out, expected);"]
+    tests += checked_call(
+        f"{export}({actual}, null_mut(), null_mut())", str(5 + 256 * (len(vals) + 1))
+    )
+    tests += ["}", ""]
     return tests
+
+
+def emit_float_test(name: str, values: list[Fraction]) -> list[str]:
+    """Exercise the existing float form at the unscaled index example."""
+    actual = ", ".join(f"{v.numerator}.0_f32 / {v.denominator}.0_f32" for v in values)
+    init = (
+        "RmSectionsMoments { ixx: 0.0_f32, iyy: 0.0, ixy: 0.0 }"
+        if name in ("shift", "rotate")
+        else "0.0_f32"
+    )
+    args = [f"{v.numerator}.0_f32 / {v.denominator}.0_f32" for v in values]
+    if name in ("shift", "rotate"):
+        moments = "ricemath_sections::Moments { ixx: " + args[0]
+        moments += ", iyy: " + args[1] + ", ixy: " + args[2] + " }"
+        expected = f"ricemath_sections::{name}({moments}, " + ", ".join(args[3:]) + ")"
+        expected = (
+            f"RmSectionsMoments {{ ixx: ({expected}).ixx, "
+             f"iyy: ({expected}).iyy, ixy: ({expected}).ixy }}"
+        )
+    else:
+        expected = f"ricemath_sections::torsion::{name}({actual}).unwrap()"
+    return (
+        ["#[test]", f"fn {name}_f32_index_example() {{", f"    let mut out = {init};"]
+        + checked_call(
+            f"rm_sections_{name}_f32({actual}, &raw mut out, null_mut())", "0"
+        )
+        + [f"    assert_eq!(out, {expected});", "}", ""]
+    )
 
 
 def inputs_and_values(
@@ -232,7 +256,8 @@ def render() -> dict[Path, str]:
         "    pub den: i64,",
         "}",
         "fn real(value: RmRatio, name: &'static str) -> Result<f64, Fault> {",
-        """    let integer = if value.den != 0 && i128::from(value.num) % i128::from(value.den) == 0 {
+        """    let integral = value.den != 0 && i128::from(value.num) % i128::from(value.den) == 0;
+    let integer = if integral {
         let size = (i128::from(value.num) / i128::from(value.den)).unsigned_abs();
         128 - size.leading_zeros() <= 53 + size.trailing_zeros()
     } else { true };
@@ -272,6 +297,7 @@ def render() -> dict[Path, str]:
         if not forms:
             continue
         inputs, values = inputs_and_values(decl, row)
+        tests += emit_float_test(name, values)
         for form in forms:
             c_lines, rust_lines = emit_form(name, inputs, form)
             c += c_lines

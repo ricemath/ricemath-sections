@@ -15,7 +15,8 @@ pub struct RmRatio {
     pub den: i64,
 }
 fn real(value: RmRatio, name: &'static str) -> Result<f64, Fault> {
-    let integer = if value.den != 0 && i128::from(value.num) % i128::from(value.den) == 0 {
+    let integral = value.den != 0 && i128::from(value.num) % i128::from(value.den) == 0;
+    let integer = if integral {
         let size = (i128::from(value.num) / i128::from(value.den)).unsigned_abs();
         128 - size.leading_zeros() <= 53 + size.trailing_zeros()
     } else {
