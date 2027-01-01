@@ -653,6 +653,8 @@ def render(
     head += f"use crate::{{{', '.join(sorted(names, key=lambda n: (n == 'number', n)))}}};\n\n"
     test = (
         "\n#[cfg(test)]\nmod tests {\n    use super::*;\n\n" + "\n".join(tests) + "}\n"
+        if tests
+        else ""
     )
     return head + text + test
 

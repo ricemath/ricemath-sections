@@ -36,9 +36,3 @@ pub fn rectangle_batch_ratio(
     let (height_f64, _work) = number::fill(height, work, "height")?;
     Ok(super::rectangle_batch(width_f64, height_f64, out))
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-}
