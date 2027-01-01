@@ -2079,8 +2079,10 @@ Mixed single and double arguments use double precision. Results retain the exist
 Python result types. Every ratio result in the current shared list is rounded, so no
 current function returns an exact Fraction result.
 
-The following index entries have restrictions. Real fields in a `Moments` record count
-as arguments for `shift`, `rotate`, and single precision selection. Python converts caller
+The following index entries have restrictions. The scalar arguments select precision for `shift` and `rotate`; their Moments
+fields are converted to that precision. The compiled Moments constructor stores doubles,
+so it cannot retain a field's original NumPy or Fraction type. For record-only `principal`,
+use the explicit `_f32` name when the record has already converted its fields. Python converts caller
 records and sequences; the geometry library allocates no conversion buffer.
 
 | Functions | Unavailable forms and reason |
