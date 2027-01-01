@@ -103,11 +103,12 @@ fn torsion_circle_i64_bad_integer_0() {
     let mut out = 17.0;
     // SAFETY: outputs are aligned local values, and detail is null.
     let code =
-        unsafe { rm_sections_torsion_circle_i64(9007199254740993, &raw mut out, null_mut()) };
+        unsafe { rm_sections_torsion_circle_i64(9_007_199_254_740_993, &raw mut out, null_mut()) };
     assert_eq!(code, 257);
     assert_eq!(out, 17.0);
     // SAFETY: outputs are aligned local values, and detail is null.
-    let code = unsafe { rm_sections_torsion_circle_i64(9007199254740993, null_mut(), null_mut()) };
+    let code =
+        unsafe { rm_sections_torsion_circle_i64(9_007_199_254_740_993, null_mut(), null_mut()) };
     assert_eq!(code, 517);
 }
 
@@ -302,13 +303,13 @@ fn torsion_hollow_circle_i64_bad_integer_0() {
     let mut out = 17.0;
     // SAFETY: outputs are aligned local values, and detail is null.
     let code = unsafe {
-        rm_sections_torsion_hollow_circle_i64(9007199254740993, 1, &raw mut out, null_mut())
+        rm_sections_torsion_hollow_circle_i64(9_007_199_254_740_993, 1, &raw mut out, null_mut())
     };
     assert_eq!(code, 257);
     assert_eq!(out, 17.0);
     // SAFETY: outputs are aligned local values, and detail is null.
     let code = unsafe {
-        rm_sections_torsion_hollow_circle_i64(9007199254740993, 1, null_mut(), null_mut())
+        rm_sections_torsion_hollow_circle_i64(9_007_199_254_740_993, 1, null_mut(), null_mut())
     };
     assert_eq!(code, 773);
 }
@@ -318,13 +319,13 @@ fn torsion_hollow_circle_i64_bad_integer_1() {
     let mut out = 17.0;
     // SAFETY: outputs are aligned local values, and detail is null.
     let code = unsafe {
-        rm_sections_torsion_hollow_circle_i64(20, 9007199254740993, &raw mut out, null_mut())
+        rm_sections_torsion_hollow_circle_i64(20, 9_007_199_254_740_993, &raw mut out, null_mut())
     };
     assert_eq!(code, 513);
     assert_eq!(out, 17.0);
     // SAFETY: outputs are aligned local values, and detail is null.
     let code = unsafe {
-        rm_sections_torsion_hollow_circle_i64(20, 9007199254740993, null_mut(), null_mut())
+        rm_sections_torsion_hollow_circle_i64(20, 9_007_199_254_740_993, null_mut(), null_mut())
     };
     assert_eq!(code, 773);
 }
@@ -516,13 +517,15 @@ fn torsion_ellipse_i64_example_and_errors() {
 fn torsion_ellipse_i64_bad_integer_0() {
     let mut out = 17.0;
     // SAFETY: outputs are aligned local values, and detail is null.
-    let code =
-        unsafe { rm_sections_torsion_ellipse_i64(9007199254740993, 2, &raw mut out, null_mut()) };
+    let code = unsafe {
+        rm_sections_torsion_ellipse_i64(9_007_199_254_740_993, 2, &raw mut out, null_mut())
+    };
     assert_eq!(code, 257);
     assert_eq!(out, 17.0);
     // SAFETY: outputs are aligned local values, and detail is null.
-    let code =
-        unsafe { rm_sections_torsion_ellipse_i64(9007199254740993, 2, null_mut(), null_mut()) };
+    let code = unsafe {
+        rm_sections_torsion_ellipse_i64(9_007_199_254_740_993, 2, null_mut(), null_mut())
+    };
     assert_eq!(code, 773);
 }
 
@@ -530,13 +533,15 @@ fn torsion_ellipse_i64_bad_integer_0() {
 fn torsion_ellipse_i64_bad_integer_1() {
     let mut out = 17.0;
     // SAFETY: outputs are aligned local values, and detail is null.
-    let code =
-        unsafe { rm_sections_torsion_ellipse_i64(4, 9007199254740993, &raw mut out, null_mut()) };
+    let code = unsafe {
+        rm_sections_torsion_ellipse_i64(4, 9_007_199_254_740_993, &raw mut out, null_mut())
+    };
     assert_eq!(code, 513);
     assert_eq!(out, 17.0);
     // SAFETY: outputs are aligned local values, and detail is null.
-    let code =
-        unsafe { rm_sections_torsion_ellipse_i64(4, 9007199254740993, null_mut(), null_mut()) };
+    let code = unsafe {
+        rm_sections_torsion_ellipse_i64(4, 9_007_199_254_740_993, null_mut(), null_mut())
+    };
     assert_eq!(code, 773);
 }
 
@@ -661,13 +666,17 @@ fn torsion_equilateral_triangle_i64_bad_integer_0() {
     let mut out = 17.0;
     // SAFETY: outputs are aligned local values, and detail is null.
     let code = unsafe {
-        rm_sections_torsion_equilateral_triangle_i64(9007199254740993, &raw mut out, null_mut())
+        rm_sections_torsion_equilateral_triangle_i64(
+            9_007_199_254_740_993,
+            &raw mut out,
+            null_mut(),
+        )
     };
     assert_eq!(code, 257);
     assert_eq!(out, 17.0);
     // SAFETY: outputs are aligned local values, and detail is null.
     let code = unsafe {
-        rm_sections_torsion_equilateral_triangle_i64(9007199254740993, null_mut(), null_mut())
+        rm_sections_torsion_equilateral_triangle_i64(9_007_199_254_740_993, null_mut(), null_mut())
     };
     assert_eq!(code, 517);
 }
@@ -862,13 +871,15 @@ fn torsion_rectangle_i64_example_and_errors() {
 fn torsion_rectangle_i64_bad_integer_0() {
     let mut out = 17.0;
     // SAFETY: outputs are aligned local values, and detail is null.
-    let code =
-        unsafe { rm_sections_torsion_rectangle_i64(9007199254740993, 2, &raw mut out, null_mut()) };
+    let code = unsafe {
+        rm_sections_torsion_rectangle_i64(9_007_199_254_740_993, 2, &raw mut out, null_mut())
+    };
     assert_eq!(code, 257);
     assert_eq!(out, 17.0);
     // SAFETY: outputs are aligned local values, and detail is null.
-    let code =
-        unsafe { rm_sections_torsion_rectangle_i64(9007199254740993, 2, null_mut(), null_mut()) };
+    let code = unsafe {
+        rm_sections_torsion_rectangle_i64(9_007_199_254_740_993, 2, null_mut(), null_mut())
+    };
     assert_eq!(code, 773);
 }
 
@@ -876,13 +887,15 @@ fn torsion_rectangle_i64_bad_integer_0() {
 fn torsion_rectangle_i64_bad_integer_1() {
     let mut out = 17.0;
     // SAFETY: outputs are aligned local values, and detail is null.
-    let code =
-        unsafe { rm_sections_torsion_rectangle_i64(4, 9007199254740993, &raw mut out, null_mut()) };
+    let code = unsafe {
+        rm_sections_torsion_rectangle_i64(4, 9_007_199_254_740_993, &raw mut out, null_mut())
+    };
     assert_eq!(code, 513);
     assert_eq!(out, 17.0);
     // SAFETY: outputs are aligned local values, and detail is null.
-    let code =
-        unsafe { rm_sections_torsion_rectangle_i64(4, 9007199254740993, null_mut(), null_mut()) };
+    let code = unsafe {
+        rm_sections_torsion_rectangle_i64(4, 9_007_199_254_740_993, null_mut(), null_mut())
+    };
     assert_eq!(code, 773);
 }
 
@@ -1624,7 +1637,16 @@ fn shift_i64_bad_integer_0() {
     };
     // SAFETY: outputs are aligned local values, and detail is null.
     let code = unsafe {
-        rm_sections_shift_i64(9007199254740993, 4, 0, 12, 0, 18, &raw mut out, null_mut())
+        rm_sections_shift_i64(
+            9_007_199_254_740_993,
+            4,
+            0,
+            12,
+            0,
+            18,
+            &raw mut out,
+            null_mut(),
+        )
     };
     assert_eq!(code, 257);
     assert_eq!(
@@ -1636,8 +1658,18 @@ fn shift_i64_bad_integer_0() {
         }
     );
     // SAFETY: outputs are aligned local values, and detail is null.
-    let code =
-        unsafe { rm_sections_shift_i64(9007199254740993, 4, 0, 12, 0, 18, null_mut(), null_mut()) };
+    let code = unsafe {
+        rm_sections_shift_i64(
+            9_007_199_254_740_993,
+            4,
+            0,
+            12,
+            0,
+            18,
+            null_mut(),
+            null_mut(),
+        )
+    };
     assert_eq!(code, 1797);
 }
 
@@ -1650,7 +1682,16 @@ fn shift_i64_bad_integer_1() {
     };
     // SAFETY: outputs are aligned local values, and detail is null.
     let code = unsafe {
-        rm_sections_shift_i64(1, 9007199254740993, 0, 12, 0, 18, &raw mut out, null_mut())
+        rm_sections_shift_i64(
+            1,
+            9_007_199_254_740_993,
+            0,
+            12,
+            0,
+            18,
+            &raw mut out,
+            null_mut(),
+        )
     };
     assert_eq!(code, 513);
     assert_eq!(
@@ -1662,8 +1703,18 @@ fn shift_i64_bad_integer_1() {
         }
     );
     // SAFETY: outputs are aligned local values, and detail is null.
-    let code =
-        unsafe { rm_sections_shift_i64(1, 9007199254740993, 0, 12, 0, 18, null_mut(), null_mut()) };
+    let code = unsafe {
+        rm_sections_shift_i64(
+            1,
+            9_007_199_254_740_993,
+            0,
+            12,
+            0,
+            18,
+            null_mut(),
+            null_mut(),
+        )
+    };
     assert_eq!(code, 1797);
 }
 
@@ -1676,7 +1727,16 @@ fn shift_i64_bad_integer_2() {
     };
     // SAFETY: outputs are aligned local values, and detail is null.
     let code = unsafe {
-        rm_sections_shift_i64(1, 4, 9007199254740993, 12, 0, 18, &raw mut out, null_mut())
+        rm_sections_shift_i64(
+            1,
+            4,
+            9_007_199_254_740_993,
+            12,
+            0,
+            18,
+            &raw mut out,
+            null_mut(),
+        )
     };
     assert_eq!(code, 769);
     assert_eq!(
@@ -1688,8 +1748,18 @@ fn shift_i64_bad_integer_2() {
         }
     );
     // SAFETY: outputs are aligned local values, and detail is null.
-    let code =
-        unsafe { rm_sections_shift_i64(1, 4, 9007199254740993, 12, 0, 18, null_mut(), null_mut()) };
+    let code = unsafe {
+        rm_sections_shift_i64(
+            1,
+            4,
+            9_007_199_254_740_993,
+            12,
+            0,
+            18,
+            null_mut(),
+            null_mut(),
+        )
+    };
     assert_eq!(code, 1797);
 }
 
@@ -1702,7 +1772,16 @@ fn shift_i64_bad_integer_3() {
     };
     // SAFETY: outputs are aligned local values, and detail is null.
     let code = unsafe {
-        rm_sections_shift_i64(1, 4, 0, 9007199254740993, 0, 18, &raw mut out, null_mut())
+        rm_sections_shift_i64(
+            1,
+            4,
+            0,
+            9_007_199_254_740_993,
+            0,
+            18,
+            &raw mut out,
+            null_mut(),
+        )
     };
     assert_eq!(code, 1025);
     assert_eq!(
@@ -1714,8 +1793,18 @@ fn shift_i64_bad_integer_3() {
         }
     );
     // SAFETY: outputs are aligned local values, and detail is null.
-    let code =
-        unsafe { rm_sections_shift_i64(1, 4, 0, 9007199254740993, 0, 18, null_mut(), null_mut()) };
+    let code = unsafe {
+        rm_sections_shift_i64(
+            1,
+            4,
+            0,
+            9_007_199_254_740_993,
+            0,
+            18,
+            null_mut(),
+            null_mut(),
+        )
+    };
     assert_eq!(code, 1797);
 }
 
@@ -1728,7 +1817,16 @@ fn shift_i64_bad_integer_4() {
     };
     // SAFETY: outputs are aligned local values, and detail is null.
     let code = unsafe {
-        rm_sections_shift_i64(1, 4, 0, 12, 9007199254740993, 18, &raw mut out, null_mut())
+        rm_sections_shift_i64(
+            1,
+            4,
+            0,
+            12,
+            9_007_199_254_740_993,
+            18,
+            &raw mut out,
+            null_mut(),
+        )
     };
     assert_eq!(code, 1281);
     assert_eq!(
@@ -1740,8 +1838,18 @@ fn shift_i64_bad_integer_4() {
         }
     );
     // SAFETY: outputs are aligned local values, and detail is null.
-    let code =
-        unsafe { rm_sections_shift_i64(1, 4, 0, 12, 9007199254740993, 18, null_mut(), null_mut()) };
+    let code = unsafe {
+        rm_sections_shift_i64(
+            1,
+            4,
+            0,
+            12,
+            9_007_199_254_740_993,
+            18,
+            null_mut(),
+            null_mut(),
+        )
+    };
     assert_eq!(code, 1797);
 }
 
@@ -1754,7 +1862,16 @@ fn shift_i64_bad_integer_5() {
     };
     // SAFETY: outputs are aligned local values, and detail is null.
     let code = unsafe {
-        rm_sections_shift_i64(1, 4, 0, 12, 0, 9007199254740993, &raw mut out, null_mut())
+        rm_sections_shift_i64(
+            1,
+            4,
+            0,
+            12,
+            0,
+            9_007_199_254_740_993,
+            &raw mut out,
+            null_mut(),
+        )
     };
     assert_eq!(code, 1537);
     assert_eq!(
@@ -1766,8 +1883,18 @@ fn shift_i64_bad_integer_5() {
         }
     );
     // SAFETY: outputs are aligned local values, and detail is null.
-    let code =
-        unsafe { rm_sections_shift_i64(1, 4, 0, 12, 0, 9007199254740993, null_mut(), null_mut()) };
+    let code = unsafe {
+        rm_sections_shift_i64(
+            1,
+            4,
+            0,
+            12,
+            0,
+            9_007_199_254_740_993,
+            null_mut(),
+            null_mut(),
+        )
+    };
     assert_eq!(code, 1797);
 }
 
@@ -2269,7 +2396,7 @@ fn rotate_i64_bad_integer_0() {
     };
     // SAFETY: outputs are aligned local values, and detail is null.
     let code =
-        unsafe { rm_sections_rotate_i64(9007199254740993, 4, 0, 3, &raw mut out, null_mut()) };
+        unsafe { rm_sections_rotate_i64(9_007_199_254_740_993, 4, 0, 3, &raw mut out, null_mut()) };
     assert_eq!(code, 257);
     assert_eq!(
         out,
@@ -2280,7 +2407,8 @@ fn rotate_i64_bad_integer_0() {
         }
     );
     // SAFETY: outputs are aligned local values, and detail is null.
-    let code = unsafe { rm_sections_rotate_i64(9007199254740993, 4, 0, 3, null_mut(), null_mut()) };
+    let code =
+        unsafe { rm_sections_rotate_i64(9_007_199_254_740_993, 4, 0, 3, null_mut(), null_mut()) };
     assert_eq!(code, 1285);
 }
 
@@ -2293,7 +2421,7 @@ fn rotate_i64_bad_integer_1() {
     };
     // SAFETY: outputs are aligned local values, and detail is null.
     let code =
-        unsafe { rm_sections_rotate_i64(1, 9007199254740993, 0, 3, &raw mut out, null_mut()) };
+        unsafe { rm_sections_rotate_i64(1, 9_007_199_254_740_993, 0, 3, &raw mut out, null_mut()) };
     assert_eq!(code, 513);
     assert_eq!(
         out,
@@ -2304,7 +2432,8 @@ fn rotate_i64_bad_integer_1() {
         }
     );
     // SAFETY: outputs are aligned local values, and detail is null.
-    let code = unsafe { rm_sections_rotate_i64(1, 9007199254740993, 0, 3, null_mut(), null_mut()) };
+    let code =
+        unsafe { rm_sections_rotate_i64(1, 9_007_199_254_740_993, 0, 3, null_mut(), null_mut()) };
     assert_eq!(code, 1285);
 }
 
@@ -2317,7 +2446,7 @@ fn rotate_i64_bad_integer_2() {
     };
     // SAFETY: outputs are aligned local values, and detail is null.
     let code =
-        unsafe { rm_sections_rotate_i64(1, 4, 9007199254740993, 3, &raw mut out, null_mut()) };
+        unsafe { rm_sections_rotate_i64(1, 4, 9_007_199_254_740_993, 3, &raw mut out, null_mut()) };
     assert_eq!(code, 769);
     assert_eq!(
         out,
@@ -2328,7 +2457,8 @@ fn rotate_i64_bad_integer_2() {
         }
     );
     // SAFETY: outputs are aligned local values, and detail is null.
-    let code = unsafe { rm_sections_rotate_i64(1, 4, 9007199254740993, 3, null_mut(), null_mut()) };
+    let code =
+        unsafe { rm_sections_rotate_i64(1, 4, 9_007_199_254_740_993, 3, null_mut(), null_mut()) };
     assert_eq!(code, 1285);
 }
 
@@ -2341,7 +2471,7 @@ fn rotate_i64_bad_integer_3() {
     };
     // SAFETY: outputs are aligned local values, and detail is null.
     let code =
-        unsafe { rm_sections_rotate_i64(1, 4, 0, 9007199254740993, &raw mut out, null_mut()) };
+        unsafe { rm_sections_rotate_i64(1, 4, 0, 9_007_199_254_740_993, &raw mut out, null_mut()) };
     assert_eq!(code, 1025);
     assert_eq!(
         out,
@@ -2352,6 +2482,7 @@ fn rotate_i64_bad_integer_3() {
         }
     );
     // SAFETY: outputs are aligned local values, and detail is null.
-    let code = unsafe { rm_sections_rotate_i64(1, 4, 0, 9007199254740993, null_mut(), null_mut()) };
+    let code =
+        unsafe { rm_sections_rotate_i64(1, 4, 0, 9_007_199_254_740_993, null_mut(), null_mut()) };
     assert_eq!(code, 1285);
 }

@@ -55,7 +55,7 @@ def literal(value: Fraction, form: str) -> str:
     """Write a C ABI input as Rust source."""
     if form == "ratio":
         return f"RmRatio {{ num: {value.numerator:_}, den: {value.denominator:_} }}"
-    return str(value.numerator)
+    return f"{value.numerator:_}"
 
 
 def formatted(lines: list[str]) -> str:

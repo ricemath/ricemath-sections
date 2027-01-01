@@ -208,6 +208,13 @@ mod tests {
         }
         assert!(names.len() >= 35, "the header lists the functions");
         for name in &names {
+            // Number forms have index examples in number_forms_generated.rs.
+            if ["_ratio", "_i64"].iter().any(|ending| {
+                name.strip_suffix(ending)
+                    .is_some_and(|plain| names.iter().any(|n| n == plain))
+            }) {
+                continue;
+            }
             let full = format!("`rm_sections_{name}`");
             assert!(
                 examples.iter().any(|e| e.title.contains(&full)),
