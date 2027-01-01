@@ -30,10 +30,19 @@ def missing(
 ) -> list[str]:
     """Return header functions that Fortran lacks and that have no exception."""
     low = fortran_text.lower()
+    # The number forms of this language come with their own task.
+    forms = {
+        n
+        for n in header_functions(header_text)
+        if n.endswith(("_ratio", "_i64"))
+        and n.rsplit("_", 1)[0] in header_functions(header_text)
+        and re.search(rf"bind\(c,\s*name='{re.escape(n.rsplit(chr(95), 1)[0])}'\)", low)
+    }
     return [
         n
         for n in header_functions(header_text)
-        if n not in exceptions
+        if n not in forms
+        and n not in exceptions
         and not re.search(rf"bind\(c,\s*name='{re.escape(n)}'\)", low)
     ]
 

@@ -89,6 +89,15 @@ end
 %! % The MEX generator does not wrap the FEM C functions; MATLAB bindings are later work.
 %! expected_skipped = {'fem_torsion_constant'; 'fem_warping_constant'; ...
 %!                     'fem_shear_areas_pilkey'; 'fem_shear_areas_cowper'};
+%! % The number forms of this language come with their own task.
+%! header = fileread(fullfile('capi', 'include', 'ricemath_sections.h'));
+%! forms = regexp(header, 'rm_sections_((\w+)_(?:ratio|i64))\(', 'tokens');
+%! for k = 1:numel(forms)
+%!   plain = fullfile('matlab', 'generated', '+ricemath', '+sections', [forms{k}{2} '.m']);
+%!   if exist(plain, 'file') == 2
+%!     expected_skipped{end + 1, 1} = forms{k}{1};
+%!   end
+%! end
 %! assert(sort(strsplit(strtrim(skipped), "\n")(:)), sort(expected_skipped));
 
 %!test

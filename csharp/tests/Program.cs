@@ -63,6 +63,8 @@ Run("coverage", () =>
     {
         count++;
         string name = m.Groups[1].Value;
+        // The number forms of this language come with their own task.
+        if (Regex.IsMatch(name, @"_(ratio|i64)$") && text.Contains("rm_sections_" + Regex.Replace(name, @"_(ratio|i64)$", "") + "(", StringComparison.Ordinal)) continue;
         if (notCallable.Contains(name))
         {
             Require(page.Contains("`rm_sections_" + name + "`"), "no reason for " + name);

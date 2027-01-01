@@ -7,7 +7,21 @@ use core::sync::atomic::AtomicPtr;
 /// One pointer to each exported C function; the linker keeps the symbols it names.
 #[used]
 #[rustfmt::skip]
-pub(crate) static KEEP: [AtomicPtr<()>; 125] = [
+pub(crate) static KEEP: [AtomicPtr<()>; 139] = [
+    AtomicPtr::new(ricemath_sections_capi::rm_sections_torsion_circle_ratio as *mut ()),
+    AtomicPtr::new(ricemath_sections_capi::rm_sections_torsion_circle_i64 as *mut ()),
+    AtomicPtr::new(ricemath_sections_capi::rm_sections_torsion_hollow_circle_ratio as *mut ()),
+    AtomicPtr::new(ricemath_sections_capi::rm_sections_torsion_hollow_circle_i64 as *mut ()),
+    AtomicPtr::new(ricemath_sections_capi::rm_sections_torsion_ellipse_ratio as *mut ()),
+    AtomicPtr::new(ricemath_sections_capi::rm_sections_torsion_ellipse_i64 as *mut ()),
+    AtomicPtr::new(ricemath_sections_capi::rm_sections_torsion_equilateral_triangle_ratio as *mut ()),
+    AtomicPtr::new(ricemath_sections_capi::rm_sections_torsion_equilateral_triangle_i64 as *mut ()),
+    AtomicPtr::new(ricemath_sections_capi::rm_sections_torsion_rectangle_ratio as *mut ()),
+    AtomicPtr::new(ricemath_sections_capi::rm_sections_torsion_rectangle_i64 as *mut ()),
+    AtomicPtr::new(ricemath_sections_capi::rm_sections_shift_ratio as *mut ()),
+    AtomicPtr::new(ricemath_sections_capi::rm_sections_shift_i64 as *mut ()),
+    AtomicPtr::new(ricemath_sections_capi::rm_sections_rotate_ratio as *mut ()),
+    AtomicPtr::new(ricemath_sections_capi::rm_sections_rotate_i64 as *mut ()),
     AtomicPtr::new(ricemath_sections_capi::rm_sections_rectangle as *mut ()),
     AtomicPtr::new(ricemath_sections_capi::rm_sections_rectangle_f32 as *mut ()),
     AtomicPtr::new(ricemath_sections_capi::rm_sections_circle as *mut ()),

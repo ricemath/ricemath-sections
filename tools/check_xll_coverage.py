@@ -66,7 +66,9 @@ def header_functions(text: str) -> list[str]:
 
 def xll_names(text: str) -> set[str]:
     """Return the C function names that the XLL text wraps."""
-    names = {"rm_sections_" + n for n in re.findall(r"^UDF\((\w+),", text, re.MULTILINE)}
+    names = {
+        "rm_sections_" + n for n in re.findall(r"^UDF\((\w+),", text, re.MULTILINE)
+    }
     names |= {"rm_sections_" + n + "_u" for n in re.findall(r"UDF_U\d\((\w+)", text)}
     return names
 
@@ -76,7 +78,19 @@ def missing(
 ) -> list[str]:
     """Return header functions that the XLL lacks and that have no exception."""
     have = xll_names(xll_text)
-    return [n for n in header_functions(header_text) if n not in exceptions and n not in have]
+    # The number forms of this language come with their own task.
+    forms = {
+        n
+        for n in header_functions(header_text)
+        if n.endswith(("_ratio", "_i64"))
+        and n.rsplit("_", 1)[0] in header_functions(header_text)
+        and n.rsplit("_", 1)[0] in have
+    }
+    return [
+        n
+        for n in header_functions(header_text)
+        if n not in forms and n not in exceptions and n not in have
+    ]
 
 
 def main() -> int:

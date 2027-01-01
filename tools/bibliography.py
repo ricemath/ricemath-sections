@@ -74,7 +74,7 @@ def scan_src(root: Path, modules: set | list) -> list:
                 typ = m[1] if m and " for " not in line else None
                 if " for " in line:
                     mode = "traitimpl"
-            m = re.match(r"\s*pub (?:const )?fn ([A-Za-z_]\w*)", line)
+            m = re.match(r'\s*pub (?:const )?(?:unsafe )?(?:extern "C" )?fn ([A-Za-z_]\w*)', line)
             nested = mode is None and line.startswith("    ") and typ is None
             if m and mode in (None, "macro") and not nested:
                 out.append((mod, typ, m[1], i, mode == "macro"))
@@ -437,6 +437,9 @@ def self_test() -> None:
     def has(errs: list, text: str) -> None:
         assert any(text in e for e in errs), (text, errs)
 
+    with tempfile.TemporaryDirectory() as directory:
+        root = sample(Path(directory), **{"src/m.rs": 'pub unsafe extern "C" fn gamma() {}\n'})
+        assert scan_src(root, ["m"])[0][2] == "gamma"
     assert not run(), run()
     ft, mc, fg = FUNCS_TOML, "docs/missing-citations.txt", "docs/bibliography/first-gaps.txt"
     has(run(**{"src/m.rs": SAMPLE_SRC + "\npub fn gamma() {}\n"}),

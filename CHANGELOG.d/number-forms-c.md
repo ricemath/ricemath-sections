@@ -1,0 +1,2 @@
+- Generate checked C ratio and int64 forms from the shared number-form index, with coverage and conversion edge tests.
+- Keep MATLAB skipped-export coverage strict while recognizing C ratio and integer forms when their plain MATLAB wrapper exists.

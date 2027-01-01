@@ -122,9 +122,18 @@ package body Ricemath_Header_Coverage_Tests is
             if Stop <= Header'Last and then Header (Stop) = '(' then
                declare
                   Full : constant String := Header (Start .. Stop - 1);
-                  Name : constant String :=
-                    (if Full'Length > 4 and then Full (Full'Last - 3 .. Full'Last) = "_f32"
+                  --  The number forms of this language come with their own task.
+                  Plain : constant String :=
+                    (if Full'Length > 6 and then Full (Full'Last - 5 .. Full'Last) = "_ratio"
+                     then Full (Full'First .. Full'Last - 6)
+                     elsif Full'Length > 4 and then Full (Full'Last - 3 .. Full'Last) = "_i64"
                      then Full (Full'First .. Full'Last - 4) else Full);
+                  Name : constant String :=
+                    (if Plain /= Full and then
+                       Ada.Strings.Fixed.Index (Header, Marker & Plain & "(") > 0
+                     then Plain else
+                    (if Full'Length > 4 and then Full (Full'Last - 3 .. Full'Last) = "_f32"
+                     then Full (Full'First .. Full'Last - 4) else Full));
                   Skip : constant Boolean :=
                     Name = "version" or else Name = "error_kind"
                     or else Name = "error_kind_name" or else Name = "status_name";

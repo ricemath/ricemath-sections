@@ -8,7 +8,15 @@ use std::path::Path;
 /// The start of each function name of the C header.
 const PREFIX: &str = "rm_sections_";
 /// Endings of a second form of a function. The plain function has the test.
-const FORMS: [&str; 5] = ["_u", "_propagate", "_f32", "_batch", "_exact"];
+const FORMS: [&str; 7] = [
+    "_u",
+    "_propagate",
+    "_f32",
+    "_batch",
+    "_exact",
+    "_ratio",
+    "_i64",
+];
 
 fn read(name: &str) -> String {
     let path = Path::new(env!("CARGO_MANIFEST_DIR")).join(name);
@@ -55,6 +63,7 @@ fn plain_functions() -> BTreeSet<String> {
     let all: BTreeSet<&str> = exports
         .chain(entries)
         .map(|name| name.rsplit("::").next().unwrap_or(name))
+        .map(|name| name.strip_prefix(PREFIX).unwrap_or(name))
         .filter(|name| words(name).count() == 1)
         .collect();
     let second = |name: &str| {
