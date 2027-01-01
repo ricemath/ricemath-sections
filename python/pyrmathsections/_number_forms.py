@@ -6,7 +6,7 @@ import math
 import sys
 from collections.abc import Callable, Iterable
 from fractions import Fraction
-from typing import cast
+from typing import SupportsFloat, cast
 
 from ._number_forms_generated import PARAMETERS, ROWS
 
@@ -59,7 +59,7 @@ def _real(value: object, *, ratio: bool, single: bool) -> object:
             raise ValueError(msg)
         return _real(converted, ratio=ratio, single=single)
     if single:
-        converted = float(cast("float", value))
+        converted = float(cast("SupportsFloat", value))
         if math.isfinite(converted) and abs(converted) > float.fromhex("0x1.fffffep127"):
             msg = "value is outside the range of f32"
             raise ValueError(msg)

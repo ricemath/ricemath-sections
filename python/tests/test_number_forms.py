@@ -16,7 +16,7 @@ import pyrmathsections as sections
 import pytest
 from pyrmathsections._number_forms_generated import ROWS
 
-impl: ModuleType = getattr(sections, "_impl")
+impl: ModuleType = vars(sections)["_impl"]
 
 
 def test_large_integer_refused() -> None:
