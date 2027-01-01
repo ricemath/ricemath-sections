@@ -1554,11 +1554,40 @@ The constants are in the exported object `STATUS` of the module, for example `ST
 
 ## Number types
 
-- Each value is a JavaScript `number`. The `f64` object uses 64-bit floats. The `f32` object rounds each argument to 32 bits in the module and gives f32 values as JavaScript numbers.
-- There is one length unit. Use the same unit for all inputs. Areas are in length^2, moduli in length^3, second moments and torsion constants in length^4. Angles are in radians.
-- `zpx` and `zpy` are `null` where the library has no closed form.
-- The TypeScript types are `Section`, `Plastic`, `Moments`, `Principal`, `Part`, `Functions` and `Sections`. They are in `sections.d.ts` in the package.
-- Use one `load()` result in one thread. A worker thread loads its own module.
+Plain calls in `m.f64` take JavaScript numbers. Existing `m.f32` calls keep their names.
+Generated `nameF32` calls in either namespace round each real input with `Math.fround`
+and run the single precision calculation. Results are JavaScript numbers with single
+precision values. A finite input above the single precision range throws `RangeError`.
+
+`nameRatio` accepts a `bigint` or `{ num, den }` with `bigint` parts for each real input.
+You can mix these inputs, including the fields of a moments record. Each part must fit
+in a signed 64-bit integer. A zero denominator throws `RangeError`. A bare integer
+that cannot be held exactly by a JavaScript number, such as `2n ** 53n + 1n`, also
+throws `RangeError`. A fraction is rounded once to a number before the calculation.
+All ratio results in the current inventory are rounded numbers or records of numbers;
+there are no exact-result forms in this inventory. `nameI64` accepts only `bigint`
+inputs and applies the same range and precision checks. These forms always use the
+64-bit calculation, including when called through `m.f32`.
+
+```js
+console.log(m.f64.torsionCircle(2)); // 1.5707963267948966
+console.log(m.f64.torsionCircleF32(2)); // 1.5707963705062866
+console.log(m.f64.torsionCircleRatio({ num: 2n, den: 1n })); // 1.5707963267948966
+console.log(m.f64.torsionCircleI64(2n)); // 1.5707963267948966
+```
+
+The existing shape constructors have their existing `m.f32` form. They have no ratio
+or integer suffix because the shared inventory has no constructor rows. For indexed
+functions whose ratio or integer column is `-`, that form does not exist here:
+`polygon`, `polygon_plastic`, `torsion_thin_wall_open_approx`, the five `fem` functions,
+and `principal`. Their input records, meshes or work buffers have no such form in the
+shared inventory. The following indexed forms also have no wrapper:
+
+<!-- number-forms:begin -->
+- `polygon_batch`: no existing JavaScript binding; its Rust API uses slices and output buffers.
+- `rectangle_batch`: no existing JavaScript binding; its Rust API uses slices and output buffers.
+- `torsion_thin_wall_closed`: ratio and integer forms are absent because input arrays need conversion buffers; this binding retains its existing float forms.
+<!-- number-forms:end -->
 
 ## Accuracy
 

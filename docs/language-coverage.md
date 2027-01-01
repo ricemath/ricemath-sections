@@ -23,8 +23,6 @@ Functions that a language does not have yet are in tools/language_gaps/LANGUAGE.
 | go | i_shape_symmetric_filleted | the name is NewIShapeSymmetricFilleted |
 | go | i_shape_symmetric_tapered | the name is NewIShapeSymmetricTapered |
 | go | tee_filleted | the name is NewTeeFilleted |
-| wasm | *_ratio | the forms of this language come with its own task |
-| wasm | *_i64 | the forms of this language come with its own task |
 | go | *_ratio | the forms of this language come with its own task |
 | go | *_i64 | the forms of this language come with its own task |
 | ada | *_ratio | the forms of this language come with its own task |
