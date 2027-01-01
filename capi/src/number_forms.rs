@@ -40,6 +40,10 @@ fn real(value: RmRatio, name: &'static str) -> Result<f64, Fault> {
 /// # Safety
 /// `out` must be aligned, writable and disjoint from `detail`.
 /// `detail` may be null; otherwise it must be aligned and writable.
+///
+/// # References
+///
+/// Same method as `torsion_circle`.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_sections_torsion_circle_ratio(
     diameter: RmRatio,
@@ -60,6 +64,10 @@ pub unsafe extern "C" fn rm_sections_torsion_circle_ratio(
 /// # Safety
 /// `out` must be aligned, writable and disjoint from `detail`.
 /// `detail` may be null; otherwise it must be aligned and writable.
+///
+/// # References
+///
+/// Same method as `torsion_circle`.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_sections_torsion_circle_i64(
     diameter: i64,
@@ -86,6 +94,10 @@ pub unsafe extern "C" fn rm_sections_torsion_circle_i64(
 /// # Safety
 /// `out` must be aligned, writable and disjoint from `detail`.
 /// `detail` may be null; otherwise it must be aligned and writable.
+///
+/// # References
+///
+/// Same method as `torsion_hollow_circle`.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_sections_torsion_hollow_circle_ratio(
     diameter: RmRatio,
@@ -109,6 +121,10 @@ pub unsafe extern "C" fn rm_sections_torsion_hollow_circle_ratio(
 /// # Safety
 /// `out` must be aligned, writable and disjoint from `detail`.
 /// `detail` may be null; otherwise it must be aligned and writable.
+///
+/// # References
+///
+/// Same method as `torsion_hollow_circle`.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_sections_torsion_hollow_circle_i64(
     diameter: i64,
@@ -144,6 +160,10 @@ pub unsafe extern "C" fn rm_sections_torsion_hollow_circle_i64(
 /// # Safety
 /// `out` must be aligned, writable and disjoint from `detail`.
 /// `detail` may be null; otherwise it must be aligned and writable.
+///
+/// # References
+///
+/// Same method as `torsion_ellipse`.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_sections_torsion_ellipse_ratio(
     width: RmRatio,
@@ -167,6 +187,10 @@ pub unsafe extern "C" fn rm_sections_torsion_ellipse_ratio(
 /// # Safety
 /// `out` must be aligned, writable and disjoint from `detail`.
 /// `detail` may be null; otherwise it must be aligned and writable.
+///
+/// # References
+///
+/// Same method as `torsion_ellipse`.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_sections_torsion_ellipse_i64(
     width: i64,
@@ -196,6 +220,10 @@ pub unsafe extern "C" fn rm_sections_torsion_ellipse_i64(
 /// # Safety
 /// `out` must be aligned, writable and disjoint from `detail`.
 /// `detail` may be null; otherwise it must be aligned and writable.
+///
+/// # References
+///
+/// Same method as `torsion_equilateral_triangle`.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_sections_torsion_equilateral_triangle_ratio(
     side: RmRatio,
@@ -216,6 +244,10 @@ pub unsafe extern "C" fn rm_sections_torsion_equilateral_triangle_ratio(
 /// # Safety
 /// `out` must be aligned, writable and disjoint from `detail`.
 /// `detail` may be null; otherwise it must be aligned and writable.
+///
+/// # References
+///
+/// Same method as `torsion_equilateral_triangle`.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_sections_torsion_equilateral_triangle_i64(
     side: i64,
@@ -236,6 +268,10 @@ pub unsafe extern "C" fn rm_sections_torsion_equilateral_triangle_i64(
 /// # Safety
 /// `out` must be aligned, writable and disjoint from `detail`.
 /// `detail` may be null; otherwise it must be aligned and writable.
+///
+/// # References
+///
+/// Same method as `torsion_rectangle`.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_sections_torsion_rectangle_ratio(
     width: RmRatio,
@@ -259,6 +295,10 @@ pub unsafe extern "C" fn rm_sections_torsion_rectangle_ratio(
 /// # Safety
 /// `out` must be aligned, writable and disjoint from `detail`.
 /// `detail` may be null; otherwise it must be aligned and writable.
+///
+/// # References
+///
+/// Same method as `torsion_rectangle`.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_sections_torsion_rectangle_i64(
     width: i64,
@@ -288,6 +328,10 @@ pub unsafe extern "C" fn rm_sections_torsion_rectangle_i64(
 /// # Safety
 /// `out` must be aligned, writable and disjoint from `detail`.
 /// `detail` may be null; otherwise it must be aligned and writable.
+///
+/// # References
+///
+/// Same method as `shift`.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_sections_shift_ratio(
     ixx: RmRatio,
@@ -327,6 +371,10 @@ pub unsafe extern "C" fn rm_sections_shift_ratio(
 /// # Safety
 /// `out` must be aligned, writable and disjoint from `detail`.
 /// `detail` may be null; otherwise it must be aligned and writable.
+///
+/// # References
+///
+/// Same method as `shift`.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_sections_shift_i64(
     ixx: i64,
@@ -366,6 +414,10 @@ pub unsafe extern "C" fn rm_sections_shift_i64(
 /// # Safety
 /// `out` must be aligned, writable and disjoint from `detail`.
 /// `detail` may be null; otherwise it must be aligned and writable.
+///
+/// # References
+///
+/// Same method as `rotate`.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_sections_rotate_ratio(
     ixx: RmRatio,
@@ -395,6 +447,10 @@ pub unsafe extern "C" fn rm_sections_rotate_ratio(
 /// # Safety
 /// `out` must be aligned, writable and disjoint from `detail`.
 /// `detail` may be null; otherwise it must be aligned and writable.
+///
+/// # References
+///
+/// Same method as `rotate`.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_sections_rotate_i64(
     ixx: i64,

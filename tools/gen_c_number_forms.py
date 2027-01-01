@@ -92,6 +92,10 @@ def emit_form(
         "/// # Safety",
         "/// `out` must be aligned, writable and disjoint from `detail`.",
         "/// `detail` may be null; otherwise it must be aligned and writable.",
+        "///",
+        "/// # References",
+        "///",
+        f"/// Same method as `{name}`.",
         "#[unsafe(no_mangle)]",
         f'pub unsafe extern "C" fn {export}(',
     ]

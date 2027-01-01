@@ -63,6 +63,7 @@ fn plain_functions() -> BTreeSet<String> {
     let all: BTreeSet<&str> = exports
         .chain(entries)
         .map(|name| name.rsplit("::").next().unwrap_or(name))
+        .map(|name| name.strip_prefix(PREFIX).unwrap_or(name))
         .filter(|name| words(name).count() == 1)
         .collect();
     let second = |name: &str| {
