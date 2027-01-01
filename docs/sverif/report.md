@@ -253,3 +253,13 @@ comparison and mutation-confirmation limits (D2.4 and D7.7). Their older SKIPPED
 statements must not be read as proof of completion. No source was fetched and no
 mutation test was run. The grade above is the historical recheck 3 result; this
 repair assigns no grade. The next independent check owns the new assessment.
+
+Focused repair validation: `cargo test --offline --locked -j 2 --test
+sverif_followups --test sverif --test doc_examples` passes (2, 51 and 90 tests,
+respectively; no ignored tests). `cargo test --offline --locked -j 2 --doc`
+passes all 142 examples. Clippy with warnings denied passes for
+`--test sverif_followups`. A separate rustc test build with an empty
+`CARGO_MANIFEST_DIR` passes both new tests and prints one missing-folder line per
+test, confirming the package fallback without repository documentation.
+`tools/bibliography.py --check`, `tools/parts.py --check` and
+`tools/check_fixtures.py` pass. The full gate is reserved for the factory.
