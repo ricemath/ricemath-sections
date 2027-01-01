@@ -22,16 +22,49 @@ def camel(name: str) -> str:
     return RENAMED.get(name, first + "".join(x.title() for x in rest))
 
 
+def add_ratios(
+    row: dict[str, str],
+    name: str,
+    signature: str,
+    bindings: list[str],
+    signatures: list[str],
+    omitted: list[str],
+) -> None:
+    """Emit supported ratio and integer forms, recording unavailable array forms."""
+    if row["ratio"] == "-" and row["integer"] == "-":
+        return
+    if "[]" in signature or "Part" in signature:
+        omitted.append(
+            f"- `{row['function']}`: ratio and integer forms are absent because {REASON}."
+        )
+        return
+    if row["ratio"] not in ("-", "rounded"):
+        msg = f"exact result requires an exact implementation: {row['function']}"
+        raise ValueError(msg)
+    for key, suffix, converter, real_type, moments_type in (
+        ("ratio", "Ratio", "ratioNumber", "RatioInput", "RatioMoments"),
+        ("integer", "I64", "integerNumber", "bigint", "IntegerMoments"),
+    ):
+        if row[key] == "-":
+            continue
+        bindings.append(
+            f"    api.{name}{suffix} = (...args) => plain.{name}(...mapNumbers(args, {converter}));"
+        )
+        args, result = signature.split("): ")
+        args = re.sub(r"\bnumber\b", real_type, args).replace("Moments", moments_type)
+        signatures.append(f"  {name}{suffix}({args}): {result}")
+
+
 def build() -> dict[Path, str]:
     """Build both package files from templates and the number-form table."""
     template = ROOT / "wasm/templates"
     js = (template / "sections.js.in").read_text()
     types = (template / "sections.d.ts.in").read_text()
-    declarations = dict(re.findall(r"^  (\w+)\(([^\n]+\): [^\n]+;)$", types, re.M))
-    # Prefer the plain overload; measured overloads keep their present signatures.
-    for name, signature in re.findall(r"^  (\w+)\(([^\n]+\): [^\n]+;)$", types, re.M):
-        if "Measured" not in signature:
-            declarations[name] = signature
+    declarations = {
+        name: signature
+        for name, signature in re.findall(r"^  (\w+)\(([^\n]+\): [^\n]+;)$", types, re.MULTILINE)
+        if "Measured" not in signature
+    }
     bindings, signatures, omitted = [], [], []
     with (ROOT / "docs/number-forms.tsv").open() as stream:
         rows = list(csv.DictReader(stream, delimiter="\t"))
@@ -40,49 +73,55 @@ def build() -> dict[Path, str]:
         signature = declarations.get(name)
         if not signature:
             if any(row[key] != "-" for key in ("f32", "ratio", "integer")):
-                omitted.append(f"- `{row['function']}`: no existing JavaScript binding; its Rust API uses slices and output buffers.")
+                omitted.append(
+                    f"- `{row['function']}`: no existing JavaScript binding; "
+                    "its Rust API uses slices and output buffers."
+                )
             continue
         if row["f32"] != "-":
-            bindings.append(f'    api.{name}F32 = (...args) => single.{name}(...mapNumbers(args, toSingle));')
+            bindings.append(
+                f"    api.{name}F32 = (...args) => single.{name}(...mapNumbers(args, toSingle));"
+            )
             signatures.append(f"  {name}F32({signature}")
-        if row["ratio"] != "-" or row["integer"] != "-":
-            if "[]" in signature or "Part" in signature:
-                omitted.append(f"- `{row['function']}`: ratio and integer forms are absent because {REASON}.")
-                continue
-            if row["ratio"] not in ("-", "rounded"):
-                msg = f"exact result requires an exact implementation: {row['function']}"
-                raise ValueError(msg)
-            for key, suffix, converter, real_type, moments_type in (
-                ("ratio", "Ratio", "ratioNumber", "RatioInput", "RatioMoments"),
-                ("integer", "I64", "integerNumber", "bigint", "IntegerMoments"),
-            ):
-                if row[key] == "-":
-                    continue
-                bindings.append(f'    api.{name}{suffix} = (...args) => plain.{name}(...mapNumbers(args, {converter}));')
-                args, result = signature.split("): ")
-                args = re.sub(r"\bnumber\b", real_type, args).replace("Moments", moments_type)
-                signatures.append(f"  {name}{suffix}({args}): {result}")
+        add_ratios(row, name, signature, bindings, signatures, omitted)
     block = "\n".join(bindings)
-    js = js.replace("  return { version, exports: instance.exports, functionNames,\n    f64: functions(exports.rm_sections_wasm_call, exports.rm_sections_wasm_call_u),\n    f32: functions(exports.rm_sections_wasm_call_f32, exports.rm_sections_wasm_call_f32_u) };", """  const plain = functions(exports.rm_sections_wasm_call, exports.rm_sections_wasm_call_u);
+    start = js.index("  return { version, exports: instance.exports, functionNames,")
+    js = (
+        js[:start]
+        + """  const plain = functions(exports.rm_sections_wasm_call, exports.rm_sections_wasm_call_u);
   const single = functions(exports.rm_sections_wasm_call_f32, exports.rm_sections_wasm_call_f32_u);
   for (const api of [plain, single]) {
-""" + block + "\n  }\n  return { version, exports: instance.exports, functionNames, f64: plain, f32: single };")
-    js = js.replace("/** File name of the module", (template / "number_forms.js.in").read_text() + "\n/** File name of the module")
-    types = types.replace("export interface Functions {", """/** A signed 64-bit integer or a fraction with signed 64-bit parts. */
+"""
+        + block
+        + (
+            "\n  }\n  return { version, exports: instance.exports, functionNames,"
+            " f64: plain, f32: single };\n}\n"
+        )
+    )
+    js = js.replace(
+        "/** File name of the module",
+        (template / "number_forms.js.in").read_text() + "\n/** File name of the module",
+    )
+    types = types.replace(
+        "export interface Functions {",
+        """/** A signed 64-bit integer or a fraction with signed 64-bit parts. */
 export interface Ratio { num: bigint; den: bigint }
 export type RatioInput = bigint | Ratio;
 export interface RatioMoments { ixx: RatioInput; iyy: RatioInput; ixy: RatioInput }
 export interface IntegerMoments { ixx: bigint; iyy: bigint; ixy: bigint }
 export interface Functions {
-""" + "\n".join(signatures))
+"""
+        + "\n".join(signatures),
+    )
     page_path = ROOT / "wasm/js/README.md"
     page = page_path.read_text()
     begin, end = "<!-- number-forms:begin -->", "<!-- number-forms:end -->"
     reasons = "\n".join(omitted)
-    page = re.sub(f"{begin}.*?{end}", f"{begin}\n{reasons}\n{end}", page, flags=re.S)
+    page = re.sub(f"{begin}.*?{end}", f"{begin}\n{reasons}\n{end}", page, flags=re.DOTALL)
+    header = "// @generated by tools/gen_wasm_number_forms.py. Do not edit.\n"
     return {
-        ROOT / "wasm/js/sections.js": "// @generated by tools/gen_wasm_number_forms.py. Do not edit.\n" + js,
-        ROOT / "wasm/js/sections.d.ts": "// @generated by tools/gen_wasm_number_forms.py. Do not edit.\n" + types,
+        ROOT / "wasm/js/sections.js": header + js,
+        ROOT / "wasm/js/sections.d.ts": header + types,
         page_path: page,
     }
 
