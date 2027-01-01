@@ -144,3 +144,28 @@ def test_numpy_is_not_imported() -> None:
         check=False,
     )
     assert result.returncode == 0, result.stderr
+
+
+@pytest.mark.parametrize("name", ["polygon", "polygon_plastic", "torsion_thin_wall_open_approx"])
+def test_sequence_single_dispatch(name: str) -> None:
+    """Given existing slice bindings, when all coordinates are single, then f32 is selected."""
+    numpy = pytest.importorskip("numpy")
+    pairs = [(0.0, 0.0), (2.0, 0.0), (0.0, 2.0)]
+    if name == "torsion_thin_wall_open_approx":
+        pairs = [(8.0, 0.01)]
+    singles = [(numpy.float32(a), numpy.float32(b)) for a, b in pairs]
+    widened = [(float(a), float(b)) for a, b in singles]
+    assert getattr(sections, name)(singles) == getattr(sections, name + "_f32")(widened)
+    with pytest.raises(TypeError, match="ratio form"):
+        getattr(sections, name)([(Fraction(a), Fraction(b)) for a, b in pairs])
+
+
+def test_representable_large_integer_and_overflow() -> None:
+    """Given boundary values, when converted, then only exact f64 integers survive."""
+    assert sections.torsion_circle(2**54) == sections.torsion_circle(float(2**54))
+    with pytest.raises(ValueError, match="representable"):
+        sections.torsion_circle(2**1024)
+    with pytest.raises(ValueError, match="range of f32"):
+        sections.rotate_f32(sections.Moments(1.0, 2.0, 0.0), 2**128)
+    with pytest.raises(TypeError, match="bool"):
+        sections.polygon([(False, 0.0), (2.0, 0.0), (0.0, 2.0)])

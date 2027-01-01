@@ -44,7 +44,7 @@ def _real(value: object, *, ratio: bool, single: bool) -> object:
             raise TypeError(msg)
         if value.denominator == 1:
             return _real(value.numerator, ratio=ratio, single=single)
-        return float(value)
+        return _real(float(value), ratio=ratio, single=single)
     if isinstance(value, int):
         try:
             converted = float(value)
@@ -54,7 +54,7 @@ def _real(value: object, *, ratio: bool, single: bool) -> object:
         if converted != value:
             msg = "integer is not representable as f64"
             raise ValueError(msg)
-        return converted
+        return _real(converted, ratio=ratio, single=single)
     if single:
         converted = float(cast("float", value))
         if math.isfinite(converted) and abs(converted) > float.fromhex("0x1.fffffep127"):
