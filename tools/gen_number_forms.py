@@ -620,9 +620,12 @@ def render(
             forms.append(f32_form(f))
         if row["ratio"] != "-":
             forms.append(ratio_form(f, row["formula"]))
-        if (row["f32"] == "rounded" or row["ratio"] != "-") and row["example"] != "?":
-            if test := tests_of(f, row):
-                tests.append(test)
+        if (
+            (row["f32"] == "rounded" or row["ratio"] != "-")
+            and row["example"] != "?"
+            and (test := tests_of(f, row))
+        ):
+            tests.append(test)
     if not forms:
         return ""
     text = "\n".join(forms)
