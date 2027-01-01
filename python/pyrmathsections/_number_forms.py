@@ -4,9 +4,13 @@ import functools
 import inspect
 import math
 import sys
-from collections.abc import Callable, Iterable
+from collections.abc import Callable
 from fractions import Fraction
-from typing import SupportsFloat, cast
+from typing import TYPE_CHECKING, cast
+
+if TYPE_CHECKING:
+    from collections.abc import Iterable
+    from typing import SupportsFloat
 
 from ._number_forms_generated import PARAMETERS, ROWS
 
@@ -26,9 +30,8 @@ def _leaves(value: object, parameter: str) -> list[object]:
             raise TypeError(msg)
         return []
     if isinstance(value, (list, tuple)) or (parameter in _SEQUENCES and hasattr(value, "__iter__")):
-        return [
-            leaf for item in cast("Iterable[object]", value) for leaf in _leaves(item, parameter)
-        ]
+        items: Iterable[object] = cast("Iterable[object]", value)
+        return [leaf for item in items for leaf in _leaves(item, parameter)]
     if parameter in _RECORDS:
         return [
             leaf for field in _RECORDS[parameter] for leaf in _leaves(getattr(value, field), field)
@@ -59,7 +62,8 @@ def _real(value: object, *, ratio: bool, single: bool) -> object:
             raise ValueError(msg)
         return _real(converted, ratio=ratio, single=single)
     if single:
-        converted = float(cast("SupportsFloat", value))
+        number: SupportsFloat = cast("SupportsFloat", value)
+        converted = float(number)
         if math.isfinite(converted) and abs(converted) > float.fromhex("0x1.fffffep127"):
             msg = "value is outside the range of f32"
             raise ValueError(msg)
@@ -72,10 +76,8 @@ def _convert(value: object, parameter: str, *, ratio: bool, single: bool) -> obj
     if parameter in {"sides", "triangles"}:
         return value
     if isinstance(value, (list, tuple)) or (parameter in _SEQUENCES and hasattr(value, "__iter__")):
-        return [
-            _convert(item, parameter, ratio=ratio, single=single)
-            for item in cast("Iterable[object]", value)
-        ]
+        items: Iterable[object] = cast("Iterable[object]", value)
+        return [_convert(item, parameter, ratio=ratio, single=single) for item in items]
     if parameter in _RECORDS:
         fields = {
             field: _convert(getattr(value, field), field, ratio=ratio, single=single)
