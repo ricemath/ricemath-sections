@@ -60,8 +60,10 @@ ROWS = [
         "integer": "-",
         "formula": "",
         "example": "",
-        "reason": "ratio, integer: the arguments are slices of nodes and a work buffer, so the tool "
-        "writes no form; uncertain: to do",
+        "reason": (
+            "ratio, integer: the arguments are slices of nodes and a work buff"
+            "er, so the tool writes no form; uncertain: to do"
+        ),
     },
     {
         "module": "fem",
@@ -73,8 +75,10 @@ ROWS = [
         "integer": "-",
         "formula": "",
         "example": "",
-        "reason": "ratio, integer: the arguments are slices of nodes and a work buffer, so the tool "
-        "writes no form; uncertain: to do",
+        "reason": (
+            "ratio, integer: the arguments are slices of nodes and a work buff"
+            "er, so the tool writes no form; uncertain: to do"
+        ),
     },
     {
         "module": "fem",
@@ -86,8 +90,10 @@ ROWS = [
         "integer": "-",
         "formula": "",
         "example": "",
-        "reason": "ratio, integer: the arguments are slices of nodes and a work buffer, so the tool "
-        "writes no form; uncertain: to do",
+        "reason": (
+            "ratio, integer: the arguments are slices of nodes and a work buff"
+            "er, so the tool writes no form; uncertain: to do"
+        ),
     },
     {
         "module": "fem",
@@ -110,10 +116,15 @@ ROWS = [
         "ratio": "-",
         "integer": "-",
         "formula": "",
-        "example": "&[[0.0, 0.0], [1.0, 0.0], [1.0, 1.0], [0.0, 1.0]], &[[0, 1, 2], [0, 2, 3]], "
-        "0.3_f64, &mut [0.0; 28]",
-        "reason": "uncertain: list input, use Monte Carlo of the caller; ratio, integer: the "
-        "generated test has a work buffer that it does not use, and clippy refuses it",
+        "example": (
+            "&[[0.0, 0.0], [1.0, 0.0], [1.0, 1.0], [0.0, 1.0]], &[[0, 1, 2], ["
+            "0, 2, 3]], 0.3_f64, &mut [0.0; 28]"
+        ),
+        "reason": (
+            "uncertain: list input, use Monte Carlo of the caller; ratio, inte"
+            "ger: the generated test has a work buffer that it does not use, a"
+            "nd clippy refuses it"
+        ),
     },
     {
         "module": "fem",
@@ -124,10 +135,15 @@ ROWS = [
         "ratio": "-",
         "integer": "-",
         "formula": "",
-        "example": "&[[0.0, 0.0], [1.0, 0.0], [1.0, 1.0], [0.0, 1.0]], &[[0, 1, 2], [0, 2, 3]], "
-        "0.3_f64, &mut [0.0; 28]",
-        "reason": "uncertain: list input, use Monte Carlo of the caller; ratio, integer: the "
-        "generated test has a work buffer that it does not use, and clippy refuses it",
+        "example": (
+            "&[[0.0, 0.0], [1.0, 0.0], [1.0, 1.0], [0.0, 1.0]], &[[0, 1, 2], ["
+            "0, 2, 3]], 0.3_f64, &mut [0.0; 28]"
+        ),
+        "reason": (
+            "uncertain: list input, use Monte Carlo of the caller; ratio, inte"
+            "ger: the generated test has a work buffer that it does not use, a"
+            "nd clippy refuses it"
+        ),
     },
     {
         "module": "plastic",
@@ -139,8 +155,10 @@ ROWS = [
         "integer": "-",
         "formula": "",
         "example": "",
-        "reason": "ratio, integer: the argument is a slice of vertices, so the tool writes no form; "
-        "uncertain: to do",
+        "reason": (
+            "ratio, integer: the argument is a slice of vertices, so the tool "
+            "writes no form; uncertain: to do"
+        ),
     },
     {
         "module": "polygon",
@@ -152,8 +170,10 @@ ROWS = [
         "integer": "-",
         "formula": "",
         "example": "",
-        "reason": "ratio, integer: the argument is a slice of vertices, so the tool writes no form; "
-        "uncertain: to do",
+        "reason": (
+            "ratio, integer: the argument is a slice of vertices, so the tool "
+            "writes no form; uncertain: to do"
+        ),
     },
     {
         "module": "torsion",
@@ -237,8 +257,10 @@ ROWS = [
         "integer": "-",
         "formula": "",
         "example": "",
-        "reason": "uncertain: to do; ratio, integer: the argument is a slice of segments, so the "
-        "tool writes no form",
+        "reason": (
+            "uncertain: to do; ratio, integer: the argument is a slice of segm"
+            "ents, so the tool writes no form"
+        ),
     },
     {
         "module": "transform",
@@ -249,7 +271,10 @@ ROWS = [
         "ratio": "rounded",
         "integer": "yes",
         "formula": "",
-        "example": "Moments { ixx: 2.0 / 12.0, iyy: 8.0 / 12.0, ixy: 0.0 }, 2.0, 0.0, 3.0_f64",
+        "example": (
+            "Moments { ixx: 2.0 / 12.0, iyy: 8.0 / 12.0, ixy: 0.0 }, 2.0, 0.0,"
+            " 3.0_f64"
+        ),
         "reason": "",
     },
     {
@@ -274,8 +299,10 @@ ROWS = [
         "integer": "-",
         "formula": "",
         "example": "Moments { ixx: 2.0 / 12.0, iyy: 8.0 / 12.0, ixy: 0.0 }",
-        "reason": "ratio, integer: the only argument is a Moments record, so the tool writes no "
-        "ratio form",
+        "reason": (
+            "ratio, integer: the only argument is a Moments record, so the too"
+            "l writes no ratio form"
+        ),
     },
 ]
 
