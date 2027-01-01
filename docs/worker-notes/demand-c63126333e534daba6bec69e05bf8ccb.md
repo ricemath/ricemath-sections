@@ -14,3 +14,4 @@ The workspace run passed core fixtures and existing C replay tests, then found t
 Generator and Rust clippy issues are resolved. Recovering generator files from the saved task snapshot after the git-show wrapper returned shortened text; validating syntax before retaining them.
 All 75 generated number-form tests, C fixture replay and C documentation example tests pass. Export checking confirms 139 declarations and 139 symbols. Restored complete generator text using shell redirection, then verified Python syntax.
 Java and C# coverage, fixture replay, error and thread tests pass. The whole workspace rerun and the Kotlin/Swift coverage builds are running; the full project gate remains reserved for the factory.
+Rust formatting, clippy, all Python lint checks, declaration/export matching and existing C smoke checks are green. Added same-as bibliography entries and the generated source to exact-number checking.

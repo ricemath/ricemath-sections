@@ -1,83 +1,83 @@
 ["rm_sections_torsion_circle_ratio"]
-module = "torsion"
+module = "../capi/src/number_forms"
 kind = "same-as"
 of = "torsion_circle"
 note = "C input conversion adapter; the core formula and rounded result are unchanged."
 
 ["rm_sections_torsion_circle_i64"]
-module = "torsion"
+module = "../capi/src/number_forms"
 kind = "same-as"
 of = "torsion_circle"
 note = "C input conversion adapter; the core formula and rounded result are unchanged."
 
 ["rm_sections_torsion_hollow_circle_ratio"]
-module = "torsion"
+module = "../capi/src/number_forms"
 kind = "same-as"
 of = "torsion_hollow_circle"
 note = "C input conversion adapter; the core formula and rounded result are unchanged."
 
 ["rm_sections_torsion_hollow_circle_i64"]
-module = "torsion"
+module = "../capi/src/number_forms"
 kind = "same-as"
 of = "torsion_hollow_circle"
 note = "C input conversion adapter; the core formula and rounded result are unchanged."
 
 ["rm_sections_torsion_ellipse_ratio"]
-module = "torsion"
+module = "../capi/src/number_forms"
 kind = "same-as"
 of = "torsion_ellipse"
 note = "C input conversion adapter; the core formula and rounded result are unchanged."
 
 ["rm_sections_torsion_ellipse_i64"]
-module = "torsion"
+module = "../capi/src/number_forms"
 kind = "same-as"
 of = "torsion_ellipse"
 note = "C input conversion adapter; the core formula and rounded result are unchanged."
 
 ["rm_sections_torsion_equilateral_triangle_ratio"]
-module = "torsion"
+module = "../capi/src/number_forms"
 kind = "same-as"
 of = "torsion_equilateral_triangle"
 note = "C input conversion adapter; the core formula and rounded result are unchanged."
 
 ["rm_sections_torsion_equilateral_triangle_i64"]
-module = "torsion"
+module = "../capi/src/number_forms"
 kind = "same-as"
 of = "torsion_equilateral_triangle"
 note = "C input conversion adapter; the core formula and rounded result are unchanged."
 
 ["rm_sections_torsion_rectangle_ratio"]
-module = "torsion"
+module = "../capi/src/number_forms"
 kind = "same-as"
 of = "torsion_rectangle"
 note = "C input conversion adapter; the core formula and rounded result are unchanged."
 
 ["rm_sections_torsion_rectangle_i64"]
-module = "torsion"
+module = "../capi/src/number_forms"
 kind = "same-as"
 of = "torsion_rectangle"
 note = "C input conversion adapter; the core formula and rounded result are unchanged."
 
 ["rm_sections_shift_ratio"]
-module = "transform"
+module = "../capi/src/number_forms"
 kind = "same-as"
 of = "shift"
 note = "C input conversion adapter; the core formula and rounded result are unchanged."
 
 ["rm_sections_shift_i64"]
-module = "transform"
+module = "../capi/src/number_forms"
 kind = "same-as"
 of = "shift"
 note = "C input conversion adapter; the core formula and rounded result are unchanged."
 
 ["rm_sections_rotate_ratio"]
-module = "transform"
+module = "../capi/src/number_forms"
 kind = "same-as"
 of = "rotate"
 note = "C input conversion adapter; the core formula and rounded result are unchanged."
 
 ["rm_sections_rotate_i64"]
-module = "transform"
+module = "../capi/src/number_forms"
 kind = "same-as"
 of = "rotate"
 note = "C input conversion adapter; the core formula and rounded result are unchanged."
