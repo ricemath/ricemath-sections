@@ -56,6 +56,8 @@ Its `ixx = 4 * 2³ / 12 = 8/3 mm⁴` about the horizontal axis through that poin
 Its `iyy = 2 * 4³ / 12 = 32/3 mm⁴` about the vertical axis through that point.
 These are geometric results you can use in a separate bending calculation.
 
+For a function called `name`, `name` takes `f64`, `name_f32` takes `f32` and rounds the result once, `name_u` takes measured numbers, and `name_ratio` takes integers and exact ratios. A ratio result is exact when the function has an exact formula in the list; otherwise it is rounded once to `f64`. An integer that `f64` cannot represent exactly is an error. For example, `torsion_circle(2.0)` returns `Ok(1.5707963267948966)`, `torsion_circle_f32(2.0_f32)` returns `Ok(1.5707964_f32)`, `torsion_circle_u(Measured::new(2.0, 0.1)?)` returns a measured result, and `torsion_circle_ratio(2)` returns `Ok(1.5707963267948966)`. See `docs/number-forms.tsv` for the list of functions and forms.
+
 The library only does geometry.
 It has no table of standard beams, no design rules and no built-in [<abbr title="The common length measure used for every input and the resulting powers of that measure.">unit</abbr>](https://en.wikipedia.org/wiki/Unit_of_measurement).
 You must check your own design.
