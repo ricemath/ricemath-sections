@@ -28,19 +28,26 @@ def render() -> str:
     for row in rows:
         lines.append("    {")
         for key, value in row.items():
-            if len(value) > 65:
+            if len(value) > 80:
                 lines.append(f"        {json.dumps(key)}: (")
-                lines.extend("            " + json.dumps(value[i:i + 65])
-                             for i in range(0, len(value), 65))
+                lines.extend(
+                    "            " + json.dumps(value[i : i + 65]) for i in range(0, len(value), 65)
+                )
                 lines.append("        ),")
             else:
                 lines.append(f"        {json.dumps(key)}: {json.dumps(value)},")
         lines.append("    },")
-    lines.extend([
-        "]", "", "PARAMETERS = {",
-    ])
+    lines.extend(
+        [
+            "]",
+            "",
+            "PARAMETERS = {",
+        ]
+    )
     for name, params in parameters.items():
-        text = "(" + ", ".join(json.dumps(p) for p in params) + ("," if len(params) == 1 else "") + ")"
+        text = (
+            "(" + ", ".join(json.dumps(p) for p in params) + ("," if len(params) == 1 else "") + ")"
+        )
         if len(name) + len(text) < 90:
             lines.append(f"    {json.dumps(name)}: {text},")
         else:
@@ -49,7 +56,6 @@ def render() -> str:
             lines.append("    ),")
     lines.append("}")
     return "\n".join(lines) + "\n"
-
 
 
 def main() -> int:

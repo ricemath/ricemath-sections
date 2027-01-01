@@ -271,10 +271,7 @@ ROWS = [
         "ratio": "rounded",
         "integer": "yes",
         "formula": "",
-        "example": (
-            "Moments { ixx: 2.0 / 12.0, iyy: 8.0 / 12.0, ixy: 0.0 }, 2.0, 0.0,"
-            " 3.0_f64"
-        ),
+        "example": "Moments { ixx: 2.0 / 12.0, iyy: 8.0 / 12.0, ixy: 0.0 }, 2.0, 0.0, 3.0_f64",
         "reason": "",
     },
     {
