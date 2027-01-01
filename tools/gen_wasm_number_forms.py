@@ -88,7 +88,8 @@ def build() -> dict[Path, str]:
     start = js.index("  return { version, exports: instance.exports, functionNames,")
     js = (
         js[:start]
-        + """  const plain = functions(exports.rm_sections_wasm_call, exports.rm_sections_wasm_call_u);
+        + """  const plain = functions(
+    exports.rm_sections_wasm_call, exports.rm_sections_wasm_call_u);
   const single = functions(exports.rm_sections_wasm_call_f32, exports.rm_sections_wasm_call_f32_u);
   for (const api of [plain, single]) {
 """

@@ -313,7 +313,8 @@ export async function load(source) {
     });
     return /** @type {import('./sections.js').Functions} */ (api);
   };
-  const plain = functions(exports.rm_sections_wasm_call, exports.rm_sections_wasm_call_u);
+  const plain = functions(
+    exports.rm_sections_wasm_call, exports.rm_sections_wasm_call_u);
   const single = functions(exports.rm_sections_wasm_call_f32, exports.rm_sections_wasm_call_f32_u);
   for (const api of [plain, single]) {
     api.femTorsionConstantF32 = (...args) => single.femTorsionConstant(...mapNumbers(args, toSingle));
