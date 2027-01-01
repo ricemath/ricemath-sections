@@ -1957,6 +1957,38 @@ The four query functions do not take `detail`. A panic in a calculation is caugh
 
 ## Number types
 
+The forms in [the shared index](number-forms.tsv) drive the generated C declarations.
+The [C coverage table](c-number-forms.tsv) accounts for every row, including functions
+without a plain C binding. No shape constructor gains a ratio form from an absent index row.
+
+`_ratio` accepts `rm_ratio { int64_t num; int64_t den; }`. A denominator of zero is an
+invalid input. The current C ratio forms are marked `rounded` in the index: each fraction
+is converted once to `double`, and the result is a `double` (or a moments record of doubles).
+An integer that cannot be represented exactly as `double`, including 2^53 + 1, is an error.
+There are no C bindings for an index row with an exact ratio result at present.
+
+`_i64` takes `int64_t` directly and returns the same type as `_ratio`. It is necessary
+because C silently converts an `int64_t` to `double`, including integers above 2^53.
+Every `int32_t` fits in `_i64` without loss. Invalid conversion leaves the output unchanged;
+null checks happen before conversion, and the optional error detail follows the usual rules.
+
+For example, these calls all return status 0 and give about `1.5707963267948966`:
+
+```c
+float single;
+double ratio, integer;
+rm_sections_torsion_circle_f32(2.0f, &single, NULL); /* about 1.5707964 */
+rm_sections_torsion_circle_ratio((rm_ratio){2, 1}, &ratio, NULL);
+rm_sections_torsion_circle_i64(INT64_C(2), &integer, NULL);
+```
+
+Array and structure inputs keep their existing float forms. In particular, `polygon`,
+`polygon_plastic`, `composite`, the FEM calls and the thin-wall torsion calls have no
+ratio or integer form: converting their caller arrays needs additional buffers, and the
+library allocates nothing. `principal` has no ratio or integer form in the shared index.
+Other Rust APIs without a plain C binding are named with their reason in the C coverage table.
+
+
 - Use `double` for the f64 functions and `float` for the `_f32` functions. The f32 functions use the structs with the ending `_f32`.
 - Use one length unit. Areas are in unit^2, moduli in unit^3, second moments and torsion constants in unit^4. Angles are in radians.
 - Output pointers: you own the memory. Arrays (`xy`, `segments`, `parts`) are yours too: the library reads them during the call and keeps nothing. Pointers must be aligned and valid. Only `detail` may be NULL.
