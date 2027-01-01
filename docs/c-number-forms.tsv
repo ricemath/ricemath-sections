@@ -1,0 +1,23 @@
+module	function	f32	ratio	i64	reason
+batch	polygon_batch	-	-	-	no plain C binding; this Rust function uses a type or API not carried by the present C binding
+batch	rectangle_batch	-	-	-	no plain C binding; this Rust function uses a type or API not carried by the present C binding
+batch	batch_kernel	-	-	-	no plain C binding; this Rust function uses a type or API not carried by the present C binding
+fem	fem_work_len	-	-	-	no plain C binding; this Rust function uses a type or API not carried by the present C binding
+fem	torsion_constant_fem	-	-	-	no plain C binding; this Rust function uses a type or API not carried by the present C binding
+fem	shear_centre_trefftz	-	-	-	no plain C binding; this Rust function uses a type or API not carried by the present C binding
+fem	warping_constant_fem	-	-	-	no plain C binding; this Rust function uses a type or API not carried by the present C binding
+fem	shear_work_len	-	-	-	no plain C binding; this Rust function uses a type or API not carried by the present C binding
+fem	shear_areas_pilkey	-	-	-	no plain C binding; this Rust function uses a type or API not carried by the present C binding
+fem	shear_areas_cowper	-	-	-	no plain C binding; this Rust function uses a type or API not carried by the present C binding
+plastic	polygon_plastic	yes	-	-	ratio and i64: input arrays or structures need caller conversion buffers; the library allocates nothing
+polygon	polygon	yes	-	-	ratio and i64: input arrays or structures need caller conversion buffers; the library allocates nothing
+torsion	torsion_circle	yes	yes	yes	
+torsion	torsion_hollow_circle	yes	yes	yes	
+torsion	torsion_ellipse	yes	yes	yes	
+torsion	torsion_equilateral_triangle	yes	yes	yes	
+torsion	torsion_rectangle	yes	yes	yes	
+torsion	torsion_thin_wall_closed	yes	-	-	ratio and i64: input arrays or structures need caller conversion buffers; the library allocates nothing
+torsion	torsion_thin_wall_open_approx	yes	-	-	ratio and i64: input arrays or structures need caller conversion buffers; the library allocates nothing
+transform	shift	yes	yes	yes	
+transform	rotate	yes	yes	yes	
+transform	principal	yes	-	-	ratio and i64: input arrays or structures need caller conversion buffers; the library allocates nothing

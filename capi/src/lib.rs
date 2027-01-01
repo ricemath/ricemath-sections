@@ -8,6 +8,8 @@ use ricemath_sections::{
     plastic, polygon, torsion, transform,
 };
 pub mod uncertain;
+mod number_forms;
+pub use number_forms::*;
 /// Status: ok.
 pub const RM_SECTIONS_OK: i32 = 0;
 /// Status: invalid input.
