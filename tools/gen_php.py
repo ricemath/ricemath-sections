@@ -51,7 +51,9 @@ MEASURED_FIELDS = {
 FUNC_RE = re.compile(
     r"^(int32_t|const char \*)\s*(rm_sections_[A-Za-z0-9_]+)\((.*)\);$"
 )
-SHAPE_RE = re.compile(r"^#define\s+RM_SECTIONS_SHAPE_([A-Z0-9_]+)\s+(\d+)\s*$", re.MULTILINE)
+SHAPE_RE = re.compile(
+    r"^#define\s+RM_SECTIONS_SHAPE_([A-Z0-9_]+)\s+(\d+)\s*$", re.MULTILINE
+)
 SUFFIXES = ("_f32_propagate", "_propagate", "_f32_u", "_u", "_f32")
 
 
@@ -208,7 +210,9 @@ def index_structs(statements: list[str]) -> dict[str, list[str]]:
         if "{" not in statement:
             continue
         fields = struct_fields(statement)
-        match = re.match(r"(?:typedef\s+)?struct\s+([A-Za-z_][A-Za-z0-9_]*)\s*\{", statement)
+        match = re.match(
+            r"(?:typedef\s+)?struct\s+([A-Za-z_][A-Za-z0-9_]*)\s*\{", statement
+        )
         if match is not None:
             found[match.group(1)] = fields
             found["struct " + match.group(1)] = fields
@@ -274,7 +278,11 @@ def php_param(arg: Arg) -> str:
     """Return the PHP parameter declaration of a user-facing argument."""
     if is_array(arg):
         return "array $" + arg.name
-    if not arg.pointer and arg.ctype.replace("const", "").strip() in {"int32_t", "uint32_t", "int"}:
+    if not arg.pointer and arg.ctype.replace("const", "").strip() in {
+        "int32_t",
+        "uint32_t",
+        "int",
+    }:
         return "int $" + arg.name
     if is_measured_value(arg):
         return "Measured $" + arg.name
@@ -467,10 +475,12 @@ def array_prep(func: CFunc, arg: Arg, *, single: bool) -> list[str]:
                 f"${arg.name}Buf[$index]->params[$k] = $ffi->cast('float', $copy)->cdata; }}"
             )
             for field in ("dx", "dy", "angle", "weight"):
-                lines.extend((
-                    f"    $copy = $part->{field};",
-                    f"    ${arg.name}Buf[$index]->{field} = $ffi->cast('float', $copy)->cdata;",
-                ))
+                lines.extend(
+                    (
+                        f"    $copy = $part->{field};",
+                        f"    ${arg.name}Buf[$index]->{field} = $ffi->cast('float', $copy)->cdata;",
+                    )
+                )
         else:
             lines.append(
                 f"    for ($k = 0; $k < 6; $k++) {{ "
@@ -583,7 +593,10 @@ def emit_plain(func: CFunc) -> str:
     """Return a PHP method for a plain C function."""
     single = "_f32" in func.short
     params = ", ".join(php_param(arg) for arg in user_args(func))
-    prep = ["    $ffi = Library::ffi();", "    $detail = $ffi->new('rm_sections_error_detail');"]
+    prep = [
+        "    $ffi = Library::ffi();",
+        "    $detail = $ffi->new('rm_sections_error_detail');",
+    ]
     last: str | None = None
     exprs: list[str] = []
     out_prep, out_expr, ret = out_bits(func)
@@ -810,7 +823,9 @@ def declarations(types: list[str], funcs: list[CFunc]) -> str:
     lines = ["/* DO NOT EDIT. tools/gen_php.py writes this file. */"]
     lines.extend(types)
     for func in funcs:
-        args = ", ".join(f"{arg.ctype} {arg.name}".replace("  ", " ") for arg in func.args)
+        args = ", ".join(
+            f"{arg.ctype} {arg.name}".replace("  ", " ") for arg in func.args
+        )
         lines.append(f"{func.result} {func.name}({args});")
     return "\n".join(lines) + "\n"
 
@@ -835,7 +850,9 @@ def php_source(
         classes.append(emit_struct_class(php_name, fields))
         emitted.add(php_name)
     methods = [emit_method(func, by_name) for func in funcs]
-    body = "\n".join(classes) + "\nfinal class Sections\n{\n" + "\n".join(methods) + "}\n"
+    body = (
+        "\n".join(classes) + "\nfinal class Sections\n{\n" + "\n".join(methods) + "}\n"
+    )
     header = (
         "<?php\n\ndeclare(strict_types=1);\n\n"
         "// DO NOT EDIT. tools/gen_php.py writes this file.\n\n"
@@ -851,7 +868,9 @@ def public_functions(root: Path) -> list[str]:
     for block in re.findall(r"^pub use [a-z_]+::(\{[^}]*\}|\w+);", lib, re.MULTILINE):
         names += re.findall(r"\w+", block)
     found = ["Shape::section"] + [name for name in names if name[0].islower()]
-    texts = [path.read_text(encoding="utf-8") for path in sorted((root / "src").glob("*.rs"))]
+    texts = [
+        path.read_text(encoding="utf-8") for path in sorted((root / "src").glob("*.rs"))
+    ]
     for name in [item for item in names if item[0].isupper()]:
         pattern = rf"^impl<T: Float> {name}<T> \{{\n(.*?)^\}}"
         for text in texts:
@@ -938,7 +957,9 @@ UNITS = {
 
 def synth_inputs(func: CFunc) -> str:
     """Return an input cell built from C argument names."""
-    parts = [f"`{arg.name}` ({UNITS.get(arg.name, 'length')})" for arg in user_args(func)]
+    parts = [
+        f"`{arg.name}` ({UNITS.get(arg.name, 'length')})" for arg in user_args(func)
+    ]
     if not parts:
         return "No numeric input."
     return ", ".join(parts) + "."
@@ -1210,7 +1231,9 @@ def function_region(funcs: list[CFunc], root: Path) -> str:
         cells = " | ".join(t.translate(CELL) for t in (php_names, inputs, result))
         rows.append(f"| {cells} |")
         if rust is not None and rust not in covered:
-            blocks.append(section_block(rust, pages[rust], f"{php_names}. C: {c_names}."))
+            blocks.append(
+                section_block(rust, pages[rust], f"{php_names}. C: {c_names}.")
+            )
             covered.add(rust)
             continue
         header = camel(base)
@@ -1230,7 +1253,9 @@ def function_region(funcs: list[CFunc], root: Path) -> str:
         blocks.append(section_block(name, pages[name], note))
         inputs = labeled(pages[name], "Inputs")
         result = labeled(pages[name], "Result")
-        rows.append(f"| `{name}` | {inputs.translate(CELL)} | {result.translate(CELL)} |")
+        rows.append(
+            f"| `{name}` | {inputs.translate(CELL)} | {result.translate(CELL)} |"
+        )
         covered.add(name)
     omitted = [name for name in required if name not in covered]
     parts = ["\n".join(rows), ""]
@@ -1266,7 +1291,9 @@ def render_readme(current: str, region: str) -> str:
 def build(root: Path) -> dict[str, str]:
     """Return the generated file contents."""
     main = (root / "capi/include/ricemath_sections.h").read_text(encoding="utf-8")
-    other = (root / "capi/include/ricemath_sections_uncertain.h").read_text(encoding="utf-8")
+    other = (root / "capi/include/ricemath_sections_uncertain.h").read_text(
+        encoding="utf-8"
+    )
     shapes = SHAPE_RE.findall(main)
     types, funcs = parse_header(main)
     more_types, more_funcs = parse_header(other)
@@ -1283,8 +1310,13 @@ def build(root: Path) -> dict[str, str]:
     # The number forms of this language come with their own task.
     names = {f.name for f in funcs}
     declarations_funcs = funcs
-    funcs = [f for f in funcs if not (f.name.endswith(("_ratio", "_i64"))
-             and f.name.rsplit("_", 1)[0] in names)]
+    funcs = [
+        f
+        for f in funcs
+        if not (
+            f.name.endswith(("_ratio", "_i64")) and f.name.rsplit("_", 1)[0] in names
+        )
+    ]
     structs = index_structs([t for t in types if type_key(t) != "rm_ratio"])
     page = (root / "php/README.md").read_text(encoding="utf-8")
     return {

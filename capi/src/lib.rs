@@ -7,8 +7,8 @@ use ricemath_sections::{
     RegularPolygon, Section, Semicircle, Shape, Tee, Trapezoid, Triangle, VERSION, ZShape, fem,
     plastic, polygon, torsion, transform,
 };
-pub mod uncertain;
 mod number_forms;
+pub mod uncertain;
 pub use number_forms::*;
 /// Status: ok.
 pub const RM_SECTIONS_OK: i32 = 0;
