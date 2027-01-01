@@ -156,6 +156,9 @@ def test_sequence_single_dispatch(name: str) -> None:
     singles = [(numpy.float32(a), numpy.float32(b)) for a, b in pairs]
     widened = [(float(a), float(b)) for a, b in singles]
     assert getattr(sections, name)(singles) == getattr(sections, name + "_f32")(widened)
+    assert getattr(sections, name)(numpy.asarray(singles)) == getattr(sections, name + "_f32")(
+        widened
+    )
     with pytest.raises(TypeError, match="ratio form"):
         getattr(sections, name)([(Fraction(a), Fraction(b)) for a, b in pairs])
 

@@ -11,6 +11,7 @@ from typing import cast
 from ._number_forms_generated import PARAMETERS, ROWS
 
 _INDEX = {row["function"]: row for row in ROWS}
+_SEQUENCES = {"vertices", "nodes", "segments", "parts", "params"}
 _RECORDS = {
     "moments": ("ixx", "iyy", "ixy"),
     "parts": ("params", "dx", "dy", "angle", "weight"),
@@ -24,7 +25,7 @@ def _leaves(value: object, parameter: str) -> list[object]:
             msg = "bool is not a number input"
             raise TypeError(msg)
         return []
-    if isinstance(value, (list, tuple)):
+    if isinstance(value, (list, tuple)) or (parameter in _SEQUENCES and hasattr(value, "__iter__")):
         return [leaf for item in value for leaf in _leaves(item, parameter)]
     if parameter in _RECORDS:
         return [
@@ -68,7 +69,7 @@ def _convert(value: object, parameter: str, *, ratio: bool, single: bool) -> obj
     """Rebuild caller records and sequences only when numeric conversion is needed."""
     if parameter in {"sides", "triangles"}:
         return value
-    if isinstance(value, (list, tuple)):
+    if isinstance(value, (list, tuple)) or (parameter in _SEQUENCES and hasattr(value, "__iter__")):
         return [_convert(item, parameter, ratio=ratio, single=single) for item in value]
     if parameter in _RECORDS:
         fields = {
